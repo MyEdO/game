@@ -84,7 +84,8 @@ persistance — chaque combat spawn une coque fraîche.
   de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/voyageEnMer/`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
-  `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
+  `riverExposure`), et la route dit où va son eau : `aval: { id }`, celle de ses extrémités où elle descend, ou `sansCourant: true`
+  (canal, lac), avec `provenances.courant` ; `courantNegligeable: true` s'ajoute à l'`aval` d'une eau trop lente pour changer la vitesse. Terrestre = table de péripéties + `inns` (relais d'auberge).
 - `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
   son jet de météo d'étape prend le décalage de cette région. Sans région, la halte n'en a pas.
@@ -143,7 +144,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
   à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
   et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
-  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
+  compagnies (`teintesDesFactions`, `src/hote/pionsDeLaCarte.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
@@ -248,23 +249,28 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 ## 8. Objectifs de victoire (`EncounterDef.victoryCondition`)
 
-Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
+Huit formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
 `allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
 `count` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
-du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
+du scénario de la rencontre, `ScenarioDeBataille.objets` ; sous `avecLaPersonne`, menant sa personne,
+`ScenarioDeBataille.personne`) · `tenirLesZones` (`zones` : des
 `effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
-égalité) · `woundsThreshold`
+égalité) · `tenirLesObjets` (à la fin du Round `auRound`, le camp dont les combattants debout portent le plus d'objets du scénario
+gagne, `egalite` à égalité) · `woundsThreshold`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
-par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
+par défaut, duel). `onVictory` = un `Flow` (aplati en Effets). `onDefeat` = un `Flow` entier, Tests et choix
+compris, joué quand le groupe quitte le terrain battu ou en fuite, son écran d'issue fermé ; sans lui, le groupe reste où il est, à terre.
+`rixe: true` = chacun retient ses coups et nul ne tire (`LDB 18 l.30`).
 
 **Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
 
-- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
-  battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
+- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut), un camp tiers, `camp-3` à `camp-6`, ou `neutre`, que nul
+  n'attaque et qui ne tient aucun camp. Deux camps se battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
 - `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
-  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale).
+  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale : le quart des pertes, la part de fuite, et
+  `aLaBlessure`, l'État que prend chaque homme si le chef rate son Commandement à la première Blessure de l'un d'eux, `EDO 36 l.27`).
 - Deux Conditions lisent un camp en combat : `forceDuCamp` (la part de ses combattants encore en lice) et `lieuTenu` (une zone
   qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
   zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
@@ -284,8 +290,8 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
   Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
   et, son Round passé, joue à l'ouverture du suivant.
 - `startCombat` dans l'un de ces Flows fait entrer la rencontre visée en **renfort** : ses membres pas encore en lice, posés à
-  leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Son
-  `onVictory` s'ajoute à celui de la bataille ; ses autres circonstances (`surprise`, `victoryCondition`, Avantage initial)
+  leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Ses
+  `onVictory` et `onDefeat` s'ajoutent à ceux de la bataille ; ses autres circonstances (`surprise`, `victoryCondition`, Avantage initial)
   ne valent qu'à l'ouverture. Un renfort attendu par `auRound` tient son camp en lice jusqu'à son Round.
 - Un effet qui quitte le combat (`transition`, `transitionBack`, `startDialogue`, `openWorldMap`, `rest`, `interlude`,
   `startMassBattle`, champ `horsDuCombat` de son handler) est une erreur de l'éditeur dans ces Flows ; `onVictory` le garde
@@ -738,8 +744,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `etat`), à son chemin complet : entités de scène (`presetId`), chaque site de
   Condition et d'Effet du paquet par l'énumérateur unique `sitesDuPaquet`
   (`src/data/schemas/defs-scenes/sites-de-paquet.ts` : `when` des déclencheurs, évènements de Round, choix, lieux, routes et
-  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `auRound` — avec leurs
-  `si`, `when`/`difficultyBy` de `test`, feuilles et Flows portés ; `crossTest` des zones ; périls de
+  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `onDefeat`, `auRound` — avec leurs
+  `si`, `when`/`difficultyBy` de `test`, feuilles et Flows portés ; `crossTest` et `roundTest` des zones ; périls de
   route), `indices[].affaireId` et `stades[].documentId` du narratif. Une référence `etat` est en outre
   confrontée à la forme de son état (`fautesDUsageDEtat`). Tous ses lecteurs le partagent : la FK de `projetSchema` (`refsNarrativesPendantes`, scènes
   et carte), le raffinage de `narratifSchema` (références internes au narratif), le contrat des

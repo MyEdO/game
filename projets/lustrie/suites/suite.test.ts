@@ -34,7 +34,7 @@ function enJeu() {
   };
   const prendre = (id: string) => {
     presser('[data-origine-dite]:not([data-origine-dite=""])');
-    presser(`[data-pret="${id}"]:not([aria-disabled])`);
+    presser(`[data-heros-pret="${id}"]:not([aria-disabled])`);
     presser('[data-commencer]');
     expect(page.querySelector('.gs-lieu h1'), 'son histoire commence').toBeTruthy();
   };
@@ -73,7 +73,7 @@ describe('la suite d’une partie de Skeggi', () => {
     const { page, presser, prendre, mourir } = enJeu();
     const prets = () => {
       presser('[data-origine-dite]:not([data-origine-dite=""])');
-      const offerts = [...page.querySelectorAll<HTMLElement>('[data-pret]')].map((b) => b.dataset.pret);
+      const offerts = [...page.querySelectorAll<HTMLElement>('[data-heros-pret]')].map((b) => b.dataset.herosPret);
       presser('[data-origine-dite=""]');
       return offerts;
     };

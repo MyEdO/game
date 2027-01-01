@@ -1,14 +1,13 @@
 /** Le panneau d'une étape, d'un lieu, d'une route ou d'une décision. */
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
-import { PAYSAGE_DU_SOIR } from '../../kit/decision';
-import type { CadrageDeLaCarte } from '../../kit/carteDuMonde';
+import type { CadrageDeLaCarte } from '../../kit/carteDuMondeDeScene';
 import { decorDuCabinet } from '../../kit/decorDuCabinet';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { courseDe } from '../../kit/epreuve';
-import { esc } from '../../kit/kit';
+import { fondPeint } from '../../kit/pleinEcranDeScene';
 import { carteFigee, VUE_D_ENSEMBLE } from '../carte';
-import { defilementDeLaPage, defilerLaPage, type Cadre } from './cadre';
-import { annoncesDe, noteDuCarnet } from './nouvelles';
+import { decorOuSoir, type Cadre } from './cadre';
+import { annoncesDe, nouvellesAuLieu } from './nouvelles';
 import { retenirLeDecor, type Gestion } from './tenue';
 import { alEcranDuLieu, type Panneau } from './vue';
 
@@ -17,32 +16,17 @@ interface Lu { v: Panneau; disposition: string; tenues: Panneau['zones']; ici: N
 
 type Dessin = (g: Gestion, lu: Lu, c: Cadre) => boolean;
 
-const defileurDe = (g: Gestion, motif: string) => () => g.vue.querySelector<HTMLElement>(motif);
-
 const auTableau: Dessin = (g, { v }, c) => {
   const annonces = g.tableau && annoncesDe(v.zones, g.tableau.service);
   if (!g.tableau || !annonces) return false;
-  c.poser(monterLeGabarit('carnet', annonces, g.dessins, { dessus: c.message, fermer: true, pressee: g.tableau.pressee }));
+  c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: annonces, pressee: g.tableau.pressee, refus: v.refus }, g.dessins));
   return true;
 };
 
 const enRoute: Dessin = (g, { v, disposition }, c) => {
-  const trajet = monterLeGabarit('enRoute', { zones: v.zones, disposition, avis: c.message, bord: { ...g.bord }, bataille: { ouverte: g.scene }, nuit: g.tableDeJeu, duJet: v.duJet }, g.dessins);
-  const avant = g.trajetMontre;
-  g.trajetMontre = '';
-  if (!trajet) return false;
-  // L'écran et ses couchages gardent leur défilement d'un réglage à l'autre ; ce qui s'y ouvre ou y tombe se lit d'en haut.
-  const jets = [...v.zones['fenetre.corps'], ...v.zones['groupe.heros'].flatMap((h) => h.elements)].flatMap((e) => (e.type === 'jet' ? [[e.id, e.resultat]] : []));
-  g.trajetMontre = JSON.stringify([disposition, g.bord.station, g.bord.postes, v.zones['fenetre.titre'].map((l) => l.texte), v.zones['fenetre.etape'].map((l) => l.texte), jets]);
-  const hauteur = g.trajetMontre === avant ? defilementDeLaPage(g) : 0;
-  const couchages = defileurDe(g, '#dortoir [data-defile]');
-  const haut = couchages()?.scrollTop ?? 0;
-  c.poser(trajet, () => {
-    retenirLeDecor(g);
-    if (haut) couchages()?.scrollTo(0, haut);
-    defilerLaPage(g, hauteur);
-  });
-  return true;
+  const trajet = monterLeGabarit('enRoute', { zones: v.zones, disposition, bord: g.bord, bataille: g.scene, taverne: g.tableDeJeu, duJet: v.duJet, refus: v.refus }, g.dessins);
+  if (trajet) c.poser(trajet, () => retenirLeDecor(g));
+  return !!trajet;
 };
 
 const devantLaScene: Dessin = (g, { v, tenues }, c) => {
@@ -60,23 +44,19 @@ const uneCourseDevantLaScene: Dessin = (g, lu, c) => {
 };
 
 const auCarnet: Dessin = (g, { v }, c) => {
-  const { pressee } = g.carnet;
-  if (g.carnet.ouvert && v.auCarnet) c.poser(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee, refus: v.refus }, g.dessins), undefined, { sansCoin: true });
-  else if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee }));
+  if (g.carnet.ouvert) c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee: g.carnet.pressee, refus: v.refus }, g.dessins));
   return g.carnet.ouvert;
 };
 
-const surLaCarteDuMonde: Dessin = (g, { v, disposition }, c) => {
+const surLaCarteDuMonde: Dessin = (g, { v, disposition, tenues }, c) => {
   if (disposition === 'carteDuMonde') g.surLeMonde = { vue: v, tenue: g.surLeMonde?.tenue ?? {} };
   if (!g.surLeMonde) return false;
-  const { vue: { monde, zones: ouverte }, tenue } = g.surLeMonde;
+  const { vue: { monde, zones }, tenue } = g.surLeMonde;
   const feuille = (cadrage: CadrageDeLaCarte, tus: ReadonlySet<string>) => (monde ? carteFigee(monde, { ...VUE_D_ENSEMBLE, ...cadrage }, { choisi: tenue.choisi ?? null, tus }) : '');
-  // Sur une colonne, la carte garde son défilement d'un geste à l'autre ; ouverte, elle se défile sur le groupe.
-  const sousLeDoigt = defileurDe(g, '#monde > .fond');
-  const avant = sousLeDoigt();
-  const defile = avant && { left: avant.scrollLeft, top: avant.scrollTop };
-  c.poser(monterLeGabarit('carteDuMonde', ouverte, g.dessins, { ...tenue, feuille, avis: c.message, ...(v === g.surLeMonde.vue ? {} : { fenetre: v.zones }) }), () => {
-    const carte = sousLeDoigt(), groupe = carte?.querySelector<HTMLElement>('.lieu-de-la-carte.ici');
+  // Sous le doigt, la carte garde son défilement d'un geste à l'autre ; ouverte, elle se défile sur le groupe.
+  const sousLeDoigt = () => g.vue.querySelector<HTMLElement>('.gs-defile'), avant = sousLeDoigt(), defile = avant && { left: avant.scrollLeft, top: avant.scrollTop };
+  c.poser(monterLeGabarit('carteDuMondeDeScene', { zones, tenue, feuille, refus: v.refus, ...(v === g.surLeMonde.vue ? {} : { fenetre: tenues }) }, g.dessins), () => {
+    const carte = sousLeDoigt(), groupe = carte?.querySelector<HTMLElement>('.gs-etiquette.ici');
     if (carte && defile) carte.scrollTo(defile);
     else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
   });
@@ -86,68 +66,50 @@ const surLaCarteDuMonde: Dessin = (g, { v, disposition }, c) => {
 const surfaceDe = memoParIdentite(({ v, ici }: Lu): string =>
   (v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : ''));
 
-const auDepart: Dessin = (g, lu, c) => {
-  const { v, ici } = lu;
-  const depart = monterLeGabarit('preparatifs', v.zones, g.dessins, { surface: surfaceDe(lu), nom: ici?.nom, avis: c.message, roles: v.rolesDeRoute });
-  if (!depart) return false;
-  const demandes = defileurDe(g, '.preparer-le-depart .demandes');
-  const haut = demandes()?.scrollTop ?? 0;
-  c.poser(depart, () => demandes()?.scrollTo(0, haut));
+const auDepart: Dessin = (g, { v }, c) => {
+  if (!v.depart) return false;
+  c.poserLaPage('recrutement' in v.depart ? monterLeGabarit('recrutementDeScene', { ...v.depart.recrutement, refus: v.refus }, g.dessins) : monterLeGabarit('departDeScene', { ...v.depart.depart, outils: [], refus: v.refus }, g.dessins));
   return true;
 };
 
 const auLieu: Dessin = (g, lu, c) => {
   const { v, disposition, ici } = lu;
   if (!alEcranDuLieu(v, disposition)) return false;
-  const avant = g.panneauDuLieu;
-  g.panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, g.volet]);
-  const relu = g.panneauDuLieu === avant;
-  const surPlace = defileurDe(g, '.sur-place > .fond');
-  const haut = relu ? surPlace()?.scrollTop ?? 0 : 0, page = relu ? defilementDeLaPage(g) : 0;
-  c.poser(monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, g.dessins, {
-    surface: surfaceDe(lu), ...v.auLieu, gestes: v.auLieu?.gestes ?? '', nom: ici?.nom, volet: g.volet,
-    avis: c.message + noteDuCarnet(g.neuves, g.dessins) + (v.auLieu?.avis ?? ''),
-  }), () => {
-    retenirLeDecor(g);
-    const fond = surPlace();
-    if (fond) fond.scrollTop = haut;
-    defilerLaPage(g, page);
-  });
+  c.poser(monterLeGabarit('lieuDeScene', {
+    zones: v.zones, surface: surfaceDe(lu), nom: ici?.nom, volet: g.volet, refus: v.refus, sortie: v.auLieu?.sortie, appel: v.auLieu?.appel,
+    nouvelles: [...nouvellesAuLieu(g.neuves), ...(v.auLieu?.nouvelles ?? [])],
+  }, g.dessins), () => retenirLeDecor(g));
   return true;
 };
 
 const auChapitre: Dessin = (g, { v }, c) => {
-  const chapitre = monterLeGabarit('chapitre', v.zones, g.dessins, { avis: c.message, decor: g.dessins.paysage(PAYSAGE_DU_SOIR) });
+  const chapitre = monterLeGabarit('chapitreDeScene', { zones: v.zones, refus: v.refus }, g.dessins);
   if (chapitre) c.poser(chapitre);
   return !!chapitre;
 };
 
 const auChevet: Dessin = (g, { v }, c) => {
-  const decor = v.zones['soins.praticien']?.length ? decorDuCabinet() : g.decorDuLieu?.() || g.dessins.paysage(PAYSAGE_DU_SOIR);
-  const chevet = monterLeGabarit('soins', v.zones, g.dessins, { avis: c.message, decor, duJet: v.duJet });
+  const fond = v.zones['soins.praticien']?.length ? fondPeint(decorDuCabinet()) : decorOuSoir(g);
+  const chevet = monterLeGabarit('soinsDeScene', { zones: v.zones, duJet: v.duJet, fond, refus: v.refus }, g.dessins);
   if (chevet) c.poser(chevet);
   return !!chevet;
 };
 
-const aLaDecision: Dessin = (g, { v, disposition, tenues }, c) => {
-  const derriere = !!g.repit;
-  const decision = monterLeGabarit('decision', tenues, g.dessins, { disposition, avis: v.refus ? esc(v.refus) : '', surLaCarte: v.surLaCarte, decor: g.decorDuLieu?.(), repit: g.repit });
-  if (!decision) return false;
-  c.poser(decision, () => {
-    if (derriere) g.vue.querySelectorAll<HTMLElement>('.interlude .scene-fixe > :not(.fenetre-au-role, [data-piece="fenetre"], .avis-de-la-scene)').forEach((el) => { el.inert = true; });
-  });
+/** La fenêtre qui tient la main hors de tout écran, devant le décor du dernier lieu. */
+const aLaFenetre: Dessin = (g, { v, tenues }, c) => {
+  if (!tenues['fenetre.titre'].length) return false;
+  c.poser(monterLeGabarit('fenetreDeScene', { zones: tenues, rencontre: null, decor: decorOuSoir(g), refus: v.refus }, g.dessins));
   return true;
 };
 
 /** Les écrans d'un panneau : le premier qui se dessine l'emporte. */
 const ECRANS: readonly Dessin[] = [
-  auTableau, uneCourseDevantLaScene, enRoute, unJetDevantLaScene, auCarnet, surLaCarteDuMonde, auDepart, auLieu, auChapitre, auChevet, devantLaScene, aLaDecision,
+  auTableau, uneCourseDevantLaScene, enRoute, unJetDevantLaScene, auCarnet, surLaCarteDuMonde, auDepart, auLieu, auChapitre, auChevet, devantLaScene, aLaFenetre,
 ];
 
 export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {
   const disposition = v.disposition ?? '';
   const lu: Lu = { v, disposition, tenues: { ...v.zones, ...v.duJet }, ici: v.monde?.lieux.find((l) => l.ici) };
   if (ECRANS.some((dessiner) => dessiner(g, lu, c))) return;
-  const z = { 'journal.lignes': [], ...lu.tenues };
-  c.poser(monterLeGabarit('panneaux', z, g.dessins, { disposition, dessus: c.coin + c.message }), undefined, { sansCoin: true });
+  throw new Error(`Aucun écran ne montre la disposition « ${disposition} »`);
 }

@@ -4,15 +4,14 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
+import { bandeTriggeredTest, resolveFlowTest } from './triggeredTest';
 import {
-  bandeTriggeredTest,
   frozenOpposedBatchStep,
-  resolveFlowTest,
   rollFrozenOpposedAttacker,
   sujetDeLOpposition,
   surLeDRDuJeteur,
   type TestAEnjeu,
-} from './triggeredTest';
+} from './jetDuTestDeclenche';
 import { runFlow } from '../effets/effets';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';

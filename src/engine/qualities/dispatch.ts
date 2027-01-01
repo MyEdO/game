@@ -64,6 +64,8 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
+  /** La forme de l'arme, à défaut celle de sa fiche (`trappingId`), lue par `selonLObjet`. */
+  shape?: Weapon['shape'];
   /** L'état de l'objet (`ItemInstance.etat`), lu par `selonLObjet`. */
   etat?: { id: string };
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
@@ -266,8 +268,9 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
   const genre = w.kind ?? w.type;
   const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
+  const forme = w.shape?.id ?? entreeDe('trappings', w.trappingId, cat)?.shape?.id;
   return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
-    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
+    && (c.formes === undefined || c.formes.some((f) => f === forme)) && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les

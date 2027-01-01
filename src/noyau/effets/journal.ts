@@ -9,6 +9,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { ev } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import type { EntreeDuJournal } from '../../engine/journal';
+import { refermer } from '../stateFields';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -63,7 +64,7 @@ export function pushReveal(
 export function drainPendingLog(get: Get, set: SetFn): CombatEvent[] {
   const q = get().pendingLogQueue;
   if (!q.length) return [];
-  set({ pendingLogQueue: [] });
+  set(refermer('pendingLogQueue'));
   return q.map((e) => ev('detail', e.entree, e.cid));
 }
 

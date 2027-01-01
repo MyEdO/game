@@ -11,7 +11,9 @@ import {
   categorieOfferte,
   categoriesFiltrees,
   compendium,
+  entreeEpinglee,
   entreeMontree,
+  montreeEpinglee,
   entreesListees,
   ouvrirLeCompendium,
   resultatsDeLaRecherche,
@@ -54,7 +56,7 @@ const livreDuCoeur = (id: string, abbr: string, coeur: Coeur) => ({ id, type: 'b
 const au4e = { book: 'livre-4e', page: 1 } as const;
 const au5e = { book: 'livre-5e', page: 1 } as const;
 const talent = (id: string, label: string, src: typeof au4e | typeof au5e, editionExclusive?: true) =>
-  ({ id, type: 'talents', label, max: 1, test: null, source: src, ...(editionExclusive ? { editionExclusive } : {}) }) as const;
+  ({ id, type: 'talents', label, max: 1, source: src, ...(editionExclusive ? { editionExclusive } : {}) }) as const;
 const carriere = { type: 'careers', class: { id: 'citadins' }, source: au4e } as const;
 const PAR_EDITION = catalogueDeTest({
   'books.json': [livreDuCoeur('livre-4e', 'L4', '4e'), livreDuCoeur('livre-5e', 'L5', '5e')],
@@ -88,6 +90,30 @@ describe('l’historique des entrées montrées', () => {
     const bifurque = jouer(avant, { geste: 'montrer', id: 'marchandage-4e' });
     expect(bifurque.historique.entrees.map((e) => e.id)).toEqual(['calibrage', 'marchandage-4e']);
     expect(jouer(bifurque, { geste: 'suivant' }).refus).toBe('Aucune entrée n’a été montrée après celle-ci.');
+  });
+});
+
+describe('l’épingle', () => {
+  const CALIBRAGE = { categorie: 'skills', id: 'calibrage' };
+  const surLaForce = () => jouer(ouvert(null), { geste: 'suivre', ...CALIBRAGE }, { geste: 'epingler' }, { geste: 'suivre', categorie: 'characteristics', id: 'force' });
+  it('l’entrée montrée s’épingle et reste quand une autre se montre ; une autre épinglée prend sa place ; détachée, plus rien', () => {
+    const s = surLaForce();
+    expect([s.epinglee, entreeEpinglee(s)?.id, entreeMontree(s)?.id, montreeEpinglee(s)]).toEqual([CALIBRAGE, 'calibrage', 'force', false]);
+    expect(montreeEpinglee(jouer(s, { geste: 'precedent' }))).toBe(true);
+    expect(jouer(s, { geste: 'epingler' }).epinglee).toEqual({ categorie: 'characteristics', id: 'force' });
+    expect(jouer(s, { geste: 'detacher' }).epinglee).toBeNull();
+  });
+  it('sans entrée montrée ni épinglée, elle refuse', () => {
+    expect(jouer(ouvert(null), { geste: 'epingler' }).refus).toBe('Montrez d’abord l’entrée à épingler.');
+    expect(jouer(ouvert(null), { geste: 'detacher' }).refus).toBe('Aucune entrée n’est épinglée.');
+  });
+  it('l’épinglée suit l’entrée que l’atelier renomme, et tombe avec celle qu’il supprime', () => {
+    const issue = (enCours: 'enregistrer' | 'supprimer', id: string) => {
+      const s = jouer(ouvert(null), { geste: 'suivre', ...CALIBRAGE }, { geste: 'epingler' }, { geste: 'modifier' });
+      return jouer({ ...s, atelier: { ...s.atelier!, entree: { ...s.atelier!.entree, id }, enCours } }, { geste: 'enregistrement', reussi: true }).epinglee;
+    };
+    expect(issue('enregistrer', 'calibrage-fin')).toEqual({ categorie: 'skills', id: 'calibrage-fin' });
+    expect(issue('supprimer', 'calibrage')).toBeNull();
   });
 });
 

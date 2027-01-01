@@ -7,7 +7,7 @@
 export { ecartsDeCleDElement, type CodeDEcartDeCle } from './apparence/cleDElement';
 export { emplacementDePiece, estEmplacement } from './apparence/gardeRobe';
 export { FIRE_ARCS, type FireArc } from '../engine/types';
-export type { Season } from '../engine/travelStages';
+export type { Season } from '../engine/saisons';
 export { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 export { type Maniement } from '../data/schemas/grammaire/valeurs/enums';
 export { matieresDeDecor } from './monde/volume/matieres';

@@ -20,7 +20,7 @@ import {
 } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { REGLAGE_DU_TOUR } from '../contenu';
+import { REGLAGES } from '../contenu';
 import { brouillonLeve, leverLeMembre, ouvrir, RICHESSE_DU_BANC } from '../partie';
 
 /** Les PX crédités au héros bâti, donnée de la sonde. */
@@ -55,12 +55,16 @@ const colonneDe = (espece: string): string[] => colonneNommee(espece).flatMap((i
 const offertesDuLivre = (cat: Catalogue): string[] =>
   especesOffertes(newDraft(0, cat), cat).map((e): string => e.id).filter((id) => ESPECES_DU_LIVRE.includes(id));
 
-/** Le brouillon `d` après le tirage `id` de sa page de l'identité, que la page doit offrir, levé dans la partie de `o`
- *  (`leverLeTirage`). */
+/** Les traits du physique que le joueur choisit à la page de l'identité. CRB 006 l.21 */
+const PHYSIQUE = ['reglerLAge', 'reglerLaTaille', 'choixYeux', 'choixCheveux'];
+
+/** Le brouillon `d` après le geste ou la première option du choix `id` de sa page de l'identité, que la page doit offrir,
+ *  levé dans la partie de `o` (`leverLeTirage`). */
 function presser(o: ReturnType<typeof ouvrir>, d: CreatorDraft, id: string): CreatorDraft {
   const r = rubriquesDeLaPage(d, 'details', {}, o.partie.etat().catalogue).find((x) => x.id === id);
-  if (r?.genre !== 'geste') throw new Error(`La page de l’identité doit offrir le geste « ${id} »`);
-  return o.partie.leverLeTirage(d, r.geste);
+  const geste = r?.genre === 'geste' ? r.geste : r?.genre === 'choix' ? r.options[0]?.geste : undefined;
+  if (!geste) throw new Error(`La page de l’identité doit offrir « ${id} »`);
+  return o.partie.leverLeTirage(d, geste);
 }
 
 describe('les espèces du livre Peuples du bestiaire', () => {
@@ -70,7 +74,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(o, d, id), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
+      const brouillon = ['nom', ...PHYSIQUE].reduce((d, id) => presser(o, d, id), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
       expect(brouillon.procedure).toBe('5e');
       expect(brouillon.speciesId).toBe(espece);
       leverLeMembre(o, brouillon);
@@ -109,9 +113,9 @@ describe('les espèces du livre Peuples du bestiaire', () => {
         expect(races === undefined || races.some((r) => r === race), `${carriere} fermée à la race ${race}`).toBe(true);
         expect(carriereSousLEdition(carriere, cat), `${carriere} sans carrière sous l’édition de la partie`).toBeDefined();
       }
-      for (let i = 0; i < 12 && o.partie.etat().party.length < 3 + REGLAGE_DU_TOUR.lieutenants!.fondation; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
+      for (let i = 0; i < 12 && o.partie.etat().party.length < 3 + REGLAGES.tour.lieutenants!.fondation; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
       const [chef, ...suivants] = o.partie.etat().party;
-      const hommesDeMain = suivants.slice(REGLAGE_DU_TOUR.lieutenants!.fondation);
+      const hommesDeMain = suivants.slice(REGLAGES.tour.lieutenants!.fondation);
       expect(hommesDeMain.length, 'la bande n’a levé aucun homme de main').toBeGreaterThan(0);
       for (const membre of [chef!, ...suivants]) {
         expect(membre.species).toBe(espece);

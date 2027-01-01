@@ -81,7 +81,7 @@ const COLONNES_DES_POSSESSIONS: Record<string, readonly string[]> = {
 const AUTRES_OBJETS = 'Autres objets';
 
 /** Le libellé de chaque pièce de la bourse, sous son champ. MyEdO/game#5816 */
-const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], [abrege: string, nom: string]> = { or: ['CO', 'Couronnes d’or'], argent: ['pa', 'Pistoles d’argent'], cuivre: ['s', 'Sous de cuivre'] };
+const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], string> = { or: 'Couronnes d’or', argent: 'Pistoles d’argent', cuivre: 'Sous de cuivre' };
 
 /** La clé d'une possession dans ses attributs : son objet du catalogue, sinon son texte. */
 export const cleDePossession = (p: Pick<PossessionDuPersonnage, 'id' | 'texte'>): string => (p.id ? `id:${p.id}` : `texte:${p.texte}`);
@@ -300,10 +300,8 @@ function possessions(e: Atelier): DonneesDuCatalogue<'possessions'> {
 
 function bourse(e: Atelier): DonneesDuCatalogue<'bourse'> {
   const { ecrite, fiche } = bourseDuPersonnage(e.ent);
-  const pieces = SORTES_DE_PIECES.map(([sorte, cle]) => {
-    const [abr, nom] = PIECES_DE_LA_BOURSE[sorte];
-    return { sorte, cle, abr, nom, valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]) };
-  });
+  const pieces = SORTES_DE_PIECES.map(([sorte, cle]) =>
+    ({ sorte, cle, nom: PIECES_DE_LA_BOURSE[sorte], valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]) }));
   return [pieces, refusDeTirerLaBourse(e.ent)];
 }
 

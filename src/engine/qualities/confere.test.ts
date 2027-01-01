@@ -20,7 +20,7 @@ const cat = catalogueDeTest({
     q('remede-738', { specsSource: 'remedes', passive: [{ op: 'suppressSymptom', symptom: { id: '$arg' } }] }), q('relique-738', { confere: [{ id: 'remede-738', arg: 'toux-738' }] }),
     q('fracas-738', { confere: [{ id: 'impact-738' }, { id: 'defaut-738' }] }),
   ] as never,
-  'symptoms.json': ['toux-738', 'fievre-738'].map((id) => ({ id, type: 'symptoms', label: id, desc: '', groupeDeRemede: true, source: { book: 'livre-de-base', page: 1 } })) as never,
+  'symptoms.json': ['toux-738', 'fievre-738'].map((id) => ({ id, type: 'symptoms', label: id, desc: '', source: { book: 'livre-de-base', page: 1 } })) as never,
 });
 const lues = (qualities: QualityInstance[], retraits: { removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[] } = {}) =>
   resolveQualities({ qualities, ...retraits }, cat).map((r) => [r.id, r.indice]);

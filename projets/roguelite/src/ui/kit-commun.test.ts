@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { retoucherLeRang } from '../../../../hotes/pions/aventure.testkit';
-import { rangDeLEntite } from '../../../../hotes/kit/elements';
+import { retoucherLeRang } from '../../../../hotes/ancien/aventure.testkit';
+import { rangDeLEntite } from '../../../../hotes/ancien/elements';
 import { dessinsDeLaPage } from '../../../../hotes/pions/page';
 import * as J from '../jeu';
 import { panneauDeService } from './services';

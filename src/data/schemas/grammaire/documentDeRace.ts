@@ -83,6 +83,25 @@ export const tableauDesYeuxSchema = nommerChamps(z.strictObject({
 });
 export type TableauDeCouleurDeRace = z.output<typeof tableauDeCouleurSchema>;
 
+/** Une couleur que la fiche d'une espèce propose. CRB 008 l.49-51 */
+const couleurProposeeSchema = nommerChamps(z.strictObject({
+  id: z.string(), label: z.string().min(1), couleur: ref('material', undefined, 'couleur'),
+}), {
+  id: { label: 'identifiant' }, label: { label: 'couleur' },
+  couleur: { label: 'Couleur du nuancier', hint: 'La couleur que porte la figurine de qui la choisit' },
+});
+
+/** Ce que la fiche d'une espèce propose au joueur qui choisit l'âge et l'apparence de son personnage. CRB 006 l.21 ;
+ *  CRB 008 l.45-51 */
+export const physiqueProposeSchema = nommerChamps(z.strictObject({
+  age: tirageSchema,
+  taille: tirageSchema,
+  yeux: listeCle(couleurProposeeSchema, 'id'),
+  cheveux: listeCle(couleurProposeeSchema, 'id'),
+}), {
+  age: { label: 'Âge' }, taille: { label: 'Taille', hint: 'En cm' }, yeux: { label: 'Couleur des yeux' }, cheveux: { label: 'Couleur des cheveux' },
+});
+
 /** Suffixes patronymiques sexués d'une race. LDB 06 l.311-317 */
 export const suffixesPatronymiquesSchema = nommerChamps(z.strictObject({
   M: z.array(z.string()),

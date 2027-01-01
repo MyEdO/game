@@ -38,7 +38,6 @@ import {
   type GateDeMain,
   type Main,
   type ConditionId,
-  type RaisonDuRetrait,
   modificateurDeDifficulte,
   type ReverseQuery,
   type ContexteDeTest,
@@ -48,6 +47,7 @@ import {
   type HitLocation,
   type Weapon,
 } from './types';
+import type { RaisonDuRetrait } from './raisonsDePresence';
 import {
   evalCondition,
   flowLitLaCondition,
@@ -90,11 +90,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { EnvironnementDeScene, GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { ligneDeLaPosture } from './reglesChiffrees';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { bonusDe, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { trouveDans } from './milieux';
@@ -496,7 +497,7 @@ const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', portant, cat)?.effects?.some(({ tousLes, flow }) => {
     if (tousLes == null || flow.kind !== 'test') return false;
     const porte = flow.test.when; // lecture déclarée : la porte AUTHORÉE nomme l'État dont la pose ouvre le compte, aucun Test ne se décide ici
-    return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && 'etat' in c.subject && c.subject.etat === id);
+    return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && typeof c.subject === 'object' && 'etat' in c.subject && c.subject.etat === id);
   });
 
 /** Le verrou que `pose` met sur chacun de ses pions, `undefined` sans verrou. CRB 038 l.114, l.170, l.172 */
@@ -1499,12 +1500,12 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
   });
 }
 
-/** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
- *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
+/** Ce que les effets actifs (`drDesEffets`), les crans de Difficulté des passifs (`cransPassifs`) et, en défense, la posture
+ *  (`ligneDeLaPosture`) de `c` ajoutent à son Test `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
 export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
   const ctx = contexteDesEtats(c, sujet, sujet.sense, cat);
   const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
-  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
+  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat), sujet.enDefense ? ligneDeLaPosture(c, sujet.skill, cat) : null);
   return lues;
 }
 
@@ -2390,7 +2391,7 @@ export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalo
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`) ou à 0 Blessure, `auteur` en est
- *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas, et `source`, à 0 Blessure, en est la
+ *  l'auteur (`misHorsDeCombatPar`), celui qui l'a mis à 0 Blessure quand le chemin n'en a pas, `null` sinon, et `source`, à 0 Blessure, en est la
  *  cause (`reduitAZero`). #5347 ; #5578 ; EDOC 104 l.52 */
 export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), { cause, source }: { cause?: 'maladresseDeSoin'; source?: EffectSource } = {}): T {
   const avant = isOutOfAction(c, cat);
@@ -2406,7 +2407,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     c.soinRencontreUtilise = false;
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
-  if (!avant && (isOutOfAction(c, cat) || (pb != null && pb > 0 && c.wounds.current <= 0))) c.misHorsDeCombatPar = auteur;
+  if (!avant && (isOutOfAction(c, cat) || (pb != null && pb > 0 && c.wounds.current <= 0))) c.misHorsDeCombatPar = auteur ?? (pb != null && pb <= 0 ? c.misHorsDeCombatPar ?? null : null);
   if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source: structuredClone(source) } : {}; // #2097
   return issue;
 }
@@ -2453,7 +2454,7 @@ export function rentrerDansLaRencontre(c: Combatant): void {
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
 export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'endurance', cat));
+  return bonusDe(c, 'endurance', undefined, cat);
 }
 
 /** Condition de mort lente : LDB 18 l.34, l.344 */

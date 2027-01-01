@@ -1,0 +1,2138 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "f19ecab2ee2e37eefcc3bcece7031c90dc8e7fe2"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les cages sont toujours fermées à clé ; Wolfgang possède le seul trousseau et ne laisse jamais sortir sa ménagerie tant qu'elle respire.",
+      "ref": [
+        "EDOC 128 l.9"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les employés manipulent les animaux sans contact physique et n'ont pas besoin d'entrer dans les cages.",
+      "ref": [
+        "EDOC 128 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "L'ordre de la caravane est toujours le même : chariot de Wolfgang, chariot à bagages, cages, couchages, troupeau ; en spectacle, les chariots forment un fer à cheval avec le chariot de Wolfgang en guichet.",
+      "ref": [
+        "EDOC 129 l.5"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les travailleurs ne font jamais de feu de camp : un feu ouvert alarmerait les hommes-bêtes de Khorne.",
+      "ref": [
+        "EDOC 129 l.9"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Il n'y a aucun moyen d'éliminer la Marque du Chaos de l'or tiré de la peau de la Bête impériale ; fondu avec un autre or, il souille tous les moulages.",
+      "ref": [
+        "EDOC 136 l.9"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Wolfgang n'est pas mauvais : il respecte toujours sa parole une fois donnée et la souffrance inutile le dérange.",
+      "ref": [
+        "EDOC 145 l.46"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Wolfgang, s'il croise le fer avec les Personnages, sera un adversaire froid et posé et « doit être joué ainsi ».",
+      "ref": [
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Accroche « Lettre à un Ami » : la lettre doit être trouvée à l'insu de Wolfgang (« Le seul problème est de trouver la lettre à l'insu de Wolfgang »).",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Accroche « Un cultiste accompli » : les lettres doivent être produites avant que les magistrats ne rendent leur jugement final, condition posée au paiement, alors que tous les chariots sont sous clé et que personne ne peut s'en approcher.",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Rencontre du convoi sur la route",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette courte rencontre sur la route peut être insérée au milieu d'une aventure. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 125 l.5",
+        "EDOC 126 l.7",
+        "EDOC 126 l.19"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Faire la connaissance de Wolfgang, de sa troupe et de sa ménagerie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette présentation ; le texte décrit Wolfgang, son équipe et les spécimens.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 127 l.5",
+        "EDOC 127 l.9",
+        "EDOC 127 l.14"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Les chariots : cages, voiture de Wolfgang, chariots des travailleurs et des bagages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette description des véhicules.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 128 l.5",
+        "EDOC 128 l.11",
+        "EDOC 128 l.22",
+        "EDOC 128 l.24"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Comment la ménagerie est tolérée dans l'Empire (encart, licence impériale)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Encart explicatif (« Vous vous demandez peut-être… ») qu'aucun passage ne dit obligatoire ou optionnel.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 128 l.14",
+        "EDOC 128 l.18"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Marche et campement de nuit avec la caravane",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'ordre de marche ni le campement.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 129 l.5",
+        "EDOC 129 l.7"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Les livres, licences et fioles de Wolfgang",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la découverte de ces objets.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 130 l.5",
+        "EDOC 130 l.16",
+        "EDOC 130 l.18",
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Le spectacle : visite de la collection des cinq cages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite ; le texte décrit les occupants de chaque cage.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDOC 131 l.5",
+        "EDOC 132 l.7",
+        "EDOC 133 l.5",
+        "EDOC 134 l.5",
+        "EDOC 135 l.5",
+        "EDOC 136 l.5",
+        "EDOC 137 l.5"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Accroche « Lettre à un Ami » : mettre la main sur une lettre transportée par Wolfgang",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les propositions ci-dessous sont des façons d'introduire la ménagerie » ; « Les personnages peuvent être amenés à essayer… »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 139 l.5",
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Accroche « Tout le plaisir de la foire » : sauver la femme dans les caves",
+      "statut": "optionnel",
+      "preuveDuStatut": "« La ménagerie peut être utilisée de plusieurs façons… Les propositions ci-dessous… »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 140 l.5",
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Accroche « Au vol ! » : vols, mort de l'homme le plus riche et traque des jumeaux",
+      "statut": "optionnel",
+      "preuveDuStatut": "Proposition parmi les accroches ; « Wolfgang n'a pas besoin d'être aussi inoffensif. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 141 l.5",
+        "EDOC 141 l.7",
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Accroche « Un cultiste accompli » : récupérer lettres et livres avant le jugement",
+      "statut": "optionnel",
+      "preuveDuStatut": "Proposition parmi les accroches ; « Wolfgang peut aussi avoir des ennemis… »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 142 l.5",
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Accroche « Le pot de miel » : les Personnages dénoncés aux répurgateurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "Proposition parmi les accroches ; « Il se pourrait bien, alors, que les Personnages soient secrètement dénoncés ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 143 l.5",
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Suggestion : les skavens attaquent le campement pour libérer Rassarak",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Rassarak n'est pas forcément la pauvre créature aveugle qu'il semble être : il pourrait être… »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Suggestion : Mamie Haller vraie sorcière, potions mortelles et chasseurs de primes",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Mamie Haller pourrait être une vraie sorcière et une praticienne de la magie. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 144 l.7"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Utiliser la ménagerie comme simple rencontre étrange, ou y installer des PNJ alliés ou ennemis potentiels pour les Personnages.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 125 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "La ménagerie peut remplacer ou étendre la Zoocopée du Docteur Malthusius à Bögenhafen.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 127 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "D'autres idées des accroches peuvent justifier l'existence de la ménagerie.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 128 l.20"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "La ménagerie s'emploie comme base d'une petite aventure, rencontre fortuite ou sous-intrigue : les accroches sont au choix.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 138 l.5"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Wolfgang peut ne pas être inoffensif (il fait voler les jumeaux).",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 141 l.5",
+        "EDOC 141 l.9"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les Personnages pourraient être secrètement dénoncés et harcelés par des répurgateurs, sans forcément comprendre que Wolfgang en est la cause.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Si le MJ juge le piège trop évident, le seul informateur de la chasse aux sorcières est Benbow.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 143 l.16"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Rassarak pourrait être un puissant voyant et prophète skaven que ses adeptes viennent libérer.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Mamie Haller pourrait être une vraie sorcière préparant des potions d'amour mortelles.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 144 l.7"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les poudres, potions et charmes de Mamie sont bidons, mais à la discrétion du MJ certains peuvent avoir des effets imprévus.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDOC 145 l.142"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Wolfgang n'hésite pas à fuir et peut alors devenir un ennemi récurrent.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "« Lettre à un Ami » : le livre ne dit pas qui pousse les Personnages à prendre la lettre ; il énumère les intéressés possibles (maîtres de la guilde, surveillance de la ville, autorités impériales, rivaux commerciaux du marchand).",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "« Tout le plaisir de la foire » : le fuyard est seulement « un des hommes-bêtes » ; le livre ne dit pas lequel des spécimens s'échappe.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 140 l.5"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les inscriptions peintes sur les auvents (fournisseur des têtes couronnées) suggèrent pourquoi le convoi voyage en sécurité.",
+      "ref": [
+        "EDOC 126 l.7",
+        "EDOC 126 l.13"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Magnus, trop bien habillé et raffiné pour un travailleur manuel et jouant le « vétérinaire », trahit une autre fonction.",
+      "ref": [
+        "EDOC 127 l.9"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les notes et marginalia de Magnus et Wolfgang dans le traité sur le Chaos, et le journal sur les hommes-bêtes.",
+      "ref": [
+        "EDOC 130 l.9",
+        "EDOC 130 l.11"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Le traité annoté sur la malepierre, dont toutes les recettes l'emploient.",
+      "ref": [
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les quatre fioles de « malacide », accablantes si leur existence était connue.",
+      "ref": [
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Les lettres cachées dans le compartiment au-dessus de l'essieu arrière de la cage d'Urzo.",
+      "ref": [
+        "EDOC 139 l.5"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "La piste des vols peut être remontée des jumeaux jusqu'à Wolfgang, au prix d'un défi.",
+      "ref": [
+        "EDOC 141 l.11"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Les lettres et livres dans la voiture de Wolfgang, dont des attestations d'ecclésiastiques, prouvent son innocence.",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Rassarak, pourtant aveugle, semble fixer dans le public les individus probablement corrompus.",
+      "ref": [
+        "EDOC 143 l.12"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "La roulotte contient des livres et des livres de codes (possessions de Wolfgang).",
+      "ref": [
+        "EDOC 145 l.44"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "La peinture écaillée du convoi et les vêtements propres mais rapiécés et démodés de Wolfgang : ses jours prospères sont passés, ce qui mène à ses ennuis d'argent (mobile des vols dans « Au vol ! »).",
+      "ref": [
+        "EDOC 127 l.7",
+        "EDOC 145 l.9",
+        "EDOC 141 l.9"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Urzo a l'air miteux et malade depuis un certain temps : signe de la carence que Wolfgang n'a pas comprise.",
+      "ref": [
+        "EDOC 132 l.5"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "« Au vol ! » : les deux victimes sont retrouvées mortes dans une pièce fermée (de l'intérieur pour le notable), et le butin se compose d'objets brillants et de papiers légers, ce qui oriente vers de très petits coupables.",
+      "ref": [
+        "EDOC 141 l.7",
+        "EDOC 141 l.9",
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Le bâton de sorcier de Wolfgang, qu'il n'a habituellement pas sur lui, trahit sa vraie nature de sorcier.",
+      "ref": [
+        "EDOC 145 l.44"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Magnus est un Maître du savoir qui étudie la ménagerie en échange du maintien en vie des hommes-bêtes.",
+      "ref": [
+        "EDOC 127 l.9"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Un des spécimens n'est pas un véritable homme-bête : Rassarak est un skaven aveugle au pelage blanc.",
+      "ref": [
+        "EDOC 127 l.14"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Wolfgang détient une licence authentique au sceau de Karl Franz, et la protection d'anciens pactes nains via Magnus.",
+      "ref": [
+        "EDOC 128 l.18"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Un coffre en fer intégré au plancher de la voiture de Wolfgang renferme les fonds du carnaval.",
+      "ref": [
+        "EDOC 128 l.11"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Urzo dépérit parce qu'il lui faut de la chair humaine, ce que Wolfgang n'a pas compris.",
+      "ref": [
+        "EDOC 132 l.5"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Rassarak attend patiemment une occasion de s'échapper.",
+      "ref": [
+        "EDOC 133 l.5"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "La fourrure d'or de la Bête impériale a une grande valeur mais porte une Corruption.",
+      "ref": [
+        "EDOC 136 l.7",
+        "EDOC 136 l.9"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Variante « Au vol ! » : Wolfgang, à court d'argent, fait voler les jumeaux, dressés à rapporter objets brillants et papiers.",
+      "ref": [
+        "EDOC 141 l.9"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Variante « Un cultiste accompli » : le répurgateur est malhonnête et convoite les biens de Wolfgang, surtout la peau de la Bête impériale.",
+      "ref": [
+        "EDOC 142 l.11"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Variante « Le pot de miel » : le spectacle est un piège ; Wolfgang sert d'appât aux répurgateurs et inquisiteurs et leur envoie des rapports.",
+      "ref": [
+        "EDOC 143 l.5",
+        "EDOC 143 l.7",
+        "EDOC 143 l.9"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Variante « Le pot de miel » : Wolfgang, Mamie Haller et Benbow connaissent le véritable objectif du carnaval et surveillent le public.",
+      "ref": [
+        "EDOC 143 l.12"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Wolfgang est un espion spécialisé dans les « enquêtes commerciales » pour des familles nobles et des guildes, et ne révèle rien de cet aspect.",
+      "ref": [
+        "EDOC 145 l.25"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Les charmes et potions de Mamie Haller sont totalement factices.",
+      "ref": [
+        "EDOC 145 l.128"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Benbow a saisi l'occasion de partir avant que ses anciens soldats ne le retrouvent, après un désastre comme capitaine.",
+      "ref": [
+        "EDOC 145 l.112"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Wolfgang est un véritable sorcier (Magie des Arcanes, Métal), alors que son spectacle de magie n'est que de la prestidigitation et que les talents qu'il affiche sont seulement « ceux qu'il choisit de divulguer ».",
+      "ref": [
+        "EDOC 145 l.30",
+        "EDOC 145 l.38",
+        "EDOC 145 l.42",
+        "EDOC 128 l.24",
+        "EDOC 127 l.5"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Wolfgang sert de coursier discret à des clients secrets ; dans l'accroche « Lettre à un Ami », une des missives désigne tous les officiels de la Guilde de Nuln soudoyés par l'agent d'un marchand tiléen.",
+      "ref": [
+        "EDOC 139 l.5",
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "La férocité d'Urzo devant la foule n'est qu'une comédie, qui lui vaut de plus grosses rations.",
+      "ref": [
+        "EDOC 132 l.7",
+        "EDOC 132 l.9"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "Wolfgang est tout à fait capable de disséquer un être vivant au nom de la connaissance.",
+      "ref": [
+        "EDOC 145 l.46"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Wolfgang quitte la ville avant l'arrivée des répurgateurs qui le traquent.",
+      "condition": "« juste avant qu'ils n'aient vent de sa position »",
+      "ref": [
+        "EDOC 128 l.18"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Urzo entre en frénésie.",
+      "condition": "« il a 25% de chances d'entrer en frénésie si quelqu'un les attaque » (le personnel de la ménagerie)",
+      "ref": [
+        "EDOC 132 l.9"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Rassarak tente de s'échapper.",
+      "condition": "« il attend patiemment une bonne occasion pour s'échapper »",
+      "ref": [
+        "EDOC 133 l.5"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Un homme-bête s'échappe et disparaît dans les caves d'un manoir avec une jeune femme ; les villageois parlent de lynchage.",
+      "condition": "« Lors d'une foire »",
+      "ref": [
+        "EDOC 140 l.5"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Une série de vols frappe les habitants et le capitaine du Guet met le marché en main aux Personnages.",
+      "condition": "« La foire est arrivée en ville »",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "L'homme le plus riche de la localité est retrouvé mort dans sa chambre fermée de l'intérieur ; les habitants accusent les Personnages.",
+      "condition": "« La nuit suivante »",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Wolfgang envoie les jumeaux assassiner le capitaine du Guet.",
+      "condition": "« Si les Personnages approchent trop de la vérité »",
+      "ref": [
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Les magistrats rendent leur jugement final tandis que le répurgateur les harangue et fait édifier un bûcher.",
+      "condition": "Les lettres doivent être produites « avant que les magistrats ne rendent leur jugement final »",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Un répurgateur (ou quelqu'un de plus expérimenté) se met à traquer les Personnages dénoncés par Wolfgang.",
+      "condition": "« pour leur intérêt trop vif en ce qui concerne les affaires de Wolfgang », même s'ils ont été très discrets",
+      "ref": [
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Des skavens se rassemblent dans les bois, prêts à attaquer et libérer Rassarak.",
+      "condition": "« Alors que les Personnages se voient offrir la possibilité de camper avec le carnaval »",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Wolfgang est accusé de sorcellerie par un répurgateur et jeté en prison ; il engage alors les Personnages pour prouver son innocence.",
+      "condition": "Accroche « Un cultiste accompli » ; le livre ne donne ni délai ni condition, seulement que le répurgateur est « convaincu que le carnaval est un foyer privilégié du mal partout où il passe »",
+      "ref": [
+        "EDOC 142 l.7",
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Wolfgang supplie les Personnages de descendre dans les caves sauver la femme.",
+      "condition": "Après l'évasion de l'homme-bête « lors d'une foire », quand les habitants décident que « cette histoire est de sa faute »",
+      "ref": [
+        "EDOC 140 l.5",
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Wolfgang envoie des rapports à son « maître » inquisiteur sur les visiteurs de la fête foraine.",
+      "condition": "« régulièrement » ; il « n'est jamais à plus d'une demi-journée d'un inquisiteur »",
+      "ref": [
+        "EDOC 143 l.9"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Wolfgang prend la fuite.",
+      "condition": "« si l'occasion l'exige », lorsqu'il croise le fer avec les Personnages",
+      "ref": [
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Une chèvre vivante est jetée dans la cage des hommes-bêtes de Khorne, sous les yeux de la foule.",
+      "condition": "« à l'heure du repas »",
+      "ref": [
+        "EDOC 134 l.5"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Doktor Wolfgang Hollseher (humain, 39 ans, sorcier)",
+      "role": "Propriétaire et imprésario du Carnaval du Pandémonium, seul détenteur du trousseau des cages ; espion à ses heures ; allié, commanditaire ou adversaire selon l'accroche.",
+      "motivation": "Animé par le besoin de comprendre, les causes autant que les effets ; curieux des gens mais discret. Respecte sa parole, la souffrance inutile le dérange, mais il peut sembler très cruel quand son travail est en jeu ; adversaire froid et posé, qui n'hésite pas à fuir.",
+      "ref": [
+        "EDOC 127 l.5",
+        "EDOC 128 l.9",
+        "EDOC 145 l.7",
+        "EDOC 145 l.25",
+        "EDOC 145 l.30",
+        "EDOC 145 l.46",
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Magnus Bugman (nain, 104 ans, Maître du savoir)",
+      "role": "« Vétérinaire » de la ménagerie, qu'il étudie ; conduit le chariot à bagages.",
+      "motivation": "Maintient les hommes-bêtes en vie en échange du droit de les étudier ; amer et sur la défensive sur la valeur de l'érudition, prompt à s'offusquer, ignore qui il juge idiot.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 128 l.24",
+        "EDOC 145 l.64",
+        "EDOC 145 l.67"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Benbow, le vieux loup de mer (Albion, 60 ans)",
+      "role": "Principal assistant de Wolfgang, il commande les gardiens et maîtres-chiens ; variante : seul informateur de la chasse aux sorcières.",
+      "motivation": "Parti d'Albion en quête d'aventure, échec comme capitaine et fuite devant ses anciens soldats ; peu d'amour pour les imbéciles et ceux qui trafiquent avec le Chaos.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 145 l.110",
+        "EDOC 145 l.112",
+        "EDOC 143 l.16"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "« Mamie » Haller (75 ans)",
+      "role": "Cuisinière de l'équipe, diseuse de bonne aventure à la foire, vendeuse de charmes factices, conduit la voiture des travailleurs ; variante : vraie sorcière.",
+      "motivation": "Après une vie de pauvreté, veut que cette vie rentable dure « jusqu'au bout ».",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 128 l.22",
+        "EDOC 145 l.128",
+        "EDOC 144 l.7"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Grand Anders",
+      "role": "Employé de la ménagerie (gardien / maître-chien) ; de taille moyenne, très corpulent.",
+      "motivation": "Commune au personnel : une vie plus facile et lucrative que la ferme, voir le monde, se sentir supérieur aux spectateurs.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 145 l.149",
+        "EDOC 145 l.155"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Petit Anders",
+      "role": "Employé ; grand et nerveux ; s'occupe des animaux domestiques avec Magda.",
+      "motivation": "Commune au personnel : une vie plus facile et lucrative que la ferme, payée en espèces, et l'aventure.",
+      "ref": [
+        "EDOC 128 l.26",
+        "EDOC 145 l.149",
+        "EDOC 145 l.155"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Bertoldo",
+      "role": "Employé ; mieux habillé et plus sociable que les autres.",
+      "motivation": "Commune au personnel : une vie plus facile et lucrative que la ferme, voir le monde.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 145 l.149",
+        "EDOC 145 l.155"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Ivan",
+      "role": "Employé ; en couple avec Magda, maussade mais travailleur, père de Mikhaïl.",
+      "motivation": "Commune au personnel : une vie plus facile et lucrative que la ferme.",
+      "ref": [
+        "EDOC 145 l.149",
+        "EDOC 145 l.155"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Magda",
+      "role": "Employée ; en couple avec Ivan, maussade mais travailleuse ; s'occupe des animaux domestiques.",
+      "motivation": "Commune au personnel : une vie plus facile et lucrative que la ferme.",
+      "ref": [
+        "EDOC 128 l.26",
+        "EDOC 145 l.149",
+        "EDOC 145 l.155"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Mikhaïl",
+      "role": "Fils d'Ivan et Magda, début d'adolescence ; se tient à l'écart.",
+      "motivation": "A peur des hommes-bêtes.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 145 l.149"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Urzo (cage 1)",
+      "role": "Le plus grand homme-bête, vieux et passif, qui joue la férocité devant la foule.",
+      "motivation": "Sait qu'être féroce avec mesure lui vaut de plus grosses rations ; voit le personnel comme une source de nourriture, 25 % de chances de frénésie si on l'attaque.",
+      "ref": [
+        "EDOC 132 l.7",
+        "EDOC 132 l.9",
+        "EDOC 132 l.5"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Rassarak (cage 2)",
+      "role": "Skaven blanc aveugle, spécimen de prix ; flaire la sympathie pour le Chaos ; variante : voyant et prophète skaven.",
+      "motivation": "Son emprisonnement l'irrite, il attend patiemment une occasion de s'échapper.",
+      "ref": [
+        "EDOC 133 l.5",
+        "EDOC 143 l.12",
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Les trois hommes-bêtes de Khorne (cage 3)",
+      "role": "Bêtes soumises portant la marque du dieu du sang ; leur repas (une chèvre vivante) plaît à la foule.",
+      "motivation": "Assoiffés de sang, prêts à détruire ce qu'ils atteignent ; terrifiés par le feu.",
+      "ref": [
+        "EDOC 134 l.5",
+        "EDOC 134 l.7"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les jumeaux (cage 4)",
+      "role": "Deux minuscules hommes-bêtes ; dans « Au vol ! », les voleurs et éventuels assassins de Wolfgang.",
+      "motivation": "Férocité disproportionnée, nature colérique ; dressés à rapporter objets brillants et papiers contre des restes de nourriture.",
+      "ref": [
+        "EDOC 135 l.5",
+        "EDOC 141 l.9",
+        "EDOC 141 l.13"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "La Bête impériale (cage 4)",
+      "role": "Pièce maîtresse à la fourrure d'or ; sa peau est convoitée (notamment par le répurgateur d'« Un cultiste accompli »).",
+      "motivation": "Le livre ne lui en donne pas ; c'est un enjeu, trop précieux pour être tué.",
+      "ref": [
+        "EDOC 136 l.5",
+        "EDOC 136 l.7",
+        "EDOC 142 l.11"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "La « basse-cour » (cage 5) : tête de chèvre, tête de vache, deux têtes de poulet",
+      "role": "Élément comique de la ménagerie, qui crache du poison.",
+      "motivation": "Le livre n'en donne pas de récit ; leur profil porte Haine (Gardiens).",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 137 l.14"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "L'agent d'un marchand tiléen et les officiels corrompus de la Guilde de Nuln (accroche « Lettre à un Ami »)",
+      "role": "Cibles de la missive que les PJ peuvent être amenés à dérober.",
+      "motivation": "Pots-de-vin versés par l'agent ; maîtres de guilde, Guet, autorités impériales et rivaux du marchand veulent la liste.",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "La jeune femme entraînée dans les caves (accroche « Tout le plaisir de la foire »)",
+      "role": "Victime à secourir.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDOC 140 l.5"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Les villageois de la foire (accroche « Tout le plaisir de la foire »)",
+      "role": "Foule hostile qui accuse Wolfgang.",
+      "motivation": "Désemparés, ils parlent de lyncher ceux qui fréquentent les puissances des ténèbres.",
+      "ref": [
+        "EDOC 140 l.5"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Le capitaine du Guet local (accroche « Au vol ! »)",
+      "role": "Met le marché aux PJ, puis cible d'un assassinat.",
+      "motivation": "Cynique ; veut quelqu'un à traîner devant les magistrats.",
+      "ref": [
+        "EDOC 141 l.7",
+        "EDOC 141 l.11",
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "L'homme le plus riche de la localité (accroche « Au vol ! »)",
+      "role": "Retrouvé mort dans son lit, porte fermée de l'intérieur.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Le répurgateur accusateur (accroche « Un cultiste accompli »)",
+      "role": "Fait emprisonner Wolfgang, met les chariots sous clé, harangue les magistrats et fait dresser un bûcher.",
+      "motivation": "Pas tout à fait honnête : veut contrôler les biens du prévenu, surtout la peau de la Bête impériale ; suspecte quiconque s'associe à Wolfgang.",
+      "ref": [
+        "EDOC 142 l.7",
+        "EDOC 142 l.9",
+        "EDOC 142 l.11"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Les magistrats locaux (accroche « Un cultiste accompli »)",
+      "role": "Juges du procès de Wolfgang.",
+      "motivation": "D'accord avec le répurgateur, convaincus par des « témoignages » de Bretonnie dont ils ignorent la banalité.",
+      "ref": [
+        "EDOC 142 l.7"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Le « maître » inquisiteur de Wolfgang (accroche « Le pot de miel »)",
+      "role": "Reçoit les rapports sur les visiteurs ; jamais à plus d'une demi-journée.",
+      "motivation": "Faire enquêter sur ceux qui montrent trop d'intérêt pour les Ténèbres ; Wolfgang sert d'appât.",
+      "ref": [
+        "EDOC 143 l.5",
+        "EDOC 143 l.7",
+        "EDOC 143 l.9"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Les adeptes skavens de Rassarak (autres suggestions)",
+      "role": "Se rassemblent dans les bois pour attaquer le campement.",
+      "motivation": "Libérer leur voyant, longuement cherché.",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Les chasseurs de primes à la poursuite de Mamie Haller (autres suggestions)",
+      "role": "Poursuivants possibles.",
+      "motivation": "Des morts suspectes et des meurtres liés à ses potions.",
+      "ref": [
+        "EDOC 144 l.7"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Le répurgateur (« ou quelqu'un de plus expérimenté ») qui traque les Personnages (accroche « Le pot de miel »)",
+      "role": "Ennemi implacable lancé contre les Personnages après leur dénonciation secrète.",
+      "motivation": "Aimerait les plonger dans les flammes purificatrices, sur la foi de la dénonciation et indépendamment de toute Corruption réelle.",
+      "ref": [
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Les parties intéressées par la lettre : maîtres de la Guilde de Nuln, surveillance de la ville, autorités impériales, rivaux commerciaux du marchand tiléen (accroche « Lettre à un Ami »)",
+      "role": "Commanditaires ou acquéreurs possibles de la lettre.",
+      "motivation": "Maîtres de la guilde et surveillance de la ville : éradiquer la corruption mondaine ; autorités impériales : expulser les étrangers, surtout les Tiléens ; rivaux : atteindre leurs propres objectifs.",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Les habitants de la ville (accroche « Au vol ! »)",
+      "role": "Victimes des vols, ils accusent les Personnages de la mort de l'homme le plus riche.",
+      "motivation": "Méfiance envers les étrangers : « Les aventuriers causent toujours des problèmes aux gens honnêtes ! »",
+      "ref": [
+        "EDOC 141 l.7",
+        "EDOC 141 l.15"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Une route de l'Empire : rencontre avec le convoi de cinq chars à bœufs et trois caravanes aux couleurs vives.",
+      "ref": [
+        "EDOC 126 l.5",
+        "EDOC 126 l.7",
+        "EDOC 125 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La caravane en marche : ordre des chariots, employés à pied, troupeau de chèvres, oies et poules derrière.",
+      "ref": [
+        "EDOC 129 l.5",
+        "EDOC 128 l.24",
+        "EDOC 128 l.26"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Le terrain de foire : chariots en fer à cheval, celui de Wolfgang à l'ouverture servant de guichet, drapeaux, mât et bannière, estrade du spectacle de magie.",
+      "ref": [
+        "EDOC 129 l.5",
+        "EDOC 128 l.24",
+        "EDOC 128 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Le campement de nuit : charrettes en cercle, dormeurs au milieu, bœufs à proximité, clôtures d'osier, tour de garde, pas de feu de camp.",
+      "ref": [
+        "EDOC 129 l.7",
+        "EDOC 129 l.9",
+        "EDOC 128 l.24"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La voiture personnelle de Wolfgang, fermée à clé : lit, livres, possessions et coffre de fer intégré au plancher au-dessus de l'essieu arrière.",
+      "ref": [
+        "EDOC 128 l.11"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le chariot des travailleurs : auvents couchettes, poêle en fonte, provisions et réserve de bois.",
+      "ref": [
+        "EDOC 128 l.22"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Le chariot à bagages.",
+      "ref": [
+        "EDOC 128 l.24"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Les cinq cages d'exposition sur roues : lourdes cages de fer couvertes de panneaux et d'auvents en route, toujours fermées à clé.",
+      "ref": [
+        "EDOC 128 l.5",
+        "EDOC 128 l.7",
+        "EDOC 128 l.9"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Le compartiment dissimulé au-dessus de l'essieu arrière de la cage d'Urzo, où sont cachées les lettres.",
+      "ref": [
+        "EDOC 139 l.5"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Les caves d'un manoir, qui communiquent avec une série de caves à vin puis des grottes plus anciennes.",
+      "ref": [
+        "EDOC 140 l.5",
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "La ville où la foire est arrivée, théâtre des vols.",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La chambre de l'homme le plus riche, fermée de l'intérieur, où on le retrouve mort.",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "La pièce fermée où le capitaine du Guet est retrouvé mort.",
+      "ref": [
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "La prison où Wolfgang est jeté.",
+      "ref": [
+        "EDOC 142 l.7"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Le lieu du jugement devant les magistrats, et le bûcher en cours d'édification.",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Les chariots mis sous clé par le répurgateur, où il faut récupérer lettres et livres.",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Les bois environnant le campement, où les skavens se rassemblent.",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Bögenhafen : le carnaval peut remplacer ou prolonger la Zoocopée du Docteur Malthusius.",
+      "ref": [
+        "EDOC 127 l.11"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Inscription peinte sur les auvents : « Le Carnaval du Pandémonium et la Ménagerie ambulante des Merveilles du Doktor Wolfgang Hollseher » et les quatre réclames qui suivent.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 126 l.9",
+        "EDOC 126 l.11",
+        "EDOC 126 l.13",
+        "EDOC 126 l.15",
+        "EDOC 126 l.17"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Extrait de la licence au sceau de Karl Franz : « dans un but de castration propagandiste des bêtes de la forêt… », rédigée à l'encre violette.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 128 l.18"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Titre du traité « De l'effet corrosif du Chaos sur les esprits et les corps de ses serviteurs… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 130 l.7"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Titre du « Journal et Notes de Wolfgang sur les hommes-bêtes, leurs comportements répugnants et leurs us contre nature ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 130 l.11"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Citations de Wolfgang (titres de Doktor, voyage, règles du Chaos, questions à l'interlocuteur, réaction au stimulus).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 145 l.13",
+        "EDOC 145 l.15",
+        "EDOC 145 l.17",
+        "EDOC 145 l.19",
+        "EDOC 145 l.21"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Citations de Magnus (opinion erronée, régime de cœurs et de foies, rabrouement d'un spectateur).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 145 l.58",
+        "EDOC 145 l.60",
+        "EDOC 145 l.62"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Citations de Benbow (son époque, prudence avec les bêtes, les petits pires que les adultes, les batailles en mer).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 145 l.102",
+        "EDOC 145 l.104",
+        "EDOC 145 l.106",
+        "EDOC 145 l.108"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Citations de Mamie Haller (le feu, le travail, les personnes âgées).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 145 l.122",
+        "EDOC 145 l.124",
+        "EDOC 145 l.126"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Citation du personnel : « Ne mets pas tes doigts là-dedans… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 145 l.153"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Arrivée du convoi : chars renforcés, caravanes colorées, précieux ou dangereux ; même les bandits les laissent tranquilles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 126 l.7",
+        "EDOC 126 l.19"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Présentation de la troupe et de ses talents proclamés, peinture écaillée qui trahit des jours meilleurs.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 127 l.5",
+        "EDOC 127 l.7",
+        "EDOC 127 l.9"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Vue d'ensemble des douze spécimens et de l'errance d'une ménagerie vieillissante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 127 l.14",
+        "EDOC 127 l.18"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Description des véhicules : cages aux roues à sabots, voiture de Wolfgang, chariots des travailleurs et des bagages.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 128 l.7",
+        "EDOC 128 l.9",
+        "EDOC 128 l.11",
+        "EDOC 128 l.22",
+        "EDOC 128 l.24"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Description de la caravane à l'arrêt, au spectacle et au campement de nuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 129 l.5",
+        "EDOC 129 l.7",
+        "EDOC 129 l.9"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Contenu des trois livres (observations, erreur sur la mutation, marginalia, dessins anatomiques, traité sur la malepierre).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 130 l.7",
+        "EDOC 130 l.9",
+        "EDOC 130 l.13",
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Licences des nobles et des temples, et les quatre fioles de « malacide ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 130 l.18",
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Description d'Urzo et de sa comédie devant la foule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 132 l.5",
+        "EDOC 132 l.7"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Description de Rassarak.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 133 l.5"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Description des hommes-bêtes de Khorne et de leur repas.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 134 l.5",
+        "EDOC 134 l.7"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Description des jumeaux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 135 l.5"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Description de la Bête impériale et de sa fourrure d'or.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 136 l.5"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Description de la basse-cour, de ses crachats et des seaux d'eau du personnel.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 137 l.7"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Portraits physiques de Wolfgang, Magnus, Benbow, Mamie et du personnel.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 145 l.9",
+        "EDOC 145 l.54",
+        "EDOC 145 l.73",
+        "EDOC 145 l.118",
+        "EDOC 145 l.149"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "La lettre de la Guilde de Nuln désignant les officiels soudoyés : le livre en donne l'objet, pas le texte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Supplique de Wolfgang : descendre dans les caves, sauver la femme ; 3 CO avec la capture, 1 CO sinon, 10 pistoles de plus pour le cadavre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Marché du capitaine du Guet : trouver les voleurs, sinon les PJ seront arrêtés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Accusations des habitants contre les PJ après la mort du notable.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Défense de Wolfgang à propos des jumeaux : élevés pour devenir des animaux de compagnie de nobles.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 141 l.13"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Demande de Wolfgang emprisonné : récupérer lettres et livres avant le jugement, contre 15 CO.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Lettres de noblesse et d'ecclésiastiques attestant que Wolfgang ne sert pas le Chaos : le livre en donne la teneur, pas le texte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Harangue du répurgateur et « témoignages » de Bretonnie (meurtres, bétail qui dépérit, enfants déformés).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 142 l.7",
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Rapports de Wolfgang à son « maître » sur les visiteurs trop intéressés ou pas assez dégoûtés : le livre n'en donne pas le texte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 143 l.9"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Signe perceptible : le skaven aveugle semble fixer quelqu'un dans l'assistance.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 143 l.12"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Boniment de Wolfgang au spectacle : de grandes annonces pour attirer les clients, même fausses.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 145 l.23"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Plaisanterie de Wolfgang : la Bête impériale paiera enfin sa part quand elle sera morte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 136 l.5"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Bonne aventure et boniment de vente de Mamie Haller, qui joue la sorcière avec délectation.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 145 l.118",
+        "EDOC 145 l.128"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Reproches et menaces de lynchage des villageois contre Wolfgang après l'enlèvement de la jeune femme.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 140 l.5"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Les sous-sols du manoir, qui débouchent sur une série de caves à vin puis sur des grottes encore plus anciennes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Découverte des morts d'« Au vol ! » : le notable dans son lit, porte fermée de l'intérieur, puis le capitaine du Guet dans une pièce fermée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 141 l.7",
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Invitation faite aux Personnages de camper avec le carnaval.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Boire le « malacide » (mélange de malepierre et d'huile de vitriol ; Wolfgang en a quatre fioles). En cas d'échec, Dégâts +10 et un État Empoisonné, plus autant pour chaque DR négatif.",
+      "competence": "Résistance",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Être éclaboussé par le malacide : Dégâts +8 et exposition à la Corruption. Le passage ne nomme ni compétence ni Test.",
+      "competence": "Exposition à la Corruption (compétence non nommée par le passage)",
+      "difficulte": "Exposition modérée",
+      "ref": [
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Traité sur la malepierre : il réduit la Difficulté de tout Test nécessaire pour se remettre d'une infection (Intermédiaire devient Facile, Facile devient Très Facile, Très Facile est réussi d'office).",
+      "competence": "Test pour se remettre d'une infection (compétence non nommée)",
+      "difficulte": "Abaissée d'un cran : Intermédiaire devient Facile ; Facile devient Très Facile ; Très Facile est automatiquement réussi",
+      "ref": [
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Chaque dose d'un remède à la malepierre tiré du traité expose à la Corruption.",
+      "competence": "Exposition à la Corruption (compétence non nommée par le passage)",
+      "difficulte": "Exposition mineure",
+      "ref": [
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Un apothicaire qui possède le livre peut substituer la malepierre à tout autre ingrédient : il subit une exposition modérée, et quiconque utilise une dose une exposition mineure.",
+      "competence": "Exposition à la Corruption (compétence non nommée par le passage)",
+      "difficulte": "Exposition modérée (apothicaire) ; Exposition mineure (utilisateur)",
+      "ref": [
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Porter un vêtement tiré de la fourrure d'or de la Bête impériale : une exposition par heure de port.",
+      "competence": "Exposition à la Corruption (compétence non nommée par le passage)",
+      "difficulte": "Exposition mineure par heure",
+      "ref": [
+        "EDOC 136 l.7"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Fonte de la fourrure en monnaie : exposition modérée pour toute personne impliquée ; exposition mineure pour qui manipule lingots ou pièces, les gants protégeant.",
+      "competence": "Exposition à la Corruption (compétence non nommée par le passage)",
+      "difficulte": "Exposition modérée (fonte) ; Exposition mineure (manipulation sans gants)",
+      "ref": [
+        "EDOC 136 l.9"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Crachat venimeux des bêtes de la basse-cour, jusqu'à 3 mètres : la personne touchée doit réussir le Test ou reçoit un État Empoisonné. Le profil porte Venin (Intermédiaire).",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 137 l.14"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Tir du crachat venimeux par l'homme-bête de basse-cour, avec son score de CT (45).",
+      "competence": "Capacité de Tir (CT)",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 137 l.12"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Cadre général : douze spécimens enfermés dans les chariots-cages, gardés par le Doktor, huit humains et un nain. Les cages sont toujours fermées à clé et Wolfgang détient le seul trousseau.",
+      "ref": [
+        "EDOC 127 l.9",
+        "EDOC 127 l.14",
+        "EDOC 128 l.9"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Urzo (cage 1), 1 homme-bête presque de la taille d'un ogre : M4 CC46 CT24 F40 E47 I26 Ag33 Dex27 Int22 FM39 Soc26 B30 ; Arme (griffes) +4, Armure 3, Cornes +9, Frénésie, Pattes (Chèvre), Taille (Grande). Docile, mais 25 % de chances d'entrer en frénésie si quelqu'un attaque le personnel.",
+      "ref": [
+        "EDOC 132 l.9",
+        "EDOC 132 l.14",
+        "EDOC 132 l.16"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Rassarak (cage 2), 1 skaven blanc aveugle qui attend l'occasion de s'échapper : M5 CC47 CT8 F32 E36 I21 Ag34 Dex27 Int39 FM36 Soc17 B12 ; Seconde vue, Sens aiguisé (Odorat), Sens aiguisé (Ouïe), Sixième sens ; Arme (Surin dissimulé) +6, Infecté. Il ne peut pas utiliser efficacement les armes à projectiles.",
+      "ref": [
+        "EDOC 133 l.5",
+        "EDOC 133 l.13",
+        "EDOC 133 l.15",
+        "EDOC 133 l.17",
+        "EDOC 133 l.19"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Hommes-bêtes de Khorne (cage 3), 3 créatures féroces, terrifiées par le feu : M4 CC45 CT30 F35 E45 I30 Ag35 Dex25 Int25 FM30 Soc25 B14 ; Arme +3, Armure 1, Cornes +6, Effrayé (Feu), Frénésie, Griffe +5, Morsure +4, Rage, Vision nocturne.",
+      "ref": [
+        "EDOC 134 l.5",
+        "EDOC 134 l.12",
+        "EDOC 134 l.14"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Les jumeaux (cage 4), 2 hommes-bêtes de moins de 30 cm : M3 CC40 CT25 F10 E30 I40 Ag35 Dex25 Int18 FM30 Soc21 B6 ; Arme +4, Endurant, Frénésie, Griffe +3, Morsure +2, Rage, Taille (Très petit), Vision nocturne.",
+      "ref": [
+        "EDOC 135 l.5",
+        "EDOC 135 l.10",
+        "EDOC 135 l.12"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "La Bête impériale (cage 4), 1 homme-bête de la taille d'un halfling à fourrure d'or : M4 CC41 CT25 F33 E41 I32 Ag37 Dex13 Int18 FM16 Soc11 B9 ; Arme +5, Griffe +4, Morsure +3, Rage, Taille (Petite), Vision nocturne. La fourrure confère une immunité contre l'acide, l'électricité et le feu (« certaines formes de menaces telles que »).",
+      "ref": [
+        "EDOC 136 l.5",
+        "EDOC 136 l.14",
+        "EDOC 136 l.16"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Basse-cour (cage 5), 4 hommes-bêtes (1 à tête de chèvre, 1 à tête de vache, 2 à tête de poulet) : M4 CC40 CT45 F30 E40 I30 Ag35 Dex30 Int25 FM25 Soc10 B13 ; Arme +5, Haine (Gardiens), Morsure +3, Rage, Vision nocturne, Venin (Intermédiaire).",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 137 l.12",
+        "EDOC 137 l.14"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Wolfgang Hollseher, Sorcier humain (Argent 3), 1 : M4 CC47 CT30 F31 E31 I33 Ag41 Dex40 Int41 FM46 Soc35 B13 ; Arme (Bâton de combat) +7 ; Magie des Arcanes (Métal) ; sorts Creuset de Chamon, Éblouissant, En catimini, Fléchette, L'Or des fous, Métal changeant. Adversaire froid, qui n'hésite pas à fuir.",
+      "ref": [
+        "EDOC 145 l.30",
+        "EDOC 145 l.34",
+        "EDOC 145 l.36",
+        "EDOC 145 l.40",
+        "EDOC 145 l.42",
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Magnus Bugman, Maître du savoir nain (Or 2), 1 : M3 CC44 CT27 F46 E54 I36 Ag19 Dex51 Int60 FM77 Soc33 B21 ; Animosité (Chaos), Arme (Marteau de guerre) +8, Haine (Peaux-vertes), Résistance à la Magie 2, Vision nocturne.",
+      "ref": [
+        "EDOC 145 l.75",
+        "EDOC 145 l.78",
+        "EDOC 145 l.82"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Benbow, Cocher humain (Argent 2), 1 : M4 CC48 CT42 F25 E46 I39 Ag48 Dex41 Int34 FM35 Soc35 B13 ; À distance (Fouet) (6) +5, Arme (Épée) +6, Armure (Justaucorps en cuir) 1.",
+      "ref": [
+        "EDOC 145 l.86",
+        "EDOC 145 l.89",
+        "EDOC 145 l.95"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "« Mamie » Haller, Arnaqueur humain (Argent 2), 1 : M4 CC28 CT29 F28 E42 I49 Ag44 Dex40 Int32 FM42 Soc58 B14 ; Arme (Poings) +2.",
+      "ref": [
+        "EDOC 145 l.130",
+        "EDOC 145 l.134",
+        "EDOC 145 l.140"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Personnel, 6 humains (Grand Anders, Petit Anders, Bertoldo, Ivan, Magda, Mikhail), Cochers (Argent 2) au profil commun : M4 CC30 CT35 F35 E40 I30 Ag35 Dex30 Int30 FM35 Soc30 B14 ; À distance (Fouet) (6) +5, Arme (Dagues) +6.",
+      "ref": [
+        "EDOC 145 l.157",
+        "EDOC 145 l.161",
+        "EDOC 145 l.167"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "La nuit, la troupe fait le guet à tour de rôle, chariots en cercle ; les hommes-bêtes servent de système d'alerte.",
+      "ref": [
+        "EDOC 129 l.7"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Accroche « Tout le plaisir de la foire » : un homme-bête échappé (non désigné) entraîne une jeune femme dans les caves d'un manoir, qui communiquent avec des caves à vin et des grottes ; les villageois parlent de lynchage.",
+      "ref": [
+        "EDOC 140 l.5",
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Accroche « Au vol ! » : les jumeaux (2) volent pour Wolfgang, sont liés à la mort de l'homme le plus riche, puis envoyés assassiner le capitaine du Guet si les Personnages approchent de la vérité.",
+      "ref": [
+        "EDOC 141 l.7",
+        "EDOC 141 l.9",
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Accroche « Un cultiste accompli » : opposition d'un répurgateur (sans profil dans les passages) et des magistrats ; chariots mis sous clé ; les associés de Wolfgang sont arrêtables.",
+      "ref": [
+        "EDOC 142 l.7",
+        "EDOC 142 l.9",
+        "EDOC 142 l.11"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Accroche « Autres suggestions » : des skavens en nombre non précisé, réunis dans les bois, attaquent pour libérer Rassarak pendant que les Personnages campent avec le carnaval.",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "Accroche « Le pot de miel » : un répurgateur (ou quelqu'un de plus expérimenté), sans profil dans le chapitre, traque les Personnages dénoncés ; le livre parle aussi de harcèlement par « des répurgateurs », sans effectif.",
+      "ref": [
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Accroche « Autres suggestions » : « plus d'un chasseur de primes », sans profil ni effectif précis, aux trousses de Mamie Haller.",
+      "ref": [
+        "EDOC 144 l.7"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "« Tout le plaisir de la foire » : 3 CO si la femme est ramenée et l'homme-bête capturé ; 1 CO si elle est sauvée mais le fuyard abattu, plus 10 pistoles pour le cadavre.",
+      "ref": [
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "« Un cultiste accompli » : 15 CO promis pour la récupération des lettres avant le jugement des magistrats.",
+      "ref": [
+        "EDOC 142 l.9"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Coffre en fer de la voiture de Wolfgang : habituellement pas plus de 30 CO en monnaies diverses.",
+      "ref": [
+        "EDOC 128 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Traité annoté sur la corruption du Chaos : revente jusqu'à 40 CO au bon client.",
+      "ref": [
+        "EDOC 130 l.7",
+        "EDOC 130 l.9"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Journal et notes sur les hommes-bêtes : environ 40 CO auprès du bon client.",
+      "ref": [
+        "EDOC 130 l.11",
+        "EDOC 130 l.13"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Traité annoté sur la malepierre : 50 CO auprès d'un averti ; objet compromettant aux yeux d'un répurgateur.",
+      "ref": [
+        "EDOC 130 l.16"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Quatre fioles de « malacide », objets accablants.",
+      "ref": [
+        "EDOC 130 l.20"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Peau de la Bête impériale morte : au moins 2d100 CO ; fondue en monnaie, 10d10 CO, la Marque du Chaos restant sur l'or.",
+      "ref": [
+        "EDOC 136 l.7",
+        "EDOC 136 l.9"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Licences et documents autorisant la ménagerie, dont une licence au sceau de Karl Franz.",
+      "ref": [
+        "EDOC 128 l.18",
+        "EDOC 130 l.18"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Lettre désignant les officiels de la Guilde de Nuln soudoyés, cachée au-dessus de l'essieu arrière de la cage d'Urzo ; plusieurs parties la convoitent.",
+      "ref": [
+        "EDOC 139 l.5",
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Caravane des travailleurs : 60 % de chances d'y trouver un article standard.",
+      "ref": [
+        "EDOC 128 l.22"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Possessions portées par les PNJ : Magnus, 1d10 CO et marteau de guerre ; Benbow, 2d10 pistoles ; Mamie Haller, 2d10 pistoles et poudres, potions et charmes factices ; chaque employé, 1d10 pistoles.",
+      "ref": [
+        "EDOC 145 l.84",
+        "EDOC 145 l.97",
+        "EDOC 145 l.142",
+        "EDOC 145 l.167"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Relations : certains PNJ peuvent être posés en alliés ou en ennemis potentiels des Personnages. Aucun point d'expérience n'est attribué par le chapitre (recherche « points d'expérience, PX, XP, récompense » sur les fichiers 125 à 145).",
+      "ref": [
+        "EDOC 125 l.5"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Savoir : les connaissances pratiques de la troupe sur les hommes-bêtes peuvent être une précieuse source d'information pour en tuer.",
+      "ref": [
+        "EDOC 127 l.16"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Savoir : l'innovation des roues larges à « sabots » pivotants inventée par Wolfgang, qui pourrait être précieuse pour un charron (aucun prix donné).",
+      "ref": [
+        "EDOC 128 l.7"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Possessions de Wolfgang : bâton de sorcier (habituellement pas sur lui), dague, livres et livres de codes dans la roulotte, outils du Métier (Médecin), témoignages.",
+      "ref": [
+        "EDOC 145 l.44"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "« Au vol ! » : trouver les vrais voleurs évite aux Personnages d'être arrêtés par le capitaine du Guet ; aucune somme n'est promise.",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Certains PNJ de la ménagerie deviennent alliés ou ennemis potentiels des Personnages pour des histoires à long terme.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 125 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Wolfgang, s'il s'enfuit après avoir croisé le fer avec les Personnages, peut devenir un ennemi récurrent.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 145 l.48"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Les Personnages sont dénoncés par Wolfgang pour leur intérêt trop vif et poursuivis par un répurgateur, même s'ils ont été discrets.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 143 l.14"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les noms des visiteurs trop intéressés ou pas assez dégoûtés, et ceux des personnes sortant de l'ordinaire (aventurier, noble, maître de guilde), sont notés et transmis à un inquisiteur.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 143 l.7",
+        "EDOC 143 l.9"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "La souillure ou Corruption des Personnages est ce que guettent Wolfgang, Haller et Benbow ; un regard fixe de Rassarak désigne un individu probablement corrompu.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 143 l.12"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Variante au choix du MJ : seul Benbow est l'informateur des répurgateurs.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 143 l.16"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Issue de « Tout le plaisir de la foire » : femme sauvée ou non, homme-bête capturé vivant, ou abattu avec ou sans cadavre rapporté.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 140 l.7"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "« Au vol ! » : les Personnages sont suspects ; ils sont épargnés par le capitaine du Guet s'ils trouvent les vrais voleurs.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 141 l.7"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "« Au vol ! » : le capitaine du Guet est assassiné si les Personnages approchent trop de la vérité, et ils paraissent coupables.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 141 l.15"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "« Un cultiste accompli » : Wolfgang est emprisonné pour sorcellerie ; son sort (jugement, bûcher) dépend des lettres produites avant le verdict ; ses associés sont suspects et arrêtables.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 142 l.7",
+        "EDOC 142 l.9",
+        "EDOC 142 l.11"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Détention par quelqu'un de la lettre des pots-de-vin de la Guilde de Nuln (accroche « Lettre à un Ami »).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 139 l.7"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Rassarak libéré ou non lors de l'attaque skaven (variante où il est un voyant et prophète).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 144 l.5"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Variante : Mamie Haller est une vraie sorcière dont les potions tuent, avec des chasseurs de primes à ses trousses.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 144 l.7"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Détenir les traités annotés de Wolfgang (Chaos, malepierre) expose leur possesseur à être accusé par un répurgateur d'intérêt malsain pour le Chaos ou de le servir.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 130 l.9",
+        "EDOC 130 l.16"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Courte rencontre sur la route, à insérer au milieu d'une aventure ; elle peut n'être qu'une rencontre étrange ou servir à poser des alliés ou ennemis pour la suite. Le chapitre ne donne ni nombre de séances ni durée en jours de jeu (recherche « séance, session, jour de jeu, dangere, récompense, points d'expérience » sur les fichiers 125 à 145 du Compagnon : aucune mention de durée).",
+      "ref": [
+        "EDOC 125 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "La ménagerie sert de base à une petite aventure, de rencontre fortuite ou de sous-intrigue d'une aventure plus grande ; elle peut remplacer ou étendre la Zoocopée du Docteur Malthusius à Bögenhafen.",
+      "ref": [
+        "EDOC 138 l.5",
+        "EDOC 127 l.11"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Dans « Au vol ! », remonter des jumeaux à Wolfgang est annoncé comme un défi, et convaincre le capitaine du Guet comme encore plus compliqué.",
+      "ref": [
+        "EDOC 141 l.11"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Dangerosité des captifs : les bêtes de la basse-cour sont plus dangereuses qu'elles n'en ont l'air ; les Khorne sont féroces mais leur portée ne dépasse guère les barreaux ; Urzo est docile mais peut être dangereux si on le réveille.",
+      "ref": [
+        "EDOC 137 l.5",
+        "EDOC 134 l.7",
+        "EDOC 132 l.9"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

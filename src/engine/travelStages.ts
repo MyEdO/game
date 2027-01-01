@@ -5,44 +5,22 @@ import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { methodeDeFourrageSchema } from '../data/schemas/grammaire/valeurs/enums';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { Id } from '../data/schemas/grammaire/ref';
 import {
-  fromDate,
   periodeALaDate,
-  toDate,
   dansLeCreneau,
 } from './clock';
 import { garanti } from '../lib/garanti';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
+import type { z } from 'zod';
+import type { quantiteDuTestSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { isDoubleRoll } from './tests';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
-/** EDOC 052 l.7-14 */
-export type Season = (typeof saisonSchema.options)[number];
-
 /** Une saison de météo (`weather.json › saisons[]`), que tire une Étape ou que nomme le calendrier. */
 export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
-
-/** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
- *  est le plus récent (`periodeALaDate`). EDOC 052 l.7-14 */
-export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
-  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier') }));
-  return periodeALaDate(gameTime, saisons, cat).id;
-}
-
-/** La minute où finit la `n`-ième saison qui suit celle de `gameTime`, celle-ci à 0. EDOC 052 l.7-14 */
-export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { annee: year } = toDate(gameTime, cat);
-  const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
-  const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
-    const { mois: month, jour: day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
-    return fromDate({ annee: an, mois: month, jour: day, heure: 0, minute: 0 }, cat);
-  }));
-  return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
-}
 
 /** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la
  *  route, que juge `auLieu`, sinon celles qui n'en nomment aucun ; des datées, celle dont le début est le plus récent
@@ -144,6 +122,10 @@ export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 /** Ce qui fourrage : sa méthode, et le rendement qu'il porte en propre (`ActivityDef.rendement`). DSLF 118 l.7, l.15 */
 export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement' | 'facteurAuCritique'>;
 
+/** La quantité `q` qu'accorde le Test `test`, nulle sans réussite. LDB 09 l.560-562 ; CRB 030 l.25, l.31 */
+export const quantiteDuTest = ({ success, sl }: { success: boolean; sl: number }, { aLaReussite, parDR }: z.infer<typeof quantiteDuTestSchema>): number =>
+  success ? aLaReussite + slBonus({ issue: issueDeMarge(sl) }, parDR) : 0;
+
 /** Le rendement du fourrage `f` : le sien, sinon celui de sa méthode à la fiche `trouver-de-la-nourriture` sous `cat`.
  *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
 const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Catalogue) =>
@@ -153,10 +135,8 @@ const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Ca
  *  `facteurAuCritique`.
  *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 119 l.47 */
 export function forageYield(test: { success: boolean; sl: number; roll?: number }, f: Fourrage, cat: Catalogue): number {
-  if (!test.success) return 0;
-  const { aLaReussite, parDR } = rendementDuFourrage(f, cat);
   const fois = test.roll !== undefined && isDoubleRoll(test.roll) ? f.facteurAuCritique ?? 1 : 1;
-  return fois * (aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR));
+  return fois * quantiteDuTest(test, rendementDuFourrage(f, cat));
 }
 
 /** Ce que rapporte au chasseur un Test réussi du fourrage `f`, au DR du Test : le `gibier` visé, autant de bêtes que

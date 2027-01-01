@@ -7,6 +7,7 @@
  * montré (la choisie, la pressée) ne pose pas son aperçu. Au doigt, un toucher bref montre ce qui ne se joue pas et le geste
  * refusé, un appui long montre aussi ce qui se joue, sans le jouer ; le toucher suivant cache. MyEdO/game#7513
  */
+import { argentEnPieces, enPieces, SOMME } from './argent';
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
 import { lignesDApercu, prose, type LecteurDeTable } from './pages';
 
@@ -16,45 +17,61 @@ const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?]
 
 /** Ce dont le texte ne se met pas en forme : une saisie, qui reste au joueur, et ce qui n'est pas du texte. */
 const BRUT = 'textarea, style, script';
-/** Rend insécables (`insecables`) les espaces des textes d'une racine ; ceux d'une saisie restent au joueur. */
-export function poserLesInsecables(racine: ParentNode): void {
+/** Ce qui ne porte que du texte nu, ou l'argent déjà en pièces : aucun mot ne s'y remplace. */
+const SANS_ELEMENT = `${BRUT}, option, svg, .en-pieces`;
+/** L'élément que rend le HTML `html` du kit. */
+function element(html: string): HTMLElement {
+  const modele = document.createElement('template');
+  modele.innerHTML = html;
+  return modele.content.firstElementChild as HTMLElement;
+}
+
+/** Remplace chaque `motif` des textes d'une racine, hors de `sauf` (« , sélecteur »), par l'élément que `faire` en tire ; un texte posé à même une boîte
+ *  flexible ou une grille y reste une seule pièce. */
+function remplacerLesMots(racine: ParentNode, motif: RegExp, sauf: string, faire: (m: RegExpMatchArray) => HTMLElement): void {
+  const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  const noeuds: { n: Text; mots: RegExpMatchArray[] }[] = [];
+  while (marcheur.nextNode()) {
+    const n = marcheur.currentNode as Text, mots = [...n.data.matchAll(motif)];
+    if (mots.length && !n.parentElement?.closest(`${SANS_ELEMENT}${sauf}`)) noeuds.push({ n, mots });
+  }
+  for (const { n, mots } of noeuds) {
+    const morceaux = document.createDocumentFragment();
+    let fin = 0;
+    for (const m of mots) {
+      morceaux.append(n.data.slice(fin, m.index), faire(m));
+      fin = m.index! + m[0].length;
+    }
+    morceaux.append(n.data.slice(fin));
+    if (n.parentElement && /flex|grid/.test(getComputedStyle(n.parentElement).display)) {
+      const texte = document.createElement('span');
+      texte.append(morceaux);
+      n.replaceWith(texte);
+    } else n.replaceWith(morceaux);
+  }
+}
+
+/** Met en forme les textes d'une racine : leurs espaces insécables (`insecables`), et leurs sommes en pièces (`argentEnPieces`) ; ceux d'une saisie restent au joueur. */
+export function mettreEnForme(racine: ParentNode): void {
   const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   while (marcheur.nextNode()) {
     const n = marcheur.currentNode as Text, dit = insecables(n.data);
     if (dit !== n.data && !n.parentElement?.closest(BRUT)) n.data = dit;
   }
+  remplacerLesMots(racine, SOMME, '', (m) => element(argentEnPieces(enPieces(m))));
 }
 
-/** Ce qui rend insécables les espaces d'une racine (`poserLesInsecables`), puis pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens) dans les textes d'une racine ; un texte
- *  posé à même une boîte flexible ou une grille y reste une seule pièce. */
+/** Ce qui met en forme les textes d'une racine (`mettreEnForme`), puis y pose sa bulle sur chaque abréviation de `glossaire` (abréviation → son sens). */
 export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNode) => void {
   const abreviation = new RegExp(`(?<![\\p{L}\\d])(${Object.keys(glossaire).map((k) => k.replace('.', '\\.')).join('|')})(?![\\p{L}\\d])`, 'gu');
-  const presente = new RegExp(abreviation.source, 'u');
   return (racine) => {
-    poserLesInsecables(racine);
-    const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement?.closest(`${BRUT}, button, [data-bulle], [data-apercu], svg, .bulle-du-jeu, .apercu-du-jeu`) || !presente.test(n.nodeValue ?? '') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    mettreEnForme(racine);
+    remplacerLesMots(racine, abreviation, ', button, [data-bulle], [data-apercu], .bulle-du-jeu, .apercu-du-jeu', ([mot]) => {
+      const abbr = document.createElement('abbr');
+      abbr.textContent = mot;
+      abbr.dataset.bulle = glossaire[mot];
+      return abbr;
     });
-    const noeuds: Text[] = [];
-    while (marcheur.nextNode()) noeuds.push(marcheur.currentNode as Text);
-    for (const n of noeuds) {
-      const morceaux = document.createDocumentFragment();
-      let fin = 0;
-      for (const m of (n.nodeValue ?? '').matchAll(abreviation)) {
-        morceaux.append(n.nodeValue!.slice(fin, m.index));
-        const abbr = document.createElement('abbr');
-        abbr.textContent = m[0];
-        abbr.dataset.bulle = glossaire[m[0]];
-        morceaux.append(abbr);
-        fin = m.index! + m[0].length;
-      }
-      morceaux.append(n.nodeValue!.slice(fin));
-      if (/flex|grid/.test(getComputedStyle(n.parentElement!).display)) {
-        const texte = document.createElement('span');
-        texte.append(morceaux);
-        n.replaceWith(texte);
-      } else n.replaceWith(morceaux);
-    }
   };
 }
 
@@ -67,7 +84,8 @@ function cacher({ bulle, apercu }: Survols) {
 }
 
 function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
-  bulle.textContent = insecables(texte);
+  bulle.textContent = texte;
+  mettreEnForme(bulle);
   bulle.hidden = false;
   const r = porteur.getBoundingClientRect();
   const q = bulle.getBoundingClientRect();
@@ -80,19 +98,12 @@ function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
   bulle.style.setProperty('--pointe', `${Math.max(-course, Math.min(course, r.left + r.width / 2 - (x + q.width / 2)))}px`);
 }
 
-/** L'élément que rend le HTML `html` du kit. */
-function element(html: string): HTMLElement {
-  const modele = document.createElement('template');
-  modele.innerHTML = html;
-  return modele.content.firstElementChild as HTMLElement;
-}
-
 function poserLApercu({ apercu, table }: Survols, porteur: HTMLElement, a: Apercu) {
   const dits = [a.faits, a.texte].filter(Boolean).join('\n\n');
   const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.corps ?? `${a.lignes ? lignesDApercu(a.lignes) : ''}${dits ? `<div class="corps-apercu">${prose([dits], 'aperçu', { table })}</div>` : ''}`, planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
-  poserLesInsecables(apercu);
+  mettreEnForme(apercu);
   apercu.hidden = false;
   const r = porteur.getBoundingClientRect();
   const q = apercu.getBoundingClientRect();

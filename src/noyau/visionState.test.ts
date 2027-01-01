@@ -45,7 +45,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
     ({ ...scene(9, 3), entities: [{ id: 'b7', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] }) as unknown as Scene;
 
   it('exploration : le brasero POSÉ et la lanterne TENUE du groupe — l’objet rangé n’émet rien', () => {
-    const base = { scene: avecBrasero(), battle: null, meneurChoisi: null, partyPos: { x: 1, y: 1 } };
+    const base = { scene: avecBrasero(), battle: null, meneurChoisi: null, partyPos: { x: 1, y: 1 }, facing: {} };
     const tenue = sceneLightSources({ ...base, party: [porteur('h1', 1, 1, true)] }, CAT);
     // L'agrégat du groupe reste UNE source à la case du groupe, et nomme le MENEUR : c'est son jeton,
     // et lui seul, qui marche à l'écran (le rendu emmène la lampe sur SA courbe de glissement).
@@ -58,7 +58,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
   it('le meneur nommé par l’agrégat est le premier héros DEBOUT, quel que soit le porteur de la lampe', () => {
     const mort = { ...porteur('h0', 1, 1, false), dead: true } as Combatant;
     const sources = sceneLightSources({
-      scene: avecBrasero(), battle: null, meneurChoisi: null, partyPos: { x: 1, y: 1 },
+      scene: avecBrasero(), battle: null, meneurChoisi: null, partyPos: { x: 1, y: 1 }, facing: {},
       party: [mort, hero(1, 1), porteur('h2', 1, 1, true)],
     }, CAT);
     expect(sources.map((s) => s.srcId)).toEqual(['b7', 'h11']); // `hero(1,1)` → id « h11 », le premier debout
@@ -66,7 +66,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
 
   it('combat : chaque PORTEUR est sa propre source, nommée par son id et posée à sa case', () => {
     const battle = { combatants: [porteur('a', 2, 0, true), porteur('b', 7, 2, true), hero(4, 1)] } as never;
-    const sources = sceneLightSources({ scene: avecBrasero(), battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 } }, CAT);
+    const sources = sceneLightSources({ scene: avecBrasero(), battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, facing: {} }, CAT);
     expect(sources.map((s) => [s.srcId, s.pos.x, s.pos.y])).toEqual([['b7', 5, 0], ['a', 2, 0], ['b', 7, 2]]);
   });
 
@@ -113,7 +113,7 @@ describe('relais à étage — la lumière PORTÉE éclaire l’étage de son po
   const surLeChemin = GALERIE_DU_RELAIS;
   /** Ce que le DOCUMENT éclaire déjà tout seul — les mesures de ce banc comptent le porteur EN PLUS.
    *  Dérivé de la scène, jamais recopié : meubler la salle d'une lampe de plus le dit ici même. */
-  const posesDuDocument = sceneLightSources({ scene, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 } }, CAT);
+  const posesDuDocument = sceneLightSources({ scene, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, facing: {} }, CAT);
   const signature = (s: LightSource) => [s.srcId, s.z ?? 0, s.carried];
 
   it('le document éclaire la salle par son ÂTRE, au rez, sans porteur', () => {
@@ -122,7 +122,7 @@ describe('relais à étage — la lumière PORTÉE éclaire l’étage de son po
 
   it('la lanterne d’un combattant à l’étage inscrit ses cases à z1, aucune au rez', () => {
     const battle = { combatants: [{ ...porteur('h1', surLeChemin.x, surLeChemin.y, true), pos: surLeChemin }] } as never;
-    const sources = sceneLightSources({ scene, battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 } }, CAT);
+    const sources = sceneLightSources({ scene, battle, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, facing: {} }, CAT);
     expect(sources.map(signature)).toEqual([...posesDuDocument.map(signature), ['h1', 1, true]]);
     const lanterne = sources.filter((s) => s.carried);
     expect(lanterne.map((s) => s.srcId)).toEqual(['h1']);
@@ -137,7 +137,7 @@ describe('relais à étage — la lumière PORTÉE éclaire l’étage de son po
 
   it('la source POSÉE, elle, n’est pas portée (le rendu arbitre son budget là-dessus)', () => {
     const avecTorche: Scene = { ...scene, entities: [...scene.entities, { id: 't1', kind: 'prop', pos: { x: surLeChemin.x, y: surLeChemin.y }, z: 1, decor: { id: 'brasero' } }] } as unknown as Scene;
-    const posées = sceneLightSources({ scene: avecTorche, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 } }, CAT);
+    const posées = sceneLightSources({ scene: avecTorche, battle: null, party: [], meneurChoisi: null, partyPos: { x: 0, y: 0 }, facing: {} }, CAT);
     expect(posées.map((s) => [s.srcId, s.z, s.carried]))
       .toEqual([...posesDuDocument.map((s) => [s.srcId, s.z, s.carried]), ['t1', 1, undefined]]);
     expect(posées.every((s) => s.carried === undefined)).toBe(true);

@@ -1,6 +1,7 @@
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { CampDeLaRencontre } from '../../engine/relations';
-import type { Combatant, EffectSource, Enfant } from '../../engine/types';
+import type { Enfant } from '../../engine/enfant';
+import type { Combatant, EffectSource } from '../../engine/types';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import type { Pt } from '../monde/path';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';

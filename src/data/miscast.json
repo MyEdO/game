@@ -2753,6 +2753,12 @@
             "carried": true
           },
           {
+            "op": "etatRetenu",
+            "etat": {
+              "id": "aveugle"
+            }
+          },
+          {
             "op": "suppressTalents",
             "talents": [
               {
@@ -3028,7 +3034,8 @@
                 "id": "nuee"
               }
             ],
-            "camp": "adverse"
+            "camp": "adverse",
+            "engage": true
           }
         ],
         "duration": {
@@ -3102,6 +3109,17 @@
         "min": 71,
         "max": 75,
         "label": "Mildiou",
+        "ops": [
+          {
+            "op": "poserLEtatDuLieu",
+            "etatDuLieu": "pourrie",
+            "duration": {
+              "n": 0,
+              "unite": "saisons"
+            }
+          }
+        ],
+        "maison": "Les champs du lieu où se tient le lanceur pourrissent ; hors d’un lieu à cultures, rien. Lecture révisable (CRB 070 l.204).",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "070",
@@ -4751,10 +4769,24 @@
                 "semaines": 1
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "06–10",
+                  "col": "Result",
+                  "sum": "246fd76355f9c9c6"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.57"
+              "note": "CRB 065 l.44"
             }
           },
           {
@@ -4903,6 +4935,7 @@
                 ]
               }
             ],
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.46).",
             "descRef": {
               "book": "core-rulebook-5e",
               "ch": "065",
@@ -4917,7 +4950,6 @@
                 }
               ]
             },
-            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.46).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -4944,10 +4976,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "21–25",
+                  "col": "Result",
+                  "sum": "8f37f9b5db937120"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.60"
+              "note": "CRB 065 l.47"
             }
           },
           {
@@ -4976,6 +5022,7 @@
                 }
               }
             ],
+            "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (CRB 065 l.48).",
             "descRef": {
               "book": "core-rulebook-5e",
               "ch": "065",
@@ -4990,7 +5037,6 @@
                 }
               ]
             },
-            "maison": "Le livre laisse au MJ les Compétences associées à la divinité : celles de sa fiche (CRB 065 l.48).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -5024,10 +5070,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "31–35",
+                  "col": "Result",
+                  "sum": "861d7e1129312a30"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.62"
+              "note": "CRB 065 l.49"
             }
           },
           {
@@ -5068,10 +5128,24 @@
                 }
               ]
             },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "36–40",
+                  "col": "Result",
+                  "sum": "014e344199210cf6"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.63"
+              "note": "CRB 065 l.50"
             }
           },
           {
@@ -5104,10 +5178,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "41–45",
+                  "col": "Result",
+                  "sum": "ca3426a5606963ae"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.64"
+              "note": "CRB 065 l.51"
             }
           },
           {
@@ -5137,10 +5225,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "46–50",
+                  "col": "Result",
+                  "sum": "bb469972392e6b99"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 218,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.65"
+              "note": "CRB 065 l.52"
             }
           },
           {
@@ -5185,10 +5287,24 @@
                 }
               ]
             },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "51–55",
+                  "col": "Result",
+                  "sum": "b58f302a986f7fa7"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.66"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.53"
             }
           },
           {
@@ -5217,6 +5333,7 @@
                 }
               }
             ],
+            "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (CRB 065 l.54).",
             "descRef": {
               "book": "core-rulebook-5e",
               "ch": "065",
@@ -5231,7 +5348,6 @@
                 }
               ]
             },
-            "maison": "Le livre laisse au MJ la Compétence associée à la divinité : une de sa fiche, au hasard (CRB 065 l.54).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -5259,10 +5375,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "61–65",
+                  "col": "Result",
+                  "sum": "ad885037b83bf70a"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.68"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.55"
             }
           },
           {
@@ -5399,6 +5529,7 @@
                 ]
               }
             ],
+            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.56).",
             "descRef": {
               "book": "core-rulebook-5e",
               "ch": "065",
@@ -5413,7 +5544,6 @@
                 }
               ]
             },
-            "maison": "Le livre ne dit pas quand prier : un Test de Prière à la fin de chaque Round, en combat comme hors de lui (CRB 065 l.56).",
             "source": {
               "book": "core-rulebook-5e",
               "page": 218,
@@ -5463,10 +5593,24 @@
                 }
               ]
             },
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "71–75",
+                  "col": "Result",
+                  "sum": "8787f22ae9e11f1d"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.70"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.57"
             }
           },
           {
@@ -5492,10 +5636,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "76–80",
+                  "col": "Result",
+                  "sum": "e6901028d98222d9"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.71"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.58"
             }
           },
           {
@@ -5571,10 +5729,33 @@
             "min": 88,
             "max": 88,
             "label": "Interférences démoniaques",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "demons-inferieurs"
+                }
+              }
+            ],
+            "maison": "Le livre n’envisage pas la Colère loin de toute scène (CRB 065 l.60). Valeur maison : un appel subi en route, en intermède, à l’écran d’un lieu, ou sans place pour la créature, attend la prochaine scène du groupe où le prêtre se tient et où elle tient, faute de lieu où le jouer.",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "88",
+                  "col": "Result",
+                  "sum": "ac6432216a6349ec"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.73"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.60"
             }
           },
           {
@@ -5598,10 +5779,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "89–95",
+                  "col": "Result",
+                  "sum": "6ea065fff079938e"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.74"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.61"
             }
           },
           {
@@ -5609,10 +5804,53 @@
             "min": 96,
             "max": 100,
             "label": "Faites pénitence",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "penitence-due",
+                "penitences": 1,
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "semaines": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "sinMod",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "maison": "CRB 065 l.81 : la Pénitence non effectuée expose à des châtiments supplémentaires que le livre ne chiffre pas ; un Point de Péché par semaine due.",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "96–100",
+                  "col": "Result",
+                  "sum": "706f5367194a55d4"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
-              "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.75"
+              "book": "core-rulebook-5e",
+              "page": 218,
+              "note": "CRB 065 l.62"
             }
           },
           {
@@ -5631,10 +5869,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "101–105",
+                  "col": "Result",
+                  "sum": "7a3b131d646a752e"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.76"
+              "note": "CRB 065 l.63"
             }
           },
           {
@@ -5668,10 +5920,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "106–110",
+                  "col": "Result",
+                  "sum": "d7bcd5e94f2c17ee"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.77"
+              "note": "CRB 065 l.64"
             }
           },
           {
@@ -5679,10 +5945,32 @@
             "min": 111,
             "max": 115,
             "label": "Ne vous attachez pas aux futilités",
+            "ops": [
+              {
+                "op": "confisquer",
+                "tout": true,
+                "magiquesParPenitence": true
+              }
+            ],
+            "maison": "CRB 065 l.65 : quel Objet magique revient d’abord n’est pas dit ; un par Pénitence, dans l’ordre de l’inventaire.",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "111–115",
+                  "col": "Result",
+                  "sum": "9a41c96f8a090b30"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.78"
+              "note": "CRB 065 l.65"
             }
           },
           {
@@ -5716,10 +6004,24 @@
                 }
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "116–120",
+                  "col": "Result",
+                  "sum": "0b7276e8fe1db357"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.79"
+              "note": "CRB 065 l.66"
             }
           },
           {
@@ -5727,10 +6029,31 @@
             "min": 121,
             "max": 125,
             "label": "Contemplez votre cruauté",
+            "ops": [
+              {
+                "op": "regainDeFortune",
+                "plafond": 1,
+                "jusqua": "prochainRegain"
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "121–125",
+                  "col": "Result",
+                  "sum": "4ab969003ce20105"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.80"
+              "note": "CRB 065 l.67"
             }
           },
           {
@@ -5750,10 +6073,24 @@
                 "value": 1
               }
             ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "126–130",
+                  "col": "Result",
+                  "sum": "0bde4b7dfdf3c82c"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.81"
+              "note": "CRB 065 l.68"
             }
           },
           {
@@ -5761,10 +6098,62 @@
             "min": 131,
             "max": 135,
             "label": "Souffrez comme je souffre",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "penitence-due",
+                "penitences": 1,
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "jours": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            },
+                            "value": {
+                              "sum": [
+                                1,
+                                {
+                                  "sinPoints": true
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "131–135",
+                  "col": "Result",
+                  "sum": "7af2f4ef0a365b3c"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.82"
+              "note": "CRB 065 l.69"
             }
           },
           {
@@ -5772,10 +6161,55 @@
             "min": 136,
             "max": 140,
             "label": "Excommunication",
+            "ops": [
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "beni"
+                  }
+                ],
+                "penitences": 1
+              },
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "invocation"
+                  }
+                ],
+                "penitences": 2
+              },
+              {
+                "op": "effetDurable",
+                "effet": "excommunie",
+                "penitences": 2,
+                "passive": [
+                  {
+                    "op": "difficulteEnversLesFideles",
+                    "difficulty": "tresDifficile"
+                  }
+                ]
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "136–140",
+                  "col": "Result",
+                  "sum": "064e9a3db1fd3774"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.83"
+              "note": "CRB 065 l.70"
             }
           },
           {
@@ -5783,10 +6217,49 @@
             "min": 141,
             "max": 145,
             "label": "Prouvez votre valeur",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "serviteur-divin"
+                },
+                "count": 1,
+                "aDistance": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 100
+                  }
+                },
+                "camp": "adverse",
+                "envers": {
+                  "id": "haine"
+                },
+                "addTraits": [
+                  {
+                    "id": "magique"
+                  }
+                ]
+              }
+            ],
+            "maison": "Le livre laisse la conduite du Serviteur à la nature du dieu offensé (CRB 065 l.71) : il attaque le prêtre, sous l’apparence que son dieu lui donne, Magique, et apparaît au plus loin au bord de la scène. Valeur maison : un appel subi en route, en intermède, à l’écran d’un lieu, ou sans place pour la créature, attend la prochaine scène du groupe où le prêtre se tient et où elle tient, faute de lieu où le jouer.",
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "141–145",
+                  "col": "Result",
+                  "sum": "726db7da347a182b"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.84"
+              "note": "CRB 065 l.71"
             }
           },
           {
@@ -5794,10 +6267,54 @@
             "min": 146,
             "max": 150,
             "label": "Je te chasse",
+            "ops": [
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "beni"
+                  },
+                  {
+                    "id": "invocation"
+                  }
+                ],
+                "sansEcheance": true
+              },
+              {
+                "op": "augmentationsPerdues",
+                "skill": {
+                  "id": "priere"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "chasse-par-son-dieu",
+                "passive": [
+                  {
+                    "op": "difficulteEnversLesFideles",
+                    "difficulty": "tresDifficile"
+                  }
+                ]
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "146–150",
+                  "col": "Result",
+                  "sum": "d4c2c8818f02fa10"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.85"
+              "note": "CRB 065 l.72"
             }
           },
           {
@@ -5805,10 +6322,57 @@
             "min": 151,
             "max": null,
             "label": "Appelé à rendre des comptes",
+            "ops": [
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "beni"
+                  },
+                  {
+                    "id": "invocation"
+                  }
+                ],
+                "sansEcheance": true
+              },
+              {
+                "op": "augmentationsPerdues",
+                "skill": {
+                  "id": "priere"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "chasse-par-son-dieu",
+                "passive": [
+                  {
+                    "op": "difficulteEnversLesFideles",
+                    "difficulty": "tresDifficile"
+                  }
+                ]
+              },
+              {
+                "op": "kill"
+              }
+            ],
+            "descRef": {
+              "book": "core-rulebook-5e",
+              "ch": "065",
+              "parts": [
+                {
+                  "kind": "cellule",
+                  "sec": "wrath-of-the-gods",
+                  "secOcc": 1,
+                  "row": "151+",
+                  "col": "Result",
+                  "sum": "9ffdd2136ed38f48"
+                }
+              ]
+            },
             "source": {
-              "book": "livre-de-base",
+              "book": "core-rulebook-5e",
               "page": 219,
-              "note": "Tableau de la Colère des dieux, LDB 40 l.86"
+              "note": "CRB 065 l.73"
             }
           }
         ]

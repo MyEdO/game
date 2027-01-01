@@ -27,7 +27,7 @@ function copieDeTravail(t) {
   return racine
 }
 
-test('le geste pose un projet sans ouverture, dont la recette passe par son point d’entrée et sa sauvegarde', async (t) => {
+test('le geste pose un projet dont la recette passe par son point d’entrée et sa sauvegarde', async (t) => {
   const racine = copieDeTravail(t)
   const ecrits = await poserLeProjet(racine, NOM, EPIQUE)
   assert.deepEqual(ecrits.sort(), [CHEMIN_DE_L_ARCHITECTURE, `projets/${NOM}/partie.ts`, `projets/${NOM}/suites/recette.test.ts`, `.claude/rules/${NOM}.md`, CHEMIN_DES_COUCHES].sort())
@@ -37,7 +37,6 @@ test('le geste pose un projet sans ouverture, dont la recette passe par son poin
   const { COUCHES, estLigneDeProjet, ligneDeProjet } = await import(`${pathToFileURL(join(racine, CHEMIN_DES_COUCHES)).href}?pose`)
   assert.ok(estLigneDeProjet(COUCHES[NOM]))
   assert.deepEqual(COUCHES[NOM], ligneDeProjet(`projets/${NOM}`))
-  assert.deepEqual(Object.keys(COUCHES[NOM].ouvertures), [])
   assert.match(readFileSync(join(racine, CHEMIN_DE_L_ARCHITECTURE), 'utf8'), new RegExp(`^\\| \`${NOM}\` \\(\`projets/${NOM}/\`\\) \\| projet : ${NOM} \\|`, 'm'))
   await assert.rejects(poserLeProjet(racine, NOM, EPIQUE), /existe déjà/)
   const regleSeule = 'temoin-regle'
@@ -64,10 +63,10 @@ test('le geste refuse un nom hors kebab-case, une épique qui n’est pas un num
 test('la ligne s’insère après la dernière ligne de projet, quels que soient les commentaires et les chaînes de COUCHES', async () => {
   const couches = readFileSync(join(DEPOT, CHEMIN_DES_COUCHES), 'utf8')
   const architecture = readFileSync(join(DEPOT, CHEMIN_DE_L_ARCHITECTURE), 'utf8')
-  const lignesDeJeuDeRole = "affichages: ['pions', 'godot'],\n"
+  const lignesDeJeuDeRole = "affichages: ['pions'],\n"
   assert.ok(couches.includes(lignesDeJeuDeRole))
   for (const commentaire of [" // l'affichage (du jeu", " /* (voir l'affichage */", " // 'x\\'y"]) {
-    const variante = couches.replace(lignesDeJeuDeRole, `affichages: ['pions', 'godot'],${commentaire}\n`)
+    const variante = couches.replace(lignesDeJeuDeRole, `affichages: ['pions'],${commentaire}\n`)
     const plan = planDUnProjet('temoin', EPIQUE, { couches: variante, architecture, zones: [], present: false })
     const { COUCHES, estLigneDeProjet } = await import(`data:text/javascript;base64,${Buffer.from(plan.couches).toString('base64')}`)
     assert.ok(estLigneDeProjet(COUCHES.temoin), commentaire)

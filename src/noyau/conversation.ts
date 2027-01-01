@@ -76,7 +76,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   if (choice.flow) {
     // L'avancée du dialogue est une CLÔTURE (#1508, #2689) : elle attend le dé ou le geste que le Flow a ouvert
     // au lieu de passer devant lui — le nœud suivant ne coexiste jamais sous sa modale.
-    cloturer(get, set, runFlow(get, set, choice.flow, speaker ?? 'Butin'), [{ verbe: 'dialogueSuivant', transition }]);
+    cloturer(get, set, runFlow(get, set, choice.flow, speaker ?? st.scene?.label), [{ verbe: 'dialogueSuivant', transition }]);
     return;
   }
   applyDialogueTransition(get, set, transition);

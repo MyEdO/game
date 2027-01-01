@@ -12,7 +12,8 @@ await construireUnePage({
   facade: '../../src/noyau/index.ts', entree: 'editeur-campagne.ts',
   titre: 'Éditeur de campagne — La Diligence', theme: 'edition',
 })
-writeFileSync(new URL('diligence.json', dossier), JSON.stringify(lireProjetLivre('jeu-de-role/campagnes/diligence/diligence-projet.json')))
+const livre = lireProjetLivre('jeu-de-role/campagnes/diligence/diligence-projet.json')
+writeFileSync(new URL('diligence.json', dossier), JSON.stringify(livre))
 
 const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
 try {
@@ -109,8 +110,7 @@ try {
   const resultat = await etat()
   assert.equal(resultat.document, 'carte')
   assert.equal(resultat.sel?.id, 'la-diligence')
-  assert.equal(resultat.routes, 3)
-  assert.equal(resultat.lieux, 4)
+  assert.deepEqual([resultat.lieux, resultat.routes], [livre.worldMap.places.length, livre.worldMap.routes.length])
   await capturer('carte')
   const nom = page.locator('.edition-inspecteur input').first()
   const texte = await nom.inputValue()

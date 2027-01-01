@@ -40,7 +40,9 @@ import {
   libellesDeCollection,
   lireCleDEspace,
   pasDeLaSuite,
+  idsCites,
   retenuParFiltre,
+  suiteCitante,
   suiteAvecPas,
   suivreLeChemin,
   type CleLue,
@@ -135,7 +137,7 @@ const cartesDuRecord = (noeuds: readonly unknown[], marque: Extract<MarqueDeColl
 
 /** Les nœuds de schéma d'un ÉLÉMENT de la collection marquée `marque` portée par `noeuds` : l'élément
  *  d'une liste, la valeur d'un record — à ouvrir par la valeur de l'élément (`ouverts`). */
-export function noeudsDeLElement(noeuds: readonly unknown[], marque: MarqueDeCollection): unknown[] {
+export function noeudsDeLElement(noeuds: readonly unknown[], marque: MarqueDeCollection): readonly unknown[] {
   if (marque.forme === 'liste') return pasDeDonnee(ouverts(noeuds), 0);
   return cartesDuRecord(noeuds, marque).flatMap((n) => enfantsDe(n).filter((e) => e.segment === '{}').map((e) => e.noeud));
 }
@@ -456,14 +458,13 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
       return admises ? [[portee, admises] as const] : [];
     }));
     const jugements: JugementSousPortee[] = [];
+    const suivis = [...entrees.keys()].map((portee) => porteurs.get(portee)!);
     // Les portées que chaque point juge encore : celles de son parent, hors des ouvreurs intérieurs qui les rouvrent.
     const actives = new Map<PointDeDonnee, readonly PorteeLocale[]>();
     coDescendre(objet, valeur, (point) => {
       const { noeuds, valeur: id, chemin, parent } = point;
-      const rouvertes = parent ? noeuds.flatMap(porteesOuvertes) : [];
-      const ici = (parent ? actives.get(parent)! : [...entrees.keys()]).filter(
-        (portee) => !rouvertes.includes(portee) && noeuds.some((noeud) => porteurs.get(portee)!.has(noeud)),
-      );
+      const ici = !parent ? [...entrees.keys()] : actives.get(parent)!.filter((portee) => noeuds.some((noeud) => porteurs.get(portee)!.has(noeud))
+        && !noeuds.some((noeud) => estObjet(noeud) && OUVREURS.get(noeud)?.marques.has(portee)));
       if (!ici.length) return 'elaguer';
       actives.set(point, ici);
       for (const noeud of noeuds) {
@@ -488,7 +489,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
           return;
         }
       }
-    });
+    }, (noeud) => suivis.some((siens) => siens.has(noeud)));
     return jugements;
   };
   const ouvreur = objet.superRefine((valeur, ctx) => {
@@ -884,12 +885,14 @@ export function renvoiDeLEspace(cle: string, acces: AccesAuxDocuments): string |
  * de la marque ; l'espace des `specs` d'une entrée à `specsSource` est l'UNIVERS de sa source
  * (`grammaire/sourcesDeSpecs.ts`). Une clé de LIBELLÉS lit les libellés de ces éléments : pour les `specs`
  * d'une entrée à `specsSource`, ceux que sa source déclare ; ailleurs, ceux des champs de la clé, ou du
- * `label`. `undefined` : l'espace n'existe pas.
+ * `label`. Une suite à pas `[]` lit les ids que citent les références de son chemin (`idsCites`), sans filtre ni libellé.
+ * `undefined` : l'espace n'existe pas.
  */
 export function lectureDeLEspace(cle: string, acces: AccesAuxDocuments): LectureDEspace | undefined {
   const lue = lireCleDEspace(cle);
   const doc = acces(lue.fichier);
   if (!doc) return undefined;
+  if (lue.niche !== undefined && suiteCitante(lue.niche)) return lue.filtre || lue.libelles ? undefined : { ids: idsCites(doc.racine, lue.niche) };
   const univers = renvoiDesSpecs(lue, doc, cle);
   if (univers !== undefined) return { univers };
   const collection = collectionDeLEspace(doc, lue.niche ?? '');

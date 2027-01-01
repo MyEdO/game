@@ -62,7 +62,7 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/engagement.ts': 2,
   'src/engine/psychology.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 3, // LDB 18
+  'src/engine/trauma.ts': 2, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/effets/branches.ts': 1,
@@ -78,7 +78,6 @@ const RAW_KNOWN: Record<string, number> = {
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
   'src/hote/ecran/fenetreDeJet.ts': 2,
-  'hotes/pions/cadence.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
   'projets/roguelite/balayage.ts': 1,
   'projets/roguelite/equilibrage.ts': 1,

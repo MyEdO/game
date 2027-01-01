@@ -10,9 +10,6 @@ import { appelDeScene, gainsDeScene, gravureDeScene, panneauDeScene, peinture, p
 
 export interface VueDuRecit { recit: RecitEnScene; refus: string | null }
 
-/** Le gabarit du récit. */
-export const RECIT_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
-
 /** Ce que le kit écrit lui-même au récit. */
 const MOTS = {
   butin: 'Le butin', change: 'Un clic sur un visage lui donne la ligne.', partager: 'Partager', reste: 'reste sur place, personne ne peut le porter', nombreux: 'restent sur place, personne ne peut les porter',

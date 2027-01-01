@@ -27,6 +27,7 @@ export const verbe = {
   'verbe.reparerLeMecanisme': 'Réparer le mécanisme',
   'verbe.forcerLeMecanisme': 'Forcer le mécanisme',
   'verbe.basculerLaVisiere': 'Ouvrir ou fermer la visière',
+  'verbe.reglerLaLampe': 'Régler les obturateurs d’une lampe',
   'verbe.reveillerLaRune': 'Réveiller une rune',
   'verbe.poserLeCombattant': 'Placer',
   'verbe.depenserLaDetermination': 'Détermination',

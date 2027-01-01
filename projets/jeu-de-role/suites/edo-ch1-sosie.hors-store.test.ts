@@ -10,8 +10,8 @@ import { pickActiveModalKey } from '../../../src/noyau/modalArbiter';
 import { condCtx } from '../../../src/noyau/bourseFlow';
 import { chargerSurLeBanc, sauverLeBanc } from '../../../src/noyau/persistance/save.testkit';
 import { diligenceCampaign } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 
 let banc: Banc;
@@ -24,7 +24,7 @@ const heros = (label: string, seed: number) => ({ ...createHero({ idNeuf: idsDeT
 
 beforeEach(() => {
   get().fixerLeGroupe([heros('Vivant', 1), { ...heros('Tombé', 2), dead: true }, heros('Autre', 3)]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
   get().fenetreValider('ouverture');
   get().quitterLaScene('route-principale-virage');
   poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
@@ -61,8 +61,8 @@ describe('EDO 16 l.17 — la fouille du cadavre ouvre la désignation du sosie',
   });
 
   it('la désignation ne s’annule pas : elle survit au changement de scène', () => {
-    get().quitterLaScene('altdorf-porte-du-loup');
-    expect(get().scene?.id).toBe('altdorf-porte-du-loup');
+    get().quitterLaScene('altdorf-konigsplatz');
+    expect(get().scene?.id).toBe('altdorf-konigsplatz');
     expect(get().pendingDesignationHeros?.etat).toBe(SOSIE);
   });
 

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { reconnaitreLesGestes, zoomDuChamp } from './gestes';
-import { rondsDuZoom } from './kit';
+import { reposerLesRondsDuZoom, rondsDuZoom } from './kit';
 
 /** Une surface dont un bouton est l'enfant, ses gestes reconnus, des seuls `boutons` qui glissent s'il en est, ce qu'ils
  *  demandent relevé, les clics que son parent reçoit et les captures du pointeur. */
@@ -147,7 +147,7 @@ function champ(bornes: { loin: number; pres: number }) {
     let v = 0;
     Object.defineProperty(el, axe, { get: () => v, set: (n: number) => { v = n; } });
   }
-  const zoom = zoomDuChamp(el, { bornes, poser: (k) => poses.push(k), ronds: dessins });
+  const zoom = zoomDuChamp(el, { bornes, poser: (k) => poses.push(k), borner: (_, reste) => reposerLesRondsDuZoom(parent.querySelector('.ronds-du-zoom')!, rondsDuZoom(dessins, reste)) });
   const fermes = () => ['1', '-1'].map((pas) => parent.querySelector<HTMLButtonElement>(`.ronds-du-zoom [data-zoom="${pas}"]`)!.disabled);
   /** Le point du dessin, à l'échelle 1, sous le point (x, y) de l'écran. */
   const sous = (x: number, y: number) => {

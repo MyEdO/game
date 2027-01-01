@@ -59,7 +59,7 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
     expect(marc.titre(), 'l’hôte à la table').toBe(t('ecran.table.semaine', { n: 1 }));
     const sortes = () => recusAJouer(relais, 1).map((texte) => parseMessage(texte)!).flatMap((m) => (m.kind === 'partie' ? [m.sorte] : []));
     expect(sortes().slice(-1)).toEqual(['jet']);
-    expect(anna.$('.table-en-ligne'), 'sa fenêtre à l’écran').toBeNull();
+    expect(anna.$('.gs-table'), 'sa fenêtre à l’écran').toBeNull();
     expect(membresDAnna.some((nom) => anna.dit().includes(nom)), anna.dit()).toBe(true);
     for (let n = 0; n < 2; n++) {
       anna.$('.vue [data-jeu*="jetLancer"]:enabled')!.click();

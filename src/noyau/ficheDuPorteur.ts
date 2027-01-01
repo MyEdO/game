@@ -9,6 +9,7 @@
  */
 import { avecSesLocalisations, localisationsDeLaMutation } from '../engine/corruption';
 import { accueilDuGroupe } from './accueil';
+import type { Enfant } from '../engine/enfant';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
 import { enfantsEnVue } from './enfants';
@@ -19,7 +20,7 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { maladieDeclaree } from '../engine/passifsDeMaladie';
-import { bibliothequeDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
@@ -59,7 +60,6 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
-  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,
@@ -210,7 +210,7 @@ export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.e
  *  de son Groupe (`groupeDeLArme`), à défaut `objet/divers`. Patron : `renduDeLArme` (`effetsDeLAppel.ts`). */
 export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
   entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
-    ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
+    ?? entreeDe('weaponGroups', groupeDeLArme(x, cat) ?? groupeDeLArme(entreeDe('trappings', x.trappingId, cat) ?? {}, cat), cat)?.icon ?? 'objet/divers';
 
 /** L'icône de ce qu'une dotation donne, par la catégorie Codex de sa fiche ; un objet, celle de sa forme (`iconeDeLObjet`). */
 const ICONE_DE_LA_DOTATION: Readonly<Record<string, (id: string, cat: Catalogue) => string | undefined>> = {
@@ -333,7 +333,7 @@ const entreesDeSorts = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDe
   sortsConnus(c, cat).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.famille) === priere
-      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
+      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, documentsDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
@@ -354,7 +354,7 @@ export function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur
 }
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
-export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
+export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, documentsDe(cat), cat) });
 /** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
 export const mauxDe = (c: Combatant, cat: Catalogue) => [
   ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
@@ -363,7 +363,7 @@ export const mauxDe = (c: Combatant, cat: Catalogue) => [
 
 /** Le terme `libelle` d'une instance de l'entrée `id` de `categorie` (Spécialisation, Indice, niveau, page), qui la
  *  renvoie sous son nom. */
-const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, bibliothequeDe(cat), cat) });
+const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, documentsDe(cat), cat) });
 
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;

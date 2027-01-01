@@ -1,5 +1,4 @@
 import type { CielDeMer } from './ciel';
-import type { Id } from '../data/schemas/grammaire/ref';
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
@@ -40,6 +39,7 @@ import type { FavorLevel } from './favor';
 import type { ConditionDeReddition } from './siegeDUnePlace';
 import type { Money, Status } from './money';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { RaisonSansObjet } from './ops/sansObjet';
 import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
@@ -454,6 +454,11 @@ export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien'
 export type Nouvelle = Extract<FaitDuTour, { genre: 'prise' | 'issue' | 'accord' | 'defection' | 'siege-d-une-place' | 'refugies' | 'delit' | 'embuscade'
   | 'expedition-partie' | 'expedition-rentree' | 'expedition-perdue' | 'contrat-offert' | 'chasse' | 'politique' }>;
 
+/** Un dé d'une fouille : sa face, et le héros `par` qui l'a jeté ; absent, il est de plus. MyEdO/game#5215 */
+export interface DeDeFouille { face: number; par?: string }
+/** La main de dés d'une fouille : les dés gardés, et les `n` exemplaires de `objet` que vaut leur somme. MyEdO/game#5215 */
+export interface MainDeFouille { des: readonly DeDeFouille[]; objet: Designe; n: number }
+
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à sa minute (`minute`, minute de jeu, MyEdO/game#6316), et ses camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `vaincus`, ceux qu'elle met hors de lice quand des camps se battent encore, et `attendent`, ceux qui n'y étaient pas, MyEdO/game#5210 ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
@@ -500,11 +505,17 @@ export type FaitDuTour = { numero: number } & (
   /** Les compagnies `compagnies` se croisent au lieu `lieu` sans combat, ou l'une y est seule ; `fouilles`, celles qui y
    *  fouillent, absentes : aucune (`noyau/croisement.ts`). MyEdO/game#7875 */
   | { genre: 'croisement'; lieu: Designe; compagnies: readonly Designe[]; fouilles?: readonly Designe[] }
+  /** La compagnie `compagnie`, menée par `chef`, abandonne sa sortie et rentre défendre son lieu `lieu` (`noyau/tourDeCampagne/defense.ts`). MyEdO/game#5215 */
+  | { genre: 'defense'; lieu: Designe; compagnie: Designe; chef?: Designe }
   /** L'éclaireur `heros` de la compagnie `compagnie` rentre du lieu `lieu` : les bandes `vues` qu'il en rapporte, le vrai ou non, `null` : rien
    *  (`noyau/eclaireurs.ts`). MyEdO/game#7875 */
   | { genre: 'eclaireur'; compagnie: Designe; heros: Designe; lieu: Designe; vues: readonly { bande: Designe; effectif: number }[] | null }
-  /** La compagnie `compagnie` fouille le site du lieu `lieu`, à la rangée `rangee` (`noyau/sites.ts`). MyEdO/game#7875 */
-  | { genre: 'fouille'; compagnie: Designe; lieu: Designe; rangee: Designe }
+  /** La compagnie `compagnie` fouille le site du lieu `lieu`, à la rangée `rangee` (`noyau/sites.ts`) ; `main`, absente : un seul dé la tire,
+   *  les dés de ses fouilleurs, les `n` exemplaires de `objet` qu'ils valent à son coffre. MyEdO/game#7875 ; MyEdO/game#5215 */
+  | { genre: 'fouille'; compagnie: Designe; lieu: Designe; rangee: Designe; main?: MainDeFouille }
+  /** Le coffre de la compagnie `compagnie` change de `n` exemplaires de `objet`, pour `argent` sous si elle les vend, ou emportés par la
+   *  compagnie `pilleur` (`noyau/coffre.ts`). MyEdO/game#5215 */
+  | { genre: 'coffre'; compagnie: Designe; objet: Designe; n: number; argent?: number; pilleur?: Designe }
   /** La compagnie `compagnie` a perdu son repaire `repaire` et vit au camp `camp` (`noyau/camps.ts`). MyEdO/game#7875 */
   | { genre: 'repli'; compagnie: Designe; repaire: Designe; camp: Designe }
   /** La compagnie `compagnie`, à l'ordre de pister la compagnie `suivie`, prend sa piste ou la perd (`noyau/pistage.ts`). MyEdO/game#7875 */
@@ -595,15 +606,15 @@ export type FaitDuTour = { numero: number } & (
    *  ADE II 27 l.41-42 */
   | { genre: 'troupe-partie'; compagnie: Designe; hommes: number; refuge?: Designe }
   /** Ce qui arrive au lieu `lieu` à des prisonniers de guerre : `nom`, absent : des hommes en nombre ; `par` : la compagnie qui les garde, absente : le
-   *  lieu ; `montant` : leur rançon, en sous de cuivre (`noyau/prisonniers.ts`). MyEdO/game#7707 */
-  | { genre: 'prisonniers'; sort: SortDesPrisonniers; lieu: Designe; hommes: number; nom?: string; par?: Designe; montant?: number }
+   *  lieu ; `montant` : leur rançon, en sous de cuivre ; `voie` : l'Activité qui finit leur captivité (`noyau/prisonniers.ts`). MyEdO/game#7707 */
+  | { genre: 'prisonniers'; sort: SortDesPrisonniers; lieu: Designe; hommes: number; nom?: string; par?: Designe; montant?: number; voie?: Id<'activity'> }
   /** Ce que le siège fait du lieu `lieu` (`SuiteDUnSiege`). MyEdO/game#7708 */
   | ({ genre: 'siege-d-une-place'; lieu: Designe } & SuiteDUnSiege)
 );
 
 /** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; vendus ; relâchés ; évadés, faute de gardes ou de pain ;
- *  repris par les leurs ; livrés à la justice. MyEdO/game#7707 */
-export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'vendus', 'relaches', 'evades', 'affames', 'delivres', 'livres'] as const;
+ *  repris par les leurs ; livrés à la justice ; finis par une Activité (`factions.captifs.voies`). MyEdO/game#7707 ; MyEdO/game#5215 */
+export const SORTS_DES_PRISONNIERS = ['pris', 'rancon', 'rachetes', 'echanges', 'enroles', 'fideles', 'vendus', 'relaches', 'evades', 'affames', 'delivres', 'livres', 'voie'] as const;
 export type SortDesPrisonniers = (typeof SORTS_DES_PRISONNIERS)[number];
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -710,6 +721,7 @@ export type RaisonDuRefus =
   | { motif: 'reserveDuVehicule'; jauge: NomDeDonnee; cout: number; reserve: number }
   | { motif: 'horsDeLaRoute'; qui: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
+  | { motif: 'coffreInsuffisant'; objet: { id: string }; n: number; stock: number }
   | { motif: 'gesteOffertFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansSuite' | 'rienAReprendre' }
@@ -901,16 +913,16 @@ export type RaisonDuRefus =
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
       | 'noBattementTarget' | 'noCoupBas' | 'noRenversement' | 'aucunAvantageAPrendre' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noLoadedPostes'
-      | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'sansObturateurs' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
-      | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
+      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'aucunEffraye' | 'influencePerdue' | 'noFrenzy'
+      | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'tropHaut' | 'tropBas'; qui: NomDeDonnee; metres: number }
-  | { motif: 'enVol' | 'auSol' | 'appareilDejaManoeuvre' | 'altitudeAuPlusHaut' | 'altitudeAuPlusBas'; qui: NomDeDonnee }
+  | { motif: 'enVol' | 'pasEnVol' | 'auSol' | 'appareilDejaManoeuvre' | 'altitudeAuPlusHaut' | 'altitudeAuPlusBas'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee; averti?: true }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -929,6 +941,8 @@ export type RaisonDuRefus =
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
+  | { motif: 'tirRapideSansArme'; qui: NomDeDonnee }
+  | { motif: 'attaqueDuRoundPrise'; qui: NomDeDonnee }
   | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }
   | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }
   | { motif: 'armesADistanceBannies'; arme: NomDeDonnee }
@@ -953,6 +967,8 @@ export type RaisonDuRefus =
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
+  | { motif: 'objetPerime'; objet: NomDeDonnee; jours: number }
+  | { motif: 'usageTropLongEnCombat'; objet: NomDeDonnee; minutes: number }
   /** ZI 47 l.151 */
   | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
@@ -1346,6 +1362,8 @@ export type JalonDeFlux =
   | { flux: 'combat'; moment: 'cloture'; issue: IssueDuCamp; camps?: readonly IssueDUnCamp[] }
   /** `camp` et `avec` s'allient, ou rompent. MyEdO/game#5275 */
   | { flux: 'combat'; moment: 'alliance' | 'rupture'; camp: CampDesigne; avec: readonly CampDesigne[] }
+  /** L'évènement `nom` que la bataille connaît, et sa phrase. MyEdO/game#5215 */
+  | { flux: 'combat'; moment: 'evenement'; nom: string; texte: string }
   /** L'entrée de la réserve d'un camp. MyEdO/game#5215 */
   | { flux: 'combat'; moment: 'reserve'; camp: CampDesigne; membres: readonly Designe[] }
   /** Ce que la partie garde du combat clos, hors de son journal : ses adversaires par nom, les morts et les hors de combat
@@ -1411,7 +1429,7 @@ type EffetsDeLaResolution =
 
 /** Le mouvement d'un compteur de séquence, par flux et sujet fermés ; joueurs, côtés et lanceurs désignés, scènes,
  *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
- *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
+ *  là où aucune surface ne le montre, ou là où un écran validé le montre au journal. */
 export type CompteDeFlux =
   /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 61 l.58-68 */
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
@@ -1497,12 +1515,17 @@ export type GesteJoue =
   | { verbe: 'subirLeMouvement'; source: NomDeDonnee }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'grimper'; metres: number; reste: number }
+  | { verbe: 'voler'; suite: 'enLAir' | 'pose' }
+  | { verbe: 'tomberDuCiel'; metres: number }
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer' | 'reculer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
+  | { verbe: 'puiser'; objet: ObjetTenu }
+  /** La personne qu'un scénario met en jeu. MyEdO/game#5215 */
+  | { verbe: 'emmener' | 'delivrer' | 'attacher'; qui: Designe }
   | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
   | { verbe: 'armerLePoste'; piece: NomDeDonnee; navire: Designe }
   /** EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */

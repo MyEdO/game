@@ -5,20 +5,32 @@
  */
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Bouton, Choix, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Entite, Jauge, Jeton, Ligne, Puce } from '../../src/hote/elements';
+import { ecu } from './ecu';
 import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
-import { apercuDe, bulle, croix, esc } from './kit';
-import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene, peinture } from './piecesDeScene';
-import { apercuDeLaCible, etatEnSceau, MOTS_DU_COMBAT } from './tour';
+import { apercuDe, bulle, esc } from './kit';
+import { sceau } from './marques';
+import { faitsDeScene, gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, outilsDeScene, panneauDeScene, peinture, type GesteDeScene } from './piecesDeScene';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Offre = Bouton | Choix;
+
+/** Les mots du combat. */
+export const MOTS_DU_COMBAT = {
+  round: (n: number) => `Round ${n}`,
+  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  gestes: 'Gestes',
+  changer: 'Appui long ou clic droit : changer',
+  garnir: 'Choisir ce que porte cette case',
+  libre: (n: number) => `Case ${n}, libre`,
+  confirmer: 'Un second clic confirme.',
+} as const;
 
 /** L'id de la liste des autres gestes, ouverte comme celle d'une offre à plusieurs candidats. */
 const AUTRES = 'autres-gestes';
 /** Les places des offres que cette liste range, dans son ordre ; l'attaque a son médaillon. */
 const PLACES_DES_AUTRES = ['action', 'champ', 'situation', 'gestes'] as const;
-const ICONES = { attaque: 'action/attaquer', journal: 'navigation/journal', autres: 'interface/ajouter', fin: 'interface/fin-du-tour', fermer: 'interface/fermer' } as const;
+const ICONES = { attaque: 'action/attaquer', journal: 'navigation/journal', autres: 'interface/ajouter', fin: 'interface/fin-du-tour' } as const;
 
 const fermee = (o: Offre): boolean => o.refus !== null;
 const armee = (o: Offre): boolean => ('valeurs' in o ? o.valeurs.some((b) => b.presse) : o.presse);
@@ -35,6 +47,10 @@ const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit =
 
 const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
 
+/** Un État porté, où la place manque à sa mention : son sceau et ses exemplaires, son nom au survol ; `attrs`, ceux du geste
+ *  qu'il joue. */
+export const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
+  `<div class="etat-porte${p.id === pressee ? ' presse' : ''}" data-genre="etat" data-bulle="${esc(p.libelle)}"${attrs ? ` ${attrs}` : ''}>${p.icone ? sceau(d.icone(p.icone)) : ''}${Number(p.valeur) > 1 ? `<b>${esc(p.valeur ?? '')}</b>` : ''}</div>`;
 /** Un rang de l'ordre du tour : son visage, sa vie et ses États ; son nom au survol, sa vie comptée sous l'actif. */
 function rang(e: Entite, d: DessinsDeLHote, pressee: string | undefined): string {
   const visage = visageDe(e), vie = vieDe(e);
@@ -57,14 +73,34 @@ function journalEntier(titre: string, lignes: readonly Ligne[], d: DessinsDeLHot
   return `<div class="gs-chronique" data-piece="journal-entier">${panneauDeScene({ titre, corps: `<div class="defile au-pied">${corps}</div>` }, d)}</div>`;
 }
 
-/** La tête du combat : le round et son objectif, l'ordre du tour de l'actif au dernier, les deux dernières lignes du journal, qui
+/** Une chose comptée : l'écu de qui la tient, sinon la pastille de son ton ; à la teinte de son camp (`camps.css`). */
+const jetonDeBataille = ({ ton, sien, blason }: Jeton, d: DessinsDeLHote): string =>
+  `<i class="${blason ? 'blason' : ton}${sien ? ` du-${sien}` : ''}">${blason ? ecu(blason, d) : ''}</i>`;
+
+/** Un compte de la bataille : son dessin, qui il concerne seul, puis ses jetons ou le nombre qui reste ; en toutes lettres au survol. */
+const compteDeBataille = ({ texte, icone, de, jetons = [], reste, ton }: Ligne, d: DessinsDeLHote): string =>
+  `<li class="${ton}" data-bulle="${esc(texte)}" aria-label="${esc(texte)}">${icone ? peinture(icone, d) : ''}${[...(de ? [de] : []), ...jetons].map((j) => jetonDeBataille(j, d)).join('')}${reste === undefined ? '' : `<b>${reste}</b>`}</li>`;
+
+/** Ce que la bataille demande : son scénario et ce qui la gagne, en une phrase ; où en sont ses buts, chacun à son compte ; et
+ *  l'événement survenu, dont l'effet se lit au survol. */
+function feuilleDeRoute(deLaBataille: readonly Ligne[], d: DessinsDeLHote): string {
+  const de = (id: string) => deLaBataille.find((l) => l.id === id);
+  const objectif = de('objectif'), evenement = de('evenement'), comptes = deLaBataille.filter((l) => l.jetons || l.reste !== undefined);
+  if (!objectif && !evenement && !comptes.length) return '';
+  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
+    comptes.length ? `<ul class="gs-compteurs">${comptes.map((l) => compteDeBataille(l, d)).join('')}</ul>` : ''}${
+    evenement ? `<p class="evenement${evenement.ton === 'alerte' ? ' neuf' : ''}"${evenement.detail ? ` data-bulle="${esc(evenement.detail)}"` : ''}>${evenement.icone ? peinture(evenement.icone, d) : ''}${esc(evenement.texte)}</p>` : ''}</div>`;
+}
+
+/** La tête du combat : le round et sa feuille de route, l'ordre du tour de l'actif au dernier, les deux dernières lignes du journal, qui
  *  s'ouvre entier (`pressee` vaut son id). */
 export function teteDeScene(z: Zones, d: DessinsDeLHote, { pressee }: { pressee?: string } = {}): string {
-  const tour = z['combat.tour']?.[0]?.tour, objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
+  const deLaBataille = z['combat.tour'] ?? [], tour = deLaBataille[0]?.tour;
   const rangs = (z['combat.ordre'] ?? []).filter((r): r is Entite => r.type === 'entite' && !r.id.startsWith('suite/')).reverse();
   const titre = z['journal.titre']?.[0], lignes = z['journal.lignes'] ?? [], ouvert = titre !== undefined && pressee === titre.id;
   return `<div class="gs-chrome gs-combat">
-    <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
+    <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
+    ${feuilleDeRoute(deLaBataille, d)}
     ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinture(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
     ${fin(z, false, d)}${ouvert ? journalEntier(titre.nom, lignes, d) : ''}</div>`;
 }
@@ -95,8 +131,19 @@ const rapide = (e: Bouton | Ligne, k: number, garnie: string | undefined, d: Des
   return `<div class="case-r" data-menu="${esc(e.id)}">${dedans}</div>`;
 };
 
-/** La liste ouverte au-dessus de la console, sa croix qui la referme (`fermer`). */
-const liste = (titre: string, corps: string, fermer: string, d: DessinsDeLHote): string => `<div class="gs-liste" data-piece="liste">${panneauDeScene({ titre, corps }, d)}${croix(d.icone(ICONES.fermer), fermer, 'petit')}</div>`;
+/** Ce que le geste armé ferait à la cible `p` : sa vie, l'arme et le jet qu'il prépare, chaque modificateur, ce qu'il coûte à la foi de l'attaquant ; sa note, et le clic qui confirme. */
+export function cibleDeScene(p: Entite, d: DessinsDeLHote): string {
+  const vie = vieDe(p), ligne = (id: string) => p.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === id)?.texte;
+  const faits = p.elements.flatMap((e) => (e.type === 'jet' ? [{ libelle: e.libelle, valeur: e.cible ?? '' }, ...e.modificateurs.map((m) => ({ libelle: m.libelle, valeur: m.valeur ?? '' }))]
+    : e.type === 'puce' ? [{ libelle: e.libelle, valeur: e.valeur ?? '' }] : []));
+  const infraction = ligne('infraction'), note = ligne('note');
+  return `<div id="apercu-cible">${panneauDeScene({ titre: p.nom, sousTitre: ligne('arme'), corps: `${vie ? `<div class="gs-vie-visee">${jaugeDeScene(vie.courant, vie.max)}<small>${esc(comptee(vie))}</small></div>` : ''}${faitsDeScene(faits)}${
+    infraction ? `<p class="gs-refus">${esc(infraction)}</p>` : ''}${note === undefined ? '' : `<p>${esc(note)}. ${MOTS_DU_COMBAT.confirmer}</p>`}` }, d)}</div>`;
+}
+
+/** La liste ouverte au-dessus de la console, et ce qui la referme (`fermer`). */
+const liste = (titre: string, corps: string, fermer: string, d: DessinsDeLHote): string =>
+  `<div class="gs-liste" data-piece="liste">${panneauDeScene({ titre, corps, pied: outilsDeScene([{ nom: 'Fermer', attrs: fermer } satisfies GesteDeScene]) }, d)}</div>`;
 
 /** Ce qu'on range dans un emplacement rapide ; ce qui ne se joue pas à cet instant s'y range quand même. MyEdO/game#7778 */
 const garnitureDeScene = (g: Entite, d: DessinsDeLHote): string => {
@@ -128,7 +175,7 @@ export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, r
     ${attaque ? `<div class="gs-attaque">${enMedaillon(attaque, (visage && d.arme?.(visage.combattant)) ?? dessinDe(attaque, d))}</div>` : ''}${cases.length ? `<div class="gs-rapides">${cases.map((e, k) => rapide(e, k, garniture?.id, d)).join('')}</div>` : ''}${aCote ? `<nav class="gs-gestes-du-tour">${aCote}</nav>` : ''}${fin(z, jouee, d)}</div>` : fin(z, false, d);
   const tenue = [...cases, ...offres.flatMap((o) => ('valeurs' in o ? o.valeurs : [o]))].find((b) => b.type === 'bouton' && b.presse);
   const dit = refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : consigne || tenue ? `<p class="gs-dit" role="status">${esc(consigne || (tenue as Bouton).libelle)}</p>` : '';
-  return `<div class="gs-chrome gs-combat">${cible ? apercuDeLaCible(cible) : ''}${dit}${garniture ? garnitureDeScene(garniture, d)
+  return `<div class="gs-chrome gs-combat">${cible ? cibleDeScene(cible, d) : ''}${dit}${garniture ? garnitureDeScene(garniture, d)
     : pressee === AUTRES ? liste(MOTS_DU_COMBAT.gestes, `<div class="gs-autres">${autres.map((o) => enMedaillon(o)).join('')}</div>`, designe('choix', AUTRES), d)
       : ouverte ? liste(ouverte.page?.nom ?? ouverte.libelle, ouverte.valeurs.map((b) => {
         const stock = b.page?.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'nombre');

@@ -80,7 +80,7 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
 });
 
 /** Une carte à une ville à plan, Altdorf, et un bourg hors d'elle : le palais et les docks d'Altdorf reliés par une rue,
- *  une colline à son décor ; une route du bourg aux docks. */
+ *  une colline à son décor ; une route du bourg aux docks, chacune par un point de son cadre. */
 const CARTE_A_VILLE = carteEcrite({
   id: 'carte', label: 'Carte',
   regions: [
@@ -93,8 +93,8 @@ const CARTE_A_VILLE = carteEcrite({
     { id: 'docks', label: 'Les Docks', pos: { x: 80, y: 80 }, scene: { id: 'docks' }, region: { id: 'altdorf' } },
   ],
   routes: [
-    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
-    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, km: 20, modes: ['pied'] },
+    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, points: [{ x: 50, y: 45 }], km: 1, modes: ['pied'] },
+    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, points: [{ x: 18, y: 28 }], km: 20, modes: ['pied'] },
   ],
   decor: { poses: [{ id: 'chene', motif: 'vegetation/feuillu', pos: { x: 50, y: 50 } }], zones: [], traces: [] },
 });
@@ -120,17 +120,18 @@ describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le pr
     expect(projection(monde).lieux.map((l) => l.id)).toEqual(['bourg', 'altdorf']);
   });
 
-  it('au cadre de la ville, que la session de l’éditeur montre (`cadreMontre`), ses lieux, sa rue, le bout dehors posé au bord et son décor : les mêmes', () => {
+  it('au cadre de la ville, que la session de l’éditeur montre (`cadreMontre`), ses lieux, sa rue, le bout dehors posé au bord et son décor : les mêmes ; la route qui en sort, sans point à ce cadre, n’a de trait qu’à l’éditeur (MyEdO/game#5629)', () => {
     const { ville, villeALEdition } = plans();
-    expect(projection(villeALEdition)).toEqual(projection(ville));
-    expect(projection(ville).routes).toEqual([['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']]);
+    const [enPartie, aLEdition] = [projection(ville), projection(villeALEdition)];
+    expect({ ...aLEdition, routes: enPartie.routes }).toEqual(enPartie);
+    expect([enPartie.routes, aLEdition.routes]).toEqual([[['rue', 'palais', 'docks']], [['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']]]);
     expect(projection(ville).lieux.map(({ id, y }) => [id, y])).toEqual([['palais', 0.2], ['docks', 0.8], ['bourg', 0]]);
     expect(ville.decor.poses.length).toBeGreaterThan(0);
   });
 });
 
 describe('la route en vol sur la carte (#7421)', () => {
-  it('la partie, l’élément de l’hôte et l’éditeur la disent aérienne, en ligne droite et en km ; la route sans voie ne dit rien', () => {
+  it('la partie, l’élément de l’hôte et l’éditeur la disent aérienne, en ligne droite et en km ; la route sans voie ne dit rien, et sans point n’a de trait qu’à l’éditeur (MyEdO/game#5629)', () => {
     const [bourg, palais, docks] = ['bourg', 'palais', 'docks'].map((id) => ({ id }));
     const carte = carteEcrite({ ...CARTE_A_VILLE, regions: [], places: CARTE_A_VILLE.places.map(({ region: _r, ...p }) => p), routes: [
       { id: 'vol', a: bourg, b: docks, km: 80, modes: ['dirigeable-moyen'], voie: { id: 'aerien' } }, { id: 'piste', a: bourg, b: palais, km: 20, modes: ['pied'] },
@@ -140,7 +141,7 @@ describe('la route en vol sur la carte (#7421)', () => {
     const monde = mondeEnVue(banc.getState())!;
     const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
     const vues = [monde.routes, planDeLEdition(session).routes, planDeLaCarte('carte', monde).traits];
-    expect(vues.map((routes) => routes.map((r) => [r.voie, r.trace.length]))).toEqual(Array(3).fill([['air', 2], [undefined, 2]]));
+    expect(vues.map((routes) => routes.map((r) => [r.voie, r.trace.length]))).toEqual([[['air', 2]], [['air', 2], [undefined, 2]], [['air', 2]]]);
     expect(reperesDuPlan(session).routes).toMatchObject([{ id: 'vol', km: 80, mer: false }, { id: 'piste', mer: false }]);
   });
 });

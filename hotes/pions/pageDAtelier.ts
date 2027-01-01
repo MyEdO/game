@@ -56,7 +56,7 @@ const suivreLesAutresOnglets = (p: PageOuverte) => {
 function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   const { fichiers, message, ...couches } = poserLesCouches(racine, {
     vue: { classes: 'vue atelier grande-scene en-scene' }, scene: { classes: 'grande-scene en-scene rencontres-en-scene', cachee: true }, message: { classes: 'message', cachee: true }, fichiers: { classes: 'fichiers', cachee: true },
-    combat: { classes: 'combat en-scene', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
+    combat: { classes: 'combat', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
     impression: { classes: 'impression atelier parchemin' }, dialogues: { classes: 'dialogues atelier en-scene' },
   });
   message.id = 'toast';

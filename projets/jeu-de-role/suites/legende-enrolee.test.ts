@@ -2,9 +2,8 @@
  *  Exemptés au SITE (`scène|entité`) : un nom propre plus long, avec sa raison. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
-import { catalogueDuPaquet } from './projetsLivres.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
 import { enroles, legendesPourNom } from '../../../src/scenes/legendeEnrolee.testkit';
 
 const EXEMPTES = new Map<string, string>([
@@ -12,7 +11,7 @@ const EXEMPTES = new Map<string, string>([
 ]);
 
 describe('legende-enrolee — paquets livrés (#1882)', () => {
-  const vus = enroles(listerProjetsLivres().map((rel) => parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel))));
+  const vus = enroles(listerProjetsLivres().map((rel) => paquetsJuges(lireProjetLivre)(rel)));
 
   it('aucune entité enrôlée ne porte une légende pour nom', () => {
     expect(legendesPourNom(vus, EXEMPTES), 'donner un NOM au label (la légende va en commentaire), ou exempter le SITE d’un nom propre').toEqual([]);

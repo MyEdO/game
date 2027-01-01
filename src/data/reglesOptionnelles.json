@@ -113,6 +113,26 @@
     "hint": "Dans un Test étendu, un Round réussi ajoute au moins +1 au total cumulé (même à DR 0) et un Round raté en retire au moins 1."
   },
   {
+    "id": "test-etendu-rupture",
+    "type": "reglesOptionnelles",
+    "label": "Test étendu rompu",
+    "citation": "CRB 076 l.113",
+    "maison": "Le livre fait échouer un Test étendu dont le total tombe sous 0 et laisse au MJ « the consequences of failure and what, if anything, was accomplished » (CRB 076 l.113). Par défaut, rien n’est accompli : la tentative est perdue, une nouvelle repart de 0.",
+    "group": "Tests",
+    "kind": "mode",
+    "default": "perdu",
+    "coeur": "5e",
+    "options": [
+      "perdu",
+      "acquis"
+    ],
+    "libelles": {
+      "perdu": "Tout est perdu",
+      "acquis": "L’acquis reste"
+    },
+    "hint": "Un Test étendu échoue quand son total tombe sous 0. « Tout est perdu » : une nouvelle tentative repart de 0. « L’acquis reste » : elle reprend au total d’avant le Test raté."
+  },
+  {
     "id": "test-metier-int",
     "type": "reglesOptionnelles",
     "label": "Métier (Savoir) à l’Intelligence",
@@ -276,7 +296,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Action « Sur la Défensive » : +20 aux Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
+    "hint": "Action « Sur la Défensive » : choisissez une Compétence, bonus à ses Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
   },
   {
     "id": "combat-deviation-critique",
@@ -452,6 +472,18 @@
     "default": true,
     "coeur": "4e",
     "hint": "Un combattant peut charmer ses adversaires, par une Action ou en se défendant : ceux qu’il gagne ne l’attaquent plus de ce Round. Les animaux, les démons, les peaux-vertes et les créatures sans raison y sont insensibles. Désactiver retire le Charme du combat."
+  },
+  {
+    "id": "combat-ordres-aux-effrayes",
+    "type": "reglesOptionnelles",
+    "label": "Ordres à qui a peur",
+    "citation": "LDB 09 l.207, l.287",
+    "maison": "LDB 09 l.207 et l.287 laissent au MJ de permettre d’« attaquer » par Intimidation ou Dressage qui a peur, en lui dictant un ordre : permis par défaut. Valeur maison révisable.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un combattant peut ordonner à ceux qui ont peur de lui de lâcher leur arme ou de partir, par Intimidation, et à un animal de fuir, par Dressage. Rater un ordre d’Intimidation lève la peur. Désactiver retire ces ordres du combat."
   },
   {
     "id": "combat-croisee-melee-difficulte",
@@ -632,6 +664,26 @@
     "default": false,
     "coeur": "5e",
     "hint": "Une attaque de corps à corps, ou à bout portant, contre une cible sans défense la tue."
+  },
+  {
+    "id": "combat-maladresse",
+    "type": "reglesOptionnelles",
+    "label": "Maladresse",
+    "citation": "CRB 036 l.80",
+    "maison": "Le livre laisse le choix entre l’arme lâchée, par défaut, et le Tableau (CRB 036 l.80) : le réglage le porte. Une attaque sans arme qui puisse tomber (naturelle, à mains nues, un engin servi) tire toujours le Tableau.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "arme-lachee",
+    "coeur": "5e",
+    "options": [
+      "arme-lachee",
+      "tableau"
+    ],
+    "libelles": {
+      "arme-lachee": "Arme lâchée",
+      "tableau": "Oops! Table"
+    },
+    "hint": "Ce que cause une Maladresse au combat : l’arme tombe au sol et la ramasser prend l’Action, ou un dé se lance sur le Tableau."
   },
   {
     "id": "structure-soin-magique",
@@ -988,6 +1040,21 @@
     "kind": "flag",
     "default": false,
     "hint": "Chaque semaine, les dépenses d’un héros doivent atteindre la moitié de son Standing par jour compté, arrondie au sou supérieur. En fin de semaine, il peut compléter ce qui manque ; sinon il est perçu d’un Point de Standing de moins, jusqu’à Bronze 0, et regagne un Point par semaine tenue. Sans effet en 5e édition."
+  },
+  {
+    "id": "statut-peu-a-peu",
+    "type": "reglesOptionnelles",
+    "label": "Un nouveau Statut, peu à peu",
+    "citation": "GMB 33 l.31-33",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 15
+    },
+    "group": "Social",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Qui change de Carrière ou de Niveau garde son Échelon et son Standing : les nouveaux ne sont que son maximum. Il y monte d’un Point de Standing par semaine tenue. Sans effet si la règle « Conserver les apparences » est éteinte."
   },
   {
     "id": "social-statut-meme-echelon",
@@ -2818,12 +2885,12 @@
     "type": "reglesOptionnelles",
     "label": "Rencontres du jour",
     "citation": "CRB 076 l.183",
-    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison.",
+    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison, comme le jour de la ville traversée, celui où le groupe en part.",
     "group": "Voyage",
     "kind": "flag",
     "default": true,
     "coeur": "5e",
-    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook."
+    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook. Le premier jour d’un trajet qui part d’une ville, un second d10 tire de même sur la table de la vie urbaine."
   },
   {
     "id": "voyage-etapes-supplementaires",
@@ -3001,6 +3068,34 @@
     "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "captivite-semaines",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une captivité (semaines)",
+    "citation": "DSLF 086 l.11",
+    "maison": "DSLF 086 l.11 garde un otage jusqu’à sa rançon, sans dire combien de temps si nul ne la paie : quatre semaines, valeur maison (MyEdO/game#5215).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 52,
+    "step": 1,
+    "hint": "Les semaines au bout desquelles une bande que mène l’ordinateur règle le sort d’un captif que nul n’a racheté. Par défaut : 4."
+  },
+  {
+    "id": "captifs-par-garde",
+    "type": "reglesOptionnelles",
+    "label": "Captifs par garde",
+    "citation": "DSLF 085 l.15",
+    "maison": "DSLF 085 l.15 met deux gardes à un poste de six cellules au plus, sans en faire une règle : cinq captifs par homme debout, ceux de trop s’évadent, valeur maison (MyEdO/game#5215).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 50,
+    "step": 1,
+    "hint": "Les captifs que garde chaque homme debout. Par défaut : 5."
+  },
+  {
     "id": "renseignement",
     "type": "reglesOptionnelles",
     "label": "Le renseignement",
@@ -3168,7 +3263,8 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque nuit de camp, chacun des campeurs qui peut tenter et que rien n’abrite encore fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien. Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "coeur": "4e",
+    "hint": "À chaque nuit de camp, chacun des campeurs qui peut tenter et que rien n’abrite encore fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien. Un succès procure un abri et une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "fourrage-outils",
@@ -4098,6 +4194,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils du livre de Cothique. Désactivée, garde ceux du Zoo impérial et de Lustria."
+  },
+  {
+    "id": "hauteur-de-vol",
+    "type": "reglesOptionnelles",
+    "label": "Hauteur de vol d’une créature",
+    "citation": "LDB 85 l.433-437 ; CRB 115 l.108-110",
+    "maison": "Le livre laisse au MJ la hauteur dont tombe la créature qui commence son tour en vol et ne peut plus voler. Ce réglage la fixe, en mètres, avec celle où elle se tient en l’air.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 30,
+    "step": 1,
+    "hint": "Hauteur en mètres où se tient une créature qui reste en vol à la fin de son Mouvement, et dont elle tombe si elle ne peut plus voler au début de son tour."
   },
   {
     "id": "profils-de-lustria",

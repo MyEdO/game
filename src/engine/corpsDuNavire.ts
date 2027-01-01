@@ -1,9 +1,10 @@
-/** L'état qu'une coque de navire garde entre deux voyages, qu'elle soit le navire de campagne ou une possession à quai. MDG 12-15 */
+/** L'état qu'une coque de navire garde entre deux voyages, qu'elle soit le navire de campagne ou une possession à quai. MDG 54-81 */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Formula } from './ops/formules';
 import type { PieceGardee } from './possession';
 import type { ActiveEffect, Combatant, NavalTraitRef } from './types';
 
+/** La coque, l'usure, les pièces et les effets qu'un navire à quai garde. MDG 54-81 */
 export interface CorpsDuNavire {
   vehicleId: string;
   /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage

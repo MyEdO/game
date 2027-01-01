@@ -760,6 +760,9 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
     ['deciderDuCaptif', PAR_LA_COMPAGNIE_ARG0],
     ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
+    ['deciderDeLaCaptivite', PAR_LA_COMPAGNIE_ARG0],
+    ['vendreDuCoffre', PAR_LA_COMPAGNIE_ARG0],
+    ['utiliserLeCoffre', PAR_LA_COMPAGNIE_ARG0],
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
@@ -810,6 +813,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reglerLaLampe', PAR_PORTEUR_DE_L_OBJET],
     ['reveillerLaRune', PAR_ARG0],
     ['poserLeCombattant', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ

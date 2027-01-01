@@ -16,7 +16,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 };
 const CRB = { book: 'core-rulebook-5e', page: 1 };
 const LAME = idDeFixture('trapping', 'lame-du-duel');
 const talent = (id: string, variante: object, combat = {}) => ({
-  id, type: 'talents', label: id, desc: 'Texte.', source: SOURCE, max: 1, test: null, combat,
+  id, type: 'talents', label: id, desc: 'Texte.', source: SOURCE, max: 1, combat,
   variants: [{ when: { coeur: '5e' }, source: CRB, ...variante }],
 });
 const ops = (on: 'caster' | 'target', op: object) => ({ kind: 'effet', effet: { type: 'ops', on, ops: [op] } });

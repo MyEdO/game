@@ -283,7 +283,7 @@ Le noyau fournit l'ouverture et le refus des gestes par \`fermeturesDeLaFenetre\
 chaque hôte rend (\`fenetre.gestes\`) :
 la disponibilité des verbes reste dans le noyau. Pour une évolution de la projection, vérifier le parcours
 par les gestes de l'hôte. Pour une recette d'écran, suivre la
-[règle des maquettes](../.claude/rules/maquettes.md).
+[règle des écrans](../.claude/rules/maquettes.md).
 
 ### Libellés
 

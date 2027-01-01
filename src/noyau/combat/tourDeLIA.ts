@@ -64,6 +64,7 @@ import { TEMPO } from '../monde/tempo';
 import type { CascadeRoll, CascadeStep } from '../pendings/cascade';
 import type { Applique } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
+import { estLaPersonneDuScenario } from '../objectifDeBataille';
 import { auDomaineDuLancement } from '../../engine/grimoire';
 import { critiqueDeLaFocalisation, payerLesActions, sortDeLaFocalisation } from './etapes';
 import { seaMagicContext } from '../combatOrParty';
@@ -105,6 +106,7 @@ import { commitPlacedZone } from './lancement';
 import { tientSaLigne } from '../grappins';
 import { campOf, seCombattent } from '../../engine/relations';
 import { checkBattleOver } from './finDeCombat';
+import { promenerLaPersonne } from './deplacementImpose';
 import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
 import { appareilAuxCommandes } from '../airVoyageFlow';
@@ -269,11 +271,12 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
-  const effort = effortDeLIA(get, acteur, cible, firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur)));
+  const frappante = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur));
+  const effort = effortDeLIA(get, acteur, cible, frappante);
   poserLesReglages(get, acteur, [
     ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),
     ...(geste.deuxArmes ? [['cascade', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
-    ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
+    ...(feinteDeLIA(get(), acteur, cible, frappante) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
     ...(effort ? [['cascade', 'effort', effort] satisfies ArgumentsDuReglage] : []),
   ]);
   jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
@@ -293,10 +296,10 @@ export function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant)
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
  *  son Action de plus (`prendreLActionDePlus`) ou celle qu'il achète (`acheteUneAction`), puis la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, un geste gratuit encore voulu se joue
- *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus, un véhicule ou un hors de combat, le tour
+ *  (`gesteVoulu`), sinon, ou pour l'acteur que l'IA ne conduit plus, un véhicule, la personne du scénario ou un hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
-  if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
+  if (!aiDriven(get(), acteur) || isVehicle(acteur) || estLaPersonneDuScenario(get().battle!, acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   if (prendSonActionDePlus(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
@@ -400,7 +403,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
     : (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
   const reserve = isCritical ? focusCriticalDR(caster, total, ni, cat) : total;
   // LDB 46 l.133, l.139
-  caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}), ...(!get().battle && roundsDeReserveAboutie(cat) === undefined ? { tenue: true } : {}) };
+  caster.focus = echoue && !total ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}), ...(!get().battle && roundsDeReserveAboutie(cat) === undefined ? { tenue: true } : {}) };
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem && !maitriseLaMalepierre(caster, get().catalogue)) runConsumable(get, set, caster, malepierreItem);
@@ -488,6 +491,10 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Couche MER (navire-unité) : une coque IA agit en UNITÉ via des Tests d'équipage (manœuvre/bordée), pas comme
   // une créature (ni psychologie, ni marche de fantassin). Branche DÉDIÉE — `chooseEnemyAction` n'a aucun candidat naval.
   if (isVehicle(enemy)) return conduireLeVehicule(get, set, enemy);
+  if (estLaPersonneDuScenario(battle, enemy)) {
+    promenerLaPersonne(get, set, enemy);
+    return combatAdvanceBlocked(get()) || get().battle?.over ? undefined : endShipTurn(get, set, enemy);
+  }
   if (tientSaLigne(battle, enemy.id)) { // MSRC 43 l.68
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);

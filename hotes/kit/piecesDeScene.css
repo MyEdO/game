@@ -1,6 +1,6 @@
 /* Les pièces d'un écran en scène (`piecesDeScene.ts`, MyEdO/game#7875) : une règle par pièce, aux teintes `--gs-*` du thème
    (`themes.ts`), que lisent aussi la scène (`grandeScene.css`), le noir d'un passage et ses fenêtres (`fenetresDeScene.css`).
-   Toute cote est une cote de la maquette, fois l'unité `--u` de la fenêtre. */
+   Toute cote est une cote d'un écran de 1920 × 1080, fois l'unité `--u` de la fenêtre. */
 :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #17100a; --gs-brume: 0; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #b53622; --gs-sur-arme: #f3e6c6; --gs-sur-arme-2: #ffe0cc; --gs-touche-armee: #ffffff66; --gs-survol: #9c2a1a80;
@@ -34,7 +34,7 @@
   --gs-medaillon: radial-gradient(circle at 50% 38%, #2f6870, #0b2128 74%) padding-box, repeating-conic-gradient(#c23b2a 0 15deg, #efe3c8 15deg 30deg) border-box; --gs-lueur: #ffd978;
 }
 [data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
-  --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-or-vif: #ffe2a0; --gs-perte: #ff9d8a;
+  --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-or-vif: #ffe2a0; --gs-perte: #ff6a55;
   --gs-arme: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%233a2a54'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%23261a39'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-arme-survol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%2352406c'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%2335264c'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-sur-arme: #f4ead5; --gs-sur-arme-2: #cbbfda; --gs-touche-armee: #f4ead566; --gs-survol: #c9973c40;
   --gs-choisi: linear-gradient(#e2b65a1a, #e2b65a4d); --gs-eclat: #e2b65a59; --gs-gain: #a9c6e8; --gs-precieux: #7dff6a; --gs-insigne: linear-gradient(#f0cd78, #b98630);
   --gs-ferme: #8b8291; --gs-refuse: #978e9c; --gs-rond: #3a2f45; --gs-marque: #fff3d0;
@@ -43,13 +43,13 @@
   --gs-lisere-haut: calc(var(--raie) * -.6); --gs-lisere-epais: calc(var(--raie) * 1.2);
   --gs-medaillon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke-linejoin='round'><defs><radialGradient id='a' cx='.5' cy='.36' r='.62'><stop offset='0' stop-color='%2354406f'/><stop offset='1' stop-color='%23170e22'/></radialGradient></defs><path d='M50 3L64 5 80 11 88 22 97 36 97 52 95 68 85 80 74 93 57 96 41 98 26 91 15 82 5 68 3 50 4 34 14 21 24 9 38 6Z' fill='%238b6b38' stroke='%23120a16' stroke-width='3'/><path d='M38 6L50 3 64 5 80 11 88 22 82 26 70 17 50 11 34 15 20 27 14 21 24 9Z' fill='%23cfa85a'/><path d='M97 52L95 68 85 80 78 74 86 62 89 51ZM15 82L5 68 3 50 11 52 14 66 22 77Z' fill='%234f7a5e'/><path d='M50 11L67 15 80 25 88 39 89 54 84 69 74 80 58 88 42 88 27 81 16 69 11 54 13 37 21 24 35 14Z' fill='url(%23a)' stroke='%23120a16' stroke-width='3'/><path d='M97 36L91 42 94 49 88 55 92 62M26 91L31 86 38 91 45 88' fill='none' stroke='%237dff6a' stroke-width='2.6'/><g fill='%23f0cd78' stroke='%23120a16' stroke-width='1.4'><circle cx='19' cy='19' r='3.4'/><circle cx='82' cy='17' r='3.4'/><circle cx='82' cy='84' r='3.4'/><circle cx='10' cy='74' r='3.4'/></g></svg>") center / 100% 100% no-repeat border-box; --gs-medaillon-bord: 0; --gs-lueur: #7dff6a;
 }
-:is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
-:is(.grande-scene, .gs-devant) button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; }
-:is(.grande-scene, .gs-devant) button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
+:is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
+:is(.grande-scene, .gs-devant, .gs-commandes) button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; }
+:is(.grande-scene, .gs-devant, .gs-commandes) button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
 :is(.grande-scene, .gs-devant) :is(.gs-rond, .gs-visage, .gs-buste) :is(.portrait, .portrait > div, svg.buste-fig) { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
 :is(.grande-scene, .gs-devant) :is(.gs-rond, .gs-visage, .gs-buste) .portrait::before, :is(.grande-scene, .gs-devant) :is(.gs-rond, .gs-visage, .gs-buste) .portrait::after { display: none; }
 .gs-chrome { position: absolute; inset: 0; pointer-events: none; }
-.gs-chrome :is(button, input, summary) { pointer-events: auto; }
+.gs-chrome :is(button, input, summary, [data-apercu], [data-bulle]) { pointer-events: auto; }
 .gs-chrome :is(h1, h2) { margin: 0; font-family: "Grenze Gotisch", serif; font-weight: 500; letter-spacing: .2px; line-height: 1.02; }
 .gs-chrome p { margin: 0; }
 .gs-chrome h3, .gs-sous-titre { font: 700 max(16px, calc(20 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-or); }
@@ -60,23 +60,26 @@
 .gs-ecran { box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(22 * var(--u)) calc(24 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(42 * var(--u)); }
 .gs-ecran > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(34 * var(--u)); }
 .gs-ecran > header h1 { font-size: calc(56 * var(--u)); }
-.gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(45vw - 60 * var(--u)); }
+.gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise, .gs-dit, .gs-refus) { max-width: calc(45vw - 60 * var(--u)); }
 .gs-ecran > header > p:not(.gs-sous-titre, .gs-refus, .gs-dit) { font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-ecran > header > .gs-outils { margin-left: auto; }
 :is(.gs-refus, .gs-dit) { padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); }
 .gs-refus { color: var(--gs-perte); }
 /* l'outil et sa barre */
 .gs-outils { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)) calc(26 * var(--u)); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
-.gs-chrome .gs-outil { display: inline-flex; align-items: center; min-height: 40px; gap: calc(8 * var(--u)); font: 700 max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; }
-.gs-chrome .gs-outil:is(:hover, [aria-pressed="true"]) { color: var(--gs-or); }
+.gs-chrome .gs-outil, .gs-commandes .gs-outil { display: inline-flex; align-items: center; min-height: 40px; gap: calc(8 * var(--u)); font: 700 max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; }
+.gs-chrome .gs-outil:is(:hover, [aria-pressed="true"]), .gs-commandes .gs-outil:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) { color: var(--gs-or); }
 .gs-outil:hover > .gs-touche { background: var(--gs-os); color: var(--gs-nuit); }
 .gs-outil[aria-disabled="true"] { opacity: .5; }
+/* des outils posés sur une vue sans écran : la ville en 3D, un tracé */
+.gs-commandes { color: var(--gs-os); }
+.gs-commandes .gs-outil { padding: 0 calc(16 * var(--u)); background: rgba(var(--gs-fond), .93); }
 /* un médaillon, large de `--m`, à la matière du thème, et l'objet peint qu'il tient */
 .gs-medaillon { position: relative; box-sizing: border-box; display: grid; place-items: center; width: var(--m); height: var(--m); border: 4px solid transparent; border-radius: var(--gs-medaillon-bord); background: var(--gs-medaillon); filter: drop-shadow(0 3px 4px rgb(var(--gs-contour))); transition: transform .12s; }
 .gs-medaillon > .objet-peint { display: block; width: 84%; height: 84%; }
 /* la barre des gestes : le médaillon sur le nom */
 .gs-barre { --m: max(46px, calc(66 * var(--u))); display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(8 * var(--u)); }
-.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
+.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-width: min-content; min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
 /* un groupe de la barre : son bouton, et son panneau au-dessus du pied */
 .gs-tiroir > summary { box-sizing: border-box; list-style: none; cursor: pointer; }
 .gs-tiroir > summary::-webkit-details-marker { display: none; }
@@ -88,9 +91,17 @@
 .gs-chrome .gs-icone:is(:hover, :focus-visible) { color: var(--gs-or); }
 .gs-icone[aria-disabled="true"] { opacity: .5; }
 .gs-touche { flex: none; display: inline-grid; place-items: center; min-width: max(26px, calc(32 * var(--u))); height: max(26px, calc(32 * var(--u))); padding: 0 calc(6 * var(--u)); border: 1px solid rgba(var(--gs-relief), .4); border-radius: calc(3 * var(--u)); font: 700 max(16px, calc(21 * var(--u))) "Alegreya Sans", sans-serif; }
+/* un écu (`ecu.ts`) */
+.ecu { display: block; --bord: rgba(var(--gs-relief), .6); }
+.ecu .contour { fill: rgb(var(--gs-fond)); }
+.ecu .champ-de-l-ecu { fill: rgba(var(--gs-relief), .15); }
+.ecu .parti { fill: #fff; opacity: .07; }
+.ecu .bord { fill: none; stroke: var(--bord); stroke-width: 4; }
 /* l'appel */
 .gs-chrome .gs-appel { box-sizing: border-box; min-height: 40px; display: flex; justify-content: center; align-items: center; gap: calc(16 * var(--u)); width: 100%; padding: calc(16 * var(--u)) calc(24 * var(--u)); background: var(--gs-arme); color: var(--gs-sur-arme); font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; text-align: center; text-shadow: none; }
 .gs-appel small { display: block; margin-top: calc(3 * var(--u)); color: var(--gs-sur-arme-2); }
+.gs-appel:has(> strong) > span { flex: 1; }
+.gs-appel > strong { flex: none; font: 700 calc(28 * var(--u))/1 "Alegreya Sans", sans-serif; }
 .gs-appel > .gs-touche { border-color: var(--gs-touche-armee); }
 .gs-chrome .gs-appel:not([aria-disabled="true"]):hover { background: var(--gs-arme-survol); }
 .gs-chrome .gs-appel[aria-disabled="true"] { background: rgba(var(--gs-fond), .85); color: var(--gs-refuse); }
@@ -121,8 +132,12 @@
 .gs-panneau > footer .gs-outil { min-height: 40px; }
 /* la ligne qui se choisit, et sa famille */
 .gs-chrome .gs-ligne { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; width: 100%; padding: calc(10 * var(--u)) calc(32 * var(--u)); font: max(16px, calc(24 * var(--u)))/1.22 Alegreya, serif; }
-.gs-ligne > .gs-touche { margin-right: calc(14 * var(--u)); }
+.gs-ligne > .gs-touche { margin-right: calc(14 * var(--u)); align-self: center; }
+.gs-ligne:has(> small) > .gs-touche { grid-row: 1 / 3; }
+.gs-chrome .gs-ligne:not(:has(> small)) { align-items: center; }
 .gs-ligne > .gs-rond { grid-row: 1 / 3; align-self: center; width: calc(64 * var(--u)); margin-right: calc(16 * var(--u)); }
+.gs-chrome .gs-ligne > .objet-peint { grid-row: 1 / 3; align-self: center; width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin-right: calc(16 * var(--u)); }
+.gs-ligne > [data-primitive="picto"] { align-self: center; margin-right: calc(12 * var(--u)); }
 .gs-ligne > b { grid-column: 2; font-weight: 400; }
 .gs-ligne > small { grid-column: 2 / -1; }
 .gs-ligne[aria-disabled="true"] { color: var(--gs-refuse); }
@@ -155,7 +170,8 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 /* la tuile, les scores, les puces, la mesure, la bourse */
 .gs-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
 .gs-chrome .gs-tuile { box-sizing: border-box; display: flex; align-items: center; gap: calc(16 * var(--u)); width: 100%; min-width: 0; padding: calc(9 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
-.gs-tuile > span:first-child { flex: 1; min-width: 0; }
+.gs-tuile > :is(svg, .objet-peint) { flex: none; width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+.gs-tuile > span:not(span + span) { flex: 1; min-width: 0; }
 .gs-tuile b { display: block; font: 500 max(16px, calc(23 * var(--u)))/1.15 Alegreya, serif; overflow-wrap: anywhere; }
 .gs-tuile small { display: block; }
 .gs-tuile > span + span { flex: none; text-align: right; font: 700 max(16px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
@@ -167,7 +183,6 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-tuile:has(> .gs-prix)::after { content: ''; order: 1; flex: 0 0 100%; }
 .gs-tuile:has(> .gs-prix) b { flex: 1 1 0; min-width: 0; }
 .gs-prix > strong { flex: none; font: 700 calc(22 * var(--u))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
-.gs-prix em { font-style: normal; }
 .gs-tuile:has(> .gs-prix) small { order: 2; }
 .gs-tuile > span + span.gs-prix > small { margin: 0 0 0 auto; font-weight: 700; color: var(--gs-lune); }
 .gs-chrome .gs-tuile:not([aria-pressed="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
@@ -175,16 +190,30 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)); border: calc(2 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); text-align: center; font: 700 max(16px, calc(25 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
 .gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: max(14px, calc(16 * var(--u))); line-height: 1.15; overflow-wrap: anywhere; }
+/* dans un panneau, une case prend au moins son mot le plus long */
+.gs-panneau .gs-scores { grid-template-columns: repeat(var(--par-rang), minmax(min-content, 1fr)); }
+.gs-panneau .gs-scores small { overflow-wrap: break-word; }
 .gs-panneau .gs-scores > * { background: rgba(var(--gs-relief), .063); }
 .gs-chrome .gs-scores > button:hover { background: var(--gs-survol); }
 .gs-chrome .gs-scores > [aria-pressed="true"] { border-color: var(--gs-or); }
+/* des choses dites une par ligne : son signe ou le visage de qui l'offre, son nom, à droite sa mesure */
+.gs-corps > .gs-lignes { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-lignes { display: grid; gap: max(4px, calc(6 * var(--u))); padding: 0; list-style: none; }
+.gs-chrome .gs-lignes > li { --signe: max(28px, calc(36 * var(--u))); display: grid; grid-template-columns: var(--signe) minmax(0, 1fr) fit-content(60%); gap: max(9px, calc(12 * var(--u))); align-items: center; min-height: var(--signe); font: 600 max(16px, calc(20 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-os); }
+.gs-lignes > li > i { display: grid; place-items: center; }
+.gs-lignes > li > i > :is(svg, .ecu) { width: calc(var(--signe) * .78); height: calc(var(--signe) * .78); color: var(--gs-or); }
+.gs-chrome :is(.gs-lignes > li > i, .gs-menace) > .portrait { flex: none; box-sizing: border-box; width: var(--signe); height: var(--signe); padding: 0; overflow: hidden; border-radius: 50%; }
+.gs-lignes > li > em { font-style: normal; text-align: right; color: var(--gs-or); }
+.gs-lignes > .mal > em { color: inherit; }
+.gs-lignes > .precieux { color: var(--gs-or-vif); }
+.gs-chrome .gs-lignes > .mal, .gs-lignes > .mal > i > svg { color: var(--gs-perte); }
+.gs-lignes > .pale { opacity: .62; }
+.gs-lignes > :is([data-apercu], [data-bulle]) { cursor: help; }
 .gs-puces { display: flex; flex-wrap: wrap; gap: calc(7 * var(--u)); }
 .gs-chrome .gs-puces > * { box-sizing: border-box; max-width: 100%; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .9); font: 700 max(15px, calc(18 * var(--u)))/1.25 "Alegreya Sans", sans-serif; }
-.gs-chrome .gs-puces > :has(> svg:first-child) { padding-left: 2.1em; text-indent: -1.6em; }
 .gs-puces em { font-style: normal; color: var(--gs-or); }
 .gs-puces .gs-touche { margin-right: calc(8 * var(--u)); min-width: max(26px, calc(28 * var(--u))); height: max(26px, calc(28 * var(--u))); }
 .gs-puces svg { width: 1.2em; height: 1.2em; margin-right: .4em; vertical-align: -.25em; color: var(--gs-or); }
-.gs-puces .ecu { display: inline-block; width: 1.25em; height: 1.45em; vertical-align: -.35em; }
 .gs-puces .mal > svg { color: inherit; }
 .gs-puces .pale { opacity: .62; }
 .gs-puces .mal { color: var(--gs-perte); }
@@ -205,9 +234,8 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-bourse > i { display: grid; place-items: center; width: max(30px, calc(48 * var(--u))); height: max(30px, calc(48 * var(--u))); color: var(--gs-or); }
 .gs-bourse svg { width: 100%; height: 100%; }
 .gs-bourse b { display: block; font: 500 calc(36 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
-.gs-bourse em { font-style: normal; font-size: max(16px, calc(25 * var(--u))); color: var(--gs-or); }
-.gs-bourse small { font-weight: 700; font-size: max(14px, calc(17 * var(--u))); }
-.gs-bourse small.manque { color: var(--gs-perte); }
+.gs-bourse.manque :is(b, i) { color: var(--gs-perte); }
+.gs-bourse:is([data-apercu], [data-bulle]) { cursor: help; }
 /* le membre : ses Blessures, son rond, sa figurine en pied, son insigne */
 .gs-vie { display: block; height: calc(8 * var(--u)); background: var(--gs-rond); box-shadow: 0 0 0 1px #000a; }
 .gs-vie > i { display: block; height: 100%; background: var(--gs-vive); }
@@ -318,6 +346,19 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 /* ce qui se demande avant de perdre */
 .gs-demande > p { padding: calc(16 * var(--u)) calc(32 * var(--u)) 0; font: max(16px, calc(22 * var(--u)))/1.35 Alegreya, serif; }
 .gs-panneau > footer > .gs-demande > .gs-outils { padding: calc(14 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u)); }
+/* le dialogue (`dialogues.ts`) : la page voilée, son panneau, sa tête, son corps qui défile, son pied */
+.voile-du-dialogue.gs-devant { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(var(--gs-noir), .7); pointer-events: auto; }
+.dialogue { width: min(600px, 100%); max-height: calc(100vh - 32px); background: rgb(var(--gs-fond)); box-shadow: 0 12px 34px #0008; }
+.dialogue > .tete { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 calc(32 * var(--u)); }
+.dialogue > .tete > h2 { font-size: max(26px, calc(38 * var(--u))); }
+.gs-chrome .dialogue > .tete > .fermer { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font: 400 26px/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-chrome .dialogue > .tete > .fermer:hover { color: var(--gs-or); }
+.dialogue > .corps { min-height: 0; padding: 4px calc(32 * var(--u)) 12px; overflow-y: auto; scrollbar-width: thin; font: max(16px, calc(21 * var(--u)))/1.4 Alegreya, serif; }
+.dialogue > .corps > * + * { margin-top: 10px; }
+.gs-chrome .dialogue > .corps > .gs-ligne { width: calc(100% + 64 * var(--u)); margin-inline: calc(-32 * var(--u)); }
+/* le message tient sa place avant de se dire : rien ne bouge sous la main */
+.dialogue > .corps > .message[hidden] { display: block; visibility: hidden; min-height: 1lh; }
+.dialogue > .gs-outils { flex: none; justify-content: flex-end; padding: 8px calc(32 * var(--u)) 14px; border-top: 1px solid rgba(var(--gs-relief), .11); }
 /* au doigt, ce qui se presse prend sa place, sans touche */
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .gs-touche { display: none; }
@@ -332,7 +373,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
   .gs-tuile > span + span > small, .gs-scores small { font-size: max(14px, calc(19 * var(--u))); }
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
-@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: calc(100vw / 720); } }
+@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: calc(100vw / 720); } }
 @media (max-width: 899px) and (orientation: portrait) { .gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(100vw - 280 * var(--u)); } }
 @media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
-@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat) { --u: calc(100vh / 760); } }
+@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: calc(100vh / 760); } }

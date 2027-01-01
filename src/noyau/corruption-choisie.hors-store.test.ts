@@ -54,7 +54,7 @@ const mutationMentale = (id: string, mod?: number) => ({
 });
 const CATALOGUE = catalogueAvec({
   'talents.json': [{
-    id: DEUX_JETS_DE_MUTATION, type: 'talents', label: 'Deux jets de mutation', max: null, test: null, specs: [],
+    id: DEUX_JETS_DE_MUTATION, type: 'talents', label: 'Deux jets de mutation', max: null, specs: [],
     desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { deuxJets: ['mutation'] },
   }],
   'mutations.json': [mutationMentale(FM_MOINS, -10), mutationMentale(FM_PLUS, 10), mutationMentale(SANS_MOD), {

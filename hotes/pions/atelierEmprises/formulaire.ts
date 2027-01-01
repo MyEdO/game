@@ -5,7 +5,7 @@ import type { ElementDuFormulaire, GesteDuFormulaire } from '../../../src/hote/f
 import { elementsDuTrace } from '../formulaireDuTrace';
 import type { Ajout } from './contrat';
 import { esc } from '../../kit/kit';
-import { dessinerLesElements } from '../../kit/elements';
+import { aLaSuite } from '../../kit/elementsDeScene';
 
 /** Le choix de l'escalier calculé, que montre le volet « Intérieur ». */
 const ESCALIER = 'valeur/batisseur/escalier';
@@ -33,7 +33,7 @@ function ligneDAjout(atelier: Atelier, a: Ajout, rang: number, ouvert: boolean):
 }
 function dessinerLAjout(atelier: Atelier, e: Emprise, ouvert: number | undefined) {
   const ajout = ouvert === undefined ? [] : elementsDeLAjout(atelier, e, ouvert);
-  atelier.ajoutDuFormulaire.innerHTML = dessinerLesElements(ajout, atelier.dessinsDuFormulaire);
+  atelier.ajoutDuFormulaire.innerHTML = aLaSuite(ajout, atelier.dessinsDuFormulaire);
   return ajout;
 }
 /** Le formulaire de l'emprise `e` (`formulaireDEmprise`), en trois parts : ses valeurs hors des ajouts, une ligne par
@@ -56,8 +56,8 @@ export function montrerLeFormulaire(atelier: Atelier, e: Emprise | undefined, fi
   if (valeursChangees) {
     valeurs = elementsDesValeurs(atelier, e);
     const deLEscalier = (el: ElementDuFormulaire) => el.id.startsWith(ESCALIER);
-    atelier.valeursDuFormulaire.innerHTML = dessinerLesElements(valeurs.filter((el) => !deLEscalier(el)), atelier.dessinsDuFormulaire);
-    atelier.choixDeLEscalier.innerHTML = dessinerLesElements(valeurs.filter(deLEscalier), atelier.dessinsDuFormulaire);
+    atelier.valeursDuFormulaire.innerHTML = aLaSuite(valeurs.filter((el) => !deLEscalier(el)), atelier.dessinsDuFormulaire);
+    atelier.choixDeLEscalier.innerHTML = aLaSuite(valeurs.filter(deLEscalier), atelier.dessinsDuFormulaire);
   }
   const anciens = meme?.emprise.ajouts ?? [];
   if (!meme || anciens.length !== ajouts.length || meme.ouvert !== ouvert) atelier.listeDesAjouts.innerHTML = ajouts.map((a, rang) => ligneDAjout(atelier, a, rang, rang === ouvert)).join('');

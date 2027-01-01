@@ -1,6 +1,7 @@
 
 import {
   aUneHorloge,
+  dureeDeclaree,
   durationFromCtx,
   durationFromOp,
   dureePortee,
@@ -43,6 +44,7 @@ import { nomDeSource, sourceDuLot, type Applique } from '../faits';
 import { garanti } from '../../lib/garanti';
 import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
+import { armeTenueDe } from '../items/lots';
 import type { JoueursDOps } from './application';
 
 /** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même. */
@@ -112,7 +114,7 @@ export const OPS_DES_ETATS = {
       // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
       // — qui pousse AUSSI la ligne de journal et la notification de l'État.
       target.activeEffects = [...(target.activeEffects ?? []), {
-        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: dureePortee(o, ctx, sujets),
+        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: o.jusquALaFinDuProchainTour ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : dureePortee(o, ctx, sujets),
         passive: [{ op: 'condition', id: o.id, value: v, ...(o.resolveWindow ? { resolveWindow: o.resolveWindow } : {}), ...(o.sansSuite ? { sansSuite: true as const } : {}) }],
       }];
       return;
@@ -133,7 +135,7 @@ export const OPS_DES_ETATS = {
       ...((reserve || blesseParMagie()) && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domain.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
       escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id,
       // LDB 62 l.256 ; CRB 086 l.238
-      armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
+      armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? armeTenueDe(ctx.weapon, ctx.caster?.weapons ?? []).uid : undefined,
       causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
       lockedUntil: o.lockedUntil, unlockBy: o.unlockBy,
     };

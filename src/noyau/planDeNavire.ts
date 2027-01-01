@@ -573,7 +573,7 @@ export function deplacementDuNavire(scene: SceneDesPontsPoses, id: string, vers:
 /** Pourquoi le navire posé `id` ne prend pas la pose demandée : ses ponts ou sa flottaison sortent de la zone jouable
  *  (`horsDeLaZone`) ; sa flottaison touche un autre navire posé ou une coque en jeton (`collision`, la `victime` à la
  *  case `contact`), une case de la scène auteur `auteur` d'un autre terrain que celui sous sa flottaison courante
- *  (`echouage`), ou la case d'un combattant ou d'un décor qui ne sont pas à son bord (`occupee`). */
+ *  (`echouage`), ou la case d'un combattant ou d'un décor qui ne sont pas à son bord (`occupee`). Un nageur n'arrête pas une coque. */
 export type RefusDePose =
   | { kind: Exclude<RaisonDuRefusDePose, 'collision'> }
   | { kind: 'collision'; victime: string; contact: Pt };
@@ -598,7 +598,7 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
   const element = new Set([...flottaison].filter(([, n]) => n === id).map(([cle]) => terrainAuteur(...(cle.split(',').map(Number) as [number, number, number]))));
   if (cases.some((c) => !element.has(terrainAuteur(c.x, c.y, pose.z)))) return { kind: 'echouage' };
   const aBord = (p: Pt, z = 0) => ponts.get(`${p.x},${p.y},${z}`) === id;
-  const tenues = casesTenues(combatants, altitude, (c) => !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
+  const tenues = casesTenues(combatants, altitude, (c) => !c.dansLEau && !aBord(c.pos!, c.pos!.z) && !estNavire(c, cat));
   const mpt = sceneMetresPerTile(courante);
   const decors = new Set(courante.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) === pose.z && !aBord(e.pos, e.z))
     .flatMap((e) => entiteFootTiles(e, mpt, cat)).map((t) => tileKey(t.x, t.y, pose.z)));

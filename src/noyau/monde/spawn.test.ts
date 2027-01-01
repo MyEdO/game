@@ -691,10 +691,10 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     ...documents,
     'talents.json': [
       ...(documents['talents.json'] ?? []),
-      { id: A_RANGS, type: 'talents', label: 'Talent à rangs', source: SOURCE_5815, max: 4, test: null },
-      { id: AUTRE, type: 'talents', label: 'Talent ajouté', source: SOURCE_5815, max: 1, test: null },
-      { id: DE_TAILLE, type: 'talents', label: 'Talent de Taille', source: SOURCE_5815, max: 1, test: null, size: 'petite' },
-      { id: PLAFONNE, type: 'talents', label: 'Talent plafonné', source: SOURCE_5815, max: 1, test: null },
+      { id: A_RANGS, type: 'talents', label: 'Talent à rangs', source: SOURCE_5815, max: 4 },
+      { id: AUTRE, type: 'talents', label: 'Talent ajouté', source: SOURCE_5815, max: 1 },
+      { id: DE_TAILLE, type: 'talents', label: 'Talent de Taille', source: SOURCE_5815, max: 1, size: 'petite' },
+      { id: PLAFONNE, type: 'talents', label: 'Talent plafonné', source: SOURCE_5815, max: 1 },
     ],
     'skills.json': [
       ...(documents['skills.json'] ?? []),

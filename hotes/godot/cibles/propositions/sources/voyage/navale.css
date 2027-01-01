@@ -1,8 +1,0 @@
-/* Combat naval : ce qui s'ajoute à la feuille du combat ; sa place vit dans `../rendu.css`. */
-/* la manœuvre en Test d'équipage : le virage au centre, une rangée par héros en rôle */
-.rangees{padding-left:16px;max-width:250px}
-.rangees .rub{white-space:normal;margin-bottom:0}
-.rangee{display:flex;align-items:center;gap:9px;height:31px}
-.rangee .q{flex:1;min-width:0;display:flex;flex-direction:column;white-space:nowrap}
-.rangee .q span{font-size:10.5px;line-height:12px;color:#4a3420}
-.rangee .seuil{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:19px;color:#2a1d12}

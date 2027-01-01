@@ -80,7 +80,7 @@ const carte = (): CarteEcrite => ({
   ],
   routes: [
     {
-      id: 'r-route', a: { id: 'p-arsenal' }, b: { id: 'p-bourg' }, km: 60, modes: ['pied'], perilDie: 0,
+      id: 'r-route', a: { id: 'p-arsenal' }, b: { id: 'p-bourg' }, points: [{ x: 31, y: 66 }, { x: 40, y: 55 }, { x: 51, y: 50 }], km: 60, modes: ['pied'], perilDie: 0,
       provenances: { perilDie: { maison: 'seule l’embuscade écrite du scénario' } },
       perils: [{ label: 'Des brigands barrent la route.', chance: 100, effects: [{ type: 'transition', scene: { id: 'test-tank-embuscade' } }] }],
     },

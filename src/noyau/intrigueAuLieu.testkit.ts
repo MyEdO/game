@@ -10,8 +10,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
-import { poserLaCampagne } from './campagne.testkit';
+import { type BuiltinCampaign } from './campagneLivree';
+import { poserLaCampagneLivree } from './campagne.testkit';
 import { draineCascade, draineEtapes, parLaVoie, poseSansEffet } from './cascade.testkit';
 import { relireLesConditionsDEtat } from './effets/effets';
 import { avecLaPosition } from './compagnies';
@@ -42,7 +42,7 @@ function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: Intrigu
     heros.skills = [...heros.skills.filter((s) => s.id !== id), { id, characteristic, advances: 40 }];
   }
   banc.actions.fixerLeGroupe([coeur === '5e' ? { ...heros, progression: coeur } : heros]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
   draineCascade(banc.getState, 200, poseSansEffet);
   return banc;
 }

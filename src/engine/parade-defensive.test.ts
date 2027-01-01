@@ -25,7 +25,7 @@ const AMBIDEXTRE = 'ambidextre-de-fixture';
 const cat: Catalogue = catalogueAvec({
   'weaponGroups.json': [groupe(GROUPE), groupe(DEUX), groupe(PARANT, { manieLesDefensives: true, opposeSansMainSecondaire: true })],
   'talents.json': [{
-    id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, test: null, desc: '', specs: [], source: SOURCE,
+    id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, desc: '', specs: [], source: SOURCE,
     combat: { offHandPenalty: { perLevel: 10, zeroAt: 2 } },
   }],
 });

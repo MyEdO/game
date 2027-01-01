@@ -61,8 +61,8 @@ import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
 
-/** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place et sa faction, sans membre. PUR. */
-const compagnieAuLoin = ({ id, label, position, faction }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }) });
+/** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place, sa faction et son coffre, sans membre. PUR. */
+const compagnieAuLoin = ({ id, label, position, faction, coffre }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }), ...(coffre ? { coffre } : {}) });
 
 type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds'>;
 
@@ -126,17 +126,18 @@ function horsDeVue(vue: Jeu, c: Combatant): Combatant {
   return { ...nu, wounds: blessuresPosees(nu, 1) };
 }
 
-/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de la
- *  réserve, la sienne. PUR. MyEdO/game#6358 */
-function scenarioEnVue({ label, annonce, objets, exposition, exposes, cache, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
+/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de sa
+ *  personne, tout sauf où elle va ; de la réserve, la sienne. PUR. MyEdO/game#6358 */
+function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFuite, cache, fond, personne, encercle, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
   const sienne = reserve?.compagnies.filter((c) => siennes.has(c.compagnie)) ?? [];
   return {
     label, annonce, objets, exposes, ...(exposition ? { exposition } : {}), ...(cache ? { cache: { lots: [], aFouiller: cache.aFouiller } } : {}),
+    ...(lachesEnFuite ? { lachesEnFuite } : {}), ...(fond ? { fond } : {}), ...(personne ? { personne: { ...personne, itineraire: [] } } : {}), ...(encercle ? { encercle } : {}),
     ...(reserve && sienne.length ? { reserve: { ...reserve, compagnies: sienne } } : {}),
   };
 }
 
-/** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : chacun à `horsDeVue`, sa
+/** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : ses évènements à venir tus, chacun à `horsDeVue`, sa
  *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
  *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
  *  geste armé ni tour en cours. PUR. */
@@ -144,8 +145,9 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
   const { zones, scenario, bandes } = battle;
   const tus = new Set(scenario?.reserve?.compagnies.flatMap((c) => (siennes.has(c.compagnie) ? [] : c.membres)));
   const lumieres = lumieresDe(vue, battle.combatants.filter((c) => caches.has(c.id)));
+  const { auRound: _aVenir, ...connue } = battle;
   return {
-    ...battle,
+    ...connue,
     combatants: battle.combatants.map((c) => (caches.has(c.id) ? horsDeVue(vue, c) : c)),
     ...(caches.has(battle.order[battle.turn])
       ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
@@ -272,7 +274,7 @@ export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: num
 /** La partie `partie` d'une rencontre aux dés du monde où le groupe n'est pas, sans rien de ce que le monde fait ailleurs pendant ce tour : la même,
  *  que ses autres affaires se jouent avant ou après elle. De la compagnie du groupe, vide, son nom et sa faction
  *  (`compagnieAuLoin`) ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
- *  départs, les expéditions et les arrivées de ses camps, et leurs origines), renumérotés ; ses ids neufs au-delà de ceux du monde
+ *  départs, les expéditions et les arrivées de ses camps, et leurs origines), renumérotés ; aucun étal ; ses ids neufs au-delà de ceux du monde
  *  (`RANG_HORS_DU_MONDE`). PUR. MyEdO/game#7989 */
 function auxSeulsCamps(partie: SaveGame): SaveGame {
   const { data } = partie;
@@ -294,6 +296,7 @@ function auxSeulsCamps(partie: SaveGame): SaveGame {
     data: {
       ...data,
       prochainId: RANG_HORS_DU_MONDE,
+      merchantStocks: {}, etalsDuJour: [], recherchesDuMilieu: {},
       compagnies: data.compagnies.map((c) => {
         if (c.id === data.compagnieDuGroupe) return compagnieAuLoin(c);
         const { pilotage } = c;

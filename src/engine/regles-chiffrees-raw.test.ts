@@ -286,12 +286,12 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
  * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation
- * et la poursuite du désengagé, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
+ * la poursuite du désengagé et la rame forcée, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510 ; CRB 032 l.69), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
 type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
 
-const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
+const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement' | 'forcer-la-rame'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
   'tomber-d-une-monture': {
@@ -414,6 +414,7 @@ const CRB_TESTS: TestsDuCoeur = {
   desengagement: { poursuivre: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 021 l.510' } },
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
+  'forcer-la-rame': { forcer: { skill: 'ramer', difficulty: 'intermediaire', ref: 'CRB 032 l.69' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
   'guerison-des-blessures': { 'aide-medicale': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 18 l.304-310 ; CRB 038 l.82 (maison)' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
@@ -469,6 +470,6 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(opDe(findSpellById('n-ecoutez-point-la-sorciere'), 'castWard')?.mod).toBe(-20);
   });
   it('Oups ! 41-60 : −10 à l’Action du prochain Round (LDB 14 l.26)', () => {
-    expect(oupsTable().find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, mod: -10 });
+    expect(oupsTable().find((e) => e.kind === 'actionPenalty')).toMatchObject({ min: 41, max: 60, ops: [{ op: 'testMod', amount: -10 }] });
   });
 });

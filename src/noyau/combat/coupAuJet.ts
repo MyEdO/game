@@ -30,6 +30,7 @@ import { echelleDe } from '../../geometry/grid';
 import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
 import { autresDuTourbillon } from './critique';
 import { avantageDiffere } from './advantagePool';
+import { refermer } from '../stateFields';
 
 /** Applique le Tir rapide jeté `tir` de `tireur` sur `cibleId` ; il se paie même quand sa cible a quitté le combat. Le tireur n'est PAS actif (`turn: -1`), le tour n'avance pas ; il
  *  épuise son tour NORMAL, l'Action (= ce tir) et le Mouvement, consommés à l'ouverture de son slot normal (loseNext*).
@@ -104,13 +105,13 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // plafond /Round via `freeAttacksThisTurn['arme']`.
   const gratuiteDArme = coupDeLaGratuiteDArme(get(), attacker, pa);
   // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
-  if (fumbled) set({ pendingCleave: null }); // la Maladresse interrompt le balayage
+  if (fumbled) set(refermer('pendingCleave')); // la Maladresse interrompt le balayage
   // Maniement de deux armes, pénalité de défense (LDB 10 l.769) : `dualStrikeDefensePenalty`.
   if (isDualMain) {
     attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
     set({ battle: { ...get().battle! } });
   }
-  if (isDualSecond) set({ pendingDualStrike: null, battle: { ...get().battle! } });
+  if (isDualSecond) set({ ...refermer('pendingDualStrike'), battle: { ...get().battle! } });
   // Attaque gratuite de mêlée : compteur dû dès la déclaration, plafond `plafondParTour`. LDB 85 l.237
   if (pa.freeManeuverId) {
     attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, [pa.freeManeuverId]: (attacker.freeAttacksThisTurn?.[pa.freeManeuverId] ?? 0) + 1 };

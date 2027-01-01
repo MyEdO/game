@@ -16,7 +16,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { choixDeSorts, sortsRetenus, type ChoixDeSorts } from '../../engine/sortsDuPnj';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
+import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import {
@@ -130,6 +130,7 @@ import {
   coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  estPropose,
   ouvertParSaRegle,
   regle,
   regleActive,
@@ -155,7 +156,6 @@ type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
 /** Le jet de carrière puis son second lancer si une variante a été tirée. AA 10 l.5-9 ; VDM 14 l.17-19 */
 interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
-
 
 /** La Carrière d'une rangée vécue du brouillon : la choisie, le jet qui l'a tirée, et ses points par Compétence, sous les
  *  spécialisations de ses jokers. HEPG 20 l.9 */
@@ -188,6 +188,8 @@ export interface CreatorDraft
   /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
    *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
   especeParLaCarriere?: true;
+  /** Un personnage que la campagne déclare : les livres écartés de la partie lui restent ouverts (`seProposeAu`). #4919 */
+  deLaCampagne?: true;
   /** La faction de la compagnie que le héros rejoint, dont il naît membre (`buildHero`) : seuls les espèces et le sexe
    *  qu'elle admet s'offrent (`especesAdmises`, `sexesAdmis`). MyEdO/game#5215 */
   faction?: string;
@@ -349,11 +351,16 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
+/** L'entrée `e` se propose-t-elle au brouillon `d` : son livre n'est pas écarté de la partie (`estPropose`), ou c'est la campagne
+ *  qui la nomme, pour ce personnage (`deLaCampagne`) ou parmi ce que son origine admet (`admises`). #4919 */
+const seProposeAu = (d: Pick<CreatorDraft, 'deLaCampagne'>, admises: readonly string[] | undefined, e: SpeciesData | CareerData, cat: Catalogue): boolean =>
+  !!d.deLaCampagne || !!admises?.includes(e.id) || estPropose(e, cat);
+
 /** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), de la création
- *  (`horsDeLaCreation`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
-export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+ *  (`horsDeLaCreation`), d'un livre proposé (`seProposeAu`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
+export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis' | 'deLaCampagne'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
   const { especes } = d.admis ?? {};
-  const offertes = especesDeLaProcedure(d, cat);
+  const offertes = especesDeLaProcedure(d, cat).filter((e) => seProposeAu(d, especes, e, cat));
   return especes ? offertes.filter((e) => especes.includes(e.id)) : offertes;
 }
 function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): SpeciesData[] {
@@ -429,7 +436,7 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) que la faction qu'il rejoint admet (`admetLEspece`).
  *  MyEdO/game#5215 */
-export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
+export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction' | 'deLaCampagne'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
   especesOffertes(d, cat).filter((s) => admetLEspece(d.faction, s.id, cat));
 
 /** Les espèces admises du brouillon `d` (`especesAdmises`) qui offrent la carrière `carriere` (`carrieresOffertes`).
@@ -537,12 +544,12 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
- *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ou que sa faction ferme
- *  (`carriereDeLaFaction`) ; aucune sans espèce. */
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492), que sa faction ferme
+ *  (`carriereDeLaFaction`) ou dont le livre ne se propose pas (`seProposeAu`) ; aucune sans espèce. */
 export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction));
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction) && seProposeAu(d, d.admis?.carrieres, c, cat));
 }
 
 /** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie
@@ -1432,35 +1439,6 @@ export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): Creat
   return { ...d, ...patch };
 }
 
-/** LDB 06 l.387, l.400, l.426-438 */
-export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
-  couleurs: ReferenceDeCouleur[];
-  premierePourUnePaire: ReferenceDeCouleur | undefined;
-} {
-  const colonne = draftSpecies(d, cat)?.refChar.id;
-  if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const yeux = documentDeRace(colonne, cat).yeux;
-  const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
-  const actuelle = d.yeux?.[0];
-  const premierePourUnePaire = yeux.tirages === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
-    ? couleurs.find((c) => c.id === actuelle.id)
-    : undefined;
-  return { couleurs, premierePourUnePaire };
-}
-
-/** LDB 06 l.387 */
-export function withCouleurDesYeux(d: CreatorDraft, rang: 0 | 1, id: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
-  const couleur = couleurs.find((c) => c.id === id);
-  if (rang === 0) {
-    if (!couleur) return d;
-    const seconde = d.yeux?.[1];
-    return withEtatCivil(d, { yeux: seconde && seconde.colonne === couleur.colonne ? [couleur, seconde] : [couleur] });
-  }
-  if (!premierePourUnePaire || (id !== null && !couleur)) return d;
-  return withEtatCivil(d, { yeux: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
-}
-
 /** Les sexes offerts au brouillon `d` : ceux que la faction qu'il rejoint admet (`admetLeSexe`). MyEdO/game#5215 */
 export const sexesAdmis = (d: Pick<CreatorDraft, 'faction'>, cat: Catalogue = catalogueDuProcessus()): Sexe[] =>
   sexeSchema.options.filter((s) => admetLeSexe(d.faction, s, cat));
@@ -1527,10 +1505,18 @@ export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique
   const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
   return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: tombe } }, { [trait]: age ? ageAuJet(age, jet) : valeurDuJet(trait, race, tombe, cat) });
 }
-/** L'âge `age` saisi dans la plage de l'option prise qui en exige un ; hors d'elle, ou sans option, le brouillon est INCHANGÉ. Son
- *  jet s'efface. HEPG 20 l.21-26 ; DPG 19 l.99 */
+/** Les âges que le joueur saisit : ceux de l'option prise, ou tous au physique choisi ; `undefined` quand l'âge se tire.
+ *  HEPG 20 l.21-26 ; DPG 19 l.99 ; CRB 006 l.21 */
+export const plageDeLAge = (d: CreatorDraft, cat: Catalogue): { min: number; max: number } | undefined =>
+  ageDesOptions(prisesDuBrouillon(d, cat)) ?? (procedureDe(d).physique === 'choisi' && d.speciesId ? { min: 1, max: Infinity } : undefined);
+/** La taille `height`, en cm, que choisit le joueur ; nulle ou au physique tiré, le brouillon est INCHANGÉ. CRB 006 l.21 */
+export const withTaille = (d: CreatorDraft, height: number): CreatorDraft =>
+  (procedureDe(d).physique === 'choisi' && d.speciesId && height > 0 ? withEtatCivil(d, { height }) : d);
+/** L'âge `age` saisi dans la plage de l'option prise qui en exige un, ou au gré du joueur qui le choisit
+ *  (`ProcedureDeCreation.physique`) ; hors d'elle, ou sans l'un ni l'autre, le brouillon est INCHANGÉ. Son jet s'efface. HEPG 20 l.21-26 ;
+ *  DPG 19 l.99 ; CRB 006 l.21 */
 export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
+  const plage = plageDeLAge(d, cat);
   if (!plage || age === d.age || age < plage.min || age > plage.max) return d;
   const { age: _jet, ...jets } = d.jetsDuPhysique ?? {};
   return withEtatCivil({ ...d, ...(d.jetsDuPhysique && { jetsDuPhysique: jets }) }, { age });
@@ -1552,7 +1538,7 @@ export type StepId = 'species' | 'variante' | 'career' | 'options' | 'chars' | '
 /** Étapes du créateur dans l'ordre — `star` insérée après `chars` quand la règle optionnelle ADE II
  *  `creation-signes-astraux` est active. SOURCE UNIQUE de l'ordre ET de la présence des étapes (le
  *  rendu et la validation en dérivent — plus d'index positionnel fragile). Étape 8 renommée
- *  « Présentation » (#393, arbitrage README maquettes : « le personnage se PRÉSENTE »). */
+ *  « Présentation » (#393 : « le personnage se PRÉSENTE »). */
 export function stepIds(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): StepId[] {
   const ids: StepId[] = ['species', 'career', 'chars', 'skills', 'trappings', 'details', 'presentation'];
   if (procedureDe(d).signeAstral && regle('creation-signes-astraux', cat)) ids.splice(3, 0, 'star');

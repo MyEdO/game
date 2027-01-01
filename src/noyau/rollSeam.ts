@@ -713,6 +713,7 @@ export interface LigneDuGroupe {
   domaine?: SujetContextualise['domaine'];
   autrePartie?: SujetContextualise['autrePartie'];
   adversaire?: Combatant;
+  enDefense?: SujetContextualise['enDefense'];
   psychGroups?: SujetContextualise['psychGroups'];
   surLaCible?: ModLine[];
   ciel?: (actor: Combatant) => Ciel | undefined;
@@ -766,7 +767,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, psychGroups: ligne.psychGroups, adversaire: ligne.adversaire, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, psychGroups: ligne.psychGroups, adversaire: ligne.adversaire, enDefense: ligne.enDefense, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -1234,7 +1235,7 @@ export function rangeeDuPorteur(p: BandPorteur, difficulty: Difficulty, cat: Cat
   };
   if (p.voies) {
     return {
-      id: p.actor.id, result: null, interactive: true, ...ligneAVoies(p, diff, cat),
+      id: p.actor.id, result: null, interactive: true, ...ligneAVoies({ ...p, ligne: { ...p.ligne, enDefense: p.enDefense } }, diff, cat),
       ...(p.label ? { label: p.label } : {}), ...(p.menace ? { menace: p.menace } : {}), ...propre,
     };
   }
@@ -1249,7 +1250,7 @@ export function rangeeDuPorteur(p: BandPorteur, difficulty: Difficulty, cat: Cat
     result: null,
     interactive: true,
     difficulty: diff,
-    ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
+    ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace, enDefense: p.enDefense }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
     ...(p.monde === undefined ? {} : { porteurDuMonde: p.monde }),
     ...(label ? { label } : {}),
     ...(menace ? { menace } : {}),
@@ -1530,7 +1531,7 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
   /** DR déjà cumulé d'un Test étendu (`RollParticipant.extendedDrDone`). */
   extendedDrDone?: number;
   /** ENJEU du jet (#1117). Un `FlowTest` de donnée qui n'en écrit pas dérive le sien de l'entité qui
-   *  l'exige (`withDerivedStake`, `combat/triggeredTest.ts`). */
+   *  l'exige (`withDerivedStake`, `combat/jetDuTestDeclenche.ts`). */
   stake: StakeRef;
   meta?: CascadeStepMeta;
   /** SECONDE LECTURE du MÊME dé (Test combiné, `LDB 12 l.202-208`) : la seconde valeur que ce jet

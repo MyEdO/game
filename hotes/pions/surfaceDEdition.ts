@@ -1,16 +1,38 @@
 /** La surface de l'éditeur de scènes et de cartes. MyEdO/game#6789 */
 import type { CalqueAffiche } from '../../src/hote/editeur/zones';
-import { ancrerLeCadre, CADRES, echelleDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
-import { rondsDuZoom } from '../kit/kit';
+import { reposerLesRondsDuZoom, rondsDuZoom } from '../kit/kit';
+
+/** Un rectangle posé sur la vue de référence, 1280 × 720 : x, y, largeur, hauteur. */
+export type Rect = [number, number, number, number];
+/** Le rectangle du plan. */
+export const PLAN: Rect = [264, 84, 692, 576];
+
+/** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
+const ETIREMENT_EN_LARGEUR = 240;
+
+/** L'échelle de la vue de référence sur l'écran, à la `hauteur` de vue (1 sous 900 px de large, où les cadres s'empilent). */
+export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
+
+/** Le rectangle ancré au bord de la vue `largeur` × `hauteur` le plus proche de son centre ; hors d'un `lieu`, il reste groupé au centre ;
+ *  `etire`, il prend la place que la vue gagne. */
+export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire = false): Rect {
+  const cx = x + l / 2;
+  const gain = etire ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
+  return [
+    !lieu || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x,
+    !etire && y + h / 2 > 360 ? y + hauteur - 720 : y,
+    l + gain, etire ? h + hauteur - 720 : h,
+  ];
+}
 
 /** Le cadre du plan en pixels d'écran, après l'ancrage du lieu. */
 export function planDeLEditeur() {
   const { innerWidth: w, innerHeight: h } = window;
   if (w < 900 || h === 0) return { x: 0, y: h * 0.15, largeur: Math.max(1, w), hauteur: Math.max(1, h * 0.55) };
   const k = echelleDeLaScene(720);
-  const [x, y, l, hauteur] = ancrerLeCadre(CADRES.plan, w / k, h / k, true);
+  const [x, y, l, hauteur] = ancrerLeCadre(PLAN, w / k, h / k, true);
   return { x: x * k, y: y * k, largeur: l * k, hauteur: hauteur * k };
 }
 
@@ -86,7 +108,7 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
 export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void, tient?: () => boolean, libre?: typeof planDeLEditeur) {
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
   surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
-  const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
+  const zoom = zoomDuChamp(champ, { bornes, poser, borner: (_, reste) => reposerLesRondsDuZoom(surface.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, reste)) });
   const emplacement = () => {
     if (libre) return libre();
     const { x, y, width, height } = surface.getBoundingClientRect();

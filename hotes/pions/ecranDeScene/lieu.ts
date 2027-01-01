@@ -5,6 +5,7 @@ import { monterLeGabarit } from '../../kit/gabarits';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
 import { poserLePas } from '../ecranDeCombat';
 import { hauteurDeLaFigurine } from '../figures';
+import { offrirLesAretes, offrirLesPortes, retirerLesOffres } from '../offresDuChamp';
 import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { marcher, type Marcheur } from './marche';
@@ -49,6 +50,15 @@ const marcheursDe = (s: SceneMontee, vus: Vus, parti: ReadonlyMap<string, Pas>, 
     pas: i === 0 ? duMeneur : [parti.get(c.id) ?? duMeneur[0], ...duMeneur.slice(0, Math.max(1, duMeneur.length + 1 - 2 * i)), s.figures.get(c.id)!],
   }));
 
+/** Offre au clic les portes toutes proches du groupe, que tait une conversation ou une fenêtre. */
+function offrirLeChamp(s: SceneMontee, sol: SolDuCombat, etat: Etat, { scene, fenetre }: VueDeLaGrandeScene): void {
+  retirerLesOffres(s.plateau);
+  if (scene.conversation || fenetre) return;
+  const calque = garanti(s.plateau.querySelector<HTMLElement>(':scope > .pions'), scene.moment, 'calque des pions');
+  offrirLesPortes(calque, sol, etat);
+  offrirLesAretes(calque, sol, etat, s.dessins);
+}
+
 const sansMarche = (): boolean => typeof Worker === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Montre la scène de `etat` et ce que la vue `v` en dit, le groupe marchant d'abord le long des cases `chemin`. */
@@ -58,6 +68,7 @@ export function montrerLeLieu(s: SceneMontee, etat: Etat, v: VueDeLaGrandeScene,
   const vus = plateauEnVue(etat), scene = etat.scene!.id;
   const [chef] = vus;
   const sol = s.sol = poserLePas(s.plateau, { plateau: vus, marques: {}, terrain: terrainEnVue(etat), actif: null }, { dessine: false });
+  retirerLesOffres(s.plateau);
   s.enTete = chef?.id ?? '';
   s.stature = chef ? hauteurDeLaFigurine(chef) * ECHELLE_DES_FIGURINES : 0;
   nommer(s, sol, v.scene, vus);
@@ -73,6 +84,7 @@ export function montrerLeLieu(s: SceneMontee, etat: Etat, v: VueDeLaGrandeScene,
     if (place && (arrivee || change || ou !== s.meneur)) s.regard = [place[0], place[1]];
     s.champ.classList.toggle('tout-de-suite', arrivee || !memeScene);
     s.meneur = ou;
+    offrirLeChamp(s, sol, etat, v);
     poserLaVue(s, v, scene);
   };
   const depuis = parti.get(s.enTete);

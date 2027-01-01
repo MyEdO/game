@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MONDE } from './mondeDeTest.testkit';
-import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, resteDuTrajet, teinteDeLEcu, teintesDesFactions } from './projection';
+import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, resteDuTrajet, teinteDeLEcu, teintesDesFactions } from './pionsDeLaCarte';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 const proches = (valeurs: number[]) => valeurs.map((v) => expect.closeTo(v, 9));

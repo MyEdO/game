@@ -74,6 +74,11 @@ export const montrerLEntite = (scene: Scene, id: string): Scene => ({
   }),
 });
 
+/** `scene` où l'entité `id` se tient hors de vue. PUR. */
+export const cacherLEntite = (scene: Scene, id: string): Scene => ({
+  ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, combat: { ...e.combat, hiddenUntilCombat: true } } : e)),
+});
+
 /** `scene` hors du décor `id` et de ce qu'il porte. */
 export const sansLeDecor = (scene: Scene, id: string): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.id !== id && e.sur !== id) });
 
