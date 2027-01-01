@@ -76,7 +76,7 @@
 .gs-quartier.loin .gs-signes svg { width: max(15px, calc(19 * var(--u))); height: max(15px, calc(19 * var(--u))); }
 .gs-cite > .gs-panneau > .gs-sous-titre { font-size: max(16px, calc(20 * var(--u))); color: var(--gs-os-2); font-weight: 500; }
 .gs-cite > .gs-au-pied .gs-icone { color: var(--gs-or-vif); }
-.gs-chrome .gs-pli { display: none; }
+:is(.gs-chrome .gs-pli, .gs-enjeu) { display: none; }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-cite { display: flex; flex-direction: column; justify-content: flex-end; }
   .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(90 * var(--u)), transparent calc(170 * var(--u))); }
@@ -85,7 +85,9 @@
   .gs-pli > svg { width: 24px; height: 24px; rotate: 90deg; transition: rotate .15s; }
   .fiche-pliee .gs-pli > svg { rotate: -90deg; }
   .gs-pli + .gs-panneau > h2 { padding-right: 52px; }
-  .fiche-pliee .gs-pli + .gs-panneau > :is(.gs-corps, .gs-sous-titre), .fiche-pliee .gs-pli + .gs-panneau > footer > :not(.gs-appel) { display: none; }
+  .fiche-pliee .gs-pli + .gs-panneau > :is(.gs-corps, .gs-sous-titre), .fiche-pliee .gs-pli + .gs-panneau > footer > :not(.gs-appel, .gs-enjeu) { display: none; }
+  .fiche-pliee .gs-pli + .gs-panneau > footer { margin-top: calc(6 * var(--u)); }
+  .fiche-pliee .gs-pli + .gs-panneau > footer > .gs-enjeu { display: block; margin: 0 calc(28 * var(--u)) calc(10 * var(--u)); font: 500 15px/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); text-wrap: balance; }
   .gs-cite > .gs-panneau > footer { margin-top: calc(20 * var(--u)); padding-bottom: calc(14 * var(--u)); }
   .gs-cite > .gs-panneau > footer > .gs-ligne + .gs-ligne { border-top: 1px solid var(--gs-rond); }
   .gs-cite > .gs-au-pied { position: relative; z-index: 2; inset: auto; padding: calc(60 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgb(var(--gs-fond)) 45%); }

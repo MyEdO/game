@@ -27,7 +27,7 @@ export interface VueDeLaCreation {
 }
 
 /** Ce que le kit écrit lui-même à la création. */
-const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', px: 'PX', competences: 'Compétences', talents: 'Talents', aChoisir: 'À choisir', reparti: 'Déjà réparti', garder: 'C’est décidé', revenir: 'Revenir', a: (palier: string) => `Compétences à ${palier}` };
+const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', px: 'PX', competences: 'Compétences', talents: 'Talents', aChoisir: 'À choisir', reparti: 'Déjà réparti', garder: 'C’est décidé', revenir: 'Revenir', a: (palier: string) => `Compétences à ${palier}`, perdre: (n: number) => (n > 1 ? `${n} points non répartis seront perdus` : '1 point non réparti sera perdu'), encore: 'Cliquez encore pour continuer.' };
 /** Les valeurs au plus d'un choix qui ne se replie pas, et les lettres au plus d'une valeur à la file. */
 const SEGMENTS = 4, LETTRES = 30;
 /** Les choses au plus qui se posent l'une ou l'autre. */
@@ -36,7 +36,8 @@ const A_COMPARER = 4;
 const A_ETALER = 12;
 
 /** Le personnage, debout à côté de ce qu'il choisit. */
-const DEBOUT = { debout: [{ x: 50, pied: 2, hauteur: 94, plan: 3 }], sol: [], fond: [] };
+const debout = (hauteur: number) => ({ debout: [{ x: 50, pied: 2, hauteur, plan: 3 }], sol: [], fond: [] });
+const [DEBOUT, EN_GRAND] = [debout(94), debout(128)];
 
 type AvecValeurs = Extract<Element, { type: 'choix' | 'liste' }>;
 const aDesValeurs = (e: Element): e is AvecValeurs => e.type === 'choix' || e.type === 'liste';
@@ -151,12 +152,13 @@ const desPuces = (ps: readonly Puce[], d: DessinsDeLHote, regarde: string): stri
 /** Ce que l'étape fait écrire, joué dès que c'est écrit. */
 const ecrit = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${f.champs.map(saisieDeScene).join('')}</form>`;
 
-/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; `ouvre`, le choix dont chaque valeur de celui-là mène à l'écran. */
-function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, x: EtapeDeLaCreation, ouvre: Ouvre, d: DessinsDeLHote): string {
+/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; `ouvre`, le choix dont chaque valeur de celui-là mène à l'écran ; `manque`, celui que l'hôte amène en vue (`gs-a-completer`). */
+function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, x: EtapeDeLaCreation, ouvre: Ouvre, manque: Element | undefined, d: DessinsDeLHote): string {
   const rendus: string[] = [];
   let dernier = '';
   for (let k = 0; k < els.length;) {
     const e = els[k];
+    const siManque = (rendu: string) => (e === manque ? `<div class="gs-a-completer">${rendu}</div>` : rendu);
     const memes = els.slice(k).findIndex((x) => x.type !== e.type);
     const suite = memes < 0 ? els.slice(k) : els.slice(k, k + memes);
     if (objetsDe(e).length) { rendus.push(h3((e as Puce).libelle) + chosesDeScene(objetsDe(e).map((p) => ({ ...choseDe(p), mot: p.valeur ?? undefined, valeur: null, attrs: regarder(p), vu: p.id === regarde })), d)); k += 1; continue; }
@@ -164,7 +166,7 @@ function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet
     if (e.type === 'bouton') { rendus.push(outilsDeScene((suite as Bouton[]).map((b) => geste(b, d)))); k += suite.length; continue; }
     const seul = aDesValeurs(e) ? dessinAPart(e, x) : undefined;
     if (aDesValeurs(e) && seul) {
-      rendus.push(chosesDeScene([quiOuvre(e, seul)], d, { choisir: true }));
+      rendus.push(siManque(chosesDeScene([quiOuvre(e, seul)], d, { choisir: true })));
     } else if (aDesValeurs(e)) {
       const deNombres = suite.filter(aDesValeurs).findIndex((c) => !estCompteur(c));
       const compteurs = suite.filter(aDesValeurs).slice(0, deNombres < 0 ? undefined : deNombres);
@@ -176,12 +178,12 @@ function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet
         continue;
       }
       const titre = titreDe(e);
-      rendus.push(choix(e, suivent.has(e) && e.valeurs.length > SEGMENTS, ouvre[e.id], d, titre === dernier ? '' : titre));
+      rendus.push(siManque(choix(e, suivent.has(e) && e.valeurs.length > SEGMENTS, ouvre[e.id], d, titre === dernier ? '' : titre)));
       if (e.valeurs.every((v) => v.icone)) dernier = titre;
     } else if (e.type === 'jet') rendus.push(jet(e));
     else if (e.type === 'ligne') rendus.push(`<p>${enLigne(e.texte)}</p>`);
     else if (e.type === 'formulaire') rendus.push(ecrit(e));
-    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, regarde, suivent, x, ouvre, d));
+    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, regarde, suivent, x, ouvre, manque, d));
     k += 1;
   }
   return rendus.join('');
@@ -195,7 +197,9 @@ function detail(vu: Element, page: Entite, image: string | undefined, d: Dessins
 }
 
 /** Ce que dit déjà le titre du personnage : ce qu'il est, d'où il vient. */
-const DANS_SON_TITRE = ['carriere', 'classe', 'espece'];
+const DANS_SON_TITRE = ['metier', 'carriere', 'espece', 'classe'];
+/** Le titre du personnage `porteur`, chaque mot une fois ; sa classe se lit à sa carrière. */
+const titreDuPersonnage = (porteur: Entite): string => [...new Set(DANS_SON_TITRE.slice(0, 3).flatMap((id) => elementDe(porteur.elements, 'puce', id)?.valeur ?? []))].join(' · ');
 
 /** Le personnage tel qu'il est : son état civil et son profil, ce que `corps` y ajoute, sans ce que la page montre déjà `ailleurs` ; puis ses Compétences et ses Talents. */
 function personnage(porteur: Entite, { corps, ailleurs }: { corps: readonly Element[]; ailleurs: readonly Puce[] }, d: DessinsDeLHote): [profil: string, acquis: string] {
@@ -218,7 +222,9 @@ interface Rubrique { place: PlaceDeLEtape; els: readonly Element[] }
 function rubriquesDe(x: EtapeDeLaCreation, corps: readonly Element[]): { rubriques: Rubrique[]; suivent: Set<Element> } {
   const lire = (ids: readonly string[]) => elementsDeLaPlace({ zone: 'corps', ids }, { corps });
   const pris = new Set<Element>(), suivent = new Set<Element>();
-  const dependants = new Set(lire(Object.values(x.avec ?? {}).flat()));
+  // Ce que `avec` range à la suite d'un élément que l'étape montre ; sans lui, sa place le prend.
+  const suivis = Object.entries(x.avec ?? {}).flatMap(([cle, prefixes]) => corps.filter((e) => e.id === cle || (cle.endsWith('/') && e.id.startsWith(cle))).flatMap((e) => prefixes.map((p) => `${p}${cle.endsWith('/') ? e.id.slice(cle.length) : ''}`)));
+  const dependants = new Set(corps.filter((e) => suivis.includes(e.id)));
   const prendre = (els: readonly Element[]) => els.filter((e) => !pris.has(e) && !dependants.has(e)).flatMap((e) => {
     pris.add(e);
     const [cle, prefixes] = Object.entries(x.avec ?? {}).find(([c]) => e.id === c || (c.endsWith('/') && e.id.startsWith(c))) ?? ['', []];
@@ -280,7 +286,11 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
   ];
   // Le dé sans lequel l'étape ne finit pas tient la place du geste qui avance, tant qu'il n'est pas jeté.
   const de = z['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && e.focus);
-  const suite = de ? { ...geste(de, d), touche: 'Entrée' } : { nom: avance.libelle, touche: 'Entrée', designe: designe('bouton', avance.id), attrs: joue(avance.jeu), fermee: avance.refus, precision: suivante?.libelle };
+  // Ce qui reste d'un compteur quand l'étape peut finir se perd : le geste le dit, et se confirme. CRB 014 l.11
+  const perdus = avance.refus === null ? Math.max(0, ...z['creation.corps'].filter(aDesValeurs).filter(estCompteur).map((c) => elementDe(c.page?.elements ?? [], 'jauge', 'reste')?.courant ?? 0)) : 0;
+  const suite = de ? { ...geste(de, d), touche: 'Entrée' } : {
+    nom: avance.libelle, touche: 'Entrée', designe: designe('bouton', avance.id), attrs: `${joue(avance.jeu)}${perdus ? ` data-confirme="${esc(`${MOTS.perdre(perdus)}. ${MOTS.encore}`)}"` : ''}`, fermee: avance.refus, precision: perdus ? MOTS.perdre(perdus) : suivante?.libelle,
+  };
   for (const c of z['creation.corps'].filter(aDesValeurs)) {
     const sortes = valeursPresentees(c), vue = sortes.flat().find((v) => v.id === regarde) ?? (x.dEmblee === c.id ? sortes[0].find((v) => v.presse) ?? sortes[0].find((v) => v.refus === null) ?? sortes[0][0] : undefined);
     if (vue) {
@@ -298,10 +308,13 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
   const ouvre: Ouvre = Object.fromEntries(Object.entries(x.ouvre ?? {}).map(([de, a]) => [de, z['creation.corps'].find((e) => e.id === a) as AvecValeurs]));
   const surLEcran = new Set<Element>([...tete.filter((e) => e.type !== 'jet'), ...(de ? [de] : []), ...Object.keys(x.ecran ?? {}).flatMap(reglages), ...Object.values(ouvre)]), corps = echangesFondus(z['creation.corps'].filter((e) => !surLEcran.has(e)));
   const { rubriques, suivent } = rubriquesDe(x, corps);
-  const rendre = ({ place, els }: Rubrique, vue: string): string => `<section>${place.rubrique && place.rubrique !== ouverte.libelle && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet' || (aDesValeurs(e) && !estCompteur(e) && !!titreDe(e))) ? h3(place.rubrique) : ''}${aLaSuite(els, vue, suivent, x, ouvre, d)}</section>`;
+  // Tant que le joueur n'en regarde pas d'autre, le premier choix qui retient l'étape se montre et se lit.
+  const ranges = rubriques.flatMap((r) => r.els), manque = x.aCompleter && !regarde && !de && avance.refus !== null ? ranges.filter(aDesValeurs).find((c) => !estCompteur(c) && !c.valeurs.some((v) => v.presse) && c.valeurs.some((v) => v.refus === null)) : undefined;
+  const rendre = ({ place, els }: Rubrique, vue: string): string => `<section>${place.rubrique && place.rubrique !== ouverte.libelle && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet' || (aDesValeurs(e) && !estCompteur(e) && !!titreDe(e))) ? h3(place.rubrique) : ''}${aLaSuite(els, vue, suivent, x, ouvre, manque, d)}</section>`;
   const lisibles = [...corps, ...corps.flatMap((e) => (aDesValeurs(e) ? e.valeurs : [])), ...dansLesPages(corps)].filter((e) => seLit(pageDe(e)));
   const retenus = elementsDeLaPlace({ zone: 'corps', ids: x.regarde }, { corps }).flatMap((e): Element[] => (aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e] : [e]));
-  const vu = lisibles.find((e) => e.id === regarde) ?? retenus.flatMap(objetsDe).find((p) => seLit(p.page)) ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
+  const lu = manque && [manque, ...(suivent.has(manque) ? [ranges[ranges.indexOf(manque) - 1]] : [])].flatMap((e) => [e, ...(aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e.valeurs[0]] : [])]).find((e) => lisibles.includes(e));
+  const vu = lisibles.find((e) => e.id === regarde) ?? lu ?? retenus.flatMap(objetsDe).find((p) => seLit(p.page)) ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
   const milieu = rubriques.filter((r) => !(de && r.place.apresLeDe)).map((r) => rendre(r, vu?.id ?? '')).join('');
   // À la fin, le personnage entier se lit, ce qu'il a appris au milieu.
   const fini = !suivante && corps.every((e) => e.type === 'puce' && !seLit(e.page));
@@ -310,8 +323,8 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
     classe: 'gs-vitrine gs-creation etal', titre: ouverte.libelle, refus, outils,
     sous: sonNom + enTete,
     corps: (decor ? gravureDeScene(decor, d) : fondDeLEmpire(d)) + fil + vitrineDeScene({
-      figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], DEBOUT, d) : '',
-      lu: `<div class="gs-corps" data-cle="${esc(`${ouverte.id}/${vu?.id ?? (fini ? 'profil' : '')}`)}">${vu ? detail(vu, pageDe(vu)!, lisibles.some((e) => e.id === regarde) ? undefined : imageDe(ouverte, porteur, d), d) : `${regardeeDeScene({ nom: porteur.nom, ...(aUnCorps(porteur) ? { image: rondDeScene(porteur.id, undefined, d) } : {}), sous: DANS_SON_TITRE.flatMap((id) => elementDe(porteur.elements, 'puce', id)?.valeur ?? []).join(' · ') }, d)}${profil}${fini ? '' : appris}`}</div>`,
+      figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], fini ? EN_GRAND : DEBOUT, d) : '',
+      lu: `<div class="gs-corps" data-cle="${esc(`${ouverte.id}/${vu?.id ?? (fini ? 'profil' : '')}`)}">${vu ? detail(vu, pageDe(vu)!, lisibles.some((e) => e.id === regarde) ? undefined : imageDe(ouverte, porteur, d), d) : `${regardeeDeScene({ nom: porteur.nom, ...(aUnCorps(porteur) ? { image: rondDeScene(porteur.id, undefined, d) } : {}), sous: titreDuPersonnage(porteur) }, d)}${profil}${fini ? '' : appris}`}</div>`,
       appel: appelDeScene(suite), etal: true,
       choses: `<div class="gs-corps gs-a-choisir" data-cle="${esc(ouverte.id)}">${fini ? `<section>${appris}</section>` : milieu}</div>`,
     }, d),

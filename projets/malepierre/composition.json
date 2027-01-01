@@ -2497,7 +2497,7 @@
     "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
     "presentation": {
      "rang": 4,
-     "gravure": "fouille-lueur-verte",
+     "gravure": "classe-etude",
      "propos": "Ils ont lu ce que fait la pierre verte. Ils sont venus la voir luire de plus près."
     }
    },
@@ -2529,7 +2529,7 @@
     "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
     "presentation": {
      "rang": 8,
-     "gravure": "fouille-filon",
+     "gravure": "contree-bois-noir",
      "propos": "Ils savent suivre une trace et dormir dehors. Ici, le gibier luit dans le noir."
     }
    },

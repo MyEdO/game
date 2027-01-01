@@ -22,6 +22,7 @@ import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
 import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
+import type { Entite } from './elements';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
 import { COND } from '../engine/etatsNommes';
 
@@ -81,6 +82,19 @@ it('les PA qu’un sort réserve au corps à corps se lisent à la fiche et à l
   expect(lus.match(/\d+ \(\d+ contre le corps à corps\)/g)?.length).toBeGreaterThan(1);
 });
 
+/** Les faits de la chose `e` qui composent son Test : ceux qui le suivent, jusqu'à ses Dégâts. */
+const faitsDe = (e: Entite) => e.page!.elements.flatMap((x) => (x.type === 'puce' && x.id.startsWith('fait/') ? [x] : []));
+const partsDuTest = (e: Entite): [string, number][] => { const f = faitsDe(e); const [test, fin] = [t('ecran.statbloc.test'), t('codex.fiche.degats')].map((nom) => f.findIndex((p) => p.libelle === nom)); return f.slice(test + 1, fin < 0 ? undefined : fin).map((p) => [p.libelle, Number(p.valeur!.replace('−', '-'))]); };
+const somme = (e: Entite) => [faitsDe(e).find((p) => p.libelle === t('ecran.statbloc.test'))?.valeur, partsDuTest(e).reduce((n, [, v]) => n + v, 0)];
+
+it('le score d’une Compétence s’explique en entier : ce qui le change se nomme et se chiffre', () => {
+  const banc = groupe(RANGS);
+  banc.setState((s) => ecrireActeur(s, ['d'], (h) => ({ ...h, skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 10 }], conditions: [{ id: COND.extenue, value: 1 }] })));
+  const [calme] = ficheDuPorteur(banc.getState(), 'd')!.competences;
+  const [volet] = zonesDeLaFiche(banc.getState(), { porteur: 'd', objet: 'competence/calme' })['fiche.objet'];
+  expect([somme(volet), partsDuTest(volet).length]).toEqual([[String(calme.valeur), calme.valeur], 3]);
+});
+
 describe('l’arme ouverte à la fiche en scène', () => {
   /** Chaque arme du groupe d'un scénario, Exténué, et la fiche en scène ouverte à elle. */
   function armesDuGroupe() {
@@ -96,10 +110,8 @@ describe('l’arme ouverte à la fiche en scène', () => {
     const armes = armesDuGroupe();
     expect(armes.length).toBeGreaterThan(0);
     for (const { arme, vue } of armes) {
-      const parts = vue.test.slice(0, -1);
-      expect([vue.test[vue.test.length - 1], parts.reduce((n, p) => n + Number(p.valeur.replace('−', '-')), 0)], arme.libelle).toEqual([{ nom: t('ecran.statbloc.test'), valeur: String(arme.valeur) }, arme.valeur]);
-      expect(parts.every((p) => p.nom)).toBe(true);
-      expect(parts.some((p) => Number(p.valeur.replace('−', '-')) < 0)).toBe(true);
+      expect(somme(vue.arme!), arme.libelle).toEqual([String(arme.valeur), arme.valeur]);
+      expect(partsDuTest(vue.arme!).some(([, n]) => n < 0)).toBe(true);
     }
   });
 
@@ -107,7 +119,7 @@ describe('l’arme ouverte à la fiche en scène', () => {
     const banc = groupe(RANGS);
     banc.setState((s) => ecrireActeur(s, ['d'], (h) => ({ ...h, skills: [{ id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 10 }], weapons: [{ ...h.weapons[0], subType: undefined }] })));
     const [arme] = ficheDuPorteur(banc.getState(), 'd')!.armes;
-    expect([arme.teste, ficheEnScene(banc.getState(), { porteur: 'd', objet: 'arme/0' })!.test[1]]).toEqual([{ skill: { id: 'corps-a-corps' } }, { nom: 'Corps à corps', valeur: '+10' }]);
+    expect([arme.teste, partsDuTest(ficheEnScene(banc.getState(), { porteur: 'd', objet: 'arme/0' })!.arme!)[1]]).toEqual([{ skill: { id: 'corps-a-corps' } }, ['Corps à corps', 10]]);
   });
 
   it('ses Atouts et ses Défauts, au texte du livre, sous leur nom ; ses gestes, ceux de l’objet qu’elle est', () => {

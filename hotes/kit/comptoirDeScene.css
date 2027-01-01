@@ -61,6 +61,7 @@
 .gs-besoins .gs-choses { display: flex; flex-wrap: wrap; margin: 0; }
 .gs-besoins .gs-chose { width: var(--place); }
 .gs-sa-bourse { font: 700 max(16px, calc(24 * var(--u)))/1 "Alegreya Sans", sans-serif; }
+.gs-sa-bourse > small { display: block; margin-bottom: .3em; font: 500 max(14px, calc(17 * var(--u)))/1 "Alegreya Sans", sans-serif; text-align: right; color: var(--gs-os-2); }
 .gs-sa-bourse.manque { color: var(--gs-perte); }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-comptoir { grid-template: auto minmax(0, 1.15fr) minmax(0, 1fr) / minmax(0, 1fr); }
@@ -72,6 +73,7 @@
   .gs-comptoir > header > .gs-modes { grid-area: 3 / 1 / 4 / 3; }
   .gs-travees { --par-rang: 2; }
   .gs-rayons .gs-choses.a-choisir { --place: calc((100vw - 46px) / 3); grid-template-columns: repeat(3, var(--place)); column-gap: 4px; }
+  .gs-ecran.gs-besoins { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.25fr); }
   .gs-besoins > header { grid-template: auto auto / minmax(0, 1fr) auto; }
   .gs-besoins > header > .gs-outils { grid-area: 1 / 2; }
   .gs-besoins > header > .gs-modes { grid-area: 1 / 1; justify-self: start; }

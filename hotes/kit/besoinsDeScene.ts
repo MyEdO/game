@@ -22,7 +22,7 @@ export interface VueDesBesoins {
 
 /** L'id qui ouvre la page des besoins sans y ouvrir une chose. */
 export const TOUS_LES_BESOINS = 'tous';
-const MOTS = { titre: 'Votre compagnie', bande: 'La bande', besoins: 'Leurs besoins', prets: 'Prêts à passer de rang', qui: 'Qui en veut', rien: 'Rien ne leur manque pour le moment.' };
+const MOTS = { titre: 'Votre compagnie', bande: 'La bande', besoins: 'Leurs besoins', prets: 'Prêts à passer de rang', qui: 'Qui en veut', bourse: 'En bourse', rien: 'Rien ne leur manque pour le moment.' };
 const ouvre = (cle: string): string => `data-besoins="${esc(cle)}"`;
 
 /** La bande, ou ses besoins (`auxBesoins`). */
@@ -44,8 +44,8 @@ export function besoinsDeScene({ nom, besoins: { prets, lieux, choisi }, outils,
     <div class="gs-vis-a-vis">${choisi ? panneauDeScene({
       titre: choisi.nom, cle: choisi.cle,
       corps: `<h3>${MOTS.qui}</h3>${choisi.qui.map((q) => membreDeScene({
-        id: q.id, rang: q.rang, nom: q.nom, dits: [q.dit],
-        fin: `<span class="gs-sa-bourse${q.manque ? ' manque' : ''}">${argentEnPieces(q.bourse)}</span>`,
+        id: q.id, rang: q.rang, nom: q.nom, dits: [q.dit], tenu: q.servi,
+        fin: `<span class="gs-sa-bourse${q.manque ? ' manque' : ''}"><small>${MOTS.bourse}</small>${argentEnPieces(q.bourse)}</span>`,
       }, d)).join('')}${ventesDeScene(choisi.ventes, d)}`,
       pied: choisi.dit ? `<p class="gs-dit-du-plan">${esc(choisi.dit)}</p>` : '',
     }, d) : ''}${aller ? `<div class="gs-conclure">${appelDeScene({

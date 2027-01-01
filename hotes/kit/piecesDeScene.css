@@ -314,7 +314,8 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .a-choisir .gs-chose > * { grid-column: 1; grid-row: auto; max-width: 100%; }
 :is(.a-choisir .gs-chose, .gs-regardee) > .gs-medaillon > svg { width: 82%; height: 82%; }
 .a-choisir .gs-chose > b { margin-top: calc(7 * var(--u)); max-width: none; font-size: clamp(12px, calc(var(--place) / var(--lettres) * 1.9), var(--corps)); overflow: visible; }
-.a-choisir .gs-chose > small { order: 1; }
+.a-choisir .gs-chose > small { order: 1; white-space: normal; text-wrap: balance; }
+.gs-a-completer .gs-chose > small { color: var(--gs-refuse); font-weight: 700; }
 .a-choisir .gs-chose > em { order: 2; }
 .a-choisir .gs-chose > span:not(:first-child, .gs-une-case) { order: 3; display: grid; justify-items: center; min-height: 1.2em; font: 500 var(--precise)/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .a-choisir .gs-lieu-signe { gap: calc(6 * var(--u)); font: inherit; color: inherit; white-space: nowrap; }

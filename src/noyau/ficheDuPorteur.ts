@@ -145,8 +145,8 @@ export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libell
 export interface Renvoyable { libelle: string; renvoi: CibleDuCompendium | null }
 
 /** Une Compétence : son id et sa Spécialisation (`RefDesignee`), son nom (Spécialisation comprise), la valeur de son
- *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`) et ses Augmentations. */
-export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number }
+ *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`), ses Augmentations et ses `modificateurs` (`testValueParts`). */
+export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[] }
 
 /** Un Talent effectif (`effectiveTalents`) : son id et sa Spécialisation (`RefDesignee`), son nom, son niveau, sa
  *  description sur l'entrée effective du catalogue (`composer`), `null` sans description. */
@@ -506,6 +506,9 @@ const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
 };
 
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
+/** Ce qui change le Test `teste` de `c` au-delà de sa Caractéristique et de ses Augmentations. */
+const modificateursDuTest = (c: Combatant, teste: TestDesigne, cat: Catalogue): ModificateurDeLaFiche[] => testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value }));
+
 function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
   return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).filter((q) => !q.instance.tue).map((q) => {
@@ -646,7 +649,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => { const teste = attackTestOf(c, w, w.type, { cat }); return { w, teste, caracteristique: effectiveSkillCharKey(c, teste, undefined, cat) }; }).map(({ w, teste, caracteristique }) => ({
-      ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value })), profil: profilDArme(w, force, cat),
+      ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: modificateursDuTest(c, teste, cat), profil: profilDArme(w, force, cat),
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
       munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
@@ -664,7 +667,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, avecSesLocalisations(m.label, localisationsDeLaMutation(m), c.bodyShape), cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),
-      caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
+      caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances, modificateurs: modificateursDuTest(c, { skill: sk }, cat),
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
       ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),

@@ -52,7 +52,7 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
   const { u } = s.taille;
   const pieds = s.figures.get(s.enTete), chef = pieds && [x + pieds[0] * k, y + pieds[1] * k];
   const posees: { x: number; y: number; large: number }[] = [];
-  for (const { bouton, px, py, large } of [...s.seuils].sort((a, b) => a.py - b.py)) {
+  for (const { bouton, px, py, large, seulementAuBord } of [...s.seuils].sort((a, b) => a.py - b.py)) {
     const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];
     const demi = large + BORDS_DES_SORTIES.cotes * u;
     const dansLEcran = (cx: number) => Math.min(s.taille.l - demi, Math.max(demi, cx));
@@ -79,9 +79,11 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
     // Sans place sous ce qui tient l'écran, à sa droite.
     const auPlusDroit = auPlusPres(dansLEcran(vrai[0])), aCote = auPlusDroit.tient ? auPlusDroit : auPlusPres(auPlusDroit.aCote);
     const ou = aCote.tient ? aCote : auPlusDroit;
-    posees.push({ x: ou.x, y: ou.y, large });
-    const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y];
-    bouton.classList.toggle('au-bord', Math.hypot(dx, dy) > 60 * u);
+    const [dx, dy] = [vrai[0] - ou.x, vrai[1] - ou.y], auBord = Math.hypot(dx, dy) > 60 * u, tait = !!seulementAuBord && !auBord;
+    bouton.classList.toggle('au-bord', auBord);
+    bouton.classList.toggle('vers-la-droite', dx > 0);
+    bouton.classList.toggle('tait', tait);
+    if (!tait) posees.push({ x: ou.x, y: ou.y, large });
     bouton.style.setProperty('--vers', `${Math.atan2(dy, dx)}rad`);
     // Une sortie sans place encore prend la sienne d'un coup, au lieu d'y glisser depuis le coin de l'écran.
     bouton.style.transition = bouton.style.transform ? '' : 'none';
@@ -90,15 +92,17 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
   return posees.map((p) => ({ x: p.x - p.large, y: p.y - 28 * u, l: 2 * p.large, h: 56 * u }));
 };
 
-/** Monte chaque nom au-dessus de ce qui le couvrirait (`prises`, puis les noms déjà posés) ; trop loin, il se tait, hors celui du but ou celui qu'on vise. */
+/** Tient chaque nom dans la largeur de l'écran quand ce qu'il nomme s'y voit, et le monte au-dessus de ce qui le couvrirait (`prises`, puis les noms déjà posés) ; trop loin, il se tait, hors celui du but ou celui qu'on vise. */
 const degagerLesNoms = (s: SceneMontee, x: number, y: number, k: number, prises: Cadre[]) => {
   const { u } = s.taille;
   for (const { el, px, py, l, h } of s.etiquettes) {
     if (!l) continue;
-    const c = { x: x + px * k - l / 2, y: y + py * k - h, l, h }, haut = c.y;
+    const milieu = x + px * k, bord = l / 2 + BORDS_DES_SORTIES.devant * u / 2, tenu = milieu >= 0 && milieu <= s.taille.l ? Math.max(bord, Math.min(s.taille.l - bord, milieu)) : milieu;
+    const c = { x: tenu - l / 2, y: y + py * k - h, l, h }, haut = c.y;
     for (let sur = prises.find((p) => seCroisent(p, c)); sur && haut - c.y <= NOM.monte * u; sur = prises.find((p) => seCroisent(p, c))) c.y = sur.y - h - NOM.air * u;
     const degage = haut - c.y <= NOM.monte * u, tait = !degage && !el.matches('.cle, .vise');
     el.classList.toggle('tait', tait);
+    el.style.setProperty('--glisse', `${(tenu - milieu) / k}px`);
     el.style.setProperty('--monte', `${degage ? (c.y - haut) / k : 0}px`);
     if (!tait) prises.push(degage ? c : { ...c, y: haut });
   }

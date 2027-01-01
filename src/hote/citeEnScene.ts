@@ -57,7 +57,8 @@ type TailleDeMenace = NonNullable<CompagnieDuPlan['menace']>['taille'];
 export interface LieuDeLaCite { id: string; nom: string; x: number; y: number; etat: 'camp' | 'offert' | 'loin'; sien: boolean; couleur: string | null; bandes: BandeDuLieu[]; dessous: string | null; gain: string | null; signes: SigneDuLieu[] }
 
 /** Le lieu choisi : son `sousTitre`, les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
-export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
+/** Le lieu choisi ; `tenant` : qui le tient contre la bande. */
+export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; tenant?: string; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
 
 export interface CiteEnScene {
   lieux: LieuDeLaCite[];
@@ -239,9 +240,10 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
 /** Le lieu `l` choisi, dit au joueur. */
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const nom = noms.get(l.id) ?? l.id, maFaction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
+  const tenant = tenantDuLieu(s, monde, l, cat);
   const { ici, vues } = bandesAuLieu(s, monde, l.id), la = [...ici, ...vues], { gains, autres } = valeurDuLieu(l, cat, tresorsDuLieu(la.filter((c) => !c.menace), cat));
   return {
-    id: l.id, titre: nom, sousTitre: null, menaces: menacesDuLieu(la, cat),
+    id: l.id, titre: nom, sousTitre: null, ...(tenant && { tenant: tenant.nom }), menaces: menacesDuLieu(la, cat),
     lignes: [
       ...(l.perdu ? [{ icone: 'interface/attention', nom: t('ecran.cite.perdu'), dit: t('ecran.cite.perdu.effet') }] : []),
       ...(l.treve ? [{ icone: 'scenario/village', nom: t('ecran.cite.treve') }] : []),
