@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { enregistrerEntree, supprimerEntree, type Enregistrement } from './atelierDuCodex';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { bibliothequeDe, documentsDe, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
-import { composerLaComposition, type Livre } from './schemas/catalogue/composition';
+import { composerSansJuger, type Livre } from './schemas/catalogue/composition';
 import { entreesDeLaCategorie } from './schemas/catalogue/atelier';
 
 const GROUPE = { id: 'groupe-du-livre', type: 'groups', label: 'Groupe du livre' };
@@ -13,12 +13,8 @@ const DIEU = { ...entreesDeLaCategorie('gods', BIBLIOTHEQUE)[0], id: 'dieu-du-li
 const PREMIER = entreesDeLaCategorie('groups', BIBLIOTHEQUE)[0].id as string;
 const MODIFICATIONS = { groups: { [PREMIER]: { label: 'Renommé par le projet' } } };
 
-/** Le catalogue de la base sous le livre `livre` et `MODIFICATIONS`. */
-function sousLeLivre(livre: Livre): Catalogue {
-  const composee = composerLaComposition(BIBLIOTHEQUE, { regles: {}, modifications: MODIFICATIONS, livre });
-  if (!composee.ok) throw new Error(JSON.stringify(composee.refus));
-  return composee.catalogue;
-}
+/** Le catalogue de la base sous le livre `livre` et `MODIFICATIONS`, que l'atelier juge à chaque écriture. */
+const sousLeLivre = (livre: Livre): Catalogue => composerSansJuger(BIBLIOTHEQUE, { regles: {}, modifications: MODIFICATIONS, livre });
 const rangDe = (categorie: string, id: string, cat: Catalogue) => entreesDeLaCategorie(categorie, documentsDe(cat)).findIndex((e) => e.id === id);
 /** Ce que l'issue `issue` écrit : son fichier et son document ; ses refus sinon. */
 const ecrit = (issue: Enregistrement) => (issue.ok ? [issue.fichier, JSON.parse(issue.texte)] : issue.erreurs);

@@ -9,7 +9,7 @@ import { enregistrerEntree, supprimerEntree } from './atelierDuCodex';
 import { datasetArray } from './overrides';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
-import { composerLaComposition } from './schemas/catalogue/composition';
+import { composerSansJuger } from './schemas/catalogue/composition';
 
 const GROUPE = 'groupe-de-la-bibliotheque-candidate';
 const DIEU = 'dieu-de-la-bibliotheque-candidate';
@@ -56,11 +56,10 @@ describe('Compendium — la bibliothèque candidate juge la mutation', () => {
 
   it('une suppression qui laisse une modification de la composition sans entrée est refusée, nommée', () => {
     const bib = candidate(enregistrerEntree('groups', { id: GROUPE, type: 'groups', label: 'Groupe modifié' }, -1, [], composer(BIBLIOTHEQUE, { regles: {} })));
-    const composee = composerLaComposition(bib, { regles: {}, modifications: { groups: { [GROUPE]: { label: 'Groupe renommé' } } } });
-    if (!composee.ok) throw new Error(JSON.stringify(composee.refus));
-    expect(entreeDe('groups', GROUPE, composee.catalogue)?.label).toBe('Groupe renommé');
+    const cat = composerSansJuger(bib, { regles: {}, modifications: { groups: { [GROUPE]: { label: 'Groupe renommé' } } } });
+    expect(entreeDe('groups', GROUPE, cat)?.label).toBe('Groupe renommé');
     const rang = (bib['groups.json'] as readonly { id: string }[]).findIndex((g) => g.id === GROUPE);
-    const r = supprimerEntree('groups', rang, [], composee.catalogue);
+    const r = supprimerEntree('groups', rang, [], cat);
     expect(r.ok ? [] : r.erreurs).toEqual([`modification orpheline : aucune entrée « ${GROUPE} » dans groups`]);
   });
 });

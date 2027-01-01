@@ -350,6 +350,10 @@ const forme = (v: unknown, discriminants: ReadonlySet<string>): string =>
 const clesDePlus = (a: unknown, b: unknown): string[] =>
   !estObjet(a) || !estObjet(b) ? [] : Object.keys(a).flatMap((cle) => (cle in b ? clesDePlus(a[cle], b[cle]).map((c) => `${cle}/${c}`) : [cle]));
 
+/** Les formes lues de chaque valeur offerte au choix d'une variante (`jouerLesVariantes`), par union ou charge et par
+ *  nœuds du choix : une valeur offerte ne se mute pas. */
+const formesParValeur = memoParIdentite((_valeur: object) => new Map<string, string>());
+
 /** L'empreinte d'une écriture de la valeur `valeur` portée par la saisie `saisie` au champ `champ` : sa forme, sous les
  *  `discriminants` des variantes déjà choisies dans la partie (`forme`). */
 const empreinteAuChamp = (champ: string, saisie: string, valeur: unknown, discriminants: ReadonlySet<string>): string =>
@@ -754,11 +758,16 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
       const charge = chargeDe(v);
       return clesFigees(charge ? [charge] : noeudsAuChoix, v);
     };
+    const auChoix = JSON.stringify([discriminant, ...noeudsAuChoix.map((n) => rangDu(n as object))]);
     /** Deux variantes de mêmes clés se distinguent à celles où l'une porte un objet et l'autre un scalaire. */
     const formeDe = (v: unknown): string => {
       const charge = chargeDe(v);
-      const objets = !charge && estObjet(v) ? Object.keys(v).filter((cle) => estObjet(v[cle])).sort() : [];
-      return JSON.stringify([charge ? rangDu(charge) : identite, forme(v, new Set([discriminant, ...figeesDe(v)])), ...objets]);
+      const de = charge ? rangDu(charge) : identite;
+      const lire = (): string => JSON.stringify([de, forme(v, new Set([discriminant, ...figeesDe(v)])), ...(!charge && estObjet(v) ? Object.keys(v).filter((cle) => estObjet(v[cle])).sort() : [])]);
+      if (!estObjet(v)) return lire();
+      const lues = formesParValeur(v);
+      const cle = `${de} ${auChoix}`;
+      return lues.get(cle) ?? lues.set(cle, lire()).get(cle)!;
     };
     /** Le choix de la variante `w` joué depuis `x`, ses clés figées (`clesFigees`) écrites avec lui. */
     const ecrireLaVariante = (x: S, w: Choix['valeurs'][number]): S => {

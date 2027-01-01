@@ -6,6 +6,7 @@ import { EN_SCENE, partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, ver
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
@@ -31,7 +32,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
   poserLEcranDeJsdom();
   it('le dé de mutation d’une recrue de l’IA se joue à la suite du geste du joueur, dont la fiche s’ouvre (MyEdO/game#7392)', () => {
     let ouverte: PartieAuGroupe;
-    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
+    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = ouvrirAuDepartRetenu(partie)(...entrees)) };
     const section = document.createElement('section');
     document.body.append(section);
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
@@ -72,7 +73,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
   /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, le Point de Destin d'un mort en suspens dépensé, son premier tour joué. */
   function tourDuGroupeFrappe(ops: GameOp[]) {
     let ouverte: PartieAuGroupe;
-    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
+    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = ouvrirAuDepartRetenu(partie)(...entrees)) };
     const stockage = stockageEnMemoire();
     const section = document.createElement('section');
     document.body.append(section);
