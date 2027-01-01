@@ -65,11 +65,11 @@ export const ETAPES_DE_LA_CREATION: Readonly<Record<NonNullable<CreationOuverte[
   chars: {
     icone: 'objet/marteau',
     places: [
-      { ids: ['methode'], rubrique: 'Méthode' },
-      { ids: ['tirage', 'carac/'], rubrique: 'Les dix 2d10' },
       { ids: ['augmentation/'], rubrique: 'Augmentations de carrière', apresLeDe: true },
-      { ids: ['important'] },
       { ids: ['destin', 'resilience'], rubrique: 'Destin et Résilience', apresLeDe: true },
+      { ids: ['tirage', 'carac/'], rubrique: 'Les dix 2d10' },
+      { ids: ['methode'], rubrique: 'Méthode' },
+      { ids: ['important'] },
     ],
     regarde: ['carac/capacite-de-combat'],
   },

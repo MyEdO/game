@@ -30,8 +30,8 @@ export const file = 'factions.json';
 export const famille = 'entite';
 
 const atoutSchema = nommerChamps(z.strictObject({
-  talents: z.array(talentRefSchema).min(1).readonly(), chef: z.literal(true).optional(), plans: refs('planDeCarriere', { min: 1 }).optional(),
-}), { talents: { label: 'Talents' }, chef: { label: 'au chef seul' }, plans: { label: 'aux seuls métiers', hint: 'Plans de carrière titrés ; vide, à tous' } });
+  talents: z.array(talentRefSchema).min(1).readonly(), chef: z.literal(true).optional(), plans: refs('planDeCarriere', { min: 1 }).optional(), effet: z.string().min(1),
+}), { talents: { label: 'Talents' }, chef: { label: 'au chef seul' }, plans: { label: 'aux seuls métiers', hint: 'Plans de carrière titrés ; vide, à tous' }, effet: { label: 'effet', hint: 'Ce que l’atout change au jeu, dit au joueur qui choisit sa faction', texte: { regime: 'narration' } } });
 
 const doc = document(
   'factions',

@@ -4,8 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { ventesDesObjets } from '../../../src/noyau/achatsEnVue';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { entite } from '../../../src/hote/elements';
+import { paragraphes, presentationDeLaPage } from '../../../src/hote/presentation';
 import { PROFILS } from '../contenu';
 import { IDS_DES_BANDES as BANDES, LIVRE } from '../livre';
+import { JEU } from '../partie';
 import { ouvrirLaCampagne } from './bandes.testkit';
 
 type Ref = { id: string; spec?: string; choix?: string[] };
@@ -15,7 +19,7 @@ interface Plan { id: string; carriere: { id: string }; talents: Record<string, R
 
 const lu = <T>(x: unknown): T => x as T;
 /** Les carrières que la campagne écrit pour les bandes qui se disputent Mordheim. */
-const DES_BANDES = lu<{ id: string; factions?: string[] }[]>(LIVRE['careers.json']).filter((c) => c.factions?.some((f) => (BANDES as readonly string[]).includes(f)));
+const DES_BANDES = lu<{ id: string; desc: string; factions?: string[] }[]>(LIVRE['careers.json']).filter((c) => c.factions?.some((f) => (BANDES as readonly string[]).includes(f)));
 const CARRIERES = DES_BANDES.map((c) => c.id);
 const RANGS = lu<Rang[]>(LIVRE['careerLevels.json']).filter((r) => CARRIERES.includes(r.carriere.id));
 const PLANS = lu<Plan[]>(LIVRE['plans-de-carriere.json']).filter((p) => CARRIERES.includes(p.carriere.id));
@@ -50,6 +54,12 @@ describe.each(CARRIERES)('la carrière « %s »', (id) => {
     expect(rangs.flatMap((r) => r.skills.map((s) => s.id)).filter((s) => !SERVENT.has(s))).toEqual([]);
     expect(rangs.flatMap((r) => r.talents.map((t) => t.id)).filter((t) => SANS_EMPLOI.includes(t))).toEqual([]);
   });
+});
+
+it('chaque carrière de la campagne s’ouvre sur sa propre accroche, non sur celle de sa classe', () => {
+  const catalogue = composerLeJeu(JEU.composition);
+  const propos = ({ id, desc }: (typeof DES_BANDES)[number]) => presentationDeLaPage({ collection: 'careers', id }, entite(id, '', paragraphes(desc)), catalogue).elements.find((x) => x.id === 'propos');
+  expect(DES_BANDES.filter((c) => { const l = propos(c); return l?.type !== 'ligne' || l.texte !== c.desc.split('\n\n')[0]; }).map((c) => c.id)).toEqual([]);
 });
 
 it.each(PLANS.map((p) => [p.id, p] as const))('le plan « %s » reste dans sa carrière et remplit les cases de chaque rang', (_, p) => {

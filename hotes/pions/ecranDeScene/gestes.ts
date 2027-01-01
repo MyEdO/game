@@ -89,6 +89,13 @@ function brancherLesNoms(s: SceneMontee): void {
   lacherALaSouris(pose);
   racine.addEventListener('click', (ev) => { refermerLaBarre(s, ev.target as Element); });
   pose.addEventListener('click', (ev) => {
+    if (!(ev.target as Element).closest('[data-plier]')) return;
+    racine.classList.toggle('fiche-pliee');
+    s.fondDeLaCite.recadrer();
+  });
+  // Le lieu que l'on choisit sur la carte ouvre sa fiche.
+  racine.addEventListener('click', (ev) => { if ((ev.target as Element).closest('.gs-quartier')) racine.classList.remove('fiche-pliee'); }, true);
+  pose.addEventListener('click', (ev) => {
     if (!(ev.target as Element).closest('[data-noms]')) return;
     racine.classList.toggle('noms');
     marquerLesNoms(s);

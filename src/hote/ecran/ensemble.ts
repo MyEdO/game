@@ -50,9 +50,12 @@ import {
   chancesEnVue,
   chancesSous,
   reglageAChances,
+  fenetreDAttaque,
+  fenetreDeDefense,
+  iconeDeLObjet,
   VERBE_DE_REGLAGE,
 } from '../../noyau/index';
-import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
+import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, HitLocation, Jeu, LigneDuJournal, ReglageDuJet } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { proseDe } from '../proseDeRangee';
@@ -147,6 +150,25 @@ function valeursAuxChances<E extends Element>(etat: Jeu, e: E): E {
   }) };
 }
 
+/** Les réglages d'un coup qui visent une Localisation. */
+const VISE_LE_CORPS: ReadonlySet<unknown> = new Set<ReglageDuJet>(['localisation', 'localisationAuPalier', 'localisationDuCritique']);
+
+/** Le choix `e` d'un coup, en images : l'arme de qui frappe ou pare, à son dessin ; la Localisation visée, sur le corps de qui le reçoit s'il a celles d'un
+ *  humain. MyEdO/game#6587 */
+function coupEnImage<E extends Element>(etat: Jeu, e: E, cat: Catalogue): E {
+  if (e.type !== 'choix' && e.type !== 'liste') return e;
+  const reglages = e.valeurs.map((b) => ('args' in b.jeu && b.jeu.type === VERBE_DE_REGLAGE ? b.jeu.args : []));
+  if (reglages.every(([, reglage]) => reglage === 'arme' || reglage === 'armeDeParade')) {
+    const armes = [fenetreDAttaque(etat)?.attaquantId, fenetreDeDefense(etat)?.defenseurId].flatMap((id) => (id === undefined ? [] : porteurParId(etat, id)?.weapons ?? []));
+    const dessins = reglages.map(([, , uid]) => armes.find((w) => w.uid === uid));
+    return dessins.every((w) => w) ? { ...e, valeurs: e.valeurs.map((b, k) => ({ ...b, icone: iconeDeLObjet(dessins[k]!, cat) })) } : e;
+  }
+  if (!reglages.every(([, reglage]) => VISE_LE_CORPS.has(reglage))) return e;
+  const victime = fenetreDAttaque(etat)?.victimeId;
+  if (victime === undefined || !visage(etat, victime).length || (porteurParId(etat, victime)?.bodyShape ?? 'humanoide') !== 'humanoide') return e;
+  return { ...e, corps: victime, valeurs: e.valeurs.map((b, k) => ({ ...b, ...(reglages[k][2] === null ? {} : { localisation: reglages[k][2] as HitLocation }) })) };
+}
+
 /** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
 function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
   if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
@@ -179,7 +201,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
   const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
-  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat, (rangee) => (etat.scene ? chancesEnVue(etat, rangee) : null))).map((e) => valeursAuxChances(etat, e));
+  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat, (rangee) => (etat.scene ? chancesEnVue(etat, rangee) : null))).map((e) => coupEnImage(etat, valeursAuxChances(etat, e), cat));
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
   const aBord = semaine || embarque ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];
