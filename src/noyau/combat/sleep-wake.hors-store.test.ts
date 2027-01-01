@@ -43,9 +43,9 @@ const eveille = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLePro
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
 let banc: ReturnType<typeof ouvrirLeBanc>;
-const ecrit = (attacker: Combatant, target: Combatant, autoKill = true): { res: AttackResult; applique: Applique } => {
+const ecrit = (attacker: Combatant, target: Combatant, autoKill = true, attackKind?: string): { res: AttackResult; applique: Applique } => {
   const issue = wakeMod().toucher({
-    attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee', differe: false,
+    attacker, target, weapon: { type: 'melee', label: 'Arme', attackKind } as never, attaque: 'melee', differe: false,
     res: { hit: true, autoKill } as unknown as AttackResult, etat: { battle: { combatants: [] } } as never,
   });
   return { res: issue.res, applique: issue.ecrire?.({ get: banc.getState, set: banc.setState }) ?? [] };
@@ -87,11 +87,15 @@ describe('wake-sleeper (modifier de touche)', () => {
     expect(faitsDe(applique).flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['inconscient', -1], ['a-terre', 1], ['extenue', 1]]);
   });
 
-  it('une créature à Salive analgésique NE réveille PAS sa proie (morsure indolore → s’accroche et draine)', () => {
+  it.each([
+    ['la morsure d’une créature à Salive analgésique', true, 'morsure', true],
+    ['son autre attaque', true, 'attaque-caudale', false],
+    ['son arme', true, undefined, false],
+    ['la morsure d’une autre créature', false, 'morsure', false],
+  ] as const)('%s laisse dormir : %s, %s → %s (MSRC 52 l.45)', (_nom, salive, attackKind, dort) => {
     const target = mk();
-    const res = run(foe([{ id: 'salive-analgesique' }]), target);
-    expect(target.conditions.find((c) => c.id === 'inconscient')).toBeDefined(); // reste endormi
-    expect(res.autoKill).toBe(true); // inchangé (le modifier n'est pas intervenu)
+    const { res } = ecrit(foe(salive ? [{ id: 'salive-analgesique' }] : []), target, true, attackKind);
+    expect([target.conditions.some((c) => c.id === 'inconscient'), res.autoKill]).toEqual([dort, dort]);
   });
 
   it('le retrait de l’Inconscient de sommeil laisse le réveillé À Terre et Exténué (LDB 16 l.119)', () => {

@@ -270,7 +270,7 @@ function valeurDuSoin(x: Plateau, patient: Combatant, soin: SoinPret): number {
   if (etat?.retireParSoins) {
     return chance * opValue({ op: 'removeCondition', id: { id: etat.id }, value: pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus) }, moi, patient, x.ops);
   }
-  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat); });
+  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat, { parSonTest: true }); });
   if (soin.mode !== 'blessures') return 0;
   const rendues = Math.max(0, cappedHealAmount(patient, healWoundsDelta(soin.intBonus, dr, true, soin.test), cat));
   return chance * (rendues + (rendues > 0 && patient.wounds.current <= 0 ? HORIZON_DE_BENEFICE * bestAttackEV(patient, x.foe, cat) : 0));

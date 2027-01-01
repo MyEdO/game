@@ -14,6 +14,7 @@ import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
 import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { findEffectTableById } from '../../../data/schemas/catalogue/effectTables';
 import { groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficulte } from '../../../engine/types';
@@ -27,6 +28,7 @@ import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-eta
 import { humanizeCondition, repartitionDite } from './conditions';
 import { humanizeOp } from '../humanize';
 import type { Formula } from '../../../engine/ops/formules';
+import { domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/talents';
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
 
@@ -161,6 +163,23 @@ export function gardeDite(flow: Flow, dieu: string | null, cat: Catalogue): stri
   });
 }
 
+/** Les étapes qui tirent toutes de même sur une table, une par Domaine du Chaos du lanceur : la formule une fois, puis la table de chaque
+ *  Domaine ; `undefined` si elles disent autre chose. EDOC 103 l.9-15 */
+function tablesParDomaineDuChaos(etapes: readonly Flow[], cat: Catalogue): string | undefined {
+  const branches = etapes.flatMap((s) => {
+    if (s.kind !== 'si' || s.sinon || s.condition.kind !== 'casterChaosDomain' || s.alors.kind !== 'effet' || s.alors.effet.type !== 'ops') return [];
+    const [op, ...autres] = s.alors.effet.ops;
+    if (autres.length || op?.op !== 'rollTable' || !op.table) return [];
+    const { label: table } = findEffectTableById(op.table.id, cat);
+    return [{
+      formule: humanizeFlow(s.alors, [], cat).replace(t('codex.op.jetSurTable.table', { table }), t('codex.op.jetSurTable.tableDuDomaine')),
+      branche: t('codex.flow.parDomaineDuChaos.branche', { table, dieu: libelleDeValeur(domaineDuChaosSchema, s.condition.is) }),
+    }];
+  });
+  if (branches.length < 2 || branches.length < etapes.length || new Set(branches.map((b) => b.formule)).size > 1) return undefined;
+  return t('codex.flow.parDomaineDuChaos', { formule: branches[0].formule, branches: branches.map((b) => b.branche).join(', ') });
+}
+
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
 export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
@@ -170,7 +189,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
       return e.type === 'setFlag' ? '' : libelleEffet(e.type);
     }
-    case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
+    case 'sequence': return tablesParDomaineDuChaos(f.etapes, cat) ?? f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {
       const base = t('codex.flow.si', { cond: humanizeCondition(f.condition, etats, false, cat), alors: humanizeFlow(f.alors, etats, cat) });
       return flowMuet(f.sinon) ? base : `${base}${t('codex.flow.sinon', { sinon: humanizeFlow(f.sinon!, etats, cat) })}`;

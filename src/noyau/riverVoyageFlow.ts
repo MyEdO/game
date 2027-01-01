@@ -1080,7 +1080,7 @@ const NAVIGATION_DU_BARREUR: ReadonlySet<string> = new Set([
 
 /** Chaque applier du module, suivi du Test d'Endurance du bateau tenu par une réparation temporaire quand il joue un
  *  Test de Navigation du barreur (règle maison `fleuve-reparation-temporaire-navigation`) ou inflige des Dégâts à
- *  la coque (règle maison `fleuve-reparation-temporaire-degats`) ; un seul Test par étape, et seulement si la réparation
+ *  la coque (règle maison `fleuve-reparation-temporaire-degats`) ; un seul Test par étape, jugée quand aucun Test ne la retient plus, et seulement si la réparation
  *  tenait déjà avant l'étape. MSRC 30 l.13 */
 function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof GENRES_D_ETAPE>): PartDeTable<'appliers', typeof GENRES_D_ETAPE> {
   const suivi = (kind: string, applier: CascadeApplier): CascadeApplier => (get, set, step, hero, ctx) => {
@@ -1090,7 +1090,8 @@ function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof 
     const issue = applier(get, set, step, hero, ctx);
     const { catalogue, travelPlan } = get();
     const apres = travelPlan?.vehicle?.wounds.current;
-    const declenche = tenait && !issue?.insert?.some((s) => s.kind === TEST_DE_BARRE) && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && regle('fleuve-reparation-temporaire-navigation', catalogue))
+    const retenue = !!issue?.insert?.some((s) => s.kind === TEST_DE_BARRE || s.meta?.retenu);
+    const declenche = tenait && !retenue && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && regle('fleuve-reparation-temporaire-navigation', catalogue))
       || (avant !== undefined && apres !== undefined && apres < avant && regle('fleuve-reparation-temporaire-degats', catalogue)));
     const suite = declenche ? reparationTemporaireDuBateau(get, step.id) : undefined;
     return suite ? { ...issue, insert: [...(issue?.insert ?? []), suite] } : issue;

@@ -8173,6 +8173,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 90
+    },
+    "capabilities": {
+      "humeurCapricieuse": true
     }
   },
   {

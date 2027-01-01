@@ -293,9 +293,9 @@ export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
 }
 
 /** L'acte de soin `act` lèverait-il quelque chose chez `c` : une séquelle qui attend l'Aide Médicale, un effet qui dure
- *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille ? LDB 18 l.306-309 ; AA 55 l.19 */
-export function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
-  return attendLAideMedicale(c) || aUnVerrouLevePar(c, act);
+ *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille, par son Test (`parSonTest`) ou sans ? LDB 18 l.306-309 ; AA 55 l.19 */
+export function aideOperante(c: Combatant, act: 'medicalAid' | 'magic', parSonTest = false): boolean {
+  return attendLAideMedicale(c) || aUnVerrouLevePar(c, act, parSonTest);
 }
 
 /** Une séquelle ou un effet de `c` attend-il l'Aide Médicale (`receiveMedicalAid`) ? LDB 18 l.306 */
@@ -338,7 +338,7 @@ function porteLeMalDuMode(target: Combatant, mode: HealMode, cat: Catalogue, rem
     case 'traumatisme': return hasTreatableTrauma(target, cat);
     case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.182, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
-    case 'aideMedicale': return aideOperante(target, 'medicalAid'); // LDB 18 l.306 ; CRB 038 l.82
+    case 'aideMedicale': return aideOperante(target, 'medicalAid', true); // LDB 18 l.306 ; CRB 038 l.82
     case 'bandage': return bandageOperant(target, cat);
     case 'remede': return remede;
     case 'infection': return plaiesOuvertesActives(cat) && infectionsDePlaie(target) > 0; // CRB 038 l.31

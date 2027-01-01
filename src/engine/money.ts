@@ -25,6 +25,8 @@ export function fromBrass(pa: number): Money {
 }
 /** Le montant `gold`, en couronnes, fractions comprises, en monnaie (`fromBrass`). */
 export const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
+/** Le prix `gold`, en couronnes, arrondi au sou et jamais négatif. LDB 57 */
+export const auSou = (gold: number): number => toBrass(enCo(gold)) / PA_PER_CO;
 /** Les montants `montants`, en sous de cuivre par clé, en monnaie (`fromBrass`). */
 export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
   return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));

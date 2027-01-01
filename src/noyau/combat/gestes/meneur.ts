@@ -12,7 +12,7 @@ import { ceuxQuiEntendent } from '../voixDansLeBruit';
 import { markActed } from '../tourPilote';
 import { evDuGeste, journaliser } from '../../combatLog';
 import { nomDe } from '../../../engine/nom';
-import { openSkillTest } from '../../effets/testDuFlux';
+import { ouvrirLeTestDuFlow } from '../../effets/branches';
 import { contexteDeBord } from '../../monde/shipPostes';
 import { DIFFICULTE_PAR_DEFAUT } from '../../../engine/types';
 import { garanti } from '../../../lib/garanti';
@@ -20,7 +20,7 @@ import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
-import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { EMPTY_FLOW, testFlow } from '../../../engine/flowCore';
 import { EVT, bus } from '../../bus';
 import { distanceEntre } from '../../../engine/grid';
 import { echelleDe } from '../../../geometry/grid';
@@ -57,8 +57,8 @@ export function gestesDuMeneur(get: Get, set: Set) {
       const onSuccess: Flow = !ceuxQuiEntendent(get, active, [allie]).length ? EMPTY_FLOW : duLDB ? cederLeMomentum(get, active, [allie], true) : { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] };
       if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'transmettre-le-momentum' } })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allie.id, 'equipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
-        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      ouvrirLeTestDuFlow(get, set, testFlow({ skill: { id: 'commandement' }, autrePartie: allie.id, ...contexteDeBord(battle.combatants, active.id, allie.id, 'equipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) }, onSuccess, EMPTY_FLOW),
+        combatConditionCtx(active, {}, faitsDuLieu(get)), { actorId: active.id }, undefined, undefined);
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Sous `commandementDuLDB` : LDB 09 l.124-126 ; LDB 13 l.106, l.118. Sinon : CRB 037 l.27 ; A51 de #6165.
@@ -105,8 +105,8 @@ export function gestesDuMeneur(get: Get, set: Set) {
         };
       }
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'encourager' } })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allieId, 'apaiserLEquipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
-        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      ouvrirLeTestDuFlow(get, set, testFlow({ skill: { id: 'commandement' }, autrePartie: allieId, ...contexteDeBord(battle.combatants, active.id, allieId, 'apaiserLEquipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) }, onSuccess, EMPTY_FLOW),
+        combatConditionCtx(active, {}, faitsDuLieu(get)), { actorId: active.id }, undefined, undefined);
       bus.emit(EVT.SCENE_DIRTY);
     },
     // LDB 09 l.204, l.273 ; CRB 037 l.31-37

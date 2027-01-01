@@ -62,7 +62,7 @@ import {
 } from './clock';
 import type { StageOutcome } from './activities';
 import type { Cuvee } from './brassage';
-import type { Status } from './money';
+import type { Status, StatutCompare } from './money';
 import {
   memeLancer,
   type BodyShape,
@@ -361,9 +361,9 @@ export interface ActorView {
   mats?: number;
   /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
-  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
-   *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */
-  statut?: (devant: readonly string[]) => Status;
+  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), et face à qui a le Statut `sien` (`statutFaceA`), lu par
+   *  `compare` via `{who, ecart}`. Absent sans carrière. LDB 08 l.9-11 ; DPG 19 l.101 ; LDB 10 l.824 */
+  statut?: (devant: readonly string[], sien?: Status) => StatutCompare;
 }
 
 /** Le quantificateur d'une liste de membres (`partyWhoSchema`). */
@@ -638,7 +638,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   }
   if ('ecart' in sel) {
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
-    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups, autre.statut(a.groups)), autre.statut(a.groups, a.statut(autre.groups)));
   }
   if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
   if (sel.field === 'armureDeLObjet') return ctx.location && ctx.source?.exemplaire !== undefined ? a.armureA?.(ctx.location, ctx.source.exemplaire) : undefined;
@@ -841,7 +841,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
-      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups, autre), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
       const dr = drLu(ctx, cond.de) ?? 0;

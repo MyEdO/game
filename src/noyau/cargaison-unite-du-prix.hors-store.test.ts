@@ -118,7 +118,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(offres.length, 'port sans offre de bien à prix saisonnier').toBeGreaterThan(0);
       for (const o of offres) {
         const P = prixDuLivre(p, o.cargoId);
-        expect(devisDAchatEnPort(p.etat(), 'navire-1', o.cargoId, 10).estimationGold, `${o.cargoId} à ${P} CO l’Enc`).toBe(Math.round(10 * P));
+        expect(devisDAchatEnPort(p.etat(), 'navire-1', o.cargoId, 10).estimationGold, `${o.cargoId} à ${P} CO l’Enc`).toBeCloseTo(10 * P, 2);
       }
     } finally {
       p.fermer();
@@ -149,7 +149,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
 
       const pctVente = voie === 'mer' ? offerPricePct(maritime, offre.cargoId) : sellOfferPct(land);
       const coVente = 2 * base * pctVente / 100;
-      const produit = voie === 'mer' ? Math.round(coVente) * PA_PER_CO : Math.round(coVente * PA_PER_CO);
+      const produit = Math.round(coVente * PA_PER_CO);
       expect(vueDuLot(reserve.uid).devis?.estimation).toEqual(fromBrass(produit));
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
       draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
@@ -161,12 +161,36 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
 
       const pctBradage = voie === 'mer' ? dumpingPricePct(maritime, offre.cargoId)! : landDumpingPct(land)!;
       const coBradage = 2 * base * pctBradage / 100;
-      const bradage = voie === 'mer' ? Math.round(coBradage) * PA_PER_CO : Math.round(coBradage * PA_PER_CO);
+      const bradage = Math.round(coBradage * PA_PER_CO);
       expect(vueDuLot(lot.uid).devis?.braderie).toEqual(fromBrass(bradage));
       const avantBradage = bourse();
       p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', lot.uid] });
       expect(bourse()).toBe(avantBradage + bradage);
       expect(lots()).toEqual([]);
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it.each(['terre', 'mer'] as const)('%s : 1 Enc à 0,3 CO s’achète, se vend et se brade au sou près (LDB 57 l.11)', (voie) => {
+    const { p, fenetre, porteur, autreOffre, reserve, land, maritime } = marcheDeRecolte(voie, true);
+    try {
+      const etat = p.etat();
+      const { cargoId } = autreOffre;
+      const petits = (offers: readonly object[]) => offers.map((o) => ({ ...o, enc: 1, basePrice: 0.3 }));
+      const cargo = [{ ...reserve, cargoId, enc: 1, basePriceGold: 0.3 }];
+      const petit = {
+        ...etat,
+        ...(etat.port ? { port: { ...etat.port, offers: petits(etat.port.offers) } } : {}),
+        ...(etat.landMarket ? { landMarket: { ...etat.landMarket, offers: petits(etat.landMarket.offers) } } : {}),
+        ...(etat.vessel ? { vessel: { ...etat.vessel, cargo } } : {}),
+        possessions: etat.possessions.map((x) => (x.uid === porteur ? { ...x, cargo } : x)),
+      } as typeof etat;
+      const auSou = (pct: number) => fromBrass(Math.round(0.3 * PA_PER_CO * pct / 100));
+      expect(FORMULES_DES_MARCHES[fenetre].devis(petit, porteur, cargoId, 1, petit.catalogue).estimationGold * PA_PER_CO).toBeCloseTo(72, 6);
+      const { devis } = marcheEnVue(petit)!.cargaison.find((c) => c.id === porteur)!.lots[0];
+      const [vente, bradage] = voie === 'mer' ? [offerPricePct(maritime, cargoId), dumpingPricePct(maritime, cargoId)!] : [sellOfferPct(land), landDumpingPct(land)!];
+      expect([devis?.estimation, devis?.braderie]).toEqual([auSou(vente), auSou(bradage)]);
     } finally {
       p.fermer();
     }

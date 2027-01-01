@@ -22,7 +22,7 @@ import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { altitudeDe, aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
-import { actorStatus } from './social';
+import { actorStatus, statutFaceA } from './social';
 import { ECHELONS_DE_STATUT } from './money';
 import { immunityTypes } from './traits/dispatch';
 import { afflictionsDe, isPsychImmune, PSY, sousPeur } from './psychology';
@@ -130,7 +130,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'excesDeProfondeur', () => excesDeProfondeur(c, cat));
   champParesseux(vue, 'mats', () => matsDuNavire(c, cat));
   if (c.career) {
-    vue.statut = (devant) => actorStatus(c, cat, devant);
+    vue.statut = (devant, sien) => (sien ? statutFaceA(c, sien, cat, devant) : actorStatus(c, cat, devant));
     champParesseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
   }
   return vue;

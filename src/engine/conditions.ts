@@ -662,8 +662,12 @@ export const difficultesDesVerrous = (c: Combatant, act: import('./types').Condi
     ];
   });
 
+/** Un verrou qui dicte la Difficulté `difficulty` ne cède qu'à `parSonTest`, le Test réussi qui le vise. LDB 46 l.41 ; VDM 10 l.225 */
+const cedeA = (difficulty: Difficulty | undefined, parSonTest: boolean): boolean => difficulty === undefined || parSonTest;
+
 /** `c` porte-t-il un État dont l'acte `act` lève le verrou (`releaseConditionLocks` en retirerait un) ? */
-export const aUnVerrouLevePar = (c: Combatant, act: import('./types').ConditionUnlock): boolean => difficultesDesVerrous(c, act).length > 0;
+export const aUnVerrouLevePar = (c: Combatant, act: import('./types').ConditionUnlock, parSonTest = false): boolean =>
+  difficultesDesVerrous(c, act).some((d) => cedeA(d, parSonTest));
 
 /** Les instances d'État que les effets actifs de `c` ont mises de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
 const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?? []).flatMap((e) => (e.etatMisDeCote ? [e.etatMisDeCote] : []));
@@ -671,17 +675,19 @@ const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne), et lève le même verrou d'une instance mise de
  *  côté (`etatsMisDeCote`). SOURCE UNIQUE appelée à chaque point de soin (`receiveMedicalAid`/soin magique →
- *  medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. CRB 042 l.137 */
+ *  medicalAid/magic ; fin de Chirurgie → surgery). `parSonTest` : l'acte est le Test réussi qui vise ces verrous (`cedeA`). Pur ;
+ *  renvoie le journal. CRB 042 l.137 */
 export function releaseConditionLocks(
-  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), critiqueId?: string | null,
+  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), { critiqueId, parSonTest = false }: { critiqueId?: string | null; parSonTest?: boolean } = {},
 ): Applique {
   const sortie: Applique = [];
   // Sans plaie sélectionnée, une seule chirurgie vise le premier critique encore verrouillé.
   const choisi = critiqueId !== undefined ? critiqueId : (act === 'surgery'
     ? c.conditions.flatMap((inst) => inst.pionsLies ?? []).find((p) => p.unlockBy === act && p.critiqueId)?.critiqueId : undefined);
+  const cede = (p: PionLie): boolean => !!p.unlockBy && actLifts(p.unlockBy, act) && cedeA(p.difficulty, parSonTest) && (choisi === undefined || p.critiqueId === choisi);
   for (const inst of [...inscriptible(c).conditions]) {
     // « cannot be removed until » débloque (l.115), « only ... through » retire le seul pion visé (l.170+172).
-    const vises = inst.pionsLies?.filter((p) => p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi));
+    const vises = inst.pionsLies?.filter(cede);
     if (vises?.length) {
       const retraits = new Set(vises.filter((p) => !p.deverrouillerSeulement));
       for (const p of vises) delete p.unlockBy;
@@ -700,7 +706,7 @@ export function releaseConditionLocks(
     sortie.push(...consequences);
   }
   for (const inst of etatsMisDeCote(c)) {
-    for (const p of inst.pionsLies ?? []) if (p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi)) delete p.unlockBy;
+    for (const p of inst.pionsLies ?? []) if (cede(p)) delete p.unlockBy;
     const acte = acteQuiLeve(inst);
     if (acte == null || !actLifts(acte, act)) continue;
     delete inst.unlockBy;

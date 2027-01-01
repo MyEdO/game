@@ -160,19 +160,20 @@ export function regagnerUnStanding(c: Combatant): boolean {
   return true;
 }
 
-function ecartDEchelon(actor: StatutCompare, target: Status): number {
+function ecartDEchelon(actor: StatutCompare, target: StatutCompare): number {
   const ecart = ECHELONS_DE_STATUT.indexOf(actor.tier) - ECHELONS_DE_STATUT.indexOf(target.tier);
-  return actor.auDessus ? Math.max(1, ecart) : ecart;
+  if (!actor.auDessus === !target.auDessus) return ecart;
+  return actor.auDessus ? Math.max(1, ecart) : Math.min(-1, ecart);
 }
 
 /** LDB 08 l.9-11. */
-function ecartDeStatut(actor: StatutCompare, target: Status): number {
+function ecartDeStatut(actor: StatutCompare, target: StatutCompare): number {
   return ecartDEchelon(actor, target) || actor.standing - target.standing;
 }
 
 /** L'écart de `de` avec `avec`, positif quand `de` est au-dessus : en Échelons (−2 à 2), ou son signe dans l'ordre des
  *  Statuts (`statut`). LDB 08 l.9-11 */
-export const ecartDeStatuts = (mesure: EcartDeStatut, de: StatutCompare, avec: Status): number =>
+export const ecartDeStatuts = (mesure: EcartDeStatut, de: StatutCompare, avec: StatutCompare): number =>
   (mesure === 'echelon' ? ecartDEchelon(de, avec) : Math.sign(ecartDeStatut(de, avec)));
 
 /** Les crans qui séparent un visiteur de Statut `visiteur` des gens d'un lieu d'Échelon `echelon`, dans les deux sens, et un
@@ -185,18 +186,25 @@ export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
 }
 
-/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
+/** `propre`, ou un Échelon au-dessus de `sien` au même Standing quand il y gagne. ADE II 21 l.267 ; CRB 021 l.440 */
+const unEchelonAuDessus = (propre: Status, sien: Status): Status =>
+  statutAuMoins(propre, { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1)], standing: propre.standing });
+
+/** Le Statut `propre` de `c` tel qu'il compte face à qui a le Statut `sien` et les Groupes `devant` : ses Talents le tiennent
+ *  au-dessus, d'un Échelon ou d'un Standing au moins (`auDessusDesAutres`). CRB 021 l.440 ; LDB 10 l.824 */
+export function statutFaceA(c: Combatant, sien: Status, cat: Catalogue, devant: readonly string[], propre: Status = actorStatus(c, cat, devant)): StatutCompare {
+  const auDessus = auDessusDe(c, 'echelon', devant, cat);
+  const releve = auDessus ? unEchelonAuDessus(propre, sien) : propre;
+  return { ...(auDessusDe(c, 'statut', devant, cat) ? statutAuMoins(releve, { tier: sien.tier, standing: sien.standing + 1 }) : releve), ...(auDessus ? { auDessus } : {}) };
+}
+
+/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` (`statutFaceA`) : celui de `c` à ce Test
  *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
- *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`auDessusDesAutres`) ; un Standing au-dessus de
- *  `sien` au moins quand ce Talent l'y tient par le Statut. ADE II 21 l.267 ; CRB 021 l.440 ; LDB 10 l.824 */
+ *  qu'il y gagne. ADE II 21 l.267 */
 export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): StatutCompare {
   const propre = statutAuTest(c, competence, cat, devant);
-  const auMoins = (s: Status) => (auDessusDe(c, 'statut', devant, cat) ? statutAuMoins(s, { tier: sien.tier, standing: sien.standing + 1 }) : s);
-  const auDessus = auDessusDe(c, 'echelon', devant, cat);
-  if (!auDessus && !c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return auMoins(propre);
-  const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
-  const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
-  return { ...auMoins(statutAuMoins(propre, prete)), ...(auDessus ? { auDessus } : {}) };
+  const parObjet = c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)));
+  return statutFaceA(c, sien, cat, devant, parObjet ? unEchelonAuDessus(propre, sien) : propre);
 }
 
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.
