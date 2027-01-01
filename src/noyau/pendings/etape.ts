@@ -65,12 +65,16 @@ import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
 import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { CandidatDuTest } from './test';
 
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
+
+/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
+export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }
 
 /** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
@@ -85,6 +89,7 @@ export interface CascadeStepMeta {
     | { spellId: string; supportUid?: string }
     | EchecDuTestDAgir
     | import('../embuscade').ActeDEmbuscade
+    | EmbuscadeTendue
     | readonly { naturel: number; effectif: number }[]
     | import('../chasse').ActeDeTraque
     | import('../reparationEnRoute').OuvrageAFinir
@@ -666,6 +671,8 @@ export interface CascadeStepMeta {
   /** Le Test opposé que l'étape de l'adversaire fait attendre (`combat/testOppose.etapeOpposee`) ; l'issue du sien se joue à la
    *  clôture de celui-là. LDB 12 l.160 */
   opposeEnAttente?: import('./test').TestOpposeEnAttente;
+  /** Les deux camps de l'embuscade dont l'étape `discretionDeLEmbuscade` jette la Discrétion. LDB 13 l.67 */
+  embuscadeTendue?: EmbuscadeTendue;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;

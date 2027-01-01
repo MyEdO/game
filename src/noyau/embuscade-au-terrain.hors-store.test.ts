@@ -1,6 +1,6 @@
 /**
  * L'EMBUSCADE AU TERRAIN (MyEdO/game#7466) : la Discrétion d'un embusqueur dont le Trait ne vaut qu'en forêt, au lieu, à la
- * route ou à la scène où se tient le groupe ; et le Test de Discrétion que chacun fait. LDB 85 l.29 ; LDB 13 l.77
+ * route ou à la scène où se tient le groupe ; et le Test de Discrétion que chacun fait. LDB 85 l.29 ; LDB 13 l.67
  *
  * Trait, Spécialisations, milieux et carte DÉCLARÉS par la suite.
  */

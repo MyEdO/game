@@ -32,7 +32,7 @@ export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly 
 }
 
 /** Les entrées de l'alerte qu'une sentinelle de `gardes` donne contre `rodeur`, dont la Discrétion `aT` est figée ;
- *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 21 l.498 ; LDB 13 l.77 */
+ *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 21 l.498 ; LDB 13 l.67 */
 export function sentinelleQuiAlerte(
   get: Get, gardes: readonly Combatant[], rodeur: Combatant, discretion: { aT: TestResult; test: TestDesigne }, difficulty: Difficulty, cat: Catalogue,
 ): { alerte: boolean; entrees: EntreeDuJournal[] } {
