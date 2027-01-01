@@ -281,18 +281,17 @@ export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.
  *  `pos`. PUR. Trois canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
  *  le port (`isHeld`) — porté (`it.equipped`) ou tenu dans le loadout actif (`c.weapons`) ; un objet RANGÉ dans le sac
  *  n'éclaire pas (RAW : on s'éclaire avec une lanterne en main, pas au fond du sac). (2) un SORT actif
- *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée, ou un `tantQue` tenu (`passifsSousCondition`, VDM 25 l.23). (3) une MUTATION du porteur, à demeure. EDOC 084 l.50 */
+ *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée, ou un `tantQue` tenu (`passifsSousCondition`, VDM 25 l.23). (3) une MUTATION du porteur, à demeure. Sa lumière dirigée va où regarde le porteur, `cap`,
+ *  le sud sans lui. EDOC 084 l.50 */
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  /** Où regarde le porteur, le sud sans cap : là va sa lumière dirigée. */
-  cap?: Dir8 | null;
   items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat']; reglageDeLampe?: ItemInstance['reglageDeLampe'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
   passifsProjetes?: Combatant['passifsProjetes'];
   mutations?: Combatant['mutations'];
-}, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
+}, mpt: number, cat: Catalogue = catalogueDuProcessus(), cap?: Dir8 | null): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
@@ -327,7 +326,7 @@ export function combatantLights(c: {
   const { pos } = c, portee = (m: number): LightSource => ({ pos, z: pos.z, radiusTiles: rayonEnCases(m, mpt), srcId: c.id, carried: true, ...(perceM >= m ? { perceLesTenebres: true } : {}) });
   return [
     ...(rM > 0 ? [{ ...portee(rM), tone }, ...(perceM > 0 && perceM < rM ? [portee(perceM)] : [])] : []),
-    ...(faisceau && faisceau.radiusM > rM ? [{ ...portee(faisceau.radiusM), faisceau: { cap: c.cap ?? 'S', arcDeg: faisceau.arcDeg }, tone: tonDuFaisceau } satisfies LightSource] : []),
+    ...(faisceau && faisceau.radiusM > rM ? [{ ...portee(faisceau.radiusM), faisceau: { cap: cap ?? 'S', arcDeg: faisceau.arcDeg }, tone: tonDuFaisceau } satisfies LightSource] : []),
   ];
 }
 
