@@ -179,7 +179,7 @@ describe('Le groupe dans une ville à pied', () => {
     let minute = 610, hommes = 4;
     const v = await visiter(groupe().groupe, ronde, () => ({ minute, fx: fxDuLieu({}) }), (_, rang) => rang < hommes);
     const ou = () => v.immersion.habitants().map((h) => h.ici);
-    await vi.waitFor(() => { v.passer(1); expect(ou().every(Boolean)).toBe(true); });
+    await vi.waitFor(() => { v.passer(1); expect(ou().map(Boolean)).toEqual([true, true, true, true]); });
     const file = () => ou().filter((p) => p !== null), ecarts = () => file().slice(1).map((p, i) => Math.hypot(p.x - file()[i].x, p.z - file()[i].z));
     const pas = file().map(() => 0);
     for (let k = 0; k < 400; k++) {
