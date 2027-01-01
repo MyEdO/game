@@ -81,7 +81,7 @@ it('la semaine ne propose que ce qui se fait à Mordheim, et à chaque faction u
 it('le bilan dit ce que l’occupation d’une faction a donné, dans les mots de la semaine', () => {
   const o = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
   ouvertes.push(o);
-  const s = o.partie.etat(), cible = s.party[0].id;
+  const soeur = combattantDeTest(), s = { ...o.partie.etat(), party: [soeur] }, cible = soeur.id;
   const veillee = { sorte: 'fait', fait: { genre: 'effet', cible, camp: 'groupe', valeur: 1 }, nom: {}, source: { entite: { kind: 'activite', id: 'veiller-en-priere' } } };
   const { meneurs, hommes } = bilanDeLaSemaine(s, { entrees: [veillee] as never, depart: 0 });
   expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toContain('Un point de Corruption en moins, et un jet de Calme raté à relancer à la prochaine bataille');
