@@ -45,7 +45,7 @@ import { type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection'
 import type { Boite } from '../kit/effets';
 import type { Point } from '../kit/encre';
 import { esc } from '../kit/kit';
-import { hasard, melange } from '../kit/peinture';
+import { hasard, melange, adoucie } from '../kit/peinture';
 import { definition, DEMI_MONTANT, dessinDuMontant, entre, OMBRE_DU_FLANC, pan, paroiEscaladee, PIERRE_DE_LA_PAROI, pt, TRAIT } from './pansDresses';
 import {
   appareilsDuPlateau,
@@ -165,6 +165,9 @@ export const PIXELS_D_UN_METRE = (RAYON_DU_SOCLE * ECHELLE_DES_FIGURINES) / 0.36
 
 /** Le pied d'un pion dans sa boîte (`.pion`, `pions.css`, `transform-origin`). */
 export const PIED_DU_PION = [50, 130] as const;
+
+/** De combien la jauge d'un pion est au-dessus de sa figurine. */
+export const JAUGE_AU_DESSUS = 14;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
  *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle
@@ -381,17 +384,10 @@ function reliefDuDessus(pente: PenteEnVue, fond: string, projete: (x: number, y:
   return [...parPas].map(([pas, d]) => `<path class="relief" d="${d}" fill="${pas < 0 ? '#000' : '#fff'}" opacity="${+Math.abs(pas * PAS_DE_L_OMBRE * (pas < 0 ? 1 : ECLAT_DU_DESSUS)).toFixed(3)}"/>`).join('');
 }
 
-
-/** La part de `ecart` parcourue de 0 à `fin`, adoucie aux deux bouts (le `smoothstep` des shaders). */
-const adoucie = (ecart: number, fin: number) => {
-  const t = Math.max(0, Math.min(1, ecart / fin));
-  return t * t * (3 - 2 * t);
-};
-
 /** La part dont la case (x, y) est perdue dans la pénombre du hors-carte de `terrain` : nulle dans sa zone jouable,
  *  pleine à `horsCarte.fonduCases` cases de son bord. */
 const perdueHorsDeLaZone = ({ zoneJouable: z, horsCarte: { fonduCases } }: TerrainEnVue, x: number, y: number) =>
-  adoucie(Math.hypot(Math.max(0, z.x - x - 0.5, x - (z.x + z.w - 1) - 0.5), Math.max(0, z.y - y - 0.5, y - (z.y + z.h - 1) - 0.5)), fonduCases);
+  adoucie(Math.hypot(Math.max(0, z.x - x - 0.5, x - (z.x + z.w - 1) - 0.5), Math.max(0, z.y - y - 0.5, y - (z.y + z.h - 1) - 0.5)) / fonduCases);
 
 /** Les voiles de ce qui se dresse sur un plateau à la pénombre `penombre` : l'attribut qui assombrit un dessin de la
  *  part `1 - opacite` de cette pénombre, sur sa seule silhouette, sans le rendre translucide (vide à pleine opacité),
@@ -427,7 +423,6 @@ function poserLeHorsCarte(terrain: TerrainEnVue, tapisDe: (caseDuBord: number) =
   }
 
 }
-
 
 /** Le corps du nom d'un but, couché le long de son bord sud, en pixels. */
 const CORPS_DU_NOM = 17;
@@ -740,7 +735,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins),
   ];
   /** Un sol sous ses ombres, à `hM`, perdu dans la pénombre autour de la zone. */
-  const etendue = (sol: Tapis, hM: number) => `${sol.dessin()}${ombres.auSol(hM, point)}${penombreDuPourtour(zone, terrain.horsCarte.fonduCases, (d) => adoucie(d, terrain.horsCarte.fonduCases), terrain.horsCarte.penombre, `M${boite.x},${boite.y}h${boite.largeur}v${boite.hauteur}h${-boite.largeur}Z`, point)}`;
+  const etendue = (sol: Tapis, hM: number) => `${sol.dessin()}${ombres.auSol(hM, point)}${penombreDuPourtour(zone, terrain.horsCarte.fonduCases, (d) => adoucie(d / terrain.horsCarte.fonduCases), terrain.horsCarte.penombre, `M${boite.x},${boite.y}h${boite.largeur}v${boite.hauteur}h${-boite.largeur}Z`, point)}`;
   const levee = () => {
     const [id, decoupe] = definition('terrasse', 'clipPath', `><path d="${tapisHaut.contour()}"/>`);
     return `<g class="terrasse" transform="translate(0,${-terrasse.hauteurM * pixelsParMetre})">${decoupe}<g clip-path="url(#${id})">${etendue(tapisHaut, terrasse.hauteurM)}</g></g>`;
@@ -787,7 +782,6 @@ const DECOLLE_DU_SOL_M = 0.1;
 /** De combien de mètres une case domine sa voisine pour que son bord s'éclaire. */
 const DOMINATION_M = 1;
 
-
 /** Ce dont un montant se retire d'un bout rompu, en cases. */
 const RETRAIT_DU_MONTANT = 0.5;
 
@@ -796,6 +790,17 @@ const idDuDresse = (dessin: string) => `plateau-debout-${hash32(dessin).toString
 
 /** Le recul d'un plateau dessiné : 720 pixels de haut y montrent 20 m à l'ouverture, 36 au plus loin. */
 const RECUL_DU_PLATEAU = { ouverture: 1, auPlusLoin: 0.62 };
+
+/** La clé des ids de chaque plateau de la page (`auxIdsPropres`), par conteneur. */
+const cles = new WeakMap<HTMLElement, string>();
+
+let plateaux = 0;
+
+export const cleDuPlateau = (conteneur: HTMLElement): string => {
+  const cle = cles.get(conteneur) ?? `p${++plateaux}`;
+  cles.set(conteneur, cle);
+  return cle;
+};
 /** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
  *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
 export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);

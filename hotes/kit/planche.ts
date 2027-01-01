@@ -95,11 +95,11 @@ const pieces = (d: DessinsDeLHote): string => {
  *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', sillage: '#d8d8e0', choc: '#c8a080',
-  foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', ronces: '#5fd35f',
-  suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', effroi: '#8fa8c8',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', perforation: '#c8b48a', sillage: '#d8d8e0', choc: '#c8a080',
+  foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', 'poing-de-la-waaagh': '#3f8a1e', ronces: '#5fd35f',
+  suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', harangue: '#e8c45a', effroi: '#8a70c0', deroute: '#c060c0',
   griffures: '#b04030', machoires: '#a8281e', balayage: '#7f9a4a', encorne: '#d8c8a0', fouet: '#8a4a9a', claquement: '#d0607a', givre: '#a8dcff',
-  petrification: '#b0aca0', secousse: '#9c8462', dissipation: '#9b7bff',
+  petrification: '#b0aca0', secousse: '#9c8462', regain: '#6fce8e', dissipation: '#9b7bff',
   'poussiere-de-course': '#c8b48a', 'elan-de-charge': '#d08a3a', glissade: '#9c8462',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f', eclair: '#5fb8ff', rayon: '#fff6d0',
@@ -133,7 +133,8 @@ const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   lueur: { texte: 'Lueur', couleur: '#ffd070', visuel: 'lueur' },
   etoiles: { texte: 'Sonné', couleur: '#e0d060', visuel: 'etoiles' },
   sommeil: { texte: 'Inconscient', couleur: '#6a6a90', visuel: 'sommeil' },
-  effroi: { texte: 'Brisé', couleur: '#c060c0', visuel: 'effroi' },
+  effroi: { texte: 'Peur', couleur: '#8a70c0', visuel: 'effroi' },
+  deroute: { texte: 'Brisé', couleur: '#c060c0', visuel: 'deroute' },
   sursaut: { texte: 'Surpris', couleur: '#e8b830', visuel: 'sursaut' },
   voile: { texte: 'Aveuglé', couleur: '#8a8aa8', visuel: 'voile' },
   bourdonnement: { texte: 'Assourdi', couleur: '#9aa4b0', visuel: 'bourdonnement' },
@@ -191,7 +192,10 @@ export const planche = (d: DessinsDeLHote): string => plancheDeScene({
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
-  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
+  if (el.dataset.effet === 'visuel') {
+    const dessin: Dessin = VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine, sens: 1 });
+    return { dureeMs: dessin.dureeMs, peindre: (ctx, ms) => { dessin.derriere?.(ctx, ms); dessin.peindre(ctx, ms); } };
+  }
   if (el.dataset.effet === 'geste') return vignetteDuGeste(l / 2, 140, nom, { couleur: TEINTES.fureur, echelle: k * 0.8, graine });
   if (el.dataset.effet === 'trainee') return TRAINEES[nom as NomDeTrainee]([[24, 150], [l * 0.45, 128], [l - 28, 146]], { couleur: TEINTES[nom as NomDeTrainee], echelle: k * 0.8, graine, dureeMs: 450 });
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });

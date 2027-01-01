@@ -3,6 +3,7 @@ import type { EffectSource } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { catalogueDu } from '../../engine/catalogueDu';
+import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT, type ChargesDuBus, type TestJete } from '../bus';
 import { franchirLesEtapesSansSiege } from '../piloteDeCascade';
@@ -33,19 +34,25 @@ type NomDEvenement = Exclude<(typeof EVT)[keyof typeof EVT], typeof EVT.LIGNE_AU
 /** Ce qu'un appel de la partie rend : un événement émis sur le bus, un appel différé programmé, que
  *  l'hôte rejoue par `reprendre(jeton)` après le déplacement présenté des porteurs nommés (le cas échéant) et `delai`
  *  millisecondes, une marque durable qu'un combattant porte au sortir de l'appel et ne portait pas avant (#3834, #5876), ou le geste
- *  d'une ligne du journal de combat qui nomme l'entité qui l'a causé (`entiteDeLaLigne`), joué par `de`. */
+ *  d'une ligne du journal de combat qui nomme l'entité qui l'a causé (`entiteDeLaLigne`), joué par `de` sur `vers`. */
 export type Evenement =
   | { [E in NomDEvenement]: { type: 'emis'; evt: E; payload: ChargesDuBus[E] } }[NomDEvenement]
   | { type: 'programme'; jeton: Jeton; delai: number; apresDeplacement?: readonly string[] }
   | { type: 'marqueGagnee'; porteur: string; marque: EffectSource; perte: PerteDuTour | null }
-  | { type: 'geste'; de: string; entite: EffectSource };
+  | { type: 'geste'; de: string; entite: EffectSource; vers?: string };
 
 /** Le geste de la ligne de combat `e` : son entité, jouée par son acteur, à défaut par la cible de son fait ; aucun
  *  sans entité ni auteur. */
 function gesteDeLaLigne(e: CombatEvent): Evenement[] {
   const entite = entiteDeLaLigne(e);
   const de = e.actorId ?? (e.entree.sorte === 'fait' ? e.entree.fait.cible : undefined);
-  return entite && de !== undefined ? [{ type: 'geste', de, entite }] : [];
+  return entite && de !== undefined ? [{ type: 'geste', de, entite, ...(e.targetId !== undefined && e.targetId !== de ? { vers: e.targetId } : {}) }] : [];
+}
+
+/** Les Blessures que la ligne de combat `e` rend à la cible de son fait ou lui prend, telles qu'elles flottent au-dessus d'elle. */
+function blessuresDeLaLigne({ entree }: CombatEvent): Evenement[] {
+  const fait = entree.sorte === 'fait' && entree.fait.genre === 'blessures' ? entree.fait : null, n = fait?.valeur ?? 0;
+  return fait && n ? [{ type: 'emis', evt: EVT.ANIM_FLOAT, payload: { to: fait.cible, ...(n > 0 ? { text: t('fx.soin', { n }), kind: 'soin' } : { text: t('fx.blessures', { n: -n }), kind: 'blessures' }) } }] : [];
 }
 
 /** Une ligne écrite pendant un appel : au journal de la partie (`journal`), ou au journal du combat
@@ -102,7 +109,7 @@ let enAppel: ProprietaireDuJeu | null = null;
 /** Le journal de la partie se capte à ses écrivains (`EVT.LIGNE_AU_JOURNAL`) ; celui du combat, dont chaque
  *  entrée est un objet neuf et qu'un flux prolonge aussi sur la bataille qu'il publie plus tard (`battle.log =
  *  prolonger(…)`), par comparaison à une copie, après chaque écriture, avant chaque événement émis et après chaque
- *  appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis. */
+ *  appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, et ce qu'elle rend ou prend de Blessures, à son rang parmi les événements émis. */
 function capter(a: AppelsDeLaPartie): void {
   const { battle, gameTime } = a.proprietaire.get();
   const combat = battle?.log ?? [];
@@ -113,7 +120,7 @@ function capter(a: AppelsDeLaPartie): void {
 function verserAuCombat({ lignes, tampon }: AppelsDeLaPartie, evenements: readonly CombatEvent[], heure: number): void {
   for (const evenement of evenements) {
     lignes.push({ de: 'combat', evenement, heure });
-    tampon.push(...gesteDeLaLigne(evenement));
+    tampon.push(...gesteDeLaLigne(evenement), ...blessuresDeLaLigne(evenement));
   }
 }
 

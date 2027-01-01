@@ -6,6 +6,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/scene.testkit';
+import { bus, EVT } from './bus';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
@@ -127,6 +128,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       vif(H).characteristics.force = 10;
       imposerLesD100(50, 1);
       const { opposant, cibles, difficulty, net } = intimider(E[1].id);
+      expect(banc.getState().battle!.log.some((e) => e.actorId === H.id && e.targetId === opposant && e.entite?.id === 'intimider')).toBe(true);
       expect([opposant, cibles[0], difficulty], 'le meilleur Calme, l’adversaire choisi d’abord').toEqual([E[2].id, E[1].id, 'intermediaire']);
       const touchees = Math.max(0, bonusDeForce(vif(H), DUEL_4E) + net);
       expect([touchees > 0, touchees < 3], 'prémisse : la Peur touche certains adversaires, pas tous').toEqual([true, true]);
@@ -458,6 +460,19 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(n, 'prémisse : un allié au moins hors du compte').toBeLessThan(3);
       const ordre = [B, A, C];
       expect(ordre.map(encouragements)).toEqual(ordre.map((_, i) => (i < n ? [10] : [])));
+    });
+
+    it('le Test manqué se dit sur qui encourage, le Test réussi non', () => {
+      const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1), rates: (string | undefined)[] = [];
+      const off = bus.on(EVT.ANIM_FLOAT, ({ to, kind }) => { if (kind === 'rate') rates.push(to); });
+      banc.getState().encourager(A.id, 'brise');
+      jeterLeTest(1);
+      expect(rates).toEqual([]);
+      banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
+      banc.getState().encourager(A.id, 'brise');
+      jeterLeTest(100);
+      off();
+      expect(rates).toEqual([M.id]);
     });
 
     it('4e : le bonus vaut au Test de Peur de la fin de Round, pas à un autre Test', () => {

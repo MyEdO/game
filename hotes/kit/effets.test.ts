@@ -8,6 +8,7 @@ import { toileEnregistree } from './toileEnregistree.testkit';
 /** Les appels de peinture du dessin `d` à `ms`. */
 const peinture = (d: Dessin, ms: number) => {
   const { ctx, appels } = toileEnregistree();
+  d.derriere?.(ctx, ms);
   d.peindre(ctx, ms);
   return appels;
 };
@@ -15,7 +16,7 @@ const encre = { couleur: '#ff6a2a', echelle: 1.5, graine: 11 };
 
 /** Chaque effet du kit, peint à son point, volant d'un point à un autre ou laissé le long d'un chemin. */
 const effets: [string, (graine: number) => Dessin][] = [
-  ...Object.entries(VISUELS).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f(200, 300, { ...encre, graine })]),
+  ...Object.entries(VISUELS).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f(200, 300, { ...encre, graine, sens: 1 })]),
   ...Object.entries(PROJECTILES).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f([100, 300], [400, 260], { ...encre, graine, dureeMs: 500, cloche: 40 })]),
   ...Object.entries(TRAINEES).map(([nom, f]): [string, (g: number) => Dessin] => [nom, (graine) => f([[100, 300], [250, 280], [400, 300]], { ...encre, graine, dureeMs: 450 })]),
 ];
@@ -31,15 +32,15 @@ describe('les effets du kit, peints à l’encre', () => {
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
   });
 
-  it('la vignette d’un geste écrit le nom de son entité dans son cartouche, puis s’efface (#5876)', () => {
+  it('la vignette d’un geste écrit le nom de son entité, cerné d’encre et souligné, puis s’efface (#5876)', () => {
     const d = vignetteDuGeste(200, 300, 'Frénésie', encre);
-    expect(peinture(d, d.dureeMs * 0.4)).toEqual(expect.arrayContaining(['fill()', 'stroke()', expect.stringMatching(/^fillText\(Frénésie,200\.00,/)]));
+    expect(peinture(d, d.dureeMs * 0.4)).toEqual(expect.arrayContaining(['fill()', expect.stringMatching(/^strokeText\(Frénésie,200\.00,/), expect.stringMatching(/^fillText\(Frénésie,200\.00,/)]));
     expect(peinture(d, d.dureeMs)).toEqual([]);
   });
 
   it.each(Object.entries(VISUELS))('%s tire sa gerbe de sa graine : deux graines, deux peintures', (_nom, f) => {
-    const a = f(200, 300, { ...encre, graine: 5 });
-    const b = f(200, 300, { ...encre, graine: 6 });
+    const a = f(200, 300, { ...encre, graine: 5, sens: 1 });
+    const b = f(200, 300, { ...encre, graine: 6, sens: 1 });
     expect(peinture(a, a.dureeMs * 0.4)).not.toEqual(peinture(b, b.dureeMs * 0.4));
   });
 });
@@ -101,6 +102,15 @@ describe('le calque d’effets', () => {
     jouer(1);
     calque.finesse = 3;
     expect(taille()).toEqual([0, 0]);
+  });
+
+  it('un effet repris commence à l’âge demandé, et dit une fois qu’il est au bout', () => {
+    const { calque, hote, jouer } = calqueALaMain(false), ages: number[] = [], bouts: number[] = [];
+    calque.poser({ dureeMs: 100, peindre: (_ctx, ms) => void ages.push(ms) }, false, { depuis: 60, auBout: () => bouts.push(ages.length) });
+    jouer(6);
+    hote.remove();
+    expect(ages).toEqual([76, 92]);
+    expect(bouts).toEqual([2]);
   });
 
   it('l’âge d’un effet ne tient qu’au temps écoulé, arrêt sur image et vitesse compris, jamais au découpage des images', () => {
@@ -318,5 +328,13 @@ describe('la densité d’une toile à l’écran', () => {
     expect(densiteDeLEcran(3, 800 * 600)).toBe(3);
     expect(densiteDeLEcran(2, 1920 * 1080)).toBeCloseTo(Math.sqrt(5.65e6 / (1920 * 1080)), 12);
     expect(densiteDeLEcran(1, 1920 * 1080)).toBe(1);
+  });
+
+  it('le poing d’orque s’enfonce jusqu’au sol sans passer dessous, sur qui est debout comme sur qui gît', () => {
+    for (const sol of [300, 276]) {
+      const d = VISUELS['poing-de-la-waaagh'](200, 300, { ...encre, sens: 1, sol }), bas = Array.from({ length: 30 }, (_, i) => { const { ctx, appels } = toileEnregistree(); d.peindre(ctx, i * 10); return appels.find((q) => q.startsWith('translate')); }).filter((q) => q !== undefined).map((q) => Number(q.match(/-?[\d.]+/g)![1]));
+      expect(Math.max(...bas)).toBeLessThan(sol);
+      expect(sol - Math.max(...bas)).toBeLessThan(20);
+    }
   });
 });

@@ -18,7 +18,7 @@ import { enfreint } from '../infraction';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
-import { recomputeLoadout, armesDuSet, setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
+import { recomputeLoadout, armesDuSet, estUneVraieArme, setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
 import { loadoutSetActive, loadoutVide } from '../../engine/items/lots';
 import { isUnarmed } from '../../engine/items/arme';
 import { objetTenu } from '../../engine/items/gabarit';
@@ -74,7 +74,9 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
   const lo = garanti(c.loadouts?.find((l) => l.id === loadoutId), loadoutId, 'set d’armes pris en main');
   const auJournal = (evs: CombatEvent[]): void => set((s: Jeu) => ({ battle: { ...s.battle!, log: prolonger(s, s.battle!.log, evs) } }));
   set({ battle: { ...battle, loadoutSwapped: true } });
-  auJournal([evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'degainer', armes: armesDuSet(c, lo, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' }), ...evLines(lignes, 'etat', c.id)]);
+  /** Un set vide laisse en main l'arme de sa fiche. */
+  const duSet = armesDuSet(c, lo, cat);
+  auJournal([evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'degainer', armes: (duSet.length ? duSet : c.weapons.filter(estUneVraieArme)).map(objetTenu) }, { kind: 'action', id: 'panoplie' }), ...evLines(lignes, 'etat', c.id)]);
   for (const weapon of c.weapons.filter((w) => w.uid && !tenues.has(w.uid))) {
     emitCombatEvent('onDegaine', { get, set, battle: get().battle, self: c, sink: (entree) => auJournal([ev('detail', entree, c.id)]), triggerCtx: { weapon } });
   }

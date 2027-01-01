@@ -13,6 +13,8 @@
  *
  * Module-level : NON scanné par le garde-fou (qui n'inspecte que les actions du store).
  */
+import { t } from '../i18n';
+import { bus, EVT } from './bus';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -28,10 +30,20 @@ import { cielAlentour, meteoDuLieu } from './meteoDuLieu';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PatchDeFlux } from './flowTypes';
-import { apresLeReport, ecrireActeur, fichesDeLaCourse, possessionsDesBetesTouchees, acteursEnJeu } from './monde/combatants';
+import { apresLeReport, ecrireActeur, fichesDeLaCourse, possessionsDesBetesTouchees, acteursEnJeu, inBattleId } from './monde/combatants';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+
+/** L'action d'un combattant `id` qui manque son Test se voit comme son coup manqué. */
+export function montrerLEchec(etat: Jeu, id: string): void {
+  if (inBattleId(etat.battle, id)) bus.emit(EVT.ANIM_FLOAT, { to: id, text: t('fx.rate'), kind: 'rate' });
+}
+
+/** Le combattant `id`, visé par l'action d'un autre, l'emporte au Test opposé : c'est sur lui qu'on le voit. */
+export function montrerLaResistance(etat: Jeu, id: string): void {
+  if (inBattleId(etat.battle, id)) bus.emit(EVT.ANIM_FLOAT, { to: id, text: t('fx.resists'), kind: 'defense' });
+}
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le

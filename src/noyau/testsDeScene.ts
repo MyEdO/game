@@ -15,7 +15,7 @@ import { drainPendingLog } from './effets/journal';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './declenchement';
-import { touchActors } from './combatOrParty';
+import { montrerLEchec, touchActors } from './combatOrParty';
 import { evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
 import { bandeDuTestEtendu, participantsDuJet, rangeeDuRoundSuivant, rangeesAVoies, rangeesDuTestEtendu } from './jetDeGroupe';
@@ -230,6 +230,7 @@ export const TABLES = {
       }
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
+      if (!issue.reussi && !test.subi) montrerLEchec(get(), hero.id);
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
       else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };

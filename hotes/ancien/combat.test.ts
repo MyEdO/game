@@ -134,7 +134,10 @@ describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
       expect(offres(t)).toEqual([]);
     }));
 
-    it('un toucher parti avant que l’offre se voie ne la joue pas', () => auChamp((t) => {
+    it('un toucher parti avant que l’offre se voie ne la joue pas', () => {
+      const t = ouvrirEnPanneaux('manuel', 3, {}, 'pastilles-entite');
+      /** Chaque file s'arrête à l'instant où l'offre se pose. */
+      jouerAuClic(t.ecran, () => offres(t).length > 0, () => { while (!offres(t).length && vi.getTimerCount()) vi.advanceTimersToNextTimer(); });
       const offre = offreDe(t, CHEVAL).querySelector('[data-jeu]')!, presses = vi.fn();
       const toucher = () => offre.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
       t.racine.addEventListener('click', presses);
@@ -143,7 +146,8 @@ describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
       vi.advanceTimersByTime(400);
       toucher();
       expect(presses, 'vue, puis pressée').toHaveBeenCalledOnce();
-    }));
+      t.fermer();
+    });
 
     it('« Ramasser » ouvre au clic les objets de son coffre ; l’objet pressé passe au héros', () => auChamp((t) => {
       cliquer(offreDe(t, COFFRE).querySelector('button')!);

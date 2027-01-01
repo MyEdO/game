@@ -158,7 +158,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('une tête à l’id d’une race de rendu, dessinée, et une coiffure sans dessin parsent', () => {
     const doc = [
-      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
+      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"><path data-visage="oeil" d="M-4,-2h8"/></svg>', sommet: -10 },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
     const cat = catalogueDeTest({ 'raceAppearance.json': [
@@ -166,6 +166,11 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     ] });
     const r = parserSousCatalogue(schema, doc, cat);
     expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+  });
+
+  it('une tête vue de face qui ne marque pas ses yeux est refusée (#7981)', () => {
+    const { svg } = gardeRobeJson.find((e) => e.id === 'humain')!;
+    expect(refus(avec('humain', { svg: svg!.replace(/data-visage/g, 'data-autre') }))).toMatch(/« humain » ne marque pas ses yeux/);
   });
 
   it('chaque race de rendu livrée a sa tête dans la garde-robe', () => {

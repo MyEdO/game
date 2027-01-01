@@ -18,6 +18,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { bus, EVT } from './bus';
 import { applyOps } from '../engine/ops';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { stacks } from '../engine/pionsDEtat';
@@ -148,15 +149,16 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       expect(peurs(E)).toEqual([[H.id, 1 + Math.max(0, ecart - 1)]]);
     });
 
-    it('raté : aucune Peur', () => {
-      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    it('raté : aucune Peur, et c’est la cible qui tient bon, au-dessus d’elle', () => {
+      const { E: [E] } = combat([herosDeLElan()], 1), dits: unknown[] = [], fin = bus.on(EVT.ANIM_FLOAT, ({ to, kind }) => { dits.push([to, kind]); });
       imposerLesD100(1, 96);
       banc.getState().tenterDIntimider('intimider', E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       banc.getState().jetLancer('cascade', etape.id);
       banc.getState().jetValider('cascade');
+      fin();
       expect(peurs(E)).toEqual([]);
-      void H;
+      expect(dits).toEqual([[E.id, 'defense']]);
     });
 
     /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/influenceAuCombat.ts`) — rouge. */

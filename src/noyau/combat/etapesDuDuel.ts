@@ -19,7 +19,7 @@ import { hydrateTR, estJete } from '../../engine/tests';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { actorIn, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { touchActors } from '../combatOrParty';
+import { montrerLaResistance, touchActors } from '../combatOrParty';
 import { crochetDuSol } from '../objetsAuSol';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { retirerLEtat } from '../../engine/poseDesEtats';
@@ -231,7 +231,11 @@ export const APPLIERS_DU_DUEL = {
       : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
         opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
     set(touchActors(get()));
-      return { applique: [...poses, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+    const applique = [...poses, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)];
+    const opposant = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'opposant d’Intimider');
+    journaliser(get, set, applique, 'information', { actorId: mover.id, targetId: opposant.id, entite: step.meta?.source });
+    if (!success) montrerLaResistance(get(), opposant.id);
+    return applique.length ? { applique, dejaDites: true } : {};
   },
   // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 86 l.17
   battement: (get, set, step) => {

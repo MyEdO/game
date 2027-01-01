@@ -5404,7 +5404,9 @@
         }
       }
     ],
-    "rendu": null,
+    "rendu": {
+      "id": "regain"
+    },
     "value": {
       "base": 200
     },

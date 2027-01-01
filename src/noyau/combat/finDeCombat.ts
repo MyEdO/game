@@ -306,12 +306,12 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
  * et vérifie la fin de combat ; HORS COMBAT trace le `journal`. C'est la SORTIE commune — `combatOrParty`
  * fournit la RÉSOLUTION des acteurs (`actorIn`/`touchActors`), ce helper la finalisation.
  * `selectedSpellId:null` est neutre pour une action non-incantation (déjà null).
- * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie) et
- * l'action jouée, que la première ligne porte. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
+ * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie),
+ * l'action jouée, que la première ligne porte, et celui qu'elle vise. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
  * `touches` : ceux que le geste a pu muter hors combat (`touchActors`), tous sans elle.
  */
-export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
-  const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
+export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId; vers?: string } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
+  const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, targetId: geste.vers, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
   const battle = get().battle;
   if (battle) {
     // Filet de sécurité (cf. applyAttackResult) : un hook profond (ex. `onGainCondition` d'un ennemi

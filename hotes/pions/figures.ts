@@ -36,6 +36,8 @@ import { jambesSeparees } from './jambes';
 type ApparenceDePion = Pick<CombattantProjete, 'portee' | 'forme'> & Partial<Pick<CombattantProjete, 'vue' | 'id' | 'monture'>> & {
   /** En scène, face au joueur, aux proportions d'un corps vu en grand. */
   deFace?: boolean;
+  /** De face, ses poings déjà vus comme de trois quarts : le dos de celui de l'arme, les doigts de l'autre. */
+  mainsDeCote?: boolean;
 };
 type Portee = NonNullable<ApparenceDePion['portee']>['portees'][number];
 type Palette = NonNullable<NonNullable<ApparenceDePion['portee']>['palette']>;
@@ -90,6 +92,8 @@ interface Gabarit {
   monture?: NonNullable<DessinDuCorps['montee']>['face'] & Assise & { unite: number; palette: Palette };
   /** Campé face à qui le regarde (`ApparenceDePion.deFace`). */
   deFace?: boolean;
+  /** `ApparenceDePion.mainsDeCote`. */
+  mainsDeCote?: boolean;
   /** La tête portée, dessinée, et ses coiffures (`teteDessineePortee`). */
   tete?: TeteDessinee;
   /** Le dessin du corps de la garde-robe d'une créature sans base humanoïde (`dessinDuCorpsPorte`). */
@@ -170,7 +174,7 @@ function auxTraitsDe(portee: ApparenceDePion['portee'], id: string | undefined):
   };
 }
 
-function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, monture }: ApparenceDePion): Gabarit {
+function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, mainsDeCote, monture }: ApparenceDePion): Gabarit {
   const montee = dessinDuCorpsPorte(monture)?.montee, campe = vuDeFace || montee !== undefined;
   const portee = auxTraitsDe(commune, id);
   const portees = portee?.portees ?? [];
@@ -215,7 +219,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, monture }: Ap
 
   const laBete = (monture?.echelle ?? 1) / taille;
   return {
-    taille, carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: montee ? (montee.selle * laBete) / -CARRURES[allure].hanche : monte ? 1 : jambes, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}),
+    taille, carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: montee ? (montee.selle * laBete) / -CARRURES[allure].hanche : monte ? 1 : jambes, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}), ...(mainsDeCote ? { mainsDeCote } : {}),
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau,
     manches: manches ? teinteDesManches(manches) : torseNu ? teinteDesManches(corpsDeRace?.manches ?? 'peau') : tenue, mains: mains ? couleur(mains) : peau,
     ...(coupeDesManches ? { coupeDesManches } : {}), ...(enMain ? { enMain } : {}), ...(autreEnMain ? { autreEnMain } : {}),
@@ -623,7 +627,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     if (osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${
       cerne(MAIN_D_OS.phalanges.map(([a, b, c]) => `M${n(4.6 * vx)},${n(4.6 * vy)}L${a},${b}H${c}`).join('') + MAIN_D_OS.pouce, gant, 0.8)}</g>`;
     const { dos, paume } = POING, devant = g.griffes ? GRIFFES_REPLIEES : '';
-    return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${enTravers * cote < 0
+    return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${(g.mainsDeCote ? cote === -1 : enTravers * cote < 0)
       ? paumeDe(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
       : p(dos.pouce, gant, contour) + paumeDe(`M${poignet(-1)}${dos.doigts}${poignet(1)}Z`) + p(dos.ombre, creux, 'opacity=".55"') + trait(dos.joints, pli, 0.5) + devant}</g>`;
   };

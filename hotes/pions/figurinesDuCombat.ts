@@ -7,13 +7,14 @@ import { type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { type DessinsDeLHote } from '../kit/elements';
 import { type CombattantProjete } from '../../src/hote/formesDeLaProjection';
-import { auxIdsPropres, dessinerLePlateau, placeDuPion, type SolDuCombat } from './plateau';
+import { auxIdsPropres, dessinerLePlateau, type SolDuCombat, cleDuPlateau } from './plateau';
 import { CALQUES_DU_SOL, villeVueDeHaut } from './villeVueDeHaut';
 import { figurine, jeton } from './figures';
 import { gainDuSon } from '../../src/hote/preferences';
 import { lecteurDeSons } from '../kit/sons';
 import { type PartieEnPause } from './pauseDeScene';
 import type { HabitDuCombat } from './habitDuCombat';
+import { confier } from './figurants';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 export const sons = lecteurDeSons(gainDuSon);
@@ -26,18 +27,14 @@ const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 /** Ce qu'un plateau posé montre, en combat (`Pas`) ou hors de lui (`ecranDeScene.ts`) : ses pions, leurs marques, son terrain et son actif. */
 export type PlateauDuPas = Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif'>;
 
-/** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
-export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
-
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
-export function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
+export function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean, enJeu: boolean): void {
   const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.monture, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
-  const dessin = parLeMonde ? source : figurine(c, c.camp);
-  const svg = el.querySelector(':scope > svg.figurine');
-  if (svg) svg.outerHTML = dessin;
-  else el.insertAdjacentHTML('afterbegin', dessin);
+  const dessin = parLeMonde ? source : figurine(c, c.camp), svg = el.querySelector(':scope > svg.figurine');
+  if (svg) svg.outerHTML = dessin; else el.insertAdjacentHTML('afterbegin', dessin);
   sourcesDesFigurines.set(el, source);
+  confier(el, enJeu && !parLeMonde ? c : null, c.camp === 'groupe' ? 1 : -1);
 }
 
 /** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :
@@ -71,15 +68,6 @@ function reconcilier(parent: Element, neufs: readonly Element[]): void {
   }
 }
 
-/** La clé des ids de chaque plateau de la page (`auxIdsPropres`), par conteneur. */
-const cles = new WeakMap<HTMLElement, string>();
-let plateaux = 0;
-export const cleDuPlateau = (conteneur: HTMLElement): string => {
-  const cle = cles.get(conteneur) ?? `p${++plateaux}`;
-  cles.set(conteneur, cle);
-  return cle;
-};
-
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
  *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`), dont l'écran peint lui-même
  *  l'image s'il n'en veut pas le dessin (`dessine`). */
@@ -100,24 +88,6 @@ export function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avan
   else conteneur.innerHTML = `${svg}<div class="pions"></div>`;
   if (avant) glisserLesNavires(conteneur, avant, plateau);
   return plateau;
-}
-
-/** Ce dont un pion hors du plan montré passe derrière les autres. */
-const RANGS_DU_PLAN = 1e6;
-
-/** Pose le pion `el` à sa `place`, à l'étage `z`. */
-export function poserALaPlace(el: HTMLElement, place: ReturnType<typeof placeDuPion>, z: number) {
-  Object.assign(el.dataset, { px: String(place.px), py: String(place.py), rang: String(place.rang), z: String(z) });
-  el.style.left = `${place.gauche}px`;
-  el.style.top = `${place.haut}px`;
-}
-
-/** Estompe le pion `el` derrière les autres si la coupe ne montre pas son étage (`SolDuCombat.auPlan`), et le range à sa
- *  profondeur. */
-export function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
-  const horsPlan = sol.auPlan?.(Number(el.dataset.z)) === false;
-  el.classList.toggle('hors-plan', horsPlan);
-  el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
 }
 
 // ─── L'écran de combat ─────────────────────────────────────────────────────────────────────────────────────────

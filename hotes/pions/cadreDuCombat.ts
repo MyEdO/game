@@ -1,22 +1,49 @@
 /** Le cadre du plateau de combat : son zoom, sa vue et son champ. */
-import { releveDuCombat, type Coup, type Pas } from '../../src/hote/combat';
+import { releveDuCombat, type Pas } from '../../src/hote/combat';
 import { type PanneauDeLHote } from '../../src/hote/elements';
 import { type CoupJoue } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import { type PageDeLaFiche } from './mainDuJoueur';
-import { redigerLEntree } from '../../src/hote/journal';
-import { gisant, seCouche } from './pionCouche';
 import { type SolDuTourEnVue } from '../../src/hote/projection';
-import { type CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { zoomDuChamp } from '../kit/gestes';
 import { mouvementReduit, type CalqueDEffets } from '../kit/effets';
 import { type Point } from '../kit/encre';
-import { ouvertureDuPlateau, PLUS_PRES, TETE, type SolDuCombat, placeDuPion } from './plateau';
-import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
+import { placeDuPion } from './plateau';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { ouvrirLaPauseDeScene } from './pauseDeScene';
-import { type CombatDuProjet, pionsDu, plateau, type SourceFigee, type SourceVivante } from './figurinesDuCombat';
+import { type CombatDuProjet, plateau, type SourceFigee, type SourceVivante } from './figurinesDuCombat';
 import type { HabitDuCombat } from './habitDuCombat';
+import { type Echeances } from './echeances';
+import {
+  cadrerLePlateau,
+  poserLeChampSousLOrdre,
+  type Fenetre,
+  libreDuChamp,
+  defilementPour,
+  auBordDuChamp,
+  glisserVers,
+  seVoit,
+  arreterLaVue,
+  gaucheCouverte,
+  droiteCouverte,
+  basDegage,
+} from './champDegage';
+import {
+  LE_CHAMP_SE_POSE_MS,
+  viseDeLaMarche,
+  type Effet,
+  approcheDe,
+  rugitSurEux,
+  prisEnsemble,
+} from './tempsDesEffets';
+import { taire } from './gestesDesPions';
+import {
+  figuresDuCalque,
+  piedDe,
+  deSesPiedsASaRage,
+  adversairesDe,
+} from './mesuresDesPions';
+import { tues, figureDe, impactAuPlateau } from './animationDuCoup';
 
 /** Un coup joué dans la partie, mené reprise par reprise de l'horloge. */
 export type CoupEnTrain = Generator<void, CoupJoue>;
@@ -45,14 +72,14 @@ export interface Vus { pas: Pas | null; journal: number; coups: number; effets: 
 
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
  *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause`, `null` sans elle), le minuteur du pas suivant, celui qui rend la vue tenue sur un impact (`tenirLaVue`, 0 sans), tous ses minuteurs en vol (`differer`), que
- *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
+ *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), les calques qui peignent les effets sur le plateau, par leur rang, l'instant du coup que chaque pion attend pour montrer ce qu'il lui fait (`poserLesRetenus`), les animations des pions arrêtées
  *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
  *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
  *  (`viserLeSol`) ; si le joueur `regarde` ailleurs que son actif, la vue menée par lui ; où finit le défilement qui l'a amenée (`amenerEnVue`), `null` quand le joueur ou le zoom l'a reprise ; l'instant où la main a été posée (ms). */
 export let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
   scene: HTMLElement; habit: HabitDuCombat | undefined; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: ReturnType<typeof ouvrirLaPauseDeScene> | null; minuteur: number; impact: number;
-  minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
-  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null; regarde: boolean; amenee: { left: number; top: number } | null; mainPosee: number;
+  minuteurs: Echeances; attente: HTMLElement | null; calques: Map<number, CalqueDEffets>; figees: Animation[]; boucles: Map<string, () => void>;
+  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null; regarde: boolean; mainPosee: number; retenus: Map<string, number>;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 export let scene: HTMLElement | null = null;
@@ -77,124 +104,75 @@ export const $ = <T extends HTMLElement>(sel: string): T => {
   return zone as T;
 };
 
-/** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
- *  (`gisant`). */
-export interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
-  id: string;
-  label: string;
-  camp: CombattantProjete['camp'];
-  sien?: NonNullable<CombattantProjete['banniere']>['camp'];
-  pv: number;
-  max: number;
-  x: number;
-  y: number;
-  z: number;
-  hors: boolean;
-  /** Sa figure est couchée (`seCouche`). */
-  couche: boolean;
-}
-
-/** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
-export function pionsDuPlateau(p: Pas): PionDuPlateau[] {
-  return pionsDu(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
-  }));
-}
-
-/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`Coup.allie`), `null` pour tout autre
- *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
- *  dévié…). */
-export function annonceDuCoupSurUnAllie(c: Coup): { flash: string | null; ruban: string } | null {
-  const ruban = c.coup && redigerLEntree(c.coup);
-  if (!c.allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
-  return { flash: c.touche ? 'Touche un allié !' : null, ruban };
-}
-
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {
   const cadrePlateau = scene?.querySelector<HTMLElement>('.plateau-cadre');
   if (cadrePlateau && plateau && zoom) {
-    poserLeChampSousLOrdre();
-    cadrerLePlateau(cadrePlateau, plateau, zoom);
+    placerLeChamp();
+    cadrerLePlateau(cadrePlateau, plateau, zoom, scene);
     garderLActifEnVue();
   }
 }
 
-/** L'ordre des tours d'un combat en panneaux (`habit`), le seul qui prenne de la place au champ. */
-const rectDeLOrdre = () => (enCours?.habit ? scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect() : undefined);
+export const placerLeChamp = () => poserLeChampSousLOrdre($('.champ-de-bataille'), scene, recitPose());
 
-/** Pose le haut du champ sous l'ordre des tours (`rectDeLOrdre`) quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
- *  fin (`recitPose`), sans bouger ce que le champ montre. */
-export function poserLeChampSousLOrdre() {
-  const champ = $('.champ-de-bataille');
-  const cadre = champ.parentElement!.getBoundingClientRect();
-  const ordre = rectDeLOrdre(), chrome = scene?.querySelector<HTMLElement>('.chrome-du-combat')?.getBoundingClientRect();
-  const haut = ordre && chrome && !recitPose() && ordre.width > cadre.width / 2 ? Math.max(0, Math.round(Math.min(ordre.bottom, chrome.bottom) - cadre.top)) : 0;
-  const avant = champ.offsetTop;
-  if (haut === avant) return;
-  champ.style.top = `${haut}px`;
-  champ.scrollTop += haut - avant;
+/** Ce que la main laisse voir du plateau, là où défile le champ pour montrer des pieds, et si l'un d'eux s'y voit (`champDegage.ts`). */
+export const fenetreDuChamp = (champ = $('.champ-de-bataille')): Fenetre => ({ champ, cadre: $('.plateau-cadre'), k: echelleDuCadre(), coin: plateau!.cadrage, libre: libreDuChamp(champ, scene) });
+
+export const defilementVers = (pieds: readonly Point[]) => defilementPour(fenetreDuChamp(), pieds);
+
+/** Amène les pieds `pieds` en vue (`defilementVers`) ; trop loin pour s'y voir tous deux, qui agit à son bord, sa cible du côté qui s'ouvre (`auBordDuChamp`). */
+export function amenerEnVue(pieds: readonly Point[], anime: boolean, vise = false) {
+  const la = vise ? auBordDuChamp(fenetreDuChamp(), pieds[0], pieds[1], MARGE_D_UNE_ACTION, MARGE_D_UN_DUO) : defilementVers(pieds);
+  if (la) glisserVers($('.champ-de-bataille'), la, anime && !mouvementReduit() ? LE_CHAMP_SE_POSE_MS / vitesseDuCombat() : 0, quitterLaVue);
 }
 
-/** La droite du champ `champ` que couvre la fenêtre d'un jet posée au bord de l'écran. */
-function droiteCouverte(champ: HTMLElement): number {
-  const cadre = champ.getBoundingClientRect(), panneau = scene?.querySelector<HTMLElement>('.main .gs-fenetre > .gs-panneau')?.getBoundingClientRect();
-  return panneau && panneau.width && panneau.left > cadre.left + cadre.width / 2 ? Math.max(0, cadre.right - panneau.left) : 0;
+/** À quelle distance des bords du champ se joue une action, en part de lui, celle d'un groupe qu'un même mal prend, celle de deux qui vont s'affronter, et celle de qui prend son tour. */
+export const MARGE_D_UNE_ACTION = 0.22, MARGE_D_UN_GROUPE = 0.05, MARGE_D_UN_DUO = 0.16, MARGE_D_UN_TOUR = 0.2;
+
+/** De combien une figure mord sur le chrome sans qu'on la perde. */
+export const AU_BORD = -0.04;
+
+export const enVue = (pied: Point, marge = 0, fenetre = fenetreDuChamp()): boolean => seVoit(fenetre, pied, marge);
+
+export const tousEnVue = (pieds: readonly Point[], marge = 0, fenetre = fenetreDuChamp()): boolean => pieds.every((p) => enVue(p, marge, fenetre));
+
+export const unEnVue = (pieds: readonly Point[], marge = 0, fenetre = fenetreDuChamp()): boolean => pieds.some((p) => enVue(p, marge, fenetre));
+
+/** Ce qui se dit encore se tait quand la vue part ailleurs. */
+function quitterLaVue() {
+  taire($('.pions'), 140 / vitesseDuCombat());
+  for (const q of figuresDuCalque($('.pions')).values()) tues.set(q, performance.now());
 }
 
-/** Le bas du champ `champ` que la main laisse voir, depuis son haut : au-dessus d'elle quand elle est au pied de l'écran,
- *  sinon de sa barre ou de sa fenêtre, tout entier quand celle-ci en tient la droite (`droiteCouverte`). */
-function basDegage(champ: HTMLElement): number {
-  if (droiteCouverte(champ)) return champ.clientHeight;
-  const cadre = champ.getBoundingClientRect();
-  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
-  return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
-}
-
-/** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
-function gaucheCouverte(champ: HTMLElement): number {
-  const cadre = champ.getBoundingClientRect(), ordre = rectDeLOrdre();
-  return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
-}
-
-/** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
- *  premier. */
-export function amenerEnVue(pieds: readonly Point[], anime: boolean) {
-  const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
-  if (!champ.clientWidth) return;
-  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ), { x, y } = plateau!.cadrage;
-  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
-  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
-  const amenee = {
-    left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2,
-    top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2,
-  };
-  enCours!.amenee = amenee;
-  champ.scrollTo({ ...amenee, behavior: anime && !mouvementReduit() ? 'smooth' : 'auto' });
-}
-
-/** Le milieu de la figurine de pied `pied` est-il dans ce que la main laisse voir du champ, là où il s'arrête de défiler (`amenee`) ? */
-export function enVue([px, py]: Point): boolean {
-  const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre'), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
-  const { left, top } = enCours!.amenee ?? { left: champ.scrollLeft, top: champ.scrollTop };
-  const gauche = cadre.offsetLeft + (px - x) * k - left, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - top;
-  return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth - droiteCouverte(champ) && haut >= 0 && haut <= basDegage(champ);
-}
-
-const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
+export const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
 
 export function garderLActifEnVue(anime = false) {
   const actif = pionActif();
-  if (actif && plateau) amenerEnVue([piedDe(actif)], anime);
+  if (!actif || !plateau) return;
+  const eux = anime ? cadreDuTour() : [], duo = anime && !eux.length ? duDepart(actif) : null, cadre = duo ?? eux;
+  if (cadre.length > 1 ? !tousEnVue(cadre, MARGE_D_UN_GROUPE) : !(anime && enVue(piedDe(actif), MARGE_D_UN_TOUR))) amenerEnVue(cadre.length ? cadre : [piedDe(actif)], anime, !!duo);
+}
+
+/** Le pied du pion `el` et celui de qui il va frapper au bout de sa marche, quand on le sait déjà : son départ se cadre vers lui, la vue ne revient pas sur ses pas. */
+export function duDepart(el: HTMLElement): Point[] | null { const cible = viseDeLaMarche(enCours!.pas, enCours!.i, el.dataset.id!), vise = cible === null ? null : figureDe(cible); return vise && [piedDe(el), piedDe(vise)]; }
+
+/** Ceux que montre l'effet de rang `i` qui brise des courages, avec qui les brise, ou dont l'auteur rugit, avec ceux qui lui font face ; aucun pour un autre. */
+export function cadreDe(effets: readonly Effet[], i: number): Point[] {
+  const e = effets[i], approche = approcheDe(effets, i), la = approche && figureDe(approche.qui), lui = rugitSurEux(e) && figureDe(e.de), pris = impactAuPlateau(e, prisEnsemble(effets, i)) ?? [];
+  /** Sous qui se brise, la place de son mot ; au-dessus de qui le brise, là d'où il part, celle de sa rage. */
+  return la ? [...pris.flatMap((p): Point[] => [p, [p[0], p[1] + 40]]), ...deSesPiedsASaRage(la, plateau!.centre(approche.cases[0].x, approche.cases[0].y, 1, approche.cases[0].z ?? 0))] : lui ? [...pris, ...adversairesDe(lui, figuresDuCalque($('.pions')).values())] : [];
+}
+
+/** Qui prend son tour se montre d'emblée avec ceux que prendra ce qu'il fait ensuite, quand on le sait déjà : la vue ne part qu'une fois. */
+function cadreDuTour(): Point[] {
+  const { pas, i } = enCours!, actif = pas[i].actif, effets = pas.slice(i + 1, i + 3).find((q) => q.actif === actif && q.effets.length)?.effets ?? [];
+  const rang = effets.findIndex((e, j) => (rugitSurEux(e) && e.de === actif) || approcheDe(effets, j)?.qui === actif);
+  return rang < 0 ? [] : rugitSurEux(effets[rang]) ? cadreDe(effets, rang) : cadreDe(effets, rang).reverse();
 }
 
 /** Un geste de l'actif attend-il sa cible, ou l'endroit où il se joue (ce que `desarmerLeMode` désarme) ? */
-export const gesteArme = (v: Vivant): boolean => {
-  const { battle, localIntent } = v.partie.partie.etat();
-  return localIntent !== null || !!battle?.action;
-};
+export const gesteArme = (v: Vivant): boolean => { const { battle, localIntent } = v.partie.partie.etat(); return localIntent !== null || !!battle?.action; };
 
 /** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (`gesteArme`), la plus
  *  proche de lui en premier, amenés quand le champ n'en montre aucun, l'actif tant que le joueur ne regarde pas ailleurs. La fenêtre
@@ -203,12 +181,12 @@ export function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
   if (enCours!.impact) return;
   if (!scene!.querySelector('.main [data-piece="socle"]')) {
     const duel = [...$('.pions').querySelectorAll<HTMLElement>('.pion')].filter((e) => jeteurs.includes(e.dataset.id ?? '')).concat(pionActif() ?? []).map(piedDe);
-    return jeteurs.length && $('.main').querySelector('.gs-fenetre') && !duel.every(enVue) ? amenerEnVue(duel, anime) : undefined;
+    return jeteurs.length && $('.main').querySelector('.gs-fenetre') && !tousEnVue(duel) ? amenerEnVue(duel, anime) : undefined;
   }
   const cibles = gesteArme(enCours!.vivant!) ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
   const actif = pionActif();
   if (!cibles.length) return enCours!.regarde || (actif && enVue(piedDe(actif))) ? undefined : garderLActifEnVue(anime);
-  if (cibles.some(enVue)) return;
+  if (unEnVue(cibles)) return;
   const [ax, ay] = actif ? piedDe(actif) : cibles[0];
   const loin = ([x, y]: Point) => Math.hypot(x - ax, y - ay);
   amenerEnVue(cibles.sort((a, b) => loin(a) - loin(b)), true);
@@ -217,8 +195,7 @@ export function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
 /** Rend la vue tenue sur un impact, là où elle est. */
 export function lacherLaVue() {
   const r = enCours!;
-  clearTimeout(r.impact);
-  r.minuteurs.delete(r.impact);
+  r.minuteurs.lever(r.impact);
   r.impact = 0;
 }
 
@@ -231,21 +208,6 @@ export function tenirLaVue(ms: number) {
   }, ms / vitesseDuCombat());
 }
 
-/** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
- *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
-export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>) {
-  const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ);
-  const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
-  const pieds = (pions: string) => [...cadrePlateau.querySelectorAll<HTMLElement>(`.pions > ${pions}`)].map(piedDe);
-  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-groupe');
-  const k = zoom.cadrer(tous.k);
-  const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
-  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
-  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
-  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
-}
-
 /** L'échelle du plateau à l'écran. */
 export const echelleDuCadre = () => Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
 
@@ -253,7 +215,7 @@ export const echelleDuCadre = () => Number($('.plateau-cadre').style.getProperty
 export function menerLaVue() {
   lacherLaVue();
   enCours!.regarde = true;
-  enCours!.amenee = null;
+  arreterLaVue();
 }
 
 /** Ce qu'une flèche vers un but laisse libre : aux bords du champ, et sous l'ordre du tour. */
@@ -265,12 +227,12 @@ export function flecherLesButs() {
   if (!sol.terrain.buts.length) return couche.replaceChildren();
   const champ = $('.champ-de-bataille');
   const { x, y } = sol.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
-  const [gauche, droite] = [gaucheCouverte(champ) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ) - BORDS_DES_FLECHES.bord];
-  const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ) - BORDS_DES_FLECHES.bord];
+  const [gauche, droite] = [gaucheCouverte(champ, scene) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ, scene) - BORDS_DES_FLECHES.bord];
+  const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ, scene) - BORDS_DES_FLECHES.bord];
   couche.replaceChildren(...sol.terrain.buts.flatMap(({ cases, camp, banniere, nom }) => {
     const pieds = cases.map(([cx, cy, cz]): Point => { const { px, py } = placeDuPion(sol, cx, cy, 1, cz); return [px, py]; });
     const vus = pieds.map(([px, py]): Point => [cadre.offsetLeft + (px - x) * k - champ.scrollLeft, cadre.offsetTop + (py - y) * k - champ.scrollTop]);
-    if (!vus.length || droite <= gauche || vus.some(([vx, vy]) => vx >= 0 && vx <= champ.clientWidth && vy >= 0 && vy <= basDegage(champ))) return [];
+    if (!vus.length || droite <= gauche || vus.some(([vx, vy]) => vx >= 0 && vx <= champ.clientWidth && vy >= 0 && vy <= basDegage(champ, scene))) return [];
     const [vx, vy] = [0, 1].map((axe) => vus.reduce((somme, v) => somme + v[axe], 0) / vus.length);
     const [ax, ay] = [Math.min(droite, Math.max(gauche, vx)), Math.min(bas, Math.max(haut, vy))];
     const fleche = Object.assign(document.createElement('button'), { type: 'button', className: `fleche-du-but${banniere ? ` du-${banniere.camp}` : ''}`, innerHTML: '<i></i>' });
@@ -294,17 +256,7 @@ export function montrerLeChamp() {
 
 /** Pose un minuteur tenu par l'écran de combat ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
  *  avant. */
-export function differer(f: () => void, ms: number): number {
-  const enVol = enCours!.minuteurs;
-  const id = window.setTimeout(() => {
-    enVol.delete(id);
-    f();
-  }, ms);
-  enVol.add(id);
-  return id;
-}
-/** Le pied d'un pion sur le plateau. */
-export const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dataset.py)];
+export const differer = (f: () => void, ms: number): number => enCours!.minuteurs.poser(f, ms);
 
 /** Une page tient-elle l'écran de combat ouvert : le récit de sa fin (`recitDeScene`), ou la fiche d'un combattant ? */
 export const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit, .gs-fiche')));

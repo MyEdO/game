@@ -18,7 +18,6 @@ import {
   etoile,
   fenetre,
   gerbe,
-  hachures,
   hasard,
   LUMIERE,
   melange,
@@ -28,13 +27,11 @@ import {
   sortie,
   tache,
   trace,
-  volute,
+  nuee,
 } from './peinture';
 import { VISUELS_DE_L_IMPACT } from './visuelsDeLImpact';
 import { VISUELS_DU_SORT_ET_DE_LA_BETE } from './visuelsDuSort';
 import {
-  bouffee,
-  CORPS,
   corps,
   crepitement,
   type Dessin,
@@ -64,12 +61,12 @@ export type NomDeVisuel = keyof typeof VISUELS;
 /** La chasse moyenne d'une lettre du cartouche, en tailles de sa police. */
 const LARGEUR_D_UNE_LETTRE = 0.55;
 
-/** Le cartouche d'un geste au-dessus de la figure dont le pied est en (`x`, `pied`) : un coup de pinceau lavé de la
- *  teinte du geste, cerné d'encre, qui porte `texte` en lettres d'encre ; il se pose, monte un peu et s'efface. */
+/** Le nom d'un geste au-dessus de la figure dont le pied est en (`x`, `pied`) : `texte` en lettres claires de sa teinte, cernées
+ *  d'encre, souligné d'un coup de pinceau ; il se pose, monte un peu et s'efface. */
 export function vignetteDuGeste(x: number, pied: number, texte: string, { couleur, echelle: k = 1, graine = 1 }: Encre): Dessin {
   const r = hasard(graine);
-  const bords = [0, 1].map(() => Array.from({ length: 9 }, () => (r() - 0.5) * 3));
-  const taille = Math.round(13 * k);
+  const ecarts = Array.from({ length: 7 }, () => (r() - 0.5) * 1.6);
+  const taille = Math.round(14 * k);
   const dureeMs = 1700;
   return {
     dureeMs,
@@ -77,24 +74,21 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       const pose = sortie(fenetre(ms, 0, 180));
       const vie = 1 - fenetre(ms, 1250, dureeMs);
       if (pose <= 0 || vie <= 0) return;
-      const y = pied - CORPS * k * 2 - 10 * k * sortie(fenetre(ms, 0, dureeMs));
-      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 10 * k) * pose;
-      const bande = (dy: number, b: readonly number[]): Point[] => b.map((d, i): Point => [x - demi + (2 * demi * i) / (b.length - 1), y + dy * k + d * k]);
-      const haut = bande(-9, bords[0]);
-      const bas = bande(9, bords[1]);
-      polygone(ctx, [...haut, ...bas.reverse()]);
-      ctx.fillStyle = melange(couleur, LUMIERE, 0.55, 0.92 * vie);
-      ctx.fill();
-      ctx.lineWidth = 1.6 * k;
-      ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * vie);
-      ctx.stroke();
-      pinceau(ctx, [[x - demi - 6 * k, y + 10 * k], [x + demi + 6 * k, y + 11 * k]], 3 * k, melange(couleur, ENCRE, 0.35, 0.8 * vie));
-      if (pose < 1) return;
+      const y = pied - 100 * k - 10 * k * sortie(fenetre(ms, 0, dureeMs));
       ctx.font = `700 ${taille}px "Alegreya Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = melange(ENCRE, ENCRE, 0, vie);
-      ctx.fillText(texte, x, y + 1);
+      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
+      pinceau(ctx, trait, 4.4 * k, melange(ENCRE, ENCRE, 0, 0.8 * vie));
+      pinceau(ctx, trait, 2.2 * k, melange(couleur, LUMIERE, 0.2, vie));
+      ctx.globalAlpha = pose * vie;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3.6 * k;
+      ctx.strokeStyle = ENCRE;
+      ctx.strokeText(texte, x, y);
+      ctx.fillStyle = melange(couleur, LUMIERE, 0.72);
+      ctx.fillText(texte, x, y);
+      ctx.globalAlpha = 1;
     },
   };
 }
@@ -111,7 +105,7 @@ const trait = (long: number, epais: number): FaiseurDeProjectile => (de, vers, {
   peindre(ctx, ms) {
     const u = ms / dureeMs;
     const [x, y] = enVol(de, vers, u, h);
-    pinceau(ctx, traine(de, vers, u, h, 0.18), 2 * k, melange(LUMIERE, LUMIERE, 0, 0.35), true);
+    if (u < 1) pinceau(ctx, traine(de, vers, u, h, 0.18), 2 * k, melange(LUMIERE, LUMIERE, 0, 0.35), true);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(cap(de, vers, u, h));
@@ -125,12 +119,15 @@ const trait = (long: number, epais: number): FaiseurDeProjectile => (de, vers, {
     ctx.strokeStyle = '#a07a48';
     ctx.lineWidth = epais * k;
     ctx.stroke();
-    ctx.fillStyle = ENCRE;
-    polygone(ctx, [[8 * k, 0], [-2 * k, -4.2 * k], [-2 * k, 4.2 * k]]);
+    ctx.fillStyle = '#c3c9d2';
+    polygone(ctx, [[5.5 * k, 0], [-1.5 * k, -2.4 * k], [-1.5 * k, 2.4 * k]]);
+    ctx.lineWidth = 1.2 * k;
+    ctx.strokeStyle = ENCRE;
+    ctx.stroke();
     ctx.fill();
     ctx.fillStyle = couleur;
     for (const s of [-1, 1]) {
-      polygone(ctx, [[-long * k, 0], [-long * k + 7 * k, 0], [-long * k - 2 * k, s * 4.5 * k]]);
+      polygone(ctx, [[-long * k, 0], [-long * k + 5 * k, 0], [-long * k - 1.5 * k, s * 3 * k]]);
       ctx.fill();
       ctx.strokeStyle = ENCRE;
       ctx.lineWidth = 0.8;
@@ -164,13 +161,10 @@ const jet = (goutte: Goutte, passes: number, n: number): FaiseurDeProjectile =>
     };
   };
 
-/** Le vol `f`, mené du cœur d'une figure à celui d'une autre, de pied à pied. */
-const auCorps = (f: FaiseurDeProjectile): FaiseurDeProjectile => (de, vers, v) => f([de[0], de[1] - CORPS * v.echelle], [vers[0], vers[1] - CORPS * v.echelle], v);
-
-/** Ce qui vole du pied d'une figure à celui d'une autre, par le nom que lui donne le catalogue des rendus. */
-const VOLS = {
-  fleche: trait(34, 2.2),
-  carreau: trait(22, 3.2),
+/** Ce qui vole d'un point à un autre, par le nom que lui donne le catalogue des rendus. */
+export const PROJECTILES = {
+  fleche: trait(22, 1.5),
+  carreau: trait(15, 2.2),
   balle: (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
     const r = hasard(graine);
     const fumee = gerbe(r, 4, { v: [14, 34], t: [4, 7], ouverture: 1.4, axe: Math.atan2(vers[1] - de[1], vers[0] - de[0]) });
@@ -179,10 +173,7 @@ const VOLS = {
       peindre(ctx, ms) {
         const u = ms / dureeMs;
         const v = fenetre(ms, 0, dureeMs);
-        for (const f of fumee) {
-          const [px, py] = placeDeLEclat(f, de[0], de[1], v * 0.8, -30);
-          volute(ctx, px, py, f.t * k * (0.6 + v), f.b, '#7a746a', 1 - v);
-        }
+        nuee(ctx, fumee.map((f) => { const [px, py] = placeDeLEclat(f, de[0], de[1], v * 0.8, -30); return { x: px, y: py, rayon: f.t * k * (0.6 + v), b: f.b }; }), '#7a746a', 1 - v);
         const q = traine(de, vers, u, h, 0.24);
         pinceau(ctx, q, 10 * k, melange(ENCRE, ENCRE, 0, 0.75), true);
         pinceau(ctx, q, 6 * k, melange(couleur, LUMIERE, 0.3), true);
@@ -198,9 +189,8 @@ const VOLS = {
     tache(ctx, x - 2.5 * k, y - 2.5 * k, 2.4 * k, [1, 1, 1, 1], 'rgba(255,244,207,.6)');
   }, 0, true),
   pierre: corps((ctx, x, y, a, k, _c, b) => {
-    tache(ctx, x, y, 7 * k, b, '#8d8270', ENCRE, a);
-    hachures(ctx, x, y, 6 * k, 2.4, 0.5);
-  }, 2, false),
+    tache(ctx, x, y, 5 * k, b, '#a89c86', ENCRE, a);
+  }, 2, false, true),
   'objet-lance': corps((ctx, x, y, a, k, couleur) => {
     ctx.save();
     ctx.translate(x, y);
@@ -257,7 +247,7 @@ const VOLS = {
       tache(ctx, bx, by, br + bord, b, fond, '', b[5]);
       if (langue) pinceau(ctx, langue, br * 1.6 + bord * 2, fond, true);
     };
-    if (passe === 0 && b[3] > 1) volute(ctx, x, y - taille * (1.6 - vie), taille * (1.4 - vie * 0.6), b, '#4a443c', Math.min(1, (1 - vie) * 2.2) * 0.8);
+    if (passe === 0 && b[3] > 1) nuee(ctx, [{ x, y: y - taille * (1.6 - vie), rayon: taille * (1.4 - vie * 0.6), b }], '#4a443c', Math.min(1, (1 - vie) * 2.2) * 0.8);
     else if (passe === 1) corps(1.8, ENCRE);
     else if (passe === 2) corps(0, melange(couleur, '#5a0c04', 0.3));
     else if (passe === 3) tache(ctx, x, cy - t * 0.1, t * 0.66, b, melange(couleur, LUMIERE, 0.45));
@@ -309,12 +299,11 @@ const VOLS = {
   'jet-de-souffle': jet((ctx, x, y, taille, vie, couleur, b, passe) => {
     const t = taille * 1.25;
     const fond = vie ** 0.5;
-    if (passe === 0) tache(ctx, x, y, t + 1.8, b, melange(ENCRE, ENCRE, 0, 0.75 * fond));
+    if (passe === 0) tache(ctx, x, y, t + 1.8, b, melange(couleur, ENCRE, 0.7, 0.75 * fond));
     else if (passe === 1) tache(ctx, x, y, t, b, melange(couleur, '#d8d0c0', 0.3 + 0.4 * (1 - vie), fond));
-    else hachures(ctx, x, y - t * 0.2, t * 0.7, 4, 0.3 * fond);
+    else tache(ctx, x - t * 0.15, y - t * 0.3, t * 0.5, b, melange(couleur, LUMIERE, 0.6, 0.6 * fond));
   }, 3, 30),
 } satisfies Record<string, FaiseurDeProjectile>;
-export const PROJECTILES = Object.fromEntries(Object.entries(VOLS).map(([nom, f]) => [nom, auCorps(f)])) as Record<keyof typeof VOLS, FaiseurDeProjectile>;
 
 /** Le nom d'un projectile du kit. */
 export type NomDeProjectile = keyof typeof PROJECTILES;
@@ -347,89 +336,54 @@ const troncon = (le: ReturnType<typeof leLongDe>, de: number, a: number, n: numb
 /** Le point `p` écarté de `d` sur la normale du cap `cap`. */
 const ecarte = (p: Point, cap: number, d: number): Point => [p[0] - Math.sin(cap) * d, p[1] + Math.cos(cap) * d];
 
+/** Le temps que retombe la poussière d'une foulée, en millisecondes, et l'écart de deux foulées. */
+const VIE_D_UNE_FOULEE = 620, FOULEE_MS = 210;
+
+/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru d'un pas égal en `dureeMs`, à la `force` de sa course : un peu
+ *  de poussière rejetée derrière lui, et deux mottes. */
+function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number): Dessin['peindre'] {
+  const le = leLongDe(chemin), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
+    const { place, cap: axe } = le((i + 0.35) / length), [x, y] = ecarte(place, axe, (i % 2 ? 4 : -4) * k), arriere = Math.atan2(Math.sin(axe) * -0.5 - 0.5, -Math.cos(axe));
+    return { ne: ((i + 0.35) / length) * dureeMs, x, y, nuees: gerbe(r, 6, { v: [14, 62], t: [2, 3.8], ouverture: 0.7, axe: arriere }).map((g, j) => ({ ...g, cote: (j - 2.5) * 2.6 })), mottes: gerbe(r, 2, { v: [60, 130], t: [0.7, 1.4], ouverture: 0.8, axe: arriere }) };
+  });
+  return (ctx, ms) => {
+    for (const { ne, x, y, nuees, mottes } of foulees) {
+      const v = fenetre(ms, ne, ne + VIE_D_UNE_FOULEE), s = (v * VIE_D_UNE_FOULEE) / 1000;
+      if (v <= 0 || v >= 1) continue;
+      nuee(ctx, nuees.map((g) => { const [px, py] = placeDeLEclat({ ...g, v: g.v * k * force }, x, y, s, -6 * k); return { x: px + g.cote * k * force, y: y + (py - y) * 0.6, rayon: g.t * k * force * (0.6 + 0.8 * sortie(v)), b: g.b }; }), melange(SABLE, TERRE, 0.45), 1 - v);
+      for (const m of mottes) {
+        const [px, py] = placeDeLEclat({ ...m, v: m.v * k * force }, x, y, s, 420 * k);
+        if (py <= y + 3 * k) tache(ctx, px, py, m.t * k * force, m.b, melange(TERRE, ENCRE, 0.5));
+      }
+    }
+  };
+}
+
 type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours>) => Dessin;
 
 /** Les traînées d'un déplacement, peintes le long du chemin de la figure (de pied en pied) tant qu'elle le parcourt, par
  *  le nom que leur donne le catalogue des rendus ; chacune s'éteint après l'arrivée. */
 export const TRAINEES = {
-  /** Les bouffées de poussière que soulèvent les talons d'une Course, et ses traits de vitesse. LDB 15 l.39-41 */
-  'poussiere-de-course': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine);
-    const le = leLongDe(chemin);
-    const bouffees = Array.from({ length: 7 }, (_, i) => ({ u: (i + 0.2 + r() * 0.6) / 7, cote: (r() - 0.5) * 12, t: 4 + r() * 4, b: bosses(r, 7, 0.55), monte: 6 + r() * 12, vie: 380 + r() * 260 }));
-    const traits = [{ ecart: -8, long: 0.2 }, { ecart: 0, long: 0.28 }, { ecart: 8, long: 0.16 }].map((t) => ({ ...t, retard: r() * 0.04 }));
-    const fin = dureeMs + 640;
-    return {
-      dureeMs: fin,
-      peindre(ctx, ms) {
-        const u = fenetre(ms, 0, dureeMs);
-        for (const b of bouffees) {
-          const ne = b.u * dureeMs;
-          const v = fenetre(ms, ne, ne + b.vie);
-          if (v <= 0 || v >= 1) continue;
-          const { place, cap } = le(b.u);
-          const [px, py] = ecarte(place, cap, b.cote * k);
-          bouffee(ctx, px - Math.cos(cap) * 8 * k * sortie(v), py - b.monte * k * sortie(v), b.t * k * (0.5 + sortie(v) * 1.1), b.b, couleur, 1 - v);
-        }
-        const vie = 1 - fenetre(ms, dureeMs - 60, dureeMs + 160);
-        if (vie <= 0) return;
-        const cap = le(u).cap;
-        for (const t of traits) {
-          const tete = Math.max(0, u - 0.06 - t.retard);
-          const queue = Math.max(0, tete - t.long);
-          if (tete - queue < 0.03) continue;
-          const pts = troncon(le, queue, tete, 6).map((p) => ecarte([p[0], p[1] - 24 * k], cap, t.ecart * k));
-          pinceau(ctx, pts, 3 * k * vie + 1.2, melange(ENCRE, ENCRE, 0, 0.75 * vie), true);
-          pinceau(ctx, pts, 1.6 * k * vie, melange(couleur, LUMIERE, 0.5, vie), true);
-        }
-      },
-    };
+  /** La poussière que lèvent, l'un après l'autre, les talons d'une Course. LDB 15 l.39-41 */
+  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs }) => {
+    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8);
+    return { dureeMs: dureeMs + VIE_D_UNE_FOULEE, peindre };
   },
-  /** L'élan d'une Charge : un fort trait d'encre qui pousse vers l'avant, ses chevrons appuyés, et la gerbe de poussière
-   *  qu'elle soulève à l'arrivée. LDB 15 l.33-37 */
-  'elan-de-charge': (chemin, { couleur, echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine);
-    const le = leLongDe(chemin);
-    const arrivee = le(1);
-    const nuees = gerbe(r, 5, { v: [60, 130], t: [6, 9], ouverture: Math.PI * 1.1, axe: -Math.PI / 2 });
-    const cailloux = gerbe(r, 9, { v: [60, 130], t: [1.4, 2.6], ouverture: Math.PI, axe: -Math.PI / 2 });
-    const fin = dureeMs + 650;
+  /** L'élan d'une Charge : la terre qu'arrache chacun de ses pas, et celle que son arrêt pousse devant lui. LDB 15 l.33-37 */
+  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs }) => {
+    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
+    const nuees = gerbe(r, 7, { v: [50, 130], t: [5, 9], ouverture: 1.5, axe }), mottes = gerbe(r, 8, { v: [80, 170], t: [0.9, 1.9], ouverture: 1.7, axe: axe * 0.5 - Math.PI / 4 });
     return {
-      dureeMs: fin,
+      dureeMs: dureeMs + VIE_D_UNE_FOULEE,
       peindre(ctx, ms) {
-        const u = sortie(fenetre(ms, 0, dureeMs) ** 1.4);
-        const vie = 1 - fenetre(ms, dureeMs, dureeMs + 320);
-        const queue = Math.max(0, u - 0.6) + fenetre(ms, dureeMs, dureeMs + 320) * 0.4;
-        if (u - queue > 0.02 && vie > 0) {
-          const pts = troncon(le, queue, u, 12).map((p): Point => [p[0], p[1] - 12 * k]);
-          pinceau(ctx, pts, 15 * k * vie + 2.4, melange(ENCRE, ENCRE, 0, 0.85 * vie), true);
-          pinceau(ctx, pts, 15 * k * vie, melange(couleur, '#7a3a12', 0.15, 0.9 * vie), true);
-          pinceau(ctx, pts.slice(5), 3.4 * k * vie, melange(couleur, LUMIERE, 0.6, vie), true);
+        pas(ctx, ms);
+        const v = fenetre(ms, dureeMs - 40, dureeMs + VIE_D_UNE_FOULEE), s = (v * (VIE_D_UNE_FOULEE + 40)) / 1000;
+        if (v <= 0 || v >= 1) return;
+        nuee(ctx, nuees.map((g) => { const [px, py] = placeDeLEclat({ ...g, v: g.v * k }, x, y, s, -8 * k); return { x: px, y: py, rayon: g.t * k * (0.6 + sortie(v)), b: g.b }; }), melange(SABLE, TERRE, 0.45), 1 - v);
+        for (const m of mottes) {
+          const [px, py] = placeDeLEclat({ ...m, v: m.v * k }, x, y - 2 * k, s, 420 * k);
+          if (py <= y + 5 * k) tache(ctx, px, py, m.t * k, m.b, melange(TERRE, ENCRE, 0.5));
         }
-        if (ms < dureeMs) {
-          const { place, cap } = le(u);
-          [0, 1, 2].forEach((i) => {
-            const avance = (20 - i * 9) * k;
-            const pointe: Point = [place[0] + Math.cos(cap) * avance, place[1] + Math.sin(cap) * avance - 26 * k];
-            const bras = (s: number): Point => [pointe[0] - Math.cos(cap + s * 0.75) * 11 * k, pointe[1] - Math.sin(cap + s * 0.75) * 11 * k];
-            const pts = [bras(1), pointe, bras(-1)];
-            const force = 1 - i * 0.28;
-            pinceau(ctx, pts, 4 * k * force + 1.6, melange(ENCRE, ENCRE, 0, 0.85 * force));
-            pinceau(ctx, pts, 4 * k * force, melange(couleur, LUMIERE, 0.3, force));
-          });
-          return;
-        }
-        const s = (ms - dureeMs) / 1000;
-        const v = fenetre(ms, dureeMs, fin);
-        for (const g of nuees) {
-          const [px, py] = placeDeLEclat(g, arrivee.place[0], arrivee.place[1], s * 0.8, -8);
-          bouffee(ctx, px, py, g.t * k * (0.7 + sortie(v) * 1.4), g.b, SABLE, 1 - v);
-        }
-        for (const c of cailloux) {
-          const [px, py] = placeDeLEclat(c, arrivee.place[0], arrivee.place[1] - 4 * k, s * 0.6, 320);
-          if (py <= arrivee.place[1] + 6 * k) tache(ctx, px, py, c.t * k, c.b, melange(TERRE, ENCRE, 0.4), ENCRE);
-        }
-        etoile(ctx, arrivee.place[0], arrivee.place[1] - 20 * k, 18 * k * (1 - fenetre(ms, dureeMs, dureeMs + 110)), [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
       },
     };
   },
@@ -480,8 +434,9 @@ export interface CalqueDEffets {
   toile: HTMLCanvasElement;
   /** Peint `dessin` à partir de maintenant, et rend ce qui le retire. Hors boucle, il se retire au bout de sa durée et
    *  rien ne se peint quand l'écran demande à réduire le mouvement ; `enBoucle`, il se peint au temps pris modulo sa
-   *  durée jusqu'à son retrait, et une fois, immobile, quand l'écran demande à réduire le mouvement. */
-  poser(dessin: Dessin, enBoucle?: boolean): () => void;
+   *  durée jusqu'à son retrait, et une fois, immobile, quand l'écran demande à réduire le mouvement. Il commence à l'âge
+   *  `depuis`, et appelle `auBout` quand sa durée l'a retiré. */
+  poser(dessin: Dessin, enBoucle?: boolean, suite?: { depuis?: number; auBout?: () => void }): () => void;
   /** Fige `ms` millisecondes les effets en cours : l'arrêt sur image d'un contact. */
   figer(ms: number): void;
   /** Le temps des effets va `vitesse` fois plus vite. */
@@ -506,13 +461,13 @@ export const densiteDeLEcran = (densite: number, aire = 0): number =>
  * de `hote` à l'écran, fois la densité de l'écran), au-dessus de ce qu'il contient. Sa boucle s'arrête quand plus rien
  * ne s'y peint ou que sa toile quitte le document.
  */
-export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boite, finesse: number): CalqueDEffets {
+export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boite, finesse: number, rang = 3000): CalqueDEffets {
   const toile = document.createElement('canvas');
   toile.className = 'calque-d-effets';
-  toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:3000`;
+  toile.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${largeur}px;height:${hauteur}px;pointer-events:none;z-index:${rang}`;
   hote.append(toile);
   const ctx = toile.getContext('2d')!;
-  const actifs: { dessin: Dessin; debut: number; enBoucle: boolean }[] = [];
+  const actifs: { dessin: Dessin; debut: number; enBoucle: boolean; auBout?: () => void }[] = [];
   let horloge = 0;
   let vitesse = 1;
   let fige = 0;
@@ -533,8 +488,10 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     ctx.clearRect(0, 0, toile.width, toile.height);
     ctx.setTransform(finesse, 0, 0, finesse, -x * finesse, -y * finesse);
     for (let i = actifs.length - 1; i >= 0; i--) {
-      const { dessin, debut, enBoucle } = actifs[i];
-      if (!enBoucle && horloge - debut > dessin.dureeMs) actifs.splice(i, 1);
+      const { dessin, debut, enBoucle, auBout } = actifs[i];
+      if (enBoucle || horloge - debut <= dessin.dureeMs) continue;
+      actifs.splice(i, 1);
+      auBout?.();
     }
     if (!actifs.length) tailler();
     for (const { dessin, debut, enBoucle } of actifs) {
@@ -579,11 +536,11 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
       tailler();
       if (!boucle && actifs.length) image();
     },
-    poser(dessin, enBoucle = false) {
+    poser(dessin, enBoucle = false, { depuis = 0, auBout } = {}) {
       const reduit = mouvementReduit();
       if (reduit && !enBoucle) return () => {};
       if (boucle) avancer();
-      const actif = { dessin, debut: horloge, enBoucle };
+      const actif = { dessin, debut: horloge - depuis, enBoucle, ...(auBout ? { auBout } : {}) };
       actifs.push(actif);
       if (actifs.length === 1) tailler();
       if (reduit) image();

@@ -3,7 +3,8 @@
  * bords restent en place ; un objet rangé (`data-rigide`) s'y déplace d'un bloc ; le bras du fond passe derrière le corps, celui de devant avance. MyEdO/game#6425
  */
 import { dessinDuCorpsPorte } from '../../src/hote/figurinesEnVue';
-import { aplati, attributs, boite, coupe, nombres, pointsDe, type Point } from './aplat';
+import { aplati, attributs, boite, coupe, nombres, pointsDe } from './aplat';
+import type { Point } from '../kit/animation/trace';
 import { rene } from './enSelle';
 import type { Deformation } from './posture';
 import { n } from './trace';
@@ -73,12 +74,14 @@ const dans = ([x, y]: Point, contour: readonly Point[]) => contour.reduce((oui, 
   return b > y !== e > y && x < a + ((y - b) * (c - a)) / (e - b) ? !oui : oui;
 }, false);
 type Contour = readonly Point[];
-const contours = (svg: string): Contour[] => [...aplati(svg, 0).matchAll(/<path d="([^"]*)"(?![^>]* fill="none")/g)].map(([, d]) => pointsDe(d));
+/** Un contour et sa boîte, hors de laquelle il ne couvre rien. */
+interface Cache extends ReturnType<typeof boite> { contour: Contour }
+const contours = (svg: string): Cache[] => [...aplati(svg, 0).matchAll(/<path d="([^"]*)"(?![^>]* fill="none")/g)].map(([, d]) => { const contour = pointsDe(d); return { contour, ...boite(contour) }; });
 const tracesDe = (plat: string) => [...plat.matchAll(/<path d="([^"]*)"/g)].map(([, d]) => pointsDe(d));
 /** La part de `points` que couvrent les contours `caches`. */
-const couverte = (points: Contour, caches: readonly Contour[]) => points.filter((p) => caches.some((contour) => dans(p, contour))).length / (points.length || 1);
+const couverte = (points: Contour, caches: readonly Cache[]) => points.filter((p) => caches.some(({ contour, g, d, h, haut }) => p[0] >= g && p[0] <= d && p[1] >= h && p[1] <= h + haut && dans(p, contour))).length / (points.length || 1);
 /** Le dessin à plat `plat` sans les tracés dont `caches` couvrait de face le plus gros : bout de sangle, reflet ou doublure. */
-const sansLeCache = (plat: string, caches: readonly Contour[]) => plat.replace(/<path d="([^"]*)"[^>]*>/g, (trace, d: string) => (couverte(serre(pointsDe(d)), caches) > 0.6 ? '' : trace));
+const sansLeCache = (plat: string, caches: readonly Cache[]) => plat.replace(/<path d="([^"]*)"[^>]*>/g, (trace, d: string) => (couverte(serre(pointsDe(d)), caches) > 0.6 ? '' : trace));
 
 /** Une jambe de rayon `rayon` autour de `milieu` : son relief avance, la pointe de son pied vers la droite, celle du fond posée plus loin. */
 const jambeTournee = (milieu: number, rayon: number): Deformation => (x, y) => {
@@ -162,7 +165,7 @@ const place = (s: string, x: number, y: number, k = 1, l = k): [string, Deformat
 
 /** Ce que porte le dos, sans ce que `caches` en couvrait de face ; ce qui n'y dépasse que du côté du fond, un carquois, s'écarte de la tête qui
  *  tourne vers lui. */
-const auDosTourne = (dos: string, caches: readonly Contour[]) => [...lire(dos).groupes].reverse().reduce((s, { de, a }) => {
+const auDosTourne = (dos: string, caches: readonly Cache[]) => [...lire(dos).groupes].reverse().reduce((s, { de, a }) => {
   const objet = s.slice(de, a), traces = tracesDe(aplati(objet, 0)), deplacee = boite(traces.flat()).g > 2 ? `<g transform="translate(5.5,0)">${objet}</g>` : objet;
   return `${s.slice(0, de)}${couverte(traces.flatMap(serre), caches) > 0.97 ? '' : deplacee}${s.slice(a)}`;
 }, dos);
