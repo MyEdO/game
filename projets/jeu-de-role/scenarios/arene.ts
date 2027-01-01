@@ -1,5 +1,5 @@
-import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu, poserLInventaire } from '../../../src/noyau/index';
-import { scenarioDuJeu, scenesDepuis } from '../../../src/hote/contenu';
+import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu, poserLInventaire, scenesDepuis } from '../../../src/noyau/index';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { areneCampaign } from '../campagnes';
 
 /**

@@ -17,6 +17,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
+import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDuGroupe } from './worldMap';
 import { jouerLeDeplacement } from './lieuFlow';
@@ -50,6 +51,12 @@ export interface ContenuDeScenario {
   /** Navire de campagne (MDG 59-81) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`prendreLaMer`). */
   vessel?: Omit<CampaignVessel, 'escale' | 'uid' | 'jauges'>;
 }
+
+/** Les scènes d'un scénario qui s'ouvre sur `depart` : la sienne, et les autres que ses transitions atteignent. */
+export const scenesDepuis = (scenes: readonly Scene[], depart: string): Pick<ContenuDeScenario, 'scene' | 'extraScenes'> => {
+  const [siennes, autres] = [scenes.filter((s) => s.id === depart), scenes.filter((s) => s.id !== depart)];
+  return { scene: garanti(siennes[0], depart, 'scène de départ'), extraScenes: autres };
+};
 
 /** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
  *  bataille de masse (ADE II 28 l.9). */

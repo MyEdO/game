@@ -948,7 +948,7 @@ export { garnirLesPlaces } from './edition/placesDuTrace';
 export { mettreLesToitsDeNiveau } from './edition/toitsDeNiveau';
 export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { expeditionAFinancer } from './expeditionFinancee';
-export type { ContenuDeScenario } from './lancementDeScenario';
+export { scenesDepuis, type ContenuDeScenario } from './lancementDeScenario';
 export { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 export { desEgaux } from './mainDeFouille';
 export { VUES_DU_BATI } from './monde/bati/vues';

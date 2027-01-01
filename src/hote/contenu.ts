@@ -12,8 +12,6 @@ import type { JeuOuvert } from './partie';
 import type { Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import type { JeuQuiSauvegarde } from './sauvegardes';
 
-export { scenesDepuis } from '../scenes/test-scenarios/_shared';
-
 /** Les campagnes et les scénarios de test qu'un jeu remet à l'affichage. `tailleDuGroupe` : le nombre de héros qu'engage
  *  chacune de ses parties (`JeuOuvert`), sous son livre `L`. Le jeu y dit aussi qui il est à ses sauvegardes
  *  (`JeuQuiSauvegarde`). */
