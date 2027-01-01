@@ -672,7 +672,7 @@ const desDuVent = (cat: Catalogue) => {
 };
 /** Les corps qu'un renvoi touche, à 2 et 4 m du porteur. */
 const renvoyes = (cat: Catalogue) => {
-  const op = JSON.stringify(entreeDe('spells', 'capuche-vengeresse', cat)).match(/"renvoi":\{"rayonM":(\d+)\}/)!;
+  const op = JSON.stringify(entreeDe('spells', 'capuche-vengeresse', cat)).match(/"renvoi":\{"radiusM":(\d+)\}/)!;
   const [porteur, pres, loin] = [0, 1, 2].map((n) => heros(`c${n}`, 40, [], { pos: { x: n, y: 0 } }));
   return corpsDuRenvoi({ scene: { ...emptyScene('s', 5, 5, cat), metresPerTile: 2 }, battle: { combatants: [porteur, pres, loin] } } as never, porteur, loin, { type: 'distance' } as never, Number(op[1])).map((c) => c.id);
 };
@@ -704,8 +704,8 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['la vitesse de chaque allure (EDOC 043 l.5)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => mountedSpeedKmh([monture], a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 2, heures: 12, parBonus: 0 }, trot: { kmhParPoint: 3, heures: 0, parBonus: 1 }, galop: { kmhParPoint: 5, heures: 0, parBonus: 0.5 } }), [6, 10, 12], [8, 12, 20]],
     ['les heures de chaque allure (EDOC 043 l.7-9)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => allureEnduranceHours(BETE, a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 1.5, heures: 8, parBonus: 0.25 }, trot: { kmhParPoint: 2.5, heures: 1, parBonus: 1 }, galop: { kmhParPoint: 3, heures: 2, parBonus: 1 } }), [12, 4, 2], [9, 5, 6]],
     ['le manque de bras (MDG 72 l.50)', (cat) => [undercrewPenalty(8, 7, false, cat).dr, undercrewPenalty(30, 20, true, cat).tranches, drSansBras(cat)], refaite('crew-test-types.json', undefined, () => ({ manqueDeBras: { dr: -3, tranchePct: 20 } })), [-2, 3, -2], [-3, 1, -3]],
-    ['le prix d’une rumeur (MSRC 40 l.176)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, (f) => ({ rumeurs: { ...(f.rumeurs as object), foisLePrix: 3 } })), [2, 1], [3, 1]],
-    ['le prix d’une rumeur de contrebande (Salzenmund 71 l.81)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('contrebande.json', undefined, (f) => ({ rumeurs: { ...(f.rumeurs as object), foisLePrix: 1.5 } })), [2, 1], [2, 1.5]],
+    ['le prix d’une rumeur (MSRC 40 l.176)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, () => ({ foisLePrixDesRumeurs: 3 })), [2, 1], [3, 1]],
+    ['le prix d’une rumeur de contrebande (Salzenmund 71 l.81)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('contrebande.json', undefined, () => ({ foisLePrixDesRumeurs: 1.5 })), [2, 1], [2, 1.5]],
     ['le Bois importé (Lustria 86 l.36)', (cat) => prixDeLaConstruction(sortesABatir(cat).find((x) => x.id === 'fortification')!, cat), refaite('cargoes.json', 'bois-mer', () => ({ importOr: 3 })), 80 * 240, 240 * 240],
     ['la période des vers du Reik (MSRC 55 l.72)', (cat) => activeDiseaseTestMod(infecte, 'courante-galopante', cat), refaite('maladies.json', 'vers-du-reik', () => ({ infectionPeriodeJours: 20 })), -10, -15],
     ['l’échec qui enivre (CRB 028 l.212)', (cat) => [isDrunk(buveur(-4, cat)), isDrunk(buveur(-5, cat))], variante5e('drunkenness.json', undefined, { echecQuiEnivre: -4 }), [false, true], [true, true], SOUS_5E],
@@ -721,7 +721,7 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['les Compétences de carrière en 5e (CRB 015 l.12, l.29)', (cat) => avancesDeCarriere('5e', cat), creation('5e', { competencesDeCarriere: { quota: 44, plafond: 10, pas: 2 } }), [5, 5, 5, 5, 5, 5, 5, 5], [6, 6, 6, 6, 6, 6, 4, 4]],
     ['leur plafond aux deux éditions (LDB 06 l.219 ; CRB 015 l.12)', (cat) => [avancesDeCarriere('4e', cat)[0], avancesDeCarriere('5e', cat)[0]], dansLaFiche('creer-un-personnage', 'creationDUnPersonnage', tableTotale(['4e', '5e'] as const, (e) => ({ ...valeursDeLaCreation(TEL_QUEL)[e], competencesDeCarriere: { quota: 40, plafond: 3, pas: 1 } }))), [5, 5], [3, 3]],
     ['le nombre de Compétences que la création augmente (LDB 06 l.219)', (cat) => avancesDeCarriere('4e', cat), dansLaFiche('completer-une-carriere', 'completerUneCarriere', { nombreDeCompetences: 4 }), [5, 5, 5, 5, 5, 5, 5, 5], [10, 10, 10, 10]],
-    ['le rayon du renvoi (VDM 69 l.50)', renvoyes, refaite('spells.json', 'capuche-vengeresse', ({ effects }) => ({ effects: JSON.parse(JSON.stringify(effects).replace('"rayonM":2', '"rayonM":4')) })), ['c1'], ['c1', 'c2']],
+    ['le rayon du renvoi (VDM 69 l.50)', renvoyes, refaite('spells.json', 'capuche-vengeresse', ({ effects }) => ({ effects: JSON.parse(JSON.stringify(effects).replace('"radiusM":2', '"radiusM":4')) })), ['c1'], ['c1', 'c2']],
     ['les paliers du Désarmer (LDB 10 l.306)', choixA, dansLeChamp('talents.json', 'desarmer', 'combat', { desarmer: { distance: 4, direction: 6, saisie: 8 } }), [[true, false], [true, true], [true, true]], [[false, false], [true, false], [true, true]]],
     ['la saisie de l’arme désarmée (LDB 10 l.306)', saisieA, dansLeChamp('talents.json', 'desarmer', 'combat', { desarmer: { distance: 2, direction: 4, saisie: 8 } }), [false, true, true], [false, false, true]],
     ['la distance d’une arme désarmée (LDB 10 l.306)', (cat) => distancesDuDesarmement(talentueux('desarmer'), cat), dansLeChamp('talents.json', 'desarmer', 'combat', { volDeLArmeDesarmee: { n: 2, sides: 3 } }), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2, 3, 4, 5, 6]],

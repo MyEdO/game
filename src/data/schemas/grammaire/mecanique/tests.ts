@@ -59,7 +59,7 @@ const testDUnPassifSchema = nommerChamps(jetSchema.required({ difficulty: true }
   nommerCeQueTesteLeJet(v, ctx);
 }), metaDesChamps(jetSchema, { exigees: true }));
 /** Le renvoi d'un coup réduit à rien : un tir part vers un corps à ce rayon au plus. VDM 69 l.50 */
-const renvoiDuCoupSchema = nommerChamps(z.strictObject({ rayonM: z.number().positive() }), { rayonM: { label: 'renvoi d’un tir, jusqu’à (m)' } });
+const renvoiDuCoupSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive() }), { radiusM: { label: 'renvoi d’un tir, jusqu’à (m)' } });
 export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Annuler', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,

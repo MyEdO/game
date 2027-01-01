@@ -62658,7 +62658,7 @@
                   "difficulty": "intermediaire"
                 },
                 "renvoi": {
-                  "rayonM": 2
+                  "radiusM": 2
                 }
               }
             ]

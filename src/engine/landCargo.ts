@@ -233,7 +233,7 @@ export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): rea
 }
 
 /** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de la table `table`. MSRC 40 l.176 ; Salzenmund 71 l.81 */
-export const multDesRumeurs = (table: TableDeRumeurs, cat: Catalogue): number => cat[table].rumeurs.foisLePrix;
+export const multDesRumeurs = (table: TableDeRumeurs, cat: Catalogue): number => cat[table].foisLePrixDesRumeurs;
 
 /** Rumeur commerciale PERSISTANTE, entendue par la compagnie `porteur` (l'id d'une compagnie de la partie,
  *  `IdDeCompagnie` du noyau) : à l'Emplacement `placeId` (un AUTRE Lieu, tiré via l'index géographique = un Lieu à

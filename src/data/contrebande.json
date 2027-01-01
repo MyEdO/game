@@ -264,8 +264,8 @@
       "note": "Salzenmund 71 l.59"
     }
   },
+  "foisLePrixDesRumeurs": 1,
   "rumeurs": {
-    "foisLePrix": 1,
     "ragot": "complexe",
     "source": {
       "book": "salzenmund",

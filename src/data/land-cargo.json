@@ -151,8 +151,8 @@
       "note": "MSRC 40 l.176, « Règles du commerce » — Test de Ragot Complexe (–10) pour une rumeur commerciale"
     }
   },
+  "foisLePrixDesRumeurs": 2,
   "rumeurs": {
-    "foisLePrix": 2,
     "die": {
       "n": 1,
       "sides": 100

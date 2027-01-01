@@ -109,5 +109,5 @@ export const rumeursDeContrebandeSchema = tableTiree(
     demande: { label: 'demande' },
     offre: { label: 'offre' },
   }),
-  { champs: { foisLePrix: z.number().positive(), ragot: difficultySchema, source: sourceRefSchema }, meta: { foisLePrix: { label: 'Fois le prix de base', hint: 'Ce que paie l’acheteur d’une rumeur' }, ragot: { label: 'Difficulté du Ragot' }, source: { label: 'source' } } },
+  { champs: { ragot: difficultySchema, source: sourceRefSchema }, meta: { ragot: { label: 'Difficulté du Ragot' }, source: { label: 'source' } } },
 );

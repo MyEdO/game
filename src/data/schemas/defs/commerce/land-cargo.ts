@@ -84,6 +84,8 @@ const champs = {
     difficulty: { label: 'Difficulté' },
     source: { label: 'Source' },
   }),
+  /** MSRC 40 l.176 */
+  foisLePrixDesRumeurs: z.number().positive(),
   /** MSRC 40 l.275 */
   rumeurs: tableTiree(
     nommerChamps(proseAdressable(z.strictObject({
@@ -102,7 +104,6 @@ const champs = {
       ...META_PROSE,
       source: { label: 'Source' },
     }),
-    { champs: { foisLePrix: z.number().positive() }, meta: { foisLePrix: { label: 'Fois le prix de base', hint: 'Ce que paie l’acheteur d’une rumeur' } } },
   ),
 };
 
@@ -119,6 +120,7 @@ const doc = document(
     achat: { label: "Règles d'achat", hint: 'Barème de Marchandage, disponibilité, seuils de dégustation du vin' },
     vente: { label: 'Règles de vente', hint: 'Cible de production, bonus de Commerce, bradage, offre par richesse du lieu' },
     ragot: { label: 'Ragot', hint: 'Difficulté du Test de Ragot préalable à la vente' },
+    foisLePrixDesRumeurs: { label: 'Prix d’une rumeur', hint: 'Ce que paie l’acheteur d’une rumeur, en fois le prix de base' },
     rumeurs: { label: 'Rumeurs', hint: 'Table de tirage de rumeurs commerciales' },
   },
   { codex: { keys: ['landCargo'] }, edit: { object: 'unique' } },
