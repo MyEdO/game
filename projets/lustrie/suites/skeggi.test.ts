@@ -20,6 +20,8 @@ import {
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
 import { nombreDHommes } from '../../../src/engine/effectifs';
+import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { evalCondition } from '../../../src/engine/flowCore';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
@@ -68,7 +70,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     expect(toBrass(totalDesBourses([negociant])) - depart).toBeGreaterThanOrEqual(40 * PA_PER_CO);
   });
 
-  it('un tour passe la durée du réglage ; chaque levée échue lève une compagnie, sous son plafond, à un lieu que sa faction tient ou fréquente', () => {
+  it('un tour passe la durée du réglage ; chaque levée échue et ouverte lève une compagnie, sous son plafond, à un lieu que sa faction tient ou fréquente', () => {
     const avant = o.partie.etat();
     const reglage = contenu.reglageDuTour!;
     const tour = partie.jouerLeTour(o);
@@ -82,9 +84,10 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
       const echues = Math.floor(s.gameTime / periode) - Math.floor(avant.gameTime / periode);
       const siennes = (etat: typeof s) => etat.compagnies.filter((c) => c.faction === faction).length;
       const leveesSiennes = levees.filter((l) => l.faction === faction);
+      const fermee = levee!.when && !evalCondition(levee!.when, conditionCtxDe(s));
       // La levée tombe à la clôture du tour : une compagnie perdue dans la semaine a libéré sa place.
       const survivantes = siennes(s) - leveesSiennes.length;
-      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - survivantes));
+      expect(leveesSiennes.length, `levées de ${faction}`).toBe(fermee ? 0 : Math.min(echues, levee!.plafond - survivantes));
       expect(siennes(s), `compagnies de ${faction}`).toBeLessThanOrEqual(levee!.plafond);
       for (const { lieu } of leveesSiennes) {
         const p = s.worldMap!.places.find((x) => x.id === lieu)!;

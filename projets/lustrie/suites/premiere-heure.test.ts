@@ -8,6 +8,8 @@ import { enScene } from '../../../src/hote/enScene';
 import { t } from '../../../src/i18n';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, lieuDuGroupe, porteursEnVue } from '../../../src/noyau';
+import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { echoppesAchetables, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
@@ -219,10 +221,11 @@ describe('la première heure à Skeggi', () => {
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;
         }
-        const { places, routes } = PAQUET.worldMap!;
-        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => !places.find((p) => p.id === id)!.when);
+        const { routes } = PAQUET.worldMap!;
+        const connus = new Set(visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id));
+        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => connus.has(id));
         const { sorties } = enScene(s())!;
-        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu d’emblée`).toEqual([...voisins].sort());
+        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu`).toEqual([...voisins].sort());
         for (const { pos, nom } of sorties) expect(intentionDuClicDExploration(s(), pos, null)?.kind, `${lieu.id} : on marche jusqu’à la sortie de ${nom}`).not.toBe('refus');
         for (const service of (lieu.services ?? []).filter((x) => x.scene)) {
           const porte = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === service.id && !('dialogueId' in e && e.dialogueId))!;

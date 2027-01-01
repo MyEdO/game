@@ -1114,6 +1114,34 @@
     "sansArgent": true
   },
   {
+    "id": "tlaxtlan",
+    "type": "factions",
+    "label": "Tlaxtlan, la cité de la Lune",
+    "source": {
+      "book": "lustria",
+      "page": 100,
+      "note": "Lustria 44 l.5, l.23-25"
+    },
+    "maison": "Ses prêtres ne font pas tuer les étrangers (Lustria 44 l.25) ; ce qu’on y prend ne regarde qu’elle (Lustria 85 l.5) ; valeur d’adaptation MyEdO/game#8124.",
+    "traite": "accords",
+    "langue": "saurien",
+    "sansArgent": true
+  },
+  {
+    "id": "axlotl",
+    "type": "factions",
+    "label": "Les gardiens d’Axlotl",
+    "source": {
+      "book": "lustria",
+      "page": 97,
+      "note": "Lustria 42 l.71-73 ; Lustria 29 l.35"
+    },
+    "maison": "Des Skinks caméléons y veillent sur quatre Mages-Prêtres ; ce qu’on y prend ne regarde qu’eux (Lustria 85 l.5) ; valeur d’adaptation MyEdO/game#8124.",
+    "traite": "accords",
+    "langue": "saurien",
+    "sansArgent": true
+  },
+  {
     "id": "orcs-sauvages-de-lustrie",
     "type": "factions",
     "label": "Les Orcs sauvages",
@@ -1996,5 +2024,81 @@
         "attitude": "hostile"
       }
     ]
+  },
+  {
+    "id": "harkon",
+    "type": "factions",
+    "label": "Luthor Harkon",
+    "source": {
+      "book": "lustria",
+      "page": 66,
+      "note": "Lustria 29 l.25-37"
+    },
+    "maison": "En guerre avec Axlotl, qui lui barre la Qurvesa (Lustria 29 l.33), et avec qui s’allie contre lui ; sa marche vers Santa Magritta est une valeur d’adaptation MyEdO/game#8124.",
+    "relations": [
+      {
+        "faction": {
+          "id": "axlotl"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "tlaxtlan"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "reseau-skink-d-hexoatl"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "santa-magritta"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "volontaires-contre-harkon"
+        },
+        "attitude": "guerre"
+      }
+    ]
+  },
+  {
+    "id": "santa-magritta",
+    "type": "factions",
+    "label": "Santa Magritta",
+    "source": {
+      "book": "lustria",
+      "page": 76,
+      "note": "Lustria 33 l.65"
+    },
+    "maison": "Sa garde et son gouverneur, qui reçoit les pirates comme ceux qui les chassent ; valeur d’adaptation MyEdO/game#8124."
+  },
+  {
+    "id": "pointe-de-la-lustrie",
+    "type": "factions",
+    "label": "La garnison de la Pointe de la Lustrie",
+    "source": {
+      "book": "lustria",
+      "page": 81,
+      "note": "Lustria 35 l.95"
+    },
+    "maison": "Les gardes maritimes du port ouvert aux étrangers ; valeur d’adaptation MyEdO/game#8124."
+  },
+  {
+    "id": "volontaires-contre-harkon",
+    "type": "factions",
+    "label": "Les volontaires contre Harkon",
+    "source": {
+      "book": "lustria",
+      "page": 66,
+      "note": "Lustria 29 l.33-37"
+    },
+    "maison": "Ceux qui ont promis de se battre à Axlotl ou à Santa Magritta ; valeur d’adaptation MyEdO/game#8124."
   }
 ]

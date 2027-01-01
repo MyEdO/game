@@ -18,6 +18,7 @@ import {
   noeudsDuLieu,
   objectifsDeLOffre,
   orDeLaPartie,
+  refCouvre,
   regionDe,
   servicesDuLieu,
   toDate,
@@ -37,7 +38,7 @@ import { contenu, partie } from './skeggi';
  *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tenait un
  *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129) ; les combats par paire de factions, en ville et hors de la
  *  ville, et les bras de fer (`combatsEtBrasDeFer`, MyEdO/game#7191) ; les contrats nés d'un besoin que remplit une
- *  compagnie de l'IA (`contratsRemplisParLIA`, MyEdO/game#7007). */
+ *  compagnie de l'IA (`contratsRemplisParLIA`, MyEdO/game#7007) ; le plus haut cran que Luthor Harkon atteint (`cranDeHarkon`, MyEdO/game#8124). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -57,6 +58,7 @@ export interface ReleveDeLaTranche {
   readonly combats: readonly CombatsDeLaPaire[];
   readonly brasDeFer: number;
   readonly contratsRemplisParLIA: number;
+  readonly cranDeHarkon: number;
 }
 
 /** Les combats d'une paire de factions (`paire`, dans l'ordre alphabétique ; `—` : une compagnie sans faction) : en ville
@@ -106,6 +108,18 @@ export function contratsRemplisParLIA(s: EtatDeJeu, compagnies: ReadonlySet<stri
     (fait.genre === 'contrat-offert' && r < rang ? [...affiches.get(cleDeLOffre(fait.lieu.id, fait.etablissement.id, fait.contrat.id)) ?? []] : [])));
   return s.faitsDuTour.filter(({ rang, fait }) => fait.genre === 'objectif-rempli' && fait.porteur !== undefined && fait.porteur.id !== s.compagnieDuGroupe
     && compagnies.has(fait.porteur.id) && posesAvant(rang).has(fait.objectif.id)).length;
+}
+
+/** La faction de Luthor Harkon (`skeggi.ts`). */
+const HARKON = { id: 'harkon' } as const;
+
+/** Le rang du plus haut cran de la politique de Luthor Harkon (`ReglageDuTour.politiques`, du dernier choix au premier) lu sur l'archive des faits de `s`, de
+ *  bas en haut et chacun né d'un fait `politique` ; -1 dès qu'un cran en saute un, hors du retour au premier ; le premier écrit part de celui
+ *  du premier tour. MyEdO/game#8124 */
+export function cranDeHarkon(s: Pick<EtatDeJeu, 'faitsDuTour' | 'reglageDuTour'>): number {
+  const crans = (s.reglageDuTour?.politiques?.[HARKON.id] ?? []).map((c) => c.valeur).reverse();
+  const rangs = s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'politique' && refCouvre(HARKON, fait.faction) ? [crans.indexOf(fait.choix.id)] : []));
+  return rangs.every((r, i) => r === 0 || r <= (rangs[i - 1] ?? r) + 1) ? Math.max(0, ...rangs) : -1;
 }
 
 /** Les nœuds de la carte de `s` (`noeudsDuLieu`). */
@@ -164,7 +178,7 @@ function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pi
 /** Le jugement d'une ligne du critère sous des graines. */
 type EtatDeLaLigne = 'tenue' | 'hors-borne';
 
-/** Les seize lignes du critère, chacune avec la part des graines qui doit la tenir et sa lecture :
+/** Les lignes du critère, chacune avec la part des graines qui doit la tenir et sa lecture :
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
  *  porteur du 2026-12-15 ; Contrat et Ventes, réglées sur la mesure de MyEdO/game#7402. */
 export const BORNES = [
@@ -199,6 +213,7 @@ export const BORNES = [
   },
   { libelle: 'Combats en ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.enVille, 0)], tient: () => true } },
   { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
+  { libelle: 'Harkon, sans joueur', borne: 'cran par cran, jusqu’à « marcher » au moins', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.cranDeHarkon], tient: (v: number) => v >= 3 } },
   { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
   { libelle: 'Durée (s de référence)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
   { libelle: 'Sauvegarde (o)', borne: 'moins de 500 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 500_000 } },
@@ -288,6 +303,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       graine, compagniesActives, orTotal, pnjASkeggi, duree, etalon: etalon / tours, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
       ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
       contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys()), affiches),
+      cranDeHarkon: cranDeHarkon(fin),
     };
   } finally {
     o.partie.fermer();

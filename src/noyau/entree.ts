@@ -7,6 +7,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { idsDuNoeud } from '../engine/disease';
 import type { TriggeredEffect } from '../engine/flowCore';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { collecteDeLaFiche } from '../engine/fichesFigees';
 import { gesteFerme } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
@@ -32,10 +33,14 @@ import { effectSourcesOf } from './triggeredEffects';
 /** Ce que lit le refus d'entrer : le groupe, l'heure et ceux dont le destin se décide. */
 type EtatDuSeuil = Pick<Jeu, 'party' | 'gameTime' | 'campaignNarratif' | 'pendingFateSave' | 'fateSaveQueue'> & Partial<CatalogueDeLaPartie>;
 
+/** Les effets de `h` à l'entrée d'un lieu, lus une fois d'une fiche figée (`collecteDeLaFiche`). */
+const effetsDuSeuil = (s: EtatDuSeuil, h: Combatant): TriggeredEffect[] => collecteDeLaFiche(h, 'seuil', catalogueDu(s), () =>
+  effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), undefined, catalogueDu(s), 'onAvantDEntrer').flatMap(({ effects }) => effects.filter((e) => e.trigger === 'onAvantDEntrer')));
+
 /** Ceux de `qui`, le groupe d'office, que leur entrée dans un lieu de nature `entree` éprouve, chacun avec ses effets. */
 const eprouvesPar = (s: EtatDuSeuil, entree: NatureDEntree, qui: readonly Combatant[] = s.party): { h: Combatant; effets: TriggeredEffect[] }[] =>
   qui.filter((h) => !h.dead && !attendSonDestin(s, h)).flatMap((h) => {
-    const effets = effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), undefined, catalogueDu(s)).flatMap(({ effects }) => effects.filter((e) => e.trigger === 'onAvantDEntrer' && e.entree === entree));
+    const effets = effetsDuSeuil(s, h).filter((e) => e.entree === entree);
     return effets.length ? [{ h, effets }] : [];
   });
 

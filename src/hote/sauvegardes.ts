@@ -9,6 +9,9 @@
  * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save,
  * l'écriture rend `false`.
  *
+ * LA CAMPAGNE LIVRÉE (MyEdO/game#8124) : une save dont la campagne (`campaignDoc`) est celle que le jeu livre n'en garde que
+ * l'`id`, et la lecture la reprend du jeu ; une autre l'emporte entière, comme le fichier que le joueur exporte.
+ *
  * LES ZONES (#3009, `zonesDesSauvegardes`) : chaque emplacement en entité, avec le bouton qui le charge
  * (`{ charger }`) et celui qui y écrit la partie ouverte (`{ sauvegarder }`), que le noyau refuse (`refusDeSauvegarde`).
  */
@@ -31,6 +34,8 @@ import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
+import { poseLue } from './memoireDesGestes';
+import { ecartDeJson } from '../lib/ecartDeJson';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
@@ -48,9 +53,9 @@ export const HALTE_SLOT = 'halte' as const;
 export type AnySlot = SaveSlot | typeof AUTO_SLOT | typeof HALTE_SLOT;
 
 /** Le jeu qui écrit et lit ses sauvegardes, que pose l'hôte de son projet : son `id`, que portent ses clés de stockage,
- *  et le format du contenu de son projet (`lireSave`). Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
+ *  le format du contenu de son projet (`lireSave`) et les campagnes qu'il livre. Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
  *  MyEdO/game#5306 */
-export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
+export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu' | 'campagnes'> {
   readonly id: string;
 }
 
@@ -85,10 +90,33 @@ export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: 
   return prendreLeTemoin(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES) ?? [];
 }
 
+/** La campagne que le jeu `jeu` livre sous l'`id` de `campaignDoc`, telle qu'une partie neuve la porte ; `undefined` : aucune. */
+const campagneLivree = (jeu: JeuQuiSauvegarde, campaignDoc: { projet?: { id: string } | null } | null): unknown => {
+  const campagne = jeu.campagnes?.find((c) => c.id === campaignDoc?.projet?.id);
+  return campagne && poseLue(campagne).campaignDoc;
+};
+
+/** Le texte de la save `save` au stockage du jeu `jeu` : de la campagne qu'il livre, l'`id` seul. */
+function texteDeLaSauvegarde(jeu: JeuQuiSauvegarde, save: SaveGame): string {
+  const { campaignDoc } = save.data, livree = campagneLivree(jeu, campaignDoc);
+  return JSON.stringify(livree && !ecartDeJson(livree, campaignDoc) ? { ...save, data: { ...save.data, campaignDoc: { projet: campaignDoc?.projet } } } : save);
+}
+
+/** Le texte `brut` d'un emplacement du jeu `jeu`, sa campagne reprise du jeu quand il n'en garde que l'`id` ; vide quand
+ *  le jeu ne la livre plus. */
+function texteEntier(jeu: JeuQuiSauvegarde, brut: string): string {
+  let lu: { data?: { campaignDoc?: { projet?: { id: string } | null; scenes?: unknown } | null } } | null;
+  try { lu = JSON.parse(brut) as typeof lu; } catch { return brut; }
+  const campaignDoc = lu?.data?.campaignDoc;
+  if (!campaignDoc?.projet || campaignDoc.scenes) return brut;
+  const livree = campagneLivree(jeu, campaignDoc);
+  return livree ? JSON.stringify({ ...lu, data: { ...lu?.data, campaignDoc: livree } }) : '';
+}
+
 /** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
  *  `false`). */
 export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, save: SaveGame): boolean {
-  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), JSON.stringify(save));
+  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), texteDeLaSauvegarde(jeu, save));
 }
 
 /** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, lue
@@ -97,7 +125,7 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot));
   if (brut == null) return null;
   const catalogue = composerLeJeu(jeu.composition);
-  const lu = lireSave(brut, jeu.formatDuContenu, catalogue);
+  const lu = lireSave(texteEntier(jeu, brut), jeu.formatDuContenu, catalogue);
   if (typeof lu !== 'string') return lu;
   retirerLaSauvegarde(stockage, jeu, slot);
   temoigner(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES, [{ slot, cause: lu }]);

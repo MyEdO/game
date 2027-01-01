@@ -810,7 +810,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
-    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction.id;
+    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction?.id;
     case 'lieuxTenus': {
       const faction = ctx.monde && (cond.faction?.id ?? factionDuGroupe(ctx.monde));
       if (!ctx.monde || faction === undefined) return false;

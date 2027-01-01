@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { bateauxDeLaRoute } from '../bateauDuVoyage';
 import { compagnieParId } from '../compagnies';
-import { cadreDe, enVille, otherEnd, routesConnues } from '../worldMap';
+import { enVille, otherEnd, routesConnues, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { conditionCtxDe } from '../bourseFlow';
 import { refusDEntrer } from '../entree';
@@ -62,11 +62,12 @@ export const devisDeMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: 
   devisDeTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour, bateau }, aPied);
 
 /** La compagnie `id` marche-t-elle par la route `route` jusqu'à `vers` sans prendre le tour : ses deux bouts d'une même
- *  région à plan (`cadreDe`), en ville (`enVille`), hors du site de son expédition, que le tour visite
+ *  ville (`villeDuLieu`), aux seuls milieux de ville (`enVille`), hors du site de son expédition, que le tour visite
  *  (`Compagnie.pilotage.expedition`). Valeur maison du tour. PUR. MyEdO/game#7024 */
 export function marcheSurLeChamp(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, route: MapRoute, vers: IdDeLieu): boolean {
   const expedition = compagnieParId(s, id)?.pilotage?.expedition;
-  return cadreDe(s.worldMap, { route: route.id }) !== null && [route.a.id, route.b.id].every((lieu) => enVille(s.worldMap, { lieu }, catalogueDu(s)))
+  const ville = villeDuLieu(s.worldMap, route.a.id);
+  return ville !== undefined && ville === villeDuLieu(s.worldMap, route.b.id) && [route.a.id, route.b.id].every((lieu) => enVille(s.worldMap, { lieu }, catalogueDu(s)))
     && !(expedition && !expedition.visitee && expedition.site === vers);
 }
 

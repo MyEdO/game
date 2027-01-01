@@ -1425,6 +1425,8 @@ export const refus = {
   'refus.leveeFactionInconnue': 'la faction « {faction} » est absente du catalogue',
   'refus.politiqueInconnue': 'la politique de la faction « {faction} » prend la valeur « {valeur} », que l’état qui la garde au narratif ne déclare pas ou qu’un autre choix prend déjà',
   'refus.politiqueCondition': 'la politique de la faction « {faction} » donne au choix « {valeur} » une condition illisible',
+  'refus.politiqueConduite': 'la politique de la faction « {faction} » mène au choix « {valeur} » vers le lieu « {lieu} », absent de la carte',
+  'refus.leveeCondition': 'la levée de la faction « {faction} » attend une condition illisible',
   'refus.politiqueButs': 'la politique de la faction « {faction} » donne au choix « {valeur} » des buts refusés : {raison}',
   'refus.politiqueSansRepli': 'la politique de la faction « {faction} » n’a pas de dernier choix toujours recevable',
   'refus.leveeProfilInconnu': 'le profil « {profil} » de la faction « {faction} » n’est pas déclaré par le jeu',

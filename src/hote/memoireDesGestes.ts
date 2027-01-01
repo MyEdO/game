@@ -58,8 +58,8 @@ export interface DepartRetenu {
 const poseParLeJeu = (campagne: BuiltinCampaign): Record<(typeof DU_PAQUET)[number], unknown> =>
   JSON.parse(JSON.stringify(campagneEnPartie(campagne))) as ReturnType<typeof poseParLeJeu>;
 
-/** `poseParLeJeu`, une fois par campagne : l'écart d'un départ le lit sans l'emporter (`ecartDeJson`). */
-const poseLue = memoParIdentite(poseParLeJeu);
+/** `poseParLeJeu`, une fois par campagne : à lire, jamais à emporter. */
+export const poseLue = memoParIdentite(poseParLeJeu);
 
 /** Le départ de la sauvegarde `save`, sous les campagnes `campagnes` du jeu. */
 function departDe(save: SaveGame, campagnes: readonly BuiltinCampaign[]): DepartRetenu {

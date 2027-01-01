@@ -12,6 +12,7 @@ import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';
 import type { EquipeDeRepaire } from '../equipes';
 import type { ButsDuProfil } from '../profilsDeCompagnie';
+import type { Conduite } from '../../data/schemas/grammaire/campagne';
 import type { Condition } from '../../data/schemas/grammaire/mecanique/conditions';
 import type { TermeDeBareme } from '../../engine/modeleDeProgression';
 import type { EffectifDuLieu } from '../../data/schemas/grammaire/effectif';
@@ -86,8 +87,9 @@ export interface TourDeCampagne {
 /** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme, en jours ou
  *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`) ; `puis`, les ops jouées sur son premier
  *  membre ; `cachee`, elle se cache (`Compagnie.cachee`), là où le sort la pose ; `transfugeDe`, elle n'engage personne :
- *  un membre d'une compagnie de cette faction la forme (`transfuge`). MyEdO/game#5959 ; MyEdO/game#7467 */
-export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; puis?: readonly GameOp[]; cachee?: true; transfugeDe?: Id<'faction'> }
+ *  un membre d'une compagnie de cette faction la forme (`transfuge`) ; `when`, elle ne lève que sous cette Condition, et la politique de
+ *  sa faction se suit sans bande (`suivreLesPolitiques`). MyEdO/game#5959 ; MyEdO/game#7467 ; MyEdO/game#8124 */
+export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; when?: Condition; puis?: readonly GameOp[]; cachee?: true; transfugeDe?: Id<'faction'> }
 
 /** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
  *  MyEdO/game#6501 */
@@ -102,8 +104,9 @@ export interface Pretendant { faction: Id<'faction'>; profil: IdDeProfil; label:
 export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil; label: string; de: readonly Id<'faction'>[] }
 
 /** Un choix de politique : sa valeur de l'état, quand il se prend (`siMenacee`, un hostile à l'un des lieux de la faction ou en marche vers
- *  lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens). MyEdO/game#8011 */
-export interface ChoixDePolitique { valeur: string; urgent?: true; siMenacee?: true; when?: Condition; buts?: Readonly<Partial<Record<IdDeProfil, ButsDuProfil>>> }
+ *  lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens) ; `conduite`, ce que ses compagnies
+ *  visent d'abord, comme par un objectif (`Conduite`). MyEdO/game#8011 ; MyEdO/game#8124 */
+export interface ChoixDePolitique { valeur: string; urgent?: true; siMenacee?: true; when?: Condition; buts?: Readonly<Partial<Record<IdDeProfil, ButsDuProfil>>>; conduite?: Conduite }
 
 /** La politique d'une faction : ses choix dans leur ordre de préférence, le dernier toujours recevable ; un état de campagne la garde (`etatDePolitique`). MyEdO/game#8011 */
 export type PolitiqueDeFaction = readonly ChoixDePolitique[];

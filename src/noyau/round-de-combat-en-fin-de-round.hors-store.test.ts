@@ -37,7 +37,15 @@ const ETAT_TEMOIN = {
     },
   ],
 } as const;
-poserLeDataset('etats', (livre) => [...livre, ETAT_TEMOIN as never]);
+/** L'État qui blesse son porteur, puis se retire, dans le même Round. */
+const QUI_BLESSE = 'temoin-qui-blesse';
+const ETAT_QUI_BLESSE = {
+  ...ETAT_TEMOIN, id: QUI_BLESSE, source: { book: 'core-rulebook-5e', page: 1 }, effects: [
+    { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }] } } },
+    { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: QUI_BLESSE }, value: 1 }] } } },
+  ],
+};
+poserLeDataset('etats', (livre) => [...livre, ETAT_TEMOIN as never, ETAT_QUI_BLESSE as never]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -87,5 +95,22 @@ describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule
     expect(collectRoundEndTestSteps(banc.getState, porteur())).toEqual([]);
     finDuRound();
     expect(porte()).toBe(false);
+  });
+});
+
+describe('hors combat au cœur 5e, un État qui met un héros à 0 Blessure puis se retire (CRB 038 l.77)', () => {
+  it('ne reste jamais porté à zéro pion, la Blessure critique de ce Round eût-elle réécrit la fiche du héros', () => {
+    const blesses = Array.from({ length: 30 }, (_, graine) => {
+      banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+      banc.getState().ensemencerLeTirage(graine + 1);
+      const heros = { ...heroDuDuel(), aiControlled: true };
+      heros.wounds = { ...heros.wounds, current: 1 };
+      applyOps(heros, [{ op: 'condition', id: { id: QUI_BLESSE }, value: 1 }], { auteurId: null, idNeuf: banc.getState().forgerUnId, catalogue: banc.getState().catalogue });
+      banc.setState({ party: [heros] });
+      banc.getState().avancerLeTemps(TIME_COST.combatRound);
+      return banc.getState().party[0];
+    });
+    expect(blesses.some((c) => c.traumas?.some((s) => s.recoveryDays != null)), 'prémisse : une graine donne une fracture, dont le dé réécrit la fiche').toBe(true);
+    expect(blesses.flatMap((c) => c.conditions.filter((x) => x.value <= 0))).toEqual([]);
   });
 });

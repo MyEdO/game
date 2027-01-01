@@ -66,7 +66,7 @@ function parInstance(sources: Iterable<TriggerSource>): Map<string, TriggerSourc
 
 /** Les sources d'effets `onHorloge` de `h`, par instance (`parInstance`). */
 const sourcesACadence = ({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> =>
-  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue))
+  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue, 'onHorloge'))
     .filter((s) => s.effects.some((e) => e.trigger === 'onHorloge')));
 
 /** La coque du trajet, celle qu'elle a mise à l'eau (`TravelPlan.aLEau`), et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
@@ -266,10 +266,10 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  */
 export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[], now = get().gameTime): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
-  const resolveTrapping = objetDuNarratif(get().campaignNarratif);
+  const { campaignNarratif, catalogue } = get();
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
-    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
+    if (!effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue, 'onWake').some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
     lines.push(...fireTriggers(get, h, 'onWake', { set, now }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;

@@ -29,7 +29,7 @@ export function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi
   const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, reprise: neuve(graine) });
   try {
     j.prendre(id, null);
-    return jouer(j, j.o.partie.etat);
+    return jouer(j, () => j.o.partie.etat());
   } finally {
     j.o.partie.fermer();
   }

@@ -40,7 +40,7 @@ import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
 import { constructionsDebout } from '../engine/constructions';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
-import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -574,10 +574,10 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
 
-/** La région à plan la plus proche du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune
- *  ville. DSLF 059 l.5 */
+/** La ville du lieu `lieu` sur la carte `carte` : la plus proche région à plan (`villesDe`) qui ne s'étend pas au-delà d'une
+ *  localité (`Region.etendue`) ; `undefined` : il n'est dans aucune ville. DSLF 059 l.5 ; MyEdO/game#8124 */
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
-  villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
+  villesDe(carte?.regions ?? [], regionDe(carte, { lieu })).find((r) => r.etendue === undefined || r.etendue === 'localite')?.id;
 
 /** Les lieux de la même ville que le lieu `lieu` (`villeDuLieu`), lui compris ; lui seul hors de toute ville. PUR. */
 export function lieuxDeLaVille(carte: WorldMap | null | undefined, lieu: IdDeLieu): MapPlace[] {
@@ -1052,9 +1052,10 @@ export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
 
 /** Les distances depuis le nœud `depart` (Dijkstra sur les arcs `voisins(noeud)`, chacun vers son nœud à son coût,
  *  nœuds égaux à distance pris par id), l'arc d'entrée de chaque nœud atteint (`precedent`) et l'arc du premier pas vers
- *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites`. PUR. */
+ *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites` ; sous `arrivee`, le parcours s'arrête à elle, les nœuds plus
+ *  lointains restant provisoires. PUR. */
 export function distancesDepuis<N extends string, A>(
-  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(),
+  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(), arrivee?: N,
 ): { distance: Map<N, number>; precedent: Map<N, A>; premierPas: Map<N, A> } {
   const distance = new Map<N, number>([[depart, 0]]);
   const precedent = new Map<N, A>();
@@ -1066,7 +1067,7 @@ export function distancesDepuis<N extends string, A>(
       if (atteints.has(noeud)) continue;
       if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && noeud < ici)) ici = noeud;
     }
-    if (ici === undefined) return { distance, precedent, premierPas };
+    if (ici === undefined || ici === arrivee) return { distance, precedent, premierPas };
     atteints.add(ici);
     for (const { noeud: la, cout, arc } of voisins(ici)) {
       const d = distance.get(ici)! + cout;

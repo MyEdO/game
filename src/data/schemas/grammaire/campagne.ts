@@ -108,6 +108,7 @@ export const conduiteSchema = nommerChamps(z.strictObject({
   } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
   lieu: ref(LIEUX_DU_PROJET).optional(),
 }), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } });
+export type Conduite = z.output<typeof conduiteSchema>;
 
 /** Une étape d'une Ambition (`ambitionSchema`) : son id, unique parmi les étapes de toutes les Ambitions de la partie
  *  (`raffineNarratif`), sa prose, la Condition qui la solde, relue au contexte de son porteur

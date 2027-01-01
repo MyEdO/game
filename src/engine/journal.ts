@@ -645,6 +645,8 @@ type RefusPourLAuteur =
   | { motif: 'politiqueInconnue'; faction: string; valeur: string }
   | { motif: 'politiqueSansRepli'; faction: string }
   | { motif: 'politiqueCondition'; faction: string; valeur: string }
+  | { motif: 'politiqueConduite'; faction: string; valeur: string; lieu: string }
+  | { motif: 'leveeCondition'; faction: string }
   | { motif: 'politiqueButs'; faction: string; valeur: string; raison: RaisonDuRefus }
   | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'equipeSansPoste'; sorte: string; poste: string }

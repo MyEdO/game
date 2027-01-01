@@ -243,10 +243,10 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → maladie mortelle → mutations →
- * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. Sous `pour`, les règles optionnelles sans ce déclencheur s'omettent. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue = catalogueDuProcessus(), pour?: TriggeredEffect['trigger'],
 ): TriggerSource[] {
   if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
   const out: TriggerSource[] = [];
@@ -283,10 +283,8 @@ export function effectSourcesOf(
   // LRCC 65 l.84
   const tueuse = actor.deces?.genre === 'maladie' ? entreeDe('maladies', actor.deces.maladieId, cat) : undefined;
   if (tueuse?.aLaMort) out.push({ effects: withSource([{ trigger: 'onDeath', on: 'soi', flow: tueuse.aLaMort }], { kind: 'maladie', id: tueuse.id }), cap: 1, key: `maladie:${tueuse.id}`, label: tueuse.label });
-  // Mutations de Corruption — leurs `effects` sont lus AU REGISTRE (`findMutationById`), jamais sur
-  // l'instance portée : `c.mutations` est une copie GELÉE au tirage, une mutation maison (hors
-  // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
-  // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
+  // Mutations : leurs `effects` se lisent au registre, `c.mutations` en est une copie gelée au tirage ; insérées entre symptômes et
+  // États, source non-statut, dans l'ordre de `c.mutations`.
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   out.push(...sourcesDesEffetsActifs(actor, cat));
   // DPG 34 l.277, l.331, l.355 ; HEPG 37 l.115
@@ -297,7 +295,7 @@ export function effectSourcesOf(
   for (const j of jaugesTenues(actor, cat)) if (j.effects?.length) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
   const voie = excesDeProfondeur(actor, cat) > 0 ? entreeDe('voiesDeDeplacement', voieDePlongee(actor.creatureId, cat), cat) : undefined;
   if (voie?.pression) out.push({ effects: withSource(voie.pression.effects, { kind: 'voieDeDeplacement', id: voie.id }), cap: 1, key: `voie:${voie.id}`, label: voie.label }); // DPG 30 l.119
-  out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourceDeLaFoi(actor, cat), ...sourceDesPenitences(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
+  out.push(...sourcesDesRegles(actor, cat, pour), ...sourceDeLaMotivation(actor, cat), ...sourceDeLaFoi(actor, cat), ...sourceDesPenitences(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
 
@@ -308,16 +306,19 @@ const aSaPeriode = (tousLes: TriggeredEffect['tousLes'], rounds: number | undefi
 
 /** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, à leur période (`aSaPeriode`), leur
  *  provenance tamponnée à la pose. LRCC 23 l.245 ; CRB 065 l.56 */
-export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => {
-    const effects = effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? (e.effects ?? []).filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
+export function sourcesDesEffetsActifs(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  if (!actor.activeEffects?.some((e) => e.effects?.length)) return [];
+  const agissants = new Set(effetsAgissants(actor)), ecoule = quiSEcoule(actor);
+  return actor.activeEffects.flatMap((e, i) => {
+    const effects = e.effects?.length && agissants.has(e) && ecoule.effet(e) ? e.effects.filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
     return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
   });
+}
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
-function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
+function sourcesDesRegles(actor: Combatant, cat: Catalogue, pour: TriggeredEffect['trigger'] | undefined): TriggerSource[] {
   if (!estPersonnageJoueur(actor)) return [];
-  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && regleActive(r.id, cat) === true
+  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.some(({ trigger }) => pour === undefined || trigger === pour) && regleActive(r.id, cat) === true
     ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
 }
 
@@ -1229,7 +1230,7 @@ export function jouerLIssueDuTest(
   lancerLesDureesEnAttente(a, teste.characteristic ?? entreeDe('skills', teste.skill?.id, cat)?.characteristic);
   if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
-  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere];
+  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat, trigger).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere];
   issueEnCours = true;
   try {
     const ctx = { issue: opts.issue, test: opts.jet, set: opts.set, enLigne: opts.enLigne };

@@ -10,7 +10,8 @@ import {
   AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, fichierDeLaSauvegarde, HALTE_SLOT, lireLaSauvegarde, momentReel, ouGarder, prendreLesRetraitsDeSauvegardes,
   retirerLaSauvegarde, sauvegardeDuFichier, sauvegardesEnScene, zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes,
 } from './sauvegardes';
-import { etatInitialDuJeu, heureImperiale, jourImperial, snapshotSave, toDate, type SaveGame } from '../noyau/index';
+import { campagneDuPaquet, campagneEnPartie, etatInitialDuJeu, heureImperiale, jourImperial, snapshotSave, toDate, type SaveGame } from '../noyau/index';
+import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import type { Stockage } from '../lib/stockage';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 
@@ -22,6 +23,35 @@ const JEU: JeuQuiRelitSesSauvegardes = { id: 'jeu-de-test', formatDuContenu: nul
 
 const save = (): SaveGame => snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-10-27T00:00:00.000Z');
 const autreFormat = (): string => JSON.stringify({ ...save(), version: 'autre-format' });
+
+describe('la campagne que le jeu livre (MyEdO/game#8124)', () => {
+  const campagne = campagneDuPaquet(paquetDeTest, 'paquet-de-test.json');
+  const LIVRE: JeuQuiRelitSesSauvegardes = { ...JEU, campagnes: [campagne] };
+  const enCampagne = (): SaveGame => JSON.parse(JSON.stringify(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), campaignDoc: campagneEnPartie(campagne).campaignDoc }), '2026-10-27T00:00:00.000Z'))) as SaveGame;
+  const texte = (s: Stockage) => s.getItem(cleDEmplacement(LIVRE, 1))!;
+
+  it('l’emplacement n’en garde que l’id, et la lecture rend la save entière', () => {
+    const s = stockageEnMemoire();
+    expect(ecrireLaSauvegarde(s, LIVRE, 1, enCampagne())).toBe(true);
+    expect((JSON.parse(texte(s)) as SaveGame).data.campaignDoc).toEqual({ projet: { id: campagne.id } });
+    expect(lireLaSauvegarde(s, LIVRE, 1)).toEqual(enCampagne());
+  });
+
+  it('une campagne que le jeu ne livre pas telle quelle se garde et se relit entière', () => {
+    const s = stockageEnMemoire();
+    const autre = enCampagne();
+    autre.data.campaignDoc!.scenes[0].label = 'Une autre scène';
+    expect(ecrireLaSauvegarde(s, LIVRE, 1, autre)).toBe(true);
+    expect(lireLaSauvegarde(s, LIVRE, 1)).toEqual(autre);
+  });
+
+  it('une save dont le jeu ne livre plus la campagne est jetée, et son retrait témoigné', () => {
+    const s = stockageEnMemoire();
+    ecrireLaSauvegarde(s, LIVRE, 1, enCampagne());
+    expect(lireLaSauvegarde(s, { ...LIVRE, campagnes: [] }, 1)).toBeNull();
+    expect(prendreLesRetraitsDeSauvegardes(s, LIVRE)).toEqual([{ slot: 1, cause: 'illisible' }]);
+  });
+});
 
 describe('les emplacements de sauvegarde sur un stockage', () => {
   it('écrire puis lire rend la save ; retirer vide l’emplacement', () => {

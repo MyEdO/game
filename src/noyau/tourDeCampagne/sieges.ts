@@ -41,7 +41,7 @@ export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie
  *  non, sans rencontre en attente (`termeDUneBande`, MyEdO/game#7432), sous une fenêtre autre que l'écran du lieu qui tient
  *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, le site du
  *  groupe ouvert, la compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
- *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
+ *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie que le noyau ne pilote pas (`Compagnie.pilotage`) dont la
  *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
  *  avec son refus ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
 export function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
@@ -60,7 +60,7 @@ export function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
   if (enAttente.length) return { motif: 'ordresAttendus', sieges: enAttente.map((siege) => nomDuSiege(s.net, siege)) };
   const { ordres } = s.tourDeCampagne!;
   for (const c of s.compagnies) {
-    const ordre = ordres[c.id];
+    const ordre = c.pilotage ? undefined : ordres[c.id];
     const marche = ordre && marcheOrdonnee(s, c.id, ordre);
     const refus = marche ? refusDeLaMarche(s, c.id, marche.route, marche.depuis.lieu, marche.mode, marche.heuresParJour, undefined, marche.devis.bateau?.uid)
       : ordre && c.position && quitteLeCamp(ordre) ? refusDeSortir(s, c.id, c.position.lieu, ordre.lieu) : null;

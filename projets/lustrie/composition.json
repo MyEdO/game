@@ -218,6 +218,1367 @@
   }
  },
  "livre": {
+  "especesCrb.json": [
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-bjornling-norse",
+    "label": "Humains (Bjornling Norse)",
+    "source": {
+     "book": "mer-des-griffes",
+     "page": 56,
+     "note": "Chapitre 07, ligne 224"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "norse"
+     }
+    ],
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     },
+     {
+      "id": "langue",
+      "spec": "wastelander"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "metier",
+      "choix": true
+     },
+     {
+      "id": "natation"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "ramer"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "savoir",
+      "spec": "norsca"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     },
+     {
+      "id": "evaluation"
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "guerrier-ne"
+       },
+       {
+        "id": "pied-marin"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "pecheur"
+       },
+       {
+        "id": "seigneur-de-guerre"
+       }
+      ]
+     },
+     {
+      "id": "resistance",
+      "spec": "chaos"
+     },
+     {
+      "pick": 2,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-sarl-norse",
+    "label": "Humains (Sarl Norse)",
+    "source": {
+     "book": "mer-des-griffes",
+     "page": 56,
+     "note": "Chapitre 07, ligne 224"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "norse"
+     }
+    ],
+    "skills": [
+     {
+      "id": "chevaucher",
+      "spec": "cheval"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "langue",
+      "spec": "gospodarin"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     },
+     {
+      "id": "metier",
+      "choix": true
+     },
+     {
+      "id": "natation"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "ramer"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "savoir",
+      "spec": "norsca"
+     },
+     {
+      "id": "soin-aux-animaux"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "cavalier-emerite"
+       },
+       {
+        "id": "pied-marin"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "claquer-le-fouet"
+       },
+       {
+        "id": "loup-de-mer"
+       }
+      ]
+     },
+     {
+      "id": "resistance",
+      "spec": "corruption"
+     },
+     {
+      "pick": 2,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-skaeling-norse",
+    "label": "Humains (Skaeling Norse)",
+    "source": {
+     "book": "mer-des-griffes",
+     "page": 56,
+     "note": "Chapitre 07, ligne 224"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "norse"
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "deux-mains"
+     },
+     {
+      "id": "divertissement",
+      "spec": "narration"
+     },
+     {
+      "id": "savoir",
+      "spec": "khorne"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     },
+     {
+      "id": "langue",
+      "spec": "wastelander"
+     },
+     {
+      "id": "natation"
+     },
+     {
+      "id": "ramer"
+     },
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "charge-berserk"
+       },
+       {
+        "id": "fuite"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "determine"
+       },
+       {
+        "id": "insignifiant"
+       }
+      ]
+     },
+     {
+      "id": "resistance",
+      "spec": "chaos"
+     },
+     {
+      "pick": 2,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-tileens",
+    "label": "Humains (Tiléens)",
+    "source": {
+     "book": "aux-armes",
+     "page": 55,
+     "note": "Chapitre 05, lignes 122 à 124"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "tileen"
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "arabien"
+     },
+     {
+      "id": "langue",
+      "spec": "estalien"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "projectiles",
+      "spec": "arbalete"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "ergoteur"
+       },
+       {
+        "id": "pecheur"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "affable"
+       },
+       {
+        "id": "imperturbable"
+       }
+      ]
+     },
+     {
+      "pick": 3,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-nordland",
+    "label": "Humains (Nordland)",
+    "source": {
+     "book": "middenheim",
+     "page": 153
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     }
+    ],
+    "skills": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "norse"
+     },
+     {
+      "id": "langue",
+      "spec": "wastelander"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "metier",
+      "choix": true
+     },
+     {
+      "id": "natation"
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "savoir",
+      "spec": "nordland"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "pecheur"
+       },
+       {
+        "id": "nomade"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "coeur-vaillant"
+       },
+       {
+        "id": "tres-resistant"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "destinee-5e"
+       },
+       {
+        "pick": 1,
+        "table": {
+         "id": "talents-aleatoires-crb"
+        }
+       }
+      ]
+     },
+     {
+      "pick": 2,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-middenheim",
+    "label": "Humains (Middenheim)",
+    "source": {
+     "book": "middenheim",
+     "page": 151
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "commandement"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "divertissement",
+      "choix": true
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "metier",
+      "choix": true
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "savoir",
+      "spec": "middenheim"
+     },
+     {
+      "id": "subornation"
+     }
+    ],
+    "talents": [
+     {
+      "id": "destinee-5e"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "savoir-vivre",
+        "choix": true
+       },
+       {
+        "id": "infatigable"
+       }
+      ]
+     },
+     {
+      "pick": 3,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-altdorf-docks",
+    "label": "Humains (Altdorf — Docks)",
+    "source": {
+     "book": "archives-de-l-empire-3",
+     "page": 84,
+     "note": "Chapitre 76, ligne 17"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     }
+    ],
+    "skills": [
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "marchandage"
+     },
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "intuition"
+     },
+     {
+      "id": "langue",
+      "spec": "voleur"
+     },
+     {
+      "id": "savoir",
+      "spec": "reikland"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre"
+     },
+     {
+      "id": "ramer"
+     },
+     {
+      "id": "voile",
+      "spec": "chaland"
+     },
+     {
+      "id": "escamotage"
+     }
+    ],
+    "talents": [
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "criminel"
+       },
+       {
+        "id": "savoir-vivre",
+        "spec": "marchands"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "negociateur"
+       },
+       {
+        "id": "menacant"
+       }
+      ]
+     },
+     {
+      "id": "destinee-5e"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "perspicace"
+       },
+       {
+        "id": "affable"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "table": {
+       "id": "talents-aleatoires-crb"
+      }
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 4,
+    "fate": 4,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 20,
+     "initiative": 20,
+     "agilite": 20,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 20,
+     "sociabilite": 20
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin, Fortune et langue maternelle courante à la forme des Reiklanders, Compétences et Talents de son supplément.",
+    "id": "humains-altdorf-rive-sud",
+    "label": "Humains (Altdorf — Rive Sud)",
+    "source": {
+     "book": "archives-de-l-empire-3",
+     "page": 83,
+     "note": "Chapitre 74, ligne 7"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     }
+    ],
+    "skills": [
+     {
+      "id": "soin-aux-animaux"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "calme"
+     },
+     {
+      "id": "ragot"
+     },
+     {
+      "id": "langue",
+      "choix": true
+     },
+     {
+      "id": "commandement"
+     },
+     {
+      "id": "savoir",
+      "choix": true
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "escrime"
+     },
+     {
+      "id": "projectiles",
+      "spec": "poudre-noire"
+     },
+     {
+      "id": "projectiles",
+      "spec": "arc"
+     },
+     {
+      "id": "chevaucher",
+      "spec": "cheval"
+     }
+    ],
+    "talents": [
+     {
+      "id": "destinee-5e"
+     },
+     {
+      "id": "savoir-vivre",
+      "choix": true
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "noblesse"
+       },
+       {
+        "id": "ame-pure"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "lire-ecrire"
+       },
+       {
+        "id": "cooperatif"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "perspicace"
+       },
+       {
+        "id": "affable"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "movement": 3,
+    "fate": 2,
+    "fortune": 2,
+    "baseChar": {
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 20,
+     "force": 20,
+     "endurance": 30,
+     "initiative": 10,
+     "agilite": 10,
+     "dexterite": 30,
+     "intelligence": 20,
+     "force-mentale": 40,
+     "sociabilite": 10
+    },
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : Caractéristiques, Mouvement, Destin et Fortune des Nains, Compétences, Talents et langues de son supplément.",
+    "id": "nains-norse",
+    "label": "Nains (Norse)",
+    "source": {
+     "book": "mer-des-griffes",
+     "page": 41,
+     "note": "Chapitre 06, ligne 50"
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "khazalid"
+     },
+     {
+      "id": "langue",
+      "spec": "norse"
+     }
+    ],
+    "skills": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "divertissement",
+      "spec": "narration"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "metier",
+      "choix": true
+     },
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "savoir",
+      "spec": "nains"
+     },
+     {
+      "id": "voile",
+      "choix": true
+     },
+     {
+      "id": "evaluation"
+     }
+    ],
+    "talents": [
+     {
+      "id": "costaud"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "impitoyable"
+       },
+       {
+        "id": "lire-ecrire"
+       }
+      ]
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "noctambule"
+       },
+       {
+        "id": "obstine"
+       }
+      ]
+     },
+     {
+      "id": "resistance-a-la-magie"
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "id": "ogres",
+    "label": "Ogres",
+    "source": {
+     "book": "archives-de-l-empire-2",
+     "page": 15,
+     "note": "Chapitre 07, ligne 5"
+    },
+    "movement": 6,
+    "fate": 1,
+    "fortune": 3,
+    "baseChar": {
+     "capacite-de-combat": 20,
+     "capacite-de-tir": 10,
+     "force": 35,
+     "endurance": 35,
+     "initiative": 0,
+     "agilite": 15,
+     "dexterite": 10,
+     "intelligence": 10,
+     "force-mentale": 20,
+     "sociabilite": 10
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "grumbarth"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel"
+     }
+    ],
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "divertissement",
+      "spec": "narration"
+     },
+     {
+      "id": "intimidation"
+     },
+     {
+      "id": "orientation"
+     },
+     {
+      "id": "pistage"
+     },
+     {
+      "id": "resistance"
+     },
+     {
+      "id": "resistance-a-l-alcool"
+     },
+     {
+      "id": "savoir",
+      "spec": "ogres"
+     },
+     {
+      "id": "survie-en-exterieur"
+     }
+    ],
+    "talents": [
+     {
+      "id": "combat-deloyal"
+     },
+     {
+      "id": "massif"
+     },
+     {
+      "id": "resistance",
+      "spec": "corruption"
+     },
+     {
+      "id": "resistance",
+      "spec": "poisons-ingeres"
+     },
+     {
+      "pick": 1,
+      "of": [
+       {
+        "id": "tres-resistant"
+       },
+       {
+        "id": "tres-fort"
+       }
+      ]
+     },
+     {
+      "id": "vice",
+      "spec": "nourriture"
+     },
+     {
+      "id": "vision-nocturne"
+     }
+    ],
+    "traits": [
+     {
+      "id": "ogre"
+     }
+    ],
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; son Point supplémentaire est un Point de Destin, ses trois Points de Résilience sont sa Fortune."
+   },
+   {
+    "type": "especesCrb",
+    "source": {
+     "book": "lustria",
+     "page": 160,
+     "note": "Chapitre 67, lignes 17 à 53"
+    },
+    "movement": 6,
+    "fortune": 2,
+    "baseChar": {
+     "capacite-de-combat": 10,
+     "force": 20,
+     "endurance": 15,
+     "initiative": 30,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 15,
+     "capacite-de-tir": 25,
+     "agilite": 30,
+     "sociabilite": 15
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "saurien"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel",
+      "augmentations": 1
+     }
+    ],
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "survie-en-exterieur"
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "projectiles",
+      "choix": [
+       "arc",
+       "sarbacane",
+       "lancer"
+      ]
+     },
+     {
+      "id": "discretion",
+      "spec": "rurale"
+     }
+    ],
+    "traits": [
+     {
+      "id": "skink"
+     },
+     {
+      "id": "amphibie"
+     },
+     {
+      "id": "arboricole"
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "peau"
+     },
+     {
+      "id": "a-sang-froid"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "taille",
+      "arg": "petite"
+     }
+    ],
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien, à une seule Augmentation : un Skink s’y fait comprendre et l’articule mal (chapitre 54, ligne 89). Petite Taille : ses Blessures suivent la table du livre de base 5e.",
+    "id": "skinks-joueurs",
+    "label": "Skinks",
+    "fate": 1,
+    "talents": [
+     {
+      "pick": 2,
+      "of": [
+       {
+        "id": "tir-precis"
+       },
+       {
+        "id": "imperturbable"
+       },
+       {
+        "id": "reflexes-foudroyants"
+       },
+       {
+        "id": "doigts-de-fee"
+       },
+       {
+        "id": "perspicace"
+       },
+       {
+        "id": "guerrier-ne"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "especesCrb",
+    "source": {
+     "book": "lustria",
+     "page": 160,
+     "note": "Chapitre 67, lignes 17 à 53"
+    },
+    "movement": 6,
+    "fortune": 2,
+    "baseChar": {
+     "capacite-de-combat": 10,
+     "force": 20,
+     "endurance": 15,
+     "initiative": 30,
+     "dexterite": 20,
+     "intelligence": 20,
+     "force-mentale": 15,
+     "capacite-de-tir": 35,
+     "agilite": 35,
+     "sociabilite": 10
+    },
+    "langues": [
+     {
+      "id": "langue",
+      "spec": "saurien"
+     },
+     {
+      "id": "langue",
+      "spec": "reikspiel",
+      "augmentations": 1
+     }
+    ],
+    "skills": [
+     {
+      "id": "athletisme"
+     },
+     {
+      "id": "escalade"
+     },
+     {
+      "id": "esquive"
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "survie-en-exterieur"
+     },
+     {
+      "id": "perception"
+     },
+     {
+      "id": "projectiles",
+      "choix": [
+       "arc",
+       "sarbacane",
+       "lancer"
+      ]
+     },
+     {
+      "id": "discretion",
+      "spec": "rurale"
+     }
+    ],
+    "traits": [
+     {
+      "id": "skink"
+     },
+     {
+      "id": "amphibie"
+     },
+     {
+      "id": "arboricole"
+     },
+     {
+      "id": "armure",
+      "value": 1,
+      "matiere": "peau"
+     },
+     {
+      "id": "a-sang-froid"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "taille",
+      "arg": "petite"
+     },
+     {
+      "id": "cameleon"
+     },
+     {
+      "id": "furtif"
+     }
+    ],
+    "maison": "Peuple d’un supplément 4e joué sous le livre de base 5e : tout de son supplément ; ses deux Points supplémentaires sont sa Fortune. Le reikspiel en plus du saurien, à une seule Augmentation : un Skink s’y fait comprendre et l’articule mal (chapitre 54, ligne 89). Petite Taille : ses Blessures suivent la table du livre de base 5e.",
+    "id": "cameleons-joueurs",
+    "label": "Skinks caméléons",
+    "fate": 0,
+    "talents": [
+     {
+      "id": "sens-aiguise",
+      "spec": "vue"
+     },
+     {
+      "pick": 2,
+      "of": [
+       {
+        "id": "tir-precis"
+       },
+       {
+        "id": "imperturbable"
+       },
+       {
+        "id": "reflexes-foudroyants"
+       },
+       {
+        "id": "doigts-de-fee"
+       },
+       {
+        "id": "perspicace"
+       }
+      ]
+     }
+    ]
+   }
+  ],
   "creatures.json": [
    {
     "id": "skink-lettre",
@@ -442,6 +1803,52 @@
     "shape": {
      "id": "jambieres"
     }
+   }
+  ],
+  "croissances.json": [
+   {
+    "id": "santa-magritta",
+    "type": "croissances",
+    "label": "Santa Magritta",
+    "source": {
+     "book": "lustria",
+     "page": 76,
+     "note": "Chapitre 33, ligne 65"
+    },
+    "maison": "Le port ne commerce plus tant que Luthor Harkon le tient ; valeur d’adaptation MyEdO/game#8124.",
+    "commerce": {
+     "kind": "not",
+     "of": {
+      "kind": "tenant",
+      "tenant": {
+       "faction": {
+        "id": "harkon"
+       }
+      }
+     }
+    },
+    "paliers": [
+     {
+      "id": "port-libre",
+      "richesse": 1,
+      "prerequis": {
+       "kind": "not",
+       "of": {
+        "kind": "tenant",
+        "tenant": {
+         "faction": {
+          "id": "harkon"
+         }
+        }
+       }
+      },
+      "source": {
+       "book": "lustria",
+       "page": 76,
+       "note": "Chapitre 33, ligne 65"
+      }
+     }
+    ]
    }
   ]
  }

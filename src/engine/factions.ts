@@ -101,7 +101,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly terreTenue: (lieu: IdDeLieu) => boolean;
   /** Les lots illicites du groupe sont-ils cachés sous des licites (`cargaisonCouverte`, `noyau/carriers.ts`). Salzenmund 71 l.49 */
   readonly cargaisonCouverte: () => boolean;
-  /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
+  /** La région à plan la plus proche du lieu (`villeDuLieu`, `noyau/worldMap.ts`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
   readonly contactEnJeu?: RefDeContact;

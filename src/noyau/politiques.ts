@@ -30,10 +30,10 @@ export const moisPasse = (s: Jeu & Partial<CatalogueDeLaPartie>): boolean => {
 const estMenacee = (s: Jeu, faction: Id<'faction'>): boolean =>
   s.compagnies.some((c) => c.faction === faction && enLice(s, c) && [...forcesHostiles(s, c).compagnies.keys()].some((lieu) => aSaPlaceAuLieu(s, c, lieu)));
 
-/** Chaque faction à politique qui a une compagnie en lice prend le premier choix recevable de la sienne quand elle n'en a pas, qu'un
+/** Chaque faction à politique qui a une compagnie en lice, ou dont la levée attend une Condition (`LeveeDeFaction.when`), prend le premier choix recevable de la sienne quand elle n'en a pas, qu'un
  *  premier du mois est passé depuis le début du tour, que le sien ne l'est plus, ou qu'un choix `urgent` qui le précède le devient ;
  *  un choix qui change relâche le motif gardé de ses compagnies, et s'écrit au journal, sauf ceux du premier tour. Valeur maison.
- *  MyEdO/game#8011 */
+ *  MyEdO/game#8011 ; MyEdO/game#8124 */
 export function suivreLesPolitiques(get: Get, set: Set): void {
   const { reglageDuTour, tourDeCampagne } = get();
   if (!reglageDuTour?.politiques) return;
@@ -42,7 +42,7 @@ export function suivreLesPolitiques(get: Get, set: Set): void {
   const nouveauMois = moisPasse(get());
   for (const [faction, choix] of politiquesDu(reglageDuTour)) {
     const s = get();
-    if (!s.compagnies.some((c) => c.faction === faction && enLice(s, c))) continue;
+    if (!reglageDuTour.levees?.[faction]?.when && !s.compagnies.some((c) => c.faction === faction && enLice(s, c))) continue;
     const { id: etat } = garanti(etatDePolitique(s.campaignNarratif?.etats, faction), faction, 'état de la politique');
     const ctx = conditionCtxDe(s);
     const menacee = choix.some((c) => c.siMenacee) && estMenacee(s, faction);

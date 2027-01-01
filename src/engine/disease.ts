@@ -667,7 +667,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
  *  il ne répond pas à la Condition `neToucheQue` de la maladie ou répond à `epargne`, que le porteur sans fiche (équipage collectif) ne remplit
  *  jamais ; `null` s'il tombe. `magique` : la source l'est, ou elle est déjà jugée ; toute autre laisse indemne un porteur
- *  d'`etatsDeSourceMagique` (VDM 83 l.159) ; `maladiesDesSiensSeules` : qu'aucune maladie sans `neToucheQue` ne prend (Lustria 67 l.95). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.123 ;
+ *  d'`etatsDeSourceMagique` (VDM 83 l.159) ; `maladiesDesSiensSeules` : qu'aucune maladie sans `neToucheQue` ne prend (Lustria 67 l.95 ; Lustria 69 l.70). Sépare la DÉCISION du jet (pour différer en cascade) de sa résolution. LDB 20 l.123 ;
  *  Lustria 79 l.101, l.111, l.134 */
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });

@@ -15,7 +15,7 @@ const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
 
 /** La partie neuve d'un héros prêt, sa bourse vidée s'il est `sansLeSou`, à terre au lieu `lieu`, dans son site s'il y est entré (`auSite`), et ce qui se présente alors joué. */
-function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => void, auSite = false): void {
+function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => void, auSite = false, avant: readonly Effect[] = []): void {
   const j = ouvrirLaPartieJoueur(partie, { depart: PAQUET.worldMap!.places[0].id, graine: 1 });
   try {
     j.prendre(partie.prets[0].id, null);
@@ -26,6 +26,7 @@ function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => v
     if (auSite) j.o.partie.envoyer({ type: 'entrerAuSite', args: [] });
     const s = j.o.partie.etat();
     j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
+      ...avant,
       ...(sansLeSou ? [{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: -10_000 } }] }] : []),
       { type: 'ops', on: 'groupe', ops: [{ op: 'contractDisease', disease: { id: 'blessure-purulente' } }, { op: 'wounds', amount: s.party[0].wounds.current }, { op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
     ] as Effect[]) });
@@ -52,6 +53,9 @@ describe('les secours de Skeggi', () => {
     ['pahuax', 'cast-away', 'willsen-reveil', false], ['ruines-de-la-rive', 'cast-away', 'willsen-reveil', true],
     ['la-concession', 'swamp-town', 'anneliese-reveil', false], ['port-reaver', 'port-reaver', 'oda-reveil', true],
     ['quartier-des-marchands', 'taudis', 'asa-reveil', true],
+    ['santa-magritta', 'santa-magritta', 'berenguela-reveil', true], ['les-sargasses', 'nouvelle-bechafen', 'diogo-reveil', false],
+    ['nouvelle-bechafen', 'nouvelle-bechafen', 'diogo-reveil', true], ['la-pointe-de-la-lustrie', 'la-pointe-de-la-lustrie', 'maud-reveil', false],
+    ['tlaxtlan', 'santa-magritta', 'berenguela-reveil', false], ['quetza', 'nouvelle-bechafen', 'diogo-reveil', true],
   ])('un groupe à terre à %s se réveille à %s, dans la conversation %s, et en sort debout, guéri ; sans le sou : %s', (lieu, abri, dialogue, sansLeSou) => aTerre(lieu, sansLeSou, (j) => {
     const s = j.o.partie.etat;
     expect(lieuDuGroupe(s())?.id).toBe(abri);
@@ -68,6 +72,10 @@ describe('les secours de Skeggi', () => {
     finirLaConversation(j);
     expect(enScene(s())?.conversation ?? null).toBeNull();
   }, true));
+
+  it('un groupe à terre dans les Sargasses ne retrouve pas son bateau pris dans les algues', () => aTerre('les-sargasses', false, (j) => {
+    expect(j.o.partie.etat().flags.pris_dans_les_algues ?? false).toBe(false);
+  }, false, [{ type: 'setFlag', flag: 'pris_dans_les_algues' }]));
 
   it('un groupe mort au combat y finit son histoire : l’écran de sa fin, et rien d’autre à jouer', () => {
     const j = ouvrirLaPartieJoueur(partie, { depart: PAQUET.worldMap!.places[0].id, graine: 1 });

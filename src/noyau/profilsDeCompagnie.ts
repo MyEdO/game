@@ -22,6 +22,7 @@ import type { WorldMap } from './worldMap';
 import type { Compagnie, Jeu } from './etat';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne/ordres';
+import type { ChoixDePolitique } from './tourDeCampagne/etat';
 import type { SorteDePreparatif } from './preparatifs';
 
 /** Une recrue de la création, sans dire ce qui la porte : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit
@@ -101,15 +102,19 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
 /** Ce que pèse chaque but d'un profil. */
 export type ButsDuProfil = NonNullable<ProfilDeCompagnie['ordres']>['buts'];
 
+/** Le choix de politique en cours de la faction de la compagnie `c` (`ReglageDuTour.politiques`) ; `undefined` : elle n'en a pas. PUR. MyEdO/game#8124 */
+export function choixDePolitiqueDe(s: Pick<Jeu, 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'faction'>): ChoixDePolitique | undefined {
+  const choix = c.faction === undefined ? undefined : s.reglageDuTour?.politiques?.[c.faction];
+  const etat = choix && etatDePolitique(s.campaignNarratif?.etats, c.faction!);
+  return etat && choix.find(({ valeur }) => valeur === s.etats[etat.id]);
+}
+
 /** Les buts de la compagnie `c` : ceux que la politique en cours de sa faction (`ReglageDuTour.politiques`) donne à son profil, sinon
  *  ceux de ce profil ; `undefined` : elle n'en suit aucun. PUR. MyEdO/game#8011 */
 export function butsDe(s: Pick<Jeu, 'profilsDeCompagnie' | 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'pilotage' | 'faction'> | undefined): ButsDuProfil | undefined {
   const profil = c?.pilotage?.profil;
   const siens = profil === undefined ? undefined : s.profilsDeCompagnie[profil]?.ordres?.buts;
-  if (!siens || c?.faction === undefined) return siens;
-  const choix = s.reglageDuTour?.politiques?.[c.faction];
-  const etat = choix && etatDePolitique(s.campaignNarratif?.etats, c.faction);
-  return (etat && choix.find(({ valeur }) => valeur === s.etats[etat.id])?.buts?.[profil!]) ?? siens;
+  return (siens && choixDePolitiqueDe(s, c!)?.buts?.[profil!]) ?? siens;
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */

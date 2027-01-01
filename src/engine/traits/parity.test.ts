@@ -294,8 +294,8 @@ const DISPATCH = new Set<string>([
   // de la divinité de son `arg` que l'auteur peut lui choisir (#3715).
   'miracles',
   // Mort-vivant : capability `undead` (donnée), lue par `traitCapability(c.traits,'undead')` — exclusion
-  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique, et
-  // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
+  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique ;
+  // `maladiesDesSiensSeules` (`contractionSansObjet`, `engine/disease.ts`). Canal dispatch (marqueur INTERROGÉ, pas narratif).
   'mort-vivant',
   'pacte-rompu',
   // Entêté (EDOC 040 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/

@@ -3,7 +3,6 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../../engine/tables';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -35,7 +34,7 @@ import { EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
 import { avecLesParticipants } from '../../engine/brancheDuTest';
 import type { TableStepDef } from '../cascade';
 import { touchActors } from '../combatOrParty';
-import { ecrireActeur, porteurParId } from '../monde/combatants';
+import { porteurParId } from '../monde/combatants';
 import { coqueReprise, referentDeScene } from '../navireOps';
 import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
@@ -359,15 +358,12 @@ export const TABLES = {
       return { applique };
     },
     /** APPLIER du dé d'une échéance de séquelle (`ouvrirLesEcheances`). LDB 18 l.180, l.200 */
-    echeanceDe: (_get, set, step, hero) => {
+    echeanceDe: (get, set, step, hero) => {
       const jours = step.de?.result?.total;
-      if (!hero || jours === undefined) return;
-      set((s: Jeu) => ecrireActeur(s, hero.id, (h) => ({ ...h, traumas: h.traumas?.map((x) => {
-        if (x.uid !== step.meta?.sequelleUid || !x.joursDus) return x;
-        const echue = structuredClone(x);
-        echeanceTombee(echue, jours);
-        return echue;
-      }) })));
+      const due = hero?.traumas?.find((x) => x.uid === step.meta?.sequelleUid && x.joursDus);
+      if (!hero || !due || jours === undefined) return;
+      echeanceTombee(due, jours);
+      set(touchActors(get(), [hero.id]));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

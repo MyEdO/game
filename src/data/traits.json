@@ -4247,10 +4247,12 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 340
+      "page": 340,
+      "note": "LDB 85 l.239 ; Lustria 69 l.70"
     },
     "capabilities": {
       "undead": true,
+      "maladiesDesSiensSeules": true,
       "grantGroups": [
         "mort-vivant"
       ]
@@ -4285,10 +4287,11 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 363,
-          "note": "CRB 115 l.358 ; CRB 040 l.23"
+          "note": "CRB 115 l.358 ; CRB 040 l.23 ; Lustria 69 l.70"
         },
         "capabilities": {
           "undead": true,
+          "maladiesDesSiensSeules": true,
           "grantGroups": [
             "mort-vivant"
           ],

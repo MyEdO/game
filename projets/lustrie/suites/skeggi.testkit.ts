@@ -45,9 +45,9 @@ export const deLaFaction = (data: Donnees, faction: string): CompagnieSauvee => 
 /** La partie `x` sauvée, changée par `changer` à la frontière de la sauvegarde (`lireSave`), puis rechargée ; `x` fermée. */
 export function rechargerAvec(x: Ouverte, changer: (data: Donnees) => Donnees): Ouverte {
   const save = sauver(x);
-  x.partie.fermer();
   const lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null, CATALOGUE);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+  x.partie.fermer();
   return partie.recharger(lue);
 }
 
