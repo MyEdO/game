@@ -50,7 +50,7 @@ function installerLesFixtures(): void {
   ]);
   setDataset('spells', [...sortsInitiaux, MIRACLE]);
   setDataset('talents', [...talentsInitiaux, {
-    id: TALENT_D_INVOCATION, type: 'talents', label: 'Invocation de test', max: 1, test: null,
+    id: TALENT_D_INVOCATION, type: 'talents', label: 'Invocation de test', max: 1,
     combat: { castingKind: 'invocation' }, source: { book: 'livre-de-base', page: 138 },
   }]);
 }

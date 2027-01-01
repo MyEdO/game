@@ -112,7 +112,7 @@ const produitFini = (a) => {
   const [incassable, atout, , retard, , table, , defauts, reprise, perdu] = a.issues.map((b) => b.consequence);
   const { ops } = a.issues.at(-1);
   return si(seuil('>=', 6), incassable, si(seuil('>=', 4), atout, si(non(seuil('>=', 2)),
-    si({ kind: 'any', of: [seuil('>=', 1), { kind: 'issueReussie' }] }, retard,
+    si({ kind: 'any', of: [seuil('>=', 1), { kind: 'testReussi' }] }, retard,
       si(seuil('>=', -1), table, si(seuil('>=', -3), defauts, si(seuil('>=', -5), reprise,
         suite(perdu, effet('surLesCreateurs', { ops })))))))));
 };

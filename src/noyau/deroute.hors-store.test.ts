@@ -49,9 +49,9 @@ const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
-function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4']): Banc {
+function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4'], scene = testScene()): Banc {
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
-  banc.getState().lancerLaScene(testScene());
+  banc.getState().lancerLaScene(scene);
   naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
@@ -92,9 +92,9 @@ const etapeDeDeroute = (banc: Banc): CascadeStep | undefined =>
   [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants.slice(c.cursor) ?? []).find((e) => e.kind === 'deroute');
 
 /** Joue au dé `de` le Test de déroute ouvert, qui doit être Facile. */
-function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
+function jouerLaDeroute(banc: Banc, de: number, jet: { difficulty: string; skill: string } = { difficulty: 'facile', skill: 'commandement' }): CascadeStep {
   const etape = etapeDeDeroute(banc)!;
-  expect(etape).toMatchObject({ difficulty: 'facile', teste: { skill: { id: 'commandement' } } });
+  expect(etape).toMatchObject({ difficulty: jet.difficulty, teste: { skill: { id: jet.skill } } });
   if (!etape.result) banc.getState().jetLancer('cascade', etape.id);
   banc.getState().jetImposerLeResultat('cascade', de, etape.id);
   banc.getState().jetValider('cascade');
@@ -199,6 +199,62 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual([ids[0], ids[1]]);
+  });
+});
+
+describe('la morale qui teste le Calme (`skill`, `pertesParCran` ; EDO, page 106)', () => {
+  it('à chaque perte, le plus calme teste, un rang plus dur toutes les deux pertes ; le premier échec les fait tous fuir', () => {
+    const scene = testScene();
+    const deroute = { premierTest: 0, difficulty: 'tresFacile', skill: { id: 'calme' }, pertesParCran: 2 } as const;
+    const banc = rencontre({}, undefined, { ...scene, encounters: scene.encounters!.map((e) => ({ ...e, deroute })) } as typeof scene);
+    const ids = mutants(banc);
+    combattant(banc, ids[2]!).skills.push({ id: 'calme', characteristic: 'force-mentale', advances: 40 });
+    abattre(banc, ids[0]!);
+    expect(jouerLaDeroute(banc, 1, { difficulty: 'tresFacile', skill: 'calme' }).actorId).toBe(ids[2]);
+    expect(fuyards(banc)).toEqual([]);
+    abattre(banc, ids[1]!);
+    expect(jouerLaDeroute(banc, 100, { difficulty: 'facile', skill: 'calme' }).actorId).toBe(ids[2]);
+    expect(fuyards(banc)).toContain(ids[2]);
+  });
+});
+
+// EDO 36 l.27
+describe('la première Blessure d’un homme de la bande (`aLaBlessure`)', () => {
+  const BRISE = { premierTest: 100, difficulty: 'facile', fuite: 49, aLaBlessure: { difficulty: 'facile', etat: { id: 'brise' } } } as const;
+  const rencontreBrisable = (): Banc => {
+    const scene = testScene();
+    const banc = rencontre({}, ['b1', 'b2'], { ...scene, encounters: scene.encounters!.map((e) => ({ ...e, deroute: BRISE })) } as typeof scene);
+    combattant(banc, mutants(banc)[0]!).skills.push({ id: 'commandement', characteristic: 'sociabilite', advances: 40 });
+    return banc;
+  };
+  const brises = (banc: Banc): string[] => mutants(banc).filter((id) => combattant(banc, id).conditions.some((c) => c.id === 'brise'));
+  const blesser = (banc: Banc, id: string): void => {
+    combattant(banc, id).wounds!.current -= 1;
+    frolerSansPerte(banc, id);
+  };
+
+  it('Test raté : chacun de ses hommes prend l’État, le chef non, et la bande reste', () => {
+    const banc = rencontreBrisable();
+    const ids = mutants(banc);
+    blesser(banc, ids[1]!);
+    expect(jouerLaDeroute(banc, 100).actorId).toBe(ids[0]);
+    expect(brises(banc)).toEqual(ids.slice(1));
+    expect(fuyards(banc)).toEqual([]);
+  });
+
+  it('Test réussi : personne ne le prend, et le même blessé ne fait plus tester', () => {
+    const banc = rencontreBrisable();
+    const ids = mutants(banc);
+    blesser(banc, ids[1]!);
+    jouerLaDeroute(banc, 1);
+    blesser(banc, ids[1]!);
+    expect([brises(banc), etapeDeDeroute(banc)]).toEqual([[], undefined]);
+  });
+
+  it('sans cette morale, une Blessure ne fait aucun Test', () => {
+    const banc = rencontre();
+    blesser(banc, mutants(banc)[1]!);
+    expect(etapeDeDeroute(banc)).toBeUndefined();
   });
 });
 

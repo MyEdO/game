@@ -39,6 +39,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { isDeepStrictEqual } from 'node:util';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { testScene } from '../scenes/test-fixture';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 166 } as const;
@@ -127,6 +128,14 @@ describe('Poursuite terrestre (#95)', () => {
       suite: { verbe: 'subirLeRattrapage', label: fixtureText('Rattrapage'), flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } } },
     }, issue);
     expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
+  });
+
+  it.each([['caught', 'rendu'], ['escaped', 'perdu']] as const)('le groupe poursuivant, issue %s : le dialogue « %s » s’ouvre, sans rencontre (LDB 15 l.94 ; EDO 44 l.69)', (issue, attendu) => {
+    const dialogue = (id: string) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', desc: fixtureText('…'), choix: [] }] });
+    banc.setState({ party: [combattantDeTest({ id: 'a', label: 'a', camp: 'groupe' })], scene: { ...testScene(), dialogues: [dialogue('rendu'), dialogue('perdu')] } });
+    const { chargeUtile } = poursuiteEnCours(banc.getState(), { role: 'pursuing', foes: [{ label: fixtureText('Fuyard') }] });
+    denouerLaPoursuite(banc.getState, banc.setState, { ...chargeUtile, suite: { verbe: 'direLaPoursuite', rejoints: 'rendu', semes: 'perdu' } }, issue);
+    expect(banc.getState().dialogue?.dialogue.id).toBe(attendu);
   });
 
   it('C14b — la poursuite bornée à une manche : son ouverture, la borne du socle, puis les poursuivis semés (#7051, #511)', () => {

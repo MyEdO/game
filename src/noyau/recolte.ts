@@ -21,7 +21,8 @@ import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activ
 import { fourrageDe } from '../engine/postesDEtape';
 import { peutTenter } from '../engine/skills';
 import { EMPTY_FLOW, type ActiviteDuTest } from '../engine/flowCore';
-import { currentSeason, priseDeChasse } from '../engine/travelStages';
+import { priseDeChasse } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';

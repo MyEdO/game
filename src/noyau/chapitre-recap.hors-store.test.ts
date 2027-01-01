@@ -17,8 +17,8 @@ import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
 import { fixtureText } from '../i18n/fixtureText';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
-import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { poserLaCampagneLivree } from './campagne.testkit';
+import { paquetDuJeu } from './campagneLivree';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -154,7 +154,7 @@ describe('cycle de vie de la borne (#717)', () => {
   it('`chargerLeProjet` pose l’ouverture APRÈS `lancerLaScene` ; `lancerLaScene` seul efface le cadre', () => {
     const { scenes, narratif } = paquetDuJeu(campagneDeTest);
     banc.setState({ party: [hero('h1', 10)] });
-    expect(poserLaCampagne(banc.getState, campagneDuJeu(campagneDeTest), scenes[0].id)).toBeNull();
+    expect(poserLaCampagneLivree(banc.getState, campagneDeTest, scenes[0].id)).toBeNull();
     expect(get().pendingOuverture?.titre).toBe(narratif.ouverture!.titre);
 
     banc.getState().fenetreValider('ouverture');

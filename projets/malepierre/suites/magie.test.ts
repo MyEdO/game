@@ -127,10 +127,10 @@ describe('en bataille jouée', () => {
     ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer']],
     ['clan-eshin', ['sorcier-eshin']],
     ['morts-vivants', ['necromancien']],
-    ['peaux-vertes', ['chamane-orc-sauvage']],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer']],
   ])('contre %s : %j', (bande, attendus) => {
     const vus = new Set<string>();
-    for (const graine of [2, 1, 3, 4]) {
+    for (const graine of [2, 5, 12, 1, 3, 4]) {
       if (attendus.every((id) => vus.has(id))) break;
       for (const id of lanceursAuCombat(graine, bande)) vus.add(id);
     }

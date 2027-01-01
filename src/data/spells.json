@@ -1873,7 +1873,33 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "famille": "mineure"
+    "famille": "mineure",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animal-friend",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "4e61e486edac79bb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 240,
+          "note": "CRB 070 l.219"
+        }
+      }
+    ]
   },
   {
     "id": "bruits",
@@ -2249,7 +2275,8 @@
                     "id": {
                       "id": "sonne"
                     },
-                    "durationRounds": 1
+                    "carried": true,
+                    "jusquALaFinDuProchainTour": true
                   }
                 ]
               }
@@ -5514,6 +5541,7 @@
     "famille": "arcane",
     "missile": true,
     "damage": 4,
+    "maison": "À distance égale, que ni LDB 47 l.338 ni CRB 070 l.467 ne départagent, l’éclair saute sur la première cible dans l’ordre du combat.",
     "variants": [
       {
         "when": {
@@ -5698,7 +5726,33 @@
       "book": "livre-de-base",
       "page": 243
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mundane-aura",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "a1abf161f65c7d6e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.543"
+        }
+      }
+    ]
   },
   {
     "id": "bouclier-anti-fleches",
@@ -5855,7 +5909,33 @@
       "page": 243
     },
     "famille": "arcane",
-    "protection": true
+    "protection": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-shield",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "2e0971f1406ec718"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.529"
+        }
+      }
+    ]
   },
   {
     "id": "carreau",
@@ -6043,7 +6123,33 @@
       "book": "livre-de-base",
       "page": 243
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "drop",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "b141d1f9f6b8d5d8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.499"
+        }
+      }
+    ]
   },
   {
     "id": "deplacement-d-objet",
@@ -6183,7 +6289,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Le plus fort des adversaires en état d’agir au contact de l’objet tente d’en gêner le déplacement ; perdu ou à égalité, le Test opposé le lui laisse. Valeur maison révisable (CRB 070 l.541)."
       }
     ],
     "maison": "Valeur maison : « pas plus grand que vous » borne l'objet à 2 mètres, la taille d'un humain debout (LDB 47 l.398), #6255. Le plus fort des adversaires en état d’agir au contact de l’objet tente d’en gêner le déplacement ; perdu ou à égalité, le Test opposé le lui laisse. Valeur maison révisable (LDB 47 l.398)."
@@ -6615,6 +6722,31 @@
           "value": {
             "bonusOf": "force-mentale"
           }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "vol",
+                      "value": {
+                        "skillOf": {
+                          "id": "athletisme"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -7016,7 +7148,9 @@
           "span": "diameter",
           "metres": {
             "bonusOf": "force-mentale"
-          }
+          },
+          "excludesCaster": true,
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -10327,7 +10461,33 @@
     "domain": {
       "id": "cieux"
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fate-s-fickle-fingers",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "0e56a91fcb70227e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 249,
+          "note": "CRB 071 l.247"
+        }
+      }
+    ]
   },
   {
     "id": "le-premier-signe-d-amul",
@@ -12282,6 +12442,94 @@
           "book": "core-rulebook-5e",
           "page": 248,
           "note": "CRB 071 l.189"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "requiresWeapon": [
+                      "epee"
+                    ],
+                    "addQualities": [
+                      "magique",
+                      "devastatrice"
+                    ],
+                    "damage": 6,
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "all",
+                            "of": [
+                              {
+                                "kind": "maladresse"
+                              },
+                              {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "talent",
+                                  "ref": {
+                                    "id": "magie-des-arcanes",
+                                    "spec": "feu"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "en-flammes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -12880,9 +13128,11 @@
                         }
                       },
                       {
-                        "trigger": "onRoundEnd",
+                        "trigger": "onHorloge",
                         "on": "soi",
-                        "tousLes": 30,
+                        "tousLes": {
+                          "minutes": 30
+                        },
                         "flow": {
                           "kind": "test",
                           "test": {
@@ -12896,25 +13146,47 @@
                             "etapes": []
                           },
                           "echec": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "leverLEffetDurable",
-                                  "spell": {
-                                    "id": "purification"
-                                  }
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "slThreshold",
+                                  "op": "<=",
+                                  "value": -1
                                 },
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "extenue"
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "spell": {
+                                          "id": "purification"
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "extenue"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
                           }
                         }
                       }
@@ -13553,7 +13825,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "sbBonus",
+                "op": "bonusMod",
+                "characteristic": "force",
                 "amount": 2
               },
               {
@@ -13626,7 +13899,8 @@
           "on": "target",
           "ops": [
             {
-              "op": "sbBonus",
+              "op": "bonusMod",
+              "characteristic": "force",
               "amount": 2
             },
             {
@@ -14293,7 +14567,33 @@
     "domain": {
       "id": "lumiere"
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "clarity-of-thought",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "9dd56d367b30bca3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 251,
+          "note": "CRB 071 l.386"
+        }
+      }
+    ]
   },
   {
     "id": "fauche-demon",
@@ -16280,6 +16580,32 @@
           }
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forge-of-chamon",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "43a819b74607df2e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.477"
+        }
+      }
     ]
   },
   {
@@ -16934,7 +17260,33 @@
           "sum": "753123c110e9f1dc"
         }
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "feather-of-lead",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "62bca9bbffe8bcbc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.454"
+        }
+      }
+    ]
   },
   {
     "id": "transmutation-de-chamon",
@@ -17611,7 +17963,8 @@
                     },
                     "teinte": {
                       "id": "shyish"
-                    }
+                    },
+                    "plusBF": true
                   },
                   {
                     "op": "aura",
@@ -19816,7 +20169,8 @@
       "span": "diameter",
       "metres": {
         "bonusOf": "force-mentale"
-      }
+      },
+      "inconscients": true
     },
     "duration": {
       "kind": "rounds",
@@ -19861,6 +20215,10 @@
               "type": "ops",
               "on": "target",
               "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "dans-le-miasme"
+                },
                 {
                   "op": "condition",
                   "id": {
@@ -19961,6 +20319,155 @@
               ]
             }
           }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "who": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "magie-des-arcanes",
+                      "spec": "ombres"
+                    }
+                  }
+                },
+                "franchit": "entree",
+                "vapeur": true,
+                "onCross": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "effet",
+                      "effet": "dans-le-miasme"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "dans-le-miasme"
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "aveugle"
+                          },
+                          "carried": true,
+                          "vapeur": true
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "assourdi"
+                          },
+                          "carried": true
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "carried": true
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onDeplacement",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "roundDeCombat"
+                                },
+                                "alors": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "perception"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "menace": "magie"
+                                  },
+                                  "reussite": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "condition",
+                                          "id": {
+                                            "id": "a-terre"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "atExpiry",
+                          "surDissipation": true,
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "initiative",
+                              "difficulty": "facile",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "sonne"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -20026,6 +20533,10 @@
                   "type": "ops",
                   "on": "target",
                   "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "dans-le-miasme"
+                    },
                     {
                       "op": "condition",
                       "id": {
@@ -20094,6 +20605,124 @@
                     }
                   ]
                 }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "who": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "magie-des-arcanes",
+                          "spec": "ombres"
+                        }
+                      }
+                    },
+                    "franchit": "entree",
+                    "vapeur": true,
+                    "onCross": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "effet",
+                          "effet": "dans-le-miasme"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "dans-le-miasme"
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "aveugle"
+                              },
+                              "carried": true,
+                              "vapeur": true
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "assourdi"
+                              },
+                              "carried": true
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "carried": true
+                            },
+                            {
+                              "op": "effetsDeclenches",
+                              "effects": [
+                                {
+                                  "trigger": "onDeplacement",
+                                  "on": "soi",
+                                  "flow": {
+                                    "kind": "si",
+                                    "condition": {
+                                      "kind": "roundDeCombat"
+                                    },
+                                    "alors": {
+                                      "kind": "test",
+                                      "test": {
+                                        "skill": {
+                                          "id": "perception"
+                                        },
+                                        "difficulty": "intermediaire",
+                                        "menace": "magie"
+                                      },
+                                      "reussite": {
+                                        "kind": "sequence",
+                                        "etapes": []
+                                      },
+                                      "echec": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "condition",
+                                              "id": {
+                                                "id": "a-terre"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           ]
@@ -21284,9 +21913,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "charMod",
+                "op": "bonusMod",
                 "characteristic": "endurance",
-                "mod": 20
+                "amount": 2
               },
               {
                 "op": "charMod",
@@ -21312,6 +21941,32 @@
         "book": "vents-de-la-magie",
         "page": 88,
         "quote": "Vous faites en sorte que la peau de la cible devienne dure et rugueuse comme l'écorce d'un arbre."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "barkskin",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "a2ac7977b39c9836"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 250,
+          "note": "CRB 071 l.299"
+        }
       }
     ]
   },
@@ -21339,6 +21994,20 @@
       "value": {
         "bonusOf": "force-mentale"
       }
+    },
+    "conditionDeLancement": {
+      "kind": "terrain",
+      "who": "target",
+      "est": [
+        "bois",
+        "boue",
+        "herbe",
+        "route",
+        "sable",
+        "sol",
+        "terre",
+        "tourbe"
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -21534,9 +22203,11 @@
               }
             }
           ]
-        }
+        },
+        "maison": "Un carré de terre (« patch of earth ») se lit au sol naturel de la case, comme pour Sang de la Terre (CRB 071 l.333). Valeur maison révisable."
       }
-    ]
+    ],
+    "maison": "Un carré de terre se lit au sol naturel de la case, comme pour Sang de la Terre (LDB 48 l.743). Valeur maison révisable."
   },
   {
     "id": "graisse-de-la-terre",
@@ -23873,6 +24544,14 @@
                             "ref": {
                               "id": "familier-cree"
                             }
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "familier-lie"
+                            }
                           }
                         ]
                       }
@@ -24283,6 +24962,7 @@
                           "sequels": [
                             "membre-inferieur-ampute"
                           ],
+                          "partieDeJambe": "jambe",
                           "localisation": "jambeG",
                           "passagere": true
                         }
@@ -24370,6 +25050,7 @@
                           "sequels": [
                             "membre-inferieur-ampute"
                           ],
+                          "partieDeJambe": "jambe",
                           "localisation": "jambeD",
                           "passagere": true
                         }
@@ -24745,6 +25426,7 @@
                                     "sequels": [
                                       "membre-inferieur-ampute"
                                     ],
+                                    "partieDeJambe": "jambe",
                                     "localisation": "jambeG",
                                     "passagere": true
                                   }
@@ -24842,6 +25524,7 @@
                                     "sequels": [
                                       "membre-inferieur-ampute"
                                     ],
+                                    "partieDeJambe": "jambe",
                                     "localisation": "jambeD",
                                     "passagere": true
                                   }
@@ -25240,6 +25923,7 @@
                               "sequels": [
                                 "membre-inferieur-ampute"
                               ],
+                              "partieDeJambe": "jambe",
                               "localisation": "jambeG",
                               "passagere": true
                             }
@@ -25327,6 +26011,7 @@
                               "sequels": [
                                 "membre-inferieur-ampute"
                               ],
+                              "partieDeJambe": "jambe",
                               "localisation": "jambeD",
                               "passagere": true
                             }
@@ -25719,6 +26404,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeG",
                                         "passagere": true
                                       }
@@ -25816,6 +26502,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeD",
                                         "passagere": true
                                       }
@@ -26000,7 +26687,12 @@
           "range": {
             "kind": "distance",
             "value": {
-              "bonusOf": "force-mentale"
+              "times": {
+                "of": {
+                  "bonusOf": "force-mentale"
+                },
+                "facteur": 1.609
+              }
             },
             "unite": "km"
           },
@@ -26171,7 +26863,8 @@
         "range": {
           "kind": "distance",
           "value": 10,
-          "unite": "m"
+          "unite": "m",
+          "maximum": true
         },
         "effects": {
           "kind": "test",
@@ -26262,6 +26955,11 @@
               }
             ]
           }
+        },
+        "target": {
+          "kind": "count",
+          "n": 1,
+          "maximum": true
         }
       }
     ]
@@ -27666,7 +28364,8 @@
           "span": "diameter",
           "metres": {
             "bonusOf": "intelligence"
-          }
+          },
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -28009,7 +28708,33 @@
         ]
       }
     ],
-    "maison": "Valeur maison : l’Action ou le Mouvement gratuits se jouent au prochain Tour de la cible (LDB 50 l.81)."
+    "maison": "Valeur maison : l’Action ou le Mouvement gratuits se jouent au prochain Tour de la cible (LDB 50 l.81).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "vanhel-s-call",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0267b2c94b613c98"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 259,
+          "note": "CRB 073 l.69"
+        }
+      }
+    ]
   },
   {
     "id": "reanimation",
@@ -28048,33 +28773,69 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que réanimer ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "summon",
-                "creature": {
-                  "id": "zombie"
-                },
-                "count": {
-                  "bonusOf": "force-mentale"
-                },
-                "countParDR": {
-                  "every": 1,
-                  "amount": 1
-                },
-                "camp": "lanceur",
-                "despawnIfCasterDown": true,
-                "etats": [
-                  "a-terre"
-                ]
-              }
-            ]
+          "id": "zombies",
+          "label": "Des corps, en zombies",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "zombie"
+                  },
+                  "count": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "countParDR": {
+                    "every": 1,
+                    "amount": 1
+                  },
+                  "camp": "lanceur",
+                  "despawnIfCasterDown": true,
+                  "etats": [
+                    "a-terre"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "squelettes",
+          "label": "Des squelettes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "squelette"
+                  },
+                  "count": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "countParDR": {
+                    "every": 1,
+                    "amount": 1
+                  },
+                  "camp": "lanceur",
+                  "despawnIfCasterDown": true,
+                  "etats": [
+                    "a-terre"
+                  ]
+                }
+              ]
+            }
           }
         }
       ]
@@ -28087,7 +28848,6 @@
     "domain": {
       "id": "necromancie"
     },
-    "maison": "Valeur maison : les corps réanimés le sont en zombies, la première des deux formes que le texte offre (zombies ou squelettes) (LDB 50 l.94), #5332.",
     "surincantation": [
       {
         "options": [
@@ -28097,34 +28857,101 @@
             "dr": 2,
             "chaque": true,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "summon",
-                    "creature": {
-                      "id": "zombie"
-                    },
-                    "count": {
-                      "bonusOf": "force-mentale"
-                    },
-                    "countParDR": {
-                      "every": 1,
-                      "amount": 1
-                    },
-                    "camp": "lanceur",
-                    "despawnIfCasterDown": true,
-                    "etats": [
-                      "a-terre"
-                    ]
+              "kind": "choix",
+              "invite": "Que réanimer ?",
+              "options": [
+                {
+                  "id": "zombies",
+                  "label": "Des corps, en zombies",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "zombie"
+                          },
+                          "count": {
+                            "bonusOf": "force-mentale"
+                          },
+                          "countParDR": {
+                            "every": 1,
+                            "amount": 1
+                          },
+                          "camp": "lanceur",
+                          "despawnIfCasterDown": true,
+                          "etats": [
+                            "a-terre"
+                          ]
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "squelettes",
+                  "label": "Des squelettes",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "squelette"
+                          },
+                          "count": {
+                            "bonusOf": "force-mentale"
+                          },
+                          "countParDR": {
+                            "every": 1,
+                            "amount": 1
+                          },
+                          "camp": "lanceur",
+                          "despawnIfCasterDown": true,
+                          "etats": [
+                            "a-terre"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reanimate",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "2db5e2c5c5758eda"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 258,
+          "note": "CRB 073 l.55"
+        }
       }
     ]
   },
@@ -30388,6 +31215,39 @@
       "page": 81
     },
     "famille": "chaos",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "boon-of-tzeentch",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "73f40e3a51f67aeb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 260,
+          "note": "CRB 074 l.71"
+        },
+        "duration": {
+          "kind": "clock",
+          "value": {
+            "bonusOf": "intelligence"
+          },
+          "unite": "days"
+        }
+      }
+    ],
     "dieu": {
       "id": "tzeentch"
     }
@@ -32510,10 +33370,16 @@
         "range": {
           "kind": "distance",
           "value": {
-            "bonusOf": "sociabilite"
+            "times": {
+              "of": {
+                "bonusOf": "sociabilite"
+              },
+              "facteur": 1.609
+            }
           },
           "unite": "km"
-        }
+        },
+        "maison": "Le calme suit le navire visé, seul privé de vent : un autre voilier qui passe dans l’aire n’est pas « completely becalmed ». Lecture révisable (CRB 067 l.25)."
       }
     ],
     "maison": "La zone de calme, quelques mètres autour de la coque, suit le navire dont le vent tombe ; à cette distance aucun autre voilier ne navigue, ils s’abordent (LDB 42 l.23).",
@@ -32625,6 +33491,32 @@
       ]
     },
     "maison": "Valeur maison : « dans un plan d’eau » est un site de mer, de lac ou de rivière, ou une case d’eau (LDB 42 l.31), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "manalt-s-bounty",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "f720ffa82d02a177"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 222,
+          "note": "CRB 067 l.43"
+        }
+      }
+    ],
     "dieu": {
       "id": "manann"
     }
@@ -32688,6 +33580,32 @@
     },
     "famille": "invocation",
     "maison": "Valeur maison : la largeur d’une étendue d’eau est son plus petit côté, et le côté que coupe le bord de la carte ne la borne pas (LDB 42 l.33), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "waterwalk",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "851259f62ca5bf9d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.57"
+        }
+      }
+    ],
     "dieu": {
       "id": "manann"
     }
@@ -33031,6 +33949,45 @@
     },
     "famille": "invocation",
     "maison": "Valeur maison : le +10 aux Tests pour diriger le vaisseau vaut +1 DR à la manœuvre (LDB 42 l.60), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fair-winds",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "354406d642c60dc5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 222,
+          "note": "CRB 067 l.33"
+        },
+        "maison": null,
+        "range": {
+          "kind": "distance",
+          "value": {
+            "times": {
+              "of": {
+                "bonusOf": "initiative"
+              },
+              "facteur": 1.609
+            }
+          },
+          "unite": "km"
+        }
+      }
+    ],
     "dieu": {
       "id": "manann"
     }
@@ -33495,6 +34452,32 @@
     },
     "famille": "invocation",
     "once": "parCible",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dooming",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "3a42484799650568"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.79"
+        }
+      }
+    ],
     "dieu": {
       "id": "morr"
     }
@@ -34868,6 +35851,35 @@
           "book": "core-rulebook-5e",
           "page": 224,
           "note": "CRB 067 l.147"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "requiresWeapon": [
+                      "lance",
+                      "lance_cavalerie",
+                      "demi_lance",
+                      "pique",
+                      "pertuisane_lance",
+                      "javelot"
+                    ],
+                    "addQualities": [
+                      "devastatrice",
+                      "magique"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ],
@@ -35069,6 +36081,32 @@
       "page": 224
     },
     "famille": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blazing-sun",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "08aeec2d692e7650"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 224,
+          "note": "CRB 067 l.111"
+        }
+      }
+    ],
     "dieu": {
       "id": "myrmidia"
     }
@@ -36110,6 +37148,32 @@
       "page": 224
     },
     "famille": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cheat-the-odds",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "80d52b8c826773e3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 224,
+          "note": "CRB 067 l.169"
+        }
+      }
+    ],
     "dieu": {
       "id": "ranald"
     }
@@ -36411,6 +37475,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Illusion du Farceur",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "067",
@@ -36737,6 +37802,32 @@
         "who": "adversaire"
       }
     },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "you-saw-nothing",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "e7749f083a529bf5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 225,
+          "note": "CRB 067 l.197"
+        }
+      }
+    ],
     "dieu": {
       "id": "ranald"
     }
@@ -36868,7 +37959,8 @@
       "n": 1
     },
     "duration": {
-      "kind": "untilDawn"
+      "kind": "special",
+      "texte": "Spécial"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -36918,7 +38010,8 @@
                       }
                     }
                   }
-                ]
+                ],
+                "sansEcheance": true
               }
             ]
           }
@@ -36969,6 +38062,33 @@
       ]
     },
     "maison": "Se déplacer, c’est quitter le camp. Lecture révisable (LDB 43 l.9).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rhya-s-shelter",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "96f961fc634d0049"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 225,
+          "note": "CRB 067 l.223"
+        },
+        "maison": "Se déplacer, c’est quitter le camp. Lecture révisable (CRB 067 l.229)."
+      }
+    ],
     "dieu": {
       "id": "rhya"
     }
@@ -37137,6 +38257,32 @@
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rhya-s-touch",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "35a58b8fa72e7a4e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 225,
+          "note": "CRB 067 l.239"
+        }
       }
     ],
     "dieu": {
@@ -37323,7 +38469,14 @@
           ]
         },
         "surincantation": null,
-        "maison": null
+        "maison": null,
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "metres": {
+            "charOf": "sociabilite"
+          }
+        }
       }
     ],
     "dieu": {
@@ -38071,6 +39224,32 @@
         ]
       }
     ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bitter-catharsis",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b1fb951117926f42"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.276"
+        }
+      }
+    ],
     "dieu": {
       "id": "shallya"
     }
@@ -38319,6 +39498,32 @@
     },
     "famille": "invocation",
     "maison": "Valeur maison : seul un adversaire n’est pas volontaire (LDB 43 l.70), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "balm-to-a-wounded-mind",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "32bfefbeb9c5a77d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.270"
+        }
+      }
+    ],
     "dieu": {
       "id": "shallya"
     }
@@ -38667,6 +39872,32 @@
       "page": 226
     },
     "famille": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shallya-s-tears",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "510047bc62402b27"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.290"
+        }
+      }
+    ],
     "maison": "La prière occupe au moins le Round de son Action, quel que soit le Bonus de Sociabilité. L’interrompent un combat qui s’ouvre, le départ ou la mort du lanceur ou de la cible, et, du seul lanceur, une Blessure, une autre Action ou ce qui l’empêche d’agir ou de parler (LDB 40 l.17). Hors combat, son temps passe d’un trait, #5336.",
     "dieu": {
       "id": "shallya"
@@ -38906,7 +40137,8 @@
           "metres": {
             "bonusOf": "sociabilite"
           },
-          "lanceurSansEnnemi": true
+          "lanceurSansEnnemi": true,
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -39169,7 +40401,7 @@
                         "amount": 1
                       },
                       "onlyGroups": [
-                        "peau-verte",
+                        "orcs-et-gobelins",
                         "mort-vivant",
                         "chaos"
                       ],
@@ -39312,6 +40544,108 @@
     },
     "famille": "invocation",
     "maison": "Valeur maison : la Ligne de vue se juge au début du Tour de la cible ; perdue, l’effet ne revient pas (LDB 43 l.129), #6255.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "beacon-of-righteous-virtue",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 2,
+              "sum": "7eee5a0d42c94996"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.308"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "value": 99
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "sans-peur"
+                    }
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onTurnStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "cibleEnVue"
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "spell": {
+                                    "id": "flambeau-de-vertu"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "peurInspiree",
+                    "indice": 1,
+                    "groupes": [
+                      "orcs-et-gobelins"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "dieu": {
       "id": "sigmar"
     }
@@ -39579,7 +40913,12 @@
                   {
                     "op": "aura",
                     "rangeM": {
-                      "bonusOf": "sociabilite"
+                      "times": {
+                        "of": {
+                          "bonusOf": "sociabilite"
+                        },
+                        "facteur": 0.5
+                      }
                     },
                     "affects": "tous",
                     "porteurCompris": true,
@@ -39742,7 +41081,7 @@
                     "op": "grantTrait",
                     "trait": {
                       "id": "haine",
-                      "arg": "peau-verte"
+                      "arg": "orcs-et-gobelins"
                     }
                   },
                   {
@@ -39782,7 +41121,7 @@
                                 "who": "victime",
                                 "what": "group",
                                 "ref": {
-                                  "id": "peau-verte"
+                                  "id": "orcs-et-gobelins"
                                 }
                               },
                               {
@@ -39823,7 +41162,7 @@
                                   "unite": "dr",
                                   "attaque": "all",
                                   "groupes": [
-                                    "peau-verte",
+                                    "orcs-et-gobelins",
                                     "mort-vivant",
                                     "demon",
                                     "cultiste",
@@ -40336,6 +41675,68 @@
           "book": "core-rulebook-5e",
           "page": 227,
           "note": "CRB 067 l.366"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "choix",
+              "invite": "Sens aiguisé : quel sens ?",
+              "options": [
+                {
+                  "id": "sens",
+                  "label": "Sens",
+                  "parmi": {
+                    "de": "specialisations",
+                    "talent": {
+                      "id": "sens-aiguise"
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sens-aiguise",
+                            "choix": true
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "aura",
+                    "rangeM": {
+                      "skillOf": {
+                        "id": "perception"
+                      }
+                    },
+                    "affects": "ennemis",
+                    "passive": [
+                      {
+                        "op": "sentinelle",
+                        "tailleMin": "minuscule"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ],
@@ -43564,7 +44965,7 @@
                           "who": "target",
                           "what": "group",
                           "ref": {
-                            "id": "peau-verte"
+                            "id": "orcs-et-gobelins"
                           }
                         },
                         {
@@ -58287,6 +59688,7 @@
                   "sequels": [
                     "membre-inferieur-ampute"
                   ],
+                  "partieDeJambe": "jambe",
                   "localisation": "jambeG",
                   "passagere": true
                 }
@@ -58308,6 +59710,7 @@
                   "sequels": [
                     "membre-inferieur-ampute"
                   ],
+                  "partieDeJambe": "jambe",
                   "localisation": "jambeD",
                   "passagere": true
                 }
@@ -58387,6 +59790,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeG",
                                       "passagere": true,
                                       "durationDays": {
@@ -58404,6 +59808,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeD",
                                       "passagere": true,
                                       "durationDays": {
@@ -64459,7 +65864,67 @@
       "book": "vents-de-la-magie",
       "page": 27
     },
-    "famille": "arcane"
+    "famille": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "silence",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "32dc7bca838c0f35"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 245,
+          "note": "CRB 070 l.561"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "passive": [
+                      {
+                        "op": "sonEtouffe",
+                        "sens": "interieur"
+                      },
+                      {
+                        "op": "sonEtouffe",
+                        "sens": "entree"
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": -1,
+                        "unite": "dr",
+                        "contexte": "incantation"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "varech-avarie",
@@ -77870,6 +79335,96 @@
       "page": 40,
       "note": "PDTC 27 l.351"
     },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "from-pain-pleasure",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "0a059a785ac83b25"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 260,
+          "note": "CRB 074 l.49"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "insensible-a-la-douleur"
+                    }
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onCritSubi",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "accessible"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "disarm"
+                                },
+                                {
+                                  "op": "sansDefense"
+                                },
+                                {
+                                  "op": "restriction",
+                                  "gating": {
+                                    "action": "none",
+                                    "cannotDefend": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "dieu": {
       "id": "slaanesh"
     }
@@ -97981,6 +99536,205 @@
       "book": "core-rulebook-5e",
       "page": 259,
       "note": "CRB 074 l.13"
+    },
+    "famille": "chaos",
+    "editionExclusive": true,
+    "dieu": {
+      "id": "nurgle"
+    }
+  },
+  {
+    "id": "miasma-of-pestilence",
+    "type": "spells",
+    "label": "Miasme pestilentiel",
+    "cn": 6,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "metres": {
+        "bonusOf": "force-mentale"
+      },
+      "inconscients": true
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "074",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "miasma-of-pestilence",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d7d0e1d5a4a9b52e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "vivant"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "nurgle"
+                  }
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "clan-pestilens"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "difficile",
+              "label": "Miasme pestilentiel",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantSymptom",
+                    "symptom": {
+                      "id": "nausee"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "who": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "vivant"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "nurgle"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "clan-pestilens"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "franchit": "entree",
+                "onCross": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Miasme pestilentiel",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantSymptom",
+                          "symptom": {
+                            "id": "nausee"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 259,
+      "note": "CRB 074 l.21"
     },
     "famille": "chaos",
     "editionExclusive": true,

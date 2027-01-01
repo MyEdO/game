@@ -90,6 +90,7 @@ import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
 import type { BateauDesVoyageurs, GroupeEnRoute, SaisonDeMeteo } from './travelStages';
+import { currentSeason } from './saisons';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
@@ -237,7 +238,7 @@ export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean 
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } } | { tire: string; de?: Formula; auMJ?: true } | number;
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -612,8 +613,10 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 }
 
 /** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
- *  fixe ; `undefined` sans l'acteur. */
+ *  fixe ; `undefined` sans l'acteur. Une valeur liée (`lierLesTirages`) est un nombre. */
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
+  if (typeof sel === 'number') return sel;
+  if ('tire' in sel) return valeurNonLiee(sel);
   const a = ctx[sel.who];
   if (!a) return undefined;
   if ('etat' in sel) {
@@ -642,9 +645,8 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
 
 /** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `facteur`. */
 function valeurComparee(v: number | (CompareSubject & { facteur?: number }), ctx: ConditionCtx): number | undefined {
-  if (typeof v === 'number') return v;
   const lue = lireLeSujet(v, ctx);
-  return lue == null ? lue : lue * (v.facteur ?? 1);
+  return lue == null || typeof v === 'number' ? lue : lue * (v.facteur ?? 1);
 }
 
 /** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
@@ -827,7 +829,6 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'compare': {
       const lhs = lireLeSujet(cond.subject, ctx);
-      if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
       const rhs = valeurComparee(cond.value, ctx);
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
@@ -849,9 +850,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const seuil = valeurComparee(cond.value, ctx);
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
+    case 'testReussi': return ctx.issue?.reussi === true && (!cond.critique || ctx.issue.critique === true);
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'double': return ctx.issue?.double === true;
-    case 'issueReussie': return ctx.issue?.reussi === true;
     case 'deDuTest': return ctx.jetDActivite?.roll === cond.value;
     case 'faitDeBataille': return !!ctx.jetDActivite?.faits.includes(cond.fait);
     case 'incantationCritique': return ctx.incantationCritique === true;
@@ -883,6 +884,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const terrain = faitLu(ctx, cond.kind, 'terrain', cond.who);
       return cond.est.some((t) => t === terrain);
     }
+    case 'saison': return cond.parmi.includes(currentSeason(ctx.gameTime, cat));
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
     case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
@@ -1030,10 +1032,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 }
 
 /** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
-const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'saison', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
-const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
+const luDuLanceurSeul = (c: CompareSubject): boolean => typeof c === 'number' || ('who' in c && c.who === 'caster' && !('ecart' in c));
 
 /** Ce que `cond` lit de la cible : son corps, à défaut sa case seule, ou rien, quand le lanceur et le lieu suffisent à la juger. */
 export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
@@ -1046,7 +1048,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
     case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 12 l.211
-    case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
+    case 'compare': return luDuLanceurSeul(cond.subject) && luDuLanceurSeul(cond.value) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': case 'nature': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
@@ -1644,7 +1646,7 @@ const idDe = (v: Record<string, unknown>): string => (typeof v.id === 'string' ?
 
 /**
  * Les RACINES de Flow authoré d'une scène, dans l'ordre du document : déclencheurs, actions d'entité
- * (`usable.actions`), choix de dialogue, `onVictory` et évènements de Round (`auRound`) de rencontre. Une racine absente n'est pas rendue.
+ * (`usable.actions`), choix de dialogue, `onVictory`, `onDefeat` et évènements de Round (`auRound`) de rencontre. Une racine absente n'est pas rendue.
  * Tolère un document brut (avant `normalizeScene`, collections optionnelles) ; la FORME de chaque
  * `flow` rendu n'est pas vérifiée. Les Flows PORTÉS par une feuille sont ceux de `carriedFlows`. PURE.
  */
@@ -1668,7 +1670,7 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
     ),
   );
   listeDe(sc.encounters).forEach((e, i) => {
-    pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e)));
+    for (const suite of ['onVictory', 'onDefeat']) pousse(objetDe(e)[suite], ['encounters', i, suite], 'encounter', idDe(objetDe(e)));
     listeDe(objetDe(e).auRound).forEach((x, j) => pousse(objetDe(x).flow, ['encounters', i, 'auRound', j, 'flow'], 'encounter', idDe(objetDe(e))));
   });
   return out;
@@ -1809,6 +1811,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
   if (op.op === 'poserLEtatDeLObjet' && op.esprit && designeLArgument(op.esprit)) return arg === undefined ? null : { ...op, esprit: { id: arg } } as GameOp;
   if (op.op === 'effetsDeclenches' && (arg !== undefined || instance.domaine !== undefined)) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
+  if (op.op === 'giveTrapping' && op.objet?.spec === ARG_TEMPLATE) return arg === undefined ? null : { ...op, objet: { ...op.objet, spec: arg } };
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };

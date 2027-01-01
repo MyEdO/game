@@ -338,8 +338,6 @@ const doc = document(
             if (effet.type === 'entrainerLEquipage' && !testDeclare({ resolution: de })?.skill) ctx.addIssue({ code: 'custom', path: chemin, message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
           } else if (effet.on === 'heros' && a.contexts.some((c) => c !== 'interlude')) effet.ops.forEach((o, j) => {
             if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: [...path, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue sur son héros.` });
-            // EDOC 053 l.7 ; MDG 80 l.3-37
-            if (o.op === 'condition' && o.id.id === 'extenue' && a.contexts.includes('mer')) ctx.addIssue({ code: 'custom', path: [...path, 'ops', j, 'id'], message: `${a.id} : l’Exténué d’échec est celui des Activités de voyage, absent des Activités en mer.` });
           });
         }
         if (a.ouvrage) {

@@ -14,8 +14,8 @@ import { aPorteeDe } from '../../../src/noyau/monde/exploreNav';
 import { startOf } from '../../../src/noyau/monde/scene';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { diligenceCampaign } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -48,7 +48,7 @@ const T1 = 'route-la-diligence-croisee';
 const T1B = 'route-croisee-route-principale';
 const T2 = 'route-route-principale-sept-rayons';
 const T3 = 'route-sept-rayons-altdorf';
-const PORTE_DU_LOUP = 'altdorf-porte-du-loup';
+const ALTDORF = 'altdorf-konigsplatz';
 
 const ctx = (...flags: string[]): ConditionCtx => ({ flags: tableTotale(flags, () => true), gameTime: 0 });
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -93,16 +93,14 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
 
 describe('carte du ch.1 — sens unique : aucune route ne remonte vers l’amont', () => {
   it('chaque route part de son amont (`from`) vers le lieu SUIVANT de la chaîne', () => {
-    expect(map.routes.map((r) => [r.id, r.from?.id, AVAL.indexOf(r.b.id) - AVAL.indexOf(r.a.id)]))
+    expect(map.routes.filter((r) => AVAL.includes(r.b.id)).map((r) => [r.id, r.from?.id, AVAL.indexOf(r.b.id) - AVAL.indexOf(r.a.id)]))
       .toEqual([[T1, 'la-diligence', 1], [T1B, 'croisee-des-chemins', 1], [T2, 'route-principale', 1], [T3, 'auberge-des-sept-rayons', 1]]);
   });
 
   it('depuis chaque lieu aval, la vue n’offre (même fermée) que la route vers l’aval', () => {
     // `ctx` absent : AUCUN gating, toutes les routes reliées et initiables sont rendues — seul le sens filtre.
-    expect(etat('croisee-des-chemins')).toEqual([[T1B, true]]);
-    expect(etat('route-principale')).toEqual([[T2, true]]);
-    expect(etat('auberge-des-sept-rayons')).toEqual([[T3, true]]);
-    expect(etat('altdorf')).toEqual([]);
+    const deLaChaine = (lieu: string) => routesEtat(map, lieuDeTest(lieu)).filter((e) => AVAL.includes(e.route.a.id) && AVAL.includes(e.route.b.id)).map((e) => [e.route.id, e.ouverte]);
+    expect(AVAL.slice(1).map(deLaChaine)).toEqual([[[T1B, true]], [[T2, true]], [[T3, true]], []]);
   });
 });
 
@@ -110,12 +108,12 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
   const get = () => banc.getState();
 
   it('le `when` de la clôture est le drapeau du producteur', () => {
-    expect(paquet.narratif?.clotures.map((c) => c.when)).toEqual([{ kind: 'flag', expr: CLOS }]);
+    expect(paquet.narratif?.clotures[0].when).toEqual({ kind: 'flag', expr: CLOS });
   });
 
   it('du relais à la porte du Loup, les gestes du groupe posent les drapeaux et la clôture solde les deux objectifs', () => {
     const objectifs = () => get().objectives.map((o) => o.id);
-    expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
+    expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
     banc.getState().fenetreValider('ouverture');
     expect(get().scene?.id).toBe('la-diligence');
 
@@ -170,7 +168,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     try {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       const s = partie.etat();
-      expect(s.scene).toMatchObject({ id: PORTE_DU_LOUP, label: 'Altdorf — la porte du Loup' });
+      expect(s.scene).toMatchObject({ id: ALTDORF });
       expect(s.flags[CLOS]).toBe(true);
       expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.clotures[0].titre);
       expect(s.pendingChapterRecap?.objectifs)
@@ -189,7 +187,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
 describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur des cases atteignables', () => {
   const get = () => banc.getState();
   beforeEach(() => {
-    expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
+    expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
     banc.getState().fenetreValider('ouverture');
   });
   const entrer = (id: string) => {
@@ -229,7 +227,7 @@ describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur d
       expect(get().flags[p.flag]).toBe(true);
     });
 
-  const PAS = [{ scene: PORTE_DU_LOUP, trigger: 'edo-ch1-entree-altdorf', flag: CLOS, arriveeDedans: true }];
+  const PAS = [{ scene: ALTDORF, trigger: 'edo-ch3-arrivee', flag: CLOS, arriveeDedans: true }];
 
   for (const p of PAS)
     it(`${p.scene} › ${p.trigger} pose \`${p.flag}\``, () => {

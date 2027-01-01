@@ -37,7 +37,7 @@ const SAISONS_AU_CATALOGUE: NomDeNoeud = { libellesAuCatalogue: 'weather' };
 const PAR_SAISON: NomDeNoeud = { ...SAISONS_AU_CATALOGUE, label: 'par saison' };
 
 /**
- * UNE VALEUR PAR SAISON — quatre colonnes saisonnières (`Season`, `src/engine/travelStages.ts`) :
+ * UNE VALEUR PAR SAISON — quatre colonnes saisonnières (`Season`, `src/engine/saisons.ts`) :
  * disponibilité d100 (MDG 81 l.98-110, MSRC 40 l.69-74) et prix de base (MDG 81 l.114-126,
  * MSRC 40 l.80-85) des cargaisons, modificateur de la météo marine (MDG 63 l.5-7). Les quatre clés se
  * déclarent ICI, une seule fois pour le dépôt ; ce que la colonne CONTIENT reste au porteur. Chaque clé se

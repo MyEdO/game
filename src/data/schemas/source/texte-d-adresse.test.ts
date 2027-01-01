@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   type ChapitreParse, type Fragment, type Unite,
-  MIN_FRAGMENT, aligner, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
+  MIN_FRAGMENT, aligner, cellRefFor, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
   resoudreAdresse, tablesOf, unitesDe, unitesDuBloc, unitesDuTexte,
 } from './decoupe.ts';
 import type { DescRef } from '../grammaire/valeurs/prose.ts';
@@ -149,6 +149,12 @@ describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent
     const res = resoudreAdresse(c, ref);
     if (estErreur(res)) return [`${res.error} : ${res.detail}`];
     const j = judge({ source: { book: ref.book, page }, desc: res.md }, lecteur);
+    const [part] = ref.parts;
+    if (j.verdict === 'CELLULE-AMBIGUE' && ref.parts.length === 1 && part.kind === 'cellule') {
+      // Des cases de même texte au même folio : aucune preuve ne les départage, l'adresse stockée est l'une d'elles.
+      const jumelles = findCells(c, normText(res.md)).filter((hit) => page !== undefined && hit.folios.includes(page));
+      if (jumelles.length > 1 && jumelles.some((hit) => JSON.stringify(cellRefFor(c, hit)) === JSON.stringify(part))) return [];
+    }
     if (!ADOPTABLES.includes(j.verdict)) return [`verdict ${j.verdict}${j.reason ? ` (${j.reason})` : ''}`];
     if (j.verification !== undefined) return [`verification : ${j.verification}`];
     const cj = chapitreDe(j.ref.ch);

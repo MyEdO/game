@@ -1,0 +1,2532 @@
+{
+  "lecture": {
+    "date": "2026-12-30",
+    "commit": "3da5219d63f9a3cd799bc45ba32b2f3965c62937"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Passage rapide dans la capitale : il est préférable d'encourager le groupe à poursuivre sa route vers Bögenhafen ; les aventuriers reviendront à Altdorf plus tard dans la campagne.",
+      "ref": [
+        "EDO 21 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Tzeentch se cache derrière les complots d'Altdorf et sa présence ne sera pas révélée avant L'Empire en Ruines : évoquer l'atmosphère étrange sans trop insister.",
+      "ref": [
+        "EDO 22 l.15"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Il est important que les Personnages aperçoivent le double de l'Empereur (raisons éclaircies dans Le Rat Cornu) : ne pas faire l'impasse sur la scène ou sa propre version.",
+      "ref": [
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Il est important que les Personnages aperçoivent Adolphus Kuftsos sur la place ; il y sera de toute façon présent, qu'ils parlent ou non aux cultistes.",
+      "ref": [
+        "EDO 23 l.15"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les efforts des joueurs pour retrouver Adolphus peuvent menacer le déroulement de l'aventure : il est expérimenté, a prévu ses itinéraires de fuite (à Altdorf comme à Weissbruck) et les Personnages n'ont quasiment aucune chance de le rattraper.",
+      "ref": [
+        "EDO 24 l.9",
+        "EDO 24 l.11",
+        "EDO 24 l.13"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Josef Quartjin s'avère digne de la confiance des Personnages.",
+      "ref": [
+        "EDO 24 l.5"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Offre unique : un Personnage qui accepte d'entrer dans l'équipage de Josef peut débuter la Carrière de Batelier pour 0 PX ; acceptée plus tard, elle coûte le tarif habituel.",
+      "ref": [
+        "EDO 26 l.13"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "L'épisode de la filature et de la mort des cultistes n'a pas vocation à être compris par les joueurs.",
+      "ref": [
+        "EDO 26 l.73"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "À la première description d'Altdorf, mettre en avant des changements importants et souvent contradictoires, et s'assurer de décrire les agitateurs qui se pressent par dizaines en réclamant un ordre nouveau.",
+      "ref": [
+        "EDO 21 l.17"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Arrivée en vue d'Altdorf, capitale de l'Empire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "EDO 20 l.5-9 décrit l'approche et la cité sans qualifier la scène.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 20 l.5",
+        "EDO 20 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Attaques à l'arbalète si les Personnages veulent explorer Altdorf",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si ceux-ci semblent malheureusement envisager d'explorer Altdorf [...] vous pouvez improviser une série d'attaques troublantes »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 21 l.9"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Quelque chose de pourri à Altdorf : une ville en changement, agitée et anxieuse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Consignes de description à la première découverte de la ville (« mettez en avant », « Assurez-vous également »), sans statut de scène.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 21 l.13",
+        "EDO 21 l.17",
+        "EDO 21 l.19"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "L'influence d'Altdorf sur les Personnages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Effets énoncés sans qualification de scène (EDO 21 l.23-30).",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 21 l.23",
+        "EDO 21 l.28",
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Entrée par la porte du Loup et descente sur la Königsplatz parmi les rabatteurs",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'arrivée (EDO 22 l.5-11).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 22 l.5",
+        "EDO 22 l.9",
+        "EDO 22 l.11"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le passage de l'Empereur (un sosie)",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« il est important que les Personnages aperçoivent le double de l'Empereur [...] aussi ne faites pas l'impasse sur cette scène, ou sur votre propre version de celle-ci. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 22 l.17",
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Arrêtez ! Au voleur !",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; seul le choix du propriétaire du sac est laissé au MJ (EDO 22 l.23).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 22 l.23",
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "La résidence du prince Hergard von Tasseninck : le Prince est déjà parti",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les personnes ont vu l'annonce de l'expédition [...] ils peuvent tout d'abord souhaiter se rendre à la résidence du prince »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 22 l.29",
+        "EDO 22 l.33",
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Bienvenue à Altdorf, Herr Lieberung : les deux cultistes et leur signe de reconnaissance",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« N'hésitez pas à jouer cette scène autour de la table » encourage à la jouer sans la dire obligatoire ni facultative.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.9"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Le chasseur de primes entraîne les cultistes",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Il est important que les Personnages aperçoivent Adolphus à cette occasion. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 23 l.13",
+        "EDO 23 l.15"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Poursuivre Adolphus",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTIONS : GARDER ADOLPHUS HORS DE PORTÉE » ; cas des joueurs qui font tout pour le retrouver.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 24 l.7",
+        "EDO 24 l.11",
+        "EDO 24 l.15"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Un vieil ami : retrouvailles avec Josef Quartjin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cette rencontre peut être utilisée n'importe quand » laisse le moment libre sans qualifier la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 24 l.5",
+        "EDO 24 l.19",
+        "EDO 24 l.21"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Josef guide le groupe et colporte les rumeurs",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ce moment (EDO 24 l.23-33).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "EDO 24 l.23",
+        "EDO 24 l.25",
+        "EDO 24 l.29"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "La rue aux Cent Tavernes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« il vous suffit de décrire une rue très fréquentée » : aucune qualification.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 24 l.41",
+        "EDO 24 l.43",
+        "EDO 24 l.45"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Le prédicateur exalté",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cet évènement peut avoir lieu à n'importe quel moment avant d'arriver à L'auberge du Batelier avec Josef » laisse le moment libre sans dire la scène facultative ni obligatoire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 25 l.5",
+        "EDO 25 l.7",
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "La soirée à L'auberge du Batelier et l'offre d'embauche de Josef (Schaffenfest)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène (EDO 26 l.5-13).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 26 l.7",
+        "EDO 26 l.9",
+        "EDO 26 l.11"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "L'homme en noir : entrée de Max Ernst",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« À un moment donné » : aucun statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 26 l.45",
+        "EDO 26 l.47",
+        "EDO 26 l.49"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Hourra pour Henri : les deux jeunes nobles et leurs gardes du corps",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; seul son moment est ajustable (EDO 26 l.53).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 26 l.53",
+        "EDO 26 l.57",
+        "EDO 26 l.59"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Face à Max Ernst : provocation, combat ou évitement, puis départ des nobles",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le combat peut être évité (« ou si le combat est évité ») ; la scène n'est pas qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 26 l.61",
+        "EDO 26 l.61",
+        "EDO 26 l.63",
+        "EDO 26 l.65"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Vengeance sur la rive contre Max",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Des Personnages avides de vengeance peuvent décider de suivre Max à l'extérieur »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 26 l.67"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Des projectiles dans la nuit : la filature sur le chemin du bateau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne dit la scène obligatoire ou facultative (EDO 26 l.71-77).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 26 l.71",
+        "EDO 26 l.77"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "La mort des deux cultistes (embuscade, passerelle ou pont du Bérébéli) et leur fouille",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Trois issues selon la conduite des Personnages (EDO 26 l.79-83), sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 26 l.79",
+        "EDO 26 l.81",
+        "EDO 26 l.83",
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Nuit à bord et départ du Bérébéli à l'aube vers le canal de Weissbruck",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Josef « propose » d'héberger et tient à partir à l'aube ; un PX récompense le départ à bord, sans statut.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 26 l.11",
+        "EDO 27 l.13"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Emplettes à Altdorf avant la rencontre de Josef",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages prévoient de faire des emplettes à Altdorf, vous devriez leur laisser l'occasion de faire les boutiques auparavant. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 24 l.19",
+        "EDO 20 l.9"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Un verre avec Una Mühlmauer : ce qu'elle sait des quais",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si on la traite avec respect, et qu'on lui offre un verre ou deux, elle passera volontiers un moment avec les Personnages »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 28 l.112",
+        "EDO 28 l.114"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Les habitués interviennent et mettent tous les étrangers à la porte",
+      "statut": "optionnel",
+      "preuveDuStatut": "« certains habitués pourraient intervenir », quand le MJ sent que les aventuriers auront besoin d'aide ou vont s'emparer de leurs armes.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 28 l.93",
+        "EDO 28 l.95"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Prolonger ou non le séjour à Altdorf, avec les suppléments dédiés.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 21 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Improviser des attaques à l'arbalète contre les cultistes si le groupe veut explorer Altdorf.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 21 l.9"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La nouvelle couleur de cheveux ou d'yeux (résultat 9 du d10 quotidien) est à la convenance du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 21 l.28"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Le changement de couleur d'un vêtement avant le départ peut être aussi subtil ou évident que souhaité.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le sac volé peut être, au choix du MJ, celui d'un Personnage (s'il le lâche) ou de PNJ de la diligence.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 22 l.23"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Si Adolphus est attrapé : il s'échappe, ou un associé caché reprend l'enquête avec le même profil.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 24 l.15"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Adolphus capturé peut être abattu par son associé ou se tuer par une capsule de poison.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 24 l.17"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "La rencontre avec Josef s'utilise quand le MJ veut faire avancer les choses : après des emplettes, sur le chemin d'une auberge, le lendemain, ou après l'incident des cultistes.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 24 l.19"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Rumeurs de Josef (noblesse consanguine et souillée, choses étranges à l'université, mutations tardives) ; pour l'université il ne sait pas vraiment et brode.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 24 l.29",
+        "EDO 24 l.31",
+        "EDO 24 l.32",
+        "EDO 24 l.33"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Le prédicateur peut avoir lieu à tout moment avant l'arrivée à l'auberge.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 25 l.5"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Fin de la prophétie : le prédicateur meurt dans des spasmes, ou sourit, plie bagage et dit n'avoir fait qu'un spectacle.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Les nobles entrent peu après Max, ou plus tôt si les Personnages s'apprêtent à partir.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 26 l.53"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Max provoque jusqu'à une réaction physique ou jusqu'à ce que le MJ estime que la scène a assez duré.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 26 l.61"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Les habitués peuvent intervenir quand le MJ sent que les Personnages ont besoin d'aide ou vont sortir leurs armes.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 28 l.93"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Les accents des habitués peuvent être aussi variés que souhaité.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 28 l.97"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Autre Adolphus : quatre motivations de remplacement, à développer librement.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 26 l.87",
+        "EDO 26 l.89"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Variante « Collecte de renseignements » : Adolphus observe, suit et protège le sosie pour identifier les membres de la Main Pourpre.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 26 l.93",
+        "EDO 26 l.99"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Variante « Une piste sanglante » : Adolphus sème les cultistes morts, la secte croit à la défection du magister et engage des assassins.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 26 l.103",
+        "EDO 26 l.105"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Variante « Âmes innocentes » : Adolphus, champion de la justice, protège les Personnages en secret et peut proposer une alliance.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 26 l.109"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Variante « La filière Ubersreik » : Adolphus travaille pour Dame Emmanuelle Nacht, envoie des gros bras et passe à l'action après Ombres sur Bögenhafen ; scénarios d'Ubersreik jouables avant Mort sur le Reik.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 26 l.113",
+        "EDO 26 l.115",
+        "EDO 26 l.117",
+        "EDO 26 l.119"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Récompense supplémentaire en PX à l'appréciation du MJ ; 5 à 10 points pour s'être occupé de Max Ernst.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 27 l.12",
+        "EDO 27 l.15"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Laisser ou non les Personnages tenter de rattraper Adolphus, avec quelques jets (peut-être un ou deux Tests d'Athlétisme ou de Perception) au lieu de dire simplement « Il s'enfuit ».",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 24 l.11",
+        "EDO 24 l.13"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Un des deux hommes gratte avec insistance son oreille gauche de l'auriculaire droit en fixant le Personnage pris pour Kastor Lieberung.",
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.7"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Interpellés ou approchés, les deux hommes semblent confus et battent en retraite.",
+      "ref": [
+        "EDO 23 l.9"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les deux hommes, soudain soulagés, suivent un homme trapu dans une maison dont la porte se referme aussitôt.",
+      "ref": [
+        "EDO 23 l.13"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Prophétie du prédicateur : Dernière Maison de la Joie, Ombres sur Bögenhafen, Mort sur le Reik, main tachée, Rat Cornu, Empire en Ruines.",
+      "ref": [
+        "EDO 25 l.7"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Un Test d'Intuition Accessible (+20) montre que Max connaît bien les gardes du corps et les observe en s'en cachant.",
+      "ref": [
+        "EDO 26 l.59"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Des bruits de pas signalent une filature (Talent Sixième Sens, puis Test de Perception Facile (+40)).",
+      "ref": [
+        "EDO 26 l.71"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "On peut se faire une idée de la direction des carreaux, sans piste à suivre.",
+      "ref": [
+        "EDO 26 l.79"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Les blessures des cultistes sont identifiables comme des carreaux d'arbalète (Perception Intermédiaire (+0) ou Projectiles Accessible (+20)) ; les carreaux ont été récupérés.",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Une fouille approfondie révèle sur les deux morts un petit tatouage de main pourpre au sein droit ; fouille simple : deux dagues et 3/19.",
+      "ref": [
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Des rumeurs sur l'existence d'un sosie de l'Empereur se répandent déjà.",
+      "ref": [
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Phénomènes étranges subis en ville : on se perd comme si les rues n'étaient pas à leur place, des cheveux, des yeux ou un vêtement changent de couleur.",
+      "ref": [
+        "EDO 21 l.13",
+        "EDO 21 l.28",
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Le chasseur de primes, s'il est aperçu en train de surveiller le groupe, s'éclipse aussitôt dans une ruelle ou à travers une taverne bondée.",
+      "ref": [
+        "EDO 24 l.13"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Tzeentch se cache derrière chaque complot et changement de fortune d'Altdorf (révélation réservée à L'Empire en Ruines).",
+      "ref": [
+        "EDO 22 l.15"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "L'Empereur qui parade est un sosie ; le véritable Empereur est en convalescence au Palais impérial.",
+      "ref": [
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les deux hommes sont des cultistes de la Main Pourpre d'Altdorf chargés de contacter Lieberung, qu'ils n'ont jamais vu ; la réponse attendue est un haussement de sourcils puis la main gauche dans les cheveux.",
+      "ref": [
+        "EDO 23 l.7",
+        "EDO 23 l.9"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "L'homme trapu est Adolphus Kuftsos, chasseur de primes : il guette Kastor, a donné la bonne réponse aux cultistes et a reconnu le Personnage qui se fait passer pour Lieberung.",
+      "ref": [
+        "EDO 23 l.15"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Adolphus croit avoir affaire à des membres haut placés d'une secte et peut préférer mourir que tomber entre leurs mains.",
+      "ref": [
+        "EDO 24 l.17"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Max Ernst a été engagé pour intervenir si les Personnages attaquent les jeunes nobles, venus appâter des roturiers.",
+      "ref": [
+        "EDO 26 l.49",
+        "EDO 26 l.61"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Les deux poursuivants sont des cultistes, eux-mêmes suivis par Adolphus, qui a décidé de les tuer.",
+      "ref": [
+        "EDO 26 l.71",
+        "EDO 26 l.73"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Adolphus veut effrayer le faux Lieberung pour pousser le groupe vers Bögenhafen, où son piège est en place.",
+      "ref": [
+        "EDO 26 l.75"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Les cultistes semés gagnent le Bérébéli car ils ont identifié Josef comme « ami du magister ».",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un Personnage désigné au hasard subit un effet de la cité (Corruption, couleur de cheveux ou d'yeux, ou Chance).",
+      "condition": "Lancez 1d10 chaque jour ; sur 8, 9 ou 10.",
+      "ref": [
+        "EDO 21 l.28"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Un Personnage à Visions sacrées gagne +1 État Exténué.",
+      "condition": "Chaque semaine passée dans la cité.",
+      "ref": [
+        "EDO 21 l.29"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le vêtement d'un Personnage change de couleur.",
+      "condition": "Avant que le groupe ne quitte la ville, pendant que personne ne regarde.",
+      "ref": [
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Des cultistes meurent, abattus à l'arbalète.",
+      "condition": "Si les Personnages semblent envisager d'explorer Altdorf plutôt que de voyager jusqu'à Bögenhafen.",
+      "ref": [
+        "EDO 21 l.9"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Les rabatteurs assaillent les passagers et des disputes menacent de dégénérer.",
+      "condition": "En descendant de leur diligence.",
+      "ref": [
+        "EDO 22 l.11"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Le cortège de la Garde Impériale et l'Empereur traversent la place.",
+      "condition": "Alors que les Personnages tentent de se frayer un chemin à travers la foule.",
+      "ref": [
+        "EDO 22 l.17"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Un voleur s'empare d'un bagage et disparaît dans la foule.",
+      "condition": "Les Personnages disposent d'1 Round pour réagir ; poursuite : 3 réussites au cours des 3 premiers Rounds.",
+      "ref": [
+        "EDO 22 l.23",
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Deux hommes s'approchent et font le signe de reconnaissance.",
+      "condition": "Dans le tumulte qui règne sur la place.",
+      "ref": [
+        "EDO 23 l.5"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les cultistes se précipitent vers Adolphus et entrent à sa suite.",
+      "condition": "Après quelques tentatives infructueuses pour susciter la bonne réponse.",
+      "ref": [
+        "EDO 23 l.13"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Josef Quartjin hèle le Personnage choisi et rejoint le groupe.",
+      "condition": "N'importe quand, dès que le MJ veut faire avancer les choses, idéalement en fin d'après-midi ou dans la soirée.",
+      "ref": [
+        "EDO 24 l.19",
+        "EDO 24 l.21"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Le prédicateur désigne les Personnages et déclame sa prophétie.",
+      "condition": "Lorsque les Personnages passent devant lui, avant d'arriver à L'auberge du Batelier.",
+      "ref": [
+        "EDO 25 l.5"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Max Ernst entre dans l'auberge.",
+      "condition": "À un moment donné, alors que les Personnages se détendent.",
+      "ref": [
+        "EDO 26 l.45"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Max choisit une victime et porte le premier coup.",
+      "condition": "Si aucun combat ne se présente de lui-même avant qu'il ait fini sa bouteille.",
+      "ref": [
+        "EDO 26 l.47"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les deux jeunes nobles et leurs quatre gardes du corps pénètrent dans l'auberge.",
+      "condition": "Peu de temps après l'arrivée de Max, ou plus tôt si les aventuriers s'apprêtent à partir.",
+      "ref": [
+        "EDO 26 l.53"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Les nobles lancent « le va-et-vient » et recrachent l'alcool sur un Personnage choisi au hasard.",
+      "condition": "« Rapidement », après leur entrée.",
+      "ref": [
+        "EDO 26 l.57"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les habitués interviennent pour mettre tous les étrangers à la porte.",
+      "condition": "Tôt ou tard, quand les aventuriers ont besoin d'aide ou vont s'emparer de leurs armes.",
+      "ref": [
+        "EDO 28 l.93"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Les nobles quittent l'auberge en s'esclaffant.",
+      "condition": "Après l'affrontement, ou si le combat est évité.",
+      "ref": [
+        "EDO 26 l.63"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Deux cultistes, suivis d'Adolphus, filent le groupe.",
+      "condition": "Après avoir quitté l'auberge, sur le chemin du bateau.",
+      "ref": [
+        "EDO 26 l.71"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Les deux poursuivants sont abattus par des carreaux d'arbalète.",
+      "condition": "Si les Personnages se cachent et attendent.",
+      "ref": [
+        "EDO 26 l.79"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Les cadavres des cultistes attendent en travers de la passerelle du Bérébéli.",
+      "condition": "Si les Personnages sèment les cultistes dans les ruelles (réussi sauf échec critique sur un jet crucial).",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Les cultistes sont abattus au moment où les Personnages mettent le pied sur le pont.",
+      "condition": "Si les aventuriers ignorent leurs poursuivants ou échouent à les remarquer.",
+      "ref": [
+        "EDO 26 l.83"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Josef fait voile vers le canal de Weissbruck.",
+      "condition": "Le lendemain dès l'aube.",
+      "ref": [
+        "EDO 26 l.11"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Adolphus, qui surveille discrètement le groupe, s'éclipse dans une ruelle ou à travers une taverne bondée.",
+      "condition": "Quand il est aperçu : « il s'en rend compte immédiatement ».",
+      "ref": [
+        "EDO 24 l.13"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Max Ernst repousse sa chaise, se dirige vers les Personnages et les avertit de sa voix rauque.",
+      "condition": "Si les Personnages s'avèrent incapables de se retenir et souhaitent passer à l'attaque contre les nobles.",
+      "ref": [
+        "EDO 26 l.61"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef Quartjin",
+      "role": "Capitaine du Bérébéli et vieil ami d'un des héros (Riverain, sinon le plus lié à la rivière ou au commerce fluvial). Il guide le groupe, le mène à L'auberge du Batelier, donne les rumeurs, recrute pour Bögenhafen et héberge le groupe sur son bateau.",
+      "motivation": "Jovial, bavard et serviable, il veut passer la soirée avec son vieil ami. Il cherche de la main-d'œuvre pour vendre du vin du Reikland à la Schaffenfest et tient à partir le lendemain à l'aube. Il dissuade le groupe de se mettre une maison noble à dos.",
+      "ref": [
+        "EDO 24 l.5",
+        "EDO 24 l.25",
+        "EDO 26 l.9",
+        "EDO 26 l.11",
+        "EDO 26 l.59",
+        "EDO 28 l.9",
+        "EDO 28 l.11"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Wolmar et Gilda",
+      "role": "Bateliers, équipage du Bérébéli depuis deux ans.",
+      "motivation": "Loyauté sans faille envers Josef, qui les a repêchés après le naufrage de leur embarcation ; amicaux envers tous ses amis.",
+      "ref": [
+        "EDO 28 l.28"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Elsa",
+      "role": "Fille de Wolmar et Gilda, à bord du Bérébéli.",
+      "motivation": "Le livre ne lui en donne aucune en propre ; il ne la présente que comme la fille du couple.",
+      "ref": [
+        "EDO 28 l.28"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Adolphus Kuftsos",
+      "role": "Chasseur de primes trapu. Il surveille la Königsplatz, piège les deux cultistes en donnant la bonne réponse au code, suit le groupe et abat les deux poursuivants à l'arbalète.",
+      "motivation": "Empêcher le Magister impedimentae de joindre la cellule d'Altdorf de la Main Pourpre, effrayer sa proie (Kastor Lieberung ou celui qu'il prend pour lui) et pousser le groupe vers Bögenhafen, où son piège est en place. Des options du livre lui prêtent d'autres mobiles (renseignement, piste sanglante, champion de la justice, service de Dame Nacht).",
+      "ref": [
+        "EDO 23 l.13",
+        "EDO 23 l.15",
+        "EDO 24 l.13",
+        "EDO 26 l.73",
+        "EDO 26 l.75",
+        "EDO 26 l.89"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Les deux cultistes de la Main Pourpre (non nommés)",
+      "role": "Ils abordent le héros pris pour Kastor Lieberung avec le code de reconnaissance, tombent dans le piège du chasseur de primes, suivent ensuite le groupe et meurent abattus. Tatouage d'une main pourpre sur le sein droit.",
+      "motivation": "Chargés par la branche d'Altdorf de la Main Pourpre de prendre contact avec Lieberung, qu'ils ne connaissent que par sa description physique.",
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.7",
+        "EDO 23 l.9",
+        "EDO 26 l.81",
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Max Ernst (« Marx Ernst » à l'appendice des PNJ)",
+      "role": "Spadassin vêtu de cuir noir, engagé pour s'interposer si les héros attaquent les jeunes nobles ; antagoniste de la scène d'auberge.",
+      "motivation": "Venu pour se battre, engagé à cet effet. Sadique glacial qui noie seul les souvenirs d'un passé difficile ; il ne tient pas à tuer mais le fera s'il est en sous-nombre.",
+      "ref": [
+        "EDO 26 l.45",
+        "EDO 26 l.47",
+        "EDO 26 l.61",
+        "EDO 26 l.61",
+        "EDO 28 l.34"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Jacob von Katzenreik",
+      "role": "Jeune noble ivre qui provoque et insulte la clientèle de L'auberge du Batelier.",
+      "motivation": "S'encanailler : boire sans retenue, s'en sortir malgré un comportement scandaleux, se sentir supérieur au commun ; appâter des roturiers pour les jeter en pâture au spadassin.",
+      "ref": [
+        "EDO 26 l.49",
+        "EDO 26 l.55",
+        "EDO 28 l.51",
+        "EDO 28 l.71"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Georges von Ostbrun",
+      "role": "Second jeune noble, compagnon de beuverie et de provocation de Jacob.",
+      "motivation": "Même divertissement : mépriser et provoquer les roturiers, à l'abri de ses gardes du corps.",
+      "ref": [
+        "EDO 26 l.55",
+        "EDO 26 l.57",
+        "EDO 28 l.51",
+        "EDO 28 l.71"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Arwin, Franka, Gorrof et Miltrud, gardes du corps",
+      "role": "Quatre gardes du corps sobres des deux nobles ; deux d'entre eux bloquent la porte de l'auberge, Max semble bien les connaître et les observe, et tous quatre s'opposent à quiconque suit leurs maîtres.",
+      "motivation": "Protéger leurs employeurs ; ils semblent chercher la bagarre et ont un préjugé contre tous ceux que leurs employeurs n'aiment pas.",
+      "ref": [
+        "EDO 26 l.57",
+        "EDO 26 l.59",
+        "EDO 26 l.61",
+        "EDO 26 l.63",
+        "EDO 28 l.77",
+        "EDO 28 l.79",
+        "EDO 28 l.85"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Una Mühlmauer",
+      "role": "Propriétaire de L'auberge du Batelier ; source d'informations sur les aspects sombres de la vie des quais.",
+      "motivation": "Fière de son établissement hérité de son père, attachée à ses employés et habitués ; traitée avec respect et un verre ou deux, elle passe un moment avec le groupe. Elle aime les bonnes blagues.",
+      "ref": [
+        "EDO 28 l.110",
+        "EDO 28 l.112",
+        "EDO 28 l.114"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Les habitués, buveurs des quais (bateliers, femmes du fleuve, débardeurs)",
+      "role": "Clientèle de l'auberge, qui peut intervenir dans la bagarre et mettre dehors tous les étrangers.",
+      "motivation": "Éviter les ennuis et pouvoir recommencer à boire en paix.",
+      "ref": [
+        "EDO 28 l.91",
+        "EDO 28 l.93",
+        "EDO 28 l.95",
+        "EDO 28 l.97"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Le prédicateur maigrichon en haillons",
+      "role": "Il désigne les héros et déclame la prophétie annonçant la suite de la campagne.",
+      "motivation": "Dans la variante sans mort : ce n'est qu'un spectacle pour gagner sa vie et plaire aux pèlerins ; il aimerait qu'on lui paie un coup.",
+      "ref": [
+        "EDO 25 l.5",
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Les rabatteurs d'auberges",
+      "role": "Ils assaillent les voyageurs sur la Königsplatz et saisissent les bagages ; des disputes éclatent.",
+      "motivation": "Remplir les chambres des auberges pour lesquelles ils travaillent.",
+      "ref": [
+        "EDO 22 l.9",
+        "EDO 22 l.11"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Le voleur de bagage (non nommé)",
+      "role": "Infiltré parmi les rabatteurs, il s'empare d'un sac ; poursuite puis confrontation possible.",
+      "motivation": "Voler un bagage et disparaître dans la foule ; intimidé ou blessé, il lâche le sac et fuit.",
+      "ref": [
+        "EDO 22 l.23",
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Le sosie de l'Empereur",
+      "role": "Il traverse la Königsplatz à cheval, à la suite des soldats de la Garde Impériale et entouré de chevaliers en tenue de cérémonie ; les héros doivent l'apercevoir.",
+      "motivation": "Se montrer pour faire taire les commérages sur la fragilité croissante du véritable Empereur, en convalescence.",
+      "ref": [
+        "EDO 22 l.17",
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Les gardes à la livrée au taureau",
+      "role": "Ils surveillent les portes de la résidence du prince et confirment son départ.",
+      "motivation": "Le livre ne leur en donne pas au-delà de la garde des portes.",
+      "ref": [
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Prince héritier Hergard von Tasseninck (absent)",
+      "role": "Employeur espéré de l'annonce, déjà parti par bateau vers Bögenhafen trois jours plus tôt.",
+      "motivation": "Le livre ne la redonne pas ici : il ne mentionne que son expédition, vers le sud et les Montagnes Grises.",
+      "ref": [
+        "EDO 22 l.29",
+        "EDO 22 l.33",
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Crieur public et agitateurs d'Altdorf",
+      "role": "Figurants de l'ambiance de changement à la découverte de la ville.",
+      "motivation": "Les agitateurs réclament un ordre nouveau et souhaitent que la capitale change ; le crieur annonce des nouvelles contradictoires.",
+      "ref": [
+        "EDO 21 l.17"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Dame Emmanuelle Nacht (option « La filière Ubersreik »)",
+      "role": "Employeuse d'Adolphus dans cette variante ; hors scène dans ce chapitre.",
+      "motivation": "De bonnes raisons de haïr la Main Pourpre ; elle veut que le Magister impedimentae lui soit amené.",
+      "ref": [
+        "EDO 26 l.113"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "L'associé d'Adolphus Kuftsos (option, non nommé)",
+      "role": "Partenaire caché qui observe tout ; si Adolphus est pris et ne peut s'échapper, il reprend l'enquête avec le même profil, ou l'abat d'un tir d'arbalète.",
+      "motivation": "Poursuivre l'enquête et empêcher Adolphus de tomber sous le joug des adorateurs du Chaos.",
+      "ref": [
+        "EDO 24 l.15",
+        "EDO 24 l.17"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Graf Wilhelm von Saponatheim et Grand-Duc Leopold du Middenland (absents)",
+      "role": "Nobles annoncés à la Schaffenfest, cités par Josef et par le prospectus ; hors scène dans ce chapitre.",
+      "motivation": "Le livre ne leur en donne pas ici : la foire se tient avec leur gracieuse permission et une joute y oppose les chevaliers et écuyers de leurs maisons.",
+      "ref": [
+        "EDO 26 l.9",
+        "EDO 26 l.25",
+        "EDO 26 l.27",
+        "EDO 26 l.31",
+        "EDO 26 l.35"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Route des Plaines d'Altdorf : marais, puis hameaux et villages, murs blancs en vue.",
+      "ref": [
+        "EDO 20 l.5",
+        "EDO 22 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La porte du Loup, au nord de la ville, franchie en diligence à la tombée de la nuit.",
+      "ref": [
+        "EDO 22 l.5"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La Königsplatz (place des Rois), terminus de la diligence : rabatteurs, foule, cortège impérial, vol, prise de contact des cultistes, rencontre possible de Josef.",
+      "ref": [
+        "EDO 22 l.7",
+        "EDO 22 l.9",
+        "EDO 22 l.17",
+        "EDO 23 l.5",
+        "EDO 24 l.19"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La porte d'une maison sur la place, où le chasseur de primes fait entrer les deux cultistes et la referme aussitôt.",
+      "ref": [
+        "EDO 23 l.13"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La résidence du prince Hergard, imposant bâtiment au bord du Reik, avec ses portes gardées.",
+      "ref": [
+        "EDO 22 l.31",
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Les boutiques d'Altdorf, pour les emplettes avant la rencontre de Josef ou avec lui comme guide.",
+      "ref": [
+        "EDO 20 l.9",
+        "EDO 24 l.19",
+        "EDO 24 l.25"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Les auberges des rabatteurs (Chez Angelino, Au Chat Violoniste), où le groupe peut suivre l'un d'eux et se reposer.",
+      "ref": [
+        "EDO 22 l.11",
+        "EDO 24 l.19"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "La rue aux Cent Tavernes, de la Königsplatz au fleuve : tavernes, cabarets, restaurants, panneaux aux anciens noms, les Seins de Myrmidia.",
+      "ref": [
+        "EDO 24 l.41",
+        "EDO 24 l.43",
+        "EDO 24 l.45"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Le pied d'un bâtiment, sur le trajet avant l'auberge, où harangue le prédicateur.",
+      "ref": [
+        "EDO 25 l.5"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Les quais du Reik, bateaux amarrés le long des berges, nombreux établissements.",
+      "ref": [
+        "EDO 26 l.5"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "L'auberge du Batelier, un peu défraîchie mais engageante, sur le plus grand bras du Reik : comptoir avec tromblon dessous, tables, table de coin, porte.",
+      "ref": [
+        "EDO 24 l.45",
+        "EDO 26 l.5",
+        "EDO 26 l.7",
+        "EDO 26 l.47",
+        "EDO 26 l.61",
+        "EDO 28 l.129"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La rive, à l'extérieur de l'auberge, où le groupe peut suivre Max et l'affronter jusqu'à la mort ; s'il est tué dans l'auberge, son corps est jeté dans le fleuve.",
+      "ref": [
+        "EDO 26 l.65",
+        "EDO 26 l.67"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Le trajet de nuit et les ruelles entre l'auberge et le bateau : filature, embuscade, tirs d'arbalète.",
+      "ref": [
+        "EDO 26 l.71",
+        "EDO 26 l.77",
+        "EDO 26 l.79",
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Le Bérébéli, chaland à voile à quai, avec sa passerelle et son pont : corps des cultistes, nuit à bord, départ à l'aube vers le canal de Weissbruck.",
+      "ref": [
+        "EDO 26 l.11",
+        "EDO 26 l.81",
+        "EDO 26 l.83",
+        "EDO 28 l.28"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Arrivée en vue d'Altdorf : sortie de la Drakwald, murs blancs, Palais Impérial dominant la ville, noblesse oisive.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 20 l.5",
+        "EDO 20 l.7"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Traversée des marais et des villages, porte du Loup à la nuit tombée, immensité de la ville jusqu'à la Königsplatz.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 22 l.5",
+        "EDO 22 l.7"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Malaise des nouveaux arrivants : on se perd comme si les rues n'étaient pas à leur place.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 21 l.13"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Ville en plein changement : bâtiments repeints ou en ruines, annonces du crieur, agitateurs réclamant un ordre nouveau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 21 l.17"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Habitants impatients et anxieux : cochers, érudits, passants, chiens surexcités.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 21 l.19"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Effets du séjour perceptibles par les héros : cauchemars oubliés au réveil, cheveux, yeux ou vêtement qui changent de couleur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 21 l.28",
+        "EDO 21 l.29",
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Boniments des rabatteurs : « la meilleure auberge de la ville, messire », « des prix très raisonnables, et les meilleurs spectacles possibles ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 22 l.9"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Cris à la descente de diligence : « Chez Angelino, la meilleure cuisine de la ville ! » et « Venez au Chat Violoniste ! La meilleure musique et les meilleurs lits ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 22 l.11"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Passage du 1er régiment d'infanterie du Reikland, de l'Empereur sur son étalon noir et de ses chevaliers, sous les acclamations.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 22 l.17"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Rumeurs sur l'existence d'un sosie de l'Empereur.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Cri « Arrêtez ! Au voleur ! », auquel personne ne réagit.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Vol du bagage, poursuite dans la foule qui se referme, issue (rattrapé, disparu, sac lâché).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 22 l.23",
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Passant indiquant la résidence du prince et révélant son départ, trois jours plus tôt, vers le sud avec des aventuriers et des domestiques.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 22 l.33"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Gardes confirmant que le prince et son entourage sont partis en bateau pour débarquer à Bögenhafen.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Geste de reconnaissance des deux hommes (auriculaire droit grattant l'oreille gauche), de plus en plus appuyé, puis confusion et retraite si on les approche ; réponse attendue avec sourcils et main gauche dans les cheveux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.9"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Les cultistes, soulagés, se précipitent vers un homme trapu près d'une porte, qui se referme sur eux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 23 l.13"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Surveillance du chasseur de primes aperçu puis s'éclipsant dans une ruelle ou une taverne bondée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 24 l.13"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Apparition d'un homme grand et musclé à l'énorme barbe qui appelle le héros choisi par son nom.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 24 l.21"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Document 5 : Josef Quartjin (aide de jeu remise au joueur concerné, adressée à la deuxième personne).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 24 l.35",
+        "EDO 24 l.37"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Accueil de Josef : « T'as enfin décidé de tracer ta route, hein ? » et « Il était temps, gamin ! Je savais que tu avais assez de potentiel pour accomplir plus que ce que ton ancienne vie pouvait te permettre ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 24 l.23"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Josef invite à L'auberge du Batelier : « Y a un indice dans le nom. Chaque fois que je passe à Altdorf, j'y vais au moins une fois… »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 24 l.25"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Josef sur les deux hommes étranges : « Sur le fleuve, on dit souvent que les gens des villes sont bizarres… Parlons plutôt du passage de l'Empereur ! Qu'est-ce qui se passe ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 24 l.27"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Rumeurs de Josef : noblesse folle et souillée par le Chaos ; démonistes et nécromanciens à l'université ; batelier muté puis noyé par ses compagnons.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 24 l.29",
+        "EDO 24 l.31",
+        "EDO 24 l.32",
+        "EDO 24 l.33"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "La rue aux Cent Tavernes et ses panneaux aux anciens noms, commentée par Josef en chemin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 24 l.41",
+        "EDO 24 l.43",
+        "EDO 24 l.45"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Le prédicateur en haillons, parchemin serré, sursaute, désigne les héros de l'index gauche, yeux révulsés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 25 l.5"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Prophétie du prédicateur : « Je vois les Ténèbres se rassembler alors que chute la Dernière Maison de la Joie… ce sera bientôt la Fin des Temps ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 25 l.7"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Variante sans mort, le prédicateur se dédit : « Oh non. Je ne m'en ferais pas si j'étais toi… tu veux peut-être me payer un coup ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Variante dramatique : le prophète s'écroule, écume sanglante et spasmes, et meurt.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Les quais et l'intérieur de L'auberge du Batelier : clientèle de bateliers et de marins, bonne ambiance, Josef commande le vin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.5",
+        "EDO 26 l.7"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Offre de Josef : travail à 2/- par jour (quatre personnes au plus), transport gratuit des autres, nuit à bord et départ à l'aube par le canal de Weissbruck.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 26 l.9",
+        "EDO 26 l.11"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Josef présente le prospectus et fait remarquer que d'autres nobles seront à la foire, autant d'occasions de remplacer l'expédition du prince.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 26 l.9"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Document 6 : La Schaffenfest, invitation du Conseil et des Citoyens de Bögenhafen (graphie « Mitterfrülh » telle quelle dans le fichier).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 26 l.15",
+        "EDO 26 l.17",
+        "EDO 26 l.19",
+        "EDO 26 l.21",
+        "EDO 26 l.23",
+        "EDO 26 l.25",
+        "EDO 26 l.27",
+        "EDO 26 l.29",
+        "EDO 26 l.31",
+        "EDO 26 l.33",
+        "EDO 26 l.35",
+        "EDO 26 l.37",
+        "EDO 26 l.39",
+        "EDO 26 l.41"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Entrée de l'homme en noir balafré, traversée de la salle, eau-de-vie, table libérée, attente d'une bagarre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.45",
+        "EDO 26 l.47",
+        "EDO 26 l.49"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Entrée des nobles : « Dites donc, cher ami ! Quel établissement pittoresque ! » et « Deux de vos meilleurs breuvages, tavernier ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 26 l.53"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Insultes et jeu des nobles : « sales roturiers », « péquenauds puants », « le va-et-vient ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 26 l.55",
+        "EDO 26 l.57"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Le va-et-vient : un héros tiré au hasard est aspergé, les gardes du corps sobres dissuadent toute violence.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.57"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Indice d'Intuition : Max connaît les gardes du corps et les observe en le cachant.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.59"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Josef tente de dissuader le groupe : se mettre une maison noble à dos ne serait pas malin, les gardes cherchent la bagarre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 26 l.59"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Avertissement de Max : « Je ne ferais pas ça si j'étais vous, crânes de piaf. Pourquoi ne pas vous asseoir et vous amuser comme tout le monde ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 26 l.61"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Provocation de Max : « Pourquoi les bouseux comme vous ne prennent-ils pas la peine de se laver avant de venir chez les gens civilisés ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 26 l.61"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Commentaires de Max face à plusieurs adversaires, dans l'auberge (l'idiot du village) ou sur la rive (leur courage en surnombre).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 26 l.61",
+        "EDO 26 l.67"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Issue de l'affrontement : départ des nobles, héros fêtés ou plaints, sortie de Max ou corps jeté au fleuve.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.63",
+        "EDO 26 l.65"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Paroles de sympathie ou d'acclamation des clients après le combat.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 26 l.65"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Intervention des habitués pour mettre dehors les étrangers, armes tirées si quelqu'un dégaine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 28 l.93",
+        "EDO 28 l.95"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Confidences d'Una sur les aspects sombres de la vie des quais (le livre n'en détaille pas le contenu).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 28 l.112",
+        "EDO 28 l.114"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Filature dans la nuit : bruits de pas derrière le groupe (Sixième Sens d'abord, sinon Perception).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.71"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Les deux poursuivants abattus, l'un dans le dos, l'autre en travers de la gorge ; tireur invisible et introuvable.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.79",
+        "EDO 26 l.83"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Les deux corps en travers de la passerelle du Bérébéli, blessures de carreaux sans carreaux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Fouille des cadavres : deux dagues, argent, petit tatouage de main pourpre après une fouille déplaisante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Portraits à montrer de Josef, Max, des deux dandys, des gardes du corps et d'Una.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 28 l.9",
+        "EDO 28 l.34",
+        "EDO 28 l.51",
+        "EDO 28 l.77",
+        "EDO 28 l.110"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Motifs des récompenses en PX de fin de chapitre (vol déjoué, amitié avec Josef, nobles non attaqués, Max, départ sur le Bérébéli).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 27 l.9",
+        "EDO 27 l.10",
+        "EDO 27 l.11",
+        "EDO 27 l.12",
+        "EDO 27 l.13"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "La résidence du prince Hergard : imposant bâtiment au bord du Reik, non loin du bas de la rue des Cent Tavernes, portes surveillées par des gardes à la livrée au taureau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 22 l.31",
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Panneaux portant d'anciens noms de la rue : « Rue des Nombreuses Tavernes » (au croisement avec la Universitätsstrasse) et « Rue des Mille Tavernes ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 24 l.41"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Disponibilité à Altdorf : après un Test raté, nouvel essai chaque jour au lieu de chaque semaine ; marchandises exotiques à 10% ; au double du prix, une relance du Test par jour.",
+      "competence": "Disponibilité (Test de Disponibilité d'un produit)",
+      "difficulte": "non précisée (marchandises exotiques : Disponibilité de 10%)",
+      "ref": [
+        "EDO 20 l.9"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Modificateur d'Altdorf sur les lanceurs de sorts (pas un Test demandé en propre) : +1 DR ; si un dé indique 9, +1d10 DR à la place et Incantation Imparfaite Majeure.",
+      "competence": "Langue (Magick) et Focalisation",
+      "difficulte": "non précisée ; +1 DR",
+      "ref": [
+        "EDO 21 l.25"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Poursuivre le voleur de bagage, un Test à chaque Round sous peine de le perdre ; 3 réussites dans les 3 premiers Rounds pour le rattraper, sinon il disparaît avec le butin. Les Personnages ont d'abord 1 Round pour réagir.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Confrontation avec le voleur : s'il perd le Test Opposé (ou subit la moindre blessure), il lâche le bagage et tente de fuir.",
+      "competence": "Intimidation",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Demander le chemin de la résidence du prince Hergard ; la personne révèle aussi qu'il est parti trois jours plus tôt.",
+      "competence": "Ragot",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 22 l.33"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Tentative facultative de rattraper Adolphus Kuftsos (un ou deux Tests), avec quasiment aucune chance d'y parvenir.",
+      "competence": "Athlétisme ou Perception",
+      "difficulte": "non précisée",
+      "ref": [
+        "EDO 24 l.13"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Remarquer que Max Ernst connaît les gardes du corps et les observe en le cachant.",
+      "competence": "Intuition",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 26 l.59"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Entendre les pas des suiveurs sur le chemin du bateau, quelques Rounds après qu'un porteur du Talent Sixième Sens les a remarqués.",
+      "competence": "Perception",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 26 l.71"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Semer les deux cultistes dans les ruelles : réussite sans trop de peine, à moins d'un échec critique lors d'un jet de dés crucial.",
+      "competence": "non précisée (« un jet de dés crucial »)",
+      "difficulte": "non précisée (seul un échec critique fait échouer)",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Identifier les blessures des deux cultistes morts comme dues à des carreaux d'arbalète.",
+      "competence": "Perception ou Projectiles",
+      "difficulte": "Perception Intermédiaire (+0) ou Projectiles Accessible (+20)",
+      "ref": [
+        "EDO 26 l.81"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Vol de bagage sur la Königsplatz : des voleurs mêlés aux rabatteurs, l'un d'eux s'empare d'un sac. Aucun effectif ni profil donné.",
+      "ref": [
+        "EDO 22 l.23",
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Deux cultistes de la Main Pourpre tentent d'établir le contact avec le faux Lieberung par un code gestuel ; si on les aborde, ils battent en retraite (pas de combat).",
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.7",
+        "EDO 23 l.9"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Adolphus Kuftsos, chasseur de primes (1) : opposition par filature et esquive, profil renvoyé en page 50 (hors de ce chapitre). S'il est pris et ne peut fuir, un partenaire au même profil reprend l'enquête, ou l'abat.",
+      "ref": [
+        "EDO 23 l.13",
+        "EDO 24 l.11",
+        "EDO 24 l.15",
+        "EDO 24 l.17"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Max Ernst, spadassin (1, profil fourni) : provoque les Personnages, attaque pour assommer ou désarmer en combat loyal, se bat sérieusement contre plusieurs, et tue s'il est en sous-nombre ; sans aide des nobles ni des gardes.",
+      "ref": [
+        "EDO 26 l.61",
+        "EDO 26 l.61",
+        "EDO 28 l.36"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Deux jeunes nobles (Jacob von Katzenreik et Georges von Ostbrun, profil commun) et leurs 4 gardes du corps (Arwin, Franka, Gorrof, Miltrud, profil commun) : insultes, concours de boisson sur un Personnage, deux gardes bloquent la porte ; quiconque les suit a affaire aux 4 gardes.",
+      "ref": [
+        "EDO 26 l.53",
+        "EDO 26 l.57",
+        "EDO 26 l.61",
+        "EDO 26 l.63",
+        "EDO 28 l.53",
+        "EDO 28 l.79"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Habitués de l'auberge (Buveurs des quais, effectif non donné) : peuvent intervenir pour maîtriser et mettre dehors dandys, gardes, Personnages et étrangers ; si une arme est dégainée, ils prennent dagues et bouteilles brisées.",
+      "ref": [
+        "EDO 28 l.93",
+        "EDO 28 l.95",
+        "EDO 28 l.99"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Variante de vengeance : suivre Max Ernst dehors ; il se bat jusqu'à la mort sur la rive.",
+      "ref": [
+        "EDO 26 l.67"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Filature nocturne : 2 cultistes suivent le groupe, eux-mêmes suivis par Adolphus, qui les abat à l'arbalète ; aucun moyen de l'attraper. Leur fouille donne les tatouages de la secte.",
+      "ref": [
+        "EDO 26 l.71",
+        "EDO 26 l.79",
+        "EDO 26 l.83",
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Improvisation si le groupe veut explorer Altdorf : série d'attaques non mortelles pour les Personnages, des cultistes en nombre croissant mourant sous les carreaux d'un assaillant insaisissable.",
+      "ref": [
+        "EDO 21 l.9"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX libres pour la bonne interprétation et l'astuce, en plus du barème ; les montants du barème servent d'indication pour toute récompense supplémentaire.",
+      "ref": [
+        "EDO 27 l.7",
+        "EDO 27 l.15"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "5 PX pour avoir déjoué le vol de bagage.",
+      "ref": [
+        "EDO 27 l.9"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "10 PX chacun pour s'être lié d'amitié avec Josef Quartjin.",
+      "ref": [
+        "EDO 27 l.10"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "5 PX chacun pour ne pas avoir attaqué les jeunes nobles.",
+      "ref": [
+        "EDO 27 l.11"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "5-10 PX pour s'être occupé de Max Ernst.",
+      "ref": [
+        "EDO 27 l.12"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "10 PX chacun pour avoir quitté Altdorf à bord du Bérébéli.",
+      "ref": [
+        "EDO 27 l.13"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Argent : Josef paie 2/- par jour à qui intègre son équipage (quatre personnes au maximum) et transporte le reste du groupe gratuitement.",
+      "ref": [
+        "EDO 26 l.11"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Qui accepte de faire partie de l'équipage peut débuter la Carrière de Batelier pour 0 PX (offre unique).",
+      "ref": [
+        "EDO 26 l.13"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Vainqueurs de Max : traités en héros dans l'auberge, plus un verre à payer de la soirée. Tuer Max dehors ne vaut aucune admiration.",
+      "ref": [
+        "EDO 26 l.65",
+        "EDO 26 l.67"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Fouille des deux cultistes abattus : deux dagues et 3/19.",
+      "ref": [
+        "EDO 26 l.85"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Point de Chance : sur un 10 au 1d10 quotidien à Altdorf, un Personnage gagne +1 point de Chance.",
+      "ref": [
+        "EDO 21 l.28"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Relations : Josef guide le groupe, montre les meilleurs prix et les meilleurs endroits ; Una Mühlmauer, traitée avec respect et abreuvée, peut renseigner sur les bas-fonds des quais.",
+      "ref": [
+        "EDO 24 l.25",
+        "EDO 28 l.112"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Variantes d'Adolphus : alliance possible avec lui (« Âmes innocentes ») ou avec Dame Emmanuelle Nacht (« La filière Ubersreik »).",
+      "ref": [
+        "EDO 26 l.109",
+        "EDO 26 l.119"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Un Personnage se fait passer pour Kastor Lieberung (usurpation héritée), ce qui attire les cultistes et le chasseur de primes.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 23 l.5",
+        "EDO 23 l.15"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Adolphus Kuftsos se rapproche de Kastor Lieberung et abat tout cultiste qui établit le contact (traque déjà en cours).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 21 l.7"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Annonce de l'expédition du prince Hergard vue ou non (Document 1) : conditionne la visite à sa résidence.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 22 l.29"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Classe Riverain d'un Personnage, ou à défaut le membre le plus lié au commerce fluvial : détermine de qui Josef est la vieille connaissance.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 24 l.5"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Les Personnages ont vu le sosie de l'Empereur (nécessaire au tome Le Rat Cornu) ; des rumeurs de sosie se répandent.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 22 l.19"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Bagage volé rattrapé, abandonné par le voleur, ou disparu à jamais avec son butin (renvoi à la page 60).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 22 l.25"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Le prince héritier et son entourage sont partis en bateau vers Bögenhafen : l'embauche à Altdorf est manquée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 22 l.33",
+        "EDO 22 l.35"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Adolphus a reconnu le Personnage qui se fait passer pour Kastor Lieberung.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 23 l.15"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Si Adolphus est attrapé (fin exceptionnelle) : il s'échappe, est abattu ou se tue, et un associé reprend l'enquête.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 24 l.15",
+        "EDO 24 l.17"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Prophétie du prédicateur entendue (annonce des tomes suivants) ; l'évènement peut avoir lieu avant l'auberge.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 25 l.5",
+        "EDO 25 l.7"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Fin du prédicateur : mort en convulsions, ou départ après avoir minimisé sa prophétie.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 25 l.9"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Josef propose de l'embauche jusqu'à la Schaffenfest de Bögenhafen (Document 6), piste de remplacement de l'expédition du prince.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.9"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Personnages engagés dans l'équipage du Bérébéli (carrière de Batelier) ou simples passagers.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.11",
+        "EDO 26 l.13"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Amitié nouée avec Josef Quartjin.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 27 l.10"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Départ d'Altdorf à bord du Bérébéli vers le canal de Weissbruck puis Bögenhafen.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.11",
+        "EDO 27 l.13"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Issue de l'auberge : combat évité, Max battu, Personnages vaincus ou Max tué (corps jeté au fleuve).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 26 l.63",
+        "EDO 26 l.65"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Les jeunes nobles ont été attaqués ou non (lu par le barème de PX).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 26 l.61",
+        "EDO 27 l.11"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Les deux cultistes sont morts, abattus sous les yeux du groupe ou retrouvés sur la passerelle du Bérébéli ; le but d'Adolphus est aussi de pousser le groupe vers Bögenhafen, où son piège est en place.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.75",
+        "EDO 26 l.79",
+        "EDO 26 l.81"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Corruption (8) ou nouvelle couleur de cheveux ou d'yeux (9) tirées chaque jour au 1d10 ; avant le départ, un vêtement change de couleur.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 21 l.28",
+        "EDO 21 l.30"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Visions sacrées : +1 État Exténué par semaine passée en ville, éliminable seulement en quittant la ville ou en priant au moins 1d10 heures.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 21 l.29"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Sixième Sens inutilisable et malaise permanent pour les non-magiciens à Altdorf (l'épisode de filature dit pourtant que le porteur de ce Talent remarque les suiveurs en premier : tension interne du livre).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 21 l.26",
+        "EDO 26 l.71"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Variante facultative choisie pour Adolphus (renseignement, piste sanglante, protecteur secret, filière Ubersreik) : change sa conduite à Weissbruck, Bögenhafen et au-delà.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.89",
+        "EDO 26 l.95",
+        "EDO 26 l.103",
+        "EDO 26 l.109",
+        "EDO 26 l.115",
+        "EDO 26 l.117"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Les Personnages ont aperçu Adolphus Kuftsos sur la Königsplatz ; il les retrouvera à Weissbruck puis à Bögenhafen.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 23 l.15",
+        "EDO 24 l.11",
+        "EDO 26 l.75"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Tatouage de main pourpre découvert ou non sur les deux cultistes morts (seulement par une fouille approfondie).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 26 l.85"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Le chapitre n'est qu'un rapide passage dans la capitale, limité aux détails nécessaires ; le groupe est à pousser vers Bögenhafen, le séjour restant prolongeable avec d'autres livres. Aucun nombre de séances n'est donné (recherche « séance|session|durée » sur les fichiers 20 à 28 : aucune mention de séance ni de durée de jeu, seulement le mot « Possessions »).",
+      "ref": [
+        "EDO 21 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Trajet de plusieurs heures à travers les Plaines d'Altdorf ; arrivée par la porte du Loup juste après la tombée de la nuit.",
+      "ref": [
+        "EDO 22 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "La rencontre de Josef peut avoir lieu à tout moment, idéalement en soirée ou en fin d'après-midi, éventuellement le lendemain.",
+      "ref": [
+        "EDO 24 l.19"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Josef tient à partir le lendemain dès l'aube et héberge les aventuriers sur son bateau pour la nuit.",
+      "ref": [
+        "EDO 26 l.11"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Dangerosité : les attaques improvisées pour écourter l'exploration ne mettent pas la vie du groupe en danger.",
+      "ref": [
+        "EDO 21 l.9"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Dangerosité du combat d'auberge : Max n'a pas envie de tuer mais le fera s'il est en sous-nombre ; il attaque d'abord pour assommer ou désarmer.",
+      "ref": [
+        "EDO 26 l.61"
+      ]
+    }
+  ],
+  "matiereCompagnons": [
+    {
+      "id": "comp1",
+      "texte": "Cadrage de la Main Pourpre : vaste organisation aux cellules répandues dans tout l'Empire, qui place depuis des décennies ses agents à des postes de pouvoir et complote pour faire s'effondrer l'Empire de l'intérieur. Fond de MJ pour les cultistes d'Altdorf, à ne pas exposer d'emblée aux joueurs.",
+      "categorie": "faction",
+      "pourCeChapitre": "Bienvenue à Altdorf, Herr Lieberung (contact des deux cultistes) et toile de fond du chapitre.",
+      "ref": [
+        "EDOC 085 l.7"
+      ]
+    },
+    {
+      "id": "comp2",
+      "texte": "Cloisonnement : chaque cultiste ne connaît qu'une poignée de ses semblables et une fraction infime du plan ; capturer et interroger une douzaine de cultistes n'apprend presque rien sur l'ensemble. Borne ce qu'un interrogatoire des suiveurs peut livrer.",
+      "categorie": "secret",
+      "pourCeChapitre": "Cultistes approchés sur la Königsplatz et filature vers le Bérébéli, si le groupe en capture ou en interroge un.",
+      "ref": [
+        "EDOC 085 l.9"
+      ]
+    },
+    {
+      "id": "comp3",
+      "texte": "Cellules isolées de neuf membres, une ville pouvant en compter trois ou plus, chacune ignorant les autres ; elles agissent indépendamment et parfois en désaccord, la communication et la coordination étant difficiles.",
+      "categorie": "organisation",
+      "pourCeChapitre": "Cellule d'Altdorf à laquelle Kuftsos coupe le contact avec le magister (Des projectiles dans la nuit) ; effectif de référence pour les attaques improvisées si le groupe s'attarde en ville.",
+      "ref": [
+        "EDOC 088 l.5",
+        "EDOC 088 l.7"
+      ]
+    },
+    {
+      "id": "comp4",
+      "texte": "À Altdorf (comme à Nuln et Middenheim), le culte est mieux organisé : les groupes de cellules relèvent de trois Ordres dirigeants, l'Ordo Impedimentae, l'Ordo Novitiae et l'Ordo Terribilis. Situe le titre de Magister impedimentae porté par la cible.",
+      "categorie": "organisation",
+      "pourCeChapitre": "Branche d'Altdorf qui envoie les deux cultistes vers le supposé Magister impedimentae ; options Un autre Adolphus (dirigeants de la secte).",
+      "ref": [
+        "EDOC 088 l.9"
+      ]
+    },
+    {
+      "id": "comp5",
+      "texte": "Symbole : empreinte de main violet pourpre, tatouée quelque part sur le corps de tous les membres ; les membres portent aussi un vêtement de la même couleur pour se reconnaître, et les robes de cérémonie sont décorées de mains et de symboles de Tzeentch.",
+      "categorie": "symbole",
+      "pourCeChapitre": "Fouille des deux cultistes abattus (tatouage sur le sein droit). Le vêtement pourpre ne s'applique pas aux deux hommes de la Königsplatz, que rien ne distingue des autres personnes sinon leur comportement ; il reste disponible pour d'autres cultistes, dont ceux des attaques improvisées.",
+      "ref": [
+        "EDOC 090 l.5"
+      ]
+    },
+    {
+      "id": "comp6",
+      "texte": "Les cibles sont marquées du symbole, apposé sur la porte d'un bâtiment ou transmis à un individu par le Sort de La Main Pourpre (page 82 du compagnon).",
+      "categorie": "signe",
+      "pourCeChapitre": "Menace à poser sur le supposé Lieberung : porte d'auberge ou bateau de Josef marqués, notamment dans les attaques improvisées ou l'option Une piste sanglante.",
+      "ref": [
+        "EDOC 090 l.5"
+      ]
+    },
+    {
+      "id": "comp7",
+      "texte": "Armes favorites : manipulation, corruption, extorsion, chantage, meurtre et sorcellerie ; le but ultime est le pouvoir politique, militaire ou magique, par des agents placés haut ou des notables corrompus.",
+      "categorie": "methode",
+      "pourCeChapitre": "Atmosphère de changement à Altdorf (Aventure dans la capitale, Changement de scène : notable reconnu coupable de corruption) et rumeurs de la soirée.",
+      "ref": [
+        "EDOC 090 l.9",
+        "EDOC 090 l.11"
+      ]
+    },
+    {
+      "id": "comp8",
+      "texte": "La secte enquête minutieusement sur ses recrues et ses cibles : à l'approche, elle connaît les faiblesses, préférences, proches et points de pression de la personne.",
+      "categorie": "methode",
+      "pourCeChapitre": "Surveillance des Personnages : les suiveurs identifient Josef comme ami du magister et vont droit au Bérébéli ; Josef comme point de pression possible.",
+      "ref": [
+        "EDOC 090 l.14"
+      ]
+    },
+    {
+      "id": "comp9",
+      "texte": "Malgré son apparente désorganisation, la Main Pourpre est impitoyable et tenace envers quiconque contrecarre ses plans ou apprend quoi que ce soit sur elle.",
+      "categorie": "menace",
+      "pourCeChapitre": "Poursuite après les morts de la passerelle ; attaques troublantes si le groupe explore Altdorf ; option Une piste sanglante (assassins engagés contre le magister).",
+      "ref": [
+        "EDOC 090 l.16"
+      ]
+    },
+    {
+      "id": "comp10",
+      "texte": "Consigne de création : personnaliser les PNJ importants de la Main Pourpre selon le contexte ; les cultistes secondaires relèvent de trois catégories, cultistes, acolytes et magus du culte.",
+      "categorie": "pnj",
+      "pourCeChapitre": "Deux cultistes anonymes de la Königsplatz, dont le chapitre ne donne aucun profil, et figurants des attaques improvisées.",
+      "ref": [
+        "EDOC 092 l.5",
+        "EDOC 092 l.7"
+      ]
+    },
+    {
+      "id": "comp11",
+      "texte": "Cultiste (récemment intronisé, recruté par une branche de l'Ordo Novitiae, ignorant tout au-delà de son cadre local) : profil de base à la page 333 du Livre de Règles, plus les Compétences Savoir (Chaos) et Signes secrets (Main Pourpre).",
+      "categorie": "profil",
+      "pourCeChapitre": "Statbloc des deux cultistes qui grattent leur oreille puis suivent le groupe (Bienvenue à Altdorf ; Des projectiles dans la nuit).",
+      "ref": [
+        "EDOC 093 l.5"
+      ]
+    },
+    {
+      "id": "comp12",
+      "texte": "Cultiste détaillé : ajouter une Carrière, de préférence des Classes Citadins, Courtisans ou Lettrés, avec le Talent Identité secrète.",
+      "categorie": "pnj",
+      "pourCeChapitre": "Habillage des cultistes d'Altdorf, notamment si l'un survit ou est capturé, ou dans l'option Collecte de renseignements (membres identifiés).",
+      "ref": [
+        "EDOC 093 l.7"
+      ]
+    },
+    {
+      "id": "comp13",
+      "texte": "Un cultiste a 25 % de chances de souffrir d'une mutation (WFJDR page 183) ; une mutation physique se tire sur la colonne Tzeentch du Tableau des mutations de la page 66 du compagnon.",
+      "categorie": "regle",
+      "pourCeChapitre": "Fouille des cadavres sur la passerelle et génération des cultistes d'Altdorf.",
+      "ref": [
+        "EDOC 093 l.9"
+      ]
+    }
+  ]
+}

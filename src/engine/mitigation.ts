@@ -6,7 +6,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { isPrayerFamily } from './combatFeatures/types';
 import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
@@ -101,7 +101,7 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
  *  inconnue, sans ceux qui en désignent une. VDM 75 l.176, l.487 ; VDM 61 l.25 */
 export const bonusContreLesDegats = (c: Combatant, cat: Catalogue, source?: SourceDeDegats): number =>
   Math.max(0, attenuationsSubies(c, 'degats', cat).filter(({ op }) => op.surLeBonusDEndurance && joueContre(op.contre, source, cat))
-    .reduce((n, { op }) => n + resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), bonus(effectiveChar(c, 'endurance', cat))));
+    .reduce((n, { op }) => n + resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), bonusDe(c, 'endurance', undefined, cat)));
 
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
  *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1039 ;

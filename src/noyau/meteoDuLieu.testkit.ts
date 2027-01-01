@@ -60,4 +60,4 @@ export function catalogueSousLesTempsDeTest(cat: Catalogue = catalogueDuProcessu
 export const voyageSous = (w: Weather) => ({ recap: { days: [{ weather: { id: w, roll: 1 } }] } });
 
 /** Les champs d'état d'un lieu qu'aucun voyage ni tour de campagne ne traverse (`VisionInput`). */
-export const AUCUN_VOYAGE = { travelPlan: null, tourDeCampagne: null, compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE } as const;
+export const AUCUN_VOYAGE = { travelPlan: null, tourDeCampagne: null, compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, facing: {} } as const;

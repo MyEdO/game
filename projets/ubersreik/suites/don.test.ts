@@ -2,8 +2,7 @@
  *  culte. LDB 40 l.50, l.95 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
@@ -31,7 +30,7 @@ function pretreA(ici: string, dieu: string, peche: number, brass = 10 * COURONNE
   pretre.talents = ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'];
   pretre.sinPoints = peche;
   banc.actions.fixerLeGroupe([withBourseMoney(pretre, fromBrass(brass), idsDeTest)]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(ubersreik))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   interludeAuLieu(banc, lieuDeTest(ici), 3);
   return banc;

@@ -192,6 +192,18 @@ Ces règles s'appliquent en et hors combat.
 > « La vitesse d'une barge peut augmenter ou diminuer jusqu'à 30 % si elle est en aval ou en
 > amont, si vous jugez que c'est approprié. »
 
+- **Arbitrage maison** (révisable, #6977) : le taux entier, 30 %, dans les deux sens, sur une rivière ; rien sur un canal, ni sur
+  la Bögen, où l'on remonte « presque aussi facilement qu'en aval » (LDB 52 l.106).
+- Le livre donne ailleurs d'autres écarts : 25 % sur le Stir, qui remonte un ravin (MSR 40 l.9) ; 72 et 61 km par jour pour
+  l'*Empereur Luitpold* (MSRC 63 l.9).
+- Le sens de l'eau de chaque route se lit au livre : la Teufel descend des montagnes vers Ubersreik puis le Reik
+  (LDB 53 l.9), les canaux relient deux eaux (LDB 53 l.5, l.13, l.19), la Westerfluss borde le Wasteland (LDB 53 l.52), le Stir
+  naît à Waldenhof et en descend (SYL 27 l.7, l.170), la Bögen descend vers Weissbruck (MSR 07 l.5) et le Reik vers
+  Kemperbad (MSR 38 l.7).
+- Donnée : `src/data/regles.json › courant-des-rivieres` ; le sens de l'eau est sur la route (`MapRoute.aval`,
+  `MapRoute.courantNegligeable`, `MapRoute.sansCourant`). La dérive va vers l'aval (MSRC 28 l.22), sur la Bögen aussi ; nulle sans
+  courant.
+
 ---
 
 ## Forêts du Reikland (couleur locale)

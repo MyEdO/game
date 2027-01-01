@@ -17,7 +17,7 @@ import { garanti } from '../lib/garanti';
 export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 
 /** Profil de pénalité du palier `tier` au catalogue `cat` (`encumbranceTiers.json`) ; le palier immobilisé porte
- *  `movePenalty: null`, que `immobile` court-circuite. LDB 61 l.35-40 ; CRB 085 l.38-43 */
+ *  aucun `movePenalty`, que `immobile` court-circuite. LDB 61 l.35-40 ; CRB 085 l.38-43 */
 export const palierDEncombrement = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
@@ -72,7 +72,7 @@ function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue
 
 /** Vol (Indice) de `c` en MÈTRES sous ses États (`partSousLesEtats`) et son Encombrement ; `null` quand il
  *  ne peut pas voler maintenant. SOURCE UNIQUE du Vol, lue sur la géométrie porteuse par le geste (`mountMovement`,
- *  `moveReachFor`) et par la décision de l'IA (`buildAiInput`). LDB 85 l.431-439 ; LDB 61 l.35-40 */
+ *  `traverseeDe`) et par la décision de l'IA (`buildAiInput`). LDB 85 l.431-439 ; LDB 61 l.35-40 */
 export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
   const metres = flyMeters(c, cat);
   const part = partSousLesEtats(c, 'vol', cat);

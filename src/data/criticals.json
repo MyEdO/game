@@ -5366,7 +5366,8 @@
                       "op": "amputer",
                       "sequels": [
                         "membre-inferieur-ampute"
-                      ]
+                      ],
+                      "partieDeJambe": "pied"
                     }
                   ]
                 }
@@ -5521,7 +5522,8 @@
                       "op": "amputer",
                       "sequels": [
                         "membre-inferieur-ampute"
-                      ]
+                      ],
+                      "partieDeJambe": "jambe"
                     }
                   ]
                 }
@@ -10764,7 +10766,8 @@
                       "op": "amputer",
                       "sequels": [
                         "membre-inferieur-ampute"
-                      ]
+                      ],
+                      "partieDeJambe": "pied"
                     }
                   ]
                 }
@@ -10919,7 +10922,8 @@
                       "op": "amputer",
                       "sequels": [
                         "membre-inferieur-ampute"
-                      ]
+                      ],
+                      "partieDeJambe": "jambe"
                     }
                   ]
                 }

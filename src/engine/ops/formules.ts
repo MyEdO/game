@@ -121,6 +121,8 @@ export type FormuleDe<J> =
   /** CRANS DE TAILLE qui séparent le référent de la Taille nommée, quand il est plus petit (`sizeGap`), 0 sinon.
    *  Lustria 83 l.114 */
   | { cransSousLaTaille: SizeCategory }
+  /** VALEUR de la Compétence nommée chez le référent (`skillBaseValue`, `engine/skills`). CRB 070 l.527 ; CRB 067 l.366 */
+  | { skillOf: { id: string } }
   /** NIVEAU auquel le référent porte le Talent nommé (`niveauDuTalent`, `engine/talentEffects`), 0 sans lui.
    *  DPG 21 l.55, l.79 */
   | { niveauDuTalent: { id: string } }
@@ -179,7 +181,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'blessuresRestantes', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'dr', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'movement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'presents', 'mise', 'standing', 'etat', 'surLaCible', 'reserve'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'blessuresRestantes', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'dr', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'movement', 'cransSousLaTaille', 'skillOf', 'niveauDuTalent', 'tailleDuLieu', 'presents', 'mise', 'standing', 'etat', 'surLaCible', 'reserve'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`

@@ -64,7 +64,7 @@ const SUR_LA_VOLEE = 1e-6;
 
 const decorsRetenus = memoByRefDeps<Scene['entities'], Scene['entities']>();
 /** Les décors de `scene` qui arrêtent un corps ou couvrent un regard. */
-const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => {
+export const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => {
   if (e.kind !== 'prop') return false;
   const decor = entreeDe('props', e.decor?.id, cat);
   return aUnCorpsSolide(scene, e, cat) || !!decor?.opaque || !!decor?.cover;
@@ -129,6 +129,15 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
   /** Une scène tracée au relevé se marche au-delà de ses cases. */
   const bornes = scene.origineDuReleve ? boiteDe([...plateau, ...emprises.flatMap((e) => e.contour.map(enReleve)), ...fleuve.flatMap(({ x, nord, sud }) => [{ x, y: nord }, { x, y: sud }])], MARGE_DES_BORNES_M) : boiteDe(plateau);
   const unOuvrage = indexDeBoites(solsFluviaux.map((s) => [boiteDe(s.contour), s] as const), CELLULE_M);
+  const traces = (scene.sols ?? []).map(({ terrain, contour }, rang) => ({ rang, marche: !!entreeDe('terrains', terrain.id, cat)?.walkable, contour: contour.map(enReleve), boite: boiteDe(contour.map(enReleve)) }));
+  /** Les sols tracés qui ne se marchent pas, et ceux qui les couvrent. */
+  const noyes = traces.filter((s) => !s.marche);
+  const couvrants = traces.filter((s) => s.marche && noyes.some(({ rang, boite: b }) => rang < s.rang && b.x0 <= s.boite.x1 && b.x1 >= s.boite.x0 && b.y0 <= s.boite.y1 && b.y1 >= s.boite.y0));
+  const unSolTrace = indexDeBoites([...noyes, ...couvrants].map((s) => [s.boite, s] as const), CELLULE_M);
+  const uneRive = indexDeBoites([...noyes, ...couvrants].flatMap(({ contour }) => contour.map((p, i): [Point, Point] => [p, contour[(i + 1) % contour.length]])).map((c) => [boiteDe(c), c] as const), CELLULE_M);
+  /** Le trajet passe-t-il à `marge` mètres au plus du bord d'un sol tracé noyé, ou d'un sol qui le couvre ? */
+  const presDUneRive = (de: Point, vers: Point, marge: number) => uneRive({ x: Math.min(de.x, vers.x) - marge, y: Math.min(de.y, vers.y) - marge }, { x: Math.max(de.x, vers.x) + marge, y: Math.max(de.y, vers.y) + marge },
+    ([a, b]) => seCoupent(de, vers, a, b) || Math.min(carreDeLaDistanceAuSegment(de, a, b), carreDeLaDistanceAuSegment(vers, a, b), carreDeLaDistanceAuSegment(a, de, vers), carreDeLaDistanceAuSegment(b, de, vers)) <= marge ** 2);
   const relief = !!scene.layers.find((l) => l.z === 0)?.height?.some(Boolean);
   /** Les murs de terrasse qu'un pas n'enjambe pas. */
   const soutenements = (altitudeDeLaScene(scene, bati.portes)?.soutenements ?? [])
@@ -144,6 +153,18 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     const p = fleuve[ouest], q = fleuve[est], t = (x - p.x) / (q.x - p.x);
     return y > p.nord + (q.nord - p.nord) * t - marge && y < p.sud + (q.sud - p.sud) * t + marge;
   }
+  /** Le dernier sol tracé sous `p` est-il de ceux qui ne se marchent pas ? */
+  function dansUnSolNoye(p: Point): boolean {
+    let dessus: typeof traces[number] | undefined;
+    unSolTrace(p, p, (s) => {
+      if (s.rang > (dessus?.rang ?? -1) && dansLeContour(p, s.contour)) dessus = s;
+      return false;
+    });
+    return !!dessus && !dessus.marche;
+  }
+  /** Un corps de rayon `rayonM` posé en `p` touche-t-il l'eau, du fleuve ou d'un sol tracé ? */
+  const toucheLEau = (p: Point, rayonM: number) => dansLeLit(p, rayonM) || dansUnSolNoye(p)
+    || (rayonM > 0 && presDUneRive(p, p, rayonM) && POURTOUR.some(({ x, y }) => dansUnSolNoye({ x: p.x + rayonM * x, y: p.y + rayonM * y })));
   const terreEn = (p: Point) => { const c = enScene(p); return relief ? heightAt(scene, Math.round(c.x), Math.round(c.y)) : 0; };
   /** La hauteur de l'ouvrage du fleuve sous `p`, le plus proche de la cote `depuis`, le plus bas sans elle. Un corps passe à terre
    *  sous un tablier plus haut que lui. */
@@ -162,12 +183,13 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     return ouvrage !== undefined && Math.abs(ouvrage - h) <= ENJAMBEE_M && ouvrage - terreEn(p) >= HAUTEUR_DE_TETE_M ? ouvrage : undefined;
   }
   /** Le plus haut ouvrage au-dessus d'une terre où l'on passe : le premier étage du dehors. */
-  const tablierSur = (p: Point) => dansLeLit(p, 0) ? undefined : tablierAu(p, ouvrageSous(p, CIEL_M) ?? 0);
+  const tablierSur = (p: Point) => toucheLEau(p, 0) ? undefined : tablierAu(p, ouvrageSous(p, CIEL_M) ?? 0);
   const unPont = indexDeBoites(solsFluviaux.filter((s) => s.rampe).map((s) => [boiteDe(s.contour, PILE_M), s] as const), CELLULE_M);
   /** Un pont porte-t-il là, ou ses piles ? */
   const presDUnPont = (p: Point) => unPont(p, p, () => true);
   /** Le trajet s'approche-t-il d'un sol qui n'est pas la terre plate ? */
   const accidente = (de: Point, vers: Point, marge: number) => relief || unOuvrage(de, vers, () => true)
+    || presDUneRive(de, vers, marge)
     || fleuve.some((q, i) => {
       const p = fleuve[i - 1];
       return !!p && Math.max(de.x, vers.x) >= p.x && Math.min(de.x, vers.x) <= q.x
@@ -175,10 +197,10 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     });
   const fosses = plans.flatMap((plan) => plan.planchers.filter(estUneFosse));
   /** Le sol hors des bâtiments au pied d'un corps de rayon `rayonM`, depuis la cote quittée `depuis`. Un pied sur un
-   *  ouvrage du fleuve en prend la hauteur ; côté lit, le corps s'arrête à son rayon du bord. */
+   *  ouvrage du fleuve en prend la hauteur ; côté eau, le corps s'arrête à son rayon du bord. */
   function dehors(p: Point, rayonM: number, depuis?: number): number | null {
     if (p.x < bornes.x0 || p.y < bornes.y0 || p.x > bornes.x1 || p.y > bornes.y1) return null;
-    const ouvrage = ouvrageSous(p, depuis), terre = dansLeLit(p, rayonM) || fosses.some((c) => dansLeContour(p, c.contour)) ? null : terreEn(p);
+    const ouvrage = ouvrageSous(p, depuis), terre = toucheLEau(p, rayonM) || fosses.some((c) => dansLeContour(p, c.contour)) ? null : terreEn(p);
     const surTerre = terre !== null && (ouvrage === undefined || (ouvrage - terre >= HAUTEUR_DE_TETE_M && Math.abs(terre - (depuis ?? terre)) <= Math.abs(ouvrage - (depuis ?? terre))));
     if (!surTerre && (ouvrage === undefined || POURTOUR.some(({ x, y }) => { const q = { x: p.x + rayonM * x, y: p.y + rayonM * y }; return dansLeLit(q, 0) && ouvrageSous(q, ouvrage) === undefined; }))) return null;
     const sol = surTerre ? terre : ouvrage!;
@@ -299,7 +321,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       ...auxCoins(contoursDesDecors(scene, cat, 0, EYE_H).map((c) => c.map(enReleve))),
       ...auxCoins(bati.courtines),
       ...auxCoins([...marchesDesVis(bati.escaliers, EYE_H), ...soutenements].map(([a, b]) => bande(a, b, 0.01))),
-      ...auxCoins(solsFluviaux.map((s) => s.contour)),
+      ...auxCoins([...solsFluviaux, ...noyes].map((s) => s.contour)),
+      ...couvrants.map((s): SourceDEbauches => [s.boite, () => ebauchesDesCoins(s.contour, rayonM, undefined, true)]),
       ...solsFluviaux.map((s): SourceDEbauches => [boiteDe(s.contour), () => [...ebauchesDesCoins(s.contour, rayonM, s.hauteur, true), ...(s.rampe ? [s.rampe.de] : [])].map((p) => ({ ...p, h: hauteurSurLOuvrage(p, s) }))]),
       ...fleuve.map(({ x, nord, sud }): SourceDEbauches => {
         const rives = [{ x, y: nord - rayonM - 0.01 }, { x, y: sud + rayonM + 0.01 }];
@@ -541,7 +564,7 @@ const CAPS_DE_LA_PORTE = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i *
 const espacesDesScenes = memoByRefDeps<Scene, Espace>();
 /** L'espace de `scene`, ses portes dans l'état de ses drapeaux, ou les seules `portesOuvertes` ouvertes (`PorteDuBati.id`). */
 export function espaceDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus(), etat?: { portesOuvertes: ReadonlySet<string> }): Espace {
-  const socleDe = () => socles(cleDe(scene), appuis(scene, cat), () => socleDeLaScene(scene, cat));
+  const socleDe = () => socles(cleDe(scene), [...appuis(scene, cat), scene.sols], () => socleDeLaScene(scene, cat));
   if (etat) return espaceDuSocle(socleDe(), etat.portesOuvertes);
   return espacesDesScenes(scene, [cat], () => { const socle = socleDe(); return espaceDuSocle(socle, socle.ouvertesDans(scene)); });
 }

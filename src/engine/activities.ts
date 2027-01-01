@@ -189,11 +189,11 @@ export function testCombine(def: Pick<ActivityDef, 'resolution'>) {
  *  site, Round de bataille, séance d'ouvrage) par sa `resolution` (`resolutionDActivite.ts`). */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, l'Effet `chasser` qui les enchaîne ou `sEvader` qui l'étend ; entrée
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`) ; entrée
  *  à résolution : le Test qui en est la racine. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
  *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. */
 export function activityRolls(def: Pick<ActivityDef, 'resolution' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader')) ? 'stop' : undefined));
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined));
   return def.resolution?.kind === 'test';
 }
 

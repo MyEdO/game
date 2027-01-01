@@ -78,6 +78,10 @@ export interface AuthoredEncounter {
   /** Camp pris en embuscade (Test de Surprise opposé, LDB 13). */
   surprise?: EncounterDef['surprise'];
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.onDefeat`. */
+  onDefeat?: FlowDeScene;
+  /** Cf. `EncounterDef.rixe`. */
+  rixe?: true;
   /** Cf. `EncounterDef.auRound`. */
   auRound?: EncounterDef['auRound'];
   /** Invisibles en exploration jusqu'au combat (embuscade visuelle). Défaut : false (visibles). */
@@ -158,6 +162,8 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   const encounter: EncounterDef = { id: a.id, members };
   if (a.surprise) encounter.surprise = a.surprise;
   if (a.onVictory) encounter.onVictory = a.onVictory;
+  if (a.onDefeat) encounter.onDefeat = a.onDefeat;
+  if (a.rixe) encounter.rixe = true;
   if (a.auRound) encounter.auRound = a.auRound;
   if (a.maneuverability) encounter.maneuverability = a.maneuverability;
   if (a.threat) encounter.threat = a.threat;

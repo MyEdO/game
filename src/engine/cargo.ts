@@ -9,7 +9,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { LancerUnDe } from './dice';
 import { moyenneDuDe } from './dice';
 import { deDeLaTableTiree, findTableEntry } from './tables';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import type { PossessionLocation } from './possession';
 import { PA_PER_CO } from './money';
 

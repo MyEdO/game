@@ -40,9 +40,9 @@ const FIXTURES = {
     { id: TIR_AU_CONTACT, type: 'qualities', label: 'Tir au contact de fixture', polarite: 'atout', subType: 'arme', desc: '', source: SOURCE, capabilities: { canFireWhileEngaged: true } },
   ],
   'talents.json': [
-    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE, combat: { secondeArmeSansMomentum: true } },
+    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, desc: '', specs: [], source: SOURCE, combat: { secondeArmeSansMomentum: true } },
     // Une attaque gratuite à la touche, achetée au Momentum (le patron d'Assaut féroce).
-    { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE,
+    { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, desc: '', specs: [], source: SOURCE,
       effects: [{ trigger: 'onHit', on: 'soi', attackType: 'melee', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
         alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } }, { id: 'non', label: 'Non' }] },

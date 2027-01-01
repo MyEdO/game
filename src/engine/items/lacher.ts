@@ -10,6 +10,7 @@ import { faitDObjet } from '../faits';
 import type { Applique, FaitDObjet } from '../faits';
 import { objetTenu, itemFromTrappingById } from './gabarit';
 import { estUneVraieArme, recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
+import type { TraitInstance } from '../statEntry';
 import { activeLoadout, deuxMainsUtilisables } from './lots';
 import { mannedPosteWeapon } from './postes';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
@@ -106,6 +107,20 @@ export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catal
   mainsNuesSiDesarme(c, c.weapons, undefined, cat);
 }
 
+/** Le Trait dont `c` tient l'arme `weapon`, qui peut encore tomber : au profil du catalogue, jamais lâchée. LDB 85 l.31 */
+function traitQuiTombe(c: Combatant, weapon: Weapon): TraitInstance | undefined {
+  const trait = !weapon.natural && weapon.trappingId && !objetSourceDeLArme(c, weapon) ? traitSourceDeLArme(c, weapon) : undefined;
+  return trait?.etatDArme?.lachee ? undefined : trait;
+}
+
+/** L'arme tenue `weapon`, lâchée par `c`, laisse-t-elle un objet à ramasser (`laisserTomber`) ? Ni une attaque naturelle, ni
+ *  les mains nues, ni la pièce d'un poste. CRB 036 l.80 */
+export function laisseUnObjet(c: Combatant, weapon: Weapon): boolean {
+  if (!estUneVraieArme(weapon) || weapon.derivedFromItem != null) return false;
+  const it = objetSourceDeLArme(c, weapon);
+  return it ? (c.items ?? []).includes(it) : !!traitQuiTombe(c, weapon);
+}
+
 /**
  * Rend l'objet abandonné, marqué de qui le lâche (`ItemInstance.lachePar`) et de qui il vient (`ItemInstance.provenance`), avec son état de charge et son usure, à déposer au sol par l'appelant ; ce que le retrait de
  * l'effet qui accordait l'arme dit va dans `recueil`. Une arme conjurée ne tombe pas : son Sort prend fin (valeur maison, MyEdO/game#5459).
@@ -125,9 +140,9 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
     recomputeLoadout(c, cat);
     return { provenance: c.id, ...it, lachePar: c.id };
   }
-  const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
-  const catalogue = trait && !trait.etatDArme?.lachee && weapon.trappingId
-    ? itemFromTrappingById(weapon.trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
+  const trait = traitQuiTombe(c, weapon);
+  const catalogue = trait
+    ? itemFromTrappingById(weapon.trappingId!, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
     : undefined;
   if (!trait || !catalogue) {
     lacherLArme(c, weapon, cat);

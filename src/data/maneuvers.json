@@ -324,7 +324,11 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "min": 1
+                    "min": 1,
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1
+                    }
                   }
                 ]
               }
@@ -356,7 +360,7 @@
       "page": 340,
       "note": "LDB 85 l.209"
     },
-    "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
+    "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux à l’Indice, +1 par DR (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "langue-prehensile"
@@ -392,7 +396,11 @@
                         },
                         "ignoreTB": false,
                         "ignoreAP": false,
-                        "min": 1
+                        "min": 1,
+                        "parDR": {
+                          "every": 1,
+                          "amount": 1
+                        }
                       }
                     ]
                   }
@@ -419,7 +427,7 @@
             }
           }
         ],
-        "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux au Bonus de Force (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
+        "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux au Bonus de Force, +1 par DR (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
         "entraine": "proieEngagee"
       }
     ]
@@ -713,14 +721,18 @@
                 },
                 "ignoreTB": false,
                 "ignoreAP": false,
-                "min": 1
+                "min": 1,
+                "parDR": {
+                  "every": 1,
+                  "amount": 1
+                }
               }
             ]
           }
         }
       }
     ],
-    "stake": "Esquive — réussie : le souffle est évité. Ratée : Dégâts d’Arme égaux à l’Indice{regleDuType}.",
+    "stake": "Esquive — réussie : le souffle est évité. Ratée : {consequence}.{fumee}",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "souffle"
@@ -737,7 +749,8 @@
         },
         "coutEnAvantage": 0,
         "trajet": null,
-        "rayonDeLaCible": null
+        "rayonDeLaCible": null,
+        "statParDefaut": 30
       }
     ]
   },
@@ -783,7 +796,11 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "min": 1
+                    "min": 1,
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1
+                    }
                   }
                 ]
               }
@@ -824,7 +841,7 @@
       "page": 343,
       "note": "LDB 85 l.441"
     },
-    "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4 (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
+    "stake": "Esquive — réussie : la gerbe est évitée. Ratée : Dégâts d’Arme égaux au Bonus d’Endurance de l’attaquant +4, +1 par DR (Bonus d’Endurance et PA déduits), État Sonné, et toutes les Armures et Armes portées subissent 1 Dégât.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"
@@ -1033,7 +1050,7 @@
         }
       }
     ],
-    "stake": "Esquive — réussie : le vomi est évité. Ratée : Dégâts égaux au Bonus d’Endurance plus le Bonus de Force Mentale de l’attaquant{regleDuType}.",
+    "stake": "Esquive — réussie : le vomi est évité. Ratée : {consequence}.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "vomissement"
@@ -3215,6 +3232,7 @@
       "plus": 5
     },
     "trajet": true,
+    "sansElan": true,
     "source": {
       "book": "emperors-wrath",
       "page": 25,
@@ -7850,6 +7868,109 @@
       "note": "FOH 48 l.21-23"
     },
     "stake": "Sur soi : les États Aveuglé de l’Écoulement oculaire cessent trois Rounds, puis reviennent un par Round, au prix de l’Action du tour.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "forme-de-grand-felin",
+    "type": "maneuvers",
+    "label": "Prendre la forme du grand félin",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "transform",
+                "tag": "felin-garou",
+                "creature": {
+                  "id": "grand-felin"
+                },
+                "ops": [
+                  {
+                    "op": "polymorph",
+                    "creatures": [
+                      "grand-felin"
+                    ],
+                    "remplace": [
+                      "capacite-de-combat",
+                      "capacite-de-tir",
+                      "force",
+                      "endurance",
+                      "initiative",
+                      "agilite",
+                      "dexterite"
+                    ],
+                    "movement": true
+                  }
+                ]
+              },
+              {
+                "op": "loseTurn",
+                "what": "action",
+                "cause": "prise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87,
+      "note": "EDOC 108 l.37"
+    },
+    "stake": "Sur soi : le profil devient celui du grand félin, sauf l’Intelligence, la Force Mentale et la Sociabilité, au prix de l’Action du tour.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "forme-humaine-du-felin",
+    "type": "maneuvers",
+    "label": "Reprendre forme humaine",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "endTransform",
+                "tag": "felin-garou"
+              },
+              {
+                "op": "loseTurn",
+                "what": "action",
+                "cause": "prise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87,
+      "note": "EDOC 108 l.37"
+    },
+    "stake": "Sur soi : la forme du grand félin prend fin, au prix de l’Action du tour.",
     "stakeForm": "descripteur",
     "rendu": null
   }

@@ -291,7 +291,7 @@ export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psy
 export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adversaire'>, cat: Catalogue): ContexteDuJet =>
   contexteDuJet({ ...sujet, vsGroups: groupesEnFace(sujet, cat), autrePartie: sujet.adversaire?.id ?? sujet.autrePartie });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme'>;
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme' | 'enDefense'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */

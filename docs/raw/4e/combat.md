@@ -2178,6 +2178,8 @@ Trois cas, du plus simple au plus exigeant :
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
 
+**Lecture maison révisable** (#6977) : le Test de l'échelle donne sa distance réussi ou raté, un DR négatif la raccourcit jusqu'à 0 (`LDB 15 l.55`).
+
 Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
 à l’entrée `escalade` de `src/data/regles.json`.
 

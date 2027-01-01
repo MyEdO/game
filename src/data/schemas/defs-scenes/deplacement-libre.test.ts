@@ -1,10 +1,10 @@
 /**
  * Une scène au déplacement libre ne porte ni mur, ni corps d'architecture, ni zone d'effet, ni couche au-dessus du sol, ni
- * passage, ni navire : le parse les refuse, chacun à son champ. Une ville tracée porte son déplacement jusqu'à sa scène bâtie.
+ * passage, ni eau profonde, ni navire : le parse les refuse, chacun à son champ. Une ville tracée porte son déplacement jusqu'à sa scène bâtie.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
-import { collectionDuCatalogue } from '../catalogue/catalogue';
+import { collectionDuCatalogue, type EntreeDuDataset } from '../catalogue/catalogue';
 import { parserSousCatalogue } from '../catalogue/references';
 import { emptyScene, type Scene } from '../../../noyau/monde/scene';
 import { lireVille, scenarioDeVille } from '../../../scenes/villes/ville';
@@ -14,8 +14,10 @@ const cat = catalogueDuProcessus();
 const NUE = emptyScene('plan-libre', 6, 6, cat);
 const navire = (cle: 'ship' | 'terrestre') => collectionDuCatalogue('vehicles', cat).find((v) => (cle === 'ship' ? !!v.ship : !v.ship && !!v.hull))!.id;
 const coque = (id: string) => ({ entities: [{ id: 'coque', kind: 'personnage', pos: { x: 1, y: 1 }, facing: 'N', vehicule: { id } }], metresPerTile: 10 });
-const bas = collectionDuCatalogue('terrains', cat).find((x) => x.passage)!.id;
-const passage = { layers: [{ ...NUE.layers[0], tiles: NUE.layers[0].tiles.map((x, i) => (i === 0 ? bas : x)) }] };
+const terrain = (a: (t: EntreeDuDataset<'terrains'>) => boolean) => {
+  const { id } = collectionDuCatalogue('terrains', cat).find(a)!;
+  return { layers: [{ ...NUE.layers[0], tiles: NUE.layers[0].tiles.map((x, i) => (i === 0 ? id : x)) }] };
+};
 const etage = { layers: [...NUE.layers, { z: 1, tiles: NUE.layers[0].tiles, height: NUE.layers[0].tiles.map(() => 3) }] };
 
 const refus = (champs: object, deplacement: Scene['deplacement']) => {
@@ -29,7 +31,8 @@ describe('une scène au déplacement libre', () => {
     ['un corps d’architecture', { architecture: [{ id: 'corps', storeys: [], masses: [], facades: [] }] }, 'architecture', '`architecture`'],
     ['une zone d’effet', { effectZones: [{ id: 'piege', label: 'Piège', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 } }] }, 'effectZones', '`effectZones`'],
     ['une couche au-dessus du sol', etage, 'layers.1.z', '`layers`'],
-    ['un passage', passage, 'layers', '`layers`'],
+    ['un passage', terrain((t) => !!t.passage), 'layers', '`layers`'],
+    ['une eau profonde', terrain((t) => !!t.eau && !t.walkable), 'layers', '`layers`'],
     ['un navire', coque(navire('ship')), 'entities.0.vehicule', '`entities`'],
   ])('refuse %s à son champ, que la même scène à cases porte', (_nom, champs, champ, nomme) => {
     expect(refus(champs, undefined)).toEqual([]);

@@ -22,6 +22,7 @@
 - [Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)](#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie)
 - [Maladies et parasites aquatiques — MSRC 53-56](#maladies-et-parasites-aquatiques--msrc-53-56)
 - [Pourriture de Nurgle — LRCC 65](#pourriture-de-nurgle--lrcc-65)
+- [Vérole des goules — AU3 26](#vérole-des-goules--au3-26)
 - [Maladies propres à un lieu — MCLB 44, LRCC 17, DSLF 113](#maladies-propres-à-un-lieu--mclb-44-lrcc-17-dslf-113)
 - [Maladies de la Lustrie — Lustria 79](#maladies-de-la-lustrie--lustria-79)
 - [Symptômes de la Lustrie — Lustria 79](#symptômes-de-la-lustrie--lustria-79)
@@ -1113,6 +1114,29 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 **Un seul Test par jour** : plusieurs sources le même jour valent un Test, à la plus dure d'entre elles (`LRCC 65 l.59`, « un Test à la fin de chaque jour d'exposition »).
 
 **Implémentation** (#3040) : entrée `pourriture-de-nurgle` de `src/data/maladies.json`. Les sources qu'elle nomme décalent la Difficulté (`expositionQuotidienne`), la flaque de bile est une exposition de scène (`exposeDisease`, `difficultyShift: 1`) ; la règle `porte-peste-du-corps` fait jaillir le Porte-Peste du corps, à la prochaine scène du groupe quand la mort survient en route. L'équipage collectif, sans fiche, ne la contracte pas (valeur maison).
+
+---
+
+## Vérole des goules — AU3 26
+
+**Source RAW** : `AU3 26 l.23-33` (VO)
+
+### Règle
+
+#### Maladies › Vérole des goules
+
+- **Contraction** : Test de Résistance Accessible (+20), au contact d'un malade ou s'il tousse près de toi (1 Test par heure). (AU3 26 l.27)
+- **Incubation** : aucune. (AU3 26 l.29)
+- **Durée** : 1d10 + 3 jours. (AU3 26 l.31)
+- **Symptômes** : *Toxine*, *Toux et éternuements*, *Persistant*, *Malaise*, *Démangeaisons*. (AU3 26 l.33)
+
+### Preuves
+
+> « If you fail an **Average (+20) Endurance** Test when contact is made with an infected individual or fail the same Test when an infected individual coughs near you (at a rate of about one Test per hour of exposure). » — `AU3 26 l.27`
+
+> « **Symptoms:** Blight, Coughs and Sneezes, Lingering, Malaise, Pox. » — `AU3 26 l.33`
+
+**Implémentation** : entrée `verole-des-goules` de `src/data/maladies.json`.
 
 ---
 

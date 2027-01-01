@@ -10,3 +10,6 @@
 export function serializeDataset(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
+
+/** Le texte, au format de son fichier, de la composition d'un projet (`projets/<projet>/composition.json`). MyEdO/game#5218 */
+export const serialiserLaComposition = (composition: unknown): string => `${JSON.stringify(composition, null, 1)}\n`;

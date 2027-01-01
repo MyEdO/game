@@ -99,7 +99,7 @@ export type FeuilleDeBoucle = z.output<typeof feuilleDeBoucleSchema>;
 /** Le Flow d'une branche : l'arbre du monde, plus les feuilles de la boucle et les Conditions qui lisent son jet et sa Scène. */
 const brancheSchema = arbreDeFlow(
   z.union([mecaniqueDe(REGIMES_DU_MONDE).effectOp, feuilleDeBoucleSchema]),
-  conditionDe({ 'condition.issueReussie': 'admis', 'condition.deDuTest': 'admis', 'condition.faitDeBataille': 'admis' }),
+  conditionDe({ 'condition.deDuTest': 'admis', 'condition.faitDeBataille': 'admis' }),
   coutChiffreSchema,
   flowTestDuMondeSchema,
 );

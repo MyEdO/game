@@ -35,7 +35,7 @@ const SANS_PEUR = 'sans-peur-du-test';
 
 const sous = (...ajouts: GroupData[]): Catalogue => catalogueDeTest({
   'groups.json': [...GROUPES, ...ajouts],
-  'talents.json': [{ id: SANS_PEUR, type: 'talents', label: 'Sans Peur de test', max: 1, test: null, source, specsSource: 'groupesDAppartenance', combat: { fearImmune: true } }],
+  'talents.json': [{ id: SANS_PEUR, type: 'talents', label: 'Sans Peur de test', max: 1, source, specsSource: 'groupesDAppartenance', combat: { fearImmune: true } }],
 });
 const cat = sous();
 

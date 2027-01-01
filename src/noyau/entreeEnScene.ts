@@ -30,7 +30,7 @@ import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
 import { sceneApresLeCombat } from './monde/zones';
-import { resetFields } from './stateFields';
+import { resetFields, refermer } from './stateFields';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { lieuDeLaScene } from './worldMap';
 import { refusDesCompagniesDeDepart } from './tourDeCampagne/departs';
@@ -86,7 +86,7 @@ export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Je
 function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
   if (get().scene) return;
   for (let c = get().pendingCascade; c; c = get().pendingCascade) {
-    set({ pendingCascade: null });
+    set(refermer('pendingCascade'));
     reprendreLePilote(get, set, { ...c, piloteImmediat: {} });
     resumeSuspendedCascade(get, set);
   }

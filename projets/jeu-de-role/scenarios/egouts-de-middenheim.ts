@@ -4,8 +4,7 @@
  * Valeurs d'adaptation : chaque passage franchi vaut dix minutes ; les berges du canal, deux cases de large, laissent se battre.
  */
 import type { Catalogue, Scene } from '../../../src/noyau';
-import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { construireGaleries, tirage } from './_galeries';
 
 const PLAN = [
@@ -33,7 +32,7 @@ const construireScene = (cat: Catalogue): Scene => construireGaleries({
   bande: { deroute: { premierTest: 1, difficulty: 'accessible' } },
 }, cat);
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'egouts-de-middenheim',
   order: 46,
   category: 'scenarios',
@@ -43,5 +42,6 @@ export const scenario: TestScenario = {
     'Quatre passages le long d’un canal, chacun une chance de 80 % de rencontrer quelqu’un : cultiste isolé à rattraper avant l’alarme, '
     + 'patrouille de cultistes, guerrier des clans qui détale, patrouille skaven ; la bande entre par le bout de galerie le plus proche.',
   partyNote: 'Soldat · Tueur nain · Chasseur · Prêtre',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'chasseur', 'pretre'), scene: construireScene(cat) }),
-};
+  heros: ['soldat', 'tueur', 'chasseur', 'pretre'],
+  construire: (_heros, cat) => ({ scene: construireScene(cat) }),
+});

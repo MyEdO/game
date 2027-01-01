@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** LDB 14 l.157-167 ; LDB 14 l.159 ; VDM 27 l.230 ; VDM 69 l.269. */
+/** LDB 14 l.157-167 ; CRB 036 l.223-229 ; VDM 27 l.230 ; VDM 69 l.269. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
@@ -38,9 +38,12 @@ const doc = document(
     },
   },
   { codex: { keys: ['grapple'] }, edit: { object: 'unique' } },
+  { variantes: ['source', 'win'] },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
+export const cles = doc.cles;

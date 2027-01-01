@@ -2,8 +2,8 @@
 import { type Immersion, refaireLesOmbres } from './vivante';
 import { type Panorama, piloterLePanorama } from '../panorama';
 import { type Pt, RAYON_DE_L_OEIL_M, passageDeLOeil, pleinDe } from '../../../src/noyau/index';
-import { BufferAttribute, BufferGeometry } from 'three';
-import { CHAMP_DE_L_OEIL } from './contrat';
+import { BufferAttribute, BufferGeometry, MathUtils } from 'three';
+import { CHAMP_DE_L_OEIL, type PlaceDuVisiteur } from './contrat';
 import { type VueDeLOeil, menerLOeil, poseDeLaVue } from '../oeil';
 import { type Passage, arriveeLibre, avecBattants, enCases, hauteurSous, libreDansLaRue, marche, marcheDansLesBatiments } from './marche';
 import { suivreLesEscaliers } from '../escaliers';
@@ -107,8 +107,26 @@ export function poser(im: Immersion, vue: VueDeLOeil) {
   im.aDessiner = true;
   refaireLesOmbres(im);
 }
+type Optique = Pick<VueDeLOeil, 'champDeg' | 'oeilM'>;
+/** Où en est le visiteur, et ce qu'il regarde ; en survol, d'où il s'est envolé. */
+export function ouEstLOeil(im: Immersion): PlaceDuVisiteur & Optique {
+  const { position, rotation, fov } = im.survol ?? im.camera, { x, y: z } = im.enReleve({ x: position.x / im.mpc, y: position.z / im.mpc }), { radToDeg } = MathUtils;
+  return { x, z, hautM: position.y - im.oeilDuVisiteurM, lacet: -radToDeg(rotation.y), tangage: radToDeg(rotation.x), champDeg: fov, oeilM: im.oeilDuVisiteurM };
+}
+export function place(im: Immersion): PlaceDuVisiteur | null {
+  if (im.demonte || im.navettes?.aBord() || im.etages?.enVolee()) return null;
+  const { x, z, hautM, lacet, tangage } = ouEstLOeil(im);
+  return { x, z, hautM, lacet, tangage };
+}
+export function reprendre(im: Immersion, { hautM, champDeg, oeilM, ...arrivee }: PlaceDuVisiteur & Optique) {
+  if (im.demonte) return;
+  const ici = enCases(im, arrivee.x, arrivee.z);
+  poser(im, { nom: '', regard: 'immersion', case: ici, lacet: arrivee.lacet, tangage: arrivee.tangage, champDeg, oeilM });
+  im.camera.position.y = hautM + im.oeilDuVisiteurM;
+  if (!im.etages?.reprendre() && !marche(im).tient(im.espace.pointA(ici, hautM))) poserAdresse(im, arrivee, undefined, { champDeg, oeilM });
+}
 export const portesDuRez = (im: Immersion) => im.portes.filter((p) => p.baseM === undefined);
-export function poserAdresse(im: Immersion, { x, z, lacet, tangage }: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil) {
+export function poserAdresse(im: Immersion, { x, z, lacet, tangage }: AdresseDeVille['arrivee'], emprise?: string, vue?: Optique) {
   if (im.demonte) return;
   const seuil = emprise ? devantLeSeuil(portesDuRez(im), emprise, undefined, 3, (x, z) => libreDansLaRue(im, x, z)) : undefined;
   const arrivee = seuil ?? arriveeLibre(im, x, z, lacet, (u, v) =>

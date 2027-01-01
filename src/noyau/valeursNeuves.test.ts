@@ -87,7 +87,7 @@ const CAT = catalogueDeTest({
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
-    id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
+    id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1,
     specs: [{ id: TALENT_SPEC, label: 'Navigation du banc' }], source,
   }],
   'milieux.json': [{ id: MILIEU, type: 'milieux', label: 'Milieu de l’atelier', source }],

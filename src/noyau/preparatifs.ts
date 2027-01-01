@@ -8,6 +8,7 @@ import { degreDuCiel } from '../engine/ciel';
 import { refusCandidatActivite } from '../engine/activities';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
+import { placesDAbriDe } from '../engine/exposure';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
 import { unitesDuTrapping } from '../engine/items/inventaire';
@@ -93,6 +94,16 @@ function pourChacun(sorte: SorteDePreparatif, voies: Preparatif['voies'], voyage
 const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageurs: readonly Combatant[], tenu: (h: Combatant) => boolean): Preparatif =>
   ({ sorte, voies, requis: 1, present: voyageurs.some(tenu) ? 1 : 0, duGroupe: true, manques: {} });
 
+/** Une tente de plus tant que les voyageurs n'y tiennent pas tous (`placesDAbri`) : celles qui logent qui reste dehors, à
+ *  défaut les plus grandes. LDB 74 l.62 ; CRB 100 l.62 */
+function abriPourTous(voyageurs: readonly Combatant[], cat: Catalogue): Preparatif {
+  const places = (o: Trapping): number => o.capabilities?.placesDAbri ?? 0;
+  const plusGrande = Math.max(...collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat)).map(places));
+  const dehors = voyageurs.length - placesDAbriDe(voyageurs);
+  const voies = voiesDuCommerce(cat, (o) => places(o) > 0 && places(o) >= Math.min(dehors, plusGrande));
+  return { sorte: 'abri', voies, requis: 1, present: dehors > 0 ? 0 : 1, duGroupe: true, manques: {} };
+}
+
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
 /** Les vivres des `jours` jours de route, les sacs mis en commun ; aucun quand ils sont tous assurés. LDB 18 l.336 */
@@ -139,7 +150,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly Saison
   const capables = (cap: CapaciteDObjet) => voiesDuCommerce(cat, (o) => o.capabilities?.[cap] === true);
   return [
     ...capacites.map((cap) => pourChacun('vetement', capables(cap), voyageurs, (h) => porteLaCapacite(h, cap))),
-    ...(abri ? [pourTous('abri', capables('isShelter'), voyageurs, (h) => porteLaCapacite(h, 'isShelter'))] : []),
+    ...(abri ? [abriPourTous(voyageurs, cat)] : []),
     ...(couchage ? [pourChacun('couchage', capables('couchage'), voyageurs, (h) => porteLaCapacite(h, 'couchage'))] : []),
   ];
 }

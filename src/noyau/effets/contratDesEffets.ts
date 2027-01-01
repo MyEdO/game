@@ -58,9 +58,9 @@ export interface EffectHandler<T extends Effect = Effect> {
   /** Il ne se joue que hors d'un combat, et la victoire le garde pour sa sortie (`finishVictory`), ou qu'en combat ; `validateScene` le
    *  refuse aux Flows de l'autre moment. MyEdO/game#5211 ; MyEdO/game#5275 */
   moment?: 'horsDuCombat' | 'enCombat';
-  /** Le dialogue de la scène que cet effet OUVRE — `validateScene` avertit d'un dialogue qu'aucun
+  /** Les dialogues de la scène que cet effet OUVRE — `validateScene` avertit d'un dialogue qu'aucun
    *  ouvreur ne cite. Absent = l'effet n'en ouvre aucun. */
-  ouvreDialogue?(e: T): string;
+  ouvreDialogues?(e: T): readonly string[];
 }
 
 export type SpellData = EntreeDuDataset<'spells'>;

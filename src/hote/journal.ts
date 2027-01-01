@@ -152,7 +152,7 @@ export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, pret: true, logement: true, mort: true, mortSuspendue: true, presence: true, reserve: true, peche: true, possession: true, px: true, effet: true, ouvrage: true, depot: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, acquis: true, chute: true, martyr: true, activites: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, pret: true, logement: true, mort: true, mortSuspendue: true, presence: true, teinte: true, reserve: true, peche: true, possession: true, px: true, effet: true, ouvrage: true, depot: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, acquis: true, chute: true, martyr: true, activites: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -343,6 +343,8 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'grimper': return t(g.reste ? 'journal.geste.grimper' : 'journal.geste.grimper.fin', { name, metres: g.metres, reste: g.reste });
+    case 'voler': return t(`journal.geste.voler.${g.suite}`, { name });
+    case 'tomberDuCiel': return t('journal.geste.tomberDuCiel', { name, metres: g.metres });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
     case 'avancer':
     case 'reculer':
@@ -1562,6 +1564,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       if (f.valeur < 0) return t('op.ressourcePerdue', fragments);
       return t('op.ressourceGagnee', { ...fragments, duree: fragmentPendant(f.duree) });
     }
+    case 'teinte': return t('op.teinte', { name, couleur: refLabel('materials', f.couleur) });
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
     case 'maladie': return texteDeMaladie(f, name);

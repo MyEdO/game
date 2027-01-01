@@ -123,7 +123,7 @@ describe('un seul meneur — le premier du roster est à terre, c’est le suiva
     const s = banc.getState();
     expect(meneurDuMonde(s)?.id).toBe('b');
     const aLumineux = combattantDeTest({ ...s.party[0], activeEffects: [{ label: 'Lumière', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 6 } }] });
-    const sources = sceneLightSources({ scene: s.scene, battle: null, party: [aLumineux, s.party[1]], meneurChoisi: null, partyPos: s.partyPos });
+    const sources = sceneLightSources({ scene: s.scene, battle: null, party: [aLumineux, s.party[1]], meneurChoisi: null, partyPos: s.partyPos, facing: {} });
     const portees = sources.filter((src) => src.carried);
     expect(portees).toHaveLength(1);
     expect(portees[0].srcId).toBe('b');

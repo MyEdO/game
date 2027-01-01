@@ -63,7 +63,7 @@ export const testLibre = (def: AResoudre) => {
   return test && 'libre' in test ? test : undefined;
 };
 
-const CONDITIONS_DU_JET: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'slThreshold', 'maladresse', 'double', 'issueReussie', 'deDuTest', 'faitDeBataille']);
+const CONDITIONS_DU_JET: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'slThreshold', 'maladresse', 'double', 'testReussi', 'deDuTest', 'faitDeBataille']);
 
 /** La Condition ne lit-elle que le jet de l'Activité et les faits de sa Scène. PUR. */
 function seLitAuJet(condition: Condition): boolean {
@@ -76,7 +76,7 @@ function seLitAuJet(condition: Condition): boolean {
 const propreALaBoucle = (n: FlowDeBoucle): boolean =>
   (n.kind === 'effet' ? !isEffectOp(n.effet) : conditionsDuNoeud(n).some((condition) => {
     let propre = false;
-    walkConditionLeaves(condition, (c) => { propre ||= c.kind === 'issueReussie' || c.kind === 'deDuTest' || c.kind === 'faitDeBataille'; });
+    walkConditionLeaves(condition, (c) => { propre ||= c.kind === 'deDuTest' || c.kind === 'faitDeBataille'; });
     return propre;
   }));
 
@@ -136,7 +136,7 @@ export function issueDActivite(def: AResoudre, jet: JetDActivite, cat: Catalogue
   return out;
 }
 
-// lecture déclarée : une Condition au jet ne lit ni drapeau, ni horloge, ni fiche
+/** La Condition `condition`, qui ne lit que le jet (`seLitAuJet`), tient-elle à lui ? PUR. */
 const auJet = (condition: Condition, { issue, roll, faits = [] }: JetDActivite, cat: Catalogue): boolean =>
   evalCondition(condition, { flags: {}, gameTime: 0, issue, jetDActivite: { roll, faits } }, cat);
 

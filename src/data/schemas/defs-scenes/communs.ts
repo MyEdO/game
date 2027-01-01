@@ -5,6 +5,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * définition : ce module existe pour qu'aucune des deux ne recopie l'autre (et pour que le cycle
  * `scene ⇄ effets` n'ait pas lieu — la scène porte des Flows, les effets portent des cases).
  */
+import { objetDonneSchema } from '../grammaire/valeurs/objets';
 import { z } from 'zod';
 import { possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
@@ -104,5 +105,5 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
 
 /** Un jeu de taverne offert, par un joueur de la scène (`NADJ 14 l.82`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
- *  entière et jamais négative (invariant d'ingénierie). */
-export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }) });
+ *  entière et jamais négative (invariant d'ingénierie), et ce qu'un héros vainqueur y reçoit. EDO 43 l.153 */
+export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }), lot: nommerNoeud(objetDonneSchema.optional(), { nom: 'lot du vainqueur' }) });

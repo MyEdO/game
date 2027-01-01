@@ -183,6 +183,8 @@ export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeC
 export interface BandeDeRencontre {
   effectif: string[];
   pertes: string[];
+  /** Ses membres dont la Blessure est déjà comptée. EDO 36 l.27 */
+  blesses?: string[];
   /** Ses membres montés un jour sur le pont d'une coque d'un autre camp. MSRC 43 l.74 */
   abordeurs?: string[];
   /** La coque de son bord a touché une coque adverse (`pontsAuContact`). MSRC 43 l.74 */
@@ -299,6 +301,8 @@ export interface BattleState {
   actionPerdue?: true;
   /** Les combattants dont l'attaque de fin de rencontre est jouée (`jouerLesAttaquesDeFin`). TOS 21 l.25 */
   attaquesDeFin?: string[];
+  /** Le combattant de ce Tour, quand il l'a ouvert en vol (`ouvrirEnVol`) : il ne s'y déplace qu'au Vol. LDB 85 l.435 ; CRB 115 l.108 */
+  partiEnVol?: string;
   /** Le combattant de ce Tour, quand il l'a ouvert Engagé (`ouvrirLeTour`). CRB 115 l.374 */
   engageAuDebutDuTour?: string;
 
@@ -349,6 +353,8 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
+  /** Cf. `EncounterDef.onDefeat`. MyEdO/game#687 */
+  onDefeat?: Flow;
   /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) qui n'ont pas encore joué. MyEdO/game#5211 */
   auRound?: import('./monde/scene').EncounterDef['auRound'];
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
@@ -358,7 +364,7 @@ export interface BattleState {
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
-  /** Une rixe du tour (`RencontreDuTour.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
+  /** Une rixe, du tour (`RencontreDuTour.rixe`) ou de la scène (`EncounterDef.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
   coupsRetenus?: true;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
    *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).

@@ -1,0 +1,2667 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les héros sont à la recherche du gobelin mutant en fuite et tombent sur le temple secret où Johannes Teugen prévoit d'effectuer le rituel qui, selon lui, sauvera son âme.",
+      "ref": [
+        "EDO 47 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Teugen détient désormais le dernier composant de son rituel, un antique parchemin ; le temps presse, les sept années de pouvoir du contrat passé avec Gideon touchent à leur fin.",
+      "ref": [
+        "EDO 48 l.11"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le démon gardien a pour ordre de détruire toutes les créatures vivantes qui pénètrent dans le temple, sauf Teugen ou Franz Steinhäger (le chapitre des PNJ dit : sauf les membres du cercle intérieur de l'Ordo Septenarius).",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 54 l.28"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les emplacements principaux indiqués sur la carte sont importants pour le bon déroulement de l'aventure.",
+      "ref": [
+        "EDO 51 l.5"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Une fois repérée, la piste du gobelin peut être suivie sans difficulté jusqu'au temple secret, avec un nouveau test à chaque obstacle qui l'interrompt.",
+      "ref": [
+        "EDO 51 l.19"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Les Personnages ne peuvent pas découvrir la porte secrète du temple, verrouillée et barrée depuis l'autre côté, qui rejoint les bureaux de Franz Steinhäger.",
+      "ref": [
+        "EDO 51 l.106"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "En sortant des égouts, les Personnages devraient avoir découvert les traces de sinistres agissements à l'œuvre au sein de la ville.",
+      "ref": [
+        "EDO 52 l.5"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Les Rencontres Facultatives n'ont pas vocation à donner du fil à retordre : le plus important est de faire ressentir à quel point l'endroit est sombre, moite et malodorant.",
+      "ref": [
+        "EDO 50 l.5"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Les événements aléatoires sont prévus pour être gênants plutôt que dangereux : inquiéter, effrayer et exaspérer les Personnages sans les tuer ni les blesser trop gravement.",
+      "ref": [
+        "EDO 50 l.17"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Les événements marqués d'un astérisque sont à inscrire sur la carte : ils restent là quand les Personnages repassent (une poche de méthane disparaît une fois enflammée).",
+      "ref": [
+        "EDO 50 l.33"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Les égouts ne sont pas éclairés : sans source de lumière, même la Vision Nocturne ne permet rien.",
+      "ref": [
+        "EDO 49 l.43"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Le livre tient pour inévitable l'arrivée des Personnages au temple secret, où le démon gardien les attend.",
+      "ref": [
+        "EDO 51 l.90"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Si les Personnages ne comprennent pas ce qui a causé l'explosion de méthane, ne rien leur en dire : le doute entre piège, sort ou pire entretient la tension.",
+      "ref": [
+        "EDO 50 l.72"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Dans les ténèbres : arrivée dans le collecteur principal à la poursuite du gobelin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "L'ouverture du chapitre raconte la poursuite et l'arrivée dans le collecteur sans qualifier la scène d'obligatoire ni d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 47 l.5-7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Descente par la plaque d'égout A et pose de l'échelle du Guet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La scène est conditionnée à l'impossibilité de passer par le conduit du gobelin (« Les Personnages qui ne parviennent pas à se glisser par le même passage »), sans qualification d'obligatoire ni d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 48 l.5-7"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Pendant ce temps-là, ailleurs : le parchemin de Teugen, le sacrifice de Gottri, la mort du gobelin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Encart « Pendant ce temps-là, ailleurs » : aucun passage ne le qualifie d'obligatoire ni d'optionnel.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 48 l.11-13"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Progression dans les égouts : collecteurs, traversées, puanteur et risques sanitaires",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les sections décrivent les règles de déplacement et d'environnement sans qualifier de scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 49 l.5-47"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Rencontre facultative : l'amibe",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rubrique « Rencontres Facultatives » : « vous aurez peut-être envie de placer quelques dangers ou des événements ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.35-41"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Rencontre facultative : la colonie de chauves-souris",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.43-45"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Rencontre facultative : la moisissure mortelle",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.47-52"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Rencontre facultative : la nuée de rats",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.54-58"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Rencontre facultative : le voleur en fuite",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers ou des événements »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.60-62"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Rencontre facultative : la poche de méthane",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.64-72"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Rencontre facultative : l'obstacle invisible",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.74-76"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Rencontre facultative : le chemin dangereux",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.78-80"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Rencontre facultative : le trou",
+      "statut": "optionnel",
+      "preuveDuStatut": "Fait partie des « Rencontres Facultatives » (« vous aurez peut-être envie de placer quelques dangers »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 50 l.82-84"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Le conduit du gobelin et la piste de sang",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Les emplacements suivants sont importants pour le bon déroulement de l'aventure. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.9-19"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "La porte des Piques Croisées et le symbole des voleurs",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Rangée parmi les emplacements « importants pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.23-27"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Des invités inattendus : la cave, la fosse et le marché du secret avec Franz Baumann",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (« Si les Personnages sont tentés d'y entrer »), que le livre recommande comme « un excellent moyen d'introduire les Personnages auprès de la pègre locale » sans la dire obligatoire ni optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 51 l.27",
+        "EDO 51 l.31-54"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Le cadavre de Gottri dans le canal",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Rangé parmi les emplacements « importants pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.58-68"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Les exutoires des égouts : tuyaux d'évacuation et canal à ciel ouvert",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Rangés parmi les emplacements « importants pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.72-76"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "La porte du temple secret au bout de la piste",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Rangé parmi les emplacements « importants pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.80-82"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "L'intérieur du temple : octogramme, chandeliers, buffet et mouchoir",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Partie du temple secret, emplacement « important pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.84-86",
+        "EDO 51 l.94"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "L'apparition du démon gardien",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Partie du temple secret, emplacement « important » ; l'encart de variante parle de « l'arrivée inévitable des Personnages ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.90",
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Face au démon : menaces, pourparlers et bluff, ou combat",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Partie du temple secret, emplacement « important pour le bon déroulement de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 51 l.5",
+        "EDO 51 l.98-102"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Le démon détruit : fouille du temple et du buffet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La fouille n'a lieu que « Si les Personnages détruisent le démon » ; aucun passage ne la qualifie d'obligatoire ni d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 51 l.104-106"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Au sortir des égouts : la nuit, les portes closes, aller se coucher",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La section « envisage les possibilités les plus probables » sans qualifier de scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 52 l.5-13"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Retour à La Fin du Voyage : l'expulsion, la facture du matin et la mort du gobelin annoncée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La scène concerne « Les aventuriers se rendant à La Fin du Voyage » : possibilité envisagée, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 52 l.17-23"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Retour sur le Bérébéli : Josef ivre jette les Personnages à l'eau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages pourraient souhaiter retourner à bord » : possibilité envisagée, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Option « Libérez le démon ! » : le démon rôde et chuchote dans les égouts semés de cadavres mutilés, puis claque la porte du temple derrière les Personnages",
+      "statut": "optionnel",
+      "preuveDuStatut": "Encart « OPTIONS : LIBÉREZ LE DÉMON ! » : « vous pouvez faire en sorte qu'il soit libre » ; « Il est également possible de faire en sorte que le démon soit effectivement piégé […] mais qu'il puisse chuchoter ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 51 l.88",
+        "EDO 51 l.90",
+        "EDO 51 l.92"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Déclencher les Rencontres Facultatives sur un 8 au d10 toutes les dix minutes environ ou à sa guise, en choisissant leur nature ou en la tirant au d100.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 50 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Il peut être judicieux de choisir avant la partie les rencontres à utiliser.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 50 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Modifier les résultats des Tests ou réduire les dommages si les Personnages sont en mauvaise posture.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 50 l.17"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Le voleur dérangé disparaît dans les rues, à moins que le MJ préfère qu'il conduise les Personnages à la taverne des Piques Croisées.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Possibilité d'accorder un Test d'Intelligence, pour reconnaître le méthane, à qui possède une Compétence ou un Talent jugé approprié.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 50 l.68"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "La nature de l'obstacle ou du chemin dangereux est au choix : barre de fer, support de torche, tuyau ; section affaissée, fragilisée ou glissante.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 50 l.76",
+        "EDO 50 l.80"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Le rat géant sur le cadavre plonge et disparaît, ou le MJ en fait un combat, en ajoutant au besoin le Trait Brute ou Élite.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 51 l.58"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Encart « Libérez le démon » : le démon est libre dans les égouts (Territorial égouts), les rencontres deviennent des cadavres mutilés, et il claque la porte du temple derrière les Personnages avant de lancer du feu bleu.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 51 l.90"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Variante : le démon reste piégé dans le temple mais chuchote dans les égouts pour y attirer des mortels, le gobelin compris.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 51 l.92"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Possibilité de demander des Tests de Résistance après la nuit d'exploration, l'échec donnant un État Exténué jusqu'au repos.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 52 l.11"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Selon les circonstances, les bagages sont à La Fin du Voyage ou les aventuriers retournent sur le Bérébéli.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 52 l.13"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Des XP supplémentaires peuvent être donnés en prenant les récompenses indiquées comme référence.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 53 l.16"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Si le groupe peut affronter plus dangereux, l'Amibe reçoit des Traits Facultatifs ou des Traits Standards de Créatures.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 54 l.15"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Baumann peut devenir un mentor, un employeur ou un contact pour tout Personnage qui se lie d'amitié avec lui.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 54 l.45"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Se méfier des tirages aléatoires successifs : trois poches de méthane d'affilée seraient une exception statistique, au MJ d'écarter ou d'espacer les répétitions.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 50 l.9"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Certains PNJ réveillés en pleine nuit pourraient être en colère au point de vider leur pot de chambre sur les Personnages.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 52 l.7"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Des taches de sang éparses au conduit d'aération forment la piste du gobelin blessé, qui mène jusqu'au temple secret.",
+      "ref": [
+        "EDO 51 l.11",
+        "EDO 51 l.19"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Un symbole gravé sur une brique du chambranle désigne un lieu sûr, sans doute des Doigts Crochus de Ranald ; la clé est derrière la brique descellée.",
+      "ref": [
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Le corps dans le canal est celui de Gottri Gurnisson, l'ivrogne nain du pilori.",
+      "ref": [
+        "EDO 51 l.60"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Le corps est mutilé de coups de couteau, un bras manque, la poitrine est ouverte et le cœur a disparu.",
+      "ref": [
+        "EDO 51 l.62"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les blessures du nain ressemblent à celles d'Adolphus Kuftsos, faites par une créature similaire mais un peu plus grande.",
+      "ref": [
+        "EDO 51 l.64"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Remonter les collecteurs d'où vient le corps mène à l'embranchement près du temple secret.",
+      "ref": [
+        "EDO 51 l.66"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "La plaque d'égout proche du cadavre n'a pas été déplacée depuis un certain temps : le corps n'a pas été jeté par là.",
+      "ref": [
+        "EDO 51 l.68"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Du sang vert sombre du gobelin sur les barreaux et une empreinte de pied nu à mi-hauteur de la porte du temple.",
+      "ref": [
+        "EDO 51 l.80"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Sixième Sens ou Focalisation : un profond malaise ; Seconde vue : des traces de Dhar ; Visions sacrées : l'influence des Dieux Sombres.",
+      "ref": [
+        "EDO 51 l.82"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Derrière la porte, un tas d'os brisés et rongés dont le seul identifiable est un bassin à trois cavités.",
+      "ref": [
+        "EDO 51 l.82",
+        "EDO 53 l.13"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Un temple : octogramme peint, chandeliers d'argent à bougies noires, cercle de cuivre gravé.",
+      "ref": [
+        "EDO 51 l.84"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Au centre, une étoile à huit branches avec une tête d'animal et les mots « Ordo Septenarius », tachée du sang du gobelin.",
+      "ref": [
+        "EDO 51 l.86"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Un mouchoir de soie brodé « F.S. » près de la porte secrète, et une flaque de liquide sombre devant le buffet de fer.",
+      "ref": [
+        "EDO 51 l.94"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "L'entité est identifiable comme un héraut de Tzeentch.",
+      "ref": [
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Le démon dit avoir mangé « la chose à trois pattes » qui refusait de partir.",
+      "ref": [
+        "EDO 51 l.100-102"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Le buffet renferme un couteau de sacrifice couvert de sang sur un plateau d'argent et un parchemin de Manifestation de Démon Mineur.",
+      "ref": [
+        "EDO 51 l.104"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "L'aubergiste affirme que le gobelin a été tué dans un entrepôt des docks, alors que son bassin à trois cavités gît dans le temple et que le démon dit l'avoir mangé : la version officielle est fausse.",
+      "ref": [
+        "EDO 52 l.19",
+        "EDO 51 l.82",
+        "EDO 51 l.100",
+        "EDO 51 l.102"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Le voleur en fuite peut, au choix du MJ, conduire les Personnages par un détour jusqu'à la taverne des Piques Croisées.",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Un peu de lumière filtre sur les bords de la porte branlante du renfoncement, sans que rien ne se voie ni ne s'entende : le lieu est occupé.",
+      "ref": [
+        "EDO 51 l.23"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Teugen prévoit d'effectuer au temple secret un rituel qui, selon lui, sauvera son âme.",
+      "ref": [
+        "EDO 47 l.5"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Teugen a passé avec Gideon un contrat lui accordant sept années de pouvoir qui touchent à leur fin ; un contact lui a remis le dernier composant, un parchemin volé dans un lointain tombeau.",
+      "ref": [
+        "EDO 48 l.11"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Gideon a récupéré Gottri au pilori ; leurré par des promesses d'alcool, le nain a été sacrifié pour invoquer le démon gardien, puis jeté dans un canal jusqu'à l'emplacement S3.",
+      "ref": [
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Le gobelin mutant s'est glissé dans le temple par la grille et a été tué et dévoré par le démon gardien.",
+      "ref": [
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Le mouchoir brodé « F.S. » est celui de Franz Steinhäger.",
+      "ref": [
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La porte secrète du temple mène par des marches de pierre aux bureaux de Franz Steinhäger.",
+      "ref": [
+        "EDO 51 l.106"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Le démon bluffe quand il menace d'invoquer d'autres démons.",
+      "ref": [
+        "EDO 51 l.102"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Le démon tient à survivre : il évite la violence, qui n'est pour lui que la dernière option.",
+      "ref": [
+        "EDO 51 l.98",
+        "EDO 54 l.28"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "La porte à symbole donne sur la cave des Piques Croisées, dont Franz Baumann veut garder le secret.",
+      "ref": [
+        "EDO 51 l.27"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Baumann actionne une fosse dissimulée et une douzaine d'adorateurs de Ranald maîtrise les intrus.",
+      "ref": [
+        "EDO 51 l.35"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Baumann est un membre important des Doigts Crochus de Ranald et représente « La direction » des Piques Croisées, sans être un prêtre béni.",
+      "ref": [
+        "EDO 54 l.36",
+        "EDO 54 l.47"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "L'histoire du gobelin tué dans un entrepôt est un mensonge : il a été dévoré dans le temple, et c'est Teugen qui informe le Conseil, le Guet et le juge Richter de sa mort dans un entrepôt des Steinhäger.",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 52 l.19",
+        "EDO 58 l.21"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Les blessures de Gottri et de Kuftsos se ressemblent parce que Kuftsos a été mis en pièces par Gideon, démon de Tzeentch, sous sa forme de démon : une créature similaire au démon gardien, mais un autre individu.",
+      "ref": [
+        "EDO 51 l.64",
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Les initiales du mouchoir sont une fausse piste destinée à lancer les joueurs sur Franz Steinhäger et à les éloigner de Johannes Teugen.",
+      "ref": [
+        "EDO 58 l.87",
+        "EDO 51 l.94"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Teugen rencontre un contact qui lui remet le dernier composant de son rituel.",
+      "condition": "Pendant que les Personnages profitaient de la foire.",
+      "ref": [
+        "EDO 48 l.11"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Teugen envoie Gideon chercher Gottri, qui est sacrifié pour invoquer le démon gardien, puis son corps est jeté dans un canal.",
+      "condition": "Une fois le parchemin en sûreté.",
+      "ref": [
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le gobelin mutant atteint le temple secret, s'y glisse et est tué et dévoré par le démon.",
+      "condition": "Pendant ce temps, le gobelin mutant s'est échappé et s'est réfugié dans les égouts.",
+      "ref": [
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Une rencontre se produit dans les égouts.",
+      "condition": "Lancer 1d10 toutes les dix minutes environ, un résultat de 8 indiquant une rencontre (ou au gré du MJ).",
+      "ref": [
+        "EDO 50 l.7"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Un tentacule crève la surface et l'amibe s'extirpe du canal, avançant sans relâche.",
+      "condition": "Après avoir fait monter la tension (clapotements, rat qui disparaît) ; elle avance sauf si les Personnages agitent une flamme nue.",
+      "ref": [
+        "EDO 50 l.39-41"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Un voleur aperçoit les Personnages, fait demi-tour et s'enfuit vers la plaque d'égout la plus proche.",
+      "condition": "Après des bruits de pas ou une toux lointaine, dès qu'ils aperçoivent une silhouette.",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Un rat de la taille d'un chien, assis sur le cadavre, les fixe puis plonge dans le canal.",
+      "condition": "En approchant, quand la lumière des lampes le dérange.",
+      "ref": [
+        "EDO 51 l.58"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Baumann actionne le levier de la fosse et des adorateurs de Ranald ligotent les Personnages.",
+      "condition": "Lorsqu'ils sont tous à l'intérieur de la cave.",
+      "ref": [
+        "EDO 51 l.35"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les Personnages sont battus à mort et jetés dans le canal avec un sac de briques autour du cou.",
+      "condition": "S'ils refusent de coopérer.",
+      "ref": [
+        "EDO 51 l.52"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Une fumée noire sort du centre de l'octogramme et un héraut de Tzeentch se matérialise.",
+      "condition": "Les Personnages ont à peine le temps d'apercevoir le contenu du temple.",
+      "ref": [
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Le démon tente à contrecœur de discuter, menace d'invoquer d'autres démons et pousse le groupe à la retraite.",
+      "condition": "Si la Peur et l'Intimidation ne provoquent pas la fuite et que les Personnages n'attaquent pas ; la menace vaut s'ils ne partent pas.",
+      "ref": [
+        "EDO 51 l.100-102"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "L'aubergiste annonce que le gobelin a été attrapé et tué dans un entrepôt sur les docks une heure après l'entrée des Personnages dans les égouts : version officielle, fausse, le démon gardien l'ayant dévoré dans le temple (EDO 48 l.13).",
+      "condition": "Au petit matin, s'ils protestent contre la facture.",
+      "ref": [
+        "EDO 52 l.19"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le propriétaire de La Fin du Voyage somme les Personnages de quitter les lieux.",
+      "condition": "S'ils s'y rendent encore trempés des eaux usées ; retour seulement après un bain ou un tour dans la rivière.",
+      "ref": [
+        "EDO 52 l.17"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "L'aubergiste présente une facture de 10/- pour la chambre et retient les affaires, appuyé par deux employés brutaux.",
+      "condition": "Au petit matin ; les affaires restent retenues tant qu'ils n'ont pas payé.",
+      "ref": [
+        "EDO 52 l.19-21"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Josef, de méchante humeur, jette les Personnages par-dessus bord, puis les aide à remonter en riant et les héberge.",
+      "condition": "S'ils retournent souillés sur le Bérébéli, sauf s'ils sont blessés.",
+      "ref": [
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Une colonie de chauves-souris panique, vole en tous sens en nuage compact et attaque chaque aventurier.",
+      "condition": "Rencontre facultative : quand les Personnages dérangent la colonie perchée au plafond.",
+      "ref": [
+        "EDO 50 l.45"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Une nuée de rats surgit du canal, attaque les Personnages, puis disparaît dans les trous et anfractuosités.",
+      "condition": "Rencontre facultative : quand les aventuriers dérangent la nuée.",
+      "ref": [
+        "EDO 50 l.56"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Baumann fait reconduire les Personnages aux égouts, leurs armes en tas sur le passage, puis la porte est refermée et bloquée par les caisses.",
+      "condition": "Si les Personnages acceptent de garder secrète l'existence de la porte.",
+      "ref": [
+        "EDO 51 l.52",
+        "EDO 51 l.54"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Option : le démon libre apparaît, claque la porte du temple derrière les Personnages en ricanant, puis lance du feu bleu à travers.",
+      "condition": "Lorsque les Personnages arrivent sur place (ou y sont conduits).",
+      "ref": [
+        "EDO 51 l.90"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Johannes Teugen",
+      "role": "Commanditaire caché : prépare dans le temple secret des égouts un rituel et y a fait invoquer le démon gardien. Il n'est pas rencontré dans les passages du chapitre.",
+      "motivation": "Accomplir un rituel qui, selon lui, sauvera son âme, avant la fin des sept années de pouvoir accordées par son contrat avec Gideon.",
+      "ref": [
+        "EDO 47 l.5",
+        "EDO 48 l.11",
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gideon",
+      "role": "Envoyé par Teugen chercher Gottri au pilori. Hors champ dans le chapitre.",
+      "motivation": "Le livre ne lui donne pas de motivation propre ici : il agit sur ordre de Teugen, avec qui le contrat de sept ans a été passé.",
+      "ref": [
+        "EDO 48 l.11",
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Gobelin mutant (à trois pattes)",
+      "role": "Fugitif que les héros poursuivent ; sa piste de sang mène au temple secret. Il y a déjà été tué et dévoré par le démon gardien.",
+      "motivation": "S'échapper et se cacher quelque temps dans les égouts, puis dans le temple. L'option « Libérez le démon ! » dit qu'il y a été attiré.",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.11",
+        "EDO 51 l.19",
+        "EDO 51 l.100",
+        "EDO 51 l.92"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Gottri Gurnisson",
+      "role": "Nain ivrogne vu au pilori, sacrifié pour invoquer le démon ; son cadavre mutilé barre un canal.",
+      "motivation": "Il s'est laissé leurrer par de fausses promesses d'alcool gratuit.",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.60",
+        "EDO 51 l.62"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Démon gardien (héraut de Tzeentch)",
+      "role": "Gardien du temple secret : grogne, menace, tente de discuter et de faire fuir le groupe ; adversaire possible. Son statbloc est imprimé au milieu de la section des Doigts Crochus.",
+      "motivation": "Détruire ou repousser tout intrus sauf les initiés, sans mourir lui-même : il a pris goût à l'existence physique, la violence est son dernier recours.",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.98",
+        "EDO 51 l.102",
+        "EDO 54 l.28",
+        "EDO 54 l.30",
+        "EDO 54 l.38"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Franz Steinhäger",
+      "role": "Non rencontré : son mouchoir brodé « F.S. » est un indice dans le temple, et la porte secrète mène à ses bureaux. Le démon l'épargne.",
+      "motivation": "Le livre n'en donne pas dans ce chapitre.",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.94",
+        "EDO 51 l.96",
+        "EDO 51 l.106"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Adolphus Kuftsos (chasseur de primes, mort)",
+      "role": "Cité pour comparaison : ses blessures ressemblent à celles de Gottri.",
+      "motivation": "Le livre n'en donne pas dans ce chapitre.",
+      "ref": [
+        "EDO 51 l.64"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Franz Baumann",
+      "role": "« La direction » des Piques Croisées, membre important des Doigts Crochus : capture les intrus et exige le secret ; contact, mentor ou employeur possible. Le titre de son statbloc dit prêtre de Ranald, la note dit qu'il n'est pas un prêtre béni.",
+      "motivation": "Garder secret le passage vers les égouts. Voleur sympathique qui évite la violence quand c'est possible, sauf si son équipe est en danger.",
+      "ref": [
+        "EDO 51 l.27",
+        "EDO 51 l.52",
+        "EDO 54 l.36",
+        "EDO 54 l.45",
+        "EDO 54 l.47",
+        "EDO 54 l.77"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Reinhold",
+      "role": "Jumeau « Rein », homme de main de Baumann : grand, large d'épaules, bouc ; désarme et bâillonne les prisonniers.",
+      "motivation": "Loyauté sans faille envers « La direction » ; intimide et envisage de faire souffrir.",
+      "ref": [
+        "EDO 51 l.31",
+        "EDO 51 l.37",
+        "EDO 54 l.51"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Reinhardt",
+      "role": "Jumeau « Rein », homme de main de Baumann : plus petit et ramassé, petite moustache ; désarme et bâillonne les prisonniers.",
+      "motivation": "Loyauté sans faille envers « La direction » ; intimide et envisage de faire souffrir.",
+      "ref": [
+        "EDO 51 l.31",
+        "EDO 51 l.37",
+        "EDO 54 l.51"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Une douzaine d'adorateurs de Ranald",
+      "role": "Bondissent sur les Personnages tombés dans la fosse, les ligotent et les encapuchonnent.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "EDO 51 l.35"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Voleur des égouts (non nommé)",
+      "role": "Rencontre facultative : silhouette qui fuit, et peut conduire le groupe jusqu'aux Piques Croisées.",
+      "motivation": "Se déplacer sous la ville sans être remarqué, et semer les Personnages.",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Amibe",
+      "role": "Créature de rencontre facultative : surgit du canal et avance sur le groupe ; recule devant une flamme nue.",
+      "motivation": "Aucune pensée : suit son instinct et se nourrit de tout ce qui est organique.",
+      "ref": [
+        "EDO 50 l.41",
+        "EDO 54 l.9",
+        "EDO 54 l.11"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Colonie de chauves-souris",
+      "role": "Rencontre facultative : dérangée, elle attaque chaque aventurier en volant en tous sens.",
+      "motivation": "Panique d'avoir été dérangée.",
+      "ref": [
+        "EDO 50 l.45"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Nuée de rats",
+      "role": "Rencontre facultative : surgit du canal, attaque puis disparaît.",
+      "motivation": "Dérangée par les aventuriers.",
+      "ref": [
+        "EDO 50 l.56"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Rat de la taille d'un chien",
+      "role": "Assis sur le cadavre de Gottri ; il plonge et disparaît, ou devient un combat au choix.",
+      "motivation": "Le livre n'en donne pas : la lumière des lampes le dérange.",
+      "ref": [
+        "EDO 51 l.58"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Propriétaire et aubergiste de La Fin du Voyage",
+      "role": "Chasse les Personnages souillés, présente au matin la facture de la chambre et annonce la mort du gobelin.",
+      "motivation": "Ne pas accueillir des clients puants et se faire payer : le marché avec le Tribunal des Fêtes n'est pas honoré.",
+      "ref": [
+        "EDO 52 l.17",
+        "EDO 52 l.19",
+        "EDO 52 l.21",
+        "EDO 52 l.23"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Duo d'employés de bar",
+      "role": "Appuient la rétention des affaires tant que la note n'est pas payée.",
+      "motivation": "Faire payer la facture ; imposants et à l'air brutal.",
+      "ref": [
+        "EDO 52 l.21"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Josef",
+      "role": "Patron du chaland Bérébéli : jette les Personnages puants par-dessus bord (sauf blessés) puis les héberge.",
+      "motivation": "Il a bu toute la soirée et n'aime pas être dérangé ; les voir barboter dissipe sa mauvaise humeur.",
+      "ref": [
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Habitants de Bögenhafen réveillés en pleine nuit (non nommés)",
+      "role": "PNJ tirés du lit par des Personnages qui frappent aux portes : en colère, ils refusent sans doute d'aider avant le lendemain matin, et certains pourraient vider leur pot de chambre sur eux.",
+      "motivation": "La colère d'avoir été dérangés à cette heure.",
+      "ref": [
+        "EDO 52 l.7"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Le Guet (gardes non nommés)",
+      "role": "Fournit l'échelle à crochets d'environ 2,5 mètres pour la descente à la plaque A ; sa caserne reste ouverte la nuit.",
+      "motivation": "Le livre n'en donne pas dans ce chapitre.",
+      "ref": [
+        "EDO 48 l.7",
+        "EDO 52 l.7"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Contact de Teugen (non nommé)",
+      "role": "Hors champ : remet à Teugen, pendant la foire, l'antique parchemin volé dans un lointain tombeau, dernier composant du rituel.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "EDO 48 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Plaque d'égout A et son puits vertical à barreaux, avec l'échelle du Guet à fixer au barreau le plus bas.",
+      "ref": [
+        "EDO 48 l.5",
+        "EDO 48 l.7"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Collecteur principal d'arrivée, est-ouest, en jonction avec un autre qui part au sud-est vers les murs de la ville.",
+      "ref": [
+        "EDO 47 l.7"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Collecteurs principaux : deux chemins étroits en file indienne de part et d'autre d'un canal, sous un plafond voûté.",
+      "ref": [
+        "EDO 49 l.7"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Collecteurs secondaires : tuyaux bas où l'on patauge dans les eaux usées.",
+      "ref": [
+        "EDO 49 l.9"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Embranchements : déversoir sous le chemin, ou croisement de deux collecteurs principaux qui interrompt le chemin (pont à improviser ou saut).",
+      "ref": [
+        "EDO 49 l.11"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Lieu d'entrée du gobelin : étroit conduit d'aération à la grille rongée, avec des taches de sang.",
+      "ref": [
+        "EDO 51 l.9",
+        "EDO 51 l.11"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Section à poche de méthane, en légère côte, à l'emplacement laissé au choix.",
+      "ref": [
+        "EDO 50 l.66",
+        "EDO 50 l.70"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Section de chemin dangereux (affaissée, fragile ou glissante).",
+      "ref": [
+        "EDO 50 l.80"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Porte des Piques Croisées : renfoncement couvert de vase, porte verrouillée, symbole gravé et brique descellée cachant la clé.",
+      "ref": [
+        "EDO 51 l.23",
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Cave de la taverne des Piques Croisées : caisses, tonneaux, fosse dissimulée actionnée par un levier.",
+      "ref": [
+        "EDO 51 l.27",
+        "EDO 51 l.31",
+        "EDO 51 l.35"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Chambre du premier étage des Piques Croisées, où Baumann, assis dos à la porte, parle aux prisonniers désarmés et bâillonnés et leur demande de promettre le secret.",
+      "ref": [
+        "EDO 51 l.35",
+        "EDO 51 l.37"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Canal barré par le cadavre de Gottri (emplacement S3).",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.58"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Plaque d'égout au-dessus du cadavre, accessible par des briques glissantes ou par l'échelle.",
+      "ref": [
+        "EDO 51 l.68"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Tuyaux d'évacuation vers l'Hafenbach et la Bögen : les chemins disparaissent, le canal se rétrécit.",
+      "ref": [
+        "EDO 51 l.72"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Canal à ciel ouvert traversant l'un des quartiers les plus pauvres.",
+      "ref": [
+        "EDO 51 l.76"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Embranchement et porte du temple secret : porte de bois à judas barré, torche fumante visible à l'intérieur.",
+      "ref": [
+        "EDO 51 l.66",
+        "EDO 51 l.80",
+        "EDO 51 l.82"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Temple secret : octogramme, chandeliers, cercle de cuivre, étoile à huit branches, buffet en fer, mouchoir, ossements.",
+      "ref": [
+        "EDO 51 l.82",
+        "EDO 51 l.84",
+        "EDO 51 l.86",
+        "EDO 51 l.94"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Porte secrète du temple, barrée de l'autre côté, et escalier de pierre vers les bureaux de Franz Steinhäger.",
+      "ref": [
+        "EDO 51 l.106"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Rues de Bögenhafen de nuit : la plupart des établissements sont fermés ; la Caserne du Guet et quelques auberges restent ouvertes.",
+      "ref": [
+        "EDO 52 l.7"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Auberge La Fin du Voyage.",
+      "ref": [
+        "EDO 52 l.13",
+        "EDO 52 l.17"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "La rivière, seule possibilité pour se laver la nuit.",
+      "ref": [
+        "EDO 52 l.17"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Le Bérébéli, chaland de Josef amarré au quai.",
+      "ref": [
+        "EDO 52 l.13",
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Hôtel de ville, suggéré par l'auberge pour s'informer sur le gobelin.",
+      "ref": [
+        "EDO 52 l.23"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Pilori devant le Tribunal des Fêtes, où Gideon vient chercher Gottri (interlude « Pendant ce temps-là, ailleurs »).",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 51 l.60"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Section de collecteur à plaque de moisissures rouges ou jaunes : évitable par le chemin d'en face dans un collecteur principal, inévitable dans un secondaire.",
+      "ref": [
+        "EDO 50 l.49"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Section à obstacle dissimulé (barre de fer, support de torche, tuyau d'évacuation) ou à nid-de-poule difficile à voir.",
+      "ref": [
+        "EDO 50 l.76",
+        "EDO 50 l.84"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Invitation de Baumann à entrer et à s'asseoir.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 51 l.33"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Présentation de Baumann et des deux Rein, avec la réplique alternée des jumeaux.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 51 l.39",
+        "EDO 51 l.40",
+        "EDO 51 l.41"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Discours de Baumann sur la porte, le secret, les amis et la promesse demandée.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 51 l.42",
+        "EDO 51 l.43",
+        "EDO 51 l.44",
+        "EDO 51 l.46",
+        "EDO 51 l.48",
+        "EDO 51 l.50"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Échange d'intimidation des deux Rein (la « sainte leçon »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 54 l.53",
+        "EDO 54 l.54",
+        "EDO 54 l.55"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Inscription « Ordo Septenarius » au centre de l'étoile, avec la tête d'animal.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 51 l.86"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Initiales « F.S. » brodées sur le mouchoir de soie.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 51 l.94"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Réaction de Baumann au refus ou à l'acceptation : félicitations pour la sage décision ; au refus, le groupe est battu à mort et jeté au canal.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 51 l.52"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Adieu de Baumann à la porte : ses amis garderont le groupe à l'œil (deux fragments cités par le livre, à reprendre tels quels).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 51 l.54"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Parole du démon : il ne peut pas les laisser rester, a mangé la chose à trois pattes qui n'écoutait pas, et menace d'invoquer d'autres démons (bluff).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 51 l.100",
+        "EDO 51 l.102"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Option : chuchotements du démon dans les égouts (moqueries, insultes, appels à venir au temple).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 51 l.90",
+        "EDO 51 l.92"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "PNJ réveillés en pleine nuit : colère et refus d'aider avant le matin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 52 l.7"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Le propriétaire de La Fin du Voyage somme les Personnages trempés de partir jusqu'à ce qu'ils se soient lavés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 52 l.17"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "L'aubergiste réclame la chambre et explique que le gobelin a été attrapé et tué dans un entrepôt des docks (le chapitre le dit par ailleurs dévoré par le démon) ; il renvoie à l'Hôtel de ville.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 52 l.19",
+        "EDO 52 l.23",
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Josef : mauvaise humeur, puis rire et hospitalité pour la nuit.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Arrivée en lieu sûr : découverte du collecteur principal.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 47 l.7"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Ouverture de la plaque et descente : puanteur, obscurité, barreaux, murs suspects, échelle à fixer, chute éventuelle.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 48 l.5",
+        "EDO 48 l.7"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Ambiance des égouts : noir, moiteur, odeur, échos, bruits distants et clapotements.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.5",
+        "EDO 49 l.43",
+        "EDO 49 l.45",
+        "EDO 49 l.47"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Conduit d'entrée du gobelin et piste de sang.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.9",
+        "EDO 51 l.11",
+        "EDO 51 l.19"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Amibe : clapotis, rat qui disparaît, tentacule phosphorescent et masse gélatineuse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.37",
+        "EDO 50 l.39",
+        "EDO 50 l.41"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Surgissement des chauves-souris.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.45"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Plaque de moisissures et nuage de spores.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.49"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Surgissement des rats.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.56"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Voleur : pas, toux lointaine, silhouette qui fuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Poche de méthane : côte, air plus fétide, explosion dont la cause reste tue à qui ne l'a pas comprise.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.66",
+        "EDO 50 l.70",
+        "EDO 50 l.72"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Obstacle dissimulé, chemin dangereux et trou : ce qui arrive au Personnage de tête.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 50 l.76",
+        "EDO 50 l.80",
+        "EDO 50 l.84"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Porte des Piques Croisées : lumière aux bords, silence, symbole et sens des Signes Secrets.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.23",
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Entrée dans la cave, les trois hommes, puis la fosse, la capture et la chambre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.31",
+        "EDO 51 l.35",
+        "EDO 51 l.37"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Retour aux égouts : armes en tas, porte refermée, caisses remises en place.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.54"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Découverte du cadavre de Gottri : objet bloquant le canal, rat, reconnaissance et mutilations.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.58",
+        "EDO 51 l.60",
+        "EDO 51 l.62"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Déductions sur le cadavre : blessures comparables à Kuftsos, plaque non déplacée depuis un certain temps.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.64",
+        "EDO 51 l.68"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Abords du temple : porte, judas, torche, sang vert, empreinte, perceptions des Talents, tas d'os derrière la porte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.80",
+        "EDO 51 l.82"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Intérieur du temple : octogramme, chandeliers, cercle, étoile tachée, buffet, flaque, mouchoir.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.84",
+        "EDO 51 l.86",
+        "EDO 51 l.94"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Matérialisation du démon, son identification et son attitude menaçante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.96",
+        "EDO 51 l.98"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Option : démon libre qui claque la porte en ricanant et lance du feu bleu ; cadavres et traces de sang dans les égouts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.90"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Fouille après destruction du démon : couteau de sacrifice ensanglanté et parchemin dans le buffet.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 51 l.104"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Sortie des égouts, nuit avancée, envie d'aller se coucher.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 52 l.5",
+        "EDO 52 l.7",
+        "EDO 52 l.11"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Interlude « Pendant ce temps-là, ailleurs » : le parchemin remis à Teugen, Gottri leurré au pilori et sacrifié, son corps jeté au canal, le gobelin dévoré.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 48 l.11",
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Aspect des collecteurs : chemins étroits de part et d'autre du canal, plafond voûté, tuyaux secondaires où l'on patauge, croisements qui interrompent le chemin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 49 l.7",
+        "EDO 49 l.9",
+        "EDO 49 l.11"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Aspect et voix du démon gardien : silhouette à plusieurs bras qui change à chaque instant, paroles sorties de centaines de bouches, la plus grande ne servant qu'à grogner et manger.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 54 l.28",
+        "EDO 54 l.30"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Le premier Personnage engagé dans le puits fixe l'échelle et descend sur le chemin. Sur un échec, il tombe dans le canal et la chute compte pour 4 mètres au lieu de 7.",
+      "competence": "Athlétisme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 48 l.7"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Accélérer au-delà de la vitesse de marche (Action Gratuite avant le Mouvement supplémentaire), sous peine de tomber dans le canal.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 49 l.15"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Traverser le canal central d'un collecteur principal en sautant : élan seulement en diagonale, soit un saut de 4 mètres. Sur un échec, chute dans les immondices.",
+      "competence": "Athlétisme (saut ; compétence non nommée dans le passage)",
+      "difficulte": "non précisée par le livre",
+      "ref": [
+        "EDO 49 l.17"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Patauger : Test au début de chaque Tour en combat, ou chaque minute hors combat, sous peine de glisser et tomber.",
+      "competence": "Athlétisme",
+      "difficulte": "non précisée par le livre",
+      "ref": [
+        "EDO 49 l.19"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Après toute rencontre avec perte de Points de Blessure (hors chute) : éviter une Infection Mineure ; un Échec Impressionnant (-4 DR) ou pire donne une Blessure Purulente.",
+      "competence": "Résistance",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 49 l.27"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Après une Blessure Critique, même avec Déviation Critique : une réussite donne une Infection Mineure, un échec une Blessure Purulente.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 49 l.29"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Par tranche d'une demi-heure à patauger : sur un échec, Vérole urticante.",
+      "competence": "Résistance",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 49 l.37"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "En cas d'immersion : Échec Minime, Vérole urticante ; Échec (-2 DR), Courante Galopante ; Échec Impressionnant (-4 DR) ou pire, Flux sanglant.",
+      "competence": "Résistance",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 49 l.39"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Tests de Perception basés sur l'ouïe dans les égouts : modificateur dû à l'écho.",
+      "competence": "Perception (ouïe)",
+      "difficulte": "modificateur de +10",
+      "ref": [
+        "EDO 49 l.45"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "À l'entrée dans les égouts, chacun résiste aux relents, sinon Symptôme Nausée tant qu'il reste dans les tunnels.",
+      "competence": "Résistance",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 49 l.47"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Chauves-souris : après l'attaque, éviter de tomber dans le canal et de gagner À terre.",
+      "competence": "Esquive",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 50 l.45"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Identifier la moisissure mortelle (rouge ou jaune).",
+      "competence": "Savoir (Plantes) ou Savoir (Herbes)",
+      "difficulte": "Savoir (Plantes) Accessible (+20) ou Savoir (Herbes) Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.49"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Spores de moisissure rouge : sur un échec, 1 État Aveuglé, +1 par DR négatif.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.51"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Spores de moisissure jaune : sur un échec, 1 État Aveuglé, +1 par DR négatif (en plus de 1 Point de Blessure par Round dans le nuage).",
+      "competence": "Résistance",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 50 l.52"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Rats : après l'attaque, éviter de tomber dans le canal et de gagner À terre.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.58"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Comprendre qu'on est dans une poche de méthane (automatique pour un ancien mineur ou ratier).",
+      "competence": "Savoir (Ingénierie) ou Savoir (Géologie)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 50 l.68"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Même compréhension, accordée à ceux qui ont une Compétence ou un Talent jugé approprié.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.68"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Explosion de méthane : chacun perd 1d10 Points de Blessure (modifiés par l'Armure et le Bonus d'Endurance) ; sur un échec, État À terre ; chacun gagne aussi (Bonus d'Endurance - DR) États Assourdi et Sonné, ainsi que 1 État En flammes.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.70"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Obstacle : Test secret pour le Personnage de tête ; sur un échec, 1d10 Points de Blessure et À terre.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0), augmentée d'un niveau au-delà de la Marche",
+      "ref": [
+        "EDO 50 l.76"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Obstacle : après la mauvaise chute, ne pas tomber dans le canal.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.76"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Chemin dangereux (fragile ou glissant) : le Personnage de tête remarque le danger à temps.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.80"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Chemin dangereux : éviter de finir dans le canal.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 50 l.80"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Trou : garder l'équilibre, sinon À terre ; Échec Impressionnant (-4 DR) ou pire, Déchirure musculaire (Mineure) à une jambe.",
+      "competence": "Athlétisme",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "EDO 50 l.84"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Trouver la piste de sang du gobelin, avec malus selon l'éclairage (Lanterne -10, Bougie/Lampe -20, Torche -30).",
+      "competence": "Pistage ou Perception",
+      "difficulte": "Pistage Très facile (+60) ou Perception Accessible (+20)",
+      "ref": [
+        "EDO 51 l.11",
+        "EDO 51 l.15",
+        "EDO 51 l.16",
+        "EDO 51 l.17"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Retrouver la piste chaque fois qu'un obstacle l'interrompt.",
+      "competence": "Pistage ou Perception",
+      "difficulte": "Pistage Très facile (+60) ou Perception Accessible (+20)",
+      "ref": [
+        "EDO 51 l.19"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Découvrir le symbole gravé dans une brique du chambranle de la porte des Piques Croisées.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Comprendre que le symbole indique un lieu sûr ; +4 DR révèle l'usage par les Doigts Crochus. La clé est derrière la brique descellée.",
+      "competence": "Signes Secrets (Voleur)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Serrure de la porte des Piques Croisées (BE 5, B 4 à cet endroit ; BE 3, B 8 pour l'enfoncer plus bas dans le texte).",
+      "competence": "Crochetage (compétence non nommée dans le passage)",
+      "difficulte": "D -20, DR 2",
+      "ref": [
+        "EDO 51 l.25",
+        "EDO 51 l.31"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Comparer les blessures du nain à celles de Kuftsos, si son corps a été vu ; +3 DR indique des créatures similaires mais un individu plus grand.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 51 l.64"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Examiner la plaque d'égout et constater qu'elle n'a pas été déplacée depuis un certain temps.",
+      "competence": "Pistage ou Perception",
+      "difficulte": "Pistage Accessible (+20) ou Perception Complexe (-10)",
+      "ref": [
+        "EDO 51 l.68"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Escalader les briques glissantes jusqu'à la plaque d'égout (ou utiliser l'échelle).",
+      "competence": "Escalade",
+      "difficulte": "Très difficile (-30)",
+      "ref": [
+        "EDO 51 l.68"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Remarquer une empreinte de pied nu à mi-hauteur de la porte du temple secret.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 51 l.80"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Identifier la créature comme un héraut de Tzeentch.",
+      "competence": "Savoir (Théologie) ou Savoir (Chaos)",
+      "difficulte": "Savoir (Théologie) Intermédiaire (+0) ou Savoir (Chaos) Facile (+40)",
+      "ref": [
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "Résister à la Peur et à l'Intimidation du démon.",
+      "competence": "Calme",
+      "difficulte": "non précisée par le livre",
+      "ref": [
+        "EDO 51 l.100"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Au sortir des égouts (Test que le MJ peut demander) : sur un échec, État Exténué jusqu'au repos.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 52 l.11"
+      ]
+    },
+    {
+      "id": "test36",
+      "texte": "Réduire la note de 10/- de La Fin du Voyage (plus 1/- par bain demandé).",
+      "competence": "Marchandage",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 52 l.19",
+        "EDO 52 l.21"
+      ]
+    },
+    {
+      "id": "test37",
+      "texte": "Forcer la porte du temple secret, verrouillée de l'intérieur (le livre ne donne que ses valeurs, sans nommer de Test).",
+      "competence": "non nommée par le livre",
+      "difficulte": "BE 4, B12",
+      "ref": [
+        "EDO 51 l.82"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Amibe (rencontre facultative, une créature) : un tentacule frappe le Personnage de tête sans être encore une attaque, puis la masse sort du canal et avance. Une flamme nue la fait battre en retraite.",
+      "ref": [
+        "EDO 50 l.39",
+        "EDO 50 l.41"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Profil de l'Amibe : M4, CC30, F40, E40, Ag20, Dex10, B16 ; 2 Tentacules +6, Absorption, Amorphe, Amphibie, Arme +6, Décérébré, Insensible à la douleur, Limicole ; Traits facultatifs possibles.",
+      "ref": [
+        "EDO 54 l.20",
+        "EDO 54 l.22",
+        "EDO 54 l.24"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Chauves-souris (colonie) : chaque aventurier subit une attaque CC 30, Arme +2.",
+      "ref": [
+        "EDO 50 l.45"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Nuée de rats : attaque CC 25, Arme +4 ; les bottes donnent 1 Point d'Armure ; les rats disparaissent ensuite.",
+      "ref": [
+        "EDO 50 l.56"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Voleur (un seul) : il fuit vers la plaque la plus proche, ou conduit les Personnages jusqu'aux Piques Croisées. Aucun combat prévu.",
+      "ref": [
+        "EDO 50 l.62"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Rat géant sur le corps de Gottri (un seul) : il plonge et disparaît, ou combat facultatif avec le profil du WFJDR, Trait Brute ou Élite éventuel.",
+      "ref": [
+        "EDO 51 l.58"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Cave des Piques Croisées : trois hommes (Baumann, Reinhold, Reinhardt), non agressifs sauf attaque ; puis une fosse et une douzaine d'adorateurs de Ranald qui ligotent les Personnages sans réaction possible.",
+      "ref": [
+        "EDO 51 l.31",
+        "EDO 51 l.35"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Négociation forcée dans la chambre (Personnages désarmés et bâillonnés) : refuser de garder le secret mène à la mort dans le canal.",
+      "ref": [
+        "EDO 51 l.37",
+        "EDO 51 l.52"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Profil de Reinhold et Reinhardt (deux Coupe-jarrets, Bronze 3) : M4, CC50, CT30, F50, E50, B19 ; Arme (Gourdin) +9, Armure (Cuir) 1, Préjugé (les gens plus intelligents qu'eux) ; Talent Menaçant quand ils agissent de concert.",
+      "ref": [
+        "EDO 54 l.59",
+        "EDO 54 l.63",
+        "EDO 54 l.69"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Profil de Franz Baumann (un, Or 1) : M4, CC31, CT24, F27, E53, B18 ; Arme (Gourdin) +7, Armure (Cuir) 1.",
+      "ref": [
+        "EDO 54 l.77",
+        "EDO 54 l.81",
+        "EDO 54 l.87"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Démon gardien du temple secret (un héraut de Tzeentch) : il n'attaque pas d'emblée, intimide, parlemente, et bluffe sur l'appel d'autres démons.",
+      "ref": [
+        "EDO 51 l.96",
+        "EDO 51 l.98",
+        "EDO 51 l.100",
+        "EDO 51 l.102"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Profil du Héraut de Tzeentch (placé sous la section Doigts Crochus dans le fichier) : M4, CC39, CT49, F49, E39, FM99, B19 ; Arme +9, Cornes +8, Corruption (Modérée), Démoniaque 8+, Insensible à la douleur, Instable (Hors du temple secret), Peur 2, Territorial (Temple secret).",
+      "ref": [
+        "EDO 54 l.41",
+        "EDO 54 l.43"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Option : le démon est libre, Territorial (égouts) ; il raille les Personnages, sème des cadavres, claque la porte du temple et lance du feu bleu à travers.",
+      "ref": [
+        "EDO 51 l.90"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Auberge La Fin du Voyage : un duo d'employés de bar imposants appuie la rétention des affaires tant que la note n'est pas payée.",
+      "ref": [
+        "EDO 52 l.21"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "XP en plus de la récompense d'interprétation habituelle ; les valeurs servent de référence pour d'autres gains.",
+      "ref": [
+        "EDO 53 l.7",
+        "EDO 53 l.16"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "5 XP pour être tombé dans les égouts.",
+      "ref": [
+        "EDO 53 l.9"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "5 XP pour avoir trouvé le corps de Gottri.",
+      "ref": [
+        "EDO 53 l.10"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "10 XP pour s'être lié avec les Doigts Crochus.",
+      "ref": [
+        "EDO 53 l.11"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "5 à 10 XP pour s'être occupé d'un Événement Aléatoire difficile.",
+      "ref": [
+        "EDO 53 l.12"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "5 XP pour avoir trouvé le bassin du gobelin mutant.",
+      "ref": [
+        "EDO 53 l.13"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "5 à 20 XP pour s'être occupé du démon dans le temple secret.",
+      "ref": [
+        "EDO 53 l.14"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Buffet du temple (verrouillé, BE 3, B 5), après destruction du démon : couteau de sacrifice sur un plateau d'argent (valant 2 CO) et parchemin du Sort Manifestation de Démon Mineur.",
+      "ref": [
+        "EDO 51 l.104"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Indice matériel : grand mouchoir de soie aux initiales F.S. (Franz Steinhäger) dans le temple.",
+      "ref": [
+        "EDO 51 l.94",
+        "EDO 51 l.96"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Clé de la porte des Piques Croisées, derrière la brique au symbole.",
+      "ref": [
+        "EDO 51 l.25"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Relation : introduction auprès de la pègre locale ; Baumann peut devenir mentor, employeur ou contact.",
+      "ref": [
+        "EDO 51 l.27",
+        "EDO 54 l.45"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Poursuite du gobelin mutant en fuite, et Personnages incapables de passer par son conduit, amenés à la plaque d'égout A.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 47 l.5",
+        "EDO 48 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Rencontre antérieure avec Gottri au pilori : les Personnages le reconnaissent, sinon l'un d'eux se rappelle vaguement l'avoir vu à la foire.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 51 l.60",
+        "EDO 48 l.13"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Corps mutilé de Kuftsos vu ou non auparavant : ouvre le Test de comparaison des blessures.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.64"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Marché passé avec le Tribunal des Fêtes pour le gobelin : non honoré, les Personnages doivent payer la chambre (10/-).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 52 l.19"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Lieu où sont les bagages et logement du soir : La Fin du Voyage ou le Bérébéli de Josef.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 52 l.13",
+        "EDO 52 l.27"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Gottri sacrifié pour invoquer le démon gardien et son corps jeté dans le canal ; son sort est repris par l'enquête.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Gobelin mutant tué et dévoré par le démon gardien.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 48 l.13",
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Version officielle : gobelin attrapé et tué dans un entrepôt une heure après l'entrée des Personnages dans les égouts.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 52 l.19",
+        "EDO 58 l.13"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Corps de Gottri trouvé, et éventuellement repêché puis apporté en surface.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.60",
+        "EDO 58 l.29",
+        "EDO 58 l.307"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Bassin à trois cavités du gobelin découvert : preuve que la créature est morte dans les égouts.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.82",
+        "EDO 56 l.9",
+        "EDO 57 l.40"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Mouchoir de Franz Steinhäger trouvé dans le temple.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.96",
+        "EDO 58 l.23"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Temple secret découvert : il est ensuite vidé, le rituel est déplacé dans un entrepôt et ce que les aventuriers ont pris est remplacé.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.84",
+        "EDO 58 l.19",
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Démon gardien affronté, détruit ou fui.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.104",
+        "EDO 53 l.14",
+        "EDO 70 l.22"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Porte du temple secret enfoncée ou non : elle est réparée au retour.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.82",
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Rencontre avec les Doigts Crochus et Baumann, promesse de garder secrète la porte, lien noué ou non.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 51 l.52",
+        "EDO 58 l.178",
+        "EDO 60 l.10",
+        "EDO 70 l.50"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Carte du périple dans les égouts tracée par les Personnages : permet de retrouver les bâtiments en surface.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 56 l.15"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Événements marqués sur la carte des égouts, toujours là au retour ; la poche de méthane disparaît une fois enflammée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 50 l.33",
+        "EDO 58 l.151"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Sociabilité divisée par deux après être tombé ou avoir pataugé, jusqu'au bain et au nettoyage des vêtements ; La Fin du Voyage chasse les Personnages trempés.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 49 l.23",
+        "EDO 52 l.17"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Infections et maladies contractées dans les égouts.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 49 l.27",
+        "EDO 49 l.37",
+        "EDO 49 l.39"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Piste de sang du gobelin repérée : elle peut être suivie jusqu'au temple secret.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 51 l.19"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Facture de 10/- de La Fin du Voyage payée ou non : les affaires restent retenues tant qu'elle ne l'est pas ; l'hôtel de ville peut ensuite rembourser les frais de logement.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 52 l.19",
+        "EDO 52 l.21",
+        "EDO 58 l.81"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Personnages ayant veillé sur Gottri pendant la foire (option « Le nain chanceux ! ») : Gideon choisit une autre victime, et c'est un autre corps qui est découvert dans le canal.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 44 l.55"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "État Exténué après la nuit d'exploration, si le MJ demande le Test de Résistance et qu'il échoue ; il disparaît au repos.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 52 l.11"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Les Rencontres Facultatives servent l'ambiance et n'ont pas vocation à donner du fil à retordre aux Personnages.",
+      "ref": [
+        "EDO 50 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Fréquence : 1d10 toutes les dix minutes environ, rencontre sur un 8, ou au choix ; nature choisie ou tirée sur 1d100.",
+      "ref": [
+        "EDO 50 l.7"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Événements aléatoires gênants plutôt que dangereux : ils ne doivent ni tuer ni blesser trop gravement ; le MJ peut modifier les Tests ou réduire les dommages.",
+      "ref": [
+        "EDO 50 l.17"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Aucun risque à se déplacer dans les égouts à vitesse de marche.",
+      "ref": [
+        "EDO 49 l.15"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "L'Amibe doit rester un adversaire pas trop puissant ; des Traits facultatifs la renforcent si le groupe peut affronter plus dangereux.",
+      "ref": [
+        "EDO 54 l.15"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Point mortel explicite : refuser de coopérer avec Baumann fait battre les Personnages à mort.",
+      "ref": [
+        "EDO 51 l.52"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "La violence est la dernière option du démon gardien, qui cherche d'abord à faire reculer le groupe.",
+      "ref": [
+        "EDO 51 l.98",
+        "EDO 51 l.102"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Temporalité : la sortie des égouts a lieu tard dans la nuit ; aucune enquête utile avant le matin. Aucun nombre de séances ni de jours de jeu n'est donné dans les fichiers 47 à 54, lus en entier.",
+      "ref": [
+        "EDO 52 l.7",
+        "EDO 52 l.11"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Danger de noyade : seuls les Personnages de moins d'1,20 mètre risquent de se noyer en tombant dans le canal d'un collecteur principal, risque évité si le groupe s'encorde.",
+      "ref": [
+        "EDO 49 l.23"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Danger d'explosion de la poche de méthane : 10 % par mètre parcouru avec une flamme nue, sur 2d10 mètres.",
+      "ref": [
+        "EDO 50 l.70"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

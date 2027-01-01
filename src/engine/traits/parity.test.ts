@@ -30,6 +30,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['aquatique', 'ne peut aller a terre (M->0, offTerrainMod mSet:0) + traverse l’eau a pleine vitesse (MoveEnv.swim)'],
   ['amphibie', 'full M en eau + eau traversable (offTerrainMod{eau} sans malus + MoveEnv.swim) ; +BAg au DR des Tests de Natation = residuel (pas de Test de Natation authore)'],
   ['creature-marine', 'hors de l’eau M->1 + -2 DR a tous les Tests (offTerrainMod, positionnel via placeCombatant) + eau traversable (MoveEnv.swim) ; aspersion/suffocation narrees'],
+  ['metamorphe', 'change de forme et la reprend, au prix d’un Round (grantsManeuvers ; EDOC 108 l.37)'],
   // Attaques naturelles et armement — engine/creatureAttacks.ts + spawn.weaponsFromTraits (grantsManeuvers)
   ['a-distance', 'arme dérivée au spawn (weaponsFromTraits)'],
   ['arme', 'arme dérivée au spawn (weaponsFromTraits)'],
@@ -277,7 +278,7 @@ const DISPATCH = new Set<string>([
   'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
-  // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
+  // (`path.traverseeDe`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
   // (`ai-climb.test.ts`). Canal dispatch.
   'grimpant',
   // Lanceur de Sorts : capability `spellcaster` (donnée), lue par `knowsCastingSkill` (`engine/magic.ts`) —

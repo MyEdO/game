@@ -50,8 +50,8 @@ const REIK = 'humains-reiklander';
 const TABLE = { id: 'talents-aleatoires' } as const;
 const sp = () => findSpeciesById(REIK)!;
 
-/** L'espèce `id` sans ses tirages de Talents. */
-const sansTirage = (id: string) => ({ ...findSpeciesById(id)!, talents: findSpeciesById(id)!.talents.filter((t) => !('table' in t)), facultatifs: [] });
+/** Le catalogue `cat`, ses espèces sans leurs tirages de Talents. */
+const sansTirage = catalogueDeTest({ ...livre, 'species.json': species.map((s) => ({ ...s, talents: s.talents.filter((t) => !('table' in t)) })) as never });
 
 type Source = Parameters<typeof resolveSpeciesTalentsDetail>[2];
 /** Les jets des Talents d'espèce tombés au flux de la graine `seed`, comme `createHero` les tire, un rang de plus par
@@ -349,8 +349,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
       charAdvancesAlloc: { 'capacite-de-combat': 5 },
       careerTalent: { id: 'infatigable' }, // PAS Guerrier né (+5 CC), pour isoler les Augmentations
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
-      espece: sansTirage(REIK),
-    }, cat);
+    }, sansTirage);
     expect(manual.talents.map((t) => t.talentId)).toEqual(['affable', 'destinee', 'infatigable']);
     expect(manual.charAdvances!['capacite-de-combat']).toBe(5);
     expect(manual.characteristics['capacite-de-combat']).toBe(35);
@@ -364,9 +363,8 @@ describe('createHero — applique compétences et talents raciaux', () => {
       manualChars: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       charAdvancesAlloc: { 'capacite-de-combat': 5 },
       speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
-      espece: sansTirage(REIK),
       seed: 3,
-    }, cat);
+    }, sansTirage);
     // La valeur brute reste 30 (passif non cuit) ; caracDeProfil lit le charMod du talent.
     expect(hero.characteristics.sociabilite).toBe(30); // base INCHANGÉE
     expect(caracDeProfil(hero, 'sociabilite', cat)).toBe(35); // base + passif Affable = 35
@@ -410,9 +408,8 @@ describe('createHero — applique compétences et talents raciaux', () => {
       careerId: 'herboriste',
       label: 'T',
       careerTalent: { id: 'sens-aiguise', spec: 'gout' },
-      espece: sansTirage('halflings'),
       seed: 3,
-    }, cat);
+    }, sansTirage);
     expect(hero.talents.map((t) => t.talentId)).toEqual(['petit', 'resistance', 'sens-aiguise', 'vision-nocturne']);
     expect(hero.talents.find((t) => talentConcrete(t) === 'Sens aiguisé (Goût)')!.times).toBe(2);
   });
@@ -476,9 +473,9 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
 describe('createHero — Signe astral à Talent non désigné (ADE II 19 l.164)', () => {
   it('Les Deux Bœufs : le Métier choisi à l’adresse de l’op du signe désigne le Talent octroyé', () => {
     const hero = createHero({ idNeuf: idsDeTest,
-      speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, espece: sansTirage(REIK),
+      speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3,
       starId: 'les-deux-boeufs', specChoices: { [adresseDeCreation.signe(1)]: 'armurier' },
-    }, cat);
+    }, sansTirage);
     expect(hero.talents.filter((t) => t.talentId === 'maitre-artisan')).toEqual([{ talentId: 'maitre-artisan', spec: 'armurier', times: 1 }]);
   });
 });
@@ -647,7 +644,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
   it('LDB 06 l.219 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
     const duNiveau = (seed: number, n: number) => {
-      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, espece: sansTirage(REIK) }, cat);
+      const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3 }, sansTirage);
       const offerts = new Set(talentSlots(levels, n, cat).flatMap((s) => s.options.map((o) => o.optionId)));
       return h.talents.filter((t) => offerts.has(t.talentId)).map((t) => t.talentId).sort().join('+');
     };

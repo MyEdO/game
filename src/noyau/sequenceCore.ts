@@ -34,10 +34,12 @@ import {
 import { runCascadeImmediate, stepReady } from './cascade';
 import { sansLesGardes } from './gardesDuTest';
 import { stepInteraction } from './interactionDEtape';
-import { estJete, extendedTestStep } from '../engine/tests';
+import { estJete } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
+import { effectiveMovement } from '../engine/encumbrance';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -64,6 +66,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
 import { jouerDesOps } from './effets/ops';
+import { refermer } from './stateFields';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de
@@ -247,6 +250,7 @@ export function sequenceTableRow(params: SequenceParams, sl: number): SequenceTa
  *  table lui donne (chiffre des dizaines, `engine/characteristics.bonus`). */
 export function sequenceDrBonus(params: SequenceParams, actor: Combatant | undefined, valeurNue?: number): number {
   if (!params.drBonus) return 0;
+  if (params.drBonus === 'mouvement') return actor ? effectiveMovement(actor) : 0;
   return actor ? bonusDe(actor, params.drBonus) : bonus(valeurNue ?? 0);
 }
 
@@ -308,15 +312,16 @@ export function sequenceRoundOps<P>(
   // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde, et l'adversaire que porte la
   // partie (`adversaireDeLaPartie`) ; l'Avantage d'un camp sans
   // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333
-  if (decl.attrition?.length && !conclut) {
-    for (const id of targets.tous ?? []) {
-      const deLaPartie = adversaireDeLaPartie(get(), id);
-      const c = deLaPartie ?? acteurOuPnjDeScene(get(), id, null);
-      const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
-      if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...jouerDesOps(get, set, c, decl.attrition, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source }));
-      if (!deLaPartie && !actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
-    }
+  const user = (id: string, ops: readonly GameOp[], echoit: (c: Combatant) => boolean): void => {
+    const deLaPartie = adversaireDeLaPartie(get(), id);
+    const c = deLaPartie ?? acteurOuPnjDeScene(get(), id, null);
+    if (!c || !echoit(c)) return;
+    lines.push(...jouerDesOps(get, set, c, ops, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source }));
+    if (!deLaPartie && !actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
+  };
+  for (const id of decl.echec ? targets.enEchec ?? [] : []) user(id, decl.echec!.ops, () => true);
+  for (const id of decl.attrition?.length && !conclut ? targets.tous ?? [] : []) {
+    user(id, decl.attrition!, (c) => { const every = sequenceAttritionEvery(seq.parametres, c); return every > 0 && round % every === 0; });
   }
   return lines;
 }
@@ -409,7 +414,7 @@ export function setSequenceCumuls(get: Get, set: Set, cumuls: Record<string, num
 
 /** Retire la séquence en cours (dénouement, abandon) — sans dénouer : l'appelant joue sa suite. */
 export function clearSequence(set: Set): void {
-  set({ sequence: null });
+  set(refermer('sequence'));
 }
 
 /**
@@ -475,7 +480,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     ? sequenceRoundOps(get, set, apres, apres.manche, verdict.porteurs, verdict.suite === 'fin' || borne)
     : [];
   for (const l of [...(verdict.log ?? []), ...effets]) get().ecrireAuJournal(l);
-  const deLEffet = verdict.suite === 'poursuivre' && !borne ? def.issueDesEffets?.(get, apres) : undefined;
+  const deLEffet = verdict.suite === 'poursuivre' ? def.issueDesEffets?.(get, apres) : undefined;
   for (const l of deLEffet?.log ?? []) get().ecrireAuJournal(l);
   // Fin de la séquence : son issue, celle de ses effets, sinon l'abandon demandé (`SequenceState.abandon`), sinon la borne.
   const outcome = verdict.suite === 'fin' ? verdict.issue : deLEffet ? deLEffet.issue : seq.abandon ?? (borne ? SEQUENCE_BORNE : undefined);

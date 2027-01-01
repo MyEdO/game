@@ -43,6 +43,8 @@ import type { EffectOp } from '../../engine/flowCore';
 import { leafOpsCtx } from '../../engine/flowCore';
 import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { pushStep, accueilDuMonde, ouvrirAuSlotLibre } from '../cascade';
+import { deSansFenetre } from '../testSansFenetre';
+import { desDuMJMontres } from '../etalLotFlow';
 import { gardeDeDeuxJets, choiceStep, pushDie, tableStep } from '../rollSeam';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { isOutOfAction } from '../../engine/conditions';
@@ -382,15 +384,16 @@ function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Refer
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
  * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
  * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label` ou du titre d'un Flow, porteur de `reprise`, et
- * `MAIN_RENDUE`. MDG 79 l.164-166
+ * `MAIN_RENDUE`. Un dé que le meneur seul lit tombe aussitôt, sans fenêtre, sauf quand ses dés se montrent (`desDuMJMontres`). MDG 79 l.164-166
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom, auMJ) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }) };
+    if (auMJ && !desDuMJMontres(get())) return deSansFenetre(spec);
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }), ...(auMJ ? { auMJ } : {}) };
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;

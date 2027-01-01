@@ -171,7 +171,7 @@ describe('hasArcaneTalent', () => {
       ...LIVRE_D_INCANTATION,
       'talents.json': [{
         id: 'magie-des-arcanes', label: 'Magie des Arcanes du banc', type: 'talents',
-        source: { book: 'livre-de-base', page: 140 }, max: 1, test: null, combat: { castingKind: 'arcane' },
+        source: { book: 'livre-de-base', page: 140 }, max: 1, combat: { castingKind: 'arcane' },
       }],
     });
     expect(hasArcaneTalent(c, 'feu', catalogue)).toBe(true);

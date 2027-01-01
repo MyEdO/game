@@ -50,12 +50,12 @@ const ESSAIS = 12;
 const LE_REIK = 'rencontres-sur-le-reik';
 /** Un vent léger de travers, qui ne chavire personne. MSRC 28 l.7-17 */
 const VENT: Record<string, number> = { 'fleuve-vent-force': 3, 'fleuve-vent-direction': 5 };
-/** Joue ce qui est en cours : la table `table` tombe à `face`, le dé du jour ne fait de rencontre que pour celle du Reik, les premiers Tests au d100 `d100`, chaque choix à sa `rang`-ième option. */
+/** Joue ce qui est en cours : la table `table` tombe à `face`, le dé du jour ne fait de rencontre que pour celle du Reik, la barge tenue contre le courant (MSRC 28 l.22), les autres premiers Tests au d100 `d100`, chaque choix à sa `rang`-ième option. */
 function derouler(table: string, face: number, d100: number, rang: number): void {
   let tests = 0;
-  const poser: PoseDe = ({ table: tiree, de }) => {
+  const poser: PoseDe = ({ kind, table: tiree, de }) => {
     if (tiree) return tiree.tableId === table ? face : tiree.tableId.startsWith('rencontre-du-jour-') ? (table === LE_REIK ? 8 : 1) : VENT[tiree.tableId];
-    return de || ++tests > ESSAIS ? 1 : d100;
+    return de || kind === 'fleuveNavigation' || ++tests > ESSAIS ? 1 : d100;
   };
   const choisir: ChoisitCle = (etape) => etape.options?.[Math.min(rang, etape.options.length - 1)]?.key;
   draineEtapes(get, 200, poser, choisir);

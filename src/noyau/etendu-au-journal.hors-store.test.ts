@@ -160,6 +160,20 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     expect(g().journal.filter((e) => e.sorte === 'chirurgie')).toEqual([]);
     expect(g().medic?.surgery).toBeUndefined();
   });
+
+  it('cœur 5e, sous la règle « L’acquis reste » : la passe qui rompt laisse l’opération ouverte à son cumul d’avant', () => {
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 20 }] });
+    infirmerie(catalogue({ regles: { 'test-etendu-rupture': 'acquis' }, coeur: '5e' }), patient);
+    passe('reeducation', () => 45);
+    const acquis = 3;
+    const medic = garanti(g().medic, 'p', 'infirmerie');
+    banc.setState({ medic: { ...medic, surgery: { ...garanti(medic.surgery, 'p', 'opération ouverte'), cumDR: acquis } } });
+    passe('reeducation', () => 100);
+    const rompue = etendus(g().journal).slice(-1);
+    expect(rompue).toMatchObject([{ test: 'reeducation', cumul: acquis, echoue: true }]);
+    expect(redigerLEntree(rompue[0])).toContain(`repart de ${acquis}`);
+    expect(g().medic?.surgery?.cumDR).toBe(acquis);
+  });
 });
 
 /** Franchit UN Round par le chemin de fin de tour du jeu. */

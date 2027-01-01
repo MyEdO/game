@@ -286,6 +286,31 @@ describe('GOLDEN — extensions op-driven (attaquer prime / pas de move parasite
     if (a.kind === 'deplacement') expect(chebyshev(a.to, { x: 8, y: 12 })).toBeGreaterThan(1); // STANDOFF, pas le contact
   });
 
+  // La nage (LDB 09 l.372 ; CRB 032 l.47) : `eau` partout, sauf les cases de `sec` et celles de `murs`.
+  const auBordDeLEau = (sec: readonly string[], murs: readonly string[], e: Combatant, h: Combatant, siens: Combatant[] = [], extra: Partial<EnemyTurnInput> = {}) => {
+    const s = emptyScene('scene-test', 16, 16), eaux = new Set(['eau']);
+    s.layers[0].tiles = s.layers[0].tiles.map((t, i) => {
+      const k = `${i % 16},${Math.floor(i / 16)}`;
+      return murs.includes(k) ? 'mur' : sec.includes(k) ? t : 'eau';
+    });
+    const blocked = new Set([h, ...siens].map((c) => `${c.pos!.x},${c.pos!.y}`));
+    const a = chooseEnemyAction(input(e, [h], { scene: s, squad: siens, combatants: [e, h, ...siens], env: { blocked, swim: eaux, nage: { terrains: eaux, cout: 2 } }, ...extra }));
+    return a.kind === 'deplacement' ? `${a.to.x},${a.to.y}` : a.kind;
+  };
+  it.each([
+    ['hors de portée', '11,5', [], {}, 2],
+    ['à découvert, son Action prise', '9,5', ['7,6'], { sansAction: true }, 60],
+  ])('le tireur %s se place au sec, l’eau fût-elle meilleure', (_cas, cible, murs, extra, range) => {
+    const sec = ['4,5', '5,5', '6,5', '5,6', '5,7'], [x, y] = cible.split(',').map(Number);
+    expect(sec).toContain(auBordDeLEau([...sec, cible], murs, mk('e', 'ennemis', { x: 5, y: 5 }, { weapons: [{ ...RANGED, range }] }), mk('h', 'groupe', { x, y }, { weapons: [RANGED] }), [], extra));
+  });
+  it('en mêlée, derrière une passerelle tenue par les siens il attend au sec ; sans passerelle, il nage', () => {
+    const e = mk('e', 'ennemis', { x: 3, y: 5 }), h = mk('h', 'groupe', { x: 8, y: 5 });
+    const siens = [4, 5, 6].map((x) => mk(`a${x}`, 'ennemis', { x, y: 5 }));
+    expect(auBordDeLEau(['3,5', '4,5', '5,5', '6,5', '7,5', '8,5'], [], e, h, siens)).not.toMatch(/,/);
+    expect(auBordDeLEau(['3,5', '8,5'], [], e, h)).toMatch(/,/);
+  });
+
   // (b) PAS de MOVE PARASITE : en scène NEUTRE (déjà à bonne distance, rien à gagner en position), le
   // lanceur LANCE son sort — aucune reposition (gain de position ≤ 0 partout → aucun candidat `move`).
   it('scène neutre : le lanceur cast (pas de reposition parasite)', () => {

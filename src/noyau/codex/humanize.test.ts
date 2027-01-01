@@ -38,7 +38,7 @@ const CAT = catalogueDeTest({
   ],
   'qualities.json': [{ id: 'solide', type: 'qualities', label: 'Solide', polarite: 'atout', subType: 'objet', source }],
   'talents.json': [{
-    id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', max: 1, test: null,
+    id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', max: 1,
     specs: [{ id: 'feu', label: 'Feu' }], source,
   }],
 });
@@ -246,8 +246,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     'traits.json': [{ id: 'protection', type: 'traits', label: 'Protection', source }],
     'damage-types.json': [{ id: 'feu', type: 'damage-types', label: 'Feu', source }] as never,
     'talents.json': [
-      { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
-      { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
+      { id: 'beni', type: 'talents', label: 'Béni', max: 1, source },
+      { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, source },
     ],
     'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon'], ['mort-vivant', 'Mort-vivant']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
     'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,
@@ -284,7 +284,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'attrMod', attr: 'wounds', mod: 2 })).toBe('gagne +2 Blessures (maximum)');
     expect(dit({ op: 'attrMod', attr: 'fortune', mod: -1, pourLaProchaineAventure: 'pendant' })).toMatch(/^perd 1 Chance \(maximum\)/);
     expect(dit({ op: 'attrMod', attr: 'wounds', mod: { times: { of: { bonusOf: 'endurance' }, facteur: -1 } } })).toBe('perd le Bonus d’Endurance Blessures (maximum)');
-    expect(dit({ op: 'sbBonus', amount: -1 })).toBe('perd 1 au Bonus de Force');
+    expect(dit({ op: 'bonusMod', characteristic: 'force', amount: -1 })).toBe('perd 1 au Bonus de Force');
     expect(dit({ op: 'corruption', amount: -1 })).toBe('perd 1 point de Corruption');
   });
 

@@ -105,7 +105,7 @@ function carteDuFleuve(profilDuFleuve: string, habitees = false, modes?: readonl
     ...carte,
     places: carte.places.map((p) => (habitees && p.id === RUINES ? { ...p, site: undefined, taille: 1 } : p)),
     regions: [{ id: REGION, label: 'Le fleuve', profilDeVoyage: { id: profilDuFleuve as never }, provenanceDuProfilDeVoyage: { maison: 'Banc du bateau.' } }],
-    routes: carte.routes.map((r) => ({ ...r, km: 8, voie: { id: 'fluvial' as const }, region: { id: REGION }, ...(modes ? { modes: [...modes] as never } : {}) })),
+    routes: carte.routes.map((r) => ({ ...r, km: 8, voie: { id: 'fluvial' as const }, sansCourant: true as const, provenances: { ...r.provenances, courant: { maison: 'Eau morte de fixture' } }, region: { id: REGION }, ...(modes ? { modes: [...modes] as never } : {}) })),
   };
 }
 

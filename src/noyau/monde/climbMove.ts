@@ -17,8 +17,9 @@ type ChuteDEscalade = Pick<Extract<Effect, { type: 'fall' }>, 'metres'> & { to: 
 export interface EscaladeEnAttente {
   arrivee: Pt;
   chute?: ChuteDEscalade;
-  /** Les mètres qu'une réussite à 0 DR gagne en combat, vers la case de départ en `retour`. LDB 15 l.55-57 ; CRB 032 l.13-15 */
-  tour?: { gain: number; retour?: true };
+  /** Les mètres que le Test gagne à 0 DR en combat, vers la case de départ en `retour`, réussi ou non quand `sansReussite` : une
+   *  échelle. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  tour?: { gain: number; retour?: true; sansReussite?: true };
 }
 
 export type ClimbPlan =
@@ -29,7 +30,7 @@ export type ClimbPlan =
 /** `tour` : un Tour de combat, ses mètres à 0 DR (`gain`) et ceux déjà gravis ; sans lui, l'ascension entière. Une échelle ne demande
  *  de Test que dans ce Tour. LDB 15 l.53-57 · LDB 85 l.160-162 · CRB 032 l.13-15 · #4188 */
 export function planClimb(
-  scene: Scene, from: Pt, to: Pt, hasGrimpeur: boolean,
+  scene: Scene, from: Pt, to: Pt, sesMoyens: boolean,
   { autoSucceed, appuiAdmissible, tour }: { autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean; tour?: { gain: number; gravis: number; retour?: true } },
   cat: Catalogue,
 ): ClimbPlan | null {
@@ -38,13 +39,13 @@ export function planClimb(
   const echelle = climb.kind === 'ladder';
   if (echelle && !tour) return { kind: 'free' };
   if (autoSucceed) return { kind: 'free', auto: true };
-  if (!echelle && surfaceClimbImpossible(!!climb.requiresGrimpeur, hasGrimpeur)) return { kind: 'impossible' };
+  if (!echelle && surfaceClimbImpossible(!!climb.requiresGrimpeur, sesMoyens)) return { kind: 'impossible' };
 
   const chute = regle('escalade-chute-sur-echec', cat) ? appuiSousLaParoi(scene, from, to, tour?.gravis ?? 0, appuiAdmissible, cat) : undefined;
   const duTour = tour && { gain: tour.gain, reste: tour.retour ? tour.gravis : metresDEscalade(scene, from, to) - tour.gravis };
   const stake = chute
-    ? combatStakeRef(duTour ? 'escalade-du-tour' : 'escalade-test', { values: { ...duTour, metres: chute.metres } }, cat)
-    : combatStakeRef(duTour ? 'escalade-du-tour-sans-chute' : 'escalade-test-sans-chute', duTour && { values: duTour }, cat);
+    ? combatStakeRef(duTour ? (echelle ? 'echelle-du-tour' : 'escalade-du-tour') : 'escalade-test', { values: { ...duTour, metres: chute.metres } }, cat)
+    : combatStakeRef(duTour ? (echelle ? 'echelle-du-tour-sans-chute' : 'escalade-du-tour-sans-chute') : 'escalade-test-sans-chute', duTour && { values: duTour }, cat);
 
   return {
     kind: 'test',
@@ -54,7 +55,7 @@ export function planClimb(
       reussite: EMPTY_FLOW,
       echec: EMPTY_FLOW,
     },
-    escalade: { arrivee: to, ...(chute ? { chute } : {}), ...(tour ? { tour: { gain: tour.gain, ...(tour.retour ? { retour: true as const } : {}) } } : {}) },
+    escalade: { arrivee: to, ...(chute ? { chute } : {}), ...(tour ? { tour: { gain: tour.gain, ...(tour.retour ? { retour: true as const } : {}), ...(echelle ? { sansReussite: true as const } : {}) } } : {}) },
   };
 }
 

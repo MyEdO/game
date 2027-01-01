@@ -21,7 +21,6 @@ import { activitiesFor } from '../engine/activities';
 import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
@@ -37,17 +36,8 @@ import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import {
-  GUERISON,
-  LIVRE_DES_PROFILS,
-  PERIPETIE_ATTAQUE,
-  PERIPETIE_EREINTANTE,
-  PERIPETIE_REPOSANTE,
-  TABLES_D_ETAPE,
-  avecLesTablesDEtape,
-  avecLesTablesDuJour,
-  rangeeDeFixture,
-  tablesDEtapeDeFixture,
-  type RangeeDEtape,
+  avecLesProfils, saisonsDuCalendrierDeFixture, GUERISON, LIVRE_DES_PROFILS, PERIPETIE_ATTAQUE, PERIPETIE_EREINTANTE, PERIPETIE_REPOSANTE, TABLES_D_ETAPE, avecLesTablesDEtape, avecLesTablesDuJour,
+  rangeeDeFixture, tablesDEtapeDeFixture, type RangeeDEtape,
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -67,22 +57,14 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
-import { currentSeason, saisonDuProfil, type Season, type Weather } from '../engine/travelStages';
+import { saisonDuProfil, type Weather } from '../engine/travelStages';
+import { currentSeason, type Season } from '../engine/saisons';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, startCascade } from './cascade';
 import { bandStep, monoStep, rollStep, testeurPrevu } from './rollSeam';
-import {
-  inexplique,
-  soutienDe,
-  draineCascade,
-  draineEtapes,
-  avanceEtapeCascade,
-  cascadeDeTest,
-  type ChoisitCle,
-  type PoseDe,
-} from './cascade.testkit';
+import { inexplique, soutienDe, draineCascade, draineEtapes, avanceEtapeCascade, cascadeDeTest, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { refusPersonneNePeutTenter, skillBaseValue, testValue } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -2723,6 +2705,29 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
     partir([voyageur(progression ? { progression } : {})], rangee('rangee-des-peripeties'));
     draineEtJoueLeTest(pose);
     expect(tirees()).toEqual([tiree]);
+  });
+
+  it.each([
+    { cas: '5e, d’une ville : la vie urbaine le premier jour seul', progression: '5e' as const, taille: 3, attendues: ['rangee-de-la-ville', 'rangee-de-la-route', 'rangee-de-la-route'] },
+    { cas: '5e, d’un village : la route seule', progression: '5e' as const, taille: 2, attendues: ['rangee-de-la-route', 'rangee-de-la-route'] },
+    { cas: '4e, d’une ville : les péripéties seules', progression: undefined, taille: 3, attendues: ['rangee-des-peripeties', 'rangee-des-peripeties'] },
+  ])('deux jours de trajet au départ — $cas (CRB 076 l.183)', ({ progression, taille, attendues }) => {
+    const carte = map({ km: 40, perilDie: 3 });
+    setup({ ...carte, places: carte.places.map((p) => (p.id === 'pa' ? { ...p, taille } : p)) }, [voyageur(progression ? { progression } : {})]);
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [
+      { id: 'peripeties', rangee: rangee('rangee-des-peripeties') },
+      { id: 'rencontres-de-route', lieu: 'route', rangee: rangee('rangee-de-la-route') },
+      { id: 'vie-urbaine', lieu: 'ville', rangee: rangee('rangee-de-la-ville') },
+    ], progression ?? '4e'));
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineEtJoueLeTest(pose);
+    const premier = tirees();
+    for (let i = 0; i < 10 && get().travelPlan; i++) {
+      if (get().pendingRest) get().fenetreValider('repos');
+      draineEtJoueLeTest(pose);
+    }
+    expect(tirees()).toEqual(attendues);
+    expect(premier).toEqual(attendues.slice(0, -1));
   });
 
   it('la rangée de renvoi du CRB tire la table des compagnons une fois pour le groupe, rangée journalisée (CRB 076 l.166)', () => {

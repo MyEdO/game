@@ -11,6 +11,8 @@ import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { tomberLesDes } from './cascade.testkit';
+import { setDesFixes } from '../engine/fixedDie';
 
 const cat = catalogueDeTest({
   'stakes.json': ENJEU_DU_TEST_SIMPLE,
@@ -45,6 +47,40 @@ describe('runFlow — séquence + branche if (état vivant)', () => {
   it('if sans else, condition fausse → rien', () => {
     runFlow(banc.getState, banc.setState, { kind: 'si', condition: { kind: 'flag', expr: 'jamais' }, alors: setFlag('x') });
     expect(banc.getState().flags.x).toBeUndefined();
+  });
+});
+
+describe('runFlow — un dé tiré choisit la branche (`compare` sur une valeur liée)', () => {
+  const de = (auPlus: number, premier = false) => ({ kind: 'compare', subject: { tire: 'rencontre', ...(premier ? { de: { dice: { n: 1, sides: 100 } } } : {}) }, op: '<=', value: auPlus }) as const;
+  const TABLE: Flow = { kind: 'si', condition: de(20, true), alors: setFlag('mendiant'), sinon: { kind: 'si', condition: de(60), alors: setFlag('patrouille'), sinon: setFlag('vendeur') } };
+
+  it.each([[20, 'mendiant'], [21, 'patrouille'], [61, 'vendeur']] as const)('le d100 à %i, lancé une seule fois à la porte des dés, mène à « %s »', (total, attendu) => {
+    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' })] });
+    runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [TABLE, setFlag('apres')] });
+    expect(banc.getState().pendingCascade?.participants).toHaveLength(1);
+    expect(banc.getState().flags).toEqual({});
+    let poses = 0;
+    tomberLesDes(banc.getState, () => { poses++; return total; });
+    expect(poses).toBe(1);
+    expect(banc.getState().flags).toEqual({ [attendu]: true, apres: true });
+  });
+
+  it('un dé que le meneur seul lit tombe sans fenêtre, sauf sous « Dés fixés »', () => {
+    const SECRET: Flow = { kind: 'si', condition: { kind: 'compare', subject: { tire: 'secret', de: { dice: { n: 1, sides: 100 } }, auMJ: true }, op: '<=', value: 100 }, alors: setFlag('tombe') };
+    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' })] });
+    runFlow(banc.getState, banc.setState, SECRET);
+    expect([banc.getState().pendingCascade ?? null, banc.getState().flags]).toEqual([null, { tombe: true }]);
+    setDesFixes(true);
+    banc.setState({ flags: {} });
+    runFlow(banc.getState, banc.setState, SECRET);
+    expect([banc.getState().pendingCascade?.participants[0].de?.auMJ, banc.getState().flags]).toEqual([true, {}]);
+  });
+
+  it('un `si` de tête lié ne tire son dé qu’une fois', () => {
+    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' })] });
+    runFlow(banc.getState, banc.setState, TABLE);
+    tomberLesDes(banc.getState, () => 100);
+    expect(banc.getState().flags).toEqual({ vendeur: true });
   });
 });
 

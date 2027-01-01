@@ -118,7 +118,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
   const CULTE = 'culte-du-peche-de-test';
   const MIRACLE = 'miracle-de-test';
   const cat = catalogueDeTest({
-    'talents.json': [{ id: 'invocation', type: 'talents', label: 'Invocation de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'invocation' }, specsSource: 'cultMiracles' }],
+    'talents.json': [{ id: 'invocation', type: 'talents', label: 'Invocation de test', source: SOURCE, max: null, combat: { castingKind: 'invocation' }, specsSource: 'cultMiracles' }],
     'gods.json': [{ id: CULTE, type: 'gods', label: 'Culte de test', blessings: [], miracles: [idDeFixture('spell', MIRACLE)], associatedSkills: ['priere'], sinLocks: { invocation: 2 } }],
     'spells.json': [{ id: MIRACLE, type: 'spells', label: 'Miracle de test', famille: 'invocation', cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE }],
   });

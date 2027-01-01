@@ -48,15 +48,15 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // l'actif (repli universel). L'armement d'une intention (`armerLIntention`) reste à l'émetteur, plus bas.
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
-  aspergerDEau: 'invité', achever: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
-  seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
+  aspergerDEau: 'invité', secourirUnNoye: 'invité', achever: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
+  seRelever: 'invité', seMettreATerre: 'invité', basculerLeVol: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', plonger: 'invité', remonter: 'invité', prendreDeLAltitude: 'invité', perdreDeLAltitude: 'invité', eteindreLaCoque: 'invité', desarmerLaPiece: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
   // Les gestes d'un lanceur et d'un porteur, en combat comme hors combat : `netOwnership.ROUTES`.
   incanterLeSort: 'invité', incanterEnActionGratuite: 'invité', focaliserLeSort: 'invité', quitterLaFocalisation: 'invité', seRemettre: 'invité', jouerLeGesteOffert: 'invité', dissiperLeSort: 'invité', utiliserLObjet: 'invité', poserLObjet: 'invité',
-  prendreLaPanoplie: 'invité', garnirLEmplacement: 'invité', basculerLaVisiere: 'invité', reveillerLaRune: 'invité', depenserLaDetermination: 'invité',
+  prendreLaPanoplie: 'invité', garnirLEmplacement: 'invité', basculerLaVisiere: 'invité', reglerLaLampe: 'invité', reveillerLaRune: 'invité', depenserLaDetermination: 'invité',
   // Le franchissement d'une arête (escalade, chute volontaire, enjambement d'une croisée #700) : la possession de l'actif
   // (repli universel) ; la DÉCLARATION de rangée d'une chute est routée par le siège du tombant (`netOwnership`).
   franchirLArete: 'invité',

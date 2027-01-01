@@ -48,7 +48,7 @@ const cat = catalogueDeTest({
   'talents.json': [
     {
       id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', desc: 'Talent de la fixture.',
-      max: 1, test: null, source: { ...source, page: 140 }, combat: { castingKind: 'arcane' }, specsSource: 'arcaneDomains',
+      max: 1, source: { ...source, page: 140 }, combat: { castingKind: 'arcane' }, specsSource: 'arcaneDomains',
     },
   ],
   ...livreDIncantation,

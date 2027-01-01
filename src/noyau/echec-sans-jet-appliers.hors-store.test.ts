@@ -152,12 +152,6 @@ describe('Activités en mer non tentables', () => {
   it('Compendium : l’enregistrement refuse un travail de mer hors de la mer', () => {
     expect(avecActivite(activiteMer({ contexts: ['auberge'], resolution: resolution(testDeclare(activiteMer())!, [{ type: 'cartographierLaMer' }]) }), enregistrement)).toMatch(/« cartographierLaMer » ne se joue que dans sa boucle \(mer\)/);
   });
-
-  it('Compendium : l’enregistrement refuse une Activité de contexte mer dont l’échec donne Exténué (EDOC 053 l.7 ; MDG 80 l.3-37)', () => {
-    expect(avecActivite(activiteMer(), enregistrement)).toBeNull();
-    expect(avecActivite(activiteMer({ resolution: resolution(testDeclare(activiteMer())!, [], [[EXTENUE]]) }), enregistrement))
-      .toMatch(/veille-en-mer : l’Exténué d’échec est celui des Activités de voyage/);
-  });
 });
 
 describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)', () => {

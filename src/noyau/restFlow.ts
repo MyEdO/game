@@ -22,12 +22,12 @@
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
  *  - Faim (LDB 18 l.335-341) : un héros sans pitance ne récupère pas (engine/provisions).
  */
-import { severiteDExposition, type Ciel } from '../engine/ciel';
+import type { Ciel } from '../engine/ciel';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
-import type { Combatant, Difficulty, EffectSource } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import { estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -38,7 +38,6 @@ import { placeDuPorteur } from './compagnies';
 import { recuperationAuCamp, trajetDEtape } from './voyageursDuTrajet';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
-import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { dessouler } from '../engine/drunkenness';
 import { COND, epuiserLesRoundsHorsCombat, poserLEtat, stacks } from '../engine/conditions';
@@ -73,22 +72,19 @@ import { applyFractureEnd } from '../engine/trauma';
 import { type CouvertDuJour, caleDuGroupe, reservistesAuCamp } from './entretien/journee';
 import { type DeferredUpkeepTest, differe, testDeLaBeteNegligee, testDeLInfection } from './entretien/tests';
 import { runDailyUpkeep } from './upkeep';
-import { aCampeParActivite } from './campDuTrajet';
 import {
-  exposureTestCount,
   fixerLEcheanceDExposition,
   heaviestPossession,
   mettreALAbri,
-  partyHasTent,
   perilDExposition,
   dropHeaviestPossession,
 } from '../engine/exposure';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
-import { nightBands, bandeDeNuit, campeursVivants, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
+import { nightBands, bandeDeNuit, campeursVivants, ISSUES_DUES, type NightRowApplier, nextExposureWave } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
+import { coutureStep, dieStep, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
 import { enjeuDuTirage, jouerLaRangee } from './rangeesDeTable';
 import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
@@ -102,24 +98,11 @@ import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPenda
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta, ChaineDuCamp } from './pendings/metaDEtape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Cloture } from './pendings/cloture';
 import type { CampDeLAube, PasDeNuit, RepriseDuRepos } from './pendings/repos';
 import { isRation } from '../engine/items/inventaire';
-import {
-  aCourtDeVivres,
-  feedFromMeal,
-  appliquerLeTestDePrivation,
-  donnerLesRations,
-  jourSansSoins,
-  rationsDeLaCale,
-  type Besoin,
-  nourrirParLeFourrage,
-  vivresAssuresParmi,
-} from '../engine/provisions';
-import {
-  forageYield,
-} from '../engine/travelStages';
+import { feedFromMeal, appliquerLeTestDePrivation, jourSansSoins, rationsDeLaCale, type Besoin } from '../engine/provisions';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
 import { traverseeCommandee } from './voyageCadence';
@@ -129,7 +112,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { libelleOuAbsence, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
@@ -143,7 +126,7 @@ import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDeP
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight, faireAttendreLaHalte } from './travelFlow';
 import { expositionDeLaNuit } from './combat/meteo';
-import { meteoDuLieu, cielSubiPar } from './meteoDuLieu';
+import { cielSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -220,7 +203,7 @@ export interface NightEntry {
 export interface PendingRest extends PendingBase {
   /** Le camp déjà joué avant d'avancer à l'aube en cas de péril mortel : les campeurs qu'il abrite, et les testeurs
    *  dont le Test de Résistance attend l'aube. CRB 037 l.57-59 ; LDB 09 l.552 */
-  campAuCoucher?: { abrites: string[]; aResister: string[] };
+  campAuCoucher?: { abrites: string[]; aResister: string[]; extenues: string[] };
   places: RestPlaces;
   /** Les couchages d'auberge de la nuit, résolus à l'ouverture (`ouvrirLeRepos`) ; aucun hors d'une auberge. */
   couchages: readonly CouchageDuRepos[];
@@ -246,7 +229,6 @@ import type { Get, Set } from './flowTypes';
 import type { PendingBase } from './fluxDeJet/contrat';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t, type MsgKey } from '../i18n';
-import { milieuxDuTest } from './milieuxDeLaCarte';
 import { lieuDuGroupe, couchagesDeLAubergeDeScene, type CouchageDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -264,10 +246,17 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
+import {
+  SKILL_RESISTANCE,
+  reglesDuCamp,
+  etapesDuCampDuGroupe,
+  etapeDeResistanceDuCamp,
+  expositionDuCamp,
+  pourvoirAuCamp,
+  trouverLeLieuDuCamp,
+} from './nuitAuCamp';
+import { refermer } from './stateFields';
 import { entrepris } from './gardesDuTest';
-
-/** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
-const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
 
 /** CRB 038 l.13. Récupération en fin de jour : résoudre la journée avant les heures qui restent jusqu’à l’aube. */
 function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
@@ -447,19 +436,6 @@ function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
   return meta?.symptom;
 }
 
-/** Bande d'Exposition dehors, au camp ou en attendant, à l'adresse `id` (la route par défaut). LDB 18 l.324-332, CRB 037 l.55 */
-export function buildExposureBand(
-  get: Get, camperIds: readonly string[], nuit: Pick<ReturnType<typeof expositionDeLaNuit>, 'temperature'>, tests: number,
-  { attente, id }: { attente?: true; id?: string } = {},
-): ReturnType<typeof exposureWaveBand> {
-  const { catalogue } = get();
-  if (!nuit.temperature || tests <= 0) return { bande: [], applique: [] };
-  return exposureWaveBand(campeursVivants(get, camperIds), {
-    route: 'exposition-nocturne', auRepos: !attente, id, ...(attente ? { id: idDansLaSequence(get, 'exposition-nocturne', 'upkeep'), differeLaSuite: true } : {}), volet: nuit.temperature.volet, difficulte: nuit.temperature.difficulte, vagues: tests, temperature: nuit.temperature.id, etape: null,
-    stake: stakeRef('nuit', 'exposition-nocturne', undefined, catalogue),
-  }, catalogue);
-}
-
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.328-332 */
 const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   if (hero.dead) return;
@@ -590,81 +566,11 @@ function lendemainDeLInfection(hero: Combatant, jour: number, fin: number, cat: 
   return etape ? [etape] : [];
 }
 
-const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
-
-/** La Difficulté du Test du camp sous le temps du lieu du groupe (`meteoDuLieu`), à la rudesse de sa température ; la
- *  valeur maison `campement-difficulte` sans rudesse. LDB 09 l.552 */
-function difficulteDuCampDuGroupe(get: Get): Difficulty {
-  const { catalogue } = get();
-  const severite = severiteDExposition(meteoDuLieu(get()), catalogue);
-  return severite === 'clement' ? regle('campement-difficulte', catalogue) : severite === 'difficile' ? 'intermediaire' : 'difficile';
-}
-
-/** L'étape du camp : l'un des `candidats`, que le groupe désigne, tente la Survie en extérieur, à la Difficulté de la
- *  chaîne `chaine` qu'elle porte ; aucune sans candidat qui peut tenter. LDB 09 l.552 ; LDB 12 l.189 ; MyEdO/game#6112 */
-function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  return monoStep({ id: `campement-j${chaine.day}-${chaine.campeurs[0]}-${chaine.testes.length + 1}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement',
-    difficulty: chaine.difficulte, stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
-    groupe: { membres: candidats, sansSoutien: true }, test: SURVIE, cadreDuTest: { activite: { id: 'monter-camp', milieux: chaine.milieux } }, meta: { chaineDuCamp: chaine } }, cat);
-}
-
-/** Les `campeurs` dans l'ordre où le DR d'un testeur les pourvoit : ceux qui ne peuvent pas tenter (`peutTenter`), puis
- *  les plus faibles valeurs de Survie en extérieur (`testValue`), l'ordre des `campeurs` à égalité.
- *  LDB 09 l.552 ; MyEdO/game#6112 */
-function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combatant[] {
-  const cle = (h: Combatant) => (peutTenter(h, SURVIE, cat) ? testValue(h, SURVIE, undefined, cat) : -Infinity);
-  return campeurs.map((h, i) => ({ h, i, k: cle(h) })).sort((a, b) => a.k - b.k || a.i - b.i).map(({ h }) => h);
-}
-
-/** Le camp des `presents` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
- *  que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
- *  (`aCourtDeVivres`) est déjà pourvu, valeur maison ; sans ceux dont une Activité a joué ce camp (`aCampeParActivite`). DSLF 119 l.33 ; LDB 09 l.552 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
-export function etapesDuCamp(presents: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, s: Parameters<typeof milieuxDuTest>[0] & Parameters<typeof aCampeParActivite>[0], cat: Catalogue): BuiltCascadeStep[] {
-  const campeurs = presents.filter((h) => !aCampeParActivite(s, h.id, camp.day));
-  if (!campeurs.length) return [];
-  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
-  const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
-  const st = etapeDuCamp(demunis, { ...camp, milieux: [...milieuxDuTest(s, campeurs[0].id, SURVIE)], campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
-  return st ? [st] : [];
-}
-
-/** Le camp des `campeurs` de la compagnie du groupe, à l'aube du jour `day` (`etapesDuCamp`, `difficulteDuCampDuGroupe`) ;
- *  `expose` : leur Exposition suit. LDB 09 l.552 ; MyEdO/game#5859 */
-export const etapesDuCampDuGroupe = (get: Get, campeurs: Combatant[], day: number, expose?: true): BuiltCascadeStep[] =>
-  etapesDuCamp(campeurs, { day, difficulte: difficulteDuCampDuGroupe(get), expose }, get(), get().catalogue);
-
-/** Le Test de Résistance du testeur `h` dont le Test du camp a échoué, à l'aube du jour `day`. LDB 09 l.552 */
-const etapeDeResistanceDuCamp = (h: Combatant, day: number, cat: Catalogue): BuiltCascadeStep | undefined => monoStep({
-  id: `campement-resistance-${h.id}`, kind: 'campement-resistance', actor: h, label: t('step.campementResistance'),
-  icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(cat), difficulty: 'intermediaire',
-  stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
-  ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' } },
-  meta: { day },
-}, cat);
-
 /** Les campeurs de la nuit réglée `p` qui finit à l'aube `aube` : le groupe qui dort dehors, et les réservistes non logés de
  *  sa compagnie (`reservistesAuCamp`), sauf la nuit à bord. LDB 09 l.552 ; MyEdO/game#5859 */
 function campeursDeLaNuit(get: Get, p: PendingRest, aube: number): Combatant[] {
   const aBord = Object.values(p.perHero).some(({ lodging }) => lodging === 'bord');
   return [...get().party.filter((h) => !h.dead && !attendSonDestin(get(), h) && p.perHero[h.id]?.lodging === 'dehors'), ...(aBord ? [] : reservistesAuCamp(get(), aube))];
-}
-
-/** L'Exposition du groupe engagé parmi les campeurs `ids` d'une nuit réglée : ceux que la Tente ou un Test du camp abrite
- *  (`pourvus`), puis les autres. LDB 09 l.552 ; LDB 18 l.326 ; CRB 037 l.57-59 ; plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
-function expositionDuCamp(get: Get, ids: readonly string[], pourvus: readonly string[]): BuiltCascadeStep[] {
-  const { catalogue, ecrireAuJournal, party } = get();
-  const nuit = expositionDeLaNuit(get);
-  if (nuit.severite === 'clement') return [];
-  const engages = party.flatMap((h) => (ids.includes(h.id) ? [h.id] : []));
-  return [true, false].flatMap((abrite) => {
-    const campeurs = engages.filter((id) => (nuit.tente || pourvus.includes(id)) === abrite);
-    const tests = exposureTestCount(nuit.severite, abrite, catalogue);
-    if (abrite && !tests) ecrireAuJournal(campeursVivants(get, campeurs).flatMap((h) => mettreALAbri(h, catalogue)));
-    const { bande, applique } = buildExposureBand(get, campeurs, nuit, tests, abrite ? { id: 'exposition-nocturne-abrites' } : {});
-    ecrireAuJournal(applique);
-    return bande;
-  });
 }
 
 /** Convertit les Tests d'entretien DIFFÉRÉS (`runDailyUpkeep` onDeferTest — Faim/Soif/maladie/
@@ -763,7 +669,7 @@ function protegerAuCoucher(get: Get, p: PendingRest): void {
     const couchage = p.perHero[h.id]?.lodging;
     if (!couchage || !h.activeEffects?.some(perilDExposition)) continue;
     const nuit = expositionDeLaNuit(get);
-    if (couchage !== 'dehors' || (nuit.tente && !nuit.tests)) {
+    if (couchage !== 'dehors' || (nuit.abrites.includes(h.id) && !nuit.tests(true))) {
       const abri = mettreALAbri(h, get().catalogue);
       if (abri.length) get().ecrireAuJournal(abri);
     }
@@ -857,10 +763,11 @@ function etapesDuSommeil(get: Get, set: Set, p: PendingRest, pas: PasDeNuit): Bu
   if (campeurs.length) {
     const day = dayIndex(pas.fin);
     const nuit = expositionDeLaNuit(get);
-    if (nuit.tente && nuit.severite !== 'clement') log.push(entreeDeGeste(null, { verbe: 'monterLaTente' }));
+    if (nuit.abrites.length && nuit.severite !== 'clement') log.push(entreeDeGeste(null, { verbe: 'monterLaTente' }));
     const ids = campeurs.map((h) => h.id);
     const camp = p.campAuCoucher ? [] : etapesDuCampDuGroupe(get, campeurs, day, true);
     for (const h of campeursVivants(get, p.campAuCoucher?.aResister ?? [])) pousseSi(steps, etapeDeResistanceDuCamp(h, day, catalogue));
+    log.push(...campeursVivants(get, p.campAuCoucher?.extenues ?? []).flatMap((h) => poserLEtat(h, COND.extenue, 1, catalogue)));
     steps.push(...(camp.length ? camp : expositionDuCamp(get, ids, p.campAuCoucher?.abrites ?? [])));
   }
 
@@ -1280,7 +1187,7 @@ function dormir(get: Get, set: Set): void {
   //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
   const { travelPlan } = get();
-  set({ pendingRest: null, ...(p.travelHalt && travelPlan ? { travelPlan: { ...travelPlan, nuit } } : {}) });
+  set({ ...refermer('pendingRest'), ...(p.travelHalt && travelPlan ? { travelPlan: { ...travelPlan, nuit } } : {}) });
   openRestNight(get, set, p, p.jours, extraContagion);
 }
 
@@ -1331,7 +1238,7 @@ export function openRestNight(
     const campeurs = campeursDeLaNuit(get, p, aube);
     if (campeurs.some((h) => h.activeEffects?.some(perilDExposition))) {
       const nuit = expositionDeLaNuit(get);
-      if (!nuit.tente && nuit.severite !== 'clement' && !exposureTestCount(nuit.severite, true, catalogue)) {
+      if (campeurs.some((h) => !nuit.abrites.includes(h.id)) && nuit.severite !== 'clement' && !nuit.tests(true)) {
         const steps = nightBands(etapesDuCampDuGroupe(get, campeurs, dayIndex(aube)), get);
         if (steps.length) {
           startCascade(get, set, {
@@ -1432,9 +1339,10 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
   if (ctx.nightsLeft <= 0) return;
   if (ctx.auCoucher) {
     const camp = etapes.filter((e) => e.kind === 'campement');
+    const { abrites, pourvus, extenues } = garanti(camp[camp.length - 1].meta?.chaineDuCamp, camp[camp.length - 1].id, 'chaîne du camp');
     const campAuCoucher = {
-      abrites: garanti(camp[camp.length - 1].meta?.chaineDuCamp, camp[camp.length - 1].id, 'chaîne du camp').pourvus,
-      aResister: camp.flatMap((e) => (e.result?.success || e.actorId === undefined ? [] : [e.actorId])),
+      abrites: abrites ?? pourvus, extenues: extenues ?? [],
+      aResister: extenues ? [] : camp.flatMap((e) => (e.result?.success || e.actorId === undefined ? [] : [e.actorId])),
     };
     return openRestNight(get, set, { ...ctx.p, campAuCoucher }, ctx.nightsLeft, ctx.auCoucher);
   }
@@ -1443,7 +1351,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
 
 /** Le repos se renonce hors halte de voyage (`MODAL_DEFS.repos.sortieFermee`). */
 export function sortiesDuRepos(_get: Get, set: Set) {
-  return { repos: () => set({ pendingRest: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { repos: () => set(refermer('pendingRest')) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function validationsDuRepos(get: Get, set: Set) {
@@ -1475,7 +1383,7 @@ export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'extenue-tenace', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim', 'privationDe',
   'plaie-ouverte', 'infection-plaie',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
-  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'campement', 'campement-resistance', 'animal-neglige', 'tableDuRepos', 'cibleDuVol', 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'campement', 'cueillette', 'campement-resistance', 'animal-neglige', 'tableDuRepos', 'cibleDuVol', 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1530,32 +1438,8 @@ export const TABLES = {
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.552 ; CRB 030 l.25 ; MyEdO/game#6112
-    campement: entrepris((get, set, step, hero) => {
-      if (!step.result || !hero || attendSonDestin(get(), hero)) return;
-      const { catalogue } = get();
-      const chaine = garanti(step.meta?.chaineDuCamp, step.id, 'chaîne du camp');
-      const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
-      const campeurs = campeursVivants(get, chaine.campeurs);
-      const pourvus = [...chaine.pourvus];
-      const testes = [...chaine.testes, hero.id];
-      const applique = nourrirParLeFourrage(campeurs, catalogue);
-      const insert: BuiltCascadeStep[] = [];
-      if (step.result.success && !hero.dead) {
-        const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(step.result, { fourrage: 'recherche' }, catalogue))) {
-          pourvus.push(h.id);
-          applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
-          if (auCoucher) applique.push(...mettreALAbri(h, catalogue));
-        }
-      } else if (!auCoucher && !hero.dead) pousseSi(insert, etapeDeResistanceDuCamp(hero, chaine.day, catalogue));
-      const suite = { ...chaine, pourvus, testes };
-      step.meta = { chaineDuCamp: suite };
-      const suivant = etapeDuCamp(campeurs.filter((h) => !pourvus.includes(h.id) && !testes.includes(h.id)), suite, catalogue);
-      if (suivant) insert.push(suivant);
-      else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));
-      set(touchActors(get(), chaine.campeurs));
-      return { applique, insert: nightBands(insert, get) };
-    }),
+    campement: entrepris((get, ...reste) => (reglesDuCamp(get().catalogue).materielCompense ? trouverLeLieuDuCamp : pourvoirAuCamp)(get, ...reste)),
+    cueillette: entrepris(pourvoirAuCamp),
     'campement-resistance': extenueSurEchec,
     // AA 66 l.9 ; EDOC 043 l.11
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {

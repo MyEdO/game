@@ -841,8 +841,6 @@ export const findMutationById = (id: string): MutationData | undefined => entree
 /** AA 78 l.39-57 ; ADE II 29 l.126-138. */
 export const siegeEngines = () => catalogueDesEngins;
 
-/** AA 04 l.7, l.11 */
-export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
@@ -1094,7 +1092,7 @@ const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** Une table par saison ou par lieu, `entries` = plages de son dé `die` → les axes qu'elle tire (`src/noyau/tirageDuCiel.ts`). */
 export const weather = weatherData.saisons;
 /**
- * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
+ * Libellé d'affichage d'une SAISON (`Season`, `src/engine/saisons.ts`) — SOURCE UNIQUE, keyée par
  * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › saisons[].label`), jamais en
  * table d'écran. Même patron que `specLabel`/`refLabel` ci-dessous. Une saison sans fiche météo n'a
  * pas de nom à afficher : elle est NOMMÉE par sa clé plutôt que passée sous silence.

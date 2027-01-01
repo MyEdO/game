@@ -132,7 +132,7 @@ import type { Jeu } from './etat';
 import { avecSigne } from '../lib/avecSigne';
 import type { TermesDuNegoce } from '../engine/bargain';
 import { appraiseRefus, remiseMaximaleDeMarchandage } from './merchantFlow';
-import { currentSeason, type Season } from '../engine/travelStages';
+import { currentSeason, type Season } from '../engine/saisons';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tilesBetween, lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
+import { tilesBetween } from './path';
+import { lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { cranDeCouvertEnMoins } from '../../engine/cover';
 import {

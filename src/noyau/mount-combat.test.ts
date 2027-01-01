@@ -28,7 +28,7 @@ const TRAIT_OMBRAGEUX = 'ombrageux-du-banc';
 /** Les porteurs de la suite : un Talent qui ignore `esquive-montee`, un Trait `montureDeGuerre`, un Trait `skittishMount`
  *  que sa variante 5e retire. */
 const PORTEURS = {
-  'talents.json': [{ id: TALENT_ACROBATE, type: 'talents', label: 'Acrobate du banc', source, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }],
+  'talents.json': [{ id: TALENT_ACROBATE, type: 'talents', label: 'Acrobate du banc', source, max: 1, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }],
   'traits.json': [
     { id: TRAIT_DE_GUERRE, type: 'traits', label: 'Guerre du banc', source, capabilities: { montureDeGuerre: true } },
     { id: TRAIT_OMBRAGEUX, type: 'traits', label: 'Ombrageux du banc', source, capabilities: { skittishMount: true },

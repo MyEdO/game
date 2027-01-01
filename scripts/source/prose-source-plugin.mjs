@@ -196,7 +196,7 @@ export function proseSource(options = {}) {
       const propre = normalise(id)
       const marque = propre.indexOf('?')
       // Documents transformés : ceux des `RACINES_PROSE` (`estDocumentDeProse`, `scripts/guards/lib/proseInline.mjs`)
-      // — les catalogues `src/data/<nom>.json` à plat et les projets livrés `<x>-projet.json` de `projets/`.
+      // — les catalogues `src/data/<nom>.json` à plat, les projets livrés `<x>-projet.json` de `projets/` et leurs `composition.json`.
       if (!estDocumentDeProse(marque === -1 ? propre : propre.slice(0, marque))) return null
       // Un id à QUERY demande une AUTRE forme du fichier, et l'id est vu ici (`vite:json` vient après) :
       // `?raw` sert la FORME DISQUE, celle que le schéma décrit et que `validateDataset` valide.

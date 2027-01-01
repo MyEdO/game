@@ -33,7 +33,6 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueD
     label: 'Résistance à la Magie',
     type: 'talents',
     max: { bonusOf: 'endurance' },
-    test: null,
     source: { book: 'livre-de-base', page: 144 },
     passive: [{ op: 'incomingSpellDRMod', amount: -2 }],
   }],
@@ -189,7 +188,7 @@ describe('Bâton de nightelm (HEPG 09 l.182)', () => {
     const cat = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'talents.json': [{
-        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1, test: null,
+        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1,
         source: { book: 'livre-de-base', page: 144 },
         passive: [{ op: 'incomingSpellDRMod', amount: -2, familles: ['chaos'] }],
       }],

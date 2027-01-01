@@ -51,6 +51,7 @@ import { designeLeLieu, nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { intrigueEnVue } from './intrigueFlow';
+import { refermer } from './stateFields';
 
 /** Le document d'auteur remis (Effet `document`) : `text` = Markdown, un paragraphe par bloc séparé d'une ligne vide ;
  *  `documentId` = l'entrée de `narratif.documents` remise, dont le texte est la prose du paquet. */
@@ -265,13 +266,13 @@ export function sortiesDeCampagne(get: Get, set: Set) {
   return {
     document: () => {
       const doc = garanti(get().document, 'document', 'document ouvert');
-      set({ document: null });
+      set(refermer('document'));
       jouerLesClotures(get, set, doc.suite ?? []);
     },
     // Plus aucun héros vivant à désigner (`MODAL_DEFS.designationHeros.sortieFermee`) : la suite du Flow se joue.
     designationHeros: () => {
       const p = garanti(get().pendingDesignationHeros, 'designationHeros', 'désignation ouverte');
-      set({ pendingDesignationHeros: null });
+      set(refermer('pendingDesignationHeros'));
       jouerLesClotures(get, set, p.suite ?? []);
     },
   } satisfies Partial<SortiesDeFenetre>;
@@ -290,7 +291,7 @@ export function choixDeCampagne(get: Get, set: Set) {
           return {
             etats: { ...st.etats, [p.etat]: heroId },
             identitesFigees: couple ? { ...autres, [p.etat]: couple } : autres,
-            pendingDesignationHeros: null,
+            ...refermer('pendingDesignationHeros'),
           };
         });
         jouerLesClotures(get, set, p.suite ?? []);
@@ -426,7 +427,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
  * Les affaires du carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au
  * document qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
  */
-function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameters<typeof decidingSeat>[0]) {
+function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'worldMap'> & Parameters<typeof decidingSeat>[0]) {
   const n = s.campaignNarratif;
   if (!n || !Object.keys(s.clues).length) return [];
   const document = documentDuNarratif(n);
@@ -443,6 +444,7 @@ function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues'> & Parameter
       });
       return [{
         id, titre: indice.titre, genre: indice.kind, ecarte: etat.statut === 'refute', epingle: !!etat.épinglé, lectures,
+        mene: indice.mene ? designeLeLieu(s.worldMap, indice.mene.id) : null,
         epingler: { verbe: 'epinglerLIndice', args: [id, !etat.épinglé] } satisfies GesteDuNoyau,
         nouveau: estNouveauPour(etat, siege) ? affichageDe(id, etat) : null,
       }];

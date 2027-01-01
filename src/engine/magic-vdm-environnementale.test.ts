@@ -277,7 +277,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     const avecTalent = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'arcane-phenomena.json': TEMOIN,
-      'talents.json': [{ id, label: 'Magie du Chaos du banc', type: 'talents', max: 1, test: null, desc: '', source, combat: { castingKind: 'chaos' } }],
+      'talents.json': [{ id, label: 'Magie du Chaos du banc', type: 'talents', max: 1, desc: '', source, combat: { castingKind: 'chaos' } }],
       regles: { [RULE]: true },
     });
     expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', env, profane, ON)).toBe(0);

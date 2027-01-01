@@ -6,11 +6,15 @@
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
 import { groupMatch, groupesDe } from './groups';
+import type { IssueDeTest } from './issueDeTest';
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import {
+  EMPTY_FLOW,
   avecLArgument,
+  evalCondition,
   parOption,
+  type Condition,
   type Flow,
   type EffectOp,
   walkFlow,
@@ -19,11 +23,12 @@ import {
 } from './flowCore';
 import type { Formula } from './ops/formules';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { ficheDObjetPorte } from './items/naissance';
+import { ficheDObjetPorte, trappingDuCatalogue } from './items/naissance';
 import { isRation, unitesDeLObjet } from './items/inventaire';
 import { isWearable } from './items/port';
 import { refusHorsDuMonde } from './items/mecanisme';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { garanti } from '../lib/garanti';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -77,12 +82,17 @@ const depecageDe = ({ jours, depouille }: NonNullable<TrappingData['gibier']>): 
   ] },
 });
 
+/** Le Flow que porte `consumable` : le sien, ou celui de l'objet du catalogue qu'il désigne. CRB 031 l.72-83 */
+const flowPorte = (consumable: NonNullable<TrappingData['consumable']>, resolveTrapping: TrappingResolver): Flow =>
+  ('kind' in consumable ? consumable : flowPorte(garanti(resolveTrapping(consumable.id)?.consumable, consumable.id, 'objet aux mêmes effets'), resolveTrapping));
+
 /** Les usages de consommable de la fiche `t` : le dépeçage d'un gibier (`depecageDe`), sinon celui par défaut,
  *  puis ses autres préparations. DSLF 124 l.7-24 ; MSRC 09 l.7-23 */
-export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[] {
+export function usagesDe(t: FicheDeConsommable | undefined, resolveTrapping: TrappingResolver): UsageDeConsommable[] {
   if (t?.gibier) return [{ consumable: depecageDe(t.gibier) }];
   if (!t?.consumable) return [];
-  const { consumable, consumableDuration, dose, dosesParUsage } = t;
+  const { consumableDuration, dose, dosesParUsage } = t;
+  const consumable = flowPorte(t.consumable, resolveTrapping);
   return [
     { consumable, ...(consumableDuration ? { consumableDuration } : {}), ...(dose ? { dose } : {}), ...(dosesParUsage ? { dosesParUsage } : {}) },
     ...(t.preparations ?? []).map(({ id, ...usage }) => ({ ...(usage.consumable ? { ...usage, consumable: usage.consumable } : { consumable, consumableDuration, dose }), preparation: id })),
@@ -91,9 +101,9 @@ export function usagesDe(t: FicheDeConsommable | undefined): UsageDeConsommable[
 
 /** L'usage de la fiche `t` sous la préparation `preparation`, celui par défaut sans elle ou sous la sienne ; `undefined` si
  *  la fiche ne l'offre pas. MSRC 09 l.7-23 */
-export function usageDe(t: FicheDeConsommable | undefined, preparation?: UsageVise): UsageDeConsommable | undefined {
+export function usageDe(t: FicheDeConsommable | undefined, resolveTrapping: TrappingResolver, preparation?: UsageVise): UsageDeConsommable | undefined {
   const visee = preparation === t?.preparation ? undefined : preparation;
-  return usagesDe(t).find((u) => u.preparation === visee);
+  return usagesDe(t, resolveTrapping).find((u) => u.preparation === visee);
 }
 
 /** Un usage qu'une pièce récoltée donne sans préparation : celui de l'objet `produit` sous sa forme `preparation`, contre
@@ -107,7 +117,7 @@ export type UsageVise = PreparationId | TrappingData['id'];
 /** La préparation que désigne `vise`, `undefined` d'un objet dont une pièce tient lieu. */
 export const preparationVisee = (vise: UsageVise | undefined): PreparationId | undefined => preparationSchema.options.find((p) => p === vise);
 
-type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte' | 'etat'> & Partial<Pick<ItemInstance, 'uid'> & QualityCarrier>;
+type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte' | 'etat' | 'preparee'> & Partial<Pick<ItemInstance, 'uid'> & QualityCarrier>;
 
 /** Les usages de la pièce récoltée `item`, telle quelle : un par objet fait d'elle (`fabrication.composant`) dont une forme
  *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 47 l.27-30 */
@@ -120,7 +130,7 @@ export function usagesBrutsDe(item: ObjetAUsage, cat: Catalogue): UsageBrut[] {
     const composant = t.fabrication?.composant;
     if (!composant || !pieceDUneDesCreatures(item, composant.creatures, cat)) return [];
     return formes.flatMap((preparation) => {
-      const usage = usageDe(t, preparation);
+      const usage = usageDe(t, trappingDuCatalogue(cat), preparation);
       return usage ? [{ produit: t.id, preparation, unites: composant.unites, usage }] : [];
     }).slice(0, 1);
   });
@@ -162,7 +172,7 @@ export function usageDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolv
   }
   const fiche = ficheDObjetPorte(item, resolveTrapping);
   if (isRation({ capabilities: fiche?.capabilities, etat: item.etat }, cat)) return undefined;
-  const usage = usageDe(fiche, vise);
+  const usage = usageDe(fiche, resolveTrapping, vise);
   return usage && { usage, ...(usage.preparation ? { vise: usage.preparation } : {}) };
 }
 
@@ -231,6 +241,18 @@ function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] |
 /** L'op expose-t-elle celui qui mange à une maladie, sur-le-champ ou par un tirage ? */
 const exposeAUneMaladie = (o: GameOp): boolean => o.op === 'exposeDisease' || (o.op === 'rollTable' && !!o.entries?.some((e) => e.ops.some(exposeAUneMaladie)));
 
+/** Les conditions qui se lisent sur la seule issue d'un Test. */
+const CONDITIONS_DU_TEST: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['testReussi', 'slThreshold', 'maladresse']);
+const surUnTest = (c: Condition): boolean => (c.kind === 'any' || c.kind === 'all' ? c.of.every(surUnTest) : CONDITIONS_DU_TEST.has(c.kind));
+
+/** Le Flow d'usage `flow` d'un objet préparé, ses conditions de tête sur un Test (`surUnTest`) tranchées par l'issue `issue` de celui qui l'a
+ *  fait. CRB 031 l.72-83 */
+function selonSaPreparation(flow: Flow, issue: IssueDeTest | undefined, cat: Catalogue): Flow {
+  if (!issue || flow.kind !== 'si' || !surUnTest(flow.condition)) return flow;
+  const tranche = evalCondition(flow.condition, { flags: {}, gameTime: 0, issue }, cat) ? flow.alors : flow.sinon;
+  return selonSaPreparation(tranche ?? EMPTY_FLOW, issue, cat);
+}
+
 /** Le Flow d'un vivre `flow` sous son état `etat` (`etats-d-objet.json`) : ce que l'état ajoute au repas, sans rien qui rende malade quand il
  *  l'assainit, ni qui nourrisse quand il le pourrit. RM 48 l.119, l.179 ; VDM 63 l.214 ; LRCC 23 l.373 */
 function selonSonEtat(flow: Flow, etat: ItemInstance['etat'], cat: Catalogue): Flow {
@@ -268,12 +290,14 @@ export function compterLaDose(c: PorteurDeDoses, id: string): void {
 }
 
 /** Flow jouable de l'usage `vise` (`usageDeLObjet`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
- *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
+ *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`), et par l'issue de sa
+ *  préparation (`selonSaPreparation`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function flowDUsage(
   item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), vise?: UsageVise,
 ): Flow | undefined {
-  const flow = usageDeLObjet(item, resolveTrapping, cat, vise)?.usage.consumable;
+  const usage = usageDeLObjet(item, resolveTrapping, cat, vise)?.usage.consumable;
+  const flow = usage && selonSaPreparation(usage, item.preparee?.issue, cat);
   if (!flow || (flow !== USAGE_D_UNE_QUALITE && flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
   if (flow === USAGE_D_UNE_QUALITE) return flow;
   return selonSonEtat(avecLesParticularites(
@@ -297,8 +321,8 @@ const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
 
 /** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op
  *  curative (`OPS_CURATIVES`). MSRC 07 l.11 */
-export const usagesCuratifs = (t: FicheDeConsommable | undefined): UsageDeConsommable[] =>
-  usagesDe(t).filter((u) => consumableOps(u.consumable).some((o) => OPS_CURATIVES.has(o.op)));
+export const usagesCuratifs = (t: FicheDeConsommable | undefined, resolveTrapping: TrappingResolver): UsageDeConsommable[] =>
+  usagesDe(t, resolveTrapping).filter((u) => consumableOps(u.consumable).some((o) => OPS_CURATIVES.has(o.op)));
 
 /** La menace (`FlowTest.menace`) d'un Test de poison. CRB 040 l.11 ; LDB 10 l.1016 */
 const MENACE_POISON = 'poison';
@@ -318,7 +342,7 @@ export function usageDePoison(usage: Flow): boolean {
 }
 
 /** L'objet `t` est-il un poison, sous l'une de ses préparations (`usageDePoison`) ? ZI 47 l.113 */
-export const estUnPoison = (t: FicheDeConsommable | undefined): boolean => usagesDe(t).some((u) => usageDePoison(u.consumable));
+export const estUnPoison = (t: FicheDeConsommable | undefined, resolveTrapping: TrappingResolver): boolean => usagesDe(t, resolveTrapping).some((u) => usageDePoison(u.consumable));
 
 /** L'objet `item` attend-il encore la dose qui en fait l'antidote d'un poison ? ZI 47 l.113-115 */
 export function attendUnPoison(item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver): boolean {
@@ -405,9 +429,14 @@ export const usagePayeDuMouvement = (item: Pick<ItemInstance, 'trappingId'>, res
 export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
 
-/** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce hors combat. */
+/** Les minutes que prend l'usage de l'objet, `undefined` pour un usage d'un geste. CRB 031 l.50 */
+export const minutesDeLUsage = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): number | undefined =>
+  ficheDObjetPorte(item, resolveTrapping)?.minutesDUsage;
+
+/** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce, et un usage de plusieurs minutes
+ *  (`minutesDeLUsage`) se joue, hors combat. */
 export function isConsumable(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping, cat) !== undefined;
+  return !seDepece(item, resolveTrapping) && minutesDeLUsage(item, resolveTrapping) === undefined && consommableDe(item, resolveTrapping, cat) !== undefined;
 }
 
 /** La durée en minutes des effets durables d'un consommable, au plus bas nulle, dont les dés se lient à la prise ;

@@ -153,6 +153,15 @@ describe('références narratives des Effects — résolues au parse du projet',
     ]);
   });
 
+  it('`mene` d’un indice : un lieu de la carte du projet, ou refusé, nommé (#4277)', () => {
+    const vers = (id: string) => projet({
+      narratif: narratif({ documents: [LETTRE], indices: [{ ...INDICE, mene: { id } }] }),
+      worldMap: { id: 'carte', label: 'Carte', places: [{ id: 'moulin', label: 'Le moulin', pos: { x: 0, y: 0 }, scene: { id: 'scene-1' } }], routes: [] },
+    });
+    expect(fautes(vers('moulin'))).toEqual([]);
+    expect(fautes(vers('lieu-fantome'))).toEqual([expect.stringContaining('mène à')]);
+  });
+
   it('`indiceId` pendant sous l’`onVictory` d’une RENCONTRE : refusé à son chemin complet', () => {
     const embuscade = { id: 'embuscade', onVictory: { kind: 'effet', effet: { type: 'revealClue', indiceId: 'ind-fantome' } } };
     expect(fautes(projet({ scenes: [scene({ encounters: [embuscade] })] }))).toEqual([

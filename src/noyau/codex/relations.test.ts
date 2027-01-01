@@ -169,7 +169,7 @@ describe('relations — graphe inverse id-based', () => {
 describe('auto-liage du vocabulaire de la bibliothèque', () => {
   const source = { book: 'livre-de-test-auto-liage', page: 1 };
   const competence = { type: 'skills', acces: 'base', characteristic: 'force', desc: 'Compétence de test.', source } as const;
-  const talent = { type: 'talents', max: null, test: null, source } as const;
+  const talent = { type: 'talents', max: null, source } as const;
   const trait = { type: 'traits', desc: 'Trait de test.', source } as const;
   const bibliotheque = {
     [fichierDesCompetences]: [

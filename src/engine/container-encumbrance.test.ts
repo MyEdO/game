@@ -5,7 +5,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { totalEncumbrance } from './items/charge';
-import { containerFillEnc, canStow, defaultContainerFor } from './items/rangement';
+import { canStow, defaultContainerFor } from './items/rangement';
+import { containerFillEnc, mainsDesContenants } from './items/contenants';
+import { sePorteAReception } from './items/port';
+import { equipConflicts } from './items/armesDuPorteur';
+import { casesDeMain } from './items/lots';
+import { cannotWieldTwoHanded } from './trauma';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant, ItemInstance } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
 
@@ -72,6 +78,36 @@ describe('Encombrement — CONTENANTS : LDB 64 l.5', () => {
     expect(canStow(mk([sac, objet]), objet, 'inconnu')).toBe(false);
     const nonSac = item({ uid: 'nonSac', enc: 1 }); // pas de container
     expect(canStow(mk([nonSac, objet]), objet, 'nonSac')).toBe(false);
+  });
+});
+
+describe('Contenants portés, ou tenus à la main : LDB 64 l.25-36 ; CRB 088 l.23-41', () => {
+  const cat = catalogueDuProcessus();
+  const lest = (enc: number, uid = 'lest') => item({ uid, enc, inside: 'sac' });
+  const sacAMain = item({ uid: 'sac', enc: 3, container: { capacity: 6, mains: 1, mainsPlein: 2 } });
+
+  it('au dos, un sac pèse 1 de moins et prend la place du sac déjà porté là, non celle de la bandoulière', () => {
+    const auDos = item({ uid: 'dos', enc: 2, equipped: true, container: { capacity: 4, porte: 'dos' } });
+    const enBandouliere = item({ uid: 'bandouliere', enc: 1, equipped: true, container: { capacity: 2, porte: 'bandouliere' } });
+    const neuf = item({ uid: 'neuf', enc: 2, container: { capacity: 4, porte: 'dos' } });
+    expect(sePorteAReception(neuf)).toBe(true);
+    expect(sePorteAReception(sacAMain)).toBe(false);
+    expect(totalEncumbrance(mk([auDos, enBandouliere]))).toBe(1);
+    expect(equipConflicts(mk([auDos, enBandouliere, neuf]), neuf, cat).map((i) => i.uid)).toEqual(['dos']);
+  });
+
+  it('un sac à la main ne prend de main que garni, deux une fois plein', () => {
+    const mains = (...dedans: ItemInstance[]) => mainsDesContenants(mk([sacAMain, ...dedans]), cat);
+    expect([mains(), mains(lest(1)), mains(lest(5)), mains(lest(6))]).toEqual([0, 1, 1, 2]);
+  });
+
+  it('garni, il ôte la main secondaire et l’arme à deux mains ; plein, les deux mains', () => {
+    const cases = (...dedans: ItemInstance[]) => { const c = mk([sacAMain, ...dedans]); return [casesDeMain(c, cat).main, casesDeMain(c, cat).secondaire, cannotWieldTwoHanded(c, cat)]; };
+    expect([cases(), cases(lest(1)), cases(lest(6))]).toEqual([[true, true, false], [true, false, true], [false, false, true]]);
+  });
+
+  it('un objet reçu ne s’y range jamais seul', () => {
+    expect(defaultContainerFor(mk([sacAMain]), item({ uid: 'n', enc: 1 }), cat)).toBeNull();
   });
 });
 

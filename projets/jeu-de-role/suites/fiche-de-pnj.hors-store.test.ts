@@ -7,8 +7,8 @@ import type { Combatant } from '../../../src/engine/types';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { ficheDuPorteur } from '../../../src/noyau';
 import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { diligenceCampaign } from '../campagnes';
@@ -20,7 +20,7 @@ const preset = (id: string) => paquet.narratif!.presetsPnj!.find((p) => p.id ===
 function devant(sceneId: string, id: string, ent: object = {}) {
   const banc = ouvrirLeBanc({ desFixes: false });
   banc.getState().fixerLeGroupe([{ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Un', seed: 1 }), id: 'h-1' } as Combatant]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), sceneId)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, sceneId)).toBeNull();
   banc.setState((s) => {
     const scene = { ...s.scene!, entities: s.scene!.entities.map((e) => (e.id === id ? { ...e, ...ent } : e)) };
     const { pos } = scene.entities.find((e) => e.id === id)!;

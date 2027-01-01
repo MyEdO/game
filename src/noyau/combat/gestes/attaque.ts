@@ -49,9 +49,9 @@ import {
 } from '../../../engine/conditions';
 import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
-import { preemptShooterIds } from '../../targeting';
+import { tireursAppeles } from '../../targeting';
 import { inBattleId } from '../../monde/combatants';
-import { refusDuTirRapide, viserAuRang } from '../tirsPreventifs';
+import { coupDuTirRapide, refusDuTirRapide, viserAuRang } from '../tirsPreventifs';
 import type { AttaqueDue } from '../../pendings/attaque';
 import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
@@ -73,7 +73,7 @@ import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
 import { ACTION_GATES } from '../../actionRegistry';
-import { refusHorsDEtatDAgir } from '../../refusDuTour';
+import { refusDeTirerAvantLeRound, refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
 import { elanAuPlafond, skillAdvantageCap } from '../../../engine/skillCombatApps';
 import { libelleDElan } from '../../../engine/elan';
@@ -84,6 +84,7 @@ import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { refermer } from '../../stateFields';
 
 /** Les gestes d'attaque : ce qui s'arme, se vise et se frappe. */
 export function gestesDAttaque(get: Get, set: Set) {
@@ -107,7 +108,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const battle = garanti(get().battle, active.id, 'combat de l’attaque armée');
       const armee = aTenir ? 'poste' : attaqueId;
       const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
-      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
+      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, ...refermer('pendingSiegeAim') });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.33/35) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === armee) {
@@ -218,22 +219,17 @@ export function gestesDAttaque(get: Get, set: Set) {
     // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative : la visée armée
     // prend sa cible, puis la boucle (`tirsPreventifs`) la rappelle pour le jet ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
-      const battle = get().battle;
-      if (!battle || attaqueEnCours(get()) || !preemptShooterIds(get).includes(heroId)) return;
-      const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
+      const { battle, catalogue: cat } = get();
+      const hero = tireursAppeles(get()).find((c) => c.id === heroId);
       const target = inBattleId(battle, targetId);
-      if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
+      if (!battle || attaqueEnCours(get()) || !hero || !target || !peutPrendrePourCible(hero, target, cat)) return;
       // Cible VALIDE seulement — sinon on N'OUVRE PAS la modale (le tir résolu hors-tour heurterait la cascade). Le refus se
       // DIT au point du geste (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
-      const refus = refusDuTirRapide(get, hero, target);
+      const refus = refusDeTirerAvantLeRound(battle, hero, cat) ?? refusDuTirRapide(get, hero, target);
       if (refus) return void refuserGeste(get, set, refus);
       if (get().preemptAiming === heroId) return viserAuRang(get, set, targetId);
-      const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
+      const tir = coupDuTirRapide(get, hero, target);
       if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
-      // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans
-      // avancer le tour et épuise son tour normal (`resoudreLeCoup`).
-      // `tirImmobile: true` : l'interruption est un tir IMMOBILE d'office (elle coûte le Mouvement du tour) → pas
-      // de pénalité « Tir en bougeant » (LDB 14), qui n'aurait aucun sens hors du tour du tireur.
       openAttackCascade(get, set, tir, t('fenetre.tirRapide'), 'action/tirer');
     },
     // ── Action Viser : sur la cible au choix quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 ──

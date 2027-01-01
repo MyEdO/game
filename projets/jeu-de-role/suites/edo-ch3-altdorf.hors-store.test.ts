@@ -1,0 +1,303 @@
+/**
+ * Chapitre 3 (EDO 20 à EDO 28) sur le paquet RÉEL, joué de la descente de diligence au départ du Bérébéli : la place, la rue aux
+ * Cent Tavernes, la soirée au Batelier dans ses issues, la filature. Aucune donnée de fixture : la campagne committée est le sujet. #687
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { effectiveTalents } from '../../../src/engine/talentsPossedes';
+import { toBrass } from '../../../src/engine/money';
+import { documentDAuteur } from '../../../src/noyau/banc.testkit';
+import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import {
+  abattre, aller, banc, cachee, dialogue, duo, entite, gagnes, get, heros, jouerLaCampagne, lancer, objectifs,
+  offertes, parler, px, repondre, suivre, tomber,
+} from '../../../src/noyau/campagneJouee.testkit';
+import { diligenceCampaign } from '../campagnes';
+
+jouerLaCampagne(diligenceCampaign);
+
+const PLACE = 'altdorf-konigsplatz', RUE = 'altdorf-cent-tavernes', QUAIS = 'altdorf-quais';
+
+const arriver = (scene: string, flags: Record<string, true> = {}, membres = duo()) => lancer(membres, scene, flags);
+
+describe('la Königsplatz (EDO 20 à EDO 24)', () => {
+  const descendre = () => { aller(18, 7); suivre('suite', 'suite', 'fin'); };
+  const cortege = () => { aller(20, 12); expect(dialogue()).toBe('edo-ch3-cortege'); suivre('regarder', 'fin', 'fin'); };
+
+  it('le soir tombe sur l’arrivée ; le chapitre 1 se clôt et ses objectifs s’effacent (EDO 21 l.17)', () => {
+    arriver(PLACE);
+    aller(18, 7);
+    expect([dialogue(), get().flags['edo-ch1-clos'], objectifs()]).toEqual(['edo-ch3-altdorf', true, []]);
+    expect(Math.floor((get().gameTime / 60) % 24)).toBe(20);
+    expect([entite('gunnar-a-altdorf'), entite('dame-isolde-a-altdorf')].map(Boolean)).toEqual([true, false]);
+  });
+
+  it('qui a pris une place aux Quatre Saisons descend avec Dame Isolde', () => {
+    arriver(PLACE, { 'edo-ch2-places-aux-quatre-saisons': true });
+    aller(18, 7);
+    expect([entite('gunnar-a-altdorf'), entite('dame-isolde-a-altdorf')].map(Boolean)).toEqual([false, true]);
+  });
+
+  it('le Sixième Sens se tait dans la ville, sauf pour un lanceur de sorts (EDO 21 l.26)', () => {
+    const avec = (h: ReturnType<typeof heros>) => ({ ...h, talents: [...h.talents, { talentId: 'sixieme-sens', times: 1 }] });
+    arriver(PLACE, {}, [avec(heros('Un', 1, 'voleur')), avec(heros('Deux', 2, 'sorcier'))] as never);
+    aller(18, 7);
+    get().avancerLeTemps(5);
+    draineCascade(banc.getState);
+    expect(get().party.map((h) => effectiveTalents(h).some((t) => t.talentId === 'sixieme-sens'))).toEqual([false, true]);
+  });
+
+  it('l’Empereur passe, le cortège s’en va, un sac disparaît', () => {
+    arriver(PLACE);
+    descendre();
+    aller(20, 12);
+    expect([cachee('double-de-l-empereur'), get().flags['edo-ch3-double-de-l-empereur-vu']]).toEqual([false, true]);
+    suivre('regarder', 'fin', 'fin');
+    expect([entite('double-de-l-empereur'), entite('soldat-du-1er-1'), dialogue()]).toEqual([undefined, undefined, 'edo-ch3-vol']);
+  });
+
+  it('trois Tests réussis rattrapent le voleur ; intimidé, il lâche le sac : 5 PX', () => {
+    arriver(PLACE);
+    descendre(); cortege();
+    const avant = px();
+    repondre('courir');
+    expect(dialogue()).toBe('edo-ch3-voleur-rattrape');
+    repondre('intimider');
+    expect([dialogue(), gagnes(avant), entite('voleur-de-bagage')]).toEqual(['edo-ch3-voleur-lache', [5, 5], undefined]);
+  });
+
+  it('le voleur lâche le sac à la première blessure', () => {
+    arriver(PLACE);
+    descendre(); cortege();
+    repondre('courir');
+    repondre('frapper');
+    abattre('voleur-de-bagage');
+    expect([dialogue(), get().flags['edo-ch3-sac-rendu']]).toEqual(['edo-ch3-voleur-lache', true]);
+  });
+
+  it('un faux pas, et la foule se referme', () => {
+    arriver(PLACE);
+    descendre(); cortege();
+    repondre('courir', 100);
+    expect([dialogue(), get().flags['edo-ch3-sac-rendu'], entite('voleur-de-bagage')]).toEqual(['edo-ch3-voleur-perdu', undefined, undefined]);
+  });
+
+  it('le signe reste sans réponse, l’homme trapu emmène les deux inconnus, puis Josef hèle le Riverain (EDO 24 l.5-25)', () => {
+    arriver(PLACE);
+    descendre(); cortege();
+    repondre('laisser');
+    aller(20, 20);
+    suivre('rien', 'gratter', 'rien', 'fin', 'observer');
+    repondre('fin');
+    expect([get().flags['edo-ch3-adolphus-vu'], entite('homme-trapu'), entite('homme-a-l-oreille')]).toEqual([true, undefined, undefined]);
+    aller(20, 25);
+    get().fenetreChoisir('designationHeros', 'heros', get().party[1].id);
+    expect(documentDAuteur(get())?.documentId).toBe('edo-document-5-josef-quartjin');
+    get().fenetreFermer('document');
+    suivre('suite', 'hommes', 'retour', 'auberge', 'venir');
+    expect([get().scene!.id, objectifs()]).toEqual([RUE, ['edo-ch3-batelier']]);
+  });
+
+  it('explorer la ville tourne court : trois rues, six morts (EDO 21 l.9)', () => {
+    arriver(PLACE, { 'edo-ch3-adolphus-vu': true, 'edo-ch3-vol-fini': true });
+    descendre();
+    for (const suite of [['suite', 'toits', 'fin'], ['fin'], ['fin'], ['fin']]) {
+      banc.setState({ dialogue: null });
+      aller(5, 16); aller(2, 16);
+      expect(dialogue()).toBe('edo-ch3-rues');
+      suivre(...suite);
+    }
+    expect(get().flags['edo-ch3-ville-3']).toBe(true);
+  });
+});
+
+describe('la rue aux Cent Tavernes (EDO 24, EDO 25)', () => {
+  it.each([['silence', 'spectacle', undefined], ['presser', 'mort', true]] as const)('le prédicateur, qu’on réponde %s', (geste, noeud, mort) => {
+    arriver(RUE);
+    aller(9, 20);
+    suivre('ecouter', 'reculer', geste);
+    expect(get().dialogue?.nodeId).toBe(noeud);
+    repondre('fin');
+    expect([get().flags['edo-ch3-predicateur-mort'], !!entite('predicateur')]).toEqual([mort, !mort]);
+  });
+
+  it('les gardes au taureau ne parlent du prince qu’à qui a lu l’affiche', () => {
+    arriver(RUE);
+    aller(11, 32);
+    parler('garde-au-taureau-1');
+    expect(offertes()).toEqual(['fin']);
+    arriver(RUE, { 'edo-ch1-affiche-lue': true });
+    aller(11, 32);
+    parler('garde-au-taureau-1');
+    suivre('annonce', 'fin');
+    expect(get().flags['edo-ch3-prince-parti']).toBe(true);
+  });
+
+  it('le bas de la rue mène aux quais', () => {
+    arriver(RUE);
+    aller(9, 39);
+    expect(get().scene!.id).toBe(QUAIS);
+  });
+});
+
+describe('la soirée au Batelier (EDO 26)', () => {
+  const NOBLES = ['jacob-von-katzenreik', 'georges-von-ostbrun', 'arwin', 'franka', 'gorrof', 'miltrud'];
+  /** Du seuil de l'auberge au verre que Georges rend sur l'un des héros. */
+  function jusquAuVaEtVient(choix = 'passagers'): void {
+    arriver(QUAIS);
+    aller(10, 12);
+    repondre('fin');
+    aller(13, 10);
+    parler('josef-au-batelier');
+    suivre('noblesse', 'retour', 'universite', 'retour', 'batelier', 'retour', 'offre', 'lire');
+    get().fenetreFermer('document');
+    repondre(choix);
+    suivre('finir', 'fin');
+    expect(cachee('max-ernst')).toBe(false);
+    parler('josef-au-batelier');
+    repondre('bouteille');
+    expect(NOBLES.filter(cachee)).toEqual([]);
+    suivre('suite', 'suite');
+    expect(dialogue()).toBe('edo-ch3-henri-suite');
+  }
+  const etat = () => ['edo-ch3-max-battu', 'edo-ch3-max-vainqueur', 'edo-ch3-max-evite', 'edo-ch3-soiree-finie'].filter((f) => get().flags[f]);
+  beforeEach(() => jusquAuVaEtVient());
+
+  it('qui a dormi en ville retrouve Josef au soir du lendemain (EDO 24 l.19, EDO 26 l.9)', () => {
+    arriver(QUAIS, { 'edo-ch3-lendemain': true });
+    aller(10, 12);
+    expect([dialogue(), Math.floor((get().gameTime / 60) % 24)]).toEqual(['edo-ch3-salle', 20]);
+  });
+
+  it('un héros au hasard est trempé (EDO 26 l.57)', () => {
+    expect(get().party.filter((h) => h.activeEffects?.some((e) => e.effectId === 'asperge-d-alcool'))).toHaveLength(1);
+  });
+
+  it('rester assis finit la soirée sans un coup (EDO 26 l.63)', () => {
+    repondre('asseoir');
+    expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-evite', ['edo-ch3-max-evite', 'edo-ch3-soiree-finie'], null]);
+  });
+
+  it('qui lit la salle voit Max surveiller les gardes, et peut le lui dire (EDO 26 l.59)', () => {
+    repondre('salle');
+    expect(dialogue()).toBe('edo-ch3-intuition');
+    suivre('fin', 'lever', 'engage', 'asseoir', 'taire');
+    expect(etat()).toEqual(['edo-ch3-max-evite', 'edo-ch3-soiree-finie']);
+  });
+
+  it('Max battu à la rixe se relève et s’en va : 10 PX, et l’on ne paie plus à boire (EDO 26 l.65)', () => {
+    const avant = px();
+    suivre('lever', 'frapper');
+    expect(get().battle?.coupsRetenus).toBe(true);
+    abattre('max-ernst');
+    expect([dialogue(), etat(), gagnes(avant), entite('max-ernst')]).toEqual(['edo-ch3-apres-victoire', ['edo-ch3-max-battu', 'edo-ch3-soiree-finie'], [10, 10], undefined]);
+    repondre('fin');
+    aller(10, 5);
+    parler('una-muhlmauer');
+    expect(offertes()).toEqual(['verre-offert', 'fin']);
+  });
+
+  it('battu, le groupe se relève parmi ceux que Max a eus avant lui (EDO 26 l.65)', () => {
+    suivre('lever', 'frapper');
+    tomber();
+    expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-defaite', ['edo-ch3-max-vainqueur', 'edo-ch3-soiree-finie'], null]);
+    expect(get().party.every((h) => h.wounds.current > 0 && !h.dead)).toBe(true);
+  });
+
+  it('qui dégaine se retrouve sur le quai avec tous les étrangers (EDO 28 l.93-95)', () => {
+    suivre('lever', 'degainer', 'fin');
+    expect([get().scene!.id, get().partyPos.y, etat()]).toMatchObject([QUAIS, 15, ['edo-ch3-soiree-finie']]);
+  });
+
+  it('dehors, les nobles se paient par leurs gardes, et Max se tue sans gloire (EDO 26 l.63-67)', () => {
+    suivre('asseoir', 'fin');
+    aller(19, 17);
+    parler('jacob-von-katzenreik');
+    repondre('attaquer');
+    abattre('arwin', 'franka', 'gorrof', 'miltrud');
+    expect([dialogue(), NOBLES.filter((id) => entite(id))]).toEqual(['edo-ch3-nobles-en-fuite', []]);
+    repondre('fin');
+    const avant = px();
+    aller(5, 18);
+    parler('max-ernst');
+    repondre('tuer');
+    abattre('max-ernst');
+    expect([dialogue(), gagnes(avant)]).toEqual(['edo-ch3-max-mort', [5, 5]]);
+  });
+
+  it('s’engager ouvre la carrière de Batelier sans PX et vaut 2/- par jour (EDO 26 l.11-13)', () => {
+    arriver(QUAIS);
+    aller(10, 12);
+    repondre('fin');
+    aller(13, 10);
+    parler('josef-au-batelier');
+    suivre('offre', 'suite');
+    const avant = px(), bourse = () => toBrass(partyMoneyTotal(get)), riche = bourse();
+    get().fenetreChoisir('dialogue', 'reponse', 'embarquer');
+    draineCascade(banc.getState, 50, undefined, (e) => (e.kind === 'volontaireDeFlux' ? (e.actorId === 'h-1' ? 'oui' : 'non') : undefined));
+    expect([dialogue(), get().party.map((h) => h.career), gagnes(avant)]).toEqual(['edo-ch3-josef-topela', ['batelier', 'soldat'], [10, 10]]);
+    banc.setState({ dialogue: null });
+    get().avancerLeTemps(2 * 24 * 60);
+    draineCascade(banc.getState);
+    expect(bourse() - riche, 'deux jours de gages, un seul engagé').toBe(48);
+  });
+
+  it('au Sixième Sens, la filature se dit sans un jet (EDO 26 l.71)', () => {
+    get().party.forEach((h, i) => { if (!i) banc.setState({ party: get().party.map((m) => (m.id === h.id ? { ...m, talents: [...m.talents, { talentId: 'sixieme-sens', times: 1 }] } : m)) as never }); });
+    suivre('asseoir', 'fin');
+    aller(13, 10);
+    parler('josef-au-batelier');
+    suivre('partir', 'suite');
+    expect(dialogue()).toBe('edo-ch3-malaise');
+  });
+
+  describe('des projectiles dans la nuit (EDO 26 l.71-85)', () => {
+    const rentrer = (de = 1) => { suivre('asseoir', 'fin'); aller(13, 10); parler('josef-au-batelier'); repondre('partir'); repondre('suite', de); };
+
+    it.each([['attendre', 'edo-ch3-abattus-sous-vos-yeux'], ['semer', 'edo-ch3-abattus-sur-la-passerelle'], ['ignorer', 'edo-ch3-abattus-au-bateau']] as const)('suivi, %s : les deux hommes meurent (%s)', (geste, suite) => {
+      rentrer();
+      expect(dialogue()).toBe('edo-ch3-pas');
+      suivre('suite', geste);
+      expect([dialogue(), cachee('cadavre-poursuivant-1')]).toEqual([suite, false]);
+    });
+
+    it('qui n’entend rien les découvre en montant à bord', () => {
+      rentrer(100);
+      expect(dialogue()).toBe('edo-ch3-abattus-au-bateau');
+    });
+
+    it.each([['attendre', 'carreaux', 'n'], ['semer', 'plaies', 'repris']] as const)('les carreaux, %s : vus tomber, ils se nomment sans un jet ; semés, le tireur les a repris (EDO 26 l.79-81)', (geste, reponse, noeud) => {
+      rentrer();
+      suivre('suite', geste, 'fin');
+      const corps = entite('cadavre-poursuivant-1')!.pos;
+      aller(corps.x, corps.y + 1);
+      get().jouerAction('cadavre-poursuivant-1', 'fouiller');
+      expect(offertes()).not.toContain(reponse === 'plaies' ? 'carreaux' : 'plaies');
+      repondre(reponse);
+      expect([dialogue(), get().dialogue?.nodeId]).toEqual(['edo-ch3-carreaux', noeud]);
+    });
+
+    it('leurs poches, leurs plaies, leur tatouage ; puis le Bérébéli part à l’aube (EDO 26 l.81-85)', () => {
+      rentrer();
+      suivre('suite', 'ignorer', 'fin');
+      aller(28, 20);
+      const bourse = () => JSON.stringify(partyMoneyTotal(get)), avant = bourse();
+      get().jouerAction('cadavre-poursuivant-1', 'fouiller');
+      repondre('plaies');
+      expect(dialogue()).toBe('edo-ch3-carreaux');
+      repondre('fin');
+      get().jouerAction('cadavre-poursuivant-1', 'fouiller');
+      suivre('fouiller');
+      get().fenetreFermer('butin');
+      expect(bourse()).not.toBe(avant);
+      if (get().dialogue) suivre('retour', 'fond', 'retour', 'fin');
+      const avantPx = px();
+      aller(29, 20);
+      parler('josef-au-batelier');
+      repondre('dormir');
+      draineCascade(banc.getState);
+      expect([dialogue(), get().flags['edo-ch3-clos'], objectifs()]).toEqual(['edo-ch3-aube', true, ['edo-ch3-weissbruck']]);
+      expect(gagnes(avantPx), 'nobles non attaqués et départ').toEqual([15, 15]);
+    });
+  });
+});

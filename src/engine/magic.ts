@@ -62,7 +62,7 @@ import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas
 import { traitCapability } from './traits/dispatch';
 import { isHeld, itemCapability, objetsAuMonde } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
-import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonusDe, effectiveArmourAt } from './characteristics';
 import type { OpsCtx } from './ops/contexte';
 import { skillDRBonusLines, offTerrainTestDRLines, charDRBonusOf, drDesEffetsDansLaCible } from './ops/passifs';
 import type { FormuleSansTirage } from './ops/formules';
@@ -1994,7 +1994,7 @@ export function resolveMagicMissile(
 export function degatsDuProjectile(
   caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat))
+  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonusDe(caster, 'force-mentale', undefined, cat)
     + (source === 'miracle' ? bonusDeMiracle(caster, 'degatsDeMiracle', cat) : 0);
 }
 
@@ -2274,7 +2274,7 @@ export const focalisationCritiqueImparfaite = (cat: Catalogue = catalogueDuProce
 /** DR accumulé après une Focalisation Critique (`critiqueDeFocalisation`). LDB 46 l.139 ; VDM 10 l.145 ; CRB 070 l.63 */
 export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
   return critiqueDeFocalisation(cat) === 'bonus'
-    ? dr + bonus(effectiveChar(caster, 'force-mentale', cat))
+    ? dr + bonusDe(caster, 'force-mentale', undefined, cat)
     : Math.max(dr, ni);
 }
 

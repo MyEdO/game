@@ -26,7 +26,7 @@ const sort = (id: string, famille: Sort['famille'], domainId?: Sort['domain']): 
 type Bareme = NonNullable<NonNullable<Talent['combat']>['apprentissage']>;
 
 const talent = (id: string, label: string, castingKind: CastingKind, specsSource?: Talent['specsSource'], apprentissage?: Bareme): Talent => ({
-  id, type: 'talents', label, source: SOURCE, max: null, test: null, combat: { castingKind, ...(apprentissage ? { apprentissage } : {}) }, specsSource,
+  id, type: 'talents', label, source: SOURCE, max: null, combat: { castingKind, ...(apprentissage ? { apprentissage } : {}) }, specsSource,
 });
 
 const culte = (id: string, label: string, { blessings = [], miracles = [], chaosSpells }: Partial<Dieu>): Dieu =>

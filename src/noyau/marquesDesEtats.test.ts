@@ -28,7 +28,7 @@ const CATALOGUE = catalogueDeTest({
     action('focalisation', 'focaliserLeSort', { marqueVisuel: 'concentration' }),
     action('dissipation-sort', 'dissiperLeSort', { marqueVisuel: 'concentration' }),
   ],
-  'talents.json': [{ id: 'distraire', type: 'talents', label: 'Distraire', max: null, test: null, marqueCouleur: '#e8b830', marqueVisuel: 'sursaut', source: SOURCE }],
+  'talents.json': [{ id: 'distraire', type: 'talents', label: 'Distraire', max: null, marqueCouleur: '#e8b830', marqueVisuel: 'sursaut', source: SOURCE }],
   'rendus.json': [
     { id: 'sort-arcane', type: 'rendus', label: 'Arcane', couleur: '#9b7bff' },
     { id: 'sort-de-feu', type: 'rendus', label: 'Feu', couleur: '#ff6a2a' },
@@ -79,7 +79,7 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
 
   it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort', () => {
     const c = combattantDeTest({
-      id: 'c', aiming: true, defensiveStance: 'esquive', modeDeTouche: 'repousse',
+      id: 'c', aiming: true, defensiveStance: { id: 'esquive' }, modeDeTouche: 'repousse',
       focus: { spell: 'cauteriser', dr: 2 }, dispel: { spellId: 'cauteriser', spellCasterId: 'x', total: 1 },
     });
     const marques = marquesDuCombattant(c, { stances: { c: { dansLeTas: true } } }, personne, CATALOGUE);

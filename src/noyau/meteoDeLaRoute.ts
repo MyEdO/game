@@ -3,7 +3,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs/meteo';
 import { procedureDeLaVoie } from '../engine/coque';
 import { trouveDans } from '../engine/milieux';
-import { currentSeason, saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
+import { saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
 import type { EtatDeJeu } from './etat';
 import {
   lignee,

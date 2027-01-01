@@ -24,7 +24,7 @@ const CHAR = { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30,
 const cat = catalogueAvec({
   'creatures.json': [{ id: GLOBAL_CREATURE, type: 'creatures', label: 'Créature de fixture', titre: null, folder: 'Fixtures', appearance: { species: 'humain' }, char: CHAR, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE_DE_TEST }],
   'skills.json': [...LIVRE_DES_SPECS['skills.json'], { id: SAVANTE, type: 'skills', label: 'Compétence à spécialisations', characteristic: 'intelligence', acces: 'avancee', source: SOURCE_DE_TEST, specs: [{ id: 'au-tirage', label: 'Au tirage' }, { id: 'de-bloc', label: 'De bloc', pool: false }] }],
-  'talents.json': [...LIVRE_DES_SPECS['talents.json'], { id: PREDIT, type: 'talents', label: 'Talent qui prédit', max: 1, test: null, source: SOURCE_DE_TEST, destinee: { table: { id: 'tableau-des-destinees' }, succession: 'px' } }],
+  'talents.json': [...LIVRE_DES_SPECS['talents.json'], { id: PREDIT, type: 'talents', label: 'Talent qui prédit', max: 1, source: SOURCE_DE_TEST, destinee: { table: { id: 'tableau-des-destinees' }, succession: 'px' } }],
 });
 const lire = (document: unknown) => parseProject(document, cat);
 

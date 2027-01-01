@@ -295,8 +295,8 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const base = baseHoursPerDay(s.worldMap);
   const trajet = s.tourDeCampagne!.trajets[id]!;
   const route = joueSesRencontresDuJour(s, { compagnie: id }) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
-  for (const { heures } of tranches) {
-    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
+  for (const { rang, heures } of tranches) {
+    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, rang, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
     if (rencontres.length) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: rencontres });
     const { catalogue } = get();
     if (!fatigueSesVoyageurs(trajet.mode, catalogue)) continue;

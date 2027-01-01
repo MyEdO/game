@@ -146,6 +146,18 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     expect(faitsDe(propre)).toEqual([expect.objectContaining({ duree: { minutes: 60 } })]);
   });
 
+  it('`plus` d’un `charMod` se résout à la pose, passif d’un effet durable ou op lancée : la moitié d’une Sociabilité de 30, une fois pour toutes', () => {
+    const MOITIE: Formula = { times: { of: { parTranche: 2, of: { charOf: 'sociabilite' } }, facteur: -1 } };
+    const ctx = { auteurId: null, idNeuf: idsDeTest, label: 'Souillé' };
+    const sale = hero();
+    applyOps(sale, [{ op: 'effetDurable', effet: 'souille', sansEcheance: true, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: 0, plus: MOITIE }] }], ctx);
+    expect(sale.activeEffects![0].passive).toEqual([{ op: 'charMod', characteristic: 'sociabilite', mod: -15 }]);
+    sale.characteristics.sociabilite = 50;
+    expect(sale.activeEffects![0].passive).toEqual([{ op: 'charMod', characteristic: 'sociabilite', mod: -15 }]);
+    const lancee = applyOps(hero(), [{ op: 'charMod', characteristic: 'sociabilite', mod: -5, plus: MOITIE }], ctx);
+    expect(faitsDe(lancee)).toMatchObject([{ genre: 'effet', op: { op: 'charMod', characteristic: 'sociabilite', mod: -20 } }]);
+  });
+
   it('effets RETIRÉS (Dissipation, expiration, purge) → plus un seul passif du sort', () => {
     const c = lanceLeSort();
     removeActiveEffects(c, (e) => e.source?.id === SORT_ID, []);

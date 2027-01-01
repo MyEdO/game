@@ -71,7 +71,7 @@ const vivre = (id: string, label: string, capabilities?: VivreDuBanc['capabiliti
 function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
   return catalogueDeTest({
     'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
-    'talents.json': [{ id: 'brouet', type: 'talents', label: 'Brouet du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
+    'talents.json': [{ id: 'brouet', type: 'talents', label: 'Brouet du banc', source, max: 1, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
     'trappings.json': [
       vivre(RATION, 'Ration du banc', { isRations: true }),
       vivre('grimoire', 'Livre du banc'),

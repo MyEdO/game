@@ -38,7 +38,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
-import { finDeSaison } from '../engine/travelStages';
+import { finDeSaison } from '../engine/saisons';
 import { AVAILABILITIES, type ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest } from './testDeScene.testkit';

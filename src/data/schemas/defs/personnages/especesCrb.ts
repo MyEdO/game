@@ -8,6 +8,7 @@ import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { refOuSpec } from '../../grammaire/ref';
 import { avancement, talentDEspece } from '../../grammaire/avancement';
 import { traitInstanceSchema } from '../../grammaire/reference';
+import { physiqueProposeSchema } from '../../grammaire/documentDeRace';
 
 export const file = 'especesCrb.json';
 export const famille = 'entite';
@@ -34,6 +35,8 @@ const doc = document(
     traits: z.array(traitInstanceSchema).optional(),
     /** Optional Traits du profil, même forme que `traits` ; absent : aucun. CRB 102 l.13 ; #6003 */
     optionals: z.array(traitInstanceSchema).optional(),
+    /** Absent : les propositions de la race de l'espèce (`races.json`). CRB 006 l.21 ; CRB 008 l.45-51 */
+    physique: physiqueProposeSchema.optional(),
   },
   {
     movement: { label: 'Mouvement' },
@@ -45,6 +48,7 @@ const doc = document(
     talents: { label: 'Talents d’espèce', inverseCodex: { type: 'talent' } },
     traits: { label: 'Traits d’espèce' },
     optionals: { label: 'Traits facultatifs', hint: 'Variantes de l’espèce offertes à la création (règle `facultatifs-a-la-creation`)' },
+    physique: { label: 'Âge et apparence', hint: 'Ce que l’espèce propose au joueur qui les choisit ; absent, les tableaux de sa race' },
   },
   {
     codex: { keys: ['especesCrb'] },

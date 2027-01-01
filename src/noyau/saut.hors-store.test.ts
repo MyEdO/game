@@ -33,7 +33,7 @@ const LIVRE = {
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [{ id: 'saut', type: 'regles', label: 'Saut de fixture', desc: '', source: sourceDuCoeur('4e'),
     tests: [test('avec-elan', 'accessible'), test('sans-elan', 'intermediaire')],
     variants: [{ ...QUAND_5E, tests: [test('avec-elan', 'intermediaire', OU), test('sans-elan', 'intermediaire', OU)],
-      sautAuMouvement: { parDR: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } }] } as { id: string },
+      sautAuMouvement: { parDR: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5, rattrapage: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } } } }] } as { id: string },
   { id: 'viser', type: 'regles', label: 'Viser de fixture', desc: '', source: sourceDuCoeur('4e'), variants: [{ ...QUAND_5E, perdueATout: true }] } as { id: string }]),
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'actions', [{ id: 'saut', type: 'actions', label: 'Saut de fixture', icon: 'ressource/mouvement', surface: 'situation', gate: ['gouffre-a-sauter', 'saut-possible'],
     run: 'armerLIntention', intent: 'portee-saut', coutAction: 'action', rule: { id: 'saut', type: 'regle' }, source: sourceDuCoeur('4e'), rendu: null, variants: [{ ...QUAND_5E, coutDuCavalier: 'gratuit' }] } as { id: string }]),
@@ -137,6 +137,36 @@ describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà
     const c = auBord('5e', 2, { traits: [{ id: BOND }] });
     sauter(c, BORD + 3);
     expect(testOuvert(c.banc.getState())).toMatchObject({ requireSL: 0, difficulty: 'accessible' });
+  });
+
+  it('Bond passe ce qui s’interpose, une case où se poser, un corps, un mur : au 5e seul (CRB 115 l.37)', () => {
+    const ilot = gouffre(3), z1 = ilot.layers.find((l) => l.z === 1)!;
+    for (let y = 0; y < H; y++) { z1.tiles[y * L + BORD + 2] = 'plancher'; z1.height![y * L + BORD + 2] = 4; }
+    const mure: Scene = { ...gouffre(1), walls: [{ x: BORD, y: 3, side: 'E', z: 1 }] };
+    const arrivees = (coeur: Coeur, scene: Scene, traits: object[], movement = 4) => Object.keys(zone(
+      champ(coeur, [C('groupe', 'h', BORD, { traits, movement }), C('ennemis', 'e', scene === ilot ? BORD + 2 : L - 1)], scene)))
+      .map((k) => k.split(',').map(Number)).filter(([x, y]) => y === 3 && x > BORD).map(([x]) => x);
+    expect(arrivees('5e', ilot, [{ id: BOND }])).toContain(BORD + 4);
+    expect(arrivees('5e', ilot, [])).toEqual([]);
+    expect(arrivees('5e', mure, [{ id: BOND }])).toContain(BORD + 2);
+    expect(arrivees('5e', mure, [])).toEqual([]);
+    expect(arrivees('4e', mure, [{ id: BOND }], 12)).toEqual([]);
+    expect(arrivees('4e', gouffre(1), [{ id: BOND }], 12), 'témoin').toEqual([BORD + 2]);
+  });
+
+  it('raté à 0 DR, son compagnon au contact fait le Test qui le retient (CRB 032 l.21)', () => {
+    const c = champ('5e', [C('groupe', 'h', BORD), C('groupe', 'g', BORD, { pos: { x: BORD, y: 2, z: 1, h: 4 } }), C('ennemis', 'e', L - 1)], gouffre(1));
+    const imposer = (roll: number) => {
+      c.banc.getState().jetLancer('cascade', idDuTest(c.banc.getState()));
+      c.banc.getState().jetImposerLeResultat('cascade', roll, idDuTest(c.banc.getState()));
+      c.banc.getState().jetValider('cascade');
+    };
+    sauter(c, BORD + 2);
+    imposer(testOuvert(c.banc.getState())!.target! + 1);
+    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'g', difficulty: 'intermediaire' });
+    imposer(1);
+    draineCascade(() => c.banc.getState());
+    expect(c.ici('h').pos).toMatchObject({ x: BORD + 2, z: 1 });
   });
 
   it('l’Action prise : le saut est offert, refusé, et le clic ne le joue pas', () => {
@@ -310,13 +340,14 @@ describe('en exploration', () => {
 describe('l’IA saute par le geste du joueur', () => {
   /** Le tour de l'ennemi `e`, en `x`, le héros `h` loin de l'autre côté d'un gouffre d'une case : `e` à son premier geste,
    *  puis où il finit. */
-  function tour(coeur: Coeur, over: object, x = BORD, scene = gouffre(1)) {
-    const c = champ(coeur, [C('ennemis', 'e', x, over), C('groupe', 'h', L - 1, { aiControlled: true })], scene);
+  function tour(coeur: Coeur, over: object, x = BORD, scene = gouffre(1), graine?: number, autres: Combatant[] = []) {
+    const c = champ(coeur, [C('ennemis', 'e', x, over), C('groupe', 'h', L - 1, { aiControlled: true }), ...autres], scene);
+    if (graine !== undefined) seedBattleRng(graine);
     c.banc.setState({ facing: { h: 'O' } });
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
-    const premier = { x: c.ici('e').pos!.x, acted: c.b().acted };
+    const premier = { x: c.ici('e').pos!.x, acted: c.b().acted }, tombe = c.ici('e').pos!.z !== 1;
     c.banc.jusquA((s) => s.battle!.turn !== 0);
-    return { premier, x: c.ici('e').pos!.x };
+    return { premier, tombe, x: c.ici('e').pos!.x };
   }
   const AGILE = { characteristics: { ...CHARS, agilite: 95 } };
 
@@ -329,6 +360,22 @@ describe('l’IA saute par le geste du joueur', () => {
   it('au 5e : loin du bord, elle s’en approche ; au-dessus d’un gouffre sans fond, elle reste de son côté', () => {
     expect(tour('5e', AGILE, 0).x).toBeGreaterThan(0);
     expect(tour('5e', AGILE, BORD, gouffre(1, true)).x).toBeLessThanOrEqual(BORD);
+  });
+
+  it('au 5e : de Bond, elle franchit le gouffre qu’un mur barre (CRB 115 l.37)', () => {
+    const mure: Scene = { ...gouffre(1), walls: Array.from({ length: H }, (_, y) => ({ x: BORD, y, side: 'E' as const, z: 1 })) };
+    expect(tour('5e', { ...AGILE, traits: [{ id: BOND }] }, BORD, mure).x).toBeGreaterThanOrEqual(BORD + 2);
+    expect(tour('5e', AGILE, BORD, mure).x).toBeLessThanOrEqual(BORD);
+  });
+
+  it('au 5e : un des siens au contact peut la rattraper (CRB 032 l.21)', () => {
+    const complice = (agilite: number) => () => [C('ennemis', 'f', BORD, { pos: { x: BORD, y: 2, z: 1, h: 4 }, aiControlled: true, characteristics: { ...CHARS, agilite } })];
+    const graines = Array.from({ length: 20 }, (_, i) => i + 1);
+    const chutes = (autres: () => Combatant[]) => graines.filter((g) => tour('5e', { characteristics: { ...CHARS, agilite: 60 } }, BORD, gouffre(1), g, autres()).tombe);
+    const seule = chutes(() => []), aidee = chutes(complice(95)), malAidee = chutes(complice(5));
+    expect(seule.length).toBeGreaterThan(0);
+    expect(aidee.length).toBeLessThan(seule.length);
+    expect(malAidee.length, 'le Test du complice se jette').toBeGreaterThan(aidee.length);
   });
 
   it.each([4, 6])('au 4e, M %i : la réussite seule n’en couvre aucun, elle reste de son côté', (movement) => {

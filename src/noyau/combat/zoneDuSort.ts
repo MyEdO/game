@@ -36,7 +36,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { mountOf } from '../mount';
 import { trajetSubi } from '../monde/lineOfSight';
 import { bordQuiSepare } from '../monde/shipPostes';
-import { pushAway, sensDepuis } from '../monde/path';
+import { pushAway, sensDepuis } from '../monde/projection';
 import type { Pt } from '../monde/path';
 import { poseEn } from '../monde/poseDuCorps';
 import { distanceEntre } from '../../engine/grid';

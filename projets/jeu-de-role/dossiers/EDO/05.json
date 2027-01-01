@@ -1,0 +1,1388 @@
+{
+  "lecture": {
+    "date": "2026-12-30",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "En arrivant à Bögenhafen, les héros découvrent que réclamer l'héritage n'est pas aussi simple qu'il le paraît et doivent survivre au piège mortel tendu par un chasseur de primes.",
+      "ref": [
+        "EDO 37 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Avant de mener la partie, terminer la lecture du livre pour se familiariser avec la ville et les événements qui vont s'y dérouler.",
+      "ref": [
+        "EDO 38 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "La carte de Bögenhafen pour le MJ, qui porte des lieux supplémentaires à découvrir, est prévue pour n'être utilisée que par le MJ. La carte des joueurs leur sert à se repérer.",
+      "ref": [
+        "EDO 38 l.11"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Si l'on craint que les Personnages partent avec Josef et passent à côté de l'aventure, Josef part sans les prévenir.",
+      "ref": [
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "La fouille du corps du chasseur de primes fournit la lettre de « Q.F. » (Document 7). Si les Personnages ne veulent pas toucher le cadavre, un coin de la lettre reste visible hors d'une botte : l'élément leur reste accessible.",
+      "ref": [
+        "EDO 39 l.59"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "À ce stade, les Personnages ignorent comment et pourquoi le chasseur de primes est mort. Ils pourront peut-être le découvrir plus tard.",
+      "ref": [
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "PX à donner en plus des PX habituels : 5-10 points chacun pour avoir évité l'attaque d'Adolphus Kuftsos ou y avoir survécu, et 20 points chacun pour l'avoir vaincu.",
+      "ref": [
+        "EDO 40 l.7",
+        "EDO 40 l.9",
+        "EDO 40 l.10"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Une fois le calme revenu, les Personnages sont toujours coincés dans le bâtiment et doivent trouver un moyen d'en sortir ; le livre garantit l'issue, portes et fenêtres pouvant être défoncées assez facilement.",
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Arrivée du Bérébéli à l'appontement Haagen, bruits de réjouissance de la Schaffenfest et paie de Josef",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage de « L'arrivée à Bögenhafen » ne dit la scène obligatoire ou optionnelle : « Le Bérébéli fait escale à l'appontement Haagen ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Josef part chez Ruggbroder et propose d'aller voir la Schaffenfest",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; les conditionnels ne portent que sur la suite du voyage de Josef.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 38 l.17",
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Se rendre à Garten Weg et jauger la ruelle délabrée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La description de Garten Weg et le Test proposé ne sont qualifiés ni d'obligatoires ni d'optionnels.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.5",
+        "EDO 39 l.7"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "L'impasse : bâtiment abandonné, enquête de quartier et Palais de Justice (si Adolphus est mort sans associé)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (« Si Adolphus est mort à Weissbruck, et qu'il n'a pas d'associé »), sans qualification d'obligation ou d'option.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Chez « Lock, Stock et Barl » : le jeune employé accueille « Herr Lieberung » et emporte les documents",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (« Si Adolphus s'est enfui, ou s'il a un partenaire »), sans qualification d'obligation ou d'option.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.15",
+        "EDO 39 l.17",
+        "EDO 39 l.19"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le piège se referme : volets fermés et verrous mis",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages sont pris au piège ! » ; aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.45"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "La sommation du chasseur de primes à travers la porte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la sommation ; le texte laisse seulement une pause aux Personnages pour évaluer leurs options.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.49",
+        "EDO 39 l.51",
+        "EDO 39 l.53"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Hurlements et bruits de déchirement dehors, puis le calme",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« un bruit terrible se fait entendre à l'extérieur » ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.53"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Sortir du bâtiment verrouillé",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les Personnages « doivent trouver un moyen d'en sortir » : contrainte de situation, sans qualification de la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Le cadavre mutilé dans l'allée et la lettre de « Q.F. »",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Découverte conditionnée à un coup d'œil dans l'allée (« Si les Personnages jettent un œil »), sans qualification d'obligation ou d'option.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 39 l.55",
+        "EDO 39 l.57",
+        "EDO 39 l.59"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "La présentation de ville de l'Annexe 1 peut servir dès que le MJ souhaite présenter une ville de ce type, dans cette campagne ou une autre.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 38 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les Personnages réagissent comme ils l'entendent à leurs découvertes ; le MJ improvise la réponse, même à des décisions inattendues.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 38 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Josef continue à voyager avec les Personnages (rendez-vous à la foire ou sur le chaland) ou part un ou deux jours plus tard, au choix du MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Si le MJ craint que les Personnages suivent Josef, celui-ci part sans les prévenir.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "L'identité des membres du Conseil Intérieur autres que Steinhäger et Magirius n'a pas d'importance, sauf si le MJ en décide autrement.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 39 l.37"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Le MJ peut placer un autre personnage que Teugen à la tête de l'Ordo Septenarius pour préserver la surprise des joueurs.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 39 l.63"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Candidats de remplacement : Steinhäger, Magirius, le juge Richter (qui feint alors la maladie, dissimule le temple et déplace le lieu du rituel), Ruggbroder avec un homme de paille, ou un marchand inconnu d'une famille mineure.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 39 l.65"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Johannes Teugen peut n'être qu'un marchand talentueux et innocent, dont le succès a poussé les autres marchands à se regrouper.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 39 l.67"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Le chef de l'Ordo pourrait vouloir faire accuser Teugen. La mort de Karl Teugen a pu faire partie de ce plan, ou être une mort naturelle simplement exploitée.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDO 39 l.69"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Un MJ audacieux peut utiliser ces idées et d'autres pour confronter les Personnages à un vaste éventail de suspects, avec peu de temps avant le rituel.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 39 l.71"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "La vérité sur la mort du chasseur de primes pourra peut-être être découverte plus tard dans l'aventure, à un moment non fixé.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Le montant des PX pour avoir évité l'attaque de Kuftsos ou y avoir survécu est une fourchette (5-10), et d'autres PX sont accordés pour l'interprétation ou toute autre raison.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 40 l.7",
+        "EDO 40 l.9"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "L'existence d'un associé d'Adolphus est une option du MJ : si le chasseur est capturé, un partenaire resté discret reprend l'enquête, avec le même profil. Ce choix décide si le piège de Garten Weg existe quand Adolphus est mort.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 24 l.15",
+        "EDO 39 l.11",
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "L'ordre entre la visite au cabinet et la Schaffenfest reste ouvert : le chapitre suivant se joue que les Personnages soient déjà passés au cabinet juridique ou pas.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 42 l.7",
+        "EDO 38 l.17"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Un Test de Savoir (Loi) Facile (+40), ou d'Intelligence Intermédiaire (+0) pour un Citadin ou un Courtisan, révèle que Garten Weg n'est pas un endroit approprié pour un cabinet gérant les titres et domaines de la noblesse.",
+      "ref": [
+        "EDO 39 l.5"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Dans l'impasse, l'enquête de quartier ne donne rien : personne n'a entendu parler d'un cabinet juridique dans Garten Weg.",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Au Palais de Justice, on découvre qu'il n'y a jamais eu de juristes de ces noms à Bögenhafen et que la lettre est probablement une supercherie.",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "La sommation révèle que le chasseur de primes prend les Personnages pour Kastor Lieberung, Magister impedimentae de la secte de la Main Pourpre, et ses complices.",
+      "ref": [
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Le corps mutilé dans l'allée est celui de l'homme aperçu à Altdorf et à Weissbruck.",
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Le cadavre semble mis en pièces par une sorte de monstre : poitrine et abdomen ouverts, cœur déchiré en deux, yeux fixés avec horreur sur ce qui n'est plus là.",
+      "ref": [
+        "EDO 39 l.57"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "La lettre de « Q.F. » (Document 7), trouvée sur le corps ou aperçue dans une botte, apporte des réponses et autant de nouvelles questions.",
+      "ref": [
+        "EDO 39 l.59"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Contenu de la lettre de « Q.F. » : Kuftsos traquait un sociétaire connu sous le seul titre de Magister impedimentae, qui utilise le nom de Kastor Lieberung et devait gagner Altdorf par la route de Middenheim ; un portrait de lui y était joint.",
+      "ref": [
+        "EDO 32 l.121",
+        "EDO 32 l.123",
+        "EDO 32 l.125"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Adolphus Kuftsos a loué un bâtiment à mi-chemin de Garten Weg pour y placer son piège.",
+      "ref": [
+        "EDO 39 l.7"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le jeune employé est en vérité un étudiant en droit embauché par Adolphus.",
+      "ref": [
+        "EDO 39 l.17"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Le conseiller Johannes Teugen s'apprête à son insu à ouvrir un portail du Chaos au cœur de la ville en tentant de sauver son âme, ce qui menace la ville et l'Empire.",
+      "ref": [
+        "EDO 39 l.23"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Étudiant à Nuln, Teugen a invoqué le démon Gideon et lui a promis son âme après sept ans contre des savoirs interdits. Ce terme est proche.",
+      "ref": [
+        "EDO 39 l.27"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Karl Teugen, frère aîné de Johannes, est mort d'une maladie provoquée par Gideon, ce qui a permis l'ascension de Johannes.",
+      "ref": [
+        "EDO 39 l.27"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Gideon a fait croire à Teugen que sept mortels volontaires à un rituel verraient leurs âmes prises à la place de la sienne.",
+      "ref": [
+        "EDO 39 l.29"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Teugen a créé l'Ordo Septenarius à cette fin ; en surface, c'est une organisation inoffensive de marchands oeuvrant pour de bonnes causes.",
+      "ref": [
+        "EDO 39 l.33"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Gideon assiste Teugen en se faisant passer pour son lointain cousin ; aucun des sept du Conseil Intérieur ne soupçonne sa nature.",
+      "ref": [
+        "EDO 39 l.35"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Teugen compte sacrifier les sept du Conseil Intérieur, dont Steinhäger et Magirius. Les 49 autres membres ne savent presque rien sur Gideon.",
+      "ref": [
+        "EDO 39 l.37"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Le Conseil Intérieur croit que la cérémonie, par sorcellerie, fera de Bögenhafen le centre commercial de l'Empire et les rendra riches ; aucun ne se doute du sacrifice de leurs âmes.",
+      "ref": [
+        "EDO 39 l.41"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Gideon sert Tzeentch : le rituel vise en réalité à sacrifier toute la population pour créer un portail du Chaos mineur, prenant l'Empire en tenaille.",
+      "ref": [
+        "EDO 39 l.43"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "C'est Gideon qui a tué le chasseur de primes : il l'a suivi jusqu'à Garten Weg, a repris sa forme de démon et l'a mis en pièces pour protéger l'Ordo.",
+      "ref": [
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Gideon ignore qui sont les Personnages et ce que leur voulait le chasseur de primes ; il les a sauvés par inadvertance alors qu'ils sont la véritable menace pour son plan.",
+      "ref": [
+        "EDO 39 l.77"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "L'héritage est un appât : la lettre de Lock, Stock et Barl est une fausse lettre conçue par Adolphus pour attirer Lieberung dans un piège à Bögenhafen.",
+      "ref": [
+        "EDO 33 l.12",
+        "EDO 33 l.18",
+        "EDO 39 l.7"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Josef paie aux Personnages ce qui leur est dû.",
+      "condition": "Si certains Personnages ont travaillé au cours du voyage, à l'escale.",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Josef annonce ses affaires chez Ruggbroder et propose au groupe d'aller voir la Schaffenfest.",
+      "condition": "À l'arrivée à l'appontement Haagen.",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Josef s'en va.",
+      "condition": "« un ou deux jours plus tard, une fois que les Personnages sont impliqués dans les évènements en ville », si le MJ ne souhaite pas qu'il continue avec eux.",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Josef part sans prévenir les Personnages.",
+      "condition": "Si le MJ craint qu'ils partent avec lui et passent à côté de l'aventure.",
+      "ref": [
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Le chasseur de primes précède les Personnages sur place et installe la fausse étude.",
+      "condition": "Si Adolphus s'est enfui, ou s'il a un partenaire pour prendre sa relève.",
+      "ref": [
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "L'employé prend la lettre et l'affidavit et sort par la porte du fond.",
+      "condition": "Quand les Personnages entrent et lui montrent la lettre et l'affidavit.",
+      "ref": [
+        "EDO 39 l.17",
+        "EDO 39 l.19"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Des mains invisibles ferment les volets et des verrous se mettent en place sur les portes et les volets.",
+      "condition": "Au moment où la porte du fond se referme.",
+      "ref": [
+        "EDO 39 l.19",
+        "EDO 39 l.45"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Une voix somme Kastor Lieberung et ses compagnons de déposer les armes et de se rendre.",
+      "condition": "« Après quelques instants », une fois les Personnages enfermés.",
+      "ref": [
+        "EDO 39 l.49",
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Des hurlements et des bruits de déchirement retentissent à l'extérieur, puis tout redevient calme.",
+      "condition": "Après la pause qui suit la sommation, pendant laquelle les Personnages évaluent leurs options.",
+      "ref": [
+        "EDO 39 l.53"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Gideon suit le chasseur de primes jusqu'à Garten Weg et le met en pièces.",
+      "condition": "Ayant appris qu'un chasseur de primes arrivé à Bögenhafen posait des questions sur les adeptes du Maître du Changement, et l'ayant jugé menaçant.",
+      "ref": [
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Le pacte de Teugen avec Gideon arrive à échéance.",
+      "condition": "Au terme des sept années ; « la fin des sept ans est désormais proche ».",
+      "ref": [
+        "EDO 39 l.27"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Josef s'arrange pour retrouver les Personnages plus tard, à la foire ou sur le chaland.",
+      "condition": "« Si vous souhaitez que Josef continue à voyager avec les Personnages »",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef Quartjin",
+      "role": "Batelier du Bérébéli qui amène le groupe à Bögenhafen. Il amarre, paie les gages aux Personnages qui ont travaillé, propose d'aller à la Schaffenfest, puis peut les retrouver ou repartir.",
+      "motivation": "Percevoir le paiement de son vin auprès de Ruggbroder et le faire décharger. Itinérant peu fiable, souvent en difficulté avec les autorités locales, il peut partir sans prévenir.",
+      "ref": [
+        "EDO 38 l.15",
+        "EDO 38 l.17",
+        "EDO 38 l.19",
+        "EDO 24 l.37"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "L'équipage de Josef : Wolmar et Gilda, bateliers, et leur fille Elsa",
+      "role": "Accompagne Josef à l'arrivée à l'appontement.",
+      "motivation": "S'occuper avec Josef de l'amarrage et du paiement des taxes ; le livre ne donne pas d'autre motivation dans ce chapitre.",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Ruggbroder (Hieronymus)",
+      "role": "Marchand à qui Josef doit livrer son vin. En option de meneur, opposant public de l'Ordo Septenarius qui le dirigerait en secret.",
+      "motivation": "Aucune motivation donnée pour la vente du vin. En option seulement : diriger l'Ordo en secret en laissant un homme de paille à la tête du Conseil Intérieur.",
+      "ref": [
+        "EDO 38 l.17",
+        "EDO 39 l.65"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Adolphus Kuftsos, maître chasseur de primes",
+      "role": "Tend le piège du faux cabinet dans Garten Weg, somme les Personnages de se rendre à travers la porte, puis est retrouvé mutilé dans l'allée. Son sort dépend de l'attaque à Weissbruck.",
+      "motivation": "Arrêter « Kastor Lieberung », Magister impedimentae de la Main Pourpre. Engagé par Dame Emmanuelle Nacht pour poursuivre la secte sans relâche.",
+      "ref": [
+        "EDO 39 l.7",
+        "EDO 39 l.51",
+        "EDO 39 l.55",
+        "EDO 36 l.9"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "L'associé d'Adolphus (partenaire qui prend la relève)",
+      "role": "Partenaire facultatif, dont l'existence est décidée par le MJ : resté discret, il reprend l'enquête et le piège à la place d'Adolphus, avec le même profil. Sans associé et Adolphus mort, le bâtiment reste abandonné.",
+      "motivation": "Reprendre l'enquête d'Adolphus sur le Magister impedimentae ; il pourrait aller jusqu'à exécuter Adolphus pour l'empêcher de tomber sous le joug des adorateurs du Chaos.",
+      "ref": [
+        "EDO 39 l.11",
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Le jeune employé (étudiant en droit)",
+      "role": "Tient le bureau du faux cabinet, prend la lettre et l'affidavit, puis sort par la porte du fond, ce qui déclenche le piège.",
+      "motivation": "Embauché par Adolphus pour jouer l'employé du cabinet.",
+      "ref": [
+        "EDO 39 l.17",
+        "EDO 39 l.19"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Dietrich Barl (« Herr Barl »)",
+      "role": "Juriste signataire de la lettre d'héritage, que l'employé prétend aller prévenir. Le Palais de Justice ne connaît aucun juriste de ces noms.",
+      "motivation": "Personnage de l'appât : la lettre invite l'héritier à venir réclamer titre, terres et vingt mille couronnes.",
+      "ref": [
+        "EDO 39 l.19",
+        "EDO 39 l.11",
+        "EDO 16 l.68",
+        "EDO 16 l.72"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Q.F. (Professeur Quintus Fassbinder)",
+      "role": "Auteur de la lettre (Document 7) trouvée sur le corps du chasseur de primes ; identifiable dans la lettre par ses seules initiales.",
+      "motivation": "Informer Adolphus que le Magister impedimentae utilise le nom de Kastor Lieberung et lui fournir son portrait.",
+      "ref": [
+        "EDO 39 l.59",
+        "EDO 32 l.103",
+        "EDO 32 l.123",
+        "EDO 32 l.125"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Johannes Teugen",
+      "role": "Conseiller, fondateur et chef de l'Ordo Septenarius ; secret en arrière-plan du chapitre, sans apparition directe.",
+      "motivation": "Sauver son âme, promise à Gideon après sept années, en persuadant sept mortels de participer à un rituel.",
+      "ref": [
+        "EDO 39 l.23",
+        "EDO 39 l.27",
+        "EDO 39 l.29",
+        "EDO 71 l.58",
+        "EDO 71 l.60"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Gideon",
+      "role": "Démon qui se fait passer pour un lointain cousin et conseiller de Teugen ; met en pièces le chasseur de primes sous sa forme démoniaque.",
+      "motivation": "Servir Tzeentch : le rituel doit sacrifier la population pour ouvrir un portail du Chaos. Il tue le chasseur, qu'il juge une menace pour son plan ; il ignore qui sont les Personnages et, à ce moment de l'aventure, cela lui est indifférent.",
+      "ref": [
+        "EDO 39 l.35",
+        "EDO 39 l.43",
+        "EDO 39 l.75",
+        "EDO 39 l.77"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Karl Teugen",
+      "role": "Frère aîné de Johannes, mort avant le chapitre d'une maladie provoquée par Gideon.",
+      "motivation": "Aucune motivation donnée ; sa mort a permis l'ascension de Johannes.",
+      "ref": [
+        "EDO 39 l.27",
+        "EDO 39 l.69"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Franz Steinhäger",
+      "role": "Membre important du Conseil Intérieur de l'Ordo ; candidat de remplacement au rôle de chef.",
+      "motivation": "S'enrichir rapidement grâce au plan de Teugen, puis l'écarter et prendre la direction de l'Ordo.",
+      "ref": [
+        "EDO 39 l.37",
+        "EDO 39 l.65",
+        "EDO 61 l.55",
+        "EDO 61 l.57"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Friedrich Magirius",
+      "role": "Membre important du Conseil Intérieur de l'Ordo ; candidat de remplacement au rôle de chef.",
+      "motivation": "Croit à la promesse de faire de Bögenhafen le cœur du commerce de l'Empire et pense que Teugen ne veut que le bien de la ville.",
+      "ref": [
+        "EDO 39 l.37",
+        "EDO 39 l.65",
+        "EDO 61 l.126"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les autres membres du Conseil Intérieur (sept sièges au total)",
+      "role": "Citoyens riches et influents que Teugen compte sacrifier en échange de son âme.",
+      "motivation": "Participer à une cérémonie censée faire de Bögenhafen le centre financier de l'Empire et les enrichir.",
+      "ref": [
+        "EDO 39 l.37",
+        "EDO 39 l.41"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Les 49 membres ordinaires de l'Ordo Septenarius",
+      "role": "Base de l'ordre, sept par membre du conseil ; ne savent presque rien sur Gideon.",
+      "motivation": "Trouver un cadre de rencontres discret entre marchands bien intentionnés et soutenir de bonnes causes.",
+      "ref": [
+        "EDO 39 l.37"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Le juge Richter",
+      "role": "Option de meneur seulement : chef secret de l'Ordo, qui feint la maladie.",
+      "motivation": "En option : dissimuler le temple secret et déplacer le lieu du rituel.",
+      "ref": [
+        "EDO 39 l.65"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Kastor Lieberung",
+      "role": "Mort avant le chapitre ; membre de la Main Pourpre dont un Personnage est le sosie. C'est sous son nom que l'employé accueille le groupe et que le chasseur de primes le somme de se rendre.",
+      "motivation": "Il se rendait à Bögenhafen pour toucher l'héritage.",
+      "ref": [
+        "EDO 16 l.15",
+        "EDO 16 l.17",
+        "EDO 39 l.19",
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Les habitants du quartier de Garten Weg",
+      "role": "Interrogés dans la branche de l'impasse, ils n'ont jamais entendu parler d'un cabinet juridique dans la ruelle ; on conseille aux Personnages le Palais de Justice.",
+      "motivation": "Aucune motivation donnée par le livre.",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Appontement Haagen, les quais de Bögenhafen où le Bérébéli fait escale.",
+      "ref": [
+        "EDO 38 l.15",
+        "EDO 75 l.194",
+        "EDO 75 l.196"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le chaland (le Bérébéli), où Josef peut retrouver les Personnages plus tard.",
+      "ref": [
+        "EDO 38 l.15",
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Les bureaux du marchand Ruggbroder, où Josef se rend pour son vin.",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La Schaffenfest, foire déjà commencée qu'on entend depuis les quais et où Josef propose d'aller.",
+      "ref": [
+        "EDO 38 l.15",
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Garten Weg, ruelle étroite bordée de petits bâtiments délabrés, à l'est de l'Eisen Bahn, un peu au nord de la guilde des ferronniers.",
+      "ref": [
+        "EDO 39 l.5",
+        "EDO 75 l.157"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le bâtiment loué à mi-ruelle, version abandonnée : sans panneau, volets fermés, porte verrouillée.",
+      "ref": [
+        "EDO 39 l.7",
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "La façade du faux cabinet : volets ouverts, porte déverrouillée, panneau « Lock, Stock et Barl, juristes ».",
+      "ref": [
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "La pièce d'accueil du faux cabinet : bureau de l'employé, porte du fond, volets et deux portes qui se verrouillent (BE 2, B 6).",
+      "ref": [
+        "EDO 39 l.17",
+        "EDO 39 l.45",
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "L'allée derrière le bâtiment, où gît le corps mutilé du chasseur de primes.",
+      "ref": [
+        "EDO 39 l.55",
+        "EDO 39 l.57"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Le quartier de Garten Weg, où les Personnages peuvent enquêter sur le cabinet.",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Le Palais de Justice, où l'on apprend qu'aucun juriste de ces noms n'a existé à Bögenhafen.",
+      "ref": [
+        "EDO 39 l.11",
+        "EDO 75 l.222"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture du chapitre : impatience de réclamer l'héritage au cabinet Lock, Stock et Barl, et annonce (réservée au meneur) d'un piège tendu par un chasseur de primes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 37 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Arrivée à l'appontement Haagen : amarrage et taxes, quais plutôt calmes, bruits de réjouissance venus de la Schaffenfest déjà commencée, gages payés par Josef à ceux qui ont travaillé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Josef explique qu'il doit aller chez Ruggbroder pour son vin et propose au groupe d'aller voir la Schaffenfest, « immanquable ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Josef repart sans prévenir les Personnages (variante laissée au meneur).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Description de Garten Weg et, sur Test réussi (Savoir (Loi) ou Intelligence), constat que l'endroit ne convient pas à un cabinet de noblesse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.5"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Bâtiment abandonné : aucun panneau, volets fermés, porte verrouillée ; l'enquête de quartier ne donne rien.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Conseil donné aux Personnages d'aller se renseigner au Palais de Justice.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Au Palais de Justice : il n'y a jamais eu de juristes de ces noms à Bögenhafen, la lettre est probablement une supercherie.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Panneau au-dessus de la porte : « Lock, Stock et Barl, juristes ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Scène d'entrée : l'employé écrit dans un grand livre, lève les yeux et sourit en voyant la lettre et l'affidavit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.17"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Réplique de l'employé : « Herr Barl était impatient de vous rencontrer, Herr Lieberung » … « Je vais lui faire savoir que vous êtes arrivé. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 39 l.19"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Document 3 : L'héritage, lettre de Lock, Stock et Barl présentée à l'employé (nom à adapter à l'identité du sosie).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 16 l.54",
+        "EDO 16 l.56",
+        "EDO 16 l.64",
+        "EDO 16 l.66",
+        "EDO 16 l.68",
+        "EDO 16 l.72",
+        "EDO 16 l.74",
+        "EDO 16 l.52"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Document 4 : L'affidavit, attestation sous serment présentée à l'employé.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 16 l.76",
+        "EDO 16 l.78",
+        "EDO 16 l.80",
+        "EDO 16 l.84"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "La porte se referme, des mains invisibles ferment les volets, des verrous claquent : la pièce plonge dans la pénombre, les Personnages sont pris au piège.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.19",
+        "EDO 39 l.45"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Sommation derrière la porte : « Kastor Lieberung ! Aussi connu comme étant le Magister impedimentae de la secte de la Main Pourpre ! … Déposez vos armes et rendez-vous ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 39 l.49",
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Après une pause, bruit terrible dehors : hurlements, déchirements répugnants, puis le calme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.53"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Portes et fenêtres verrouillées mais défonçables ; dans l'allée, le corps mutilé de l'homme aperçu à Altdorf et Weissbruck.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Description du cadavre : mis en pièces par une sorte de monstre, poitrine et abdomen ouverts, cœur déchiré, yeux fixant avec horreur quelque chose qui n'est plus là.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.57"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Découverte de la lettre à la fouille du corps, ou d'un coin de lettre pointant hors d'une botte si l'on ne veut pas toucher le cadavre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 39 l.59"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Document 7 : La lettre de « Q.F. » à Herr Adolphus Kuftsos.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 32 l.109",
+        "EDO 32 l.111",
+        "EDO 32 l.119",
+        "EDO 32 l.121",
+        "EDO 32 l.123",
+        "EDO 32 l.125",
+        "EDO 32 l.127",
+        "EDO 32 l.129"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "En arrivant à Garten Weg, réaliser que ce n'est pas vraiment un endroit approprié pour un cabinet gérant les titres et les domaines de la noblesse.",
+      "competence": "Savoir (Loi)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 39 l.5"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Autre voie vers la même déduction sur Garten Weg, pour un personnage Citadin ou Courtisan.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 39 l.5"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Comprendre l'importance de la lettre de « Q.F. » : si les joueurs peinent, le MJ peut accorder ce Test, qui donne une des conclusions listées, plus une par tranche de +2 DR. Le Test est écrit à la fin du chapitre de Weissbruck ; il sert ici quand la lettre n'est trouvée qu'à Bögenhafen.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 33 l.5",
+        "EDO 32 l.105",
+        "EDO 39 l.59"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Piège d'Adolphus Kuftsos à Garten Weg (s'il s'est enfui, ou si un partenaire prend sa relève) : un jeune employé, étudiant en droit embauché par lui, reçoit les Personnages puis sort. Des mains invisibles ferment les volets et des verrous se mettent en place. Le chasseur de primes somme ensuite le groupe de se rendre. Ces pages ne donnent ni effectif de complices ni profil.",
+      "ref": [
+        "EDO 39 l.15",
+        "EDO 39 l.17",
+        "EDO 39 l.45",
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Obstacle : les Personnages sont enfermés. Portes et fenêtres verrouillées, BE 2, B 6, défonçables assez facilement. Aucun Test n'est demandé pour cela.",
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Opposition hors du groupe : Gideon, démon de Tzeentch, reprend sa forme de démon et met le chasseur de primes en pièces pendant que les Personnages sont enfermés. Le texte ne leur fait livrer aucun combat.",
+      "ref": [
+        "EDO 39 l.53",
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "La section Récompenses envisage d'éviter l'attaque d'Adolphus Kuftsos, d'y survivre ou de le vaincre, donc un adversaire unique nommé.",
+      "ref": [
+        "EDO 40 l.9",
+        "EDO 40 l.10"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Profil de l'adversaire du piège, donné hors du chapitre : Adolphus Kuftsos, maître chasseur de primes humain (Argent 5), un seul adversaire ; un éventuel associé utilise le même profil.",
+      "ref": [
+        "EDO 36 l.11",
+        "EDO 36 l.15",
+        "EDO 36 l.17",
+        "EDO 36 l.19",
+        "EDO 36 l.21",
+        "EDO 36 l.23",
+        "EDO 24 l.15"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "5 à 10 PX chacun pour avoir évité l'attaque d'Adolphus Kuftsos ou y avoir survécu.",
+      "ref": [
+        "EDO 40 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "20 PX chacun pour avoir vaincu Adolphus Kuftsos.",
+      "ref": [
+        "EDO 40 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "PX habituels, en plus, pour une bonne interprétation ou toute autre raison (montant non chiffré ici).",
+      "ref": [
+        "EDO 40 l.7"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Argent : Josef paye ce qui est dû aux Personnages qui ont travaillé au cours du voyage (montant non chiffré ici).",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Objet : la lettre de « Q.F. » (Document 7 : La lettre), trouvée en fouillant le corps du chasseur de primes ou aperçue dans une de ses bottes.",
+      "ref": [
+        "EDO 39 l.59"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les Personnages arrivent pour réclamer l'héritage promis auprès de Lock, Stock et Barl, avec la lettre et l'affidavit.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 37 l.5",
+        "EDO 39 l.17"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Identité de Kastor Lieberung : l'interlocuteur est appelé Herr Lieberung, et le chasseur de primes l'accuse d'être le Magister impedimentae de la Main Pourpre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.19",
+        "EDO 39 l.51"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "État de santé d'Adolphus après l'attaque du Bérébéli à Weissbruck : il détermine l'apparence du bâtiment loué à Garten Weg.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 39 l.7"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Adolphus mort à Weissbruck et sans associé : bâtiment d'apparence abandonnée, sans piège. L'enquête ne donne rien et le Palais de Justice révèle que ces juristes n'ont jamais existé.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Adolphus enfui, ou doté d'un partenaire pour prendre sa relève : le piège est en place à Garten Weg.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 39 l.15"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Le mort est l'homme que les Personnages avaient aperçu à Altdorf et Weissbruck.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 39 l.55"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Les Personnages ont travaillé ou non au cours du voyage : cela conditionne la paye de Josef.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Josef continue à voyager avec les Personnages (il les retrouve à la foire ou sur le chaland), ou il part un ou deux jours plus tard, ou sans les prévenir.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 38 l.17",
+        "EDO 38 l.19"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "L'héritage apparaît comme une probable supercherie (branche sans piège, après renseignement au Palais de Justice).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.11"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Le chasseur de primes est mort, tué par Gideon. Les Personnages ignorent alors comment et pourquoi, et pourront le découvrir plus tard.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.55",
+        "EDO 39 l.75"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Lettre de « Q.F. » récupérée sur le corps : elle apporte quelques réponses et autant de nouvelles questions.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.59"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Gideon ignore qui sont les Personnages et ne s'en soucie pas à ce stade de l'aventure.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.77"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Option de meneur « Le grand méchant » : choix du chef de l'Ordo Septenarius (Teugen, Steinhäger, Magirius, le juge Richter, Ruggbroder ou un marchand inconnu), Teugen pouvant alors être innocent.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.63",
+        "EDO 39 l.65",
+        "EDO 39 l.67"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Les Personnages ont vu ou non le corps mutilé d'Adolphus Kuftsos : l'avoir vu ouvre plus tard un Test de Perception Intermédiaire (+0) pour rapprocher ses blessures de celles du nain des égouts et d'Ulthar.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 39 l.55",
+        "EDO 51 l.64",
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "La lettre d'héritage et l'affidavit ne sont plus en possession des Personnages : l'employé prend les deux documents et sort avec.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 39 l.19"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "La lettre de « Q.F. » a déjà été trouvée ou non : elle l'est à Weissbruck si Adolphus y est mort et a été fouillé, sinon elle reste à trouver après le piège de Bögenhafen.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 32 l.105"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Les Personnages se sont rendus ou non au cabinet juridique avant la Schaffenfest.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 42 l.7"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Dangerosité annoncée : les héros doivent survivre au « piège mortel » tendu par un chasseur de primes.",
+      "ref": [
+        "EDO 37 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Seul délai en jours relevé dans les quatre fichiers, lus en entier : si le MJ ne garde pas Josef, il peut le faire partir un ou deux jours plus tard, une fois les Personnages impliqués en ville. Aucun nombre de séances ni durée du chapitre n'y figure.",
+      "ref": [
+        "EDO 38 l.17"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "La Schaffenfest a déjà commencé à l'arrivée à Bögenhafen (repère de calendrier).",
+      "ref": [
+        "EDO 38 l.15"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Option de meneur avec un autre chef de l'Ordo : les Personnages auraient très peu de temps pour démêler innocents et coupables avant le rituel.",
+      "ref": [
+        "EDO 39 l.71"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

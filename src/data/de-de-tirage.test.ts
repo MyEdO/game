@@ -13,7 +13,7 @@ import { META_CHARGE, tableTiree } from './schemas/grammaire/document';
 import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
-import { type Season } from '../engine/travelStages';
+import type { Season } from '../engine/saisons';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
 import type * as obsessions from './schemas/defs/personnages/obsessions';
 import type * as miscast from './schemas/defs/magie/miscast';

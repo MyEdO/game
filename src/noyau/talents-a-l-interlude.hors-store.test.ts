@@ -41,7 +41,7 @@ const [REMEDE, OUTIL] = ['remede-de-test', 'outil-de-test'];
 const APOTHICAIRE = { id: 'metier', spec: 'apothicaire' } as const;
 const DOSES: NonNullable<NonNullable<Talent['combat']>['dosesEnPlus']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'], doses: 1 };
 const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: DOSES.metiers, groupes: DOSES.groupes, dureUnInterlude: true };
-const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, test: null, ...champs });
+const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, ...champs });
 const objet = (id: string, subType: string | null) => ({
   id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [],
   price: { gold: 0, silver: 4, brass: 0 }, source,

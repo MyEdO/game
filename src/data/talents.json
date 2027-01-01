@@ -4,7 +4,6 @@
     "type": "talents",
     "label": "Talent aléatoire",
     "max": null,
-    "test": null,
     "specs": [],
     "codexOnly": true,
     "source": {
@@ -96,7 +95,6 @@
     "type": "talents",
     "label": "Affable",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -220,7 +218,6 @@
     "type": "talents",
     "label": "Ambidextre",
     "max": 2,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -287,7 +284,6 @@
     "max": {
       "bonusOf": "force-mentale"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -357,7 +353,6 @@
     "max": {
       "bonusOf": "dexterite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -691,7 +686,6 @@
     "type": "talents",
     "label": "Assistant magique",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "83",
@@ -1021,7 +1015,6 @@
     "type": "talents",
     "label": "Bénédiction de Tzeentch",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "091",
@@ -1051,7 +1044,6 @@
     "type": "talents",
     "label": "Béni",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -1463,7 +1455,6 @@
     "type": "talents",
     "label": "Caïd",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -1654,7 +1645,6 @@
     "max": {
       "bonusOf": "sociabilite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -2233,7 +2223,6 @@
     "max": {
       "bonusOf": "initiative"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -3091,7 +3080,6 @@
     "max": {
       "bonusOf": "force"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -3165,7 +3153,6 @@
     "type": "talents",
     "label": "Criminel",
     "max": null,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -3473,7 +3460,6 @@
     "label": "Destinée",
     "editionExclusive": true,
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -3505,7 +3491,6 @@
     "label": "Destinée",
     "editionExclusive": true,
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "021",
@@ -3606,7 +3591,6 @@
     "max": {
       "bonusOf": "force"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -4042,7 +4026,6 @@
     "type": "talents",
     "label": "Disciple du changement",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "091",
@@ -4069,7 +4052,6 @@
     "type": "talents",
     "label": "Doigts de fée",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -4128,7 +4110,6 @@
     "type": "talents",
     "label": "Double vie",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "091",
@@ -4236,7 +4217,6 @@
     "max": {
       "bonusOf": "endurance"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -4380,7 +4360,6 @@
     "max": {
       "bonusOf": "force"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -4449,7 +4428,6 @@
     "max": {
       "bonusOf": "endurance"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -5112,7 +5090,6 @@
     "type": "talents",
     "label": "Empreint de Magie",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "101",
@@ -5234,7 +5211,6 @@
     "type": "talents",
     "label": "Empreint de la Magie",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "101",
@@ -6055,7 +6031,6 @@
     "max": {
       "bonusOf": "initiative"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -6148,7 +6123,6 @@
     "max": {
       "bonusOf": "initiative"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -6370,7 +6344,6 @@
     "type": "talents",
     "label": "Frénésie",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -6697,7 +6670,6 @@
     "type": "talents",
     "label": "Guerrier né",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -6934,7 +6906,6 @@
     "max": {
       "bonusOf": "sociabilite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -7241,7 +7212,6 @@
     "type": "talents",
     "label": "Imperturbable",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -7302,7 +7272,6 @@
     "max": {
       "bonusOf": "agilite"
     },
-    "test": null,
     "combat": {
       "keepAdvantageOnDisengage": true,
       "disengageWithLessAdvantage": true
@@ -7689,7 +7658,6 @@
     "type": "talents",
     "label": "Invocation",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -7968,7 +7936,6 @@
     "type": "talents",
     "label": "Lire/Écrire",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -8324,7 +8291,6 @@
     "type": "talents",
     "label": "Mage de guerre",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -8381,7 +8347,6 @@
     "type": "talents",
     "label": "Magie des Arcanes",
     "max": 1,
-    "test": null,
     "specsSource": "arcaneDomains",
     "grantGroups": [
       "magie",
@@ -8457,7 +8422,6 @@
     "type": "talents",
     "label": "Magie du Chaos",
     "max": "sortsDuDomaine",
-    "test": null,
     "specsSource": "cultChaos",
     "grantGroups": [
       "magie"
@@ -8641,7 +8605,6 @@
     "type": "talents",
     "label": "Magie mineure",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -8721,7 +8684,6 @@
     "type": "talents",
     "label": "Magnum Opus",
     "max": null,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -9133,7 +9095,6 @@
     "max": {
       "bonusOf": "agilite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -9643,7 +9604,6 @@
     "type": "talents",
     "label": "Nanti",
     "max": null,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -10134,7 +10094,6 @@
     "max": {
       "bonusOf": "force-mentale"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -10359,7 +10318,6 @@
     "max": {
       "bonusOf": "sociabilite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -11052,7 +11010,6 @@
     "type": "talents",
     "label": "Perspicace",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -11111,7 +11068,6 @@
     "type": "talents",
     "label": "Petit",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -11622,7 +11578,6 @@
     "max": {
       "bonusOf": "initiative"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -11703,7 +11658,6 @@
         }
       ]
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -11773,6 +11727,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Combattant des tunnels",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "021",
@@ -11814,7 +11769,6 @@
     "max": {
       "bonusOf": "dexterite"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -11900,7 +11854,6 @@
     "type": "talents",
     "label": "Réflexes foudroyants",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -12243,7 +12196,6 @@
     "max": {
       "bonusOf": "endurance"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -12520,7 +12472,6 @@
     "max": {
       "bonusOf": "endurance"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -12660,7 +12611,6 @@
     "type": "talents",
     "label": "Saut carpé",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -13767,7 +13717,6 @@
     "max": {
       "bonusOf": "force-mentale"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14216,7 +14165,6 @@
     "type": "talents",
     "label": "Tireur d'élite",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14279,7 +14227,6 @@
     "type": "talents",
     "label": "Tireur de précision",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14405,7 +14352,6 @@
     "type": "talents",
     "label": "Tir mortel",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14472,7 +14418,6 @@
     "max": {
       "bonusOf": "capacite-de-tir"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14580,7 +14525,43 @@
     },
     "combat": {
       "strikeFirstRanged": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fast-shot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "52afca2c224006c1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.254"
+        },
+        "combat": {
+          "strikeFirstRanged": true,
+          "attaqueAvantLeRound": {
+            "quality": {
+              "id": "pistolet"
+            }
+          }
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "tir-sur",
@@ -14589,7 +14570,6 @@
     "max": {
       "bonusOf": "initiative"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14672,7 +14652,6 @@
     "max": {
       "bonusOf": "intelligence"
     },
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14895,7 +14874,6 @@
     "type": "talents",
     "label": "Très fort",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -14954,7 +14932,6 @@
     "type": "talents",
     "label": "Très résistant",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -15086,7 +15063,6 @@
     "type": "talents",
     "label": "Tueur",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -15176,7 +15152,6 @@
     "type": "talents",
     "label": "Véloce",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -15465,7 +15440,6 @@
     "type": "talents",
     "label": "Vivacité",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "11",
@@ -15697,7 +15671,6 @@
     "type": "talents",
     "label": "Massif",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "08",
@@ -15963,7 +15936,6 @@
     "type": "talents",
     "label": "Sort supplémentaire",
     "max": null,
-    "test": null,
     "descRef": {
       "book": "pouvoir-derriere-le-trone-compagnon",
       "ch": "25",
@@ -15991,7 +15963,6 @@
     "type": "talents",
     "label": "Béni d'Isha",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "38",
@@ -17240,7 +17211,6 @@
     "type": "talents",
     "label": "Assistant animal",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "archives-de-l-empire-3",
       "ch": "71",
@@ -17294,7 +17264,6 @@
     "type": "talents",
     "label": "Corruption choisie",
     "max": null,
-    "test": null,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "61",
@@ -17423,7 +17392,6 @@
     "type": "talents",
     "label": "Feu de la forge",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -17527,7 +17495,6 @@
     "type": "talents",
     "label": "Danse de l’épée",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17593,7 +17560,6 @@
     "type": "talents",
     "label": "Envol du Phénix",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17623,7 +17589,6 @@
     "type": "talents",
     "label": "Voie du Soleil",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17653,7 +17618,6 @@
     "type": "talents",
     "label": "Voie du Givre",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17683,7 +17647,6 @@
     "type": "talents",
     "label": "Voie de la Tempête",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17713,7 +17676,6 @@
     "type": "talents",
     "label": "Voie de la Pluie",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17743,7 +17705,6 @@
     "type": "talents",
     "label": "Ombres de Loec",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17773,7 +17734,6 @@
     "type": "talents",
     "label": "Voie du Faucon",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17803,7 +17763,6 @@
     "type": "talents",
     "label": "Voie des Eaux vives",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17833,7 +17792,6 @@
     "type": "talents",
     "label": "Coup final du Maître",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "30",
@@ -17863,7 +17821,6 @@
     "type": "talents",
     "label": "Dons de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -17988,7 +17945,6 @@
     "type": "talents",
     "label": "Cri de guerre de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18018,7 +17974,6 @@
     "type": "talents",
     "label": "Danse funeste de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18074,7 +18029,6 @@
     "type": "talents",
     "label": "Dague de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18104,7 +18058,6 @@
     "type": "talents",
     "label": "Tourment éternel de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18134,7 +18087,6 @@
     "type": "talents",
     "label": "Main de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18190,7 +18142,6 @@
     "type": "talents",
     "label": "Lame cachée de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18220,7 +18171,6 @@
     "type": "talents",
     "label": "Dard de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18250,7 +18200,6 @@
     "type": "talents",
     "label": "Toucher de Khaine",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "29",
@@ -18306,7 +18255,6 @@
     "type": "talents",
     "label": "Pacte d’âme",
     "max": 4,
-    "test": null,
     "descRef": {
       "book": "temple-of-spite",
       "ch": "27",
@@ -18681,7 +18629,6 @@
     "type": "talents",
     "label": "Sang d’Aenarion",
     "max": 1,
-    "test": null,
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 51,
@@ -18822,7 +18769,6 @@
     "type": "talents",
     "label": "Elfe ancien",
     "max": 1,
-    "test": null,
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 52,
@@ -19164,7 +19110,6 @@
     "max": {
       "bonusOf": "capacite-de-tir"
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19248,7 +19193,6 @@
     "type": "talents",
     "label": "Fin glorieuse",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19354,7 +19298,6 @@
     "max": {
       "bonusOf": "capacite-de-tir"
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19392,7 +19335,6 @@
     "type": "talents",
     "label": "Garde du roi",
     "max": 3,
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19548,7 +19490,6 @@
     "max": {
       "bonusOf": "intelligence"
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19590,7 +19531,6 @@
     "max": {
       "bonusOf": "endurance"
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19633,7 +19573,6 @@
     "max": {
       "bonusOf": "agilite"
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -19678,7 +19617,6 @@
     "type": "talents",
     "label": "Tourbillon de mort",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-nains",
       "ch": "21",
@@ -20038,8 +19976,7 @@
       "book": "guide-des-hauts-elfes",
       "page": 101,
       "note": "HEPG 45 l.65"
-    },
-    "test": null
+    }
   },
   {
     "id": "meditation-des-cadai",
@@ -20142,15 +20079,13 @@
       "book": "guide-des-hauts-elfes",
       "page": 101,
       "note": "HEPG 45 l.75"
-    },
-    "test": null
+    }
   },
   {
     "id": "oeil-de-la-tempete",
     "type": "talents",
     "label": "Œil de la tempête",
     "max": 3,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "46",
@@ -20531,7 +20466,6 @@
     "type": "talents",
     "label": "Sanctuaire de l’esprit",
     "max": 3,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "47",
@@ -20808,7 +20742,6 @@
     "type": "talents",
     "label": "Uranai mal dégrossi",
     "max": 1,
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "24",
@@ -20854,7 +20787,6 @@
         }
       ]
     },
-    "test": null,
     "descRef": {
       "book": "guide-des-hauts-elfes",
       "ch": "29",

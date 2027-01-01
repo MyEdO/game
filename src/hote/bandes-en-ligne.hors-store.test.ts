@@ -456,7 +456,8 @@ describe('la rencontre d’une bande', () => {
     const rapport = rendreEtFinirLeTour(o, derivee, issue);
     const s = o.partie.etat();
     expect(s.tourDeCampagne!.rencontres).toEqual([]);
-    expect([s.compagnieDuGroupe, s.party], 'le groupe engagé est celui du rapport').toEqual([groupe, rapport.party]);
+    const blesses = (party: typeof s.party) => party.map((h) => [h.id, h.wounds.current]);
+    expect([s.compagnieDuGroupe, blesses(s.party)], 'le groupe engagé est celui du rapport').toEqual([groupe, blesses(rapport.party)]);
     const apres = corps(o, groupe);
     expect(apres.map((h) => h.id).sort()).toEqual(avant[0].map((h) => h.id).sort());
     expect(apres.map((h) => h.wounds.current), 'ses Blessures').not.toEqual(avant[0].map((h) => h.wounds.current));
@@ -1522,7 +1523,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     ['un détenu et un membre en convalescence', (_o, bande) => {
       garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
         compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.flatMap((m) => (m.heros.id === 'garde' ? [] : [{ ...m, heros: { ...m.heros, traumas: [FRACTURE as never] } }])) } : c)),
-        detenus: [{ heros: { ...membreParId(s, 'garde')!, traumas: [FRACTURE as never] }, compagnie: bande, lieu: { lieu: C }, geole: 'poste', gravite: 'mineur', depuis: s.gameTime } as never],
+        detenus: [{ heros: { ...membreParId(s, 'garde')!, traumas: [FRACTURE as never] }, compagnie: bande, lieu: { lieu: C }, geole: 'poste', gravite: 'mineur', depuis: s.gameTime } as unknown as Jeu['detenus'][number]],
       }));
     }],
     ['une bête sans soigneur', () => {

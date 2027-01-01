@@ -45,8 +45,9 @@ import {
 import { isDrunk } from '../engine/drunkenness';
 import { buildActorView } from '../engine/actorView';
 import { evalCondition } from '../engine/flowCore';
-import { hasCondition } from '../engine/conditions';
+import { hasCondition, isOutOfAction } from '../engine/conditions';
 import { avantageDeCampSansFiche } from '../engine/ops/formules';
+import { remettreLeDon } from './effets/butin';
 import { jouerDesOps } from './effets/ops';
 import { issueDeTest } from '../engine/issueDeTest';
 import { chanceInterdite, peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
@@ -357,7 +358,7 @@ export interface TavernPayload {
   side?: string;
   /** TEST COMBINÉ : marques, échecs de seconde lecture, effacements, rang du tour (Cerevis NADJ 61 l.9). */
   combined?: TavernCombinedState;
-  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue tant que la partie peut l'éprouver (Test combiné, attrition) ; un PNJ de scène garde la
+  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue tant que la partie peut l'éprouver (Test combiné, attrition, échec) ; un PNJ de scène garde la
    *  sienne au registre (`garderLesFichesDesPnj`). */
   ficheAdverseDeLaPartie?: Combatant;
   /** Les jets adverses relancés de la manche `manche`, par camp de leur jeteur (`relancerLAdverse`). CRB 021 l.97 */
@@ -551,7 +552,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
       ...(opponentId ? { opponentId } : {}), stakeBrass,
-      ...((game.combined || game.roundOps?.attrition) && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
+      ...((game.combined || game.roundOps?.attrition || game.roundOps?.echec) && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game, cat) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
       ...(seats.length ? { seats } : {}),
@@ -1200,7 +1201,7 @@ function tavernTeamClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame)
   const drOf = (ids: readonly string[]): number[] => ids
     .map((id) => band.participants!.find((r) => r.id === id))
     .filter((r): r is BatchParticipant => !!r)
-    .map((r) => r.result?.sl ?? 0);
+    .map((r) => (r.result?.sl ?? 0) + sequenceDrBonus(seq.parametres, actorIn(ctx.get(), r.id), r.base));
   const total = {
     [CAMP_PLAYER]: sequenceScoreOf(seq.parametres.score?.[CAMP_PLAYER], drOf(teams.joueur)),
     [CAMP_OPPONENT]: sequenceScoreOf(seq.parametres.score?.[CAMP_OPPONENT], drOf(teams.adversaire)),
@@ -1210,11 +1211,11 @@ function tavernTeamClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame)
   const gagnant: TavernGameResult['winner'] = tp > to ? 'joueur' : to > tp ? 'adversaire' : 'egalite';
   const seuil = seq.parametres.scoreThreshold;
   const but = seuil != null && gagnant !== 'egalite' && Math.max(tp, to) >= seuil;
-  // LES BUTS sont l'ACCUMULATEUR du socle (`seq.cumuls`) : un but marqué par le camp qui l'emporte.
+  // L'accumulateur du socle (`seq.cumuls`) compte un but par tour gagné au seuil ; sans seuil, le total de l'équipe. EDO 43 l.159
   const buts = {
     ...seq.cumuls,
-    [CAMP_PLAYER]: (seq.cumuls[CAMP_PLAYER] ?? 0) + (but && gagnant === 'joueur' ? 1 : 0),
-    [CAMP_OPPONENT]: (seq.cumuls[CAMP_OPPONENT] ?? 0) + (but && gagnant === 'adversaire' ? 1 : 0),
+    [CAMP_PLAYER]: (seq.cumuls[CAMP_PLAYER] ?? 0) + (seuil == null ? tp : but && gagnant === 'joueur' ? 1 : 0),
+    [CAMP_OPPONENT]: (seq.cumuls[CAMP_OPPONENT] ?? 0) + (seuil == null ? to : but && gagnant === 'adversaire' ? 1 : 0),
   };
   const ph = sequencePhaseOf(seq.parametres, seq.manche);
   const heros = new Set(equipiers(ctx.get).map((h) => h.id));
@@ -1883,7 +1884,9 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const tous = [p.challengerId, ...(p.opponentId ?? p.ficheAdverseDeLaPartie ? [idAdverse(p)] : [])];
   const gagnantId = manche === 'joueur' ? p.challengerId : manche === 'adversaire' ? p.opponentId : undefined;
   const perdantId = manche === 'joueur' ? p.opponentId : manche === 'adversaire' ? p.challengerId : undefined;
-  const porteurs = { ...(gagnantId ? { vainqueurs: [gagnantId] } : {}), ...(perdantId ? { perdants: [perdantId] } : {}), tous, corpsACorpsRates: corpsACorpsRates(ctx.mancheClose, manche, p) };
+  const seuil = seq.parametres.rounds?.echec?.dr;
+  const jugesAuSeuil = seuil === undefined ? [] : [[p.challengerId, sides.joueur], [idAdverse(p), sides.adversaire]] as const;
+  const porteurs = { enEchec: jugesAuSeuil.flatMap(([id, jet]) => (id && !jet.success && jet.sl <= seuil! ? [id] : [])), ...(gagnantId ? { vainqueurs: [gagnantId] } : {}), ...(perdantId ? { perdants: [perdantId] } : {}), tous, corpsACorpsRates: corpsACorpsRates(ctx.mancheClose, manche, p) };
   const suite = campsSansFiche(ctx, manche, porteurs.corpsACorpsRates);
 
   if (seq.parametres.target == null) {
@@ -1891,9 +1894,10 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
     return { ...(seRemise ? egaliteRemisee(ctx, jugee) : { suite: 'fin', issue: manche, chargeUtile: jugee }), porteurs };
   }
 
+  const avance = (camp: CampDeTaverne): number => (!seq.parametres.table ? dr[camp] : sides[camp].success ? sequenceTableRow(seq.parametres, dr[camp])?.points ?? 0 : 0);
   const { cumuls, atteints, perdants } = sequenceCumulsDeLaManche(seq, {
-    [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur, isDouble: sides.joueur.isDouble },
-    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire, isDouble: sides.adversaire.isDouble },
+    [CAMP_PLAYER]: { success: sides.joueur.success, sl: avance(CAMP_PLAYER), isDouble: sides.joueur.isDouble },
+    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: avance(CAMP_OPPONENT), isDouble: sides.adversaire.isDouble },
   });
   if (perdants.length) {
     const issue: TavernGameResult['winner'] = perdants.length > 1 ? 'egalite' : perdants[0] === CAMP_PLAYER ? 'adversaire' : 'joueur';
@@ -1955,16 +1959,17 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
   return { ...p, advantage: { [CAMP_PLAYER]: lire(CAMP_PLAYER, undefined), [CAMP_OPPONENT]: lire(CAMP_OPPONENT, tavernActor(ctx.get, p.opponentId)) } };
 }
 
-/** L'issue de la manche dont les effets font s'effondrer un camp, ou les deux (`SequenceRoundOps.effondrement`) :
- *  celui qui s'effondre perd. MyEdO/game#2876 */
+/** L'issue de la manche dont les effets mettent à terre un duelliste, ou les deux, hors d'action ou effondré
+ *  (`SequenceRoundOps.effondrement`) : qui est à terre perd. EDO 43 l.156 ; NADJ 57 l.7 ; MyEdO/game#2876 */
 function issueDesEffondres(get: Get, seq: SequenceState<TavernPayload>): { issue: string; log: EntreeDuJournal[] } | undefined {
-  const quand = seq.parametres.rounds?.effondrement;
-  if (!quand) return undefined;
+  const { rounds } = seq.parametres;
+  if (!rounds || seq.chargeUtile.teams) return undefined;
   const { catalogue: cat, flags, gameTime } = get();
   const tombes = CAMPS_DE_TAVERNE.flatMap((camp) => {
     const fiche = ficheDuCamp(get, seq.chargeUtile, camp);
     const vue = buildActorView(fiche, cat);
-    return fiche && evalCondition(quand, { flags, gameTime, target: vue, caster: vue }, cat) ? [{ camp, id: fiche.id, nom: nomDe(fiche) }] : [];
+    const aTerre = !!fiche && (isOutOfAction(fiche, cat) || (!!rounds.effondrement && evalCondition(rounds.effondrement, { flags, gameTime, target: vue, caster: vue }, cat)));
+    return aTerre ? [{ camp, id: fiche.id, nom: nomDe(fiche) }] : [];
   });
   if (!tombes.length) return undefined;
   return {
@@ -2745,7 +2750,7 @@ function tavernNetBrass(get: Get, p: TavernPayload, winner: TavernGameResult['wi
  * Dénoue la partie : écrit sa clôture au journal, que la modale montre, puis verse à chaque bourse son mouvement
  * (`verse`, sous de cuivre signés, par héros) et en écrit le fait : un gain crédite ; une perte débite la bourse qui en a
  * les moyens, et ne dit rien sinon. Un jeu de POT verse un mouvement par joueur, sur toute la partie ; les autres, ceux
- * que le vainqueur décide (`tavernNetBrass`).
+ * que le vainqueur décide (`tavernNetBrass`). Un héros vainqueur reçoit le lot de la salle (`TavernGamesState.jeu`), une fois. EDO 43 l.153
  */
 function finalizeTavernGame(
   get: Get, set: Set, game: TavernGame, p: TavernPayload, challenger: Combatant, resultat: TavernGameResult,
@@ -2757,9 +2762,11 @@ function finalizeTavernGame(
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: game.id }, joueur, adversaire, resultat,
     ...(fin.abandon ? { abandon: true } : {}), partie: fin.partie,
   };
-  set({ tavernGames: { ...get().tavernGames, result } });
+  const { lot, ...jeu } = get().tavernGames?.jeu ?? { id: game.id }, gagne = lot && resultat.winner === 'joueur';
+  set({ tavernGames: { ...get().tavernGames, ...(gagne ? { jeu } : {}), result } });
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
+  if (gagne) remettreLeDon(get, set, { type: 'giveTrapping', objet: lot }, challenger.id, source.libelle);
   for (const [heroId, montant] of Object.entries(fin.verse)) {
     if (montant > 0) creditBourse(get, set, heroId, fromBrass(montant));
     else if (montant >= 0 || !payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' })) continue;

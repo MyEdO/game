@@ -622,8 +622,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
       const { heuresParTest } = garanti(entreeDe('crewTestTypes', inf.crewTestType, get().catalogue), inf.crewTestType, 'type de Test d’extermination');
-      const { total, done, echoue, sl } = progresDeLEtape(step.result, inf.progres, need, get().catalogue);
-      const progres = echoue ? 0 : total; // CRB 076 l.113
+      const { total: progres, done, echoue, sl } = progresDeLEtape(step.result, inf.progres, need, get().catalogue);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
       const extermination = { sorte: 'etendu', test: 'extermination', objet: dataLabel(inf.label), cumul: progres, cible: need } as const;

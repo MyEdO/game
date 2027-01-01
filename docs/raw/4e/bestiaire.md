@@ -26,6 +26,7 @@
 - [L'argent des PNJ (EDO 78-82)](#largent-des-pnj-edo)
 - [Index des Traits de créature (renvois)](#index-des-traits-de-créature)
 - [Catalogue du bestiaire](#catalogue-du-bestiaire)
+- [Le félin-garou et le happeur carnivore (EDOC)](#le-félin-garou-et-le-happeur-carnivore-edoc)
 - [Trait de créature : Créature marine (MDG)](#trait-de-créature--créature-marine-mdg)
 - [Trait Redoutable — variante de formulation (MDG)](#trait-redoutable--variante-de-formulation-mdg)
 - [Bêtes d'Ulthuan (SWC)](#bêtes-dulthuan-swc)
@@ -38,6 +39,7 @@
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
+- [Pestigors et gardes de manoir (AU3)](#pestigors-et-gardes-de-manoir-au3)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 28 l.81`, `EW 05 l.31`, `TNP 03 l.9`
 - [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
@@ -849,6 +851,18 @@ Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Cara
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-salzenmund)
 
+## Pestigors et gardes de manoir (AU3)
+
+**Source RAW** : `AU3 25 l.205-215`, `AU3 24 l.115-127` (VO)
+
+Les profils sont au catalogue (`src/data/creatures.json` : `pestigor`, `garde-de-manoir-noble`). Un pestigor est un Homme-bête de Nurgle :
+
+> « These are filthy, bloated beasts with matted fur and countless suppurating wounds. » — `AU3 25 l.205`
+
+Les gardes d'un manoir noble tournent par patrouilles de quatre :
+
+> « Each patrol has a guard with a crossbow and silver horn, which they blow to alert the household if necessary. » — `AU3 24 l.115`
+
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
 **Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 28 l.81`, `ADE I 31 l.28-34`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
@@ -898,6 +912,20 @@ Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peupl
 > « Ils peuvent être identifiés par le fait qu'ils ont arraché une de leurs incisives pour la porter accrochée à un cordon autour de leur cou. » — `LRC 009 l.31`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiaireskavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
+
+## Le félin-garou et le happeur carnivore (EDOC)
+
+**Source RAW** : `EDOC 108 l.35-53`, `EDOC 123 l.77-87`
+
+Les profils sont au catalogue (`src/data/creatures.json`). Une règle les accompagne, le Trait **Métamorphe (Créature)** :
+
+> « Cette personne peut passer à volonté de sa forme normale à celle de la créature désignée. La transformation prend un round complet, pendant lequel aucun mouvement ni action n'est possible. » — `EDOC 108 l.37`
+
+> « Lorsqu'elle se transforme, la personne conserve ses attributs mentaux (Int, FM et Soc), mais le reste de son profil devient celui de la créature indiquée. » — `EDOC 108 l.37`
+
+- **Où ils vivent** : le grand félin, « dans les forêts et les montagnes, loin des humains » (`EDOC 108 l.41`) ; le seul happeur que le livre montre a été capturé en forêt (`EDOC 123 l.79`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairele-felin-garou-et-le-happeur-carnivore-edoc)
 
 ## Bilan de fidélité
 

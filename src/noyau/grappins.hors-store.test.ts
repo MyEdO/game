@@ -30,7 +30,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import type { Scene, SceneEntity } from './monde/scene';
+import { tileAt, type Scene, type SceneEntity } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Get } from './flowTypes';
 import { t } from '../i18n';
@@ -185,14 +185,17 @@ describe('le halage (MSRC 43 l.70)', () => {
     expect(banc.getState().battle!.amarrages![0].reunies).toBe(true);
   });
 
-  it('un nageur dans le couloir retient la barge ce Round ; parti, le halage reprend sur les Rounds restants', () => {
-    const nageur: SceneEntity = { ...pirate('nageur', 7, 4), z: 0 };
-    auCombat([nageur]);
-    finirLeRound();
-    expect(ligneDeP()).toBe(1);
-    banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.filter((c) => c.id !== 'nageur') } });
-    finirLeRound();
-    expect(ligneDeP()).toBe(3);
+  it('un nageur dans le couloir ne retient pas la barge : elle le pousse à l’eau libre, au contact à la fin du 4e Round', () => {
+    auCombat([{ ...pirate('nageur', 7, 4), z: 0 }]);
+    const lignes: number[] = [];
+    for (let r = 0; r < 4; r++) {
+      finirLeRound();
+      lignes.push(ligneDeP());
+      const { scene } = banc.getState(), { x, y, z = 0 } = de('nageur').pos!;
+      expect([tileAt(scene!, x, y, z, CAT), provenanceDesNavires(scene!, CAT).flottaison.get(`${x},${y},${z}`), de('nageur').dansLEau], `Round ${r + 1}`).toEqual(['eau', undefined, true]);
+    }
+    expect(lignes).toEqual([2, 3, 4, 5]);
+    expect(banc.getState().battle!.amarrages![0].reunies).toBe(true);
   });
 });
 

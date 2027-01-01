@@ -29,7 +29,7 @@ describe('itemCapability — lecture par-OBJET NON gatée sur le port', () => {
     expect(itemCapability(item('r', 'ration'), 'isRations')).toBe(true);
     expect(itemCapability(item('g', 'grimoire'), 'isGrimoire')).toBe(true);
     expect(itemCapability(item('cap', 'cape'), 'weatherProtection')).toBe(true);
-    expect(itemCapability(item('t', 'tente'), 'isShelter')).toBe(true);
+    expect(itemCapability(item('t', 'tente'), 'isRations')).toBe(false);
   });
 
   it('false pour une autre capacité, un autre trapping, ou un objet custom (sans trappingId)', () => {

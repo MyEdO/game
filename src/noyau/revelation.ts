@@ -114,7 +114,7 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
 };
 
 /** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 27 l.278 */
-const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
+const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && !i.container && sePorteAReception(i));
 
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
 const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsActifs([c], [], cat).filter(({ spellId }) => estUnMalefice(spellId, cat)).map(({ spellId }) => {
@@ -200,10 +200,10 @@ export const libelleDuDecor = (e: SceneEntity, cat: Catalogue) => dataLabel(e.la
 
 /** Ce que l'objet `it` a de dangereux : un poison, lui ou sa charge, un vivre gâté ou qui rend malade. LDB 47 l.53 */
 function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'danger' }>['dangers'] {
-  const { catalogue: cat } = s, fiche = ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, cat));
+  const { catalogue: cat } = s, resoudre = objetDuNarratif(s.campaignNarratif, cat), fiche = ficheDObjetPorte(it, resoudre);
   const enduit = (it.enchants ?? []).some((e) => (e.onHitEffects ?? []).some((x) => usageDePoison(x.flow)));
   const etat = entreeDe('etatsDObjet', it.etat?.id, cat);
-  return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
+  return [...(estUnPoison(fiche, resoudre) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
 }
 
 /** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 21 l.25-36 */

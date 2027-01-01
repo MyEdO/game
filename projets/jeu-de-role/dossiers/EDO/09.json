@@ -1,0 +1,3145 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Surveiller le temps qui passe pour que les événements du jour du rituel n'entrent pas en contradiction avec ceux du chapitre précédent.",
+      "ref": [
+        "EDO 63 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Une fois les premiers événements du chapitre produits, il est important que le rituel ait lieu le soir même, pour que l'aventure se conclue autour de minuit.",
+      "ref": [
+        "EDO 63 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Remettre aux joueurs le Document 10, la lettre d'Herzen, que Magirius donne aux Personnages.",
+      "ref": [
+        "EDO 63 l.23",
+        "EDO 64 l.11"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Indice à comprendre : « ENTPT » désigne « entrepôt ». Si le Test échoue chez tous, n'importe quel habitant interrogé donne la réponse.",
+      "ref": [
+        "EDO 65 l.13",
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Faire comprendre aux joueurs que toutes les preuves les désignent comme meurtriers de Magirius et que leur meilleur espoir est la fuite.",
+      "ref": [
+        "EDO 65 l.37"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Jouer la fuite de la maison en détail, Round par Round, pour que les joueurs croient à la capture, tout en laissant les Personnages échapper au Guet.",
+      "ref": [
+        "EDO 65 l.53"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Les Personnages doivent se considérer comme recherchés dans toute la ville après avoir été aperçus au mur.",
+      "ref": [
+        "EDO 66 l.7"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Pendant l'incendie, les Personnages doivent parvenir à semer la foule, tout en ayant l'impression d'être sur le point d'être lynchés.",
+      "ref": [
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Dans l'Entrepôt 13, ne décrire aux joueurs que ce que leurs Personnages peuvent voir, et s'adapter à leurs actions qui modifient le cours des événements.",
+      "ref": [
+        "EDO 69 l.5"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Éléments indispensables au rituel : Teugen, les sept membres du Conseil intérieur, le parchemin, l'Anneau d'Opsianon, le cercle de cuivre entier, les huit chandeliers d'argent à bougie noire, un octogramme de sel sur le sol d'un temple sanctifié. En subtiliser ou détruire un fait échouer le rituel.",
+      "ref": [
+        "EDO 69 l.57",
+        "EDO 69 l.59",
+        "EDO 69 l.65",
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Les chandeliers volés au temple secret ont été remplacés, Magirius aussi, et tout membre du Conseil intérieur tué ou gravement blessé est remplacé pour atteindre le nombre de sept.",
+      "ref": [
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Le rituel débuté doit s'achever avant minuit : toute perturbation de plus de 10 Rounds est fatale.",
+      "ref": [
+        "EDO 69 l.71"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Les Sorts de Gideon ne peuvent pas être dissipés tant qu'il porte l'Anneau d'Opsianon.",
+      "ref": [
+        "EDO 65 l.35"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Pendant la fuite de l'apocalypse, les Personnages doivent pouvoir s'échapper s'ils ne font pas de bêtises ; il est préférable de ne pas anéantir le groupe, mais la dépense de points de Destin et de Résilience est inévitable.",
+      "ref": [
+        "EDO 69 l.143"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Rituel interrompu : les Personnages restent recherchés pour le meurtre de Magirius et incendie volontaire, et pour tout meurtre d'un membre du Conseil intérieur ; il est temps de quitter la ville. Contrainte pour la suite de la campagne.",
+      "ref": [
+        "EDO 70 l.14",
+        "EDO 70 l.16"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "La campagne se poursuit dans Mort sur le Reik ; l'étape suivante prévoit que les Personnages gagnent Weissbruck après avoir trouvé un bateau.",
+      "ref": [
+        "EDO 70 l.58",
+        "EDO 70 l.88"
+      ]
+    },
+    {
+      "id": "imp17",
+      "texte": "Rituel achevé : jouer la fuite du groupe dans son intégralité, en suivant attentivement sa position sur la carte de la ville.",
+      "ref": [
+        "EDO 69 l.125"
+      ]
+    },
+    {
+      "id": "imp18",
+      "texte": "Faire sentir aux joueurs, pendant les poursuites vers l'Ostendamm, que l'aventure approche de son point culminant et qu'il n'y a plus de temps à perdre.",
+      "ref": [
+        "EDO 66 l.15"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Visite inattendue de Magirius : il avoue le plan de l'Ordo et le sacrifice, remet la lettre d'Herzen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le matin du jour du rituel, Magirius vient voir les Personnages » : aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 63 l.11",
+        "EDO 63 l.13",
+        "EDO 63 l.23"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Pendant ce temps : Teugen et Gideon percent la désertion de Magirius et se servent de lui pour écarter les Personnages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Encart « PENDANT CE TEMPS… » : aucune qualification de statut.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 63 l.17",
+        "EDO 63 l.19"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le message : un serviteur en livrée (Gideon) remet le mot de Magirius et repart sans attendre de pourboire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« En fin d'après-midi, les Personnages reçoivent un message » : aucune qualification de statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 64 l.5",
+        "EDO 64 l.7",
+        "EDO 64 l.9"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Un horrible meurtre : Magirius égorgé dans son étude, message « ENTPT » tracé en sang, fouille",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; l'option qui suit décrit des changements pour éviter que l'aventure déraille « à ce moment crucial ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 65 l.5",
+        "EDO 65 l.9",
+        "EDO 65 l.13"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Variante pour joueurs vétérans : La cupidité l'emporte (Magirius attire les Personnages dans le nouveau temple, capturés comme sacrifice)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTION : LES NERFS QUI LÂCHENT … Vous pouvez empêcher que cela se produise grâce à l'un des changements suivants. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 65 l.17",
+        "EDO 65 l.19",
+        "EDO 65 l.25"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Variante pour joueurs vétérans : Le Grand Méchant revisité (Magirius chef de l'Ordo, corps de Teugen, patrouille envoyée)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez empêcher que cela se produise grâce à l'un des changements suivants. » ; « Magirius pourrait être à la tête de l'Ordo Septenarius ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 65 l.19",
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Au meurtre : Gideon appelle le Guet, nargue les Personnages et disparaît",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Pendant que les Personnages s'interrogent sur la signification du message, ils entendent quelqu'un crier » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 65 l.31",
+        "EDO 65 l.33"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Arrestation, puis évasion de la cellule de la caserne par le passage vers les égouts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle, sans qualification : « Si les Personnages insistent pour rester et faire face au Guet, ils seront arrêtés ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 65 l.39",
+        "EDO 65 l.45",
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "S'enfuir de la maison : porte de derrière, jardin, mur de 3 m, poursuite du Guet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il est probable que les Personnages tentent de s'échapper » ; « Vous devriez jouer cet épisode en détail » : ni obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 65 l.51",
+        "EDO 65 l.53",
+        "EDO 65 l.55"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Course dans les ruelles et point sur la situation à la tombée de la nuit, sous Morrslieb",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Vous pouvez prolonger le suspense » ne vise que la poursuite par les habitants ; le point sur la situation n'est pas qualifié.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 66 l.5",
+        "EDO 66 l.7",
+        "EDO 66 l.9"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Trajet vers l'Ostendamm : patrouilles du Guet et poursuites, dissuasion de quitter la ville",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le trajet jusqu'à l'Ostendamm peut être rendu plus mouvementé en faisant en sorte que les Personnages croisent la route de plusieurs patrouilles. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 66 l.11",
+        "EDO 66 l.13",
+        "EDO 66 l.15"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Un incident flamboyant : le sosie incendiaire et la foule en colère",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« À moins que les joueurs ne précisent pas qu'ils font un grand détour … ils tourneront à un coin de rue » : aucune qualification de statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 67 l.5",
+        "EDO 67 l.7",
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Arrivée à l'Ostendamm dans la brume, repérage des Entrepôts 13 et 17",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Finalement, les Personnages parviendront à atteindre l'Ostendamm. » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 68 l.5",
+        "EDO 68 l.15"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Des mutants lunatiques : exposition à Morrslieb et Guet mutant",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTION : DES MUTANTS… LUNATIQUES » ; « si vous le souhaitez ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 68 l.7",
+        "EDO 68 l.9",
+        "EDO 68 l.13"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "L'Entrepôt 17 : fausse piste, cargaison de vin, le Grand Georges et ses chiens",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages pénètrent dans l'entrepôt » : condition d'accès, aucune qualification de statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 68 l.19",
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "L'Entrepôt 13 : se cacher à l'intérieur ou surveiller de dehors",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages décident de se dissimuler » / « choisissent de rester dehors » : choix des joueurs, aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 68 l.25",
+        "EDO 68 l.29",
+        "EDO 68 l.33"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Derniers préparatifs : Steinhäger dresse le temple, arrivée du Conseil intérieur et des hommes de main",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Ceux-ci ne se produisent que si les Personnages n'interviennent pas. » : déroulé conditionnel, non qualifié.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 69 l.9",
+        "EDO 69 l.11",
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "La consécration : la jeune femme amenée dans un sac et sacrifiée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Déroulé sans intervention (« Ceux-ci ne se produisent que si les Personnages n'interviennent pas ») ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 69 l.17",
+        "EDO 69 l.19",
+        "EDO 69 l.21",
+        "EDO 69 l.23"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Le rituel : chants, parchemin, Gideon remet l'Anneau d'Opsianon à Teugen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le rituel débute deux heures avant minuit. » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 69 l.29",
+        "EDO 69 l.33",
+        "EDO 69 l.35",
+        "EDO 69 l.37"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Faire échouer le rituel : attaque, vol ou destruction d'un élément, retard ou autres moyens",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il existe plusieurs moyens pour les Personnages de l'en empêcher. » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 69 l.41",
+        "EDO 69 l.45",
+        "EDO 69 l.67",
+        "EDO 69 l.71",
+        "EDO 69 l.75"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Le rituel est interrompu : Teugen s'enfuit et disparaît à minuit",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Dès qu'il apparaît évident que le rituel ne pourra pas être mené à bien » : issue conditionnelle, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 69 l.79"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Minuit sonne pendant le rituel : l'Œil réclame Teugen puis Gideon, et fige le Personnage ressemblant à Kastor Lieberung",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si minuit sonne alors que le rituel est toujours en cours » : issue conditionnelle, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 69 l.81",
+        "EDO 69 l.85",
+        "EDO 69 l.87",
+        "EDO 69 l.89",
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Le rituel est achevé : sauvetage par le hasard ou ouverture du portail",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous disposez de deux options : soit vous manipulez les évènements … soit vous permettez au portail de s'ouvrir. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 69 l.97",
+        "EDO 69 l.99",
+        "EDO 69 l.101"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Apocalypse : le puits, le démon majeur et la fuite hors de Bögenhafen",
+      "statut": "optionnel",
+      "preuveDuStatut": "Seconde des « deux options » : « soit vous permettez au portail de s'ouvrir ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 69 l.97",
+        "EDO 69 l.107",
+        "EDO 69 l.125",
+        "EDO 69 l.127"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Rencontres ajoutées pendant la fuite (cavaliers, régiment, main du démon, égouts, sorcier)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il vous est possible d'introduire quelques rencontres et évènements … Leur nature vous appartient entièrement ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 69 l.129",
+        "EDO 69 l.131",
+        "EDO 69 l.135",
+        "EDO 69 l.141"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Trauma : bilan des Tests de Terreur échoués après l'aventure",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTION : TRAUMA ».",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 69 l.137",
+        "EDO 69 l.139"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Récompenses et répercussions : recherchés pour meurtre et incendie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« vous devriez octroyer les PX suivants » ; aucune qualification de scène.",
+      "mediasCandidats": [
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 70 l.7",
+        "EDO 70 l.14",
+        "EDO 70 l.16"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Convaincre les autorités : interrogatoire par le capitaine Goertrin qui étouffe le scandale",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle : « Si Teugen s'est enfui de l'Entrepôt 13 … et qu'il a été rattrapé par l'Œil » ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 70 l.20",
+        "EDO 70 l.22",
+        "EDO 70 l.24"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Quitter la ville : portes, rivière avec Josef, asile aux Piques Croisées",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous ne désirez pas vous attarder sur cette partie de l'aventure, vous pouvez considérer que les Personnages sont parvenus à quitter la ville sans se faire remarquer. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 70 l.40",
+        "EDO 70 l.44",
+        "EDO 70 l.50",
+        "EDO 70 l.54"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Excursions sur le Reik : pistes vers la suite et clôture de la partie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« La campagne se poursuit dans le volume suivant » ; « le groupe peut décider de partir dans une toute autre direction » : aucune qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 70 l.58",
+        "EDO 70 l.80",
+        "EDO 70 l.84",
+        "EDO 70 l.88"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Variante : le final du Changelin (rituel interrompu, il s'incline, danse et disparaît ; rituel achevé, il conseille la fuite et s'enfuit)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTION : UNE REFONTE DE GIDEON » ; « il est possible d'en faire le Changelin lui-même ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 70 l.60",
+        "EDO 70 l.66",
+        "EDO 70 l.74",
+        "EDO 70 l.76"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les événements du chapitre peuvent être retardés si les Personnages ont besoin de temps pour leurs recherches, puis le rythme doit monter.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 63 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Magirius garde son sang-froid, reste loyal et attire les Personnages dans le nouveau temple pour en faire le sacrifice.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 65 l.23",
+        "EDO 65 l.25"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Magirius à la tête de l'Ordo à la place de Teugen ; Teugen craque, et le MJ, selon son humeur, le laisse réussir ou non.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Prolonger ou non la fuite par une poursuite des habitants, avec quelques Tests d'Athlétisme.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 66 l.5"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Rendre le trajet vers l'Ostendamm plus mouvementé par des patrouilles, dont la fréquence oriente les Personnages vers les quais.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 66 l.11",
+        "EDO 66 l.13"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Lieu de l'incendie libre, pourvu qu'il soit sur la route des Personnages vers l'Ostendamm.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 67 l.5"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Option des mutants : poursuite rendue plus horrible par la lumière de Morrslieb et un Guet mutant.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 68 l.9",
+        "EDO 68 l.11",
+        "EDO 68 l.13"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Difficulté du Test de Discrétion modifiée au jugé selon la cachette choisie.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 68 l.33",
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Les actions des Personnages modifient le cours des événements de l'Entrepôt 13 : le MJ adapte et improvise.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 69 l.5"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "L'issue d'autres moyens d'interrompre le rituel (incendie de l'entrepôt, etc.) est déterminée par le MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 69 l.75"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Si Kastor Lieberung n'est plus en vie, le MJ choisit le Personnage que l'Œil fige.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Rituel non interrompu : interrompre par un hasard (rat, participant paniqué) ou laisser le portail s'ouvrir.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 69 l.97",
+        "EDO 69 l.99",
+        "EDO 69 l.101"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Nature et introduction de rencontres pendant la fuite de la ville, au choix du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 69 l.129"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Profils des horreurs à enrichir au besoin par des Traits ou des Mutations, ou par des démons du Compagnon.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 71 l.133",
+        "EDO 71 l.135"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Liste de sorts de Tzeentch de Gideon remplaçable par celle du Compagnon.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 71 l.113",
+        "EDO 71 l.115"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Possessions de Teugen : s'il a besoin de quelque chose, il l'a.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 71 l.76"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Nombre de Tests d'Exposition Majeure à la Corruption lors de l'apparition du démon majeur, à la décision du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 70 l.30",
+        "EDO 70 l.32"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "S'enfuir par la rivière : une patrouille pourrait surgir à l'embarquement ; un propriétaire peut être à bord d'une barque volée.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 70 l.44",
+        "EDO 70 l.46"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Ne pas s'attarder sur la sortie de la ville et la considérer réussie, sauf bavardage ou indiscrétion.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 70 l.54"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Refonte de Gideon : se faire passer pour Magirius, Steinhäger ou Richter, ou devenir un démon plus puissant.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 70 l.62"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Gideon devient le Changelin : final différent selon que le rituel est interrompu ou mené à terme.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 70 l.66",
+        "EDO 70 l.74",
+        "EDO 70 l.76"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Si les joueurs partent dans une autre direction, une rumeur de peste noire et des réfugiés malades les ramènent sur le chemin.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 70 l.86"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Option Trauma : compter les Tests de Terreur ratés au final et faire développer un Trauma personnalisé après l'aventure.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 69 l.137",
+        "EDO 69 l.139"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Teugen rattrapé par l'Œil hors de l'entrepôt : le capitaine Goertrin ou l'un de ses représentants « peut avoir assisté à sa fin tragique », ce qui décide si les autorités croient les Personnages.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 70 l.20",
+        "EDO 70 l.22"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Faire muter des PNJ, plutôt que les Personnages, pour montrer les dangers d'une exposition au Chaos.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 70 l.32"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Magirius, pâle et inquiet, avoue que l'Ordo Septenarius vise à enrichir son Conseil intérieur par la sorcellerie de Teugen et que les membres ordinaires ne sont qu'un écran de fumée.",
+      "ref": [
+        "EDO 63 l.11",
+        "EDO 63 l.13"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Témoignage de Magirius : le rituel a lieu cette nuit, avec un sacrifice humain, et Teugen et le Conseil intérieur contrôlent les autorités.",
+      "ref": [
+        "EDO 63 l.21"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "La lettre d'Etelka Herzen : parchemin pour le rituel, temple à consacrer avec du sang frais.",
+      "ref": [
+        "EDO 64 l.21",
+        "EDO 64 l.27"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Le départ soudain et silencieux du messager, sans attendre de pourboire, est étrange pour qui a une Carrière de Bourgeois ou le Talent Savoir-vivre.",
+      "ref": [
+        "EDO 64 l.7"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Le serviteur arrive chez Magirius avant les Personnages, quelle que soit leur vitesse.",
+      "ref": [
+        "EDO 65 l.5"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Le message en sang « ENTPT » suivi de 1 et d'un 3 ou d'un 7 : le rituel a lieu à l'Entrepôt 13.",
+      "ref": [
+        "EDO 65 l.11",
+        "EDO 65 l.13",
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Signe secret des voleurs « Fuite » gravé sur une dalle de la cellule, qui ouvre un passage vers les égouts.",
+      "ref": [
+        "EDO 65 l.45",
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Aucune activité à l'Entrepôt 17, alors que plusieurs personnes entrent dans l'Entrepôt 13.",
+      "ref": [
+        "EDO 68 l.15"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "L'Entrepôt 17 contient la cargaison de vin amenée avec Josef Quartjin, sans place pour un rituel.",
+      "ref": [
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "La porte de l'Entrepôt 13 porte la croix rouge de la famille Teugen ; une zone a été dégagée à l'avant.",
+      "ref": [
+        "EDO 68 l.25"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Des calèches, dont une à la rose des Teugen, déposent des passagers portant des robes ; une douzaine de débardeurs encercle l'entrepôt.",
+      "ref": [
+        "EDO 69 l.11",
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Le gros sac déchargé bouge : une jeune femme s'y débat.",
+      "ref": [
+        "EDO 69 l.19"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Un Test de Langue (Magick) Impossible révèle que le sort demande à « Tchar » de déchirer la réalité pour régner sur les mortels.",
+      "ref": [
+        "EDO 69 l.33"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Teugen a les canines anormalement grandes, vit la nuit, supporte mal le soleil et ne tolère pas l'ail.",
+      "ref": [
+        "EDO 71 l.56",
+        "EDO 71 l.62"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Magirius avoue qu'on l'a chargé de rassurer les Personnages et de les éloigner depuis leur découverte du temple sous les bureaux de Steinhäger.",
+      "ref": [
+        "EDO 63 l.19"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Le « serviteur » se matérialise dans l'étude, parle d'une voix faite de plusieurs voix superposées, puis disparaît dans un rire moqueur : ce n'est pas un humain.",
+      "ref": [
+        "EDO 65 l.31",
+        "EDO 65 l.33"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "L'incendiaire poursuivi par la foule est le sosie exact de l'un des Personnages.",
+      "ref": [
+        "EDO 67 l.5",
+        "EDO 67 l.7"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Un chariot venu des bureaux Steinhäger dépose à l'Entrepôt 13 Franz Steinhäger et les sacs d'objets retirés du temple secret ; il y dresse le cercle de cuivre, l'octogramme et les chandeliers.",
+      "ref": [
+        "EDO 69 l.9"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "À minuit, la voix désincarnée déclare à Teugen que son âme lui a toujours appartenu, puis à Gideon qu'il a échoué et doit revenir à elle.",
+      "ref": [
+        "EDO 69 l.85",
+        "EDO 69 l.89"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Teugen et Gideon ont découvert l'intention de Magirius de quitter l'Ordo et se servent de lui pour tenir les Personnages à l'écart.",
+      "ref": [
+        "EDO 63 l.17",
+        "EDO 63 l.19"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le messager est Gideon sous une autre apparence : il a tué Magirius et veut faire accuser les Personnages.",
+      "ref": [
+        "EDO 64 l.9"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "L'incendiaire est Gideon, qui a pris l'apparence d'un Personnage avec le Sort Jumeau maléfique.",
+      "ref": [
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Gideon arbore l'apparence du « cousin de Teugen » ; c'est le Conseil intérieur qui entre dans l'Entrepôt 13.",
+      "ref": [
+        "EDO 69 l.11"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Teugen n'a pas remarqué le sous-entendu du parchemin en faveur de Tchar.",
+      "ref": [
+        "EDO 69 l.33",
+        "EDO 69 l.35"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Une fois l'Anneau d'Opsianon retiré, Gideon est sujet à l'Instabilité s'il sort du cercle.",
+      "ref": [
+        "EDO 69 l.35"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "L'âme de Teugen appartient au démon depuis toujours ; aucun portail n'attend Gideon s'il échoue.",
+      "ref": [
+        "EDO 69 l.85",
+        "EDO 69 l.89"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Teugen est un démoniste qui veut échanger les âmes de sept personnes contre la sienne, alors que le délai de son pacte touche à sa fin.",
+      "ref": [
+        "EDO 71 l.58",
+        "EDO 71 l.60"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Gideon est venu sur ordre d'un démon majeur de Tzeentch : pacte de sept ans de richesse contre l'âme de Teugen.",
+      "ref": [
+        "EDO 71 l.94"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Gideon a menti : Teugen ne récupérera jamais son âme et le rituel ouvre un portail vers les Royaumes du Chaos.",
+      "ref": [
+        "EDO 71 l.117",
+        "EDO 71 l.123"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Gideon est un héraut de Tzeentch, Sheru-Tar Gee'taru, de forme naturelle proche d'une horreur rose, maître de l'illusion.",
+      "ref": [
+        "EDO 71 l.96",
+        "EDO 71 l.119"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Gideon a porté l'apparence de l'actrice Nina Dietrich à Nuln avant de prendre celle du cousin de Teugen.",
+      "ref": [
+        "EDO 71 l.121"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Gideon exploite l'aversion de Teugen pour l'ail, que Teugen attribue à son antipathie pour lui.",
+      "ref": [
+        "EDO 71 l.84"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Les activités criminelles de Teugen passent par Gideon ou par des hommes de main de la Guilde des Débardeurs.",
+      "ref": [
+        "EDO 71 l.86",
+        "EDO 71 l.88"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Le rituel se déroulera dans l'Entrepôt 13 : c'est ce que Magirius a tenté d'écrire avant de mourir.",
+      "ref": [
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "La veille au soir, Teugen a annoncé au Conseil intérieur un nouveau lieu de rituel, encore tenu secret, et l'acquisition d'une victime à sacrifier pour consacrer le nouveau temple.",
+      "ref": [
+        "EDO 63 l.17"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Magirius vient voir les Personnages, avoue tout et remet la lettre d'Herzen.",
+      "condition": "« Le matin du jour du rituel »",
+      "ref": [
+        "EDO 63 l.11"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Un serviteur en livrée de Magirius apporte le mot de convocation.",
+      "condition": "« En fin d'après-midi … peu importe où ils se trouvent exactement »",
+      "ref": [
+        "EDO 64 l.5"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Un cri « Au meurtre ! » retentit, une patrouille du Guet accourt et le serviteur réapparaît.",
+      "condition": "« Pendant que les Personnages s'interrogent sur la signification du message »",
+      "ref": [
+        "EDO 65 l.31"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Les gardes remarquent les Personnages qui franchissent le mur et se lancent à leur poursuite.",
+      "condition": "« Le Guet passe environ 10 Rounds à fouiller la maison »",
+      "ref": [
+        "EDO 65 l.53"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Le sosie incendiaire bouscule les Personnages et la foule s'en prend à eux.",
+      "condition": "« Pendant que les Personnages traversent la ville », sauf grand détour précisé par les joueurs",
+      "ref": [
+        "EDO 67 l.5",
+        "EDO 67 l.7"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "La brume monte de la rivière et couvre l'Ostendamm.",
+      "condition": "« Au moment où s'éteignent les dernières lueurs du crépuscule »",
+      "ref": [
+        "EDO 68 l.5"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Une patrouille de quatre hommes du Guet arrive à l'Entrepôt 17, appelée par le veilleur en fuite.",
+      "condition": "« en 1d10 Rounds »",
+      "ref": [
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Steinhäger et deux ouvriers livrent les objets du temple ; Steinhäger reste et prépare le temple.",
+      "condition": "« Peu après la tombée de la nuit »",
+      "ref": [
+        "EDO 69 l.9"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Cinq calèches amènent le Conseil intérieur et une douzaine d'hommes de main encerclent l'entrepôt.",
+      "condition": "« Après environ une demi-heure, cinq calèches arrivent avec environ un quart d'heure d'intervalle »",
+      "ref": [
+        "EDO 69 l.11"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Un chariot livre la jeune femme destinée au sacrifice.",
+      "condition": "« Après une autre demi-heure »",
+      "ref": [
+        "EDO 69 l.17"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Le rituel commence.",
+      "condition": "« Le rituel débute deux heures avant minuit. »",
+      "ref": [
+        "EDO 69 l.29"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Teugen lit le parchemin ; Gideon lui remet l'Anneau d'Opsianon.",
+      "condition": "« Au bout d'une heure et demie » ; « Une vingtaine de minutes après le début de sa lecture »",
+      "ref": [
+        "EDO 69 l.33",
+        "EDO 69 l.35"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le rituel s'achève.",
+      "condition": "« S'il rien ne vient l'interrompre, le rituel s'achève quelques minutes avant minuit. »",
+      "ref": [
+        "EDO 69 l.41"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Une fumée enveloppe Teugen en fuite, qui disparaît.",
+      "condition": "« Quand la cloche du temple de Sigmar sonne minuit », une fois le rituel voué à l'échec",
+      "ref": [
+        "EDO 69 l.79"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Un Œil se forme au centre de l'octogramme et réclame l'âme de Teugen.",
+      "condition": "« Si minuit sonne alors que le rituel est toujours en cours »",
+      "ref": [
+        "EDO 69 l.81"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Le puits s'élargit jusqu'à engloutir toute la ville.",
+      "condition": "« lentement à raison d'environ 3 mètres par minutes », si le rituel est achevé",
+      "ref": [
+        "EDO 69 l.113"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Une gouttelette de feu rose tombe près des Personnages et une horreur de Tzeentch les affronte.",
+      "condition": "« Une fois que le feu rose a jailli, lancez 1d10 à chaque Round. Sur un 9 »",
+      "ref": [
+        "EDO 69 l.125"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Une patrouille poursuit les Personnages qui quittent la ville.",
+      "condition": "« s'ils se montrent trop bavards ou trop peu discrets dans leur tentative »",
+      "ref": [
+        "EDO 70 l.54"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Gideon tue Magirius et entreprend de faire accuser les Personnages.",
+      "condition": "« lorsqu'il a réalisé que le maître de la Guilde des Marchands avait craqué, et qu'il était désormais impossible de lui faire confiance »",
+      "ref": [
+        "EDO 64 l.9"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Les Personnages arrêtés sont jugés, reconnus coupables du meurtre de Magirius et condamnés à être pendus.",
+      "condition": "« Si les Personnages insistent pour rester et faire face au Guet » ; « lorsque le moment sera venu »",
+      "ref": [
+        "EDO 65 l.39"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Teugen essaie de s'emparer d'un Personnage pour remplacer la victime ; à défaut, il fait venir un voyou de l'extérieur, qui est maîtrisé et sacrifié.",
+      "condition": "« Si ce sacrifice est empêché de quelque façon que ce soit »",
+      "ref": [
+        "EDO 69 l.23"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Un nouvel homme de main se jette dans la mêlée, jusqu'à ce que les douze soient impliqués.",
+      "condition": "« Chaque Round suivant le début d'un affrontement »",
+      "ref": [
+        "EDO 69 l.45"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Teugen fait reculer le Conseil intérieur et lui ordonne de fermer les yeux, lance Carreau ; Gideon lance Trahison de Tzeentch, puis prend sa forme démoniaque.",
+      "condition": "« Quand les Personnages passent à l'attaque »",
+      "ref": [
+        "EDO 69 l.49",
+        "EDO 69 l.51"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Gideon s'empare du parchemin et tente de finir l'invocation ; l'Œil se tourne vers lui, le rappelle, et il se consume.",
+      "condition": "Minuit ayant sonné en plein rituel, quand Teugen est consumé ; « Une fois que Teugen a fini de se consumer, l'œil géant se tourne vers Gideon »",
+      "ref": [
+        "EDO 69 l.87",
+        "EDO 69 l.89",
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Une porte s'ouvre vers le Labyrinthe de Cristal : Teugen et le Conseil intérieur y tombent, Gideon y saute avec un cri de joie.",
+      "condition": "« Si le rituel est achevé avant minuit »",
+      "ref": [
+        "EDO 69 l.107"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Une masse de Chaos primitif monte du puits, une langue de feu rose crève le toit de l'entrepôt et sème des démons, puis le démon majeur prend forme au sommet.",
+      "condition": "« Pendant quelques minutes, tout est immobile », après l'ouverture du puits",
+      "ref": [
+        "EDO 69 l.109",
+        "EDO 69 l.111",
+        "EDO 69 l.115"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Friedrich Magirius",
+      "role": "Maître de la Guilde des Marchands et membre du Conseil intérieur de l'Ordo Septenarius. Vient prévenir les Personnages le matin du rituel, leur remet la lettre d'Herzen, puis est tué par Gideon ; son cadavre porte un message écrit avec son sang.",
+      "motivation": "Épouvanté par l'annonce d'un sacrifice humain et par une lettre trouvée dans le bureau de Teugen, il a décidé de quitter l'Ordo ; mauvais acteur, il est percé à jour. Il demande l'aide des Personnages et refuse qu'ils l'accompagnent, par peur d'être vu avec eux.",
+      "ref": [
+        "EDO 63 l.11",
+        "EDO 63 l.17",
+        "EDO 63 l.21",
+        "EDO 63 l.23",
+        "EDO 64 l.9",
+        "EDO 65 l.9",
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Friedrich Magirius (options : resté loyal, ou chef de l'Ordo)",
+      "role": "Variantes pour joueurs expérimentés : il attire le groupe dans le nouveau temple pour le livrer en sacrifice, ou, chef de l'Ordo à la place de Teugen, il piège le groupe avec le corps de Teugen et envoie le Guet.",
+      "motivation": "Garde son sang-froid et reste loyal à Teugen et à l'Ordo (première variante) ; élimine le déserteur et fait accuser les Personnages (seconde variante).",
+      "ref": [
+        "EDO 65 l.23",
+        "EDO 65 l.25",
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Johannes Teugen",
+      "role": "Antagoniste : démoniste, conseiller municipal et prince marchand, officiant du rituel dans l'Entrepôt 13. S'enfuit et disparaît si le rituel échoue, est consumé si minuit sonne pendant le rituel, ou tombe dans le puits si le portail s'ouvre.",
+      "motivation": "Échanger sept âmes contre la sienne avant l'échéance du pacte de sept ans conclu avec Gideon ; de plus en plus nerveux quand ses plans sont contrariés. Il préserve son image par des actes de charité et le secret sur ses crimes. Il a promis au Conseil intérieur la richesse et le redressement de Bögenhafen.",
+      "ref": [
+        "EDO 63 l.13",
+        "EDO 71 l.56",
+        "EDO 71 l.58",
+        "EDO 71 l.60",
+        "EDO 71 l.86",
+        "EDO 71 l.117",
+        "EDO 69 l.79",
+        "EDO 69 l.87"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Gideon (Sheru-Tar Gee'taru), héraut de Tzeentch",
+      "role": "Démon métamorphe : tue Magirius, se fait passer pour son serviteur, fait accuser les Personnages de meurtre puis d'incendie, participe au rituel sous l'apparence du cousin de Teugen et combat sous sa forme démoniaque.",
+      "motivation": "Accomplir les desseins de son maître, un démon majeur de Tzeentch : faire du rituel de Teugen l'ouverture d'un Portail du Chaos au cœur du Reikland. Il a menti à Teugen, se délecte de son triomphe et de tourmenter les mortels.",
+      "ref": [
+        "EDO 64 l.9",
+        "EDO 65 l.31",
+        "EDO 67 l.9",
+        "EDO 71 l.94",
+        "EDO 71 l.117",
+        "EDO 71 l.119",
+        "EDO 71 l.123"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Le Changelin (option de refonte de Gideon)",
+      "role": "Remplace Gideon dans une variante ; ne diffère qu'au final : amusé, il s'incline, danse et disparaît si le rituel échoue ; conseille la fuite puis s'enfuit si le rituel aboutit.",
+      "motivation": "Menteur, filou et farceur qui savoure un défi comme une faille au cœur de l'Empire ; évite de rencontrer un démon majeur de Tzeentch faute d'offrande.",
+      "ref": [
+        "EDO 70 l.68",
+        "EDO 70 l.70",
+        "EDO 70 l.74",
+        "EDO 70 l.76"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Franz Steinhäger",
+      "role": "Membre du Conseil intérieur : apporte en chariot les objets du temple secret et prépare l'Entrepôt 13 (cercle, octogramme, chandeliers).",
+      "motivation": "Le livre ne lui donne pas de motivation propre dans ce chapitre ; il prépare le temple du rituel de l'Ordo.",
+      "ref": [
+        "EDO 69 l.9",
+        "EDO 70 l.16"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Les membres du Conseil intérieur de l'Ordo Septenarius (dont le remplaçant de Magirius)",
+      "role": "Sept participants indispensables au rituel, en robes rouges et cagoules ; combattent peu, peuvent fuir sous la menace.",
+      "motivation": "S'enrichir et faire de Bögenhafen une ville plus importante que Marienburg grâce à la sorcellerie de Teugen ; ils ignorent que le rituel doit prendre leurs âmes et ouvre un portail.",
+      "ref": [
+        "EDO 63 l.13",
+        "EDO 69 l.29",
+        "EDO 69 l.53",
+        "EDO 69 l.60",
+        "EDO 71 l.117"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Les 42 membres ordinaires de l'Ordo Septenarius",
+      "role": "Écran de fumée de l'Ordo ; présents dans le guet-apens de la variante où Magirius reste loyal.",
+      "motivation": "Le livre ne leur donne pas de motivation propre ; ils ne sont qu'un écran de fumée pour le Conseil intérieur.",
+      "ref": [
+        "EDO 63 l.13",
+        "EDO 65 l.25"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Etelka Herzen",
+      "role": "Absente ; auteure de la lettre (Document 10) accompagnant le parchemin du rituel, piste vers Nuln et les Crêtes Noires.",
+      "motivation": "Admire le savoir de Teugen et espère suivre un jour ses traces.",
+      "ref": [
+        "EDO 64 l.23",
+        "EDO 64 l.27",
+        "EDO 70 l.80"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "La jeune femme « acquise » pour le sacrifice",
+      "role": "Victime amenée ligotée dans un sac ; son sang doit consacrer le temple ; la sauver fait échouer le rituel.",
+      "motivation": "Le livre ne donne aucune motivation ; à demi consciente, elle se débat faiblement.",
+      "ref": [
+        "EDO 69 l.19",
+        "EDO 69 l.21",
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Les hommes de main de la Guilde des Débardeurs",
+      "role": "Une douzaine encerclent l'Entrepôt 13 ; deux autres y livrent la victime ; l'un d'eux peut devenir victime de substitution.",
+      "motivation": "Engagés pour que le rituel ne soit pas dérangé, par une guilde loyale à Teugen et habituée aux pratiques illégales ; ils fuient au premier Test de Calme raté.",
+      "ref": [
+        "EDO 69 l.11",
+        "EDO 69 l.17",
+        "EDO 69 l.23",
+        "EDO 69 l.45",
+        "EDO 71 l.88"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Les gardes du corps et serviteurs en livrée de Teugen",
+      "role": "Accompagnent Teugen hors de chez lui ; gardes du corps et porteurs de sa chaise.",
+      "motivation": "Le livre ne donne que leur service : escorter et porter Teugen.",
+      "ref": [
+        "EDO 71 l.76",
+        "EDO 71 l.90"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Le Grand Georges (Georges Handelsson), veilleur de nuit",
+      "role": "Gardien de l'Entrepôt 17, avec ses deux chiens ; donne l'alerte au Guet si l'on s'y introduit.",
+      "motivation": "Seule la sécurité des marchandises confiées l'intéresse ; aucun intérêt à traîner des voleurs en justice. Homme solitaire et taciturne.",
+      "ref": [
+        "EDO 68 l.21",
+        "EDO 71 l.9"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Kaden et Wrench, chiens de berger d'Ulzhammer",
+      "role": "Molosses du veilleur ; attaquent immédiatement les intrus de l'Entrepôt 17.",
+      "motivation": "Garder ; rappelés par le veilleur si les intrus font demi-tour.",
+      "ref": [
+        "EDO 68 l.21",
+        "EDO 71 l.20",
+        "EDO 71 l.25"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Les patrouilles du Guet de Bögenhafen (sergent, gardes, recrue)",
+      "role": "Accourent chez Magirius, arrêtent ou poursuivent les Personnages à travers la ville, surveillent les portes ; version mutante en option.",
+      "motivation": "Arrêter les Personnages, tenus pour les meurtriers de Magirius ; préjugés contre les criminels et contre ceux qui désobéissent.",
+      "ref": [
+        "EDO 65 l.31",
+        "EDO 65 l.53",
+        "EDO 66 l.13",
+        "EDO 68 l.13",
+        "EDO 71 l.29",
+        "EDO 71 l.43",
+        "EDO 71 l.50"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Le geôlier de la caserne du Guet",
+      "role": "Attiré par toute tentative d'enfoncer la porte de la cellule.",
+      "motivation": "Le livre ne donne pas de motivation ; il garde les prisonniers.",
+      "ref": [
+        "EDO 65 l.45"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Le sosie d'un Personnage et la foule en colère",
+      "role": "Incident de l'incendie : Gideon, sous les traits d'un Personnage, met le feu ; la foule se retourne contre le groupe et pend qui s'arrête pour raisonner.",
+      "motivation": "La foule veut lyncher les incendiaires qu'elle croit avoir vus ; Gideon veut faire accuser le groupe.",
+      "ref": [
+        "EDO 67 l.7",
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Des habitants poursuivants",
+      "role": "S'élancent après les Personnages à la sortie de la propriété de Magirius.",
+      "motivation": "Rattraper les fugitifs de la maison du meurtre.",
+      "ref": [
+        "EDO 66 l.5"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Le Démon Majeur de Tzeentch (voix et Œil, être ailé à deux têtes)",
+      "role": "Maître de Gideon : réclame l'âme de Teugen et rappelle Gideon si minuit sonne pendant le rituel ; se manifeste et dévore la population si le portail s'ouvre.",
+      "motivation": "Plans à long terme pour l'Empire ; prendre l'âme de Teugen, qui n'était utile que tant qu'il croyait pouvoir la sauver ; exulte à l'ouverture du portail.",
+      "ref": [
+        "EDO 71 l.94",
+        "EDO 69 l.81",
+        "EDO 69 l.85",
+        "EDO 69 l.89",
+        "EDO 69 l.101",
+        "EDO 69 l.115"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Les horreurs de Tzeentch (roses et bleues, démons contrefaits)",
+      "role": "Se forment des gouttes de feu rose et attaquent les fuyards si le portail s'ouvre.",
+      "motivation": "Manifestations de pure magie qui cabriolent avec une joie incontrôlée ; poursuivent et massacrent les traînards.",
+      "ref": [
+        "EDO 69 l.111",
+        "EDO 69 l.123",
+        "EDO 71 l.131"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Les cavaliers paniqués et le régiment de soldats et de gardes (rencontres suggérées)",
+      "role": "Rencontres pendant la fuite de l'apocalypse : cavaliers renversant la foule, près de 40 hommes marchant vers l'Ostendamm.",
+      "motivation": "Fuir pour les cavaliers ; combattre la menace et rallier les citoyens valides pour le régiment.",
+      "ref": [
+        "EDO 69 l.131",
+        "EDO 69 l.132"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Le sorcier lumineux sur un toit (rencontre suggérée)",
+      "role": "Attaque la forme au-dessus de la porte et est changé en boule de feu.",
+      "motivation": "Le livre ne la formule pas ; il s'en prend au démon majeur.",
+      "ref": [
+        "EDO 69 l.135"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Reiner Goertrin, capitaine du Guet",
+      "role": "Conclusion : peut avoir vu la fin de Teugen ; interroge les Personnages à la caserne et les relâche.",
+      "motivation": "Étouffer le scandale pour protéger l'honneur de Bögenhafen ; conseille le silence pour éviter les répurgateurs.",
+      "ref": [
+        "EDO 70 l.20",
+        "EDO 70 l.24"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Josef Quartjin",
+      "role": "Allié pour quitter la ville par la rivière à bord du Bérébeli, puis employeur possible vers Weissbruck.",
+      "motivation": "Aide les Personnages restés en bons termes avec lui ; a vendu sa cargaison et repart avec du vin ou des réfugiés.",
+      "ref": [
+        "EDO 70 l.44",
+        "EDO 70 l.83"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Franz Baumann",
+      "role": "Allié possible : cache les Personnages aux Piques Croisées une semaine contre 4 CO chacun.",
+      "motivation": "Aide ceux qui ont noué de bonnes relations avec lui, moyennant paiement.",
+      "ref": [
+        "EDO 70 l.50"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Les deux ouvriers de Steinhäger",
+      "role": "Accompagnent Franz Steinhäger en chariot et déchargent devant l'Entrepôt 13 les sacs d'objets du temple secret ; le chariot repart ensuite et Steinhäger reste seul.",
+      "motivation": "Le livre n'en donne aucune ; ils déchargent le chariot.",
+      "ref": [
+        "EDO 69 l.9"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Elvyra Kleinstun, herboriste",
+      "role": "Absente ; but de visite possible à Weissbruck pour l'étape suivante de la campagne.",
+      "motivation": "Le livre n'en donne aucune dans ce chapitre.",
+      "ref": [
+        "EDO 70 l.58"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Adolphus Kuftsos, chasseur de primes, et ses hommes de main Bengt, Gurt et Willi",
+      "role": "Absents ; piste de suite vers Weissbruck et vers la personne cachée derrière les initiales Q.F.",
+      "motivation": "Le livre ne la donne pas dans ce chapitre : ce sur quoi il travaillait reste à découvrir.",
+      "ref": [
+        "EDO 70 l.81"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Lieu, non fixé par le livre, où les Personnages se trouvent au matin du rituel, puis endroit à l'abri des oreilles où Magirius se confie.",
+      "ref": [
+        "EDO 63 l.11"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Résidence de Magirius sur l'Adel Ring : porte d'entrée, où Gideon déguisé accueille le groupe et d'où monte ensuite l'appel au meurtre.",
+      "ref": [
+        "EDO 64 l.33",
+        "EDO 65 l.5",
+        "EDO 65 l.31"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Étude de Magirius : lourde porte de chêne, grand bureau, chaise renversée, corps et message sanglant sous le bureau.",
+      "ref": [
+        "EDO 65 l.7",
+        "EDO 65 l.9",
+        "EDO 65 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Porte de derrière, jardin et mur d'enceinte de 3 m de la propriété de Magirius (escalade et fuite sous les yeux du Guet).",
+      "ref": [
+        "EDO 65 l.51",
+        "EDO 65 l.53",
+        "EDO 65 l.55",
+        "EDO 65 l.57"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Cellule de la caserne du Guet : porte verrouillée, dalle au signe secret des voleurs.",
+      "ref": [
+        "EDO 65 l.39",
+        "EDO 65 l.45"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Tunnel derrière la dalle et égouts de la ville, voie d'évasion.",
+      "ref": [
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Nouveau temple où l'Ordo tend un guet-apens (variante « La cupidité l'emporte »).",
+      "ref": [
+        "EDO 65 l.25"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Endroit isolé où Magirius cache le corps de Teugen et attire le groupe (variante du Grand Méchant revisité).",
+      "ref": [
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Ruelles, contre-allées et coins de rue de Bögenhafen : poursuites et patrouilles du Guet à la nuit tombante, sous Morrslieb.",
+      "ref": [
+        "EDO 66 l.5",
+        "EDO 66 l.9",
+        "EDO 66 l.15"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Abords des portes de la ville (patrouilles plus fréquentes) et quais (moins fréquentes).",
+      "ref": [
+        "EDO 66 l.13"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Bâtiment en feu dans une ruelle au nord de la Bergstrasse, ou ailleurs sur la route de l'Ostendamm.",
+      "ref": [
+        "EDO 67 l.5"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "L'Ostendamm et ses quais, noyés dans la brume du fleuve sous la lumière verte de la lune.",
+      "ref": [
+        "EDO 68 l.5",
+        "EDO 68 l.15"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Entrepôt 17, fermé, à l'emblème des Ruggbroder : faible lumière, caisses de vin « Kronenwinzerei Altdorf », veilleur et chiens.",
+      "ref": [
+        "EDO 68 l.19",
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Entrepôt 13, à la croix rouge des Teugen : intérieur dégagé à l'avant, caisses empilées à l'arrière (cachettes), lieu du rituel.",
+      "ref": [
+        "EDO 68 l.25",
+        "EDO 68 l.29",
+        "EDO 69 l.5"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Extérieur de l'Entrepôt 13 : postes de guet, portes et fenêtres à lattes et grilles d'acier, encerclement par les hommes de main.",
+      "ref": [
+        "EDO 68 l.33",
+        "EDO 69 l.11",
+        "EDO 69 l.47"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Accès de l'Ostendamm entre l'Entrepôt 17 et le siège de la Guilde des Charretiers, par où arrive le chariot portant la victime.",
+      "ref": [
+        "EDO 69 l.17"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Bögenhafen livrée à l'apocalypse : rues, artères et ruelles encombrées, égouts, toits, puits qui s'élargit (fuite à suivre sur la carte de la ville).",
+      "ref": [
+        "EDO 69 l.113",
+        "EDO 69 l.125",
+        "EDO 69 l.127",
+        "EDO 69 l.134"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Caserne du Guet, interrogatoire par le capitaine Goertrin en conclusion.",
+      "ref": [
+        "EDO 70 l.24"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Portes de la ville, surveillées par des gardes et des soldats de l'armée régulière.",
+      "ref": [
+        "EDO 70 l.40"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "La rivière et le Bérébeli sous surveillance (ou une barque volée) pour quitter la ville.",
+      "ref": [
+        "EDO 70 l.44",
+        "EDO 70 l.46"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Les Piques Croisées, refuge chez Franz Baumann.",
+      "ref": [
+        "EDO 70 l.50"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Accroche du chapitre « L'heure fatidique » : les héros cherchent un sorcier maléfique, sont accusés de meurtre et poursuivis par la ville.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 62 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Arrivée de Magirius le matin du rituel, pâle et inquiet, qui exige un entretien à l'abri.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 63 l.11"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Confession de Magirius, premier temps : « Quand Teugen est revenu de Nuln, il nous a affirmé… » (naissance de l'Ordo Septenarius).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 63 l.13"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Confession de Magirius, suite : le temple découvert sous les bureaux Steinhäger, la cérémonie de cette nuit, le sacrifice humain, la demande d'aide.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 63 l.19",
+        "EDO 63 l.21"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Remise de la lettre et départ de Magirius : promesse de recontacter le groupe, refus d'être accompagné.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 63 l.23"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Le messager en livrée de Magirius tend un parchemin au sceau de la ville et part sans un mot, sans attendre de pourboire.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 64 l.5",
+        "EDO 64 l.7"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Document 10 : la lettre d'Herzen (des Crêtes Noires, Grissenwald, près Nuln), signée Etelka Herzen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 64 l.11",
+        "EDO 64 l.13",
+        "EDO 64 l.19",
+        "EDO 64 l.21",
+        "EDO 64 l.23",
+        "EDO 64 l.27"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Document 11 : le mot de Magirius (Hôtel de ville, convocation à sa résidence sur l'Adel Ring).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 64 l.29",
+        "EDO 64 l.31",
+        "EDO 64 l.33",
+        "EDO 64 l.35"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Accueil à la résidence : le « serviteur », déjà arrivé, confirme que Magirius attend et conduit le groupe à l'étude.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 65 l.5",
+        "EDO 65 l.7"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Découverte de l'étude puis du corps de Magirius, gorge tranchée, et des traces de sang sur le bureau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 65 l.9",
+        "EDO 65 l.11"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Message écrit avec le sang : les lettres « ENTPT », le chiffre 1 et un autre chiffre qui peut être un 3 ou un 7.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 65 l.13"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Indice pour comprendre le message : « ENTPT » est l'abréviation standard d'« entrepôt » (réponse d'un habitant interrogé).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Cri depuis la porte d'entrée : « Au secours ! Au secours ! Au meurtre ! », la patrouille accourt, le serviteur se matérialise.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 65 l.31"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Réplique de Gideon à voix multiples : « Vous savez, vous auriez vraiment dû vous occuper de vos affaires. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 65 l.33"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Disparition de Gideon dans un rire moqueur ; toutes les preuves accusent les Personnages.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 65 l.33",
+        "EDO 65 l.37"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Arrestation, procès où personne ne croit la vérité et condamnation à la pendaison si les Personnages restent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 65 l.39"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Cellule verrouillée, signe secret « Fuite » gravé sur une dalle, passage vers les égouts ; on sort libre mais sans armes ni affaires.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 65 l.45",
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Cri des gardes pendant la fuite : « Dans le jardin ! Vite, ils s'échappent ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 65 l.53"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Tension de la fuite : bruits dans la maison, gardes qui surgissent, garde qui manque d'un cheveu le dernier Personnage sur le mur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 65 l.53",
+        "EDO 65 l.57"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Après le mur : le groupe est recherché dans toute la ville ; la nuit tombe et Morrslieb se lève, énorme et verte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 66 l.7",
+        "EDO 66 l.9"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Incendie dans une ruelle et rencontre nez à nez avec le sosie de l'un des Personnages, qui disparaît.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 67 l.5",
+        "EDO 67 l.7"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Cris de la foule : « Arrêtez-vous ! Bande d'incendiaires ! Qu'on les pende ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 67 l.7"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Arrivée à l'Ostendamm : crépuscule, brume montant de la rivière, mer de brouillard sous la lune verdâtre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 68 l.5"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Option des mutants : lueur maléfique de Morrslieb, habitants terrés, hurlements bestiaux dans les rues vides.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 68 l.11",
+        "EDO 68 l.13"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Réplique du Guet mutant : « C'est vous le problème, mon pote, pas nous ! Vous êtes des meurtriers ! Les mutants, ça n'existe plus ! L'Empereur nous soutient ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 68 l.13"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Observation des deux entrepôts : aucune activité au 17, plusieurs personnes entrent au 13 ; emblème des Ruggbroder sur le 17.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 68 l.15",
+        "EDO 68 l.19"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Inscription au fer rouge des caisses de l'Entrepôt 17 : « Kronenwinzerei Altdorf » (cargaison reconnue).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Inscription des caisses de l'Entrepôt 13 : « Silas Collinàbaies, Appleford » (bocaux de fruits).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 68 l.25"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Entrepôt 13 au crépuscule : calme, croix rouge sur la porte, portes non verrouillées, zone dégagée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 68 l.25"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Seul mot du Grand Georges à un intrus : « Eh ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 71 l.9"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Derniers préparatifs : chariot de Steinhäger, cercle de cuivre, octogramme de sel, chandeliers d'argent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.9"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Arrivée des cinq calèches, dont celle à la rose des Teugen, et encerclement discret par les hommes de main dans le brouillard.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.11",
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Livraison d'un gros sac qui bouge : la jeune femme à demi consciente se débat.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.17",
+        "EDO 69 l.19"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Sacrifice de consécration : robes rouges à tête d'animal et étoile à sept branches, chants, dague, cœur au centre de l'octogramme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.21"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Déroulement du rituel : chant discordant, cultistes baisant le cœur, lecture du parchemin, Gideon remettant l'Anneau d'Opsianon, recueillement final.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.31",
+        "EDO 69 l.33",
+        "EDO 69 l.35",
+        "EDO 69 l.37"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Sous-entendu perçu dans le sort (Test de Langue (Magick)) : appel à « Tchar » pour déchirer la réalité « depuis le labyrinthe de cristal » et « régner sur le royaume des mortels ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.33"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Passage à l'attaque : Gideon quitte son apparence humaine et les cultistes prennent peur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.51",
+        "EDO 69 l.53"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Rituel interrompu : Teugen s'enfuit ; à la cloche de minuit un nuage rose et bleu l'enveloppe, un cri, il ne reste rien.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.79"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Minuit pendant le rituel : langues de feu et Œil sans paupière bordé de plumes au centre de l'octogramme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.81",
+        "EDO 69 l.83"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Voix désincarnée à Teugen : « Ton âme est mienne. Elle l'a toujours été, mais tu m'étais plus utile lorsque tu croyais pouvoir la sauver. Désormais, elle servira d'autres desseins. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 69 l.85"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Teugen consumé, cultistes dispersés, Gideon bute sur l'invocation qu'il tente d'achever.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.87"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Voix désincarnée à Gideon : « Il n'y a pas de portail. Tu as échoué. Reviens-moi. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 69 l.89"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Gideon se consume ; l'Œil fixe le Personnage qui ressemble à Kastor Lieberung puis disparaît en étincelles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Interruption fortuite possible : un rat entame l'octogramme de sel, ou un participant panique et s'enfuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.99"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Apocalypse : ouverture du puits vers le Labyrinthe de Cristal, chute du Conseil intérieur, saut joyeux de Gideon, masse de Chaos qui monte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.107",
+        "EDO 69 l.109"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Langue de feu rose crevant le toit, démons nés des gouttelettes, puits avalant la ville, être ailé à deux têtes dévorant les fuyards.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.111",
+        "EDO 69 l.113",
+        "EDO 69 l.115",
+        "EDO 69 l.119",
+        "EDO 69 l.123"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Vignettes de la fuite : cavaliers paniqués, régiment appelant aux armes, main du démon, plaque d'égout, sorcier lumineux, bâtiment qui s'effondre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 69 l.131",
+        "EDO 69 l.132",
+        "EDO 69 l.133",
+        "EDO 69 l.134",
+        "EDO 69 l.135",
+        "EDO 69 l.141"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Répercussions : recherchés pour le meurtre de Magirius, l'incendie et la mort des cultistes, il faut quitter la ville.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 70 l.14",
+        "EDO 70 l.16"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Entrevue avec le capitaine Goertrin : il écoute, relâche le groupe et conseille de ne rien ébruiter pour éviter les répurgateurs.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 70 l.24"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Aide demandée à Franz Baumann : refuge d'une semaine aux Piques Croisées pour 4 CO chacun.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 70 l.50"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Réplique du Changelin (option) : « Comment pouvez-vous vous battre si vous êtes morts ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 70 l.76"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Final du Changelin (option) : silhouette encapuchonnée aux membres bleus qui s'incline, danse en changeant de forme et disparaît.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 70 l.74"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Pistes et clôture : lettre d'Herzen vers Nuln, chasseur de primes et Q.F., Altdorf, Bérébeli, Main Pourpre, rumeur de peste noire, suite dans Mort sur le Reik.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 70 l.80",
+        "EDO 70 l.81",
+        "EDO 70 l.82",
+        "EDO 70 l.83",
+        "EDO 70 l.84",
+        "EDO 70 l.86",
+        "EDO 70 l.88"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Portraits à l'écran : Teugen (rose, teint pâle, canines, voix profonde) et Gideon (cousin élégant et sardonique ; forme d'horreur rose).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 71 l.56",
+        "EDO 71 l.119",
+        "EDO 71 l.121"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Chronologie de Bögenhafen (de circa -3750 à 2510 CI), exposé d'histoire de la ville.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 71 l.153",
+        "EDO 71 l.155",
+        "EDO 71 l.325"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Variantes pour joueurs vétérans : la promesse d'informations par laquelle Magirius attire le groupe dans le nouveau temple, ou dans l'endroit isolé où gît le corps de Teugen.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 65 l.25",
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Les hommes de main de la Guilde des Débardeurs font déguerpir les Personnages qu'ils trouvent autour de l'entrepôt.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Teugen, attaqué, ordonne au Conseil intérieur de se tenir en retrait et de fermer les yeux, puis use de son autorité pour retenir les cultistes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 69 l.49",
+        "EDO 69 l.53"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Teugen hurle et supplie l'Œil de lui laisser plus de temps.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 69 l.83"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Aux portes de la ville : tentative de passer déguisé ou de soudoyer des escouades entières de gardes et de soldats.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 70 l.40"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Entente avec Josef Quartjin pour déplacer le Bérébeli et embarquer discrètement.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 70 l.44"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Comprendre le message écrit en sang par Magirius (« ENTPT » et un nombre), si les joueurs peinent. Si tous échouent, n'importe quel habitant interrogé donne l'abréviation.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 65 l.15"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "En cellule, repérer le signe secret des voleurs gravé sur une dalle (plusieurs tentatives possibles). Un Personnage doté de Signes secrets (Voleurs) reconnaît « Fuite ».",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 65 l.45"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Franchir le mur de 3 m du jardin de Magirius. Ceux qui réussissent aident les traînards par le Soutien. De l'autre côté, sauter du sommet est un Saut de 3 m, se suspendre d'abord un Saut de 1 m.",
+      "competence": "Escalade",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 65 l.55",
+        "EDO 65 l.57"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Sur un Échec Impressionnant (-4 DR) à l'Escalade, celui qui aidait doit réussir ce Test pour ne pas être emporté dans la chute de 3 mètres.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 65 l.55"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Facultatif : semer les habitants qui poursuivent les Personnages après le mur (« peut-être quelques Tests »).",
+      "competence": "Athlétisme",
+      "difficulte": "non précisée par le livre",
+      "ref": [
+        "EDO 66 l.5"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Poursuite en ville : à chaque coin de rue, un Test sur le score le plus bas du groupe. L'échec rapproche les poursuivants, la première réussite les sème.",
+      "competence": "Discrétion (Urbaine)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 66 l.15"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Option des mutants : à chaque exposition à la lumière de Morrslieb, résister à une Exposition Mineure à la Corruption.",
+      "competence": "Résistance à la Corruption (compétence non nommée par le chapitre)",
+      "difficulte": "non précisée par le chapitre (Exposition Mineure)",
+      "ref": [
+        "EDO 68 l.11"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Se déplacer parmi les caisses quand on se cache dans l'Entrepôt 13 (Test que le MJ « peut imposer »).",
+      "competence": "Discrétion (Urbain)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 68 l.29"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Surveiller l'Entrepôt 13 de l'extérieur : un Test par Personnage à chaque entrée de quelqu'un, modifié selon la cachette.",
+      "competence": "Discrétion (Urbaine)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 68 l.33"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Remarquer à travers le brouillard les hommes de main qui encerclent l'entrepôt.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "À l'arrivée des hommes de main, nouveau Test pour tous les Personnages restés dehors, modifié selon la cachette. Les gros bras font déguerpir ceux qu'ils trouvent.",
+      "competence": "Discrétion (Urbaine)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 69 l.13"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Voir bouger le sac qui contient la femme destinée au sacrifice.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.19"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Percevoir le sous-entendu du parchemin qui appelle « Tchar » à déchirer la réalité.",
+      "competence": "Langue (Magick)",
+      "difficulte": "Impossible (-50)",
+      "ref": [
+        "EDO 69 l.33"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Moral des hommes de main : à chaque perte, les autres testent ; la Difficulté monte d'un niveau tous les deux hommes tombés. Au premier échec, les restants fuient.",
+      "competence": "Calme",
+      "difficulte": "Très facile (+60), puis un niveau de plus tous les deux hommes tombés",
+      "ref": [
+        "EDO 69 l.45"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Tirer ou lancer à travers les grilles d'acier des fenêtres sur les participants.",
+      "competence": "Projectiles",
+      "difficulte": "malus de -10 à tous les Tests",
+      "ref": [
+        "EDO 69 l.47"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Quand Gideon prend sa forme démoniaque (Peur 2), chaque cultiste teste son Calme ; ceux qui échouent ont désobéi à Teugen et subissent aussi le Test de Peur 2.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.51"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Chaque fois que les Personnages prennent le dessus, Test Opposé pour chaque cultiste contre le Commandement de Teugen ; l'échec le fait fuir.",
+      "competence": "Calme (opposé à Commandement)",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 69 l.53"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Témoins de la disparition de Teugen à minuit après interruption du rituel (Terreur 2).",
+      "competence": "Calme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 69 l.79"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Témoins de l'Œil formé dans l'octogramme quand minuit sonne en plein rituel (Terreur 3).",
+      "competence": "Calme",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "EDO 69 l.81",
+        "EDO 69 l.83"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Témoins de la consumation de Gideon (Terreur 2).",
+      "competence": "Calme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Tout Personnage à moins de 100 mètres de l'Œil teste contre une Exposition Majeure à la Corruption.",
+      "competence": "Résistance à la Corruption (compétence non nommée par le chapitre)",
+      "difficulte": "non précisée par le chapitre (Exposition Majeure)",
+      "ref": [
+        "EDO 69 l.93"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Rituel achevé : témoins de l'ouverture du puits (Terreur 2).",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.107"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Apercevoir la masse de Chaos primitif montant dans le puits (Terreur 4).",
+      "competence": "Calme",
+      "difficulte": "Très difficile (-30)",
+      "ref": [
+        "EDO 69 l.111"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Manifestation du démon majeur de Tzeentch (Terreur 5).",
+      "competence": "Calme",
+      "difficulte": "Impossible (-50)",
+      "ref": [
+        "EDO 69 l.121"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Se frayer un chemin dans la foule paniquée, à répéter jusqu'à en sortir. Échec : 1 Point de Blessure perdu sans Bonus d'Endurance ni PA ; Échec Impressionnant (-4 DR) : 2.",
+      "competence": "Force",
+      "difficulte": "Test Opposé de Force contre Force 50",
+      "ref": [
+        "EDO 69 l.127"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Option Trauma, après l'aventure : on totalise les Tests de Terreur ratés au final ; une réussite retire 1, chaque DR supplémentaire 1 de plus. Un total restant supérieur à 0 donne un Trauma.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.139"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Fuite : un bâtiment en feu s'effondre ; échec : 1d10 + 5 Points de Blessure, modifiés par le Bonus d'Endurance et les PA ; un 9 au dé ajoute 1 Point de Corruption.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 69 l.141"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Option : après l'apparition du démon majeur, Tests contre une Exposition Majeure (et des Expositions Modérées dues aux démons), en nombre laissé au MJ.",
+      "competence": "Résistance à la Corruption (compétence non nommée par le chapitre)",
+      "difficulte": "non précisée par le chapitre (Exposition Majeure ou Modérée)",
+      "ref": [
+        "EDO 70 l.30"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Affronter Gideon sous sa forme démoniaque : elle lui confère Peur 2 contre tout le monde, sauf Teugen, donc aussi contre les Personnages.",
+      "competence": "Calme (résistance à la Peur ; compétence non nommée par le chapitre pour les Personnages)",
+      "difficulte": "non précisée par le chapitre pour les Personnages (Peur 2)",
+      "ref": [
+        "EDO 69 l.51"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Patrouille du Guet à la résidence de Magirius : environ 10 Rounds de fouille, puis poursuite à la vue des fuyards, à jouer Round par Round. Se rendre mène à la prison puis à la pendaison. Une patrouille en ville compte en général un sergent, trois gardes et une recrue (pendant la Schaffenfest, un garde et trois recrues). Profils : Recrue B 12 Arme +7 ; Soldat B 16 Arme +8 ; Sergent B 20 Arme +8.",
+      "ref": [
+        "EDO 65 l.31",
+        "EDO 65 l.39",
+        "EDO 65 l.53",
+        "EDO 71 l.29",
+        "EDO 71 l.31",
+        "EDO 71 l.38",
+        "EDO 71 l.45"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Option « La cupidité l'emporte » : guet-apens dans le nouveau temple avec Teugen, Gideon, les autres membres du Conseil intérieur et les 42 membres ordinaires, qui maîtrisent et ligotent les Personnages pour les sacrifier.",
+      "ref": [
+        "EDO 65 l.25"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Option « Le Grand Méchant revisité » : Magirius, chef de l'Ordo, attire le groupe auprès du corps de Teugen et y envoie une patrouille du Guet.",
+      "ref": [
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Évasion de la caserne : forcer la porte de la cellule attire le geôlier et des membres du Guet (effectifs non donnés).",
+      "ref": [
+        "EDO 65 l.45",
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Trajet vers l'Ostendamm : plusieurs patrouilles du Guet (nombre non donné), plus fréquentes vers les portes et moins vers les quais ; effrayantes plus que dangereuses.",
+      "ref": [
+        "EDO 66 l.11",
+        "EDO 66 l.13"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Foule en colère de plusieurs dizaines de personnes après l'incendie allumé par Gideon sous l'apparence d'un PJ : combat sans espoir, il faut fuir ; qui s'arrête pour raisonner est pendu.",
+      "ref": [
+        "EDO 67 l.7",
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Option « Des mutants lunatiques » : la poursuite est reprise par une version mutante du Guet (effectif non donné).",
+      "ref": [
+        "EDO 68 l.13"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Entrepôt 17 : le Grand Georges (veilleur, B 18, Arme +9) et deux molosses (Bergers d'Ulzhammer, B 9, Arme +6, Morsure +6) ; les chiens attaquent, le veilleur appelle le Guet et une patrouille de quatre hommes arrive en 1d10 Rounds. Si les Personnages reculent, il rappelle ses chiens.",
+      "ref": [
+        "EDO 68 l.21",
+        "EDO 71 l.11",
+        "EDO 71 l.20"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Douze hommes de main de la Guilde des Débardeurs autour de l'Entrepôt 13 : les Personnages en affrontent deux, puis un de plus par Round jusqu'à douze ; ils fuient au premier Test de Calme raté. Le livre renvoie au profil de la page 79, où figure Reinhold et Reinhardt, coupe-jarrets (B 19, Arme (Gourdin) +9).",
+      "ref": [
+        "EDO 69 l.11",
+        "EDO 69 l.45",
+        "EDO 54 l.59"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Entrepôt 13 : Teugen, Gideon et les sept membres du Conseil intérieur (remplaçant de Magirius compris), Gideon venant en plus des sept, à la huitième pointe de l'octogramme. Teugen lance Carreau sur les elfes et lanceurs de sorts, se tient à distance et retient les cultistes ; Gideon lance Trahison de Tzeentch (30 % de chances de même cible), prend sa forme démoniaque (Peur 2 pour tous sauf Teugen), lance Explosion et se bat jusqu'au bout. Les Sorts de Gideon ne peuvent être dissipés tant qu'il porte l'Anneau d'Opsianon.",
+      "ref": [
+        "EDO 69 l.29",
+        "EDO 69 l.49",
+        "EDO 69 l.51",
+        "EDO 69 l.53",
+        "EDO 65 l.35"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Profil de Johannes Teugen, démoniste (B 18, Arme (Dague) +6, sorts de Démonologie et Mineurs) ; au soleil ses Tests montent d'un niveau de Difficulté, de même s'il est attaqué sous l'effet de l'ail.",
+      "ref": [
+        "EDO 71 l.62",
+        "EDO 71 l.64",
+        "EDO 71 l.74",
+        "EDO 71 l.80"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Profil de Gideon (Sheru-Tar Gee'taru, Héraut de Tzeentch) : B 22, Arme +9, Démoniaque 8+, Instable, Peur 2, sorts Mineurs, d'Ombres et de Tzeentch (liste de remplacement avec le Compagnon).",
+      "ref": [
+        "EDO 71 l.101",
+        "EDO 71 l.103",
+        "EDO 71 l.109",
+        "EDO 71 l.113"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Gardes du corps de Teugen hors de chez lui : deux, en mailles, cuirasse et heaume ; profil de Georges Handelsson.",
+      "ref": [
+        "EDO 71 l.76",
+        "EDO 71 l.90"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Fuite de Bögenhafen après ouverture du portail : à chaque Round, sur un 9 au d10, une gouttelette fait surgir une horreur de Tzeentch près du groupe. Horreur rose : B 17, Arme +8, Démoniaque 8+, Peur 2 ; Horreur bleue : B 9, Arme +6, Démoniaque 9+, Peur 1.",
+      "ref": [
+        "EDO 69 l.125",
+        "EDO 71 l.137",
+        "EDO 71 l.145"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Rencontres suggérées pendant la fuite : cavaliers paniqués ; régiment de près de 40 soldats et gardes qui enrôle les valides ; main du démon majeur ramassant une vingtaine de personnes ; refuge dans les égouts, peut-être pleins de démons ; sorcier lumineux foudroyé.",
+      "ref": [
+        "EDO 69 l.131",
+        "EDO 69 l.132",
+        "EDO 69 l.133",
+        "EDO 69 l.134",
+        "EDO 69 l.135"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Quitter la ville : portes tenues par gardes et soldats ; patrouille possible à l'embarquement sur le Bérébeli ou dans les rues (effectifs non donnés).",
+      "ref": [
+        "EDO 70 l.40",
+        "EDO 70 l.44",
+        "EDO 70 l.54"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Démon majeur de Tzeentch, si le portail s'ouvre : être ailé colossal à deux têtes d'oiseau, Terreur 5, qui ramasse les fuyards par poignées. Le chapitre n'en donne aucun profil : on le fuit, on ne le combat pas.",
+      "ref": [
+        "EDO 69 l.115",
+        "EDO 69 l.119",
+        "EDO 69 l.121",
+        "EDO 69 l.125"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "200 PX et 1 Point de Destin pour avoir interrompu le rituel, en plus des PX d'interprétation.",
+      "ref": [
+        "EDO 70 l.7",
+        "EDO 70 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "50 PX pour avoir survécu à la destruction de Bögenhafen si le rituel est allé au bout.",
+      "ref": [
+        "EDO 70 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Fouille chez Magirius : coupe-papier en argent (15 pistoles) ; sur le corps, bourse de 4 CO 17/- et deux anneaux d'or (3 CO et 5 CO).",
+      "ref": [
+        "EDO 65 l.13"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Document 10, la lettre d'Etelka Herzen, remise par Magirius ; elle ouvre la piste de Nuln et des Crêtes Noires.",
+      "ref": [
+        "EDO 63 l.23",
+        "EDO 70 l.80"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Si Teugen a été pris par l'Œil devant témoins, le capitaine Goertrin écoute les Personnages et les laisse repartir en étouffant l'affaire.",
+      "ref": [
+        "EDO 70 l.20",
+        "EDO 70 l.22",
+        "EDO 70 l.24"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Bonnes relations nouées par les Personnages avec Franz Baumann : elles leur permettent de se cacher aux Piques Croisées une semaine (4 CO chacun), puis de quitter la ville sans problème.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 70 l.50"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Les Personnages sont bien connus des autorités après leur enquête des jours précédents.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 66 l.7"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Découverte antérieure du temple secret sous les bureaux de Steinhäger (motif de la visite de Magirius et de sa demande de les éloigner).",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 63 l.19"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Chandeliers pris au temple secret, membres du Conseil intérieur tués ou gravement blessés plus tôt : les uns et les autres sont remplacés au rituel.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Trajet fait avec Josef Quartjin : les Personnages reconnaissent sa cargaison de vin dans l'Entrepôt 17.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 68 l.21"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Josef Quartjin encore présent ou en bons termes : fuite par la rivière sur le Bérébeli, puis poursuite possible du travail à bord vers Weissbruck.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.44",
+        "EDO 70 l.83"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Édit sur les Mutants, désormais connu de tous (fonde l'option du Guet mutant).",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 68 l.9"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Personnage qui ressemble à Kastor Lieberung, s'il est en vie : l'Œil se tourne vers lui et le fige.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Les Personnages sont toujours recherchés à Altdorf pour le meurtre d'un jeune noble.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.82"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Piste du chasseur de primes Adolphus Kuftsos (Bengt, Gurt, Willi, initiales Q.F.).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.81"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Piste de la Main Pourpre, dont les agents ont été vus en dernier à Altdorf.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.84"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Magirius assassiné par Gideon (ou, en option, resté loyal ou chef de l'Ordo).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 64 l.9",
+        "EDO 65 l.9",
+        "EDO 65 l.23",
+        "EDO 65 l.29"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Les Personnages savent que le rituel a lieu dans un entrepôt, le 13 ou le 17.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 65 l.15",
+        "EDO 66 l.9"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Personnages arrêtés chez Magirius : emprisonnés, puis condamnés à la pendaison, sauf évasion par les égouts sans armes, armures ni accessoires.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 65 l.39",
+        "EDO 65 l.47"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Personnages recherchés par le Guet pour le meurtre de Friedrich Magirius et pour incendie volontaire.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 66 l.7",
+        "EDO 70 l.14"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Teugen, Steinhäger ou un autre membre du Conseil intérieur tué : Personnages recherchés aussi pour ces meurtres, même si les corps brûlent.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.16"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Rituel interrompu : Teugen s'enfuit et disparaît à minuit ; Bögenhafen est sauvée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.79",
+        "EDO 70 l.36"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Minuit sonne pendant le rituel : Teugen puis Gideon sont consumés et l'Œil se consume.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.81",
+        "EDO 69 l.87",
+        "EDO 69 l.91"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Rituel achevé : Portail du Chaos ouvert, Bögenhafen détruite, les Personnages fuient.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.101",
+        "EDO 69 l.107",
+        "EDO 70 l.14"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Jeune femme sacrifiée ou sauvée ; la sauver empêche la consécration et fait échouer le rituel.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 69 l.23",
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Affaire étouffée par le capitaine Goertrin si la fin de Teugen a eu des témoins ; sinon les Personnages restent recherchés comme dangereux criminels.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.22",
+        "EDO 70 l.24",
+        "EDO 70 l.26"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Option Changelin : Gideon s'échappe au lieu de périr ; retombées traitées dans le Compagnon de L'Empire en Ruines.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 70 l.74",
+        "EDO 70 l.76",
+        "EDO 70 l.78"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Traumas personnalisés issus des Tests de Terreur ratés au final (option).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.139"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Les Personnages détiennent la lettre d'Etelka Herzen, qui peut les mener vers Nuln et les Crêtes Noires.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 63 l.23",
+        "EDO 70 l.80"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Points de Corruption et mutations gagnés par les Personnages lors du final (Œil, démon majeur, démons).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 69 l.93",
+        "EDO 70 l.30",
+        "EDO 70 l.32"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Rencontre antérieure avec Magirius à la Truite d'Or : son inquiétude du matin contraste avec l'allure qu'il y avait.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 63 l.11"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Le chapitre couvre le jour du rituel ; le MJ peut retarder les événements, mais une fois le premier survenu le rituel a lieu le soir même et l'aventure se conclut autour de minuit.",
+      "ref": [
+        "EDO 63 l.5",
+        "EDO 63 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Déroulé de la journée : visite de Magirius le matin, message en fin d'après-midi, nuit tombante à la sortie de chez lui, Ostendamm au crépuscule.",
+      "ref": [
+        "EDO 63 l.11",
+        "EDO 64 l.5",
+        "EDO 66 l.9",
+        "EDO 68 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Chronologie du final : préparatifs après la tombée de la nuit, rituel commencé deux heures avant minuit, parchemin lu au bout d'une heure et demie, achèvement quelques minutes avant minuit s'il n'est pas interrompu.",
+      "ref": [
+        "EDO 69 l.9",
+        "EDO 69 l.29",
+        "EDO 69 l.33",
+        "EDO 69 l.41"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Fenêtre d'échec du rituel : toute perturbation de plus de 10 Rounds lui est fatale.",
+      "ref": [
+        "EDO 69 l.71"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Les rencontres de poursuite sont plus effrayantes que dangereuses et les poursuivants doivent être semés facilement, sans que les joueurs le sachent.",
+      "ref": [
+        "EDO 66 l.13",
+        "EDO 67 l.9"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "L'option du portail ouvert est « extrêmement dangereuse » et peut anéantir le groupe ; la fuite doit rester possible, mais la dépense de points de Destin et de Résilience est jugée inévitable.",
+      "ref": [
+        "EDO 69 l.103",
+        "EDO 69 l.143"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Se faire oublier aux Piques Croisées prend une semaine, après quoi les Personnages quittent la ville sans problème.",
+      "ref": [
+        "EDO 70 l.50"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

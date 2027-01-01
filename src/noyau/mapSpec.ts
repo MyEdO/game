@@ -171,6 +171,10 @@ export interface EncounterSpec {
   /** Cf. `EncounterDef.camps`. */
   camps?: EncounterDef['camps'];
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.onDefeat`. */
+  onDefeat?: FlowDeScene;
+  /** Cf. `EncounterDef.rixe`. */
+  rixe?: true;
   /** Cf. `EncounterDef.auRound`. */
   auRound?: EncounterDef['auRound'];
   /** Rencontre invisible en exploration jusqu'au combat (embuscade visuelle) — pose `combat.hiddenUntilCombat`

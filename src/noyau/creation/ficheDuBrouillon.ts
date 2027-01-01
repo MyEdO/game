@@ -80,6 +80,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
     return times ? [{ ...t, times }] : [];
   });
   const lu = parserSousCatalogue(ficheDeHerosSchema, {
+    ...(c.progression ? { progression: c.progression } : {}),
     species: { id: c.species },
     carrieres,
     initiales: tableTotale(CHAR_KEYS, (k) => caracInitiale(sansTraits, k, cat)),

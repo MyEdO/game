@@ -4,6 +4,7 @@
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
+import { eauxOuvertesA } from '../../engine/nage';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
 import { garanti } from '../../lib/garanti';
@@ -12,7 +13,7 @@ import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
-import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
+import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, traverseeDe, walkComponentsFrom, walkComponentAt } from './path';
 import {
   auContact,
   distanceAuSol,
@@ -36,7 +37,7 @@ import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfS
 import { sizeGap } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { echelleDesDeplacementsSubis, opsDuPorteur, passiveMods } from '../../engine/trauma';
+import { echelleDesDeplacementsSubis, opsDuPorteur } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
@@ -273,13 +274,12 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  */
 export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
-  // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
-  const swim = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
+  // marine) qu'il traverse bien que `walkable:false`, et les eaux où il nage (`nage`). Omis si aucun.
+  const sols = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
+  const nage = eauxOuvertesA(mover, sols, cat);
+  const swim = [...sols, ...nage?.terrains ?? []];
   const terrainsFermes = terrainsFermesA(mover, cat);
-  // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
-  const solides = coteEntier(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
-  const climb = climbTraverseFor(mover);
-  const traverse = solides ? { ...climb, solides } : climb;
+  const traverse = traverseeDe(mover, false, cat), elan = traverseeDe(mover, true, cat);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, mover.altitude, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
@@ -291,7 +291,9 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,
     } : {}),
     ...(swim.length ? { swim: new Set(swim) } : {}),
+    ...(nage ? { nage } : {}),
     ...(traverse ? { traverse } : {}),
+    ...(elan?.airs !== traverse?.airs || elan?.solides !== traverse?.solides ? { enElan: elan ?? {} } : {}),
   };
 }
 
@@ -598,9 +600,15 @@ const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
 /** Flanc/dos (LDB 14 l.62) : l'attaquant, dans la direction `vers` (`directionDesCorps`), frappe-t-il hors du champ de
  *  vision avant du défenseur ? */
 export function isFlankOrRear(targetFacing: Dir8, vers: GridPt): boolean {
-  const axe = DIR8_DELTA[targetFacing];
-  return (axe.gx * vers.x + axe.gy * vers.y) / (Math.hypot(axe.gx, axe.gy) * Math.hypot(vers.x, vers.y)) < COS_DU_FRONT - 1e-9;
+  return cosAuCap(targetFacing, vers) < COS_DU_FRONT - 1e-9;
 }
+/** Le cosinus de l'angle entre le cap `cap` et la direction `vers`. */
+const cosAuCap = (cap: Dir8, vers: GridPt): number => {
+  const axe = DIR8_DELTA[cap];
+  return (axe.gx * vers.x + axe.gy * vers.y) / (Math.hypot(axe.gx, axe.gy) * Math.hypot(vers.x, vers.y));
+};
+/** La direction `vers` est-elle droit derrière qui regarde au cap `cap`, à un demi-octant près ? AA 62 l.40 */
+export const estDroitDerriere = (cap: Dir8, vers: GridPt): boolean => cosAuCap(cap, vers) <= -Math.cos(Math.PI / 8) + 1e-9;
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —

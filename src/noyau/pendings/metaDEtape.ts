@@ -59,10 +59,6 @@ export interface JetSubi { qui: string; detail: RollBreakdown }
 /** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
 
-/** Ce que la chaîne du camp d'une compagnie porte d'étape en étape : l'aube `day`, la `difficulte` du Test, ses `campeurs`,
- *  les `pourvus` et les `testes` ; `milieux` : ceux où il se monte ; `expose` : sa nuit réglée joue ensuite leur Exposition (`expositionDuCamp`). */
-export interface ChaineDuCamp { day: number; difficulte: Difficulty; milieux: string[]; expose?: true; campeurs: string[]; pourvus: string[]; testes: string[] }
-
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Chaque clé est déclarée et se lit sous son type ;
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -274,6 +270,8 @@ export interface CascadeStepMeta {
   ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 43 l.72-74 */
   bande?: import('../../engine/relations').Camp;
+  /** L'État que l'échec de ce Test donne à chacun de ses hommes. EDO 36 l.27 */
+  etatDeLEchec?: string;
   /** Ce qui a admis le geste dont l'étape jette le Test ou choisit l'issue. LDB 40 l.25-31 */
   passe?: LaissezPasser;
   /** Le geste que retient l'étape `infraction`, et ce que persister consent (`cleDuConsentement`). LDB 40 l.25-31 */
@@ -534,7 +532,7 @@ export interface CascadeStepMeta {
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  intimidation?: import('../influenceAuCombat').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
@@ -695,13 +693,13 @@ export interface CascadeStepMeta {
   betes?: string[];
   /** Le degré de l'exposition à la Corruption. */
   niveau?: ExposureLevel;
-  /** La bande d'Exposition en vagues (`exposureWaveBand`) : son id, son volet (ou ce que fait une infection de plaie), la vague jouée, leur nombre, la Difficulté, l'abri, le repos. LDB 18 l.326, l.330 */
+  /** La bande d'Exposition en vagues (`exposureWaveBand`) : son id, son volet (ou ce que fait une infection de plaie), la vague jouée, leur nombre, la Difficulté, ceux que l'Étape abrite, le repos. LDB 18 l.326, l.330 */
   id?: string;
   kind?: import('../../engine/exposure').ExposureKind | 'plaie' | 'aggravation';
   wave?: number;
   waves?: number;
   difficulte?: Difficulty;
-  abri?: boolean;
+  abrites?: readonly string[];
   auRepos?: boolean;
   /** La bande d'Exposition dont l'étape ouvre la vague suivante. */
   nextWaveOf?: string;
@@ -710,7 +708,7 @@ export interface CascadeStepMeta {
   mod?: number;
   exposureMode?: import('../effets/contratDesEffets').WaterExposureMode;
   exposureSource?: string;
-  chaineDuCamp?: ChaineDuCamp;
+  chaineDuCamp?: import('../nuitAuCamp').ChaineDuCamp;
   /** L'Activité (id) que joue l'étape. */
   activite?: string;
   activityId?: string;

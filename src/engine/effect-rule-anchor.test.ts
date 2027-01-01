@@ -28,8 +28,9 @@ import { applyOps, JOUEURS } from './ops';
 import { blessuresDeBase, profilDeTest, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Les seuls porteurs d'ancrage reconnus par la post-passe d'`applyOps` (`attribuerLesEffetsPoses`). `source` est l'ancrage
- *  GÉNÉRAL (toute entité) ; `sourceSpellId`/`effectId` restent les canaux spécifiques préexistants. */
-const ANCHOR = /\bsource\b|sourceSpellId|effectId|sourceSpell\b/;
+ *  GÉNÉRAL (toute entité) ; `sourceSpellId`/`effectId` restent les canaux spécifiques préexistants ; `contexteDeLOups(…)` pose la
+ *  `source` de la Maladresse (`noyau/combat/oups.ts`). */
+const ANCHOR = /\bsource\b|\bcontexteDeLOups\(|sourceSpellId|effectId|sourceSpell\b/;
 
 /** Un `OpsCtx` RELAYÉ depuis l'appelant — le site n'est pas l'origine de l'effet, il ne peut pas l'ancrer.
  *  `imbrique(…)` est LA dérivation du ctx relayé pour les ops imbriquées (`engine/ops/application.ts`, un seul site

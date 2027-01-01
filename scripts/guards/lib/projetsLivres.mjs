@@ -18,6 +18,9 @@ const RACINE_DEPOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 /** Le corpus, en descripteur entier : dossier (relatif à la racine du dépôt), suffixe, récursivité. */
 export const PROJETS_LIVRES = Object.freeze({ dossier: 'projets', suffixe: '-projet.json', recursif: true });
 
+/** Les compositions des projets, voisines de leurs paquets : ce qu'un projet change à la base, et son livre. MyEdO/game#5215 */
+export const COMPOSITIONS_DES_PROJETS = Object.freeze({ dossier: 'projets', suffixe: '/composition.json', recursif: true });
+
 /** Dossier ABSOLU du corpus sous `racine` (le dépôt par défaut). */
 export function dossierDesProjetsLivres(racine = RACINE_DEPOT) {
   return path.join(racine, PROJETS_LIVRES.dossier);

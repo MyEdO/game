@@ -555,7 +555,7 @@ qu'elle seule joue, hors de l'union `Effect`, et que `issueDActivite` (`src/engi
 | Site, la journée | aucune : ses trouvailles sont des ops | l'issue libère la voie, clôt la fouille et marque les objets pris d'un grief (`src/noyau/sites.ts`) |
 | Ouvrage à deux auteurs | `surLesCreateurs` | chacun des créateurs subit ses ops (ADE II 21 l.115) |
 
-Trois Conditions lisent le jet et la Scène : `issueReussie`, `deDuTest` (le d100 lu, deux fouilles de site) et `faitDeBataille`.
+Trois Conditions lisent le jet et la Scène : `testReussi`, `deDuTest` (le d100 lu, deux fouilles de site) et `faitDeBataille`.
 La grammaire refuse une feuille ou une Condition de boucle hors des séquences et des `si` jugés au jet (`horsDeSaBoucle`).
 Les 16 défenses et poursuites de site gardent leurs champs `defense` et `poursuite`, que lit `src/noyau/sites.ts`.
 

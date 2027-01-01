@@ -99,7 +99,7 @@ import { jetDIncantationReecrit } from './jetDIncantation';
 import type { OptionsDuGroupe } from '../../engine/skills';
 import { sommeDesModificateursDR } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
-import { advantageModLine, colonnesDeLaGarde } from '../../engine/combat';
+import { advantageModLine } from '../../engine/combat';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { assiste } from '../../engine/skills';
 import type { LigneDuGroupe } from '../rollSeam';
@@ -405,7 +405,7 @@ export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep &
   const lignes: Applique = [];
   const charge = step.deImpose !== undefined && participants[0] ? deImposeALaDissipation(get(), participants[0], true) : undefined;
   if (charge) lignes.push(...payerLaCharge(get, set, participants[0], charge));
-  for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
+  for (const c of participants) c.dispel = echoue && !total ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
     const tous = [...porteursDeSorts(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
@@ -415,8 +415,7 @@ export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep &
     if (participants[0]) sortDissipePar(get, set, participants[0], step.teste, sort.spellCasterId, sort.spellId);
     const [auteur, dissipe] = [actorIn(get(), sort.spellCasterId), entreeDe('spells', sort.spellId, cat)];
     if (auteur && dissipe) emitCombatEvent('onSonSortDissipe', { get, set, battle: get().battle, self: auteur, attributs: effetsDesAttributs(auteur, dissipe, cat), sink: (entree) => lignes.push(entree) });
-  } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });
-  else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
+  } else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni, ...(echoue ? { echoue: true } : {}) });
   set(touchActors(get()));
   for (const c of participants) noterLaMagieDuTour(get, set, c);
   return step.meta?.sansAction ? lignes : [...lignes, ...payerLesActions(get, set, [garanti(step.meta?.lanceur, step.id, 'lanceur du Contre-sort'), ...participantsDuJet(step)], step.meta?.source)];
@@ -500,7 +499,7 @@ export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, sp
  *  (`assiste`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042 ;
  *  un membre que ses statuts empêchent de se défendre par sa `voie` (`cannotDefend`) ne le jette pas ; une Résistance à la
  *  Magie n'a pas de Domaine et ne s'unit à aucune. `surLeDR` : les lignes au DR de chaque jeteur ; aucune n'entre dans un
- *  refus. La garde du jeteur y compte (`colonnesDeLaGarde`). LDB 12 l.187-198 ; LDB 46 l.165 ; LDB 16 l.125 ; LDB 13 l.110 ; ADE3 71 l.11 */
+ *  refus. LDB 12 l.187-198 ; LDB 46 l.165 ; LDB 16 l.125 ; ADE3 71 l.11 ; CRB 034 l.43-45 */
 export function contreSortUni(
   membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = [], ligne: LigneDuContreSort = {},
   voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat),
@@ -512,7 +511,7 @@ export function contreSortUni(
     eligible: (aidant, jeteur, sujet) => assiste(jeteur, aidant, sujet) || (!!voie(aidant).skill && !!voie(jeteur).skill && soutenuPartners(jeteur, [aidant], cat).length > 0),
     tenter: (c) => peutDissiper(c, cat) && !cannotDefend(c, cat, voie(c).skill),
     dansLaValeur: lignesDuContreSort(cat, voie),
-  }, (c) => { const test = voie(c), { surLaCible, surLeDR = [] } = colonnesDeLaGarde(c, test, cat); return [{ test, surLaCible, surLeDR: () => surLeDR }]; }, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', ...ligne }, cat);
+  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', enDefense: true, ...ligne }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
   return composerLeJet(porte.candidats, participants, (id) => tous.find((c) => c.id === id));
 }

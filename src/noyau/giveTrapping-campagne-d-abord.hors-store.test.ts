@@ -366,8 +366,8 @@ describe('#2967 — flux des objets portés de campagne', () => {
     expect(trouver(dose.id)?.uid).toBe(usage.uid);
 
     const fluxSauve = banc.getState().campaignNarratif?.objets.find((o) => o.id === dose.id)?.consumable;
-    expect(fluxSauve?.kind).toBe('test');
-    const enjeuSauve = fluxSauve?.kind === 'test' ? fluxSauve.test.stake : undefined;
+    if (!fluxSauve || !('kind' in fluxSauve) || fluxSauve.kind !== 'test') throw new Error('Test de la dose sauvée absent');
+    const enjeuSauve = fluxSauve.test.stake;
     banc.getState().utiliserLObjet(usage.uid);
     expect(testOuvert(banc.getState())?.actorId).toBe('a');
     const cascade = banc.getState().pendingCascade;

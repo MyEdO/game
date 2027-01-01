@@ -21,7 +21,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { porteurParId } from './monde/combatants';
 import { lireSave, snapshotSave } from './persistance/save';
-import { etapesDuCampDuGroupe } from './restFlow';
+import { etapesDuCampDuGroupe } from './nuitAuCamp';
 
 beforeEach(() => { setCadence('manuel'); });
 

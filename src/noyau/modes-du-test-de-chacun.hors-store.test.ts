@@ -70,6 +70,15 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
     expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
   });
 
+  it('`lePlusFaible` : le moins doué jette seul, pour tous (EDO, page 103)', () => {
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: test('lePlusFaible'), reussite: poser(REUSSI, 'groupe'), echec: poser(ECHOUE, 'groupe') } as never, 'Le moins doué');
+    expect(banc.getState().pendingCascade?.participants[0]?.participants?.map((r) => r.id)).toEqual(['faible']);
+    for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => 50);
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
+    jouer(test('lePlusFaible', { characteristic: 'agilite' }), 'groupe');
+    expect(portes(), 'Agilité 10 pour le fort, qui jette 50').toEqual([[ECHOUE], [ECHOUE]]);
+  });
+
   /** Un Test opposé à l'adversaire de la fixture, à la valeur `value`. */
   const contre = (value: number) => ({ opposed: { attacker: 'force', attackerLabel: 'Rival', value, adversaire: { id: 'humain' } } } as Partial<FlowTest>);
   it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.123-139)', () => {
@@ -137,6 +146,11 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
   it('chacun prend sa meilleure voie, à la Difficulté de cette voie', () => {
     jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }] } as never), 'heros');
     expect(portes(), 'le faible, Agilité 30 et +20, réussit à 50 là où sa Force 20 échoue').toEqual([[REUSSI], [REUSSI]]);
+  });
+
+  it('chaque voie garde les modificateurs du Test (LDB 12 l.137)', () => {
+    jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }], modificateurs: [{ label: 'À travers une grille', mod: -10 }] } as never), 'heros');
+    expect(portes(), 'le faible, Agilité 30, +20 et −10, échoue à 50').toEqual([[REUSSI], [ECHOUE]]);
   });
 });
 

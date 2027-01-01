@@ -60,7 +60,7 @@ import type { TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure, structureFaceCells } from '../../engine/structures';
-import { actorIn } from '../monde/combatants';
+import { actorIn, tientLeTour } from '../monde/combatants';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { objetTenu } from '../../engine/items/gabarit';
@@ -258,7 +258,7 @@ export interface PasseDuLancer {
  *  et lancer garanti. `source` porte le lancer que lit `sortsActifs` (LDB 46 l.122). Les crochets de Corruption viennent de `applyLeafOps`. */
 export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
-    idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
+    idNeuf: get().forgerUnId, caster, auteurId: caster.id, tourDeLAuteur: tientLeTour(get().battle, caster.id), round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
     overcastDurationSteps: jetsSurLeTableauPermis(overcastSourceOf(spell), p.overcastDurationSteps ?? 0, get().catalogue), overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
     ...(p.jet === undefined ? {} : { jet: { roll: p.jet.roll, critical: false }, jetDeLAuteur: { ...p.jet, teste: { skill: castInfo(spell).skill } } }),
     ...p.duree,
@@ -452,7 +452,8 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
 }
 
 /** La cible du prochain rebond de `spell` : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur, et que le dieu du
- *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
+ *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`.
+ *  À distance égale, la première dans l'ordre du combat (`attaques-en-chaine › maison`). LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
 export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond, spell: SortJoue): Combatant | undefined {
   const { battle, scene, gameTime, catalogue } = get();
   if (!battle || !prev.pos) return undefined;

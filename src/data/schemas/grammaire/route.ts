@@ -82,4 +82,5 @@ export const provenancesDeRouteSchema = nommerChamps(z.strictObject({
   speed: provenanceDeValeurSchema.optional(),
   km: provenanceDeValeurSchema.optional(),
   etapes: provenanceDeValeurSchema.optional(),
-}), { perilDie: { label: "dé de péril" }, speed: { label: "vitesse" }, km: { label: "kilomètres" }, etapes: { label: "étapes" } });
+  courant: provenanceDeValeurSchema.optional(),
+}), { perilDie: { label: "dé de péril" }, speed: { label: "vitesse" }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, courant: { label: "courant" } });

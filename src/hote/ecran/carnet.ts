@@ -169,6 +169,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
             puce('genre', t(i.genre === 'indice' ? 'carnet.indice' : 'carnet.rumeur'), null),
             ...(i.ecarte ? [puce('ecarte', t('carnet.ecarte'), null, null, 'alerte')] : []),
             ...(i.nouveau ? [puce('nouveau', t('carnet.nouveau'), null)] : []),
+            ...(i.mene ? [puce('lieu', t('carnet.mene'), i.mene.nom)] : []),
             boutonDeGeste('epingle', t(i.epingle ? 'carnet.detacher' : 'carnet.epingler'), i.epingler, null, i.epingle),
             ...i.lectures.flatMap(({ stade, texte, document }) => {
               const lue = texte ? [ligne(`lecture/${stade}`, texte)] : [];

@@ -9,11 +9,11 @@ import { SOURCE_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const gratuite = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
-const autreOp = { op: 'sbBonus', amount: 1 };
+const autreOp = { op: 'bonusMod', characteristic: 'force', amount: 1 };
 const feuille = (ops: unknown[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });
 
 /** Un `talents.json` d'un seul Talent, dont l'effet `onHit` joue `flow`. */
-const talentAuFlow = (flow: unknown) => [{ id: 'talent-de-test', type: 'talents', label: 'Talent de test', max: null, test: null, source: SOURCE_DE_TEST, rendu: null, effects: [{ trigger: 'onHit', on: 'soi', flow }] }];
+const talentAuFlow = (flow: unknown) => [{ id: 'talent-de-test', type: 'talents', label: 'Talent de test', max: null, source: SOURCE_DE_TEST, rendu: null, effects: [{ trigger: 'onHit', on: 'soi', flow }] }];
 const refusDe = (flow: unknown): string | null => validateDataset('talents.json', talentAuFlow(flow), catalogueDuProcessus());
 
 describe('une attaque gratuite est le dernier geste de son Flow (#4011)', () => {

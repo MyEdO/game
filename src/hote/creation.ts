@@ -241,7 +241,9 @@ const LIBELLE_DE_LA_PAGE: Readonly<Record<Extract<Rubrique<'choix'>['sujet'], { 
   sexe: 'crea.vue.sexe',
   motivation: 'crea.vue.motivation',
   choixYeux: 'crea.vue.choisirYeux',
+  choixCheveux: 'crea.vue.choisirCheveux',
   reglerLAge: 'crea.vue.reglerLAge',
+  reglerLaTaille: 'crea.vue.reglerLaTaille',
   choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
 };
 

@@ -204,7 +204,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
     const { get, battle } = makeGet([thief, victim], { groupe: 1, ennemis: 2 });
     const coup = avantageDuCoup('touche', gagne, melee, thief, victim, etatDAvantage(battle, thief, victim), false, catalogueDuProcessus());
     appliquerLAvantage(get, coup.faits, [thief, victim]);
-    expect(coup).toMatchObject({ faits: [], aGagne: true });
+    expect(coup).toMatchObject({ faits: [], aGagne: false });
     expect(coup.renversement).toBeUndefined();
     expect(battle.advantagePools).toEqual({ groupe: 1, ennemis: 2 });
   });

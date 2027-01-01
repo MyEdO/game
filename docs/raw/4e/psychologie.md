@@ -570,8 +570,11 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 - Un personnage traumatisé par un incendie doit réussir un **Test de Calme Intermédiaire (+0)** à la vue d'un personnage *En flammes* ; sur un échec, gagne un État *Sonné* + un État *Sonné* par DR négatif.
 - Chaque nuit : Test de **Calme Facile (+40)** ; sur un échec, gain de l'État *Exténué* (cauchemars).
 
+**Après une nuit de Terreurs** (option de *L'Ennemi dans l'Ombre*) : compte les Tests de Terreur ratés pendant le final. L'aventure finie, un Test de **Calme Intermédiaire (+0)** réussi retire 1 au total, et 1 de plus par DR. S'il en reste, le Personnage développe un Trauma. (`EDO 69 l.139`)
+
 **Sources RAW** :
 - `LDB 21 l.91-95` — description + exemple de Trauma (incendie, cauchemars)
+- `EDO 69 l.139` — option Trauma : les Terreurs ratées d'une aventure
 
 **Voir aussi** : `src/data/traumatisme.md` (`traumatisme.md` pour les Blessures Critiques)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologietrauma)

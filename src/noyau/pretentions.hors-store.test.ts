@@ -9,7 +9,7 @@ import { FACTIONS_DU_BANC, GUILDE, LIGUE, factionDeTest } from '../engine/factio
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition, changerLaCompagnie } from './compagnies';
 import type { Compagnie } from './etat';

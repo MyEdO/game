@@ -43,8 +43,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   /** Protège des intempéries (Cape/Manteau, LDB 65 l.44) — annule le malus de Test d'Exposition au
    *  froid (GATÉ sur le port). */
   weatherProtection: z.boolean().optional(),
-  /** Abri de campement (Tente, LDB 74 l.39) — annule/atténue l'Exposition d'une nuit dehors (NON gaté). */
-  isShelter: z.boolean().optional(),
+  placesDAbri: z.number().int().min(1).optional(),
   /** Couchage individuel contre le froid au repos, dans le paquetage. LDB 74 l.60 ; CRB 100 l.46 */
   couchage: z.boolean().optional(),
   /** Ration de voyage (LDB 66 l.20) — consommée par l'entretien de Faim (NON gaté). */
@@ -93,10 +92,13 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   improvisedWithoutCharge: z.boolean().optional(),
   /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable: z.boolean().optional(),
+  accrocheAvec: ref('trapping').optional(),
+  /** AA 62 l.11, l.40 */
+  dechargeSurMaladresse: enumNomme({ porteur: 'dans le corps du porteur', derriere: 'sur qui se tient derrière lui' }).optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
-  isShelter: { label: 'Abri' },
+  placesDAbri: { label: 'Places d’abri', hint: 'Dormeurs que l’objet abrite au camp' },
   couchage: { label: 'Couchage contre le froid' },
   isRations: { label: 'Rations' },
   isGrimoire: { label: 'Grimoire' },
@@ -114,9 +116,11 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: { label: 'Récipient d’eau' },
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
   irreparable: { label: 'Dégâts irréparables' },
+  accrocheAvec: { label: 'Accroche avec', hint: 'L’objet qui, porté avec celui-ci, ouvre l’escalade d’une paroi fermée à qui n’a pas le Talent Grimpeur' },
+  dechargeSurMaladresse: { label: 'Se décharge sur une Maladresse', hint: 'Maniée en mêlée, chargée' },
 });
 
 export type ItemCapabilities = z.infer<typeof itemCapabilitiesSchema>;
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

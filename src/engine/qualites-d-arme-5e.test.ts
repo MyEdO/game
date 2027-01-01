@@ -45,7 +45,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
     qualite(DEVASTATRICE, { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   ],
   'talents.json': [{
-    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, test: null, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
+    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
     combat: { ignoreCalledShotHead: [idDeFixture('quality', ASSOMMANTE)] },
   }],
 };

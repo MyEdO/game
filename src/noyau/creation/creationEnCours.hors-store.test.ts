@@ -514,10 +514,10 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect(physique(catalogueDuBanc(), [['5d10', 30]], undefined, vers(allume)).height).toBe(175);
     });
 
-    it('l’homme-bête, aux mêmes dés, ne la porte pas ; la création du livre de base 5e non plus', () => {
+    it('l’homme-bête, aux mêmes dés, ne la porte pas ; la création du livre de base 5e ne tire pas la taille (CRB 006 l.21)', () => {
       expect(physique(sous({ [REGLE]: true, 'creation-peuples-du-bestiaire': true }), [['5d10', 30]], 'gors').height).toBe(175);
-      const cinquieme = physique(sous({ [REGLE]: true, 'creation-5e': true }), [['5d10', 30]]);
-      expect([cinquieme.procedure, cinquieme.height]).toEqual(['5e', 175]);
+      const cinquieme = aLIdentite('humains-reiklander', 'M', sous({ [REGLE]: true, 'creation-5e': true }));
+      expect([cinquieme.brouillon().procedure, cinquieme.offerts('tirerLePhysique')]).toEqual(['5e', []]);
     });
 
     it('un jet de trop, ou un dé en plus qu’aucun 10 n’appelle, se refuse', () => {

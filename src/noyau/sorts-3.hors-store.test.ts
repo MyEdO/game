@@ -594,17 +594,17 @@ describe('Incantateur hasardeux (VDM 96 l.75-95)', () => {
   });
 });
 
-describe('L’Épée ardente de Rhuin (LDB 48 l.272 ; VDM 63 l.137)', () => {
+describe('L’Épée ardente de Rhuin (LDB 48 l.272 ; VDM 63 l.137 ; CRB 071 l.195)', () => {
   const armee = (id: string): Combatant => {
     const c = mage({ items: [{ ...itemFromTrappingById(id, idsDeTest)!, equipped: true }] });
     recomputeLoadout(c, cat4);
     return c;
   };
-  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, percutante: w.qualities.some((q) => q.id === 'percutante') }));
-  it.each(COEURS)('l’épée tenue frappe à Dégâts 6, Percutante, le temps du Sort (%s)', (c) => {
+  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, qualites: w.qualities.map((q) => q.id) }));
+  it.each([['4e', 'percutante'], ['5e', 'devastatrice']] as const)('l’épée tenue frappe à Dégâts 6, magique, le temps du Sort (%s, %s)', (c, qualite) => {
     const b = ouvrir(c, [armee('epee'), loin()]);
     lancer(b, 'l-epee-ardente-de-rhuin');
-    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, percutante: true }]);
+    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, qualites: expect.arrayContaining(['magique', qualite]) }]);
     for (let round = 0; round < FM / 10; round++) finDuRound(b);
     expect(enchantee(b)).toEqual([]);
   });

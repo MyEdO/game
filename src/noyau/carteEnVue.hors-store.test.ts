@@ -142,7 +142,10 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
       { id: COL, label: 'Col', pos: { x: 100, y: 0 }, scene: { id: 'col' } },
       { id: FERME, label: 'Ferme', pos: { x: 0, y: 100 }, scene: { id: 'ferme' } },
     ],
-    routes: [{ id: 'r-col', a: { id: BOURG }, b: { id: COL }, km: 10, modes: ['pied'] }],
+    routes: [
+      { id: 'r-col', a: { id: BOURG }, b: { id: COL }, points: [{ x: 50, y: 20 }], km: 10, modes: ['pied'] },
+      { id: 'r-ferme', a: { id: BOURG }, b: { id: FERME }, km: 10, modes: ['pied'] },
+    ],
   });
 
   /** Le monde d'une partie dont le groupe n'a aucune position ni trajet, aucune fenêtre ouverte, la bande au col, le col
@@ -158,11 +161,11 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
     return mondeEnVue(banc.getState());
   }
 
-  it('le plan de chaque lieu et de chaque route, vu de nulle part', () => {
+  it('le plan de chaque lieu et de chaque route au chemin posé, vu de nulle part ; une route sans point n’a pas de trait (MyEdO/game#5629)', () => {
     const plan = monde();
     expect(plan?.lieux.map((l) => [l.id, l.ici])).toEqual([[BOURG, false], [COL, false], [FERME, false]]);
     const bout = (id: string) => (({ x, y }) => ({ x, y }))(plan!.lieux.find((l) => l.id === id)!);
-    expect(plan?.routes, 'une piste tracée de l’un de ses bouts à l’autre (#7300)').toEqual([{ route: 'r-col', de: BOURG, vers: COL, trace: [bout(BOURG), bout(COL)], depuisIci: false }]);
+    expect(plan?.routes, 'une piste tracée de l’un de ses bouts à l’autre par son point (#7300)').toEqual([{ route: 'r-col', de: BOURG, vers: COL, trace: [bout(BOURG), { x: 0.5, y: 0.2 }, bout(COL)], depuisIci: false }]);
   });
 
   it('le tenant de chaque lieu tel que la tenue le voit (`tenueDuLieu`) : le bourg à sa faction, le col à la bande qui le tient, la ferme à personne ; la bande se lit aux compagnies du plan, à son lieu (#5958, #5989)', () => {
@@ -306,10 +309,10 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
   type IdDEmbleme = NonNullable<MapPlace['embleme']>['id'];
   const EMBLEME_D_ESSAI = 'embleme-d-essai' as IdDEmbleme;
   /** Le plan du monde de la carte de lieux `places`, de Taille `taille`, de symbole `motif`, tenus par la faction
-   *  `tenant` et portant l'emblème `embleme`, reliés par les `routes` (rangs de leurs deux bouts), le groupe nulle part. */
+   *  `tenant` et portant l'emblème `embleme`, reliés par les `routes` (rangs de leurs deux bouts), chacune par son milieu, le groupe nulle part. */
   const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE; embleme?: IdDEmbleme }[], routes: readonly (readonly [number, number])[] = []) => {
     const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
-    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: routes.map(([a, b], n) => ({ id: `r${n}`, a: { id: lieuDeTest(`l${a}`) }, b: { id: lieuDeTest(`l${b}`) }, km: 10, modes: ['pied'] })), places: places.map(({ nom, x, y, taille, motif, tenant, embleme }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }), ...(embleme && { embleme: { id: embleme } }) })) } });
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: routes.map(([a, b], n) => ({ id: `r${n}`, a: { id: lieuDeTest(`l${a}`) }, b: { id: lieuDeTest(`l${b}`) }, points: [{ x: (places[a].x + places[b].x) / 2, y: (places[a].y + places[b].y) / 2 }], km: 10, modes: ['pied'] })), places: places.map(({ nom, x, y, taille, motif, tenant, embleme }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }), ...(embleme && { embleme: { id: embleme } }) })) } });
     return mondeEnVue(banc.getState())!;
   };
   /** Une capitale au centre, huit hameaux serrés autour d'elle, chacun tenu par `tenant` (absent : par personne) et

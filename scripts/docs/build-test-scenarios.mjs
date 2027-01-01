@@ -100,15 +100,17 @@ function rendu(DIR = DIR_DU_COMMUN) {
     return null
   }
 
-  /** Objet littéral de `export const scenario: TestScenario = { … }` (`null` si absent). */
+  /** Objet littéral de `export const scenario: TestScenario = { … }` ou, dans un projet, de
+   *  `export const scenario = scenarioDuJeu({ … })` (`null` si absent). */
   function scenarioLiteral(sf) {
     let found
     sf.forEachChild((node) => {
       if (!ts.isVariableStatement(node)) return
       for (const decl of node.declarationList.declarations) {
-        if (ts.isIdentifier(decl.name) && decl.name.text === 'scenario' && decl.initializer && ts.isObjectLiteralExpression(decl.initializer)) {
-          found = decl.initializer
-        }
+        if (!ts.isIdentifier(decl.name) || decl.name.text !== 'scenario' || !decl.initializer) continue
+        const init = decl.initializer
+        const objet = ts.isCallExpression(init) && ts.isIdentifier(init.expression) && init.expression.text === 'scenarioDuJeu' ? init.arguments[0] : init
+        if (objet && ts.isObjectLiteralExpression(objet)) found = objet
       }
     })
     return found ?? null
@@ -119,7 +121,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
   function readScenario(path, sf) {
     const literal = scenarioLiteral(sf)
     if (!literal) {
-      console.error(`build-test-scenarios — ${path} n'exporte pas de \`const scenario: TestScenario = { … }\` littéral`)
+      console.error(`build-test-scenarios — ${path} n'exporte ni \`const scenario: TestScenario = { … }\` ni \`const scenario = scenarioDuJeu({ … })\` littéral`)
       process.exit(1)
     }
     const row = {}

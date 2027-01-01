@@ -4,6 +4,7 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party`, une réserve ou une geôle (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
+import { sansMaterielDeCamp } from '../engine/exposure';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif, EtatObserve } from './etat';
@@ -12,6 +13,7 @@ import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
@@ -62,6 +64,11 @@ export interface CampsDeLaRencontre {
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
+
+/** Le sac de couchage qu'apporte la recrue `h` d'une compagnie de l'IA, au cœur où qui dort dehors sans rien s'épuise
+ *  (`campSchema`) : aucun sous un autre cœur, ni à qui a déjà son couchage. Valeur maison MyEdO/game#6362. CRB 030 l.31 */
+export const couchageDeLaRecrue = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, h: Combatant, cat: Catalogue): TrappingRef[] =>
+  (compagnieParId(s, id)?.pilotage !== undefined && entreeDe('regles', 'camper', cat)?.camp?.materielCompense && sansMaterielDeCamp([h]).length ? [{ id: 'sac-de-couchage' }] : []);
 
 /** La compagnie `c` est-elle celle d'un joueur : ni pilotée, ni la garde d'un lieu. PUR. */
 export const estDUnJoueur = (c: Pick<Compagnie, 'pilotage' | 'garde'>): boolean => !c.pilotage && !c.garde;

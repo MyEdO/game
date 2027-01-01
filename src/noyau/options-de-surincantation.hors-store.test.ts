@@ -102,7 +102,7 @@ const CLE_DU_TALENT = `talents:${TALENT}:brasier`;
 function poserLesFixtures(): void {
   poserLesSorts(...SORTS);
   poserLeDataset('talents', (livre) => [...livre, {
-    id: TALENT, type: 'talents', label: 'Pacte de fixture', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 },
+    id: TALENT, type: 'talents', label: 'Pacte de fixture', max: 1, specs: [], source: { book: 'livre-de-base', page: 1 },
     surincantation: { domain: { id: 'feu' }, groupes: [{ price: [perdre(1)], options: [option('brasier', 1, { remplace: true, effects: ops('caster', ZONE) })] }] },
   } as unknown as (typeof livre)[number]]);
 }

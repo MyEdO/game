@@ -24,7 +24,7 @@ const COGNEUR = 'cogneur-de-test';
 const TIREUR = 'tireur-de-test';
 const CHARGEUR = 'chargeur-de-test';
 const source = { book: 'livre-de-base', page: 1 };
-const talent = (id: string, degatsEnPlus: object) => ({ id, type: 'talents', label: id, source, max: 9, test: null, combat: { degatsEnPlus: [degatsEnPlus] } });
+const talent = (id: string, degatsEnPlus: object) => ({ id, type: 'talents', label: id, source, max: 9, combat: { degatsEnPlus: [degatsEnPlus] } });
 const arme = (id: string, categorie: 'melee' | 'distance', damage: object | null) => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie, subType: { id: categorie === 'melee' ? 'base' : 'arc' }, availability: null, qualities: [], price: null, source,
   damage, ...(categorie === 'melee' ? { reach: 'Moyenne' } : { range: 50 }),

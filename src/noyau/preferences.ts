@@ -15,6 +15,7 @@ import { CADENCE_DEFAULT, CADENCE_MODES, cadence, setCadence, type Cadence } fro
 import { DES_FIXES_DEFAULT, desFixes, setDesFixes } from '../engine/fixedDie';
 import { valeurConforme, type FormeDeControle } from '../data/schemas/grammaire/formeDeControle';
 import { CANAUX_DE_SON, type CanalDeSon } from '../data/schemas/sons/types';
+import { REGARD_DEFAUT, VITESSES_DU_REGARD, regardDuVisiteur, reglerLeRegard, type VitesseDuRegard } from './regardDuVisiteur';
 import { VITESSES_DU_COMBAT, VITESSE_DU_COMBAT_DEFAUT, reglerLaVitesseDuCombat, vitesseDuCombat, type VitesseDuCombat } from './vitesseDuCombat';
 import { SON_COUPE_DEFAUT, VOLUME_DEFAUT, couperLeSon, reglerLeVolume, sonCoupe, volumeDuCanal } from './volumes';
 
@@ -101,6 +102,28 @@ const TABLE = [
     default: VITESSE_DU_COMBAT_DEFAUT,
     get: vitesseDuCombat,
     set: (v) => reglerLaVitesseDuCombat(v as VitesseDuCombat),
+  },
+  {
+    id: 'regard-vitesse',
+    label: 'Vitesse du regard',
+    volet: 'jeu',
+    kind: 'mode',
+    options: VITESSES_DU_REGARD,
+    libelles: { 0.5: '×0,5', 1: '×1', 2: '×2' } satisfies Record<VitesseDuRegard, string>,
+    default: REGARD_DEFAUT.vitesse,
+    hint: 'Dans une visite à pied, au clavier, à la souris comme au doigt.',
+    get: () => regardDuVisiteur().vitesse,
+    set: (v) => reglerLeRegard({ vitesse: v as VitesseDuRegard }),
+  },
+  {
+    id: 'regard-inverse',
+    label: 'Regard inversé',
+    volet: 'jeu',
+    kind: 'flag',
+    default: REGARD_DEFAUT.inverse,
+    hint: 'Dans une visite à pied, tirer vers soi lève les yeux.',
+    get: () => regardDuVisiteur().inverse,
+    set: (v) => reglerLeRegard({ inverse: v === true }),
   },
   {
     id: 'des-fixes',

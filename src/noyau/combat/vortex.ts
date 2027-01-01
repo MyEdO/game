@@ -51,7 +51,8 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { corpsDuCouple, inBattleId } from '../monde/combatants';
 import { corpsDeLArete } from '../monde/decorVise';
 import { estUneEchelle, structureIsDown, type Scene } from '../monde/scene';
-import { pushAway, type Pt } from '../monde/path';
+import { type Pt } from '../monde/path';
+import { pushAway } from '../monde/projection';
 import { porteUneFlamme } from '../monde/vision';
 import {
   auCoeur,

@@ -15,7 +15,7 @@ const groupes = (option: object) => [
 ];
 const GROUPES = groupes({ valeursDuSort: { range: { kind: 'touch' }, damage: 4 } });
 const sort = { id: 'sort-a-option', type: 'spells', famille: 'arcane', cn: 0, label: 'Sort', source, range: null, target: null, duration: null, missile: true, damage: 1, desc: 'Prose.' };
-const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domain: { id: 'feu' }, groupes: groupes({}) } };
+const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, source, surincantation: { domain: { id: 'feu' }, groupes: groupes({}) } };
 const livre = {
   'etats.json': [etat('aveugle', 'Aveugle'), etat('extenue', 'Exténué'), etat('sonne', 'Sonné')],
   'spells.json': [{ ...sort, surincantation: GROUPES }], 'talents.json': [talent],

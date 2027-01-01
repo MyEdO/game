@@ -169,7 +169,7 @@ export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: C
     case 'effet': {
       const e = f.effet;
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
-      return estDeBoucle(e) ? feuilleDeBoucleDite(e, cat) : libelleEffet(e.type);
+      return estDeBoucle(e) ? feuilleDeBoucleDite(e, cat) : e.type === 'setFlag' ? '' : libelleEffet(e.type);
     }
     case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {

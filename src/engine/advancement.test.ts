@@ -214,7 +214,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   const source = { book: 'livre-de-base' as const, page: 1 };
   const cat = catalogueAvec({
     'skills.json': LEVELS.flatMap((l) => l.skills as { id: string }[]).map(({ id }) => ({ id, type: 'skills' as const, label: id, characteristic: 'agilite' as const, acces: 'base' as const, specs: [], source })),
-    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, test: null, specs: [], source })),
+    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, specs: [], source })),
   });
   const completionOpts = (level: number) => ({
     skillSlots: skillSlots(LEVELS, level, cat),

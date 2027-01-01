@@ -13,7 +13,7 @@ const mk = (talents: { name: string; times: number }[]): Combatant =>
   (combattantDeTest({ id: 'c', label: 'X', camp: 'groupe', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] }));
 
 const source = { book: 'livre-de-base', page: 145 } as const;
-const talent = { type: 'talents', max: 2, test: null, source } as const;
+const talent = { type: 'talents', max: 2, source } as const;
 const catalogueDesTalents = catalogueDeTest({
   'talents.json': [
     { ...talent, id: 'ambidextre', label: 'Ambidextre', combat: { offHandPenalty: { perLevel: 10, zeroAt: 2 } } },

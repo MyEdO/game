@@ -2,7 +2,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { carreDeLaDistanceAuSegment, dansLeContour, ENJAMBEE_M, type MaisonDOffice, type MeubleDOffice, type SourceDeLumiere } from '../../src/noyau/index';
 import { indexDeBoites } from '../../src/geometry/indexDeBoites';
-import { type Feu, selonSesFlammes } from './feux';
+import { type Feu, selonLeursFlammes } from './feux';
 import type { Flammes, FoyerPose } from './flammes';
 import type { DecorPose, DecorsReunis, DessinDuDecor } from './decorsReunis';
 
@@ -51,7 +51,7 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
     if (connu) return connu;
     const poses = foyers.map((f) => ({ ...f, place: f.place.clone().applyMatrix4(pose) })), siens = poses.filter(({ genre }) => genre !== 'vapeur'), solM = pose.elements[13];
     const place = siens.reduce((s, f) => s.addScaledVector(f.place, 1 / siens.length), new Vector3());
-    return { foyers: poses, feu: source && siens.length ? selonSesFlammes({ place, couleur: source.couleur, energie: source.energie, porteeM: source.rayonCases, abrite: true, solM: () => solM }, siens) : undefined };
+    return { foyers: poses, feu: source && siens.length ? selonLeursFlammes(siens)({ place, couleur: source.couleur, energie: source.energie, porteeM: source.rayonCases, abrite: true, solM: () => solM }) : undefined };
   };
   return {
     flammes,

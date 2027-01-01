@@ -128,7 +128,7 @@ const avecUnSorcier = memoParIdentite((save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
+    tourDeCampagne: { ...tourDeCampagne!, graine: 2 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
@@ -525,8 +525,12 @@ describe('la bataille entre deux joueurs', () => {
     expect(Math.min(...px(bandes[gagnante])), 'les PX de la victoire au vainqueur, ceux de la survie aux deux : CRB 076 l.129, l.137').toBeGreaterThan(Math.max(0, ...px(bandes[vaincue])));
     expect(rendues[vaincue].filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac), 'aux vaincus, ce que nul n’a pu porter').toEqual(restent);
 
-    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens, `ennemis` pour ceux d'en face. */
-    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => (e.sorte === 'fait' && siens.flat().includes(e.fait.cible) ? { ...e, fait: { ...e.fait, camp: siens[rang].includes(e.fait.cible) ? 'groupe' : 'ennemis' } } : e);
+    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens et ce qu'ils invoquent, `ennemis` pour ceux d'en face. Le rapport dit le camp vu du rang 0. */
+    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => {
+      if (e.sorte !== 'fait' || !['groupe', 'ennemis'].includes(e.fait.camp ?? '')) return e;
+      const duRang0 = siens.flat().includes(e.fait.cible) ? siens[0].includes(e.fait.cible) : e.fait.camp === 'groupe';
+      return { ...e, fait: { ...e.fait, camp: duRang0 === (rang === 0) ? 'groupe' : 'ennemis' } };
+    };
     // Chaque siège lit le camp d'une ligne à son point de vue : une ligne de la bataille se reconnaît sans lui.
     const sansCamp = (e: EntreeDuJournal) => dit(e.sorte === 'fait' ? { ...e, fait: { ...e.fait, camp: 'neutre' } } : e);
     const joue = new Set(rapport.journal.map(sansCamp));
@@ -594,11 +598,12 @@ describe('la bataille entre deux joueurs', () => {
   it('au contact, un adversaire en vue se reçoit entier, celui d’un autre pan de mur non', () => {
     const { o, jeu } = auCombat('combat-de-rue', [ANNA, CARL]);
     const d = ouvrirAuRepos(o, jeu);
+    const tous = etat(d).battle!.combatants.length;
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(8);
-      expect(enVue.length > vue.party.length && enVue.length < 8).toBe(true);
+      expect(vue.battle!.combatants).toHaveLength(tous);
+      expect(enVue.length > vue.party.length && enVue.length < tous, 'prémisse : l’un des adversaires en vue, un autre non').toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);

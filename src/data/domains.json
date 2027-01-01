@@ -2188,7 +2188,8 @@
         "composant": {
           "prixAuNi": true,
           "jetMax": 40
-        }
+        },
+        "effects": []
       }
     ],
     "descRef": {

@@ -47,7 +47,8 @@ import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { lieuALaBorne } from './lieuDeLaReserve';
 import { dater, debiterLesCarnets, paieLaNote, persister } from './entretien/carnets';
-import { contagionsDesCouchages, etapesDuCamp } from './restFlow';
+import { contagionsDesCouchages } from './restFlow';
+import { etapesDuCampDe } from './nuitAuCamp';
 import { type LigneDEntretien, ecrireLesLignes, lignesDEntretien } from './entretien/lignes';
 import { nuitDuDormeur } from '../engine/rest';
 import { differe } from './entretien/tests';
@@ -135,7 +136,7 @@ const camper = (ent: Entretien, d: number, aube: number): void => {
       if (campeurs.length) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
-        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.get(), ent.cat)) });
+        steps: nightBands(etapesDuCampDe(ent.get, compagnie, campeurs, d)) });
     }
   }
 };
@@ -210,7 +211,7 @@ const vivreLeJour = (ent: Entretien, d: number): void => {
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
- *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; il y campe, les Tests du camp après sa nuit (`etapesDuCamp`,
+ *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; il y campe, les Tests du camp après sa nuit (`etapesDuCampDe`,
  *  MyEdO/game#5803, MyEdO/game#6112) : joués d'office dans l'itération de l'aube pour une autre compagnie que celle du groupe, remis à `onCamp` pour
  *  la sienne (MyEdO/game#5859). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un membre hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
