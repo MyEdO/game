@@ -1,5 +1,5 @@
 /**
- * Les seuls Sorts qu'une Carrière laisse apprendre d'un Talent (`careers.talentBorne`), sur des Carrières, un Talent et des
+ * Les seuls Sorts qu'une Carrière laisse apprendre d'un Talent (`careers.talentsBornes`), sur des Carrières, un Talent et des
  * Sorts de fixture. CRB 071 l.289 ; #7376
  */
 import { describe, expect, it } from 'vitest';
@@ -14,7 +14,7 @@ import type { Combatant } from './types';
 const source = { book: 'core-rulebook-5e', page: 1 };
 const [ADMIS, AUTRE, COMMUN, METAL] = ['admis', 'autre', 'commun', 'metal'].map((n) => idDeFixture('spell', n));
 const ARCANES = idDeFixture('talent', 'arcanes-de-test');
-const [BORNEE, MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE] = ['bornee', 'meme-lore', 'au-choix', 'autre-lore', 'sans-magie'].map((n) => idDeFixture('career', n));
+const [BORNEE, DEUX_BORNES, MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE] = ['bornee', 'deux-bornes', 'meme-lore', 'au-choix', 'autre-lore', 'sans-magie'].map((n) => idDeFixture('career', n));
 const sort = (id: string, domaine?: string) => ({
   id, type: 'spells', label: id, ecole: 'sort', famille: 'arcane', subType: null, ...(domaine ? { domain: { id: domaine } } : { commun: true }), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
 });
@@ -26,10 +26,11 @@ const CAT = catalogueDeTest({
   'talents.json': [{ id: ARCANES, type: 'talents', label: 'Arcanes', source, max: null, specsSource: 'arcaneDomains', grantsArcaneDomain: true, combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: 5 } } }],
   'domains.json': [{ id: 'cieux', type: 'domains', label: 'Cieux' }, { id: 'metal', type: 'domains', label: 'Métal' }],
   'spells.json': [sort(ADMIS, 'cieux'), sort(AUTRE, 'cieux'), sort(COMMUN), sort(METAL, 'metal')],
-  'careers.json': [carriere(BORNEE, { talentBorne: { talent: { id: ARCANES, spec: 'cieux' }, spells: [ADMIS] } }), ...[MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE].map((id) => carriere(id))],
+  'careers.json': [carriere(BORNEE, { talentsBornes: [{ talent: { id: ARCANES, spec: 'cieux' }, spells: [ADMIS] }] }),
+    carriere(DEUX_BORNES, { talentsBornes: [{ talent: { id: ARCANES, spec: 'cieux' }, spells: [ADMIS] }, { talent: { id: ARCANES, spec: 'metal' }, spells: [COMMUN] }] }), ...[MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE].map((id) => carriere(id))],
   'careerLevels.json': [
     ...niveaux(BORNEE, { id: ARCANES, spec: 'cieux' }), ...niveaux(MEME_LORE, { id: ARCANES, spec: 'cieux' }), ...niveaux(AU_CHOIX, { id: ARCANES, choix: ['metal', 'cieux'] }),
-    ...niveaux(AUTRE_LORE, { id: ARCANES, spec: 'metal' }), ...niveaux(SANS_MAGIE),
+    ...niveaux(DEUX_BORNES, { id: ARCANES, choix: ['metal', 'cieux'] }), ...niveaux(AUTRE_LORE, { id: ARCANES, spec: 'metal' }), ...niveaux(SANS_MAGIE),
   ],
 } as never as LivreDeTest);
 
@@ -53,6 +54,10 @@ describe('le Talent borné par la Carrière qui le donne (CRB 071 l.289)', () =>
     ['une Carrière sans magie', SANS_MAGIE, false],
   ])('%s, prise au premier Niveau', (_, autre, ouvre) => {
     expect(offerts(lanceur({ [BORNEE]: 2, [autre]: 1 }))).toEqual(ouvre ? [ADMIS, AUTRE, COMMUN].sort() : [ADMIS]);
+  });
+
+  it('une Carrière borne chacun de ses Talents à ses Sorts (VDM 15 l.92-98)', () => {
+    expect(['cieux', 'metal'].map((spec) => offerts(lanceur({ [DEUX_BORNES]: 2 }, spec)))).toEqual([[ADMIS], [COMMUN]]);
   });
 
   it('ne borne ni une autre spécialisation du Talent, ni qui n’a pas pris la Carrière', () => {

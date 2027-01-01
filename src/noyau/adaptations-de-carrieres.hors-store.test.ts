@@ -1,5 +1,5 @@
-/** Les Niveaux de Carrière qu'adapte un royaume d'Ulthuan, par la donnée du dépôt : du choix de la création au plan
- *  d'avancement. HEPG 26 */
+/** Les Niveaux de Carrière qu'adapte l'origine d'un personnage, par la donnée du dépôt : du choix de la création au plan
+ *  d'avancement. HEPG 26 ; VDM 15 l.102 */
 import { describe, expect, it } from 'vitest';
 import raceSource from '../data/races.json';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -84,5 +84,18 @@ describe('Les Carrières adaptées à Ulthuan (HEPG 26)', () => {
 
   it('la dotation d’un PNJ de carrière reste celle du livre', () => {
     expect(dotationsDuPnj('sorcier', 2, cat).flatMap((r) => ('id' in r ? [r.id] : []))).toContain('licence-magique');
+  });
+});
+
+describe('L’Alchimiste ordinaire nain ou halfling (VDM 15 l.102)', () => {
+  const magie = (espece: string) => [3, 4].flatMap((n) => niveau(espece, 'alchimiste-ordinaire', n).talents).filter((r) => 'id' in r && ['magie-mineure', 'magie-des-arcanes'].includes(r.id));
+
+  it('ne se voit offrir aucun Talent de magie, que garde un Humain', () => {
+    expect(['nains', 'nains-norse', 'halflings'].map(magie)).toEqual([[], [], []]);
+    expect(magie('humains-reiklander')).toEqual([{ id: 'magie-mineure' }, { id: 'magie-des-arcanes', spec: 'metal' }]);
+  });
+
+  it('garde ses autres Talents', () => {
+    expect(niveau('nains', 'alchimiste-ordinaire', 3).talents).toHaveLength(imprime('alchimiste-ordinaire', 3).talents.length - 1);
   });
 });

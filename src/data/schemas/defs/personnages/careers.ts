@@ -51,8 +51,8 @@ const doc = document(
     especesALaPlaceDe: refs('species').optional(),
     /** AA 24 l.25 */
     talentALaPlaceDe: specRef('talent').optional(),
-    /** CRB 071 l.289 */
-    talentBorne: talentBorneSchema.optional(),
+    /** CRB 071 l.289 ; VDM 15 l.92-98 */
+    talentsBornes: z.array(talentBorneSchema).min(1).optional(),
     /** #7492 */
     prolonge: ref('career').optional(),
     /** ADE I 40 l.9 */
@@ -100,7 +100,7 @@ const doc = document(
       label: 'Talent de la substitution',
       hint: 'Présent : prise à la place de la carrière tirée (« À la place de »), la carrière perd le bonus d’XP du tirage si son Talent de carrière est ce Talent à une spécialisation hors de cette liste',
     },
-    talentBorne: { label: 'Talent borné', hint: 'Présent : de ce Talent, qui a pris la carrière n’apprend que ces Sorts, tant qu’aucune autre de ses carrières ne l’offre' },
+    talentsBornes: { label: 'Talents bornés', hint: 'Présents : de chacun, qui a pris la carrière n’apprend que ces Sorts, tant qu’aucune autre de ses carrières ne l’offre' },
     prolonge: { label: 'Prolonge', hint: 'La carrière dont celle-ci prend la suite : son premier niveau exige d’avoir achevé, dans celle-là, le niveau juste au-dessous' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : la carrière n’est offerte que si cette règle optionnelle est active' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la carrière est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
