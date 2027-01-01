@@ -3,11 +3,12 @@
  * joue (`ecranDeCombat.ts`) dit lesquels de leurs auteurs le studio joue. MyEdO/game#7981
  */
 import type { Pas } from '../../src/hote/combat';
+import { actionDeLEntite } from '../../src/hote/desAuJournal';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { CHANGE_MS, RUGIT_MS } from '../kit/animation/assauts';
 import { VISUELS } from '../kit/effets';
 import { AVANT_LE_CHOC_MS, CHOC_DE_LA_CHARGE_MS, ELAN_DE_CHARGE_MS, TOUCHE_LE_SOL_MS } from './figurants';
-import { pionsDuPlateau } from './mesuresDesPions';
+import { changeDArmes, pionsDuPlateau } from './mesuresDesPions';
 import { type Dessin, passageDuCri } from '../kit/encre';
 
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
@@ -68,8 +69,8 @@ export const DEJA_A_TERRE_MS = 300;
 /** L'action de qui rugit sur ses adversaires. */
 export const rugitSurEux = (e: Effet): e is DuGeste => e.quoi === 'geste' && e.entite.kind === 'action' && e.rendu?.visuel === 'fureur';
 /** L'action de qui soigne, et celle de qui rompt le combat. */
-export const soigne = (e: Effet): boolean => e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'soins';
-export const rompt = (e: Effet): boolean => e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'desengagement';
+export const soigne = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.mode === 'soins';
+export const rompt = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'rompreLEngagement';
 /** Le geste ou le coup que suit le flottant de rang `i`, sur qui il porte, et son rang parmi ceux qui s'y disent déjà ; `null` pour un flottant seul. */
 export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGeste | DuCoup; rang: number; n: number } | null {
   const e = effets[i];
@@ -138,7 +139,7 @@ export function creneauDe(e: Effet, libre: boolean, joues: Joues): number {
   if (e.quoi === 'deplacement' && (libre || court(e, joues))) return elanDe(e, joues) + dureeDeLaMarche(e, joues);
   if (e.quoi === 'coup' || e.quoi === 'zone') return prepareDe(e, joues) + CRENEAU_MS + Math.max(0, (e.trajet ? dureeDuVol(e.trajet, e.quoi === 'zone' ? e.nappe?.visuel : e.arrivee?.visuel) : e.quoi === 'coup' ? contactDe(e, joues) : 0) - CONTACT_MS) + (e.quoi === 'coup' ? ARRET_MS[e.issue] - (e.trajet ? TRAIT_PLUS_TOT_MS : PLUS_TOT_MS[e.issue]) + (e.flottants.some(({ genre }) => genre === 'horsDeCombat') ? TOMBE_DIT_MS : 0) : 0);
   /** L'arme sortie, il s'en sert. */
-  if (e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'panoplie' && joues.joue(e.de)) return CHANGE_MS + 120;
+  if (changeDArmes(e) && joues.joue(e.de)) return CHANGE_MS + 120;
   if (e.quoi === 'incantation' || e.quoi === 'geste') return prepareDe(e, joues) + CRENEAU_MS;
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
@@ -273,6 +274,6 @@ export function dureeDuPas(p: Pas, avant: Pas | null, apres: Pas | undefined, jo
   const effets = fileDesEffets(p.effets, !!p.terrain.libre, joues).duree;
   /** Qui charge, court encore ou frappe au pas `apres` le fait sur son élan ; qui sort une arme s'en sert aussitôt. */
   const enchaine = (qui: string) => !!apres?.effets.some((f) => (f.quoi === 'coup' && f.de === qui) || (f.quoi === 'deplacement' && f.qui === qui));
-  const suite = p.effets.some((e) => (e.quoi === 'deplacement' && court(e, joues) && (e.allure === 'charge' || enchaine(e.qui))) || (e.quoi === 'geste' && e.entite.id === 'panoplie' && enchaine(e.de))) ? 0 : SUITE_DES_EFFETS_MS;
+  const suite = p.effets.some((e) => (e.quoi === 'deplacement' && court(e, joues) && (e.allure === 'charge' || enchaine(e.qui))) || (changeDArmes(e) && enchaine(e.de))) ? 0 : SUITE_DES_EFFETS_MS;
   return (effets ? suite + effets : bouge ? 520 : apres && !apres.effets.length && apres.actif === p.actif ? 0 : 160) / vitesseDuCombat();
 }

@@ -2663,7 +2663,6 @@ export const ecran = {
   'ecran.fondation.mutations.regle': 'la suivante coûte le double',
   'ecran.fondation.aRecruter': '{n} à recruter',
   'ecran.fondation.parSemaine': '{gages} la semaine',
-  'ecran.fondation.puis': 'puis {parSemaine}',
   'ecran.fondation.avance': '{avance}, puis {parSemaine}',
   'ecran.groupe.refus.creationEnCours': 'Un membre se crée : engagez-le ou abandonnez sa création d’abord.',
   'ecran.groupe.depart.refus': 'Vous ne pouvez pas partir ainsi. {raison}',

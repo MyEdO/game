@@ -19341,7 +19341,7 @@
      "talents": [
       {
        "id": "bon-marcheur",
-       "spec": "rochers"
+       "spec": "rocailleux"
       },
       {
        "id": "costaud"
@@ -19704,7 +19704,7 @@
      "talents": [
       {
        "id": "bon-marcheur",
-       "spec": "rochers"
+       "spec": "rocailleux"
       },
       {
        "id": "costaud"
@@ -19853,7 +19853,7 @@
      "talents": [
       {
        "id": "bon-marcheur",
-       "spec": "rochers"
+       "spec": "rocailleux"
       },
       {
        "id": "costaud"
@@ -22075,7 +22075,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "erudit"
+       "spec": "erudits"
       }
      ],
      "trappings": [
@@ -22979,7 +22979,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "noble"
+       "spec": "nobles"
       }
      ],
      "trappings": [
@@ -24352,7 +24352,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "serviteur"
+       "spec": "serviteurs"
       }
      ],
      "trappings": [
@@ -24578,7 +24578,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "serviteur"
+       "spec": "serviteurs"
       }
      ],
      "trappings": [
@@ -25258,11 +25258,11 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "noble"
+       "spec": "nobles"
       },
       {
        "id": "savoir-vivre",
-       "spec": "erudit"
+       "spec": "erudits"
       }
      ],
      "trappings": [],
@@ -25552,7 +25552,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "serviteur"
+       "spec": "serviteurs"
       }
      ],
      "trappings": [],
@@ -26047,7 +26047,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "noble"
+       "spec": "nobles"
       }
      ],
      "trappings": [],
@@ -993848,7 +993848,7 @@
            {
             "kind": "talent",
             "id": "savoir-vivre",
-            "spec": "guilde",
+            "spec": "guildes",
             "who": "any"
            },
            {
@@ -999486,7 +999486,7 @@
            {
             "kind": "talent",
             "id": "savoir-vivre",
-            "spec": "guilde",
+            "spec": "guildes",
             "who": "any"
            },
            {
@@ -1102891,7 +1102891,7 @@
             {
              "skill": {
               "id": "dressage",
-              "spec": "ours"
+              "spec": "Ours"
              }
             }
            ],
@@ -1103771,7 +1103771,7 @@
                {
                 "kind": "skill",
                 "id": "savoir",
-                "spec": "droit",
+                "spec": "loi",
                 "who": "any",
                 "advances": 1
                }
@@ -1255979,14 +1255979,14 @@
            {
             "kind": "skill",
             "id": "metier",
-            "spec": "faussaire",
+            "spec": "Faussaire",
             "who": "any",
             "advances": 1
            },
            {
             "kind": "skill",
             "id": "metier",
-            "spec": "imprimeur",
+            "spec": "imprimerie",
             "who": "any",
             "advances": 1
            },
@@ -1336965,7 +1336965,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "droit"
+              "spec": "loi"
              },
              "ou": [
               {
@@ -1507546,7 +1507546,7 @@
             {
              "skill": {
               "id": "savoir",
-              "spec": "mathematiques"
+              "spec": "Mathématiques"
              },
              "difficulty": "intermediaire"
             },
