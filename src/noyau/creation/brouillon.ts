@@ -447,7 +447,7 @@ export function withRandomTalentSpec(d: CreatorDraft, adresse: AdresseDeCreation
  *  retire les jets, les spécialisations et l'abandon des tirages de CETTE entrée (`jetsDesTalents`, `randomSpecPicks`,
  *  `talentsAbandonnes`). */
 export function withSpeciesTalentChoice(d: CreatorDraft, adresse: AdresseDeCreation, option: AdvancementRef): CreatorDraft {
-  const speciesTalentChoices = { ...d.speciesTalentChoices, [adresse]: option };
+  const speciesTalentChoices = { ...d.speciesTalentChoices, [adresse]: structuredClone(option) };
   const avant = d.speciesTalentChoices[adresse];
   if (avant != null && cleDOption(avant) === cleDOption(option)) return { ...d, speciesTalentChoices };
   return { ...d, speciesTalentChoices, jetsDesTalents: horsAdresses(d.jetsDesTalents, (a) => tirageSous(a, adresse)), randomSpecPicks: horsAdresses(d.randomSpecPicks, (a) => tirageSous(a, adresse)), talentsAbandonnes: sansLesTalentsAbandonnes(d, (a) => tirageSous(a, adresse)) };

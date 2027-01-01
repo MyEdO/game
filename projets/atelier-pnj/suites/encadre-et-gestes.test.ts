@@ -90,16 +90,16 @@ describe('l’encadré', () => {
     choisir(racine, 'domaine', 'feu');
     choisir(racine, 'ajouterSort', 'carreau');
     const faits = faitsDuSort({ categorie: 'spells', id: 'carreau' }, cat);
-    expect(faits.map(([k]) => k)).toEqual(['NI', 'Portée', 'Cible', 'Durée']);
+    expect(faits.map(({ nom }) => nom)).toEqual(['NI', 'Portée', 'Cible', 'Durée']);
     const f = ficheDuNoyau(ecrite(racine));
     const c = { ...SANS_COMPLEMENT, faitsDuSort: (r: { categorie: string; id: string }) => faitsDuSort(r, cat) };
-    expect(contenuSurPapier(f, {}, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: { headers: ['Nom', 'NI', 'Portée', 'Cible', 'Durée'], rows: [['Carreau', ...faits.map(([, v]) => v)]] } });
-    expect(ficheEnTexte(f, {}, c)).toContain(`Carreau (${faits.map(([k, v]) => `${k} ${v}`).join(', ')})`);
+    expect(contenuSurPapier(f, {}, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: { headers: ['Nom', 'NI', 'Portée', 'Cible', 'Durée'], rows: [['Carreau', ...faits.map(({ valeur }) => valeur)]] } });
+    expect(ficheEnTexte(f, {}, c)).toContain(`Carreau (${faits.map(({ nom, valeur }) => `${nom} ${valeur}`).join(', ')})`);
     presser(racine, 'terminer');
     for (const o of racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')) if (!racine.querySelector('[data-id="sort/0"]')) racine.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o.dataset.ongletDeFiche}"]`)!.click();
     racine.querySelector<HTMLElement>('[data-id="sort/0"]')!.click();
     const volet = texteDe(racine.querySelector('.gs-panneau')!)!;
-    for (const [k, v] of faits) expect(volet).toContain(`${k}${v}`);
+    for (const { nom, valeur } of faits) expect(volet).toContain(`${nom}${valeur}`);
   });
 
   it('un Atout ou un défaut nomme les armes et les pièces d’armure qui le portent', () => {

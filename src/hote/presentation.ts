@@ -12,7 +12,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { IdDeCouche } from '../data/schemas/paysages';
 import { t, type MsgKey } from '../i18n';
 import { blasonDeLaFaction, entite, ligne, portraitDe, puce, type Bouton, type Element, type Entite, type Ligne, type Puce } from './elements';
-import { fait } from './faits';
+import { fait, faitDit } from './faits';
 import { apercuDuRenvoyable, faitsDuSort } from './ficheDePnj';
 import { idDansLaCarriere, idDeCreatureMontree, idNeDeLEspece } from './figurinesEnVue';
 
@@ -53,8 +53,8 @@ function deLEntreprise(x: EntreeDuDataset<'lieuxServices'>, cat: Catalogue): Ele
   const [depart] = x.niveaux ?? [], revenus = revenusDeLEntreprise(x), cout = depart?.price.montant.brass;
   return [
     ligne('sous', t('crea.choix.lieuxServices.sous')),
-    ...(typeof cout === 'number' ? [fait('fait/cout', t('crea.choix.lieuxServices.cout'), formatMoney(fromBrass(cout)))] : []),
-    ...(revenus ? [fait('fait/depart', t('crea.choix.lieuxServices.depart'), revenu(revenus.depart)), fait('fait/sommet', t('crea.choix.lieuxServices.sommet'), revenu(revenus.sommet))] : []),
+    ...(typeof cout === 'number' ? [fait('fait/cout', faitDit('crea.choix.lieuxServices.cout', formatMoney(fromBrass(cout))))] : []),
+    ...(revenus ? [fait('fait/depart', faitDit('crea.choix.lieuxServices.depart', revenu(revenus.depart))), fait('fait/sommet', faitDit('crea.choix.lieuxServices.sommet', revenu(revenus.sommet)))] : []),
     ...(depart?.apporte?.sources ? [entite('metiers', t('crea.choix.lieuxServices.metiers'), depart.apporte.sources.map((s) =>
       puce(`metier/${s.id}`, s.label, s.tests.flatMap(({ skill }) => (skill ? [refLabel('skills', skill, undefined, cat)] : [])).join(', '))))] : []),
   ];
@@ -86,12 +86,14 @@ const accroche = (textes: readonly string[]): string | undefined => textes.find(
 export function presentationDeLaPage(entree: EntreePresentee, page: Entite, cat: Catalogue): Entite {
   const { collection, id } = entree, p = presentationDeLEntree(entree, cat)!;
   const figures = collection === 'careers' ? [idDansLaCarriere(id)] : p.carriere ? [idNeDeLEspece(id, p.carriere.id)] : (p.figures ?? []).map((f) => idDeCreatureMontree(f));
-  const textes = page.elements.filter((e) => e.type === 'ligne' && e.id !== 'sous').map((e) => (e as Ligne).texte);
+  // Une page se ferme sur sa description : rien que des lignes.
+  const fin = page.elements.reduce((n, e, k) => (e.type === 'ligne' ? n : k + 1), 0);
+  const textes = page.elements.slice(fin).map((e) => (e as Ligne).texte);
   return entite(`presentation/${collection}`, page.nom, [
     { type: 'paysage', id: 'gravure', paysage: collection === 'stars' ? cielDuSigne(id, cat) : [p.gravure] },
     ...(p.nomCourt ? [ligne('court', p.nomCourt)] : []),
     ligne('question', t(`crea.choix.${collection}.question`)), ligne('propos', (collection === 'careers' && accroche(textes)) || p.propos), ligne('engager', t(`crea.choix.${collection}.engager`)),
-    ...page.elements.filter((e) => e.type !== 'ligne' && e.type !== 'paysage' || e.id === 'sous'),
+    ...page.elements.slice(0, fin).filter((e) => e.type !== 'paysage'),
     ...figures.map((f): Element => ({ ...portraitDe(f), id: 'incarne' })),
   ]);
 }
@@ -103,7 +105,7 @@ export function presentationDuSort({ id, dessin, gravure, priere }: SortPresente
     { type: 'paysage', id: 'gravure', paysage: [gravure] }, { type: 'icone', id: 'dessin', icone: dessin },
     ...(apercu?.nature ? [ligne('sous', apercu.nature)] : []),
     ligne('question', t(`crea.choix.${sorte}.question`)), ligne('engager', t(`crea.choix.${sorte}.engager`)),
-    ...faitsDuSort(r.renvoi, cat).map(([nom, valeur], i) => fait(`fait/${i}`, nom, valeur)), ...paragraphes(apercu?.texte),
+    ...faitsDuSort(r.renvoi, cat).map((f, i) => fait(`fait/${i}`, f)), ...paragraphes(apercu?.texte),
   ]);
 }
 

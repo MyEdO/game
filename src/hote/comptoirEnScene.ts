@@ -66,13 +66,14 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metierDAcheteurSchema } from '../data/schemas/grammaire/offreDuMarchand';
-import { accorder, enTete, listeEt, nomEtNombre, t } from '../i18n';
+import { accorder, enTete, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import type { Apercu, Appel, Jeu as JeuDeLHote } from './elements';
 import { apercuDuRenvoyable } from './ficheDePnj';
-import type { Pastille } from './pastille';
+import { dessinDuFait } from './faits';
+import type { MesureDUneChose } from './pastille';
 import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -118,7 +119,7 @@ export interface ComptoirEnScene {
   /** Ce qui se dit d'un rayon sans rien à montrer. */
   vide: string | null;
   /** `contrat` : ce qu'une commande engage, avant les membres. */
-  choisi: { cle: string; nom: string; /** Ce qu'une phrase en dit, `null` : rien. */ faits: string | null; /** Ses effets, ses mesures, ses Atouts et ses Défauts. */ mesures: Pastille[]; /** Le texte du livre d'une chose que ses chiffres ne disent pas. */ texte?: string; contrat?: ContratAuComptoir; membres: { titre: string; liste: MembreAuComptoir[] } | null; gestes: GesteAuComptoir[] } | null;
+  choisi: { cle: string; nom: string; /** Ce qu'une phrase en dit, `null` : rien. */ faits: string | null; /** Ses effets, ses mesures, ses Atouts et ses Défauts. */ mesures: MesureDUneChose[]; /** Le texte du livre d'une chose que ses chiffres ne disent pas. */ texte?: string; contrat?: ContratAuComptoir; membres: { titre: string; liste: MembreAuComptoir[] } | null; gestes: GesteAuComptoir[] } | null;
   /** Le panier, le lot, ou ce qui reste à donner. */
   lignes: { titre: string; liste: LigneAuComptoir[]; choix: ChoixAuComptoir[]; vider: JeuDeLHote | null } | null;
   /** Les commandes passées, qui attendent leur livraison. */
@@ -154,7 +155,7 @@ const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.dam
 /** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
 const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): { apercu: Apercu | undefined } => ({ apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
-const qualitesDe = (it: Objet, cat: Catalogue): Pastille[] => qualitesSues(it).map((q) => {
+const qualitesDe = (it: Objet, cat: Catalogue): MesureDUneChose[] => qualitesSues(it).map((q) => {
   const nom = refLabelSousCatalogue('qualities', q, undefined, cat), mal = entreeDe('qualities', q.id, cat)?.polarite === 'defaut';
   return { nom, ...auLivre('qualities', q.id, nom, cat), ...(mal ? { icone: 'interface/attention', mal } : { icone: 'interface/etoile' }) };
 });
@@ -168,36 +169,37 @@ function enBref({ objet: it, sorte }: ObjetAuComptoir): string {
   return [...(portee ? [portee] : []), ...(degatsDe(it) ? [degatsDe(it)!] : []), ...(it.hands === 2 && !portee ? [t('ecran.comptoir.deuxMains')] : []), ...lot].join(', ');
 }
 
-const encombrementDe = ({ enc }: Objet): Pastille => ({ icone: 'objet/sac', nom: t('ecran.bien.encombrement'), valeur: String(enc) });
+const mesureDe = (cle: MsgKey, valeur: string): MesureDUneChose => ({ icone: dessinDuFait(cle), nom: t(cle), valeur });
+const encombrementDe = ({ enc }: Objet): MesureDUneChose => mesureDe('ecran.bien.encombrement', String(enc));
 
 /** Ce qu'une chose dit d'elle une fois choisie : ce qu'elle donne à qui l'a sur lui, ou à qui la porte quand elle se porte (`isWearable`), puis ses mesures, ses Atouts et ses Défauts. MyEdO/game#5215 */
-export function enDetail({ objet: it, sorte, groupe }: Pick<ObjetAuComptoir, 'objet' | 'sorte' | 'groupe'>, cat: Catalogue): Pastille[] {
-  const portee = { icone: 'action/viser', nom: t('ecran.fiche.portee') };
+export function enDetail({ objet: it, sorte, groupe }: Pick<ObjetAuComptoir, 'objet' | 'sorte' | 'groupe'>, cat: Catalogue): MesureDUneChose[] {
+  const portee = (valeur: string) => [mesureDe('ecran.fiche.portee', valeur)];
   return [
     ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
-    ...(sorte === 'armure' ? [{ icone: 'objet/bouclier', nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ icone: 'action/attaquer', nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it) }] : []),
-    ...(typeof it.range === 'number' ? [{ ...portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ ...portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ icone: 'melee/au-contact', nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
+    ...(sorte === 'armure' ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [mesureDe('ecran.comptoir.nomDesDegats', degatsEnMots(it))] : []),
+    ...(typeof it.range === 'number' ? portee(rangeSpecLabel(it.range)!) : it.range ? portee(t('ecran.comptoir.porteeDuBras', { n: it.range.bf })) : it.reach ? [mesureDe('ecran.comptoir.allonge', enTete(it.reach))] : []),
     ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
-    ...(itemCapability(it, 'armureDeMonture') ? [{ icone: 'objet/bouclier', nom: t('ecran.comptoir.protegeLaMonture'), valeur: String(it.pa ?? 0) }] : []),
+    ...(itemCapability(it, 'armureDeMonture') ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protegeLaMonture'), valeur: String(it.pa ?? 0) }] : []),
     encombrementDe(it), ...qualitesDe(it, cat),
   ];
 }
 
 /** Ce qu'une bête dit d'elle une fois choisie : sa vitesse, ses Blessures, puis ses Traits. MyEdO/game#5215 */
-const enSelle = ({ mouvement, blessures, traits }: BeteEnVue, cat: Catalogue): Pastille[] => [
-  ...(mouvement === null ? [] : [{ icone: 'voyage/fer-a-cheval', nom: t('ecran.jauge.mouvement'), valeur: String(mouvement) }]),
-  ...(blessures === null ? [] : [{ icone: 'ressource/blessures', nom: t('ecran.jauge.blessures'), valeur: String(blessures) }]),
+const enSelle = ({ mouvement, blessures, traits }: BeteEnVue, cat: Catalogue): MesureDUneChose[] => [
+  ...(mouvement === null ? [] : [mesureDe('ecran.jauge.mouvement', String(mouvement))]),
+  ...(blessures === null ? [] : [mesureDe('ecran.jauge.blessures', String(blessures))]),
   ...traits.map((x) => ({ icone: 'interface/etoile', nom: x.libelle, apercu: apercuDuRenvoyable(x, cat) })),
 ];
 /** Ce qu'une unité dit d'elle une fois choisie. */
-function mesuresDeLUnite(u: UniteAuComptoir, cat: Catalogue): Pastille[] {
+function mesuresDeLUnite(u: UniteAuComptoir, cat: Catalogue): MesureDUneChose[] {
   if (u.nature === 'engin') return enDetail({ objet: u.piece, sorte: 'distance', groupe: null }, cat);
-  if (u.nature === 'bete') return u.capacite === undefined ? [] : [{ nom: t('ecran.bien.compteur.charge'), valeur: String(u.capacite) }];
+  if (u.nature === 'bete') return u.capacite === undefined ? [] : [mesureDe('ecran.bien.compteur.charge', String(u.capacite))];
   const traction = u.vehicule.traction;
   return [
-    ...profilDuVehicule(u, undefined).map((p) => ({ nom: p.detail!, valeur: p.valeur! })),
-    ...(traction ? [{ nom: t(`ecran.bien.traction.${traction.par}.dit`, ecrireLaTraction(traction)) }] : []),
+    ...profilDuVehicule(u, undefined).map((p) => ({ icone: p.icone!, nom: p.detail!, valeur: p.valeur! })),
+    ...(traction ? [{ icone: 'voyage/fer-a-cheval', nom: t(`ecran.bien.traction.${traction.par}.dit`, ecrireLaTraction(traction)) }] : []),
   ];
 }
 

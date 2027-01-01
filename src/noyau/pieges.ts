@@ -202,11 +202,11 @@ export function gestesDesPieges(s: Pick<Jeu, 'battle' | 'scene'>, c: Combatant, 
   if (!regle || !battle || !c.pos) return [];
   const op = (geste: { geste: 'chercher' } | { geste: 'desarmer'; zone: string }): Extract<Flow, { kind: 'effet' }> => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'piegeAlentour', ...geste }] } });
   const craints = battle.scenario?.pieges?.camps.some((camp) => camp !== campOf(c)) ?? false;
-  const connus = (battle.zones ?? []).filter((z) => piegeConnuDe(z, campOf(c)) && z.tiles.some((p) => auContact(scene, c, { ...c, id: garanti(z.id, z.label, 'id du piège'), size: undefined, footprint: undefined, pos: { x: p.x, y: p.y, z: p.z ?? 0 } }, cat)));
+  const connus = (battle.zones ?? []).filter((z) => piegeConnuDe(z, campOf(c)) && z.tiles.some((p) => auContact(scene, c, { ...c, id: z.id!, size: undefined, footprint: undefined, pos: { x: p.x, y: p.y, z: p.z ?? 0 } }, cat)));
   return [
     ...(craints && peutTenter(c, { skill: regle.reperer }, cat) ? [gesteDePiege('chercher', t('piege.chercher'), { skill: regle.reperer, difficulty: 'intermediaire' }, true, op({ geste: 'chercher' }))] : []),
     ...(peutTenter(c, { skill: regle.pose }, cat) ? connus : []).flatMap((z) => {
-      const sorte = garanti(regle.sortes.find((x) => x.id === z.piege!.sorte), z.label, 'sorte de piège');
+      const sorte = garanti(regle.sortes.find((x) => x.id === z.piege!.sorte), z.piege!.sorte, 'sorte de piège');
       return [gesteDePiege(`desarmer/${z.id}`, t('piege.desarmer', { piege: dataLabel(z.label) }), { skill: regle.pose, difficulty: desarmementDuPiege(regle, sorte) }, z.piege!.poseur === c.id, op({ geste: 'desarmer', zone: z.id! }))];
     }),
   ];

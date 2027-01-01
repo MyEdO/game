@@ -13,7 +13,7 @@ import { garanti } from '../lib/garanti';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
 import type { Blason, Jeu as JeuDeLHote } from './elements';
-import type { Pastille } from './pastille';
+import type { MesureDUneChose } from './pastille';
 import type { MembreDeLaBande } from './enScene';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { achatsDuHeros, type AchatsDuHeros } from './enTeteDeLaFiche';
@@ -47,7 +47,7 @@ export interface AchatsEnScene {
   bourse: Money;
   rangs: (RangDeCarriere & { achats: AchatEnScene[] })[];
   /** L'achat ouvert à droite : ce qu'il lui apporte, où il se trouve, le geste qui l'achète ici, ou qui s'en charge. */
-  choisi: { cle: string; nom: string; sous: string | null; chiffres: ChiffreDuMembre[]; mesures: Pastille[]; ventes: VenteEnScene[]; geste: GesteAuComptoir | null; dit: string | null } | null;
+  choisi: { cle: string; nom: string; icone: string; sous: string | null; chiffres: ChiffreDuMembre[]; mesures: MesureDUneChose[]; ventes: VenteEnScene[]; geste: GesteAuComptoir | null; dit: string | null } | null;
 }
 
 const ACHAT = 'achat/';
@@ -150,7 +150,7 @@ export function achatsEnScene(s: Partie, id: string, objet?: string): AchatsEnSc
       })),
     })),
     choisi: vise ? {
-      cle: `${ACHAT}${vise.id}`, nom: vise.nom, sous: chose?.sorte === 'armure' ? chose.groupe?.nom ?? null : null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
+      cle: `${ACHAT}${vise.id}`, nom: vise.nom, icone: iconeDeLObjet({ trappingId: vise.id }, cat), sous: chose?.sorte === 'armure' ? chose.groupe?.nom ?? null : null, chiffres: essai ? membre(essai, chose, cat).chiffres : [], mesures: chose ? enDetail(chose, cat) : [],
       ventes: vise.ventes.map((v) => venteEnScene(v, cat)),
       geste,
       dit: aLui && achetable ? t('ecran.achats.saSemaine', { nom: nomDuMembre(s, c) }) : vise.ventes.length ? null : t('ecran.achats.nullePart'),

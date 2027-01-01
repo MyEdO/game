@@ -311,7 +311,7 @@ describe('la fiche d’un sort au survol de sa case (`combat.rapides`, `Bouton.d
     const fait = (cle: Parameters<typeof t>[0], valeur: string) => `${t(cle)} : ${valeur}`;
     const cout = fait('codex.fiche.cout2', t('ecran.economie.action'));
     expect(cases.map((b) => b.detail), 'chaque case, au détail de son sort').toEqual([
-      ['Projectile de zone', cout, fait('codex.fiche.niveauDIncantation', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
+      ['Projectile de zone', cout, fait('codex.fiche.ni', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
         fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!))].join('\n'),
       ['Sort sans Niveau', cout, fait('codex.fiche.duree', formatSpellDuration(SANS_NI.duration!))].join('\n'),
     ]);
