@@ -672,11 +672,34 @@ function rattraper() {
   v.fin(v.releve.issue(v.close));
 }
 
+/** Le temps du dernier coup, la sortie du groupe n'a pas encore fermé son champ de vision. */
+function avantLaSortie(p: Pas, avant: Pas | undefined): Pas {
+  if (!avant || !p.effets.some((e) => e.quoi === 'coup')) return p;
+  const enJeu = (c: Pas['plateau'][number]) => !c.sorti && !c.horsDAction;
+  if (p.plateau.some((c) => c.camp === 'groupe' && enJeu(c))) return p;
+  const sortants = new Set(p.plateau.filter((c) => c.camp === 'groupe' && !enJeu(c) && avant.plateau.some((q) => q.id === c.id && enJeu(q))).map((c) => c.id));
+  if (!p.effets.some((e) => e.quoi === 'coup' && sortants.has(e.vers))) return p;
+  const visibles = pionsDu(avant).filter((c) => !c.inapercu && !c.horsCombat && enJeu(c));
+  const plateau = [...p.plateau], marques = { ...p.marques };
+  const effets = p.effets.map((e) => {
+    if (e.quoi !== 'coup' || !sortants.has(e.vers)) return e;
+    const coups = p.coups.filter((c) => c.vers === e.vers);
+    if (e.de === null && coups.some((c) => c.genre === 'distance' || c.genre === 'spell')) return e;
+    const auteurs = new Set(coups.map((c) => c.de));
+    const auteur = visibles.find((q) => auteurs.has(q.id) && (e.de === null ? auteurs.size === 1 : e.de === q.id));
+    if (!auteur || p.plateau.some((q) => q.id === auteur.id)) return e;
+    if (!plateau.includes(auteur)) { plateau.push(auteur); marques[auteur.id] = avant.marques[auteur.id]; }
+    return { ...e, de: auteur.id };
+  });
+  return { ...p, terrain: avant.terrain, plateau, marques, effets };
+}
+
 /** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de coups et d'effets que le relevé y a
  *  fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
 function poserDeLaFile(anime = true) {
   const r = enCours!, p = r.pas[r.i], v = r.vus;
-  poserLePasALEcran(v.pas === p ? { ...p, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  const pas = v.pas === p ? { ...p, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p;
+  poserLePasALEcran(anime && !r.attente ? avantLaSortie(pas, r.pas[r.i - 1]) : pas, anime);
   r.vus = { pas: p, journal: p['journal.lignes'].length, coups: p.coups.length, effets: p.effets.length };
 }
 

@@ -134,9 +134,9 @@ export const fenetreDuChamp = (champ = $('.champ-de-bataille')): Fenetre => ({ c
 export const defilementVers = (pieds: readonly Point[]) => defilementPour(fenetreDuChamp(), pieds);
 
 /** Amène les pieds `pieds` en vue (`defilementVers`) ; trop loin pour s'y voir tous deux, qui agit à son bord, sa cible du côté qui s'ouvre (`auBordDuChamp`). */
-export function amenerEnVue(pieds: readonly Point[], anime: boolean, vise = false) {
+export function amenerEnVue(pieds: readonly Point[], anime: boolean, vise = false, duree = LE_CHAMP_SE_POSE_MS) {
   const la = vise ? auBordDuChamp(fenetreDuChamp(), pieds[0], pieds[1], MARGE_D_UNE_ACTION, MARGE_D_UN_DUO) : defilementVers(pieds);
-  if (la) glisserVers($('.champ-de-bataille'), la, anime && !mouvementReduit() ? LE_CHAMP_SE_POSE_MS / vitesseDuCombat() : 0, quitterLaVue);
+  if (la) glisserVers($('.champ-de-bataille'), la, anime && !mouvementReduit() ? duree / vitesseDuCombat() : 0, quitterLaVue);
 }
 
 /** À quelle distance des bords du champ se joue une action, en part de lui, celle d'un groupe qu'un même mal prend, celle de deux qui vont s'affronter, et celle de qui prend son tour. */

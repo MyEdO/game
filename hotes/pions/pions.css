@@ -24,6 +24,7 @@
 /* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui : à demi à ses pieds, à peine sur son buste */
 .pions > .devant { position: absolute; pointer-events: none; mask: linear-gradient(#0001 55%, #0008 84% 93%, #0000), linear-gradient(90deg, #0000, #000 25% 75%, #0000); mask-composite: intersect; }
 .pions > .devant.de-l-actif { opacity: .4; }
+.pions:has(> .pion.cible) > .devant { opacity: .12; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
   font-family: "Spectral", serif;
@@ -70,7 +71,7 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-:is(.pion.sorti, .pion.hors-plan, .pion.inapercu) :is(.figurine, .figurant) { opacity: .45; }
+:is(.pion.sorti:not(.en-vedette), .pion.hors-plan, .pion.inapercu) :is(.figurine, .figurant) { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
 .pion.camp-neutre .halo { fill: rgba(233,220,192,.4); }
 .pion.camp-neutre .corps { filter: drop-shadow(0 0 1.5px rgba(255,244,214,.95)); }
@@ -169,9 +170,9 @@
 .pions.en-vedette > .pion:not(.en-vedette, .actif) > .pv-fig { opacity: .3; }
 .pions.en-vedette > .pion > .marques-d-etat { opacity: 0; }
 .pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
-.pion.en-retrait:is(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .55; transition: opacity .2s, filter .2s; }
-.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .4; filter: brightness(.3) !important; transition: opacity .2s, filter .2s; }
-.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
+.pion.en-retrait:is(.actif, .cible) > :is(.figurant, .figurine) { opacity: .55; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .4; filter: brightness(.3) !important; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 /* la fiche d'un combattant (`ficheDeScene`) couvre le combat entier, son coin compris */
 .combat-ecran.recit-pose > .main.grande-scene { z-index: 20; max-height: none; }

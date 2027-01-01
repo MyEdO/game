@@ -1,5 +1,18 @@
 # Ce que le juge des gestes refuse
 
+## Pour une bataille filmée
+
+Confier le film à un juge indépendant avec les deux compositions, les rangs, la graine et le zoom.
+Lire une première fois à vitesse normale. Reprendre ensuite les actions litigieuses image par image,
+en gardant un plan large pour distinguer la mise en scène du mouvement propre de la figurine.
+
+Noter sur 10 les modèles et leur cohérence, les gestes et appuis, les impacts, la magie et la
+lisibilité de la caméra. Pour chaque famille, citer un instant et ce que voit le joueur. Écrire
+« non observé » quand le film ne permet pas de trancher. Un sort connu peut ne jamais partir.
+Conserver le défaut le plus gênant et son minutage, corriger, puis rejouer à paramètres constants.
+Comparer le même geste avant et après en vérifiant que le reste de la mêlée reste lisible.
+Pour produire les prises, suivre « Simuler et filmer deux bandes » dans `ajouter-un-effet`.
+
 ## D'abord les trois temps
 
 Tout geste se note d'abord sur trois temps, et celui qui en manque un repart au travail, si beau que soit son dessin (fiche `user-doctrine-animations-jugees-avant-de-montrer`) :

@@ -1,6 +1,6 @@
 ---
 name: ajouter-un-effet
-description: Créer et vérifier en atelier les effets de combat des unités, sorts et zones, sons CC0 compris.
+description: Effets de combat, sorts, zones et sons CC0. Simuler et filmer deux bandes de Mordheim.
 ---
 <!-- GENERATED: agents:sync; source=.claude/skills/ajouter-un-effet/SKILL.md -->
 
@@ -66,6 +66,32 @@ Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
   stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
 
 ## 4. Le voir et le prouver
+### Simuler et filmer deux bandes
+Pour vérifier une mêlée ou un sort en situation, commencer par un combat direct dans les ruines.
+Lister les références, choisir les recrues de chaque camp, puis garder la même graine pour le film.
+
+```bash
+npm run malepierre:bataille -- --liste
+npm run malepierre:bataille -- clan-eshin:sorcier-eshin,rat-geant morts-vivants:necromancien,loup-funeste --graine 2 --essais 3
+```
+
+Chaque essai incrémente la graine et écrit un bilan sans navigateur. Les répétitions d’une recrue
+dans la liste donnent le nombre d’exemplaires disponibles. Par défaut chacun garde son profil.
+Avec `--rang 3`, les carrières commencent au troisième rang de leur plan, sans PX supplémentaires.
+Pour ne changer qu’un combattant ou déroger au rang commun, préciser par exemple
+`clan-eshin:sorcier-eshin@4,rat-geant`. Les créatures sans carrière gardent leur fiche.
+Comparer les sorts connus et les objets au départ avec les sorts effectivement lancés.
+
+Retenir la graine d’une rencontre où le geste recherché se produit. Remplacer `--essais 3` par
+`--film dist/essai.webm` pour enregistrer ce combat sans son avec Chromium.
+Ajouter `--rapproche` pour avancer de deux crans de zoom comme en jeu. Choisir un fichier neuf pour chaque prise.
+Faire noter la vidéo avec `.agents/skills/animer-une-scene/juge-des-gestes.md`.
+Comparer à graine et effectifs identiques, notamment le départ du trait, les occultations au contact
+et le retour en garde. Un sort annoncé peut échouer. Lire le résultat à l’écran avant de juger l’impact.
+Pour déplacer les figurines à la main, utiliser « Rencontres » dans l’Atelier des PNJ.
+Passer par la campagne pour examiner les conditions propres à un quartier ou à une mission.
+
+### Contrôler le rendu
 - Vérifier le catalogue réel dans `src/data/rendus.test.ts` et la résolution de l’appel dans
   `src/noyau/effetsDeLAppel.test.ts`. Un sort peut changer de domaine selon son lanceur.
   Rejouer `renduDuSort` avec le combattant issu de la composition du jeu. Sans domaine explicite,

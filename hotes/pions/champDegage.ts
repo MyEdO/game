@@ -80,6 +80,19 @@ export function auBordDuChamp(f: Fenetre, garde: Point, vers: Point, marge: numb
   return aLaPart([1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1].find((k) => seVoit(f, garde, marge, aLaPart(k))) ?? 0);
 }
 
+/** Le pied qui centre les deux figurines et la montée du chiffre. Si le tir déborde, on garde
+ *  l’auteur à la visée et on rejoint la cible pendant le vol. */
+export function cadreDuTir(f: Fenetre, de: Point, vers: Point, hautDuChiffre: number, enVol: boolean): { pieds: readonly Point[]; vise: boolean } | null {
+  const { k, libre: { gauche, droite, bas } } = f;
+  const haut = vers[1] - Math.max(TETE, hautDuChiffre), sommet = Math.min(de[1] - TETE, haut), pied = Math.max(de[1], vers[1]);
+  const tient = (Math.abs(vers[0] - de[0]) + TW) * k <= droite - gauche && (pied - sommet + TH) * k <= bas;
+  if (tient && enVol) return null;
+  if (!tient && !enVol) return { pieds: [de, vers], vise: true };
+  const x = tient ? (de[0] + vers[0]) / 2 : vers[0];
+  const y = tient ? sommet + pied : haut + vers[1];
+  return { pieds: [[x, (y + TETE) / 2]], vise: false };
+}
+
 /** Au-delà de tant de pixels, la vue part ailleurs. */
 const AILLEURS_PX = 90;
 /** Arrête la vue où elle est. */

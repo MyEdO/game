@@ -86,6 +86,25 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([false, false, false]);
   });
 
+  it.each([40, 50])('la charge du rat alterne ses appuis et bascule le tronc à chaque foulée, échantillonnée toutes les %i ms', (dt) => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const rat = apparence('rat', 'rat-geant'), el = poser(rat, 1), pieces = corpsAJouer(rat)!.pieces;
+    courir(el, [[360, 4, 128], [320, 4, 128], [300, 4, 128]], 0, 1, true);
+    const angles = (nom: string) => pieces.findIndex((q) => q.nom === nom);
+    const appuis: number[] = [], tronc: number[] = [];
+    for (let ms = 270; ms < 680; ms += dt) {
+      const debut = appels.length;
+      a(el, ms);
+      const rotations = appels.slice(debut).filter((q) => q.startsWith('transform(')).map((q) => Number(q.split(',')[1]));
+      appuis.push(rotations[angles('patte-avant')]);
+      tronc.push(rotations[angles('corps')]);
+    }
+    expect(Math.max(...tronc) - Math.min(...tronc)).toBeGreaterThan(0.1);
+    expect(Math.max(...appuis)).toBeGreaterThan(0.45);
+    expect(Math.min(...appuis)).toBeLessThan(-0.45);
+    expect(appuis.slice(1).filter((x, i) => x * appuis[i] < 0).length).toBeLessThanOrEqual(3);
+  });
+
   it('le chamane orc sauvage garde son bâton au-dessus du sol durant la charge', () => {
     const chamane = figurineDe('chamane', { creature: { id: 'chamane-orc-sauvage' }, inventaire: { 'baton-de-combat': true } } as Parameters<typeof figurineDe>[1]);
     const el = poser(chamane, 1);
@@ -95,6 +114,14 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       const arme = leLongDeLArme(el);
       expect(arme[arme.length - 1][1]).toBeLessThan(0);
     }
+  });
+
+  it('la griffure du loup reste sur le rat en contrebas, seule la morsure suit le museau', () => {
+    const loup = poser(apparence('loup', 'loup-funeste'), -1), rat = poser(apparence('rat', 'rat-geant'), 1);
+    expect(estJoue(loup)).toBe(true);
+    expect(frapper(loup, rat, [0, 76], 18, AVANT_LE_CHOC_MS, 0, 1)).toBeNull();
+    a(loup, AVANT_LE_CHOC_MS);
+    expect(gueuleDe(loup)).not.toBeNull();
   });
 
   it.each(['chien-de-chasse', 'rat-geant', 'rat-ogre', 'loup-funeste', 'squig', 'chimere'])('%s pose ses crocs au contact, en charge comme à l’arrêt, puis encaisse et tombe', (id) => {

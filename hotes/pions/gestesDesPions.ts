@@ -8,7 +8,7 @@ import { mouvementReduit } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
 import { leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
 import { gisant, poseGisante, seCouche } from './pionCouche';
-import { echelleDe, piedDe, piedEnRoute } from './mesuresDesPions';
+import { aCote, echelleDe, piedDe, piedEnRoute } from './mesuresDesPions';
 import { PIED_DU_PION as PIED, type placeDuPion } from './plateau';
 import { type Dessin } from '../kit/encre';
 
@@ -72,7 +72,7 @@ const retraits = new WeakMap<HTMLElement, number>();
 /** Les `pions` s'effacent pendant `ms` millisecondes ; `plusTard` les rend. */
 export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (faire: () => void, ms: number) => void): void {
   const fin = performance.now() + ms;
-  for (const q of pions) { q.classList.add('en-retrait'); retraits.set(q, Math.max(fin, retraits.get(q) ?? 0)); }
+  for (const q of pions) if (!q.matches('.en-vedette')) { q.classList.add('en-retrait'); retraits.set(q, Math.max(fin, retraits.get(q) ?? 0)); }
   plusTard(() => { for (const q of pions) if (retraits.get(q)! <= fin) q.classList.remove('en-retrait'); }, ms);
 }
 /** Jusqu'à quand chaque pion tient la scène, et chaque plateau le fait. */
@@ -80,8 +80,16 @@ const scenes = new WeakMap<HTMLElement, number>();
 /** Pendant `ms` millisecondes, `acteurs` tiennent la scène : le reste des `pions` passe dans l'ombre ; `plusTard` les rend. Quand l'un d'eux agit, le premier, ceux d'avant la quittent, sauf qui porte encore un texte. */
 export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement | null)[], ms: number, plusTard: (faire: () => void, ms: number) => void): void {
   if (acteurs[0]) for (const q of pions.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette')) if (!acteurs.includes(q) && !q.matches('.dit')) { q.classList.remove('en-vedette'); scenes.delete(q); }
+  const [de, vers] = acteurs;
+  if (de && vers && !de.matches('.couche') && !vers.matches('.couche')) {
+    const [petit, grand] = echelleDe(de) < echelleDe(vers) ? [de, vers] : [vers, de];
+    if (echelleDe(grand) > 1.25 * echelleDe(petit) && !aCote(grand, petit) && devant(pions, petit, null).includes(grand)) {
+      surplomber(petit, grand, ms);
+      for (const sol of petit.querySelectorAll('.figurine > :is(.halo, g:has(> .socle))')) sol.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms });
+    }
+  }
   const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];
-  for (const q of eux) { q.classList.add('en-vedette'); scenes.set(q, Math.max(fin, scenes.get(q) ?? 0)); }
+  for (const q of eux) { q.classList.remove('en-retrait'); q.classList.add('en-vedette'); scenes.set(q, Math.max(fin, scenes.get(q) ?? 0)); }
   plusTard(() => { for (const q of eux) if (scenes.get(q)! <= fin) q.classList.remove('en-vedette'); }, ms);
 }
 /** Le temps entre deux regards sur ce qui cache un pion. */
@@ -90,8 +98,7 @@ const GUETTE_MS = 120;
 export function decouvrir(pions: HTMLElement, el: HTMLElement, ms: number, plusTard: (faire: () => void, ms: number) => void): void {
   const fin = performance.now() + ms;
   if (el.matches('.en-vedette')) tenirLaScene(pions, [null, ...pions.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette')], ms, plusTard);
-  /** Qui tient la scène avec lui ne s'efface que s'il le couvre : à côté de lui, on les voit tous deux. */
-  const couvre = (q: HTMLElement) => !q.matches('.en-vedette, .actif, .cible') || Math.abs(piedEnRoute(q)[0] - piedEnRoute(el)[0]) < 22 * echelleDe(q) + 4 * echelleDe(el);
+  const couvre = (q: HTMLElement) => !q.matches('.actif, .cible') || Math.abs(piedEnRoute(q)[0] - piedEnRoute(el)[0]) < 22 * echelleDe(q) + 4 * echelleDe(el);
   const guetter = () => {
     seRetirer([...devant(pions, el, null), ...devant(pions, el, null, piedEnRoute)].filter(couvre), 4 * GUETTE_MS, plusTard);
     if (performance.now() + GUETTE_MS < fin && el.isConnected) plusTard(guetter, GUETTE_MS);

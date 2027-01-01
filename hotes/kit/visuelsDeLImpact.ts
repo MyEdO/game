@@ -158,7 +158,7 @@ export const VISUELS_DE_L_IMPACT = {
     };
   },
   /** L'éclat d'un sort : des langues de lumière qui jaillissent en se tordant, et au sol un cercle de signes qui tourne. */
-  'eclat-magique': (x, y, { couleur, echelle: k, graine }) => {
+  'eclat-magique': (x, y, { couleur, echelle: k, graine, vers }) => {
     const r = hasard(graine);
     const rais = Array.from({ length: 13 }, (_, i) => ({ a: (i / 13) * Math.PI * 2 + (r() - 0.5) * 0.34, l: (i % 3 ? 20 : 40) + r() * 14, w: (i % 3 ? 3.4 : 6.4) + r() * 1.6, vrille: (r() - 0.5) * 0.16, d: r() * 60 }));
     const poussieres = gerbe(r, 16, { v: [40, 120], t: [0.9, 2.2] }), coeur = bosses(r, 9, 0.3);
@@ -173,6 +173,15 @@ export const VISUELS_DE_L_IMPACT = {
         for (const { a, forme } of runes) {
           const [rx, ry] = [x + Math.cos(a + tour) * 23 * k * cercle, y + Math.sin(a + tour) * 23 * 0.42 * k * cercle];
           trace(ctx, forme.map(([dx, dy]): Point => [rx + dx * k, ry + dy * 0.6 * k]), 1.3 * k * vie, clair);
+        }
+        if (vers) {
+          const u = sortie(fenetre(ms, 0, 360));
+          for (const { a } of runes) {
+            const dx = Math.cos(a + tour) * 23 * k, dy = Math.sin(a + tour) * 23 * 0.42 * k;
+            const px = vers[0] + (x + dx - vers[0]) * u, py = vers[1] + (y + dy - vers[1]) * u - 12 * k * cloche(u);
+            tache(ctx, px, py, (1.3 + cloche(u)) * k * vie, coeur, clair, ENCRE, a);
+          }
+          return;
         }
         /** L'éclat : des langues de lumière qui se tordent, longues et courtes, minces au départ et à la pointe. */
         for (const [bord, teinte] of [[2.6 * k, ENCRE], [0, melange(couleur, LUMIERE, 0.2)], [-3 * k, LUMIERE]] as const) for (const e of rais) {

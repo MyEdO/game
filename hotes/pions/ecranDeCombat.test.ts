@@ -245,6 +245,27 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.useRealTimers();
   });
 
+  it.each([[null, true], [null, false], ['invisible', true]] as const)('le dernier coup ne garde que son auteur déjà visible (inaperçu : %s, fuite : %s)', (inapercu, fuite) => {
+    const auteur = { ...a, camp: 'ennemis' as const, inapercu }, cible = { ...b, camp: 'groupe' as const };
+    const avant = { ...pasAvec([]), actif: a.id, plateau: [auteur, cible] };
+    const sorti = { ...cible, sorti: fuite, horsCombat: true, horsDAction: true };
+    const fin = { ...pasAvec([]), actif: null, plateau: [sorti], marques: { [b.id]: base.marques[b.id] } };
+    const effet = coup({ de: null });
+    const frappe: Pas = { ...fin, effets: [effet], coups: [{ de: a.id, vers: b.id, allie: false, genre: 'melee', touche: true, blessures: 4 }] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avant, frappe, fin] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('cible'); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).classList.contains('cible')).toBe(true);
+    if (inapercu) expect(pion(a.id)).toBeNull();
+    else expect(pion(a.id).classList.contains('en-vedette')).toBe(true);
+    expect(frappe.plateau).toEqual([sorti]);
+    expect(effet.de).toBeNull();
+    expect(passer(ecran)).toBe(true);
+    expect(pion(a.id)).toBeNull();
+    expect(pion(b.id).classList.contains(fuite ? 'sorti' : 'gisant')).toBe(true);
+  });
+
   it('ce qu’un coup fait à sa cible se montre à son arrivée, et ses textes montent l’un sous l’autre', () => {
     const tombee = { ...base, effets: [coup({ trajet: { projectile: 'fleche', dureeS: 0.9, hauteurM: 1 }, flottants: [blessures, { ...blessures, texte: 'hors de combat' }] })], coups: [], plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true, pb: [0, c.pb[1]] as typeof c.pb } : c)) };
     ecran = document.createElement('section');
@@ -506,6 +527,15 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(vol.mock.calls[0][0]).toEqual(origine);
     expect(vol.mock.calls[0][1]).toEqual([x, piedDe(vers)[1] - coeurDe(vers) * echelleDe(vers)]);
     main.mockRestore(); vol.mockRestore(); canalise.mockRestore();
+  });
+
+  it('l’éclat lancé sur soi relie la main aux runes, celui sur une autre cible reste un impact', () => {
+    ouvrir([]);
+    const main = vi.spyOn(figurants, 'tirer').mockReturnValue([18, -67]), lumiere = vi.spyOn(VISUELS, 'eclat-magique');
+    const de = pion(a.id), [x, y] = piedDe(de);
+    for (const vers of [a.id, b.id]) jouerLesEffets([{ quoi: 'incantation', de: a.id, vers, reussie: true, couleur: '#a77bd6', depart: null, arrivee: { visuel: 'eclat-magique', son: null }, flottants: [] }]);
+    expect(lumiere.mock.calls.map(([, , options]) => options.vers)).toEqual([[x + 18 * echelleDe(de), y - 67 * echelleDe(de)], undefined]);
+    main.mockRestore(); lumiere.mockRestore();
   });
 
   it('une incantation ratée joue la dissipation à l’échelle de son auteur sans geste de projection', () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
 import { describe, expect, it, vi } from 'vitest';
-import { flotterSur, quiCachent, soulever, tenirLaScene } from './gestesDesPions';
+import { flotterSur, quiCachent, seRetirer, soulever, tenirLaScene } from './gestesDesPions';
 import { aCote, bouscules, corpsDe, deSesPiedsASaRage, emporteContreLesSiens, hautDuMot, placeDuChiffre } from './mesuresDesPions';
 
 /** Un pion au pied `[x, y]`, haut de `haut`, à l'échelle `s`. */
@@ -19,6 +19,14 @@ describe('ce qui s’écrit sur un pion', () => {
     const [dx] = placeDuChiffre(lui, [lui, pion([10, -60])]);
     expect(Math.abs(dx)).toBeGreaterThan(20);
     expect(Math.sign(placeDuChiffre(lui, [lui, pion([10, -60]), pion([50, -20])])[0])).toBe(-1);
+  });
+
+  it('garde toute la montée du chiffre en vue au bord supérieur du champ', () => {
+    const champ = document.createElement('div'), lui = pion([80, 180], { s: 1.5 });
+    Object.defineProperty(champ, 'clientWidth', { value: 800 });
+    const [dx, dy] = placeDuChiffre(lui, [lui], [], 20, { champ, cadre: champ, coin: { x: 0, y: 0 }, k: 2, libre: { gauche: 0, droite: 800, bas: 600 } });
+    expect(dx).toBeGreaterThan(0);
+    expect(180 + (dy - 34) * 1.5).toBeGreaterThanOrEqual(0);
   });
 
   it('le chiffre de qui est couché naît sous lui', () => {
@@ -68,6 +76,18 @@ describe('un coup dans la mêlée', () => {
     dits[2]();
     expect(enScene()).toEqual([false, false, false]);
     horloge.mockRestore();
+  });
+  it('garde le petit devant le géant pendant le contact et laisse le témoin s’effacer', () => {
+    const petit = pion([0, 0]), grand = pion([0, 65], { s: 2 }), temoin = pion([5, 85]), la = plateau(petit, grand, temoin);
+    petit.style.zIndex = '10'; grand.style.zIndex = '20';
+    petit.animate = vi.fn();
+    const plusTard = vi.fn();
+    seRetirer([grand], 480, plusTard);
+    tenirLaScene(la, [petit, grand], 900, plusTard);
+    seRetirer([petit, grand, temoin], 480, plusTard);
+    expect([...la.querySelectorAll('.en-retrait')]).toEqual([temoin]);
+    expect(petit.animate).toHaveBeenCalledWith([{ zIndex: 21 }, { zIndex: 21 }], { duration: 900 });
+    expect(petit.style.zIndex).toBe('10');
   });
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
     const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);

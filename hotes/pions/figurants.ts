@@ -35,13 +35,13 @@ import { aUneGueule, allureDeLaBete } from '../kit/animation/betes';
 import type { Corps } from '../kit/animation/corps';
 import { aUneHampe, estVoute, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
 import { enMarche, porter } from '../kit/animation/gestes';
-import type { Allure, Main, Mimique } from '../kit/animation/pose';
+import { pasDeLaBete, type Allure, type Main, type Mimique } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { trajet } from '../kit/animation/temps';
 import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, tir, viser, type NomDeTir } from '../kit/animation/tirs';
 import type { Point } from '../kit/animation/trace';
 import { densiteDeLEcran, mouvementReduit, type NomDeProjectile } from '../kit/effets';
-import { adoucie, borne, fenetre } from '../kit/peinture';
+import { adoucie, borne, cloche, fenetre } from '../kit/peinture';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { hash32 } from '../../src/lib/hash';
 import { acteurDe } from './acteurs';
@@ -240,6 +240,13 @@ function enScene(f: Figurant, ms: number): { place: { x: number; y: number; eche
   if (!corps.bras) {
     const versLaGauche = (ms >= volte ? apres : avant) < 0, mince = tourne ? 1 - 0.52 * adoucie(1 - Math.abs(ms - volte) / VOLTE_MS) : 1;
     const allure: Allure = court ? { vue: 'profil', marche: trajet(ms, court.etapes, 1).marche, visage: { ouvre: court.charge ? 0.8 : 0.15 } } : allureDeLaBete(corps, ms, tous(f), f.mord);
+    if (court?.charge) {
+      const u = fenetre(ms, Math.max(court.de, court.a - 240), court.a);
+      const bond = cloche(u), hauteur = Math.min(12, 0.48 * pasDeLaBete(corps));
+      allure.bassin = [0, -hauteur * bond];
+      allure.penche = -0.16 * Math.sin(2 * Math.PI * u);
+      allure.plie = 0.26 * bond;
+    }
     return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...allure, versLaGauche, mince } };
   }
   if (court) {
@@ -428,7 +435,7 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     f.attend = true;
     tourner(f, sens, t0 + Math.min(choc, VOLTE_MS));
     ajouter(f, jeu.filter(([t]) => t >= 0), fin, vitesse);
-    return gueuleA(f, f.choc);
+    return mord ? gueuleA(f, f.choc) : null;
   }
   /** Derrière ou devant lui, il le touche d'un coup qui y va ; lancé, ou l'autre à terre, il frappe de haut en bas. */
   const abattu = figurants.get(vers), bas = !!abattu && (abattu.couche || abattu.emoi === 'deroute');
@@ -640,12 +647,14 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
     f.jeu = [...f.jeu.filter(([t]) => t < traine), ...jeu];
     return;
   }
+  /** Au moins trois images par appui à 20 images/s, même en accélérant entre deux cases. */
+  const avanceParMs = f.corps.bras ? Infinity : pasDeLaBete(f.corps) / (150 * vitesse);
   let droit = true;
   for (const [ms, metres, dx] of pas) {
     const [t, chemin] = etapes[etapes.length - 1];
     /** Il part tourné du côté où son chemin le mène d'abord. */
     if (Math.abs(dx) > 1) { const part = droit && charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de; tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
-    etapes.push([t + ms, chemin + metres * FOULEE_PAR_METRE]);
+    etapes.push([t + ms, chemin + Math.min(metres * FOULEE_PAR_METRE, ms * avanceParMs)]);
   }
   const course = { de, a: de + duree, etapes, charge };
   f.courses.push(course);

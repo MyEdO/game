@@ -316,9 +316,9 @@ export interface Parcours extends Encre {
 }
 
 /** Le chemin `chemin` (au moins deux points) parcouru d'un bout à l'autre : la place et le cap (radians) à la part `u`
- *  de sa longueur. */
-function leLongDe(chemin: readonly Point[]): (u: number) => { place: Point; cap: number } {
-  const longueurs = chemin.slice(1).map((p, i) => Math.hypot(p[0] - chemin[i][0], p[1] - chemin[i][1]));
+ *  de sa durée si les temps par segment sont connus, de sa longueur sinon. */
+function leLongDe(chemin: readonly Point[], durees?: readonly number[]): (u: number) => { place: Point; cap: number } {
+  const longueurs = durees ?? chemin.slice(1).map((p, i) => Math.hypot(p[0] - chemin[i][0], p[1] - chemin[i][1]));
   const total = longueurs.reduce((a, l) => a + l, 0) || 1;
   return (u) => {
     let reste = borne(u) * total;
@@ -339,10 +339,10 @@ const ecarte = (p: Point, cap: number, d: number): Point => [p[0] - Math.sin(cap
 /** Le temps que retombe la poussière d'une foulée, en millisecondes, et l'écart de deux foulées. */
 const VIE_D_UNE_FOULEE = 620, FOULEE_MS = 210;
 
-/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru d'un pas égal en `dureeMs`, à la `force` de sa course : un peu
+/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru en `dureeMs`, à la `force` de sa course : un peu
  *  de poussière rejetée derrière lui, et deux mottes. */
-function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number): Dessin['peindre'] {
-  const le = leLongDe(chemin), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
+function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number, durees?: readonly number[]): Dessin['peindre'] {
+  const le = leLongDe(chemin, durees), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
     const { place, cap: axe } = le((i + 0.35) / length), [x, y] = ecarte(place, axe, (i % 2 ? 4 : -4) * k), arriere = Math.atan2(Math.sin(axe) * -0.5 - 0.5, -Math.cos(axe));
     return { ne: ((i + 0.35) / length) * dureeMs, x, y, nuees: gerbe(r, 6, { v: [14, 62], t: [2, 3.8], ouverture: 0.7, axe: arriere }).map((g, j) => ({ ...g, cote: (j - 2.5) * 2.6 })), mottes: gerbe(r, 2, { v: [60, 130], t: [0.7, 1.4], ouverture: 0.8, axe: arriere }) };
   });
@@ -359,19 +359,19 @@ function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () 
   };
 }
 
-type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours>) => Dessin;
+type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours> & { durees?: readonly number[] }) => Dessin;
 
 /** Les traînées d'un déplacement, peintes le long du chemin de la figure (de pied en pied) tant qu'elle le parcourt, par
  *  le nom que leur donne le catalogue des rendus ; chacune s'éteint après l'arrivée. */
 export const TRAINEES = {
   /** La poussière que lèvent, l'un après l'autre, les talons d'une Course. LDB 15 l.39-41 */
-  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs }) => {
-    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8);
+  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs, durees }) => {
+    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8, durees);
     return { dureeMs: dureeMs + VIE_D_UNE_FOULEE, peindre };
   },
   /** L'élan d'une Charge : la terre qu'arrache chacun de ses pas, et celle que son arrêt pousse devant lui. LDB 15 l.33-37 */
-  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
+  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs, durees }) => {
+    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25, durees), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
     const nuees = gerbe(r, 7, { v: [50, 130], t: [5, 9], ouverture: 1.5, axe }), mottes = gerbe(r, 8, { v: [80, 170], t: [0.9, 1.9], ouverture: 1.7, axe: axe * 0.5 - Math.PI / 4 });
     return {
       dureeMs: dureeMs + VIE_D_UNE_FOULEE,

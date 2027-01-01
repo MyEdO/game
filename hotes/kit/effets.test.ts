@@ -33,6 +33,14 @@ describe('les effets du kit, peints à l’encre', () => {
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
   });
 
+  it.each(['elan-de-charge', 'poussiere-de-course'] as const)('la poussière suit le temps passé sur chaque segment de %s', (nom) => {
+    const chemin = [[0, 100], [100, 100], [200, 100]] as const, donner = TRAINEES[nom];
+    const lever = (durees: number[]) => peinture(donner(chemin, { ...encre, dureeMs: 400, durees }), 100);
+    const lent = lever([250, 150]), vif = lever([100, 300]);
+    const pointe = (appels: string[]) => Number(appels.find((appel) => appel.startsWith('moveTo('))?.slice(7).split(',')[0]);
+    expect(pointe(vif) - pointe(lent)).toBeCloseTo(70 - 28);
+  });
+
   it('la canalisation converge dans la main au lâcher, puis s’éteint', () => {
     const versLaMain = (x: number) => VISUELS.canalisation(100, 200, { ...encre, sens: 1, vers: [x, 113] });
     const dessin = versLaMain(142);

@@ -189,10 +189,13 @@ export const pasDe = (corps: Corps, r: number): number => -corps.hanche * (corps
 /** Ses appuis : l'ampleur du bond dépend de la hauteur des pattes, même si sa première pièce est une queue. */
 export const hauteurDesPattes = (corps: Corps) => Math.max(...corps.pieces.filter((q) => /^(patte-(avant|arriere)|jambe-)/.test(q.nom)).map((q) => -q.pivot[1]), 8);
 
+/** Distance entre deux appuis diagonaux, dans les unités du dessin. */
+export const pasDeLaBete = (corps: Corps) => 1.8 * hauteurDesPattes(corps);
+
 /** La phase de la marche `chemin` de `corps`, un demi-tour par pas : le pied du premier plan se pose à un quart de tour. */
 export function phaseDe(corps: Corps, marche: Allure['marche']): number {
   if (!marche || marche.ampleur <= 0) return 0;
-  if (!corps.bras) return (Math.PI * marche.chemin) / (hauteurDesPattes(corps) * 0.9);
+  if (!corps.bras) return (Math.PI * marche.chemin) / pasDeLaBete(corps);
   return (Math.PI * marche.chemin) / pasDe(corps, course(corps, marche));
 }
 
@@ -349,6 +352,10 @@ export const jambesJouees = (donne: Corps): [loin: Jambe, pres: Jambe] => { cons
 
 /** De combien le corps monte à chaque pas ; de profil, ses jambes le portent (`bassinPose`). */
 export function hauteurDuCorps(corps: Corps, allure: Allure): number {
+  if (!corps.bras) {
+    const m = allure.marche?.ampleur ?? 0, suspension = adoucie((Math.abs(Math.sin(phaseDe(corps, allure.marche))) - 0.6) / 0.4);
+    return Math.min(5, 0.23 * hauteurDesPattes(corps)) * m * suspension;
+  }
   if (allure.vue === 'profil' && (corps.deCote ?? corps).jambes) return 0;
   return Math.abs(Math.sin(phaseDe(corps, allure.marche))) * 2.4 * (allure.marche?.ampleur ?? 0);
 }
@@ -362,7 +369,7 @@ export function anglesDeLaBete(corps: Corps, { marche, hoche = 0, visage, souffl
   return (nom) => {
     const loin = /-(loin|droite)(-|$)/.test(nom), f = p + (loin === /arriere|^bras/.test(nom) ? 0 : Math.PI) + (/arriere/.test(nom) ? 0.35 : 0);
     if (/^(patte-(avant|arriere)(-loin)?|jambe-)/.test(nom) && !/-bas/.test(nom)) {
-      const pas = -0.42 * Math.sin(f) * m;
+      const pas = -0.62 * Math.sin(f) * m;
       if (/^jambe-/.test(nom)) return pas + entre((loin ? -0.19 : 0.26) * plie - elan * 0.54, loin ? 0.02 : -1.24, couche);
       if (sansCou) return pas + (/arriere/.test(nom) ? -0.55 : -0.88) * couche;
       return pas + (/arriere/.test(nom) ? 1.17 * plie + 0.96 * elan : -1.36 * plie - 0.54 * elan);

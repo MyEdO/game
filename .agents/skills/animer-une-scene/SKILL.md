@@ -25,6 +25,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - Une scène de campagne ou de légende se vérifie au `Source/`, réf nue en tête de fichier ; ce qu'on ajoute y est dit d'adaptation.
 
 ## 3. Le jeu des corps
+- Pour revoir les gestes en mêlée, suivre « Simuler et filmer deux bandes » dans `ajouter-un-effet`. La commande `npm run malepierre:bataille -- --liste` donne les recrues disponibles pour un combat direct.
 - **Une bête** ouvre la gueule à l’élan et referme les mâchoires au choc. Suivre la hiérarchie des pivots du cou, de la tête et de la mâchoire, y compris les têtes multiples. Vérifier les appuis, la queue et les ailes avec `anglesDeLaBete` et `peindreLaBete`. Contrôler le cadrage sur le plus grand corps et le plus petit.
 - Dans « Figurines », éprouver **Frappe**, **Encaisse un coup** et **Tombe** sur un quadrupède et sur une bête à deux pattes. Regarder les griffes à la réception et les membres encore en l’air à la fin de la chute. En **Charge**, regarder les deux extrémités d’une hampe à deux mains.
 - Dans « Domaines de magie », arrêter le trait d’essai avec le curseur. La main et le projectile doivent se rejoindre au lâcher, même avec un bâton dans l’autre main. Toucher **Lecture** pour vérifier le retour en garde.
