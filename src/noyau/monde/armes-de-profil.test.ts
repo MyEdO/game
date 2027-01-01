@@ -244,7 +244,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur('p-tarix-celui-qui-ecrit'), 'arme-improvisee'), 9, ['inoffensive'], 'Variable');
   });
 
-  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 44 l.37-39)', () => {
+  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 44 l.35-37)', () => {
     const lame = armeDuCatalogue(porteur('chevalier-mort-vivant-revenant'), 'arme-simple');
     verifierProfil(lame, 9, ['empaleuse'], 'Moyenne');
     verifierProfil(armeDuCatalogue(porteur('gobelin-de-la-nuit'), 'arme-simple'), 7, [], 'Moyenne');

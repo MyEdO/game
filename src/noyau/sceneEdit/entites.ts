@@ -81,7 +81,7 @@ function patchEntity(scene: Scene, id: string, patch: Partial<SceneEntity>): Sce
 // ── ASSISE AUTHORÉE — LE SEAM UNIQUE ───────────────────────────────────────────────────────────────
 // INVARIANT : toute mutation d'éditeur qui touche une entité (pos, facing, z, ref, suppression —
 // meuble OU corps) traverse `normaliseAssises`. Un seul point d'appel par primitive ; aucune écriture
-// d'`entities` en direct depuis `src/ui/**`. La Scène rendue par un geste est donc TOUJOURS un
+// d'`entities` en direct depuis un hôte. La Scène rendue par un geste est donc TOUJOURS un
 // document que `seatAssignmentDefects` accepte — jamais une correction différée au chargement.
 
 /**
@@ -193,7 +193,7 @@ export function normaliserLaPose(scene: Scene, cat: Catalogue): Scene {
 }
 
 /** Pose d'AUTHORING d'une entité NEUVE (palette, collage, builder d'emplacement) — la seule porte
- *  d'AJOUT ouverte à `src/ui/**`. L'ajout ne casse aucune assise, mais il n'est pas moins une
+ *  d'AJOUT ouverte aux hôtes. L'ajout ne casse aucune assise, mais il n'est pas moins une
  *  écriture d'`entities` : il passe par la même porte, et l'interface n'a aucun motif d'en
  *  fabriquer la liste. L'ÉTAGE se pose ICI, une fois (`z` = couche demandée ; sol (0) = champ
  *  absent, convention du modèle) — l'appelant ne le recolle pas sur l'entité. */
@@ -227,7 +227,7 @@ export function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: stri
 }
 
 /** Patch d'AUTHORING d'une entité (libellé, orientation, étage, ref, statblock…) : la seule porte
- *  d'écriture d'entité ouverte à `src/ui/**`. Traverse le seam — tourner ou monter d'un étage un
+ *  d'écriture d'entité ouverte aux hôtes. Traverse le seam — tourner ou monter d'un étage un
  *  meuble attablé recale ou lève ses places dans la MÊME mutation. Juge la TRANSITION du type
  *  (`PORTEURS_DU_TYPE`) : un porteur avant, aucun après → `TypeNonNomme`, qui nomme l'entité. Une
  *  entité déjà sans type reçoit tout patch ; sa faute est dite par `validateScene`. Un patch qui

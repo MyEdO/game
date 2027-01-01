@@ -467,7 +467,7 @@ describe('garde-fou « logique par label interdite » : volets `.label` (#142)',
   it('scanLabelLogic : détecte un champ d’AFFICHAGE en CLÉ DE COLLECTION (#602)', () => {
     // Cas PLANTÉ = les motifs EXACTS du ticket #602 — `owned` (Set de talents possédés) keyé par LIBELLÉ
     // concret faute d'identité de spécialisation (`engine/character.ts`, corrigé en `refKey(id, spec)`),
-    // et un repli d'UI keyé par le nom d'un sous-groupe (`compendium/CompendiumScreen.tsx`).
+    // et un repli d'UI keyé par le nom d'un sous-groupe.
     const src = [
       'const free = specs.filter((s) => !owned.has(concreteLabel(entry.label, s)));',
       'if (!owned.has(entry.label)) return entry.label;',
@@ -702,7 +702,7 @@ describe('garde-fou « logique par LIBELLÉ hors du champ label » (#142 LOT 7)'
   });
 
   it('CONTRE-ÉPREUVES de FORME du littéral : nom de type d’erreur, jeton de grammaire entre accolades', () => {
-    // Les deux faux positifs mesurés sur `src/data` à l’ouverture du corpus : `DOMException.name` (`fsPersist.ts`)
+    // Les deux faux positifs mesurés sur `src/data` à l’ouverture du corpus : `DOMException.name`
     // et le segment de chemin `{clé}` de la grammaire des schémas (`collection-cle.ts`).
     const src = [
       "if (e instanceof DOMException && e.name === 'AbortError') return null;",

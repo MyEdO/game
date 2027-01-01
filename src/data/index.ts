@@ -304,7 +304,8 @@ export function derivedStake(from: EffectSource): DerivedStake {
   return enjeuDeriveSousCatalogue(from, catalogueDuProcessus());
 }
 
-export type { ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { ItemCapabilities } from './schemas/grammaire/valeurs/armes';
 
 export type { CreatureData } from './schemas/creatures.types';
 /** Tables d'EFFETS référençables (`tables.json`, tirées par l'op `rollTable` variante `table: { id }`) —

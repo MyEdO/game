@@ -39,6 +39,7 @@ import { isEchangeable } from '../../engine/cargo';
 import { avecSigne } from '../../lib/avecSigne';
 import { type PorteurDeDe, bandeAuDe, deDeLaTableTiree } from '../../engine/tables';
 import { formatDice } from '../../engine/dice';
+import { enTexte } from '../../lib/enTexte';
 
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
@@ -60,9 +61,7 @@ export interface CodexFact {
 }
 /** Une ligne d'une section. */
 export type CodexRow =
-  /** Prose en rangée. `porteur` (cf. `PorteurDeRangee`) = le champ d'où sort `text`, VERBATIM
-   *  (notation `scripts/source/adresses.mjs`) — `CodexRowView` le complète et le passe à `<Prose>`.
-   *  ABSENT = texte SYNTHÉTISÉ ou DÉCORÉ : aucune mention n'y est liée (#1392 Lot E). */
+  /** Prose en rangée. */
   | { t: 'text'; text: string }
   | { t: 'kv'; cle?: MsgKey; k: string; v: string; kref?: { category: string; id: string; label: string } }
   /** Lien vers une autre fiche. `id` = identité STABLE de la cible (navigation) ; `label` reste la clé
@@ -186,7 +185,7 @@ export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
 export const intitule = (cle: MsgKey): { cle: MsgKey; k: string } => ({ cle, k: tr(cle) });
 /** Le fait que nomme une donnée, `label` ; rien sans valeur. */
 export const factNomme = (label: string, value: unknown): CodexFact | null =>
-  value == null || value === '' || value === '–' ? null : { label, value: String(value) };
+  value == null || value === '' || value === '–' ? null : { label, value: enTexte(value) };
 /** Le fait que nomme le message `cle` ; rien sans valeur. */
 export const fact = (cle: MsgKey, value: unknown): CodexFact | null => {
   const f = factNomme(tr(cle), value);
@@ -206,7 +205,7 @@ export const valeurDeCharge = (v: unknown): string | null => {
   if (v == null) return null;
   if (typeof v === 'boolean') return v ? tr('codex.fiche.oui') : null;
   if (typeof v === 'object') return null;
-  return String(v);
+  return enTexte(v);
 };
 
 export const join = (...parts: (string | null | undefined)[]): string | undefined => {
@@ -318,7 +317,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche ;
- *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.43 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.41 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })

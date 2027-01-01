@@ -9,7 +9,7 @@ Deux fois par an, les nuits de Geheimnisnacht et Hexensnacht, les chefs de chaqu
 Le Magister Magistri de la Main Pourpre d'Altdorf est un espion accompli de la Chambre noire : l'insaisissable et ingénieux Yann Zuntermein. Yann est aussi à la tête de l'Ordo Terribilis. Contrairement à l'Ordo Terribilis de Middenheim, la branche d'Altdorf n'innove pas avec de nouvelles techniques magiques, mais se concentre plutôt sur l'information et son potentiel destructeur.
 
 
-### UN TIENS VAUT MIEUX QUE DEUX TU L'AURAS
+### <span id="page-217-0" data-folio="215"></span>UN TIENS VAUT MIEUX QUE DEUX TU L'AURAS
 
-- <span id="page-217-0" data-folio="215"></span>Une femme mystérieuse approche les Personnages et leur demande s'ils peuvent assister à une réunion brustelliste pour y débusquer d'éventuels cultistes du Chaos. Elle leur promet une généreuse récompense pour tous les hérétiques qu'ils démasqueront. Bien qu'elle prétende vouloir débarrasser la ville de la corruption, elle est en réalité à la recherche de nouvelles recrues.
+- Une femme mystérieuse approche les Personnages et leur demande s'ils peuvent assister à une réunion brustelliste pour y débusquer d'éventuels cultistes du Chaos. Elle leur promet une généreuse récompense pour tous les hérétiques qu'ils démasqueront. Bien qu'elle prétende vouloir débarrasser la ville de la corruption, elle est en réalité à la recherche de nouvelles recrues.
 - Le chef de l'Ordo Impedimentae d'Altdorf est un Ostlander très décontracté appelé Gustav Proll. Il a élaboré un plan cynique pour lever des fonds à travers une nouvelle cause charitable : L'Équipe d'Altdorfers Patriotes pour Vêtir les Moches et les Mal Habillés. Tout l'argent collecté sert à financer la Main Pourpre.

@@ -6,9 +6,7 @@ Friedrich Müller demande aux Personnages de se joindre à lui pour une expédit
 
 Camarades compétents à l'esprit aventureux !
 
-Adressez-vous à Friedrich Müller au C O C H O N Q U I E X P L O S E
-
-pour une occasion unique en son genre L ' O R ! L A G L O I R E ! E T L ' O R !
+Adressez-vous à Friedrich Müller au C O C H O N Q U I E X P L O S E pour une occasion unique en son genre L ' O R ! L A G L O I R E ! E T L ' O R !
 
 Faites vite !!!
 

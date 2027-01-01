@@ -34,7 +34,7 @@ La plupart du temps, les grands chats évitent les communautés humaines. Ils pr
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 8   | 55  | -   | 52  | 48  | 38  | 42  | -   | 35  | 50  | 30  | 36  |
 
-**Compétences :** Corps à corps (Griffes) 65, Discrétion (Rurale) 62 (+4 DR grâce à Furtif )
+**Compétences :** Corps à corps (Griffes) 65, Discrétion (Rurale) 62 (+4 DR grâce à Furtif)
 
 **Traits :** Armure 2 (6), Foulée, Furtif, Pisteur, Rage, Redoutable 2, Taille (Grande), Vision nocturne
 

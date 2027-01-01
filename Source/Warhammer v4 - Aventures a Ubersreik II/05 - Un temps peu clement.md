@@ -112,11 +112,9 @@ Le bateau de Gele était autrefois un bon bateau, un petit navire marchand qui s
 
 Gele se sert de la dunette de la poupe comme cabine. Le nécromancien Rule Leidtragende s'est installé dans les deux cales avant. L'une d'elles contient son attirail nécromantique : un assortiment d'ossements, d'organes vidés ou non de leur sang dans divers récipients, de bocaux contenant du liquide ou de la poudre, ainsi que des livres ésotériques. La plupart de ces livres sont interdits dans l'Empire, mais aucun ne l'est autant que sa précieuse copie intacte du légendaire ouvrage de Vanhel sur la nécromancie, le *Liber Mortis*. Il est difficile d'estimer la valeur de ce livre, mais 200 CO ne seraient pas de trop. Cependant, trouver un acheteur s'avère quasiment impossible, car toute personne surprise en possession de cet ouvrage au sein de l'Empire est passible d'une peine de mort immédiate.
 
-Le nécromancien dort (très rarement) dans l'autre cale, qui est habituellement occupée par son serviteur mort-vivant, Rojas. Leidtragende conserve plusieurs sacoches contenant des pièces de monnaie issues de différents horizons, d'une
+Le nécromancien dort (très rarement) dans l'autre cale, qui est habituellement occupée par son serviteur mort-vivant, Rojas. Leidtragende conserve plusieurs sacoches contenant des pièces de monnaie issues de différents horizons, d'une valeur totale d'environ 20 CO. Il cache également une petite bourse renfermant des pierres précieuses d'onyx, d'une valeur supplémentaire de 20 CO, dans un bocal rempli d'organes conservés dans du liquide.
 
-<span id="page-8-0" data-folio="8"></span>valeur totale d'environ 20 CO. Il cache également une petite bourse renfermant des pierres précieuses d'onyx, d'une valeur supplémentaire de 20 CO, dans un bocal rempli d'organes conservés dans du liquide.
-
-### **Un crâne des plus vaillants**
+### <span id="page-8-0" data-folio="8"></span>**Un crâne des plus vaillants**
 
 Leidtragende s'est retrouvé à Ubersreik sur un simple coup de tête, mais sa venue lui a permis de faire une découverte qui va bien au-delà de ses rêves les plus fous. Cette opportunité, dont le potentiel lui a fait tourner la tête, l'a poussé à agir de façon imprudente. Les nécromanciens peuvent faire un grand et terrible usage des restes des personnes les plus puissantes, car celles-ci recèlent un grand pouvoir mystique et certains des sorts nécromantiques les plus légendaires nécessitent d'utiliser les ossements de ces héros pour être lancés avec succès. Leidtragende n'a réussi qu'un seul enchantement de ce type auparavant, sur les os d'un héros estalien tombé au combat, son serviteur Rojas.
 

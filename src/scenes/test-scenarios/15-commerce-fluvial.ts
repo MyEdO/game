@@ -1,17 +1,17 @@
 /**
  * « Commerce fluvial sur le Reik » — le commerce de cargaison de Mort sur le Reik Compagnon (ch.11
  * « Règles du commerce ») rendu JOUABLE. Une portion du Reikland avec ses VRAIES localités marchandes
- * (Index géographique, MSRC 40 l.180-263 — cf. `_reik-index.ts`), chacune un Lieu de la carte du monde
+ * (Index géographique, MSRC 40 l.178-261 — cf. `_reik-index.ts`), chacune un Lieu de la carte du monde
  * porteur de son `market` (Taille / Richesse / Produits VERBATIM du livre), reliées par des routes de
  * BARGE (voie navigable). La boucle du marchand (MSRC 40 l.11-13) : acheter bas en un lieu, descendre le fleuve,
- * revendre plus cher là où la Richesse est plus haute (Mise à prix par Richesse, MSRC 40 l.146-152).
+ * revendre plus cher là où la Richesse est plus haute (Mise à prix par Richesse, MSRC 40 l.144-150).
  *
  * NB — Fidélité : les INDICES (Taille/Richesse/Produits) sont recopiés tels quels de l'Index. En revanche
  * l'ORDRE amont→aval et les DISTANCES (km) ne sont PAS fournis par le ch.11 (c'est un index d100, pas un
  * gazetteer positionné) : la disposition ci-dessous est SCHÉMATIQUE (regroupée par région : Ubersreik/
  * Auerswald en amont, Kemperbad sur la Stir, Reik central autour de Grünburg, Bögen, puis Altdorf en
  * aval), et les distances sont des valeurs d'auteur. Seuls les Hameaux (Taille 1) sont laissés hors carte
- * (MSRC 40 l.136 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
+ * (MSRC 40 l.134 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { withBourseMoney } from '../../engine/bourse';
@@ -90,8 +90,8 @@ const FICHES = {
 } satisfies Record<string, FicheDeHeros>;
 
 /** Quatre marchands ambulants. Berta tient le commerce : Marchandage (négocier l'achat/la vente),
- *  Ragot (dénicher une rumeur commerciale au marché, MSRC 40 l.176) et Évaluation + Résistance à l'alcool
- *  (jauger la qualité secrète d'une cargaison de vin, MSRC 40 l.93). Les trois autres sont l'équipage de barge. */
+ *  Ragot (dénicher une rumeur commerciale au marché, MSRC 40 l.174) et Évaluation + Résistance à l'alcool
+ *  (jauger la qualité secrète d'une cargaison de vin, MSRC 40 l.91). Les trois autres sont l'équipage de barge. */
 function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const berta = withBourseMoney(heroDeFiche(FICHES.berta, idNeuf), { gold: 0, silver: 14, brass: 0 }, idNeuf, cat);
   renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
@@ -138,7 +138,7 @@ const RIVER_ORDER = [
 ];
 
 const START_ID = 'grunburg';
-const SELL_ID = 'altdorf'; // Florissant (R 5) → Mise à prix +10 % (MSRC 40 l.152) : le débouché le plus cher
+const SELL_ID = 'altdorf'; // Florissant (R 5) → Mise à prix +10 % (MSRC 40 l.150) : le débouché le plus cher
 
 const byId = (id: string): ReikEntry => {
   const e = REIK_INDEX.find((x) => x.id === id);
@@ -209,7 +209,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
       modes: ['barge-fluviale', 'pied'],
       perilDie: 0,
       provenances: { perilDie: { maison: 'démo de commerce fluvial : les périls de voyage sont couverts par le scénario « Voyage & temps long »' } },
-      inns: true, // relais d'auberges le long du fleuve : la halte de nuit propose l'auberge (et le Ragot, MSRC 40 l.176)
+      inns: true, // relais d'auberges le long du fleuve : la halte de nuit propose l'auberge (et le Ragot, MSRC 40 l.174)
     };
   }
 
@@ -219,7 +219,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     routes.push(bargeRoute(RIVER_ORDER[i], RIVER_ORDER[i + 1], 30));
   }
   // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge vers l'aval —
-  // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, MSRC 40 l.146-152). Cette descente
+  // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, MSRC 40 l.144-150). Cette descente
   // est JOUÉE (MSRC 26 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
   // atteignable : débris flottants (MSRC 31 l.7-9) et barrage de débris (MSRC 31 l.11).
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
@@ -240,7 +240,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
 
   const carte = carteEcrite({
     id: 'reik-commerce-carte',
-    // MSRC 40 l.152, l.180-263
+    // MSRC 40 l.150, l.178-261
     label: 'Le Reik marchand (Index géographique)',
     params: { perilDie: 0 },
     places,
@@ -256,7 +256,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/marche',
   title: 'Commerce fluvial (le Reik)',
   tests:
-    // MSRC 40 l.152, l.180-263
+    // MSRC 40 l.150, l.178-261
     'Commerce de cargaison JOUABLE : le Reik peuplé de ses VRAIES localités marchandes (Index ' +
     'géographique, indices Taille/Richesse/Produits verbatim), reliées par des routes de BARGE. ' +
     'Achetez une cargaison à Grünburg (R 2), puis emportez-la dans la cale de votre barge et revendez-la à Altdorf ' +
@@ -279,5 +279,5 @@ export const scenario: TestScenario = {
       vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },
     };
   },
-  money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, MSRC 40 l.128)
+  money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, MSRC 40 l.126)
 };

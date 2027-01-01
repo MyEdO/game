@@ -787,7 +787,7 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
   const { catalogue: cat } = get(), fuiteForcee = isActionLocked(c, cat), respirait = !manqueDAir(c, cat);
-  if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.55
+  if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.53
   const corps = corpsEntraines(battle, c);
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
   if (respirait && !fuiteForcee) {

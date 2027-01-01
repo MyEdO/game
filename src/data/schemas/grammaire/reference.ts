@@ -236,7 +236,7 @@ export const penaliteDePortSchema = nommerChamps(
   },
 );
 
-/** ADE II 12 l.108 ; ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 12 l.108 ; ZI 44 l.83, l.99, l.101 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
@@ -468,10 +468,10 @@ export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qua
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.arg`, `q.majoration`) : chacune déclare les clés de l'autre absentes. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never; arg?: never });
 
-/** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
+/** Ce que subit une arme maniée par une autre Spécialisation
  *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe
  *  (`perteSansEquipe`). LDB 62 l.137 ; LDB 62 l.145 ; LDB 62 l.182-186 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
- *  AA 78 l.15 ; ZI 44 l.55 */
+ *  AA 78 l.15 ; ZI 44 l.53 */
 export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   removeQualities: refs('quality').optional(),
@@ -486,7 +486,7 @@ export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
 });
 
-/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes d'arme dont la Spécialisation manie
+/** Maniements alternatifs, keyés par les Groupes d'arme dont la Spécialisation manie
  *  aussi l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 53 l.9 ; AA 54 l.5 ; AA 59 l.7 ;
  *  LDB 62 l.186-190 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
 export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
@@ -513,7 +513,7 @@ export const contreSchema = nommerChamps(z.strictObject({
 /** Ce qui se dit d'une arme du catalogue et de l'arme qu'en tire un profil. */
 export const CHAMPS_DE_L_ARME = {
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
-  /** AA 78 l.35-37 */
+  /** AA 78 l.33-35 */
   indirect: z.boolean().optional(),
 };
 export const META_DE_L_ARME = {
@@ -566,7 +566,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
 });
 
 /** Une somme : `count` pièces de `monnaie` (`Somme`, tirée par `sommeTiree`, `engine/possessionGrants.ts`). Dotation
- *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 57 */
+ *  d'argent, valeur d'un objet doté, Richesse de départ d'un prétiré. LDB 58 */
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
 export type Somme = z.infer<typeof sommeSchema>;
 

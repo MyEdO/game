@@ -20,7 +20,7 @@ const variationDeJaugeSchema = nommerChamps(z.strictObject({
   moins: nombreOuPecheSchema.optional(),
 }), { sign: { label: 'signe' }, dice: { label: 'dés' }, moins: { label: 'retranché' } });
 
-/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 74 l.13-48 ; MDG 79 l.19-46 ; HEPG 09 l.143-150 */
+/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 74 l.13-48 ; MDG 79 l.19-46 ; HEPG 09 l.141-148 */
 export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),

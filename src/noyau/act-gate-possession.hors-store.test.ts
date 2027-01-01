@@ -26,7 +26,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/scene.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,14 +37,14 @@ const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endu
 
 /** Un porteur de Racine de mandragore : gate de Force Mentale par Round. */
 const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'groupe', characteristics: { ...chars },
+  combattantDeTest({
+    id, label: id, camp: 'groupe', characteristics: { ...chars },
     conditions: [], engagedWith: [], skills: [], talents: [], weapons: [],
     advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
     activeEffects: [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }],
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const g = () => banc.getState();
 const etapes = (): CascadeStep[] => g().pendingCascade?.participants ?? [];

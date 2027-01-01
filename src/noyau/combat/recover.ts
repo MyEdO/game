@@ -272,7 +272,7 @@ export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, ca
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 13 l.51 */
 export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
-  const etat = String(step.meta?.etat);
+  const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue, step.meta?.autrement);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);

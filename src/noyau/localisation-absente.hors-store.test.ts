@@ -112,7 +112,7 @@ function effetDuCoup(jouer: () => void) {
 }
 /** Un Projectile magique qui Sonne ce qu'il touche. */
 const DARD = {
-  id: 'flechette', label: 'Fléchette', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  id: 'flechette', label: 'Fléchette', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
   source: { book: 'LDB', page: 0 }, missile: true, damage: 8,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
 } as never;

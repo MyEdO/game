@@ -1,5 +1,5 @@
 /** Scénario « Voyage en Sylvanie » : chaque trajet tire la table de son lieu, le coffre donne ses Masques et les quatre
- *  pièges leur Test. SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 ; Salzenmund 24 l.23-29 ; Salzenmund 67 l.87-91 */
+ *  pièges leur Test. SYL 09 l.51-53, l.128 ; SYL 10 l.25 ; SYL 11 l.29 ; Salzenmund 24 l.23-29 ; Salzenmund 67 l.87-91 */
 import { beforeEach, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { garanti } from '../../lib/garanti';

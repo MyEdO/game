@@ -103,9 +103,9 @@ export const GENRES_D_ETAPE = [DEFAUT_DE_RUNE] as const;
 export const TABLES = {
   appliers: {
     [DEFAUT_DE_RUNE]: (get, set, { id, de, meta }) => {
-      const porteur = porteurParId(get(), String(meta?.porteur));
+      const porteur = porteurParId(get(), garanti(meta?.porteur, id, 'porteur de la rune'));
       const jet = garanti(de?.result, id, 'dé tombé').total;
-      return porteur ? { applique: surLesObjets(get, set, (it, items) => (it.uid === meta?.objet ? ecrireLeDefaut(get, porteur, it, items, String(meta.rune), jet) : [])) } : {};
+      return porteur ? { applique: surLesObjets(get, set, (it, items) => (it.uid === meta?.objet ? ecrireLeDefaut(get, porteur, it, items, garanti(meta.rune, id, 'rune'), jet) : [])) } : {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

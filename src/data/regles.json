@@ -656,7 +656,7 @@
       "page": 99,
       "note": "DPG 27 l.38"
     },
-    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.35, l.37). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.33, l.35). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
     "rangees": [
       {
         "id": "cible-hors-de-vue",
@@ -3167,7 +3167,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.31"
+      "note": "EDOC 052 l.29"
     },
     "rangees": [
       {
@@ -3235,7 +3235,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.35"
+      "note": "EDOC 052 l.33"
     },
     "rangees": [
       {
@@ -9470,7 +9470,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.62-64"
+      "note": "ZI 46 l.60-62"
     }
   },
   {
@@ -10393,7 +10393,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.21-25"
+      "note": "MSRC 40 l.19-23"
     }
   },
   {

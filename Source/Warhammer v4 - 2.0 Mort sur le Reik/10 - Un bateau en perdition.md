@@ -60,11 +60,9 @@ Si les aventuriers ne savent pas quoi faire après avoir gagné le combat, Renat
 
 S'ils voyagent avec Josef, les adieux seront chaleureux et arrosés avec modération, maintenant ou lorsque les deux bateaux arriveront à Weissbruck.
 
-Si aucun des aventuriers ne possède de Compétence de Navigation (Ramer ou Voile), Josef passera une journée à enseigner à au moins l'un d'entre eux les rudiments du maniement d'un bateau. Ce temps n'est pas suffisant pour apprendre une Compétence, mais chacun des aventuriers recevant cet enseignement doit effectuer un Test d'**Intelligence Intermédiaire (+0)**. Ceux qui 
+Si aucun des aventuriers ne possède de Compétence de Navigation (Ramer ou Voile), Josef passera une journée à enseigner à au moins l'un d'entre eux les rudiments du maniement d'un bateau. Ce temps n'est pas suffisant pour apprendre une Compétence, mais chacun des aventuriers recevant cet enseignement doit effectuer un Test d'**Intelligence Intermédiaire (+0)**. Ceux qui réussissent gagnent un bonus de +10 à tous les Tests impliquant des bateaux que vous jugerez pertinents jusqu'à ce qu'ils acquièrent convenablement l'une ou l'autre des Compétences.
 
-<span id="page-12-0" data-folio="13"></span>réussissent gagnent un bonus de +10 à tous les Tests impliquant des bateaux que vous jugerez pertinents jusqu'à ce qu'ils acquièrent convenablement l'une ou l'autre des Compétences.
-
-Même si Josef est disponible, Renate proposera son aide pour le bateau. C'est le moins qu'elle puisse faire pour aider les héros qui l'ont sauvée.
+<span id="page-12-0" data-folio="13"></span>Même si Josef est disponible, Renate proposera son aide pour le bateau. C'est le moins qu'elle puisse faire pour aider les héros qui l'ont sauvée.
 
 Son offre est tout à fait sincère, mais son éloge est un peu exagéré : elle a été bouleversée par l'attaque des mutants et est très heureuse d'être en vie. Renate s'avère finalement assez utile sur un bateau.
 

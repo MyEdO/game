@@ -100,7 +100,7 @@ export function formatDiseaseTime(time: DureeDeMaladie): string {
 }
 
 /** Un temps que la porte doit encore tirer : l'incubation ou la Durée de la maladie, ou ce qui l'allonge. LDB 20 l.10-14,
- *  l.200 ; EDOC 052 l.45 */
+ *  l.200 ; EDOC 052 l.43 */
 export interface TempsDu { sur: 'incubation' | 'duree' | 'allonge'; temps: DiseaseTime }
 
 /** Le Point de Destin que le porteur peut dépenser avant de contracter la maladie (`repondreParLeDestin`). LRCC 65 l.84 */
@@ -291,7 +291,7 @@ export const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSy
   persistanceDe(symptoms, cat)?.inst.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
 
 /** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
- *  maladie, et si elle la contracte. LDB 20 l.27, l.194 ; EDOC 052 l.45 */
+ *  maladie, et si elle la contracte. LDB 20 l.27, l.194 ; EDOC 052 l.43 */
 type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'apresUnTest' | 'contraction'>;
 /** Les temps qu'une op `contractDisease` peut imposer à la maladie contractée : incubation et durée. */
 export type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration' | 'apresUnTest'>;
@@ -505,7 +505,7 @@ export const dansLaMaladie = <O extends GameOp>(ops: readonly O[], maladieId: st
   ops.map((op) => (op.op === 'aggravateSymptom' || op.op === 'contractDisease' ? Object.assign({}, op, { disease: op.disease ?? { id: maladieId as Id<'maladie'> } }) : op));
 
 /** Issue d'un changement d'échelon de sévérité : `bouge` (l'échelon vient de bouger), `deja` (le symptôme est porté à
- *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 052 l.57-61 ;
+ *  l'échelon visé, seul à ouvrir l'échelon suivant), `absent` (la maladie ou le symptôme n'est pas porté). EDOC 052 l.55-59 ;
  *  LDB 20 l.153 */
 export type IssueAggravation = 'bouge' | 'deja' | 'absent';
 
@@ -523,7 +523,7 @@ function instanceVisee(c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom'
   return maladie && inst && { inst, origine: { maladie } };
 }
 
-/** EDOC 052 l.57 ; CRB 039 l.147 */
+/** EDOC 052 l.55 ; CRB 039 l.147 */
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
@@ -567,7 +567,7 @@ export function revenirParPalier(c: Combatant, symptomId: string, rounds: number
   }
 }
 
-/** EDOC 052 l.59-61 ; CRB 039 l.153 */
+/** EDOC 052 l.57-59 ; CRB 039 l.153 */
 export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
@@ -605,7 +605,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue, magique = false): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
-  if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
+  if (!magique && 'traits' in c && traitCapability(c as Combatant, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475
@@ -688,7 +688,7 @@ export function contagiousDiseases(c: PorteurDeMaladies, cat: Catalogue = catalo
 
 /** Contraction par `c` de la maladie `name` (`contracter`) ou, déjà porteur, ré-exposition, que prolonge
  *  `reExposition.prolonge` et qui la déclare si elle est instantanée (`declarerSurLeChamp`) ; `contraction: false` ne contracte rien et prolonge la maladie portée de `duration`, sinon
- *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 052 l.45, l.75 ; LDB 20 l.194 */
+ *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 052 l.43, l.73 ; LDB 20 l.194 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
@@ -705,7 +705,7 @@ export function contractDiseaseOnce(
   return contracter(c, name, ouvrir, contraction ?? {}, cat);
 }
 
-/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 052 l.45 ; LDB 20 l.194 */
+/** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 052 l.43 ; LDB 20 l.194 */
 function allonger(p: PorteurDeMaladies, dz: Disease, temps: DiseaseTime, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   const attendDeja = !!dz.tempsDus?.length;
   const minutes = inscrireLeTemps(dz, { sur: 'allonge', temps }, p, cat);

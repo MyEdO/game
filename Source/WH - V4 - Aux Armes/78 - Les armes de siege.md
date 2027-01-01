@@ -22,11 +22,9 @@ Les balistes sont relativement simples à utiliser. Vous pouvez tenter un Test d
 
 **Canon :** les plus gros canons ne sont employés que dans les forteresses ou les positions de champ de bataille bien préparées, mais les versions petites et moyennes de cette arme peuvent être montées sur un navire ou un chariot. Sur un champ de bataille, les boulets de canon infligent des dommages dans plusieurs rangs de troupes en rebondissant entre eux. Comme la plupart des situations de combat dans **Warhammer Fantasy le Jeu de Rôle** sont de petites escarmouches, cette propriété est limitée à l'Atout *Explosion 2* pour représenter les dommages infligés à ceux à proximité, mais si les cibles sont en ligne, le MJ doit réfléchir au fait que le boulet pourrait en toucher plusieurs.
 
-**Canon à répétition :** le canon à répétition ressemble à une arquebuse à répétition, avec une manivelle circulaire complexe et des leviers. C'est en réalité un barillet comprenant sept canons, un au milieu et six autres regroupés autour en une forme hexagonale. Cette arme est 
+**Canon à répétition :** le canon à répétition ressemble à une arquebuse à répétition, avec une manivelle circulaire complexe et des leviers. C'est en réalité un barillet comprenant sept canons, un au milieu et six autres regroupés autour en une forme hexagonale. Cette arme est mortelle pour ceux qui se trouvent devant, mais peut aussi se révéler dangereuse pour un utilisateur inexpérimenté.
 
-<span id="page-125-0" data-folio="123"></span>mortelle pour ceux qui se trouvent devant, mais peut aussi se révéler dangereuse pour un utilisateur inexpérimenté.
-
-Chaque fois qu'elle tire, celui qui la manie doit effectuer un Test de **Résistance Accessible (+20)** et subit 1 Blessure par Degré d'échec car l'arme s'enfonce violemment dans son épaule. En cas d'Échec Stupéfiant, l'utilisateur subit un Coup Critique à l'épaule ; utilisez le tableau Blessures Critiques au bras en ajustant les détails si nécessaire pour représenter une blessure à l'épaule.
+<span id="page-125-0" data-folio="123"></span>Chaque fois qu'elle tire, celui qui la manie doit effectuer un Test de **Résistance Accessible (+20)** et subit 1 Blessure par Degré d'échec car l'arme s'enfonce violemment dans son épaule. En cas d'Échec Stupéfiant, l'utilisateur subit un Coup Critique à l'épaule ; utilisez le tableau Blessures Critiques au bras en ajustant les détails si nécessaire pour représenter une blessure à l'épaule.
 
 Les canons à répétition emploient des balles du même calibre qu'une arme à Poudre noirenormale, mais 1 balle et sa charge de poudre sont consommées pour chaque tir d'une salve.
 

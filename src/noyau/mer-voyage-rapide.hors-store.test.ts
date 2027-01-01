@@ -1,6 +1,6 @@
 /** La traversée rapide et son interruption par une embuscade. MDG 78 l.21-37 */
 import { postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
-import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, ecouler, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -39,6 +39,9 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { freshState, get, set, banc, troisHeros, stepCascade, mjAuSiege1, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
 import { emptyScene } from './monde/sceneNeuve';
@@ -596,7 +599,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
 
     it('jour par jour, un départ de nuit ne joue pas l’entretien en route : la halte le joue, soins du soignant compris (LDB 09 ; #4453)', () => {
       const [malade, soignant, ...autres] = get().party;
-      const maladie = contractDisease('pneumonie', { incubation: 'instant', duration: enJours(40) })!;
+      const maladie = contractDisease('pneumonie-de-test', { incubation: 'instant', duration: enJours(40) })!;
       const reste = maladie.minutesLeft;
       set({
         gameTime: 22 * 60,
@@ -709,7 +712,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
 
   it.each([0, 23])('rapide interrompu : les 121 min contagieuses commencent à H+%i, après l’abordage', (heuresAvantSymptomes) => {
     const rng = makeRNG(3);
-    const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
+    const verole = maladieAuxDes('verole-de-test', rng, heuresAvantSymptomes === 0
       ? { incubation: 'instant', duration: enJours(1) }
       : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
     const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe' as const, diseases: [verole] };

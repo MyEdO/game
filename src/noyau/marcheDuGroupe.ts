@@ -1,4 +1,4 @@
-/** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
+/** Marche du groupe en exploration : pas, saut et porte. */
 import { basculerLaPorteBatie, toggleDoorIn, setDoorOpen } from './monde/gestesDePorte';
 import {
   type Scene,
@@ -6,15 +6,23 @@ import {
 import { basculerLesVolets } from './monde/fermetures';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
-import { ecrireActeur, poserCapDuGroupe, meneurDeboutDuMonde, meneurDuMonde, capDuGroupe, estDebout, inBattleId, niMortNiATerre } from './monde/combatants';
-import { facingToward, rotateDir8 } from '../geometry/dir8';
+import {
+  ecrireActeur,
+  poserCapDuGroupe,
+  meneurDuMonde,
+  estDebout,
+  inBattleId,
+  meneurDeboutDuMonde,
+  niMortNiATerre,
+} from './monde/combatants';
+import { facingToward } from '../geometry/dir8';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import { eclairerLesPassages } from './revelation';
 import { checkTriggers } from './effets/declencheurs';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
-import { cheminsDuGroupe, groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest, solsDuGroupe } from './monde/exploreNav';
+import { cheminsDuGroupe, groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, solsDuGroupe } from './monde/exploreNav';
 import { atterrissagesDeSaut, dUnPas, pasAutour, type MoveEnv, type Pt } from './monde/path';
 import { planJump, rattrapeurDuSaut } from './monde/jumpMove';
 import { chebyshev, porteeEnCases } from '../engine/grid';
@@ -27,14 +35,14 @@ import { allongeDeLaPrise } from '../engine/items/reception';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import {
   portalsForParty,
   portesBatiesAuContact,
   sceneAuxPortesOuvertes,
+  voletsAuContact,
   type PorteBatie,
   type RoomPortal,
-  voletsAuContact,
   type VoletsAuContact,
 } from './monde/roomPortals';
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
@@ -123,19 +131,9 @@ export const cheminMarchable = (scene: Scene, chemin: readonly Pt[], cat: Catalo
   chemin.every((p, i) => i === 0 || gesteDuPas(scene, chemin, i).verbe === 'sauter' || dUnPas(scene, chemin[i - 1], p, cat, sols));
 
 /** La marche du groupe est-elle ouverte : en exploration, hors dialogue, aucune fenêtre ne tenant la main
- *  (`surfaceTientLaMain`, #4123). La garde de tout pas du groupe (`pasDeLaMarche`, `avancerDUnPas`), de la marche tenue de
+ *  (`surfaceTientLaMain`, #4123). La garde de tout pas du groupe (`pasDeLaMarche`), de la marche tenue de
  *  l'écran et de son aperçu au survol. */
 export const marcheOuverte = (s: Pick<Jeu, 'mode' | 'dialogue'> & ArbiterState): boolean => s.mode === 'exploration' && !s.dialogue && !surfaceTientLaMain(s);
-
-/** Le pas d'une case du groupe vers `dest` : refusé (`MOVE_BLOCKED`) sans case, sinon le meneur glisse d'une case par
- *  l'anim de marche (`ANIM_MOVE`) et le groupe s'y pose (`deplacerLeGroupe`). Rend `false` au refus. */
-function faireLePas(s: JeuDuNoyau, dest: Pt | null): boolean {
-  if (!dest) { bus.emit(EVT.MOVE_BLOCKED, {}); return false; }
-  const leader = meneurDuMonde(s);
-  if (leader) bus.emit(EVT.ANIM_MOVE, { id: leader.id, path: [s.partyPos, dest] });
-  s.deplacerLeGroupe(dest);
-  return true;
-}
 
 /** Le pas `i` d'une marche du groupe sur `chemin`, dans la scène `sceneId`, s'il se joue encore (`gesteDuPas`) : le
  *  groupe explore cette scène, hors dialogue (`marcheOuverte`), depuis la case d'avant, et le pas passe sa garde (`pasDuGroupe`) ; un saut
@@ -299,24 +297,6 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const refus = refusDeDesignerLeMeneur(get(), heroId);
       if (refus) return void refuserGeste(get, set, refus);
       if (get().meneurChoisi !== heroId) set({ meneurChoisi: heroId });
-    },
-    pivoterLeGroupe: (turn) => {
-      if (!meneurDuMonde(get())) return; // groupe vide : personne à faire pivoter
-      // Pivot du regard SEUL (aucun déplacement → pas de réorientation par `orienterSelonLeChemin`). ±1 cran = 45°.
-      set((s) => ({ facing: poserCapDuGroupe(s.facing, rotateDir8(capDuGroupe(s) ?? 'S', turn)) }));
-    },
-    avancerDUnPas: (rel) => {
-      const s = get();
-      if (!marcheOuverte(s)) return;
-      const scene = s.scene;
-      if (!scene || !meneurDuMonde(s)) return;
-      const cur = capDuGroupe(s) ?? 'S';
-      // Cap MONDE du pas = regard tourné de 0/2/4/6 crans (2 crans = 90° par cadran relatif).
-      const worldDir = rotateDir8(cur, { avant: 0, droite: 2, arriere: 4, gauche: 6 }[rel]);
-      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue, solsDuGroupe(scene, s.partyPos, s.party, s.catalogue)))) return;
-      // Un pas ≠ avant ne doit pas tourner le regard : `deplacerLeGroupe` a posé le cap du groupe le long du
-      // pas → on restaure le cap d'origine (l'avance, elle, aligne naturellement regard et déplacement).
-      if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
     },
     sauter: (chemin, indice) => {
       const { scene, partyPos, party, catalogue } = get();

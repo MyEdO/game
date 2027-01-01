@@ -27,6 +27,7 @@ import type { DeviationCtx } from './pendings/critique';
 import { critiqueAuDe } from '../engine/critical.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CREE: TraitInstance[] = [{ id: 'familier-cree' }];
 const MAGIQUE: TraitInstance[] = [{ id: 'magique' }];
@@ -96,10 +97,10 @@ describe('les réouvertures de plaies suivent le coup', () => {
   it.each([['epee-de-peste', 2], ['dague', 0]] as const)('au coup (%s) : %i pions (`preEncaisser`)', (id, pions) => {
     const { banc, cible, attaquant, cat } = duel(CREE);
     poserLesSequelles(cible, [plaie(undefined)], cat);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme(id), res, { suite: { passe: PASSE } });
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === 'c')!, 'hemorragique', cat)).toBe(pions);
   });

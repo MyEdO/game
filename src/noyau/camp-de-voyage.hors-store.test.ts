@@ -1,4 +1,4 @@
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -24,6 +24,9 @@ import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { gesteDuReglage, reglageDuChoix } from './reglages';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { poserLesBlessures } from '../engine/characteristics';
 import { emptyScene } from './monde/sceneNeuve';
 
@@ -58,7 +61,7 @@ function preparerVoyage(options: {
   if (options.egratigne) poserLesBlessures(marcheur, { ...marcheur.wounds, current: marcheur.wounds.max - 1 });
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
-    contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), { incubation: 'instant' }, catalogue);
+    contractDiseaseOnce(marcheur, 'courante-de-test', auxDes(deFixe(5), catalogue), { incubation: 'instant' }, catalogue);
     syncDerivedConditions(marcheur, catalogue);
   }
   const profilDuBlesse = { id: 'blesse', label: 'Blessé', camp: 'groupe' } as const;

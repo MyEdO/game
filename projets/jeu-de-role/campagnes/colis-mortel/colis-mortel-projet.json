@@ -146,7 +146,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 9,
-     "note": "AU2 05 l.131-150"
+     "note": "AU2 05 l.129-148"
     },
     "couvre": [
      "AU2-01#pnj5"
@@ -251,7 +251,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 9,
-     "note": "AU2 05 l.137-161"
+     "note": "AU2 05 l.135-159"
     },
     "couvre": [
      "AU2-01#pnj6"
@@ -340,7 +340,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 10,
-     "note": "AU2 05 l.171-178"
+     "note": "AU2 05 l.169-176"
     },
     "couvre": [
      "AU2-01#pnj10"
@@ -406,7 +406,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 10,
-     "note": "AU2 05 l.180-187"
+     "note": "AU2 05 l.178-185"
     },
     "couvre": [
      "AU2-01#pnj11"
@@ -472,7 +472,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 11,
-     "note": "AU2 05 l.223-232"
+     "note": "AU2 05 l.221-230"
     },
     "couvre": [
      "AU2-01#pnj8"
@@ -552,7 +552,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.240-249"
+     "note": "AU2 05 l.238-247"
     },
     "couvre": [
      "AU2-01#pnj7"
@@ -601,7 +601,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.242"
+     "note": "AU2 05 l.240"
     },
     "profil": {
      "optionals": [],
@@ -715,7 +715,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 11,
-     "note": "AU2 05 l.211"
+     "note": "AU2 05 l.209"
     },
     "profil": {
      "label": "Un sergent d’Altdorf",
@@ -736,7 +736,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 11,
-     "note": "AU2 05 l.211"
+     "note": "AU2 05 l.209"
     },
     "profil": {
      "label": "Un soldat d’Altdorf",
@@ -757,7 +757,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.270"
+     "note": "AU2 05 l.268"
     },
     "profil": {
      "label": "Une brocanteuse",
@@ -841,7 +841,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.242"
+     "note": "AU2 05 l.240"
     },
     "profil": {
      "label": "Une gamine des quais",
@@ -862,7 +862,7 @@
     "source": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.261"
+     "note": "AU2 05 l.259"
     },
     "profil": {
      "label": "Un prêtre de Morr",
@@ -895,7 +895,7 @@
      "adapteDe": {
       "book": "aventures-a-ubersreik-2",
       "page": 13,
-      "note": "AU2 05 l.253 · l.278"
+      "note": "AU2 05 l.251 · l.276"
      }
     }
    },
@@ -911,7 +911,7 @@
      "adapteDe": {
       "book": "aventures-a-ubersreik-2",
       "page": 13,
-      "note": "AU2 05 l.253 · l.277"
+      "note": "AU2 05 l.251 · l.275"
      }
     }
    },
@@ -927,7 +927,7 @@
      "adapteDe": {
       "book": "aventures-a-ubersreik-2",
       "page": 11,
-      "note": "AU2 05 l.193"
+      "note": "AU2 05 l.191"
      }
     }
    }
@@ -5871,7 +5871,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.125 · l.211"
+        "note": "AU2 05 l.123 · l.209"
        },
        "choix": [
         {
@@ -5899,7 +5899,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.169"
+        "note": "AU2 05 l.167"
        },
        "choix": [
         {
@@ -6350,7 +6350,7 @@
                 "adapteDe": {
                  "book": "aventures-a-ubersreik-2",
                  "page": 11,
-                 "note": "AU2 05 l.213"
+                 "note": "AU2 05 l.211"
                 }
                }
               }
@@ -6452,7 +6452,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.259 · l.261"
+        "note": "AU2 05 l.257 · l.259"
        },
        "choix": [
         {
@@ -6483,7 +6483,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.211"
+        "note": "AU2 05 l.209"
        },
        "choix": [
         {
@@ -8283,7 +8283,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.189"
+        "note": "AU2 05 l.187"
        },
        "choix": [
         {
@@ -8337,7 +8337,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 6,
-              "note": "AU2 05 l.52 · l.189"
+              "note": "AU2 05 l.52 · l.187"
              }
             }
            }
@@ -8676,7 +8676,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.255"
+        "note": "AU2 05 l.253"
        },
        "choix": [
         {
@@ -8714,7 +8714,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.87 · l.167"
+        "note": "AU2 05 l.87 · l.165"
        },
        "choix": [
         {
@@ -9092,7 +9092,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.87 · l.127 · l.255"
+        "note": "AU2 05 l.87 · l.125 · l.253"
        },
        "choix": [
         {
@@ -9164,7 +9164,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 7,
-              "note": "AU2 05 l.89 · l.242"
+              "note": "AU2 05 l.89 · l.240"
              }
             }
            }
@@ -9275,7 +9275,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 7,
-              "note": "AU2 05 l.89 · l.242"
+              "note": "AU2 05 l.89 · l.240"
              }
             }
            }
@@ -9374,7 +9374,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 7,
-              "note": "AU2 05 l.89 · l.242"
+              "note": "AU2 05 l.89 · l.240"
              }
             }
            }
@@ -9652,7 +9652,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 7,
-               "note": "AU2 05 l.91 · l.259"
+               "note": "AU2 05 l.91 · l.257"
               }
              }
             }
@@ -9694,7 +9694,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.169 · l.211"
+        "note": "AU2 05 l.167 · l.209"
        },
        "choix": [
         {
@@ -9742,7 +9742,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.169"
+        "note": "AU2 05 l.167"
        },
        "choix": [
         {
@@ -9846,7 +9846,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.125 · l.211"
+        "note": "AU2 05 l.123 · l.209"
        },
        "choix": [
         {
@@ -9898,7 +9898,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 6,
-        "note": "AU2 05 l.56 · l.211"
+        "note": "AU2 05 l.56 · l.209"
        },
        "choix": [
         {
@@ -9995,7 +9995,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.270"
+        "note": "AU2 05 l.268"
        },
        "choix": [
         {
@@ -10085,7 +10085,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 13,
-              "note": "AU2 05 l.270"
+              "note": "AU2 05 l.268"
              }
             }
            }
@@ -10179,7 +10179,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 5,
-              "note": "AU2 05 l.48 · l.270"
+              "note": "AU2 05 l.48 · l.268"
              }
             }
            }
@@ -10202,7 +10202,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.270"
+        "note": "AU2 05 l.268"
        },
        "choix": [
         {
@@ -10238,7 +10238,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.99 · l.139"
+        "note": "AU2 05 l.99 · l.137"
        },
        "choix": [
         {
@@ -10294,7 +10294,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.169 · l.189"
+        "note": "AU2 05 l.167 · l.187"
        },
        "choix": [
         {
@@ -10400,7 +10400,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 7,
-               "note": "AU2 05 l.113 · l.139"
+               "note": "AU2 05 l.113 · l.137"
               }
              }
             }
@@ -10424,7 +10424,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 8,
-               "note": "AU2 05 l.135"
+               "note": "AU2 05 l.133"
               }
              }
             }
@@ -10490,7 +10490,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.113 · l.169"
+        "note": "AU2 05 l.113 · l.167"
        },
        "choix": [
         {
@@ -10505,7 +10505,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.255"
+        "note": "AU2 05 l.253"
        },
        "choix": [
         {
@@ -10671,7 +10671,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.99 · l.139"
+        "note": "AU2 05 l.99 · l.137"
        },
        "choix": [
         {
@@ -10692,7 +10692,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.99 · l.101 · l.139"
+        "note": "AU2 05 l.99 · l.101 · l.137"
        },
        "choix": [
         {
@@ -10886,7 +10886,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.219"
+        "note": "AU2 05 l.137 · l.217"
        },
        "choix": [
         {
@@ -11030,7 +11030,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.103 · l.139"
+        "note": "AU2 05 l.103 · l.137"
        },
        "choix": [
         {
@@ -11080,7 +11080,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.189"
+        "note": "AU2 05 l.137 · l.187"
        },
        "choix": [
         {
@@ -11152,7 +11152,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.103 · l.139"
+        "note": "AU2 05 l.103 · l.137"
        },
        "choix": [
         {
@@ -11202,7 +11202,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.219"
+        "note": "AU2 05 l.137 · l.217"
        },
        "choix": [
         {
@@ -11418,7 +11418,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.169 · l.178 · l.189 · l.211"
+        "note": "AU2 05 l.167 · l.176 · l.187 · l.209"
        },
        "choix": [
         {
@@ -11446,7 +11446,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.193 · l.211"
+        "note": "AU2 05 l.191 · l.209"
        },
        "choix": [
         {
@@ -11473,7 +11473,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.193 · AU2 04 l.11"
+        "note": "AU2 05 l.191 · AU2 04 l.11"
        },
        "choix": [
         {
@@ -11529,7 +11529,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.211 · l.213"
+        "note": "AU2 05 l.209 · l.211"
        },
        "choix": [
         {
@@ -11606,7 +11606,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 11,
-               "note": "AU2 05 l.211"
+               "note": "AU2 05 l.209"
               }
              }
             }
@@ -11668,7 +11668,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 11,
-              "note": "AU2 05 l.211"
+              "note": "AU2 05 l.209"
              }
             }
            }
@@ -11738,7 +11738,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 11,
-               "note": "AU2 05 l.211 · l.276"
+               "note": "AU2 05 l.209 · l.274"
               }
              }
             },
@@ -11774,7 +11774,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 11,
-               "note": "AU2 05 l.211"
+               "note": "AU2 05 l.209"
               }
              }
             },
@@ -11966,7 +11966,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.213 · l.255"
+        "note": "AU2 05 l.211 · l.253"
        },
        "choix": [
         {
@@ -12085,7 +12085,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.236 · l.238"
+        "note": "AU2 05 l.234 · l.236"
        },
        "choix": [
         {
@@ -12145,7 +12145,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.259 · l.261"
+        "note": "AU2 05 l.257 · l.259"
        },
        "choix": [
         {
@@ -12170,7 +12170,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.261"
+        "note": "AU2 05 l.259"
        },
        "choix": [
         {
@@ -12191,7 +12191,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.259"
+        "note": "AU2 05 l.257"
        },
        "choix": [
         {
@@ -12240,7 +12240,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 13,
-               "note": "AU2 05 l.259"
+               "note": "AU2 05 l.257"
               }
              }
             }
@@ -12280,7 +12280,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 13,
-               "note": "AU2 05 l.259"
+               "note": "AU2 05 l.257"
               }
              }
             }
@@ -12313,7 +12313,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 13,
-              "note": "AU2 05 l.259"
+              "note": "AU2 05 l.257"
              }
             }
            }
@@ -12351,7 +12351,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.255"
+        "note": "AU2 05 l.253"
        },
        "choix": [
         {
@@ -12441,7 +12441,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 13,
-              "note": "AU2 05 l.255"
+              "note": "AU2 05 l.253"
              }
             }
            }
@@ -12471,7 +12471,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 5,
-        "note": "AU2 05 l.40 · l.261"
+        "note": "AU2 05 l.40 · l.259"
        },
        "choix": [
         {
@@ -12507,7 +12507,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 5,
-        "note": "AU2 05 l.40 · l.255"
+        "note": "AU2 05 l.40 · l.253"
        },
        "choix": [
         {
@@ -13226,7 +13226,7 @@
          "adapteDe": {
           "book": "aventures-a-ubersreik-2",
           "page": 11,
-          "note": "AU2 05 l.211 · l.276"
+          "note": "AU2 05 l.209 · l.274"
          }
         }
        }
@@ -13338,7 +13338,7 @@
          "adapteDe": {
           "book": "aventures-a-ubersreik-2",
           "page": 11,
-          "note": "AU2 05 l.213 · l.217"
+          "note": "AU2 05 l.211 · l.215"
          }
         }
        }
@@ -17368,7 +17368,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.113 · l.135"
+        "note": "AU2 05 l.113 · l.133"
        },
        "choix": [
         {
@@ -17479,7 +17479,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.113 · l.135"
+        "note": "AU2 05 l.113 · l.133"
        },
        "choix": [
         {
@@ -17587,7 +17587,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.253"
+        "note": "AU2 05 l.251"
        },
        "choix": [
         {
@@ -17656,7 +17656,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.133 · l.135"
+        "note": "AU2 05 l.131 · l.133"
        },
        "choix": [
         {
@@ -17684,7 +17684,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.127 · l.165"
+        "note": "AU2 05 l.125 · l.163"
        },
        "choix": [
         {
@@ -17724,7 +17724,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.129 · l.167"
+        "note": "AU2 05 l.127 · l.165"
        },
        "choix": [
         {
@@ -17767,7 +17767,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.123 · l.129"
+        "note": "AU2 05 l.121 · l.127"
        },
        "choix": [
         {
@@ -17807,7 +17807,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.167"
+        "note": "AU2 05 l.137 · l.165"
        },
        "choix": [
         {
@@ -17903,7 +17903,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.167 · l.189"
+        "note": "AU2 05 l.165 · l.187"
        },
        "choix": [
         {
@@ -18087,7 +18087,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.219"
+        "note": "AU2 05 l.137 · l.217"
        },
        "choix": [
         {
@@ -18144,7 +18144,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.219"
+        "note": "AU2 05 l.137 · l.217"
        },
        "choix": [
         {
@@ -18323,7 +18323,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.103 · l.253"
+        "note": "AU2 05 l.103 · l.251"
        },
        "choix": [
         {
@@ -18338,7 +18338,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 9,
-        "note": "AU2 05 l.139 · l.253"
+        "note": "AU2 05 l.137 · l.251"
        },
        "choix": [
         {
@@ -18375,7 +18375,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.113 · l.195 · l.203"
+        "note": "AU2 05 l.113 · l.193 · l.201"
        },
        "choix": [
         {
@@ -18435,7 +18435,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 7,
-              "note": "AU2 05 l.113 · l.129"
+              "note": "AU2 05 l.113 · l.127"
              }
             }
            }
@@ -18549,7 +18549,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.115 · l.117"
+        "note": "AU2 05 l.115 · l.115"
        },
        "choix": [
         {
@@ -18611,7 +18611,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.117"
+        "note": "AU2 05 l.115"
        },
        "choix": [
         {
@@ -18651,7 +18651,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 8,
-              "note": "AU2 05 l.117"
+              "note": "AU2 05 l.115"
              }
             }
            }
@@ -18670,7 +18670,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.115 · l.117"
+        "note": "AU2 05 l.115 · l.115"
        },
        "choix": [
         {
@@ -18696,7 +18696,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 7,
-        "note": "AU2 05 l.115 · l.139"
+        "note": "AU2 05 l.115 · l.137"
        },
        "choix": [
         {
@@ -18822,7 +18822,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.255"
+        "note": "AU2 05 l.253"
        },
        "choix": [
         {
@@ -23707,7 +23707,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.238 · l.242"
+        "note": "AU2 05 l.236 · l.240"
        },
        "choix": [
         {
@@ -23751,7 +23751,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.123 · l.238"
+        "note": "AU2 05 l.121 · l.236"
        },
        "choix": [
         {
@@ -23772,7 +23772,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.238 · l.242"
+        "note": "AU2 05 l.236 · l.240"
        },
        "choix": [
         {
@@ -23793,7 +23793,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242"
+        "note": "AU2 05 l.240"
        },
        "choix": [
         {
@@ -23872,7 +23872,7 @@
                "adapteDe": {
                 "book": "aventures-a-ubersreik-2",
                 "page": 11,
-                "note": "AU2 05 l.217 · l.242"
+                "note": "AU2 05 l.215 · l.240"
                }
               }
              }
@@ -23904,7 +23904,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242"
+        "note": "AU2 05 l.240"
        },
        "choix": [
         {
@@ -23976,7 +23976,7 @@
                "adapteDe": {
                 "book": "aventures-a-ubersreik-2",
                 "page": 11,
-                "note": "AU2 05 l.217 · l.242"
+                "note": "AU2 05 l.215 · l.240"
                }
               }
              }
@@ -24008,7 +24008,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242 · l.257"
+        "note": "AU2 05 l.240 · l.255"
        },
        "choix": [
         {
@@ -24056,7 +24056,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242"
+        "note": "AU2 05 l.240"
        },
        "choix": [
         {
@@ -24091,7 +24091,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242 · l.257"
+        "note": "AU2 05 l.240 · l.255"
        },
        "choix": [
         {
@@ -24128,7 +24128,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242"
+        "note": "AU2 05 l.240"
        },
        "choix": [
         {
@@ -24153,7 +24153,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242"
+        "note": "AU2 05 l.240"
        },
        "choix": [
         {
@@ -24180,7 +24180,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.123 · l.238"
+        "note": "AU2 05 l.121 · l.236"
        },
        "choix": [
         {
@@ -24203,7 +24203,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.238"
+        "note": "AU2 05 l.236"
        },
        "choix": [
         {
@@ -24226,7 +24226,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.257"
+        "note": "AU2 05 l.255"
        },
        "choix": [
         {
@@ -24259,7 +24259,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 13,
-              "note": "AU2 05 l.257"
+              "note": "AU2 05 l.255"
              }
             }
            }
@@ -24281,7 +24281,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.257"
+        "note": "AU2 05 l.255"
        },
        "choix": [
         {
@@ -24338,7 +24338,7 @@
               "adapteDe": {
                "book": "aventures-a-ubersreik-2",
                "page": 13,
-               "note": "AU2 05 l.257"
+               "note": "AU2 05 l.255"
               }
              }
             }
@@ -24358,7 +24358,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.257"
+        "note": "AU2 05 l.255"
        },
        "choix": [
         {
@@ -24405,7 +24405,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.257"
+        "note": "AU2 05 l.255"
        },
        "choix": [
         {
@@ -24449,7 +24449,7 @@
              "adapteDe": {
               "book": "aventures-a-ubersreik-2",
               "page": 13,
-              "note": "AU2 05 l.238 · l.257"
+              "note": "AU2 05 l.236 · l.255"
              }
             }
            }
@@ -24472,7 +24472,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.236"
+        "note": "AU2 05 l.234"
        },
        "choix": [
         {
@@ -24535,7 +24535,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.217 · l.242"
+        "note": "AU2 05 l.215 · l.240"
        },
        "choix": [
         {
@@ -24766,7 +24766,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.165 · l.189 · l.219"
+        "note": "AU2 05 l.163 · l.187 · l.217"
        },
        "choix": [
         {
@@ -24918,7 +24918,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.219"
+        "note": "AU2 05 l.217"
        },
        "choix": [
         {
@@ -25029,7 +25029,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.219"
+        "note": "AU2 05 l.217"
        },
        "choix": [
         {
@@ -25155,7 +25155,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.219"
+        "note": "AU2 05 l.217"
        },
        "choix": [
         {
@@ -25278,7 +25278,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.193 · l.217 · l.219"
+        "note": "AU2 05 l.191 · l.215 · l.217"
        },
        "choix": [
         {
@@ -25369,7 +25369,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.193"
+        "note": "AU2 05 l.191"
        },
        "choix": [
         {
@@ -25407,7 +25407,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 10,
-        "note": "AU2 05 l.191 · l.219 · l.221"
+        "note": "AU2 05 l.189 · l.217 · l.219"
        },
        "choix": [
         {
@@ -25545,7 +25545,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 8,
-        "note": "AU2 05 l.129 · l.221 · l.225"
+        "note": "AU2 05 l.127 · l.219 · l.223"
        },
        "choix": [
         {
@@ -25705,7 +25705,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.207 · l.253"
+        "note": "AU2 05 l.205 · l.251"
        },
        "choix": [
         {
@@ -25749,7 +25749,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.207 · l.253"
+        "note": "AU2 05 l.205 · l.251"
        },
        "choix": [
         {
@@ -25793,7 +25793,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 11,
-        "note": "AU2 05 l.219 · l.255"
+        "note": "AU2 05 l.217 · l.253"
        },
        "choix": [
         {
@@ -25829,7 +25829,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.257"
+        "note": "AU2 05 l.255"
        },
        "choix": [
         {
@@ -25901,7 +25901,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.242 · l.257"
+        "note": "AU2 05 l.240 · l.255"
        },
        "choix": [
         {
@@ -25926,7 +25926,7 @@
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 13,
-        "note": "AU2 05 l.261"
+        "note": "AU2 05 l.259"
        },
        "choix": [
         {
@@ -26073,7 +26073,7 @@
          "adapteDe": {
           "book": "aventures-a-ubersreik-2",
           "page": 13,
-          "note": "AU2 05 l.236"
+          "note": "AU2 05 l.234"
          }
         }
        }
@@ -30228,7 +30228,7 @@
     "adapteDe": {
      "book": "aventures-a-ubersreik-2",
      "page": 5,
-     "note": "AU2 05 l.5 · l.169"
+     "note": "AU2 05 l.5 · l.167"
     },
     "region": {
      "id": "reikland"
@@ -30268,7 +30268,7 @@
     "adapteDe": {
      "book": "aventures-a-ubersreik-2",
      "page": 13,
-     "note": "AU2 05 l.236"
+     "note": "AU2 05 l.234"
     },
     "region": {
      "id": "reikland"

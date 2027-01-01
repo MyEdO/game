@@ -14,7 +14,8 @@ import type { FaitApplique } from '../../engine/faits';
 import type { RollParticipant, MultiPending } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail, TestDesigne } from '../../engine/skills';
-import type { CascadeStepMeta, CascadeRollStep, CascadeStepBase } from './etape';
+import type { CascadeRollStep, CascadeStepBase } from './etape';
+import type { CascadeStepMeta } from './metaDEtape';
 import type { Suite } from './cloture';
 
 /** Le jet d'UNE étape de cascade (slot du flux multi SÉQUENTIEL `FLOWS.cascade`). */

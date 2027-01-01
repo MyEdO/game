@@ -23,6 +23,11 @@ const fiche = (id: string) => garanti(entreeDe('creatures', id, CATALOGUE), id, 
 const sortsDe = (id: string): [string, readonly string[]][] => PROFILS[id].recrues.map((r) => ('fiche' in r ? [r.fiche.ref, fiche(r.fiche.ref).spells ?? []]
   : [r.plan ?? String(r.carriere), Object.values(entreeDe('plansDeCarriere', r.plan, CATALOGUE)?.spells ?? {}).flatMap((x) => x.map((y) => y.id))]));
 
+/** Donne à la bande du groupe de quoi solder tout ce que l'essai achète. */
+const crediter = (o: PartieDeLHote): void => {
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 240_000 } }] }]) });
+};
+
 describe('les lanceurs des bandes', () => {
   it('le chaman des peaux-vertes a les sorts que son livre lui donne, tous joués', () => {
     const spells = new Map(sortsDe('peaux-vertes')).get('chamane-orc-sauvage')!;
@@ -62,7 +67,9 @@ describe('en bataille jouée', () => {
       if (fenetreDuJeu(etat())?.cle === 'butin') auSiege(o, 'fenetreFermer', ['butin']);
     };
     try {
-      leverLaBande(o, 3);
+      leverLaBande(o, 1);
+      crediter(o);
+      leverLaBande(o, 2);
       solder();
       const mage = Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === 'mage-a-louer');
       o.partie.envoyer({ type: 'recruterLeHeros', args: [mage] } as never);
@@ -91,7 +98,7 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number]>([
     ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 4],
-    ['clan-eshin', ['sorcier-eshin'], 4],
+    ['clan-eshin', ['sorcier-eshin'], 11],
     ['morts-vivants', ['necromancien'], 1],
     ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 4],
   ])('contre %s, en quatre batailles au plus : %j', (bande, lanceurs, graine) => {

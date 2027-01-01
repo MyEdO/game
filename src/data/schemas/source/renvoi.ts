@@ -38,7 +38,7 @@
 import { adresseDe, estErreur, graphieDuFichier } from './decoupe/chapitre.ts';
 import { normText } from './decoupe/unites.ts';
 import { tablesOf, type TableDeSection } from './decoupe/tables-de-section.ts';
-import { type Bloc, type ChapitreParse, type DescRef } from './decoupe/bloc.ts';
+import type { Bloc, ChapitreParse, DescRef } from './decoupe/bloc.ts';
 import type { EntreeDeLivre } from './livre-extrait.ts';
 import type { SourceRef } from '../grammaire/valeurs/source.ts';
 

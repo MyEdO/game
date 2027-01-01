@@ -1,7 +1,7 @@
 /**
  * Migration L-monnaie-1 (#1463) — le prix d'une machine de guerre CESSE d'être de la PROSE :
  * `warMachines[].price: "75 CO"` → `{ gold: 75, silver: 0, brass: 0 }` (`moneySchema`,
- * `src/data/schemas/grammaire/valeurs.ts`), la forme que porte déjà toute colonne Prix chiffrée
+ * `src/data/schemas/grammaire/`), la forme que porte déjà toute colonne Prix chiffrée
  * du projet (trappings, creatures, vehicles, crew-roles).
  *
  * ENTRÉE : `src/data/mass-battle.json` seul, chemin `warMachines[].price`. Cardinal ASSERTÉ : 10.

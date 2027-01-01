@@ -56,9 +56,7 @@ Half the population dies, making the town easy pickings for Norse chieftain Hara
 
 #### **1114 IC**
 
-News of Duke Osric's death in Carroburg
-
-triggers a squabble for the Electoral seat.
+News of Duke Osric's death in Carroburg triggers a squabble for the Electoral seat.
 
 claim to the province.
 
@@ -104,9 +102,7 @@ The Huscarl Prince Angmar reunites
 
 Nordland as a province. The foundations are laid for the first temple of Manann.
 
-Age of Three Emperors. Salzenmund
-
-declares tentative allegiance with the Wolf Emperor in Middenheim, but prefers to stay out of direct conflict.
+Age of Three Emperors. Salzenmund declares tentative allegiance with the Wolf Emperor in Middenheim, but prefers to stay out of direct conflict.
 
 #### **1563 IC**
 
@@ -166,9 +162,7 @@ Incursions of Chaos. Baron 'Redhelm' Nikse fights countless Chaotic enemies in t
 
 #### **2305 IC**
 
-The grand Temple of Sigmar Protector
-
-is built, inspired by Magnus the Pious's victory in Kislev. Astromancer Ceruleos turns the Tower of Talius into the Grand Orrery.
+The grand Temple of Sigmar Protector is built, inspired by Magnus the Pious's victory in Kislev. Astromancer Ceruleos turns the Tower of Talius into the Grand Orrery.
 
 #### **2310 IC**
 

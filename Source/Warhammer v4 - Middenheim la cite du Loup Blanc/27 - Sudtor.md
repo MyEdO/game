@@ -18,7 +18,7 @@ En effet, les caves des bâtiments en ruines abritent plusieurs entrées vers le
 
 <span id="page-96-0" data-folio="94"></span>### **Aux Sous Rutilants**
 
-Aux Sous Rutilants est une des meilleures tavernes du secteur de Sudtor. Cet établissement est tenu par un nain du nom de Ketri le Trapu, et il est réputé auprès des nains et des manouvriers de la ville pour les bières fortes qu'il y sert. Sa taverne est un des rares établissements de la cité qui propose de la Bugman XXXXXX (au prix légèrement gonflé de 11 sous, car il est bien plus difficile d'acheminer la bière vers Middenheim que de la transporter jusqu'à Altdorf ).
+Aux Sous Rutilants est une des meilleures tavernes du secteur de Sudtor. Cet établissement est tenu par un nain du nom de Ketri le Trapu, et il est réputé auprès des nains et des manouvriers de la ville pour les bières fortes qu'il y sert. Sa taverne est un des rares établissements de la cité qui propose de la Bugman XXXXXX (au prix légèrement gonflé de 11 sous, car il est bien plus difficile d'acheminer la bière vers Middenheim que de la transporter jusqu'à Altdorf).
 
 On peut y trouver le gîte et le couvert, mais les lits et les chambres sont prévus pour accueillir des nains. Cela peut surprendre les clients, car le rez-de-chaussée, y compris le bar accessible à tous, est spacieux et confortable, tandis que le premier étage est relativement mal proportionné pour quiconque mesure plus de 1,5 m.
 

@@ -1,4 +1,4 @@
-/** Les Types de Dégâts (`damage-types.json`) d'un coup, lus de la donnée. LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.80-85 */
+/** Les Types de Dégâts (`damage-types.json`) d'un coup, lus de la donnée. LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.78-83 */
 import type { SourceDeDegats } from './mitigation';
 import type { Combatant, HitLocation, Weapon } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -47,7 +47,7 @@ const piecesResistantes = (c: Combatant, loc: HitLocation, types: readonly strin
   (types.length ? piecesPorteesA(c, loc, cat) : []).filter((i) => qualitesEnVigueur(c, i, cat).some((r) => r.caps?.resisteAuxDegats?.some((t) => types.includes(t))));
 
 /** Les PA de `c` à `loc` contre une attaque de Types `types`, des `bruts` dont l'attaque laisse `restants` : les pièces qui
- *  y résistent ne sont pas ignorées et comptent double. HEPG 09 l.84-85 */
+ *  y résistent ne sont pas ignorées et comptent double. HEPG 09 l.82-83 */
 export function paContreLesTypes(
   c: Combatant, loc: HitLocation, { bruts, restants }: { bruts: number; restants: number }, types: readonly string[], cat: Catalogue = catalogueDuProcessus(),
 ): number {
@@ -56,7 +56,7 @@ export function paContreLesTypes(
 }
 
 /** L'armure de `c` écarte-t-elle l'État `etat` : sa pièce résiste à son Type à `loc`, ou, sans Localisation, à toutes.
- *  HEPG 09 l.80 */
+ *  HEPG 09 l.78 */
 export function etatEcarteParLArmure(c: Combatant, etat: string, loc: HitLocation | undefined, cat: Catalogue): boolean {
   const type = entreeDe('etats', etat, cat)?.typeDeDegats?.id;
   return type !== undefined && !!c.items?.length && (loc ? [loc] : LOCALISATIONS_DE_COUP).every((l) => piecesResistantes(c, l, [type], cat).length > 0);

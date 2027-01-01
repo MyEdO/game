@@ -4,7 +4,7 @@
  * (`stageCount`). EDOC 050 l.7 ; Lustria 83 l.15
  *
  * Les TABLES DU JOUR d'un profil : la table que chaque jour de trajet tire, sans dé de péril, et combien de fois.
- * SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29
+ * SYL 09 l.51-53, l.128 ; SYL 10 l.25 ; SYL 11 l.29
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -51,7 +51,7 @@ export const enPleineNatureSchema = nommerChamps(z.strictObject({
   .refine((v) => !v.activites?.drAuCamp || !!v.activites.camp, { path: ['activites', 'drAuCamp'], message: 'une Activité ne se reprend qu’au camp.' }), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, maladieDuCru: { label: 'maladie du cru', hint: 'Celle à laquelle s’expose qui mange cru ce qu’il a cueilli ou chassé' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' }, eclaireur: { label: 'Éclaireur', hint: 'Ce qui prévient d’une rencontre défavorable, et les Étapes de plus de qui l’évite ; absent, nul ne l’évite' } });
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
- *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */
+ *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-53 */
 export const tableDuJourSchema = nommerChamps(z.strictObject({
   table: ref('table', undefined, 'rencontre'),
   tirages: z.int().positive(),

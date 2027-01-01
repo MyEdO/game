@@ -200,7 +200,7 @@ export function plafondEnVigueur({ creatureId, critEntriesSuffered }: Pick<Comba
 export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
 
 /** Les DR nommés que les États de `navire` mettent au Test de `skill` : `testMod` à celui de Navigation, `skillDRBonus` à celui
- *  de la Compétence qu'il désigne. MDG 65 l.41, MDG 70 l.21 ; SYL 09 l.137 */
+ *  de la Compétence qu'il désigne. MDG 65 l.41, MDG 70 l.21 ; SYL 09 l.135 */
 export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill: RefDesignee, cat: Catalogue): LigneDeDR[] {
   const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
   return etatsAuCatalogue(navire, cat).flatMap(({ id, passive, fois }) => (passive ?? []).flatMap((op): LigneDeDR[] => {

@@ -2,7 +2,7 @@
 
 ## <span id="page-7-0" data-folio="7"></span>**MIDDENHEIM**
 
-**Nom officiel :** le Grand duché de Middenheim
+<span id="page-8-0" data-folio="8"></span>**Nom officiel :** le Grand duché de Middenheim
 
 **Dirigeant :** Comte Électeur Boris X de la Maison Todbringer, Grand duc de Middenheim, Gardien des Montagnes du
 
@@ -10,7 +10,7 @@ Milieu, *Ban-Ulric* (« Aimé d'Ulric »)
 
 **Gouvernement :** autocratie, soutenue par une importante bureaucratie
 
-<span id="page-8-0" data-folio="8"></span>**Capitale :** Middenheim
+**Capitale :** Middenheim
 
 **Provinces intérieures :** Baronnie du Nordland, le Westenmark
 

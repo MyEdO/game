@@ -4,7 +4,6 @@
  * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
  * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -14,7 +13,6 @@ import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { draineEtLit } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
-import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
 import { applyCounterspellOutcome } from './combat/contreSort';
@@ -23,18 +21,28 @@ import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incanta
 import { incantationEnCours } from './etapeDIncantation';
 import { extendedTestStep } from '../engine/testEtendu';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+/** Sort d'Arcane de Vie de la fixture, à NI 7. */
+const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
+/** Projectile du Domaine des Cieux de la fixture. */
+const SORT_DES_CIEUX = 'sort-des-cieux-de-la-fixture';
+const NI = 7;
+const catalogueDesVents = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => {
+  const base = livreDe(catalogueDuBanc(regles));
+  const sort = { type: 'spells', famille: 'arcane', cn: NI, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 } };
+  return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []),
+    { ...sort, id: SORT_DE_VIE, label: 'Sort de Vie', domain: { id: 'vie' }, range: { kind: 'self' }, target: { kind: 'self' }, duration: null },
+    { ...sort, id: SORT_DES_CIEUX, label: 'Sort des Cieux', domain: { id: 'cieux' }, range: { kind: 'distance', value: 80, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, missile: true, damage: 10 },
+  ] as never });
+};
+const CAT = catalogueDesVents();
 
-function wizard(domainId: string): Combatant {
-  const w = herosDeScenario(idsDeTest, 'sorcier');
-  w.skills = (w.skills as Combatant['skills']).filter((s) => s.id !== 'langue' && s.id !== 'focalisation');
-  w.skills.push({ id: 'langue', spec: 'magick', advances: 30 } as never);
-  w.skills.push({ id: 'focalisation', spec: domainId, advances: 30 } as never);
-  w.characteristics = { ...w.characteristics, intelligence: 80, 'force-mentale': 80 };
-  w.talents = w.talents.filter((t) => t.talentId !== 'harmonisation-aethyrique');
-  return w;
-}
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
+
+const wizard = (): Combatant => combattantDeTest({
+  id: 'mage', label: 'Mage', camp: 'groupe', resilience: 1, characteristics: { intelligence: 80, 'force-mentale': 80 }, spells: [SORT_DES_CIEUX],
+  skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 30 }],
+});
 
 function freshCastState(w: Combatant, travelPlan: unknown = null): void {
   banc.setState({
@@ -45,7 +53,7 @@ function freshCastState(w: Combatant, travelPlan: unknown = null): void {
 
 describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
   describe('Cieux (Azyr, MDG 11 l.13) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
-    const spellId = 'arc-de-t-essla'; // Domaine Cieux
+    const spellId = SORT_DES_CIEUX;
 
     function castSl(w: Combatant, travelPlan: unknown): number {
       freshCastState(w, travelPlan);
@@ -56,28 +64,28 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     }
 
     it('hors mer (travelPlan=null) : comportement STRICTEMENT inchangé (pas de modificateur)', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = castSl(w, null);
       const again = castSl(w, null);
       expect(again).toBe(baseline); // déterministe, aucune dérive
     });
 
     it('en mer, Violente tempête : +1 DR sur le Test d\'Incantation', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = castSl(w, null);
       const storm = castSl(w, { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } });
       expect(storm).toBe(baseline + 1);
     });
 
     it('en mer, Calme plat : -1 DR sur le Test d\'Incantation', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = castSl(w, null);
       const calm = castSl(w, { mode: 'mer', sea: { weather: { vent: 'calme-plat' } } });
       expect(calm).toBe(baseline - 1);
     });
 
     it('un navire de campagne possédé (vessel non-null) mais SANS voyage maritime ET SANS combat d\'abordage : pas atSea (régression)', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       freshCastState(w, null);
       banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } as never });
       banc.getState().ensemencerLeTirage(21);
@@ -90,7 +98,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
   });
 
   describe('Cieux (Azyr, MDG 11 l.13) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
-    const spellId = 'arc-de-t-essla'; // Domaine Cieux, Projectile magique (LDB 46 l.104 : le Projectile EST le Test d'Incantation)
+    const spellId = SORT_DES_CIEUX; // LDB 46 l.104
 
     function missileSl(w: Combatant, travelPlan: unknown): number {
       freshCastState(w, travelPlan);
@@ -101,21 +109,21 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     }
 
     it('hors mer (travelPlan=null) : comportement STRICTEMENT inchangé (pas de modificateur)', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = missileSl(w, null);
       const again = missileSl(w, null);
       expect(again).toBe(baseline);
     });
 
     it('en mer, Violente tempête : +1 DR sur le Test d\'Incantation du Projectile', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = missileSl(w, null);
       const storm = missileSl(w, { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } });
       expect(storm).toBe(baseline + 1);
     });
 
     it('en mer, Calme plat : -1 DR sur le Test d\'Incantation du Projectile', () => {
-      const w = wizard('cieux');
+      const w = wizard();
       const baseline = missileSl(w, null);
       const calm = missileSl(w, { mode: 'mer', sea: { weather: { vent: 'calme-plat' } } });
       expect(calm).toBe(baseline - 1);
@@ -123,12 +131,12 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
   });
 
   describe('Cieux (Azyr, MDG 11 l.13) — le jet re-dérivé garde le vent', () => {
-    const spellId = 'arc-de-t-essla';
+    const spellId = SORT_DES_CIEUX;
     const vent = (v: string) => ({ mode: 'mer', sea: { weather: { vent: v } } });
 
     it('un raté changé en réussite par la Résilience gagne le DR du vent de Violente tempête (LDB 17 l.68)', () => {
       const force = (travelPlan: unknown) => {
-        const w = wizard('cieux');
+        const w = wizard();
         freshCastState(w, travelPlan);
         banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId, missile: false, result: null }) });
         imposerLesD100(98);
@@ -147,7 +155,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
 
     it('un Contre-sort raté laisse au Sort le DR net du lanceur, le vent compté une fois (LDB 46 l.186)', () => {
       const apres = (travelPlan: unknown) => {
-        const w = { ...wizard('cieux'), pos: { x: 1, y: 1 } };
+        const w = { ...wizard(), pos: { x: 1, y: 1 } };
         const contre = combattantDeTest({ id: 'contre', label: 'Contre', camp: 'ennemis', pos: { x: 3, y: 1 } });
         freshCastState(w, travelPlan);
         banc.setState({
@@ -167,19 +175,8 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
   });
 
   describe('Vie (Ghyran, MDG 11 l.15) — l’étape de Focalisation en mer', () => {
-    /** Sort d'Arcane de Vie de la fixture, à NI 7. */
-    const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
-    const NI = 7;
-    const catalogueDeVie = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => {
-      const base = livreDe(catalogueDuBanc(regles));
-      return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-        id: SORT_DE_VIE, type: 'spells', label: 'Sort de Vie', ecole: 'Magie des Arcanes', subType: 'Vie', famille: 'arcane', domain: { id: 'vie' },
-        cn: NI, range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
-      }] as never });
-    };
-    const CAT = catalogueDeVie();
     /** Réserve de malepierre comptée en NI (VDM 10 l.165). */
-    const CAT_VDM = catalogueDeVie({ 'magie-vdm-incantation': true });
+    const CAT_VDM = catalogueDesVents({ 'magie-vdm-incantation': true });
     /** Valeur de Focalisation du lanceur de la fixture : FM 40 + 10 Augmentations, Test Intermédiaire. */
     const VALEUR = 50;
     const lanceurDeVie = (talents: Combatant['talents'] = [], items: Combatant['items'] = []): Combatant => combattantDeTest({

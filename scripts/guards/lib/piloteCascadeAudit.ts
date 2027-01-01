@@ -47,9 +47,8 @@
  * LIMITES admises, chacune avec son COMPTE au corpus mesuré (2173 fichiers, 39 sites dont 3 exemptés) et
  * sa SONDE, collée au ticket : #1765 issuecomment-6195158339, références L-A à L-D :
  *  - un helper à DEUX niveaux : un helper qui n'atteint `pendingCascade` (ou un verbe) que par l'appel d'un
- *    autre helper n'est ni lecteur ni joueur, et ne prête rien à qui l'appelle — 2 occurrences, non
- *    pilotes : `cascade-parite-porteur.test.ts` (`it:CONTRÔLE POSITIF — les trois politiques rendent TROIS
- *    conduites DISTINCTES (la sonde discrimine)`), `miscast-step.hors-store.test.ts` (`it:SONDE F — hors Colère, AUCUN
+ *    autre helper n'est ni lecteur ni joueur, et ne prête rien à qui l'appelle — 1 occurrence, non
+ *    pilote : `miscast-step.hors-store.test.ts` (`it:SONDE F — hors Colère, AUCUN
  *    modificateur n’est déclaré (le moteur n’en applique aucun)`) (sonde : #1765 issuecomment-6195158339 L-B,
  *    variante `deuxNiveaux`) ;
  *  - une fonction dont une itération lit ou joue directement ne prête RIEN, pas même ce que sa LIGNE DROITE

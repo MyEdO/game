@@ -15,19 +15,19 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const mkEnemy = (id: string): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp: 'ennemis', size: 'moyenne',
+  combattantDeTest({
+    id, label: id, camp: 'ennemis', size: 'moyenne',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), conditions: [], skills: [], talents: [], items: [],
-    weapons: [], armour: {}, advantage: elanFixe(0), traits: [], bodyShape: 'humanoide',
-  })) as unknown as Combatant;
+    weapons: [], advantage: elanFixe(0), traits: [], bodyShape: 'humanoide',
+  });
 
 /** Le combat où tombent ces Critiques : `pushReveal` n'en lit que la présence. */
 const COMBAT = { combatants: [], order: [], turn: 0, round: 1, log: [], over: null } as never;

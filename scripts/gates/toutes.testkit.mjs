@@ -34,7 +34,7 @@ export function depotDeGates(gatesFactices) {
   const scripts = { gen: 'node gen.mjs' }
   writeFileSync(join(racine, 'gen.mjs'), '\n')
   for (const g of gatesFactices) {
-    // `:` sépare un flux de données alternatif sous NTFS : `docs:check.mjs` y est un nom illégal.
+    // `:` sépare un flux de données alternatif sous NTFS : un nom de fichier qui le porte y est illégal.
     const fichier = g.fichier ?? `${g.nom.replace(/:/g, '-')}.mjs`
     scripts[g.nom] = `node ${fichier}`
     mkdirSync(dirname(join(racine, fichier)), { recursive: true })

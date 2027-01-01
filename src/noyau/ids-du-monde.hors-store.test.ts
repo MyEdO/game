@@ -26,11 +26,12 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { DESIGNATIONS } from './designations';
 import { catalogueDeLaPartie } from '../hote/contenu';
 import { composerLeJeu } from '../hote/catalogue';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({ regles: {} }); } };
-const HEROS = { id: 'h', label: 'H', camp: 'groupe', conditions: [], items: [] } as unknown as Combatant;
+const HEROS = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', conditions: [], items: [] });
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);
 

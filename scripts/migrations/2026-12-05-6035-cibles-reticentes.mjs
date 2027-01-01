@@ -2,7 +2,7 @@
  * Migration #6035 — la résistance réservée aux cibles réticentes (récalcitrantes, non volontaires) de cinq Sorts
  * (`src/data/spells.json`) passe du narratif « arbitrage MJ » à la donnée : la garde `relation { who: 'target', is:
  * 'adversaire' }` (Condition `relation`, `src/engine/flowCore.ts`), posée sur l'opposition de lancement
- * (`opposed.garde`, `src/data/schemas/defs/spells.ts`) ou sur un nœud `si` des `effects`.
+ * (`opposed.garde`, `src/data/schemas/defs/magie/spells.ts`) ou sur un nœud `si` des `effects`.
  *
  * POURQUOI : la valeur maison « réticent = adversaire du lanceur » (design #6035) se déclare en donnée, taguée `maison`
  * sur chaque Sort, au lieu d'un narratif qui renvoie au MJ.

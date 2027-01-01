@@ -2,7 +2,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Suite } from './pendings/cloture';
 import { defautInterne } from '../lib/defautInterne';
 import { type RecapLine } from './recapLine';

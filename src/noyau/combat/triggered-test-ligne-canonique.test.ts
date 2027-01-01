@@ -23,7 +23,7 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * LIGNE des étapes produites par le canal `testDeclenche` (#1153 L3) — les quatre producteurs de ce
@@ -65,13 +65,13 @@ const CHARS = {
 };
 
 function actor(p: Partial<Combatant> & { id: string }): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     label: p.id, camp: 'groupe', characteristics: { ...CHARS },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
     talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
-  }) as unknown as Combatant;
+  });
 }
 
 /** Les postures d'État de la sonde : sain, États généraux (Sonné, Exténué, Brisé), État restreint à

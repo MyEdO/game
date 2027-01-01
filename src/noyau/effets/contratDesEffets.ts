@@ -33,8 +33,7 @@ export interface EffectRefIssue {
  * `EFFECT_ICON`/`EFFECT_GROUPS`/`newEffect` + du switch `checkEffect`) : son APPLICATION (`apply`), ses
  * métadonnées d'auteur (`label`/`icon`/`group` pour le picker de l'éditeur), sa FABRIQUE par défaut
  * (`make`), sa VALIDATION de réfs (`refs`) et son REFUS D'OUVERTURE (`refusDOuverture`). Le RENDU des champs
- * (`EffectFields`) et le `summary` restent dans l'UI (`EffectList`) car ils dépendent de React / `opSummary` (sib. éditeur) : l'inverser
- * tirerait l'UI dans le moteur (cycle). `T` = la variante d'Effet narrowée (apply/make typés sur elle).
+ * (`EffectFields`) et le `summary` restent à l'hôte. `T` = la variante d'Effet narrowée (apply/make typés sur elle).
  */
 export interface EffectHandler<T extends Effect = Effect> {
   /** Groupe d'intention d'auteur. */

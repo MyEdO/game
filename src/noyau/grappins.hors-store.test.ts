@@ -40,6 +40,7 @@ import { capterLeJournal } from '../hote/journal.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { manoeuvreEnCours } from './equipageEnCombat.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -300,9 +301,9 @@ describe('la morale de l’attaque pirate (MSRC 43 l.72-74)', () => {
   function abattre(id: string, par = heros()): void {
     const cible = de(id);
     const n = cible.wounds.current;
-    applyAttackResult(banc.getState, banc.setState, par, cible, GRIFFES, {
-      hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    }, { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, par, cible, GRIFFES, naitreLaTouche({
+      attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    }, 'gardee'), { suite: { passe: PASSE } });
   }
   const deroutes = () => [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants ?? []).filter((e) => e.kind === 'deroute');
   const difficulteDeLaDeroute = () => deroutes()[0]?.difficulty;

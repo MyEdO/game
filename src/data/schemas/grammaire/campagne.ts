@@ -21,7 +21,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
-import type { ButDeCampagne } from '../../../engine/journal';
+import type { ButDeCampagne } from '../../../engine/butsDeCampagne';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
@@ -244,7 +244,7 @@ export const clotureSchema = nommerChamps(z.strictObject({
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, perdue: { label: "fin perdue" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } });
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
- *  EDO 09 l.163. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
+ *  EDO 09 l.161. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
 export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: etatDeCampagneSchema, value: valeurDEtatSchema }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du

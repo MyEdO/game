@@ -28,7 +28,7 @@ Bien que je n'aie guère de source crédible, il semblerait que certains cultes 
 
 **La forêt est mon bouclier :** dans une région boisée, lorsqu'il est entouré d'arbres, un dragon de la forêt ne sera jamais en infériorité numérique. De plus, ses écailles caméléonesques alternent entre l'apparence de l'écorce et celle des feuilles : toutes les attaques à distance qui le prennent pour cible subissent un malus de -20. Si ce malus fait échouer une attaque qui aurait autrement réussi, celle-ci touche à la place une nouvelle cible, déterminée au hasard par le MJ. Il peut s'agir soit de l'un des arbres qui entourent le dragon, soit de l'un des adversaires *Engagés* contre lui.
 
-**Facultatif :** Dressé (Monture), Lanceur de Sorts ( Jade), Magique, Venin
+**Facultatif :** Dressé (Monture), Lanceur de Sorts (Jade), Magique, Venin
 
 
 

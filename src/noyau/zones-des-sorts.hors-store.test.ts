@@ -84,7 +84,7 @@ describe('Ce que la donnée seule joue', () => {
     poserLInventaire(combat.qui('l'), [objetDeTest('composant-d-incantation', { uid: 'comp', sortLie: 'chevaucher-l-obscurite' } as never)]);
     const c = lancer(combat, 'chevaucher-l-obscurite');
     const esprit = invoque(c);
-    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
+    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
     scene(c, { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 4, y, side: 'E', material: { id: 'pierre' } })) as never });
     expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 0]);
   });

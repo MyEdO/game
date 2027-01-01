@@ -16,7 +16,6 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { actorIn, porteurParId, acteursEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import type { DispellableSpell } from '../../engine/dispel';
-import { TIME_COST } from '../../engine/timeCost';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { magieDuLieu } from '../magieDuLieu';
@@ -27,8 +26,15 @@ import { composerLeJet, avecLaLigneDe, candidatsDeLEtape } from '../jetDeGroupe'
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { SpellData } from './arme';
-import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
+import {
+  aUneActionADonner,
+  DISSIPATION_KIND,
+  FOCALISATION_KIND,
+  jetNaturelDeFocalisation,
+  sortDeLaFocalisation,
+} from './etapes';
 import { assistantsLibres, domaineDe, type VoieDeDissipation } from './incantation';
+import { TIME_COST } from '../../engine/timeCost';
 
 /** Ceux d'`aides` que le jet des `participants` admet, chacun après les précédents (`composerLeJet`). LDB 12 l.198 */
 export const aidesAdmises = (participants: readonly string[], aides: readonly string[], composer: (ids: readonly string[]) => JetDuGroupe | { refus: RaisonDuRefus }): string[] =>
@@ -116,7 +122,7 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
   const lanceur = etape?.kind === FOCALISATION_KIND ? actorIn(get(), etape.actorId ?? '') : undefined;
   if (!pc || !etape || !lanceur) return;
   const { canal: _canal, ...meta } = etape.meta ?? {};
-  const choix = canauxOuverts(lanceur, { id: String(meta.sort) }).includes(domaine) ? { canal: domaine } : { domaine };
+  const choix = canauxOuverts(lanceur, { id: garanti(meta.sort, etape.id, 'Sort focalisé') }).includes(domaine) ? { canal: domaine } : { domaine };
   const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, lanceur, get().catalogue), { id: etape.id, rituel: etape.meta?.rituel });
   if (refaite) poserLaCourante(get, set, refaite);
 }

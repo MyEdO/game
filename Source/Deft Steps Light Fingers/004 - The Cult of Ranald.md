@@ -4,9 +4,7 @@
 
 **Seat of Power:** None officially
 
-**Head of the Cult:** None, officially, though rumours
-
-persist of a cult leader marked with ten crosses **Primary Orders:** The Crosses, the Brotherhood, the
+**Head of the Cult:** None, officially, though rumours persist of a cult leader marked with ten crosses **Primary Orders:** The Crosses, the Brotherhood, the
 
 Crooked Fingers
 

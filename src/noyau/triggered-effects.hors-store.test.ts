@@ -543,7 +543,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
 
 const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
   id: 'cr', camp: 'groupe',
-  diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 100000, durationMinutes: 100000 }],
+  diseases: [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 100000, durationMinutes: 100000 }],
   ...over,
 } as Partial<Combatant>);
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
@@ -611,7 +611,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 56 l.9-15)', () => {
 import { difficulteDeLEtat } from '../engine/pionsDEtat';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 
-const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
+const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
 describe('onOwnTestFailed — cadence-aware + seam central de cascade (corrections coordinateur)', () => {
 
@@ -676,6 +676,11 @@ import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 53-56)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
@@ -694,7 +699,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 53
     seedBattleRng(1);
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H); // H se défend
-    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
+    const res: AttackResult = naitreLaTouche({ attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res, { suite: { passe: PASSE } });
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });

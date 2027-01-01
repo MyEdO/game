@@ -4,17 +4,17 @@ import { testValue } from './skills';
 import { entreeDe, type Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
-import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({ ...LIVRE_DES_COMPETENCES, regles });
 const parDefaut = sous();
 
 /** Combattant nu : seules les caractéristiques comptent (pas d'avances, états, passifs). */
 const c = () =>
-  ({
+  combattantDeTest({
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 35, intelligence: 50, 'force-mentale': 60, sociabilite: 30 },
     skills: [], conditions: [], items: [], activeEffects: [], liveTraits: [],
-  }) as unknown as Combatant;
+  });
 
 describe('testValue — Métier (Savoir) à l’Intelligence (LDB 09 l.356, règle optionnelle)', () => {
   it('défaut : Métier utilise la Dextérité', () => {

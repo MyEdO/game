@@ -73,7 +73,7 @@ function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis
  *  (`recruesCherchees`). Elle propose d'abord le besoin au groupe qui s'est dit prêt et y répond (`groupeDisponible`), comme les métiers qu'elle
  *  prend en plus sans les chercher (`metiersAccueillis`) ; sinon elle
  *  engage à gages le meilleur candidat à la valeur voulue, sa réserve (`ordres.reserve`) gardée (`engagerLeCandidat`), sinon pose
- *  une affiche aux plus hauts gages qu'elle peut payer ; rend si elle attend une réponse, un tour au plus. EDO 09 l.127-141 ;
+ *  une affiche aux plus hauts gages qu'elle peut payer ; rend si elle attend une réponse, un tour au plus. EDO 09 l.125-139 ;
  *  valeur maison MyEdO/game#5602 ; MyEdO/game#7781 */
 export function recruter(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, route?: MotifDeLIA): boolean {
   const lieu = lieuDeRecrutement(get(), depuis);

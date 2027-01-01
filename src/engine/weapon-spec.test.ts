@@ -1,8 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { combatValue, defenseValue, hasWeaponGroupSkill, manieSansAugmentation, weaponUnmastered } from './modeDeCombat';
-import type { Combatant, ItemInstance, Weapon, Main } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import type { Combatant, ItemInstance, Weapon, Main, ShipPoste } from './types';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * Jalon ② — la Spécialisation de Corps à corps / Projectiles compte enfin.
@@ -217,8 +217,8 @@ describe('defenseValue — Esquive scopée par movementOnly (#193)', () => {
 // ACE 93 l.17-21 : la maîtrise se lit sur l'OBJET SOURCE, y compris la pièce du poste servi (`weaponLoad.objetSourceDeLArme`).
 describe('weaponUnmastered — pièce SERVIE en poste', () => {
   it('une pièce Inhabituelle non maîtrisée est non maîtrisée ; maîtrisée, elle ne l’est plus', () => {
-    const poste = { item: { uid: 'piece-1', trappingId: 'piece-rare', label: 'Pièce', kind: 'distance', requiresMastery: true }, crewIds: ['chef'] };
-    const c = { id: 'chef', items: [], weapons: [], mannedPoste: poste } as unknown as Combatant;
+    const poste: ShipPoste = { side: 'tribord', item: { uid: 'piece-1', trappingId: 'piece-rare', label: 'Pièce', kind: 'distance', requiresMastery: true, qualities: [], enc: 0, equipped: true }, crewIds: ['chef'] };
+    const c = combattantDeTest({ id: 'chef', items: [], weapons: [], mannedPoste: poste });
     const w = { uid: 'piece-1', label: 'Pièce', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
     expect(weaponUnmastered(c, w)).toBe(true);
     c.masteredWeapons = ['piece-rare'];

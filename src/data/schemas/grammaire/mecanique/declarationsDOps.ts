@@ -107,7 +107,7 @@ export const DECLARATIONS_D_OPS = {
   /** Le lanceur d'un Sort échoué perd jusqu'à `plafond` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
    *  ADE II 21 l.450 */
   blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
-  /** `domaines` et `familles` nomment les Sorts affaiblis ; sans eux, tous. HEPG 09 l.184
+  /** `domaines` et `familles` nomment les Sorts affaiblis ; sans eux, tous. HEPG 09 l.182
    *  `auTest` : le modificateur frappe le Test qui lance le Sort (`lignesDeResistance`), jamais une Prière. `plusForte` : une seule
    *  fois, quel que soit le nombre de cibles qui le portent ; `nuisible` : pour chaque porteur que vise un Sort nuisible. LDB 85 l.302 ; LDB 10 l.1022 ;
    *  CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 */
@@ -189,7 +189,7 @@ export const DECLARATIONS_D_OPS = {
     competenceDeGain: z.literal(true).optional(),
     competenceDuTest: z.literal(true).optional(),
     cessible: z.literal(true).optional(),
-    /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 47 l.217 */
+    /** Les points de Chance que coûte l'inversion d'un Test raté, et de lui seul. ZI 47 l.209 */
     coutEnChance: z.number().int().min(1).optional(),
     ...champsDeCible,
     ...champsDuModExecute,
@@ -213,7 +213,7 @@ export const DECLARATIONS_D_OPS = {
     difficultyShift: z.number().optional(),
     incubation: z.literal('instant').optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
-  // LDB 20 l.27, l.194 ; EDOC 052 l.45, l.75
+  // LDB 20 l.27, l.194 ; EDOC 052 l.43, l.73
   contractDisease: nommerChamps(z.strictObject({
     op: z.literal('contractDisease'),
     disease: ref('maladie').optional(),

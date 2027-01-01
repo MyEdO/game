@@ -265,9 +265,7 @@ Characters who have completed at least one developing intrigue in Tor Koruali, w
 
 #### BLADE OF SEA GOLD
 
-This gleaming blade is made from the finest sea gold. Forged and enchanted in the time of Aenarion, it is not only a mighty magical weapon, it also justifies the position of Dalloran and his
-
-household as High Elf nobility.
+This gleaming blade is made from the finest sea gold. Forged and enchanted in the time of Aenarion, it is not only a mighty magical weapon, it also justifies the position of Dalloran and his household as High Elf nobility.
 
 | Weapon | Enc | Reach | Damage | Qualities and Flaws |
 |---|---|---|---|---|

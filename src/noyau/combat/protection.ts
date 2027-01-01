@@ -2,7 +2,7 @@ import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -90,7 +90,7 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
   const { catalogue, forgerUnId, gameTime } = get();
   if (!ops?.length) return [];
   const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur de l’acte hostile');
-  const contre = porteurParId(get(), String(step.meta?.adversaire));
+  const contre = porteurParId(get(), garanti(step.meta?.adversaire, step.id, 'adversaire'));
   const lignes = applyOps(auteur, ops, { idNeuf: forgerUnId, auteurId: contre?.id ?? null, ...(contre ? { caster: contre } : {}), ...(source ? { source } : {}), now: gameTime, catalogue, label: tr('fenetre.protection') });
   set(touchActors(get()));
   return lignes;

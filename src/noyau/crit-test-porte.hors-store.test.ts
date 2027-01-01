@@ -19,13 +19,14 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -47,10 +48,10 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endu
 const POINGS = { label: 'Poings', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 
 const mk = (id: string, camp: 'groupe' | 'ennemis'): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], items: [], advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, bodyShape: 'humanoide',
-     traumas: [], critEntriesSuffered: [] }) as unknown as Combatant);
+     traumas: [], critEntriesSuffered: [] }));
 
 /** Combat MINIMAL avec un héros TENU par le siège local — la cadence manuelle est la condition de
  *  surfaçage (`surfaceOf`), rien d'autre. */
@@ -284,7 +285,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { suite: { passe: PASSE }, critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => expect.objectContaining({ localisation: 'brasG', rangee: crit.critique.rangee }).asymmetricMatch(e.text));

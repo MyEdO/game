@@ -88,22 +88,22 @@
       "texte": "Le Guet et la patrouille routière refusent de s'occuper de Gutele ; seul le conseil municipal peut y prêter attention, avec une autorité douteuse.",
       "ref": [
         "AU2 12 l.160",
-        "AU2 12 l.162"
+        "AU2 12 l.160"
       ]
     },
     {
       "id": "imp13",
       "texte": "Un avocat, s'il aide les PJ, ne doit pas faire le travail à leur place.",
       "ref": [
-        "AU2 12 l.186"
+        "AU2 12 l.184"
       ]
     },
     {
       "id": "imp14",
       "texte": "Les répercussions (corruption du conseil municipal, vacance du trône d'Ubersreik, noblesse contre conseil) peuvent peser sur d'autres aventures.",
       "ref": [
-        "AU2 13 l.17",
-        "AU2 13 l.19"
+        "AU2 13 l.15",
+        "AU2 13 l.17"
       ]
     },
     {
@@ -118,8 +118,8 @@
       "id": "imp16",
       "texte": "Pour obtenir un procès, les Personnages doivent s'adresser eux-mêmes au conseil et présenter des preuves des méfaits de Gutele.",
       "ref": [
-        "AU2 12 l.162",
-        "AU2 12 l.164"
+        "AU2 12 l.160",
+        "AU2 12 l.162"
       ]
     }
   ],
@@ -266,7 +266,7 @@
       "ref": [
         "AU2 11 l.7",
         "AU2 11 l.31",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -281,8 +281,8 @@
         "coupe"
       ],
       "ref": [
-        "AU2 11 l.41",
-        "AU2 11 l.43"
+        "AU2 11 l.39",
+        "AU2 11 l.41"
       ]
     },
     {
@@ -296,10 +296,10 @@
         "resume"
       ],
       "ref": [
-        "AU2 11 l.47",
+        "AU2 11 l.45",
+        "AU2 11 l.49",
         "AU2 11 l.51",
-        "AU2 11 l.53",
-        "AU2 11 l.55"
+        "AU2 11 l.53"
       ]
     },
     {
@@ -314,9 +314,9 @@
         "coupe"
       ],
       "ref": [
+        "AU2 11 l.57",
         "AU2 11 l.59",
-        "AU2 11 l.61",
-        "AU2 11 l.63"
+        "AU2 11 l.61"
       ]
     },
     {
@@ -549,9 +549,9 @@
       ],
       "ref": [
         "AU2 12 l.158",
+        "AU2 12 l.160",
         "AU2 12 l.162",
-        "AU2 12 l.164",
-        "AU2 12 l.166"
+        "AU2 12 l.164"
       ]
     },
     {
@@ -566,7 +566,7 @@
         "resume"
       ],
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -581,8 +581,8 @@
         "coupe"
       ],
       "ref": [
-        "AU2 12 l.176",
-        "AU2 12 l.178"
+        "AU2 12 l.174",
+        "AU2 12 l.176"
       ]
     },
     {
@@ -597,8 +597,8 @@
         "coupe"
       ],
       "ref": [
-        "AU2 12 l.182",
-        "AU2 12 l.186"
+        "AU2 12 l.180",
+        "AU2 12 l.184"
       ]
     },
     {
@@ -614,10 +614,10 @@
         "coupe"
       ],
       "ref": [
+        "AU2 12 l.192",
         "AU2 12 l.194",
-        "AU2 12 l.196",
-        "AU2 12 l.200",
-        "AU2 12 l.204"
+        "AU2 12 l.198",
+        "AU2 12 l.202"
       ]
     },
     {
@@ -634,7 +634,7 @@
       "ref": [
         "AU2 13 l.9",
         "AU2 13 l.11",
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -649,9 +649,9 @@
         "coupe"
       ],
       "ref": [
-        "AU2 13 l.17",
-        "AU2 13 l.23",
-        "AU2 13 l.25"
+        "AU2 13 l.15",
+        "AU2 13 l.21",
+        "AU2 13 l.23"
       ]
     },
     {
@@ -664,7 +664,7 @@
         "interlude"
       ],
       "ref": [
-        "AU2 13 l.31"
+        "AU2 13 l.29"
       ]
     },
     {
@@ -746,7 +746,7 @@
       "texte": "Les PJ peuvent devoir attendre quelques jours les cochers témoins.",
       "type": "rythme-deblocage",
       "ref": [
-        "AU2 11 l.59"
+        "AU2 11 l.57"
       ]
     },
     {
@@ -844,8 +844,8 @@
       "texte": "Issue du procès : relaxe immédiate si la culpabilité n'est pas prouvée, sinon amende et quelques semaines hors d'Ubersreik ; Tests épargnés aux PJ qui font appel à un avocat.",
       "type": "consequence-ouverte",
       "ref": [
-        "AU2 12 l.164",
-        "AU2 12 l.166"
+        "AU2 12 l.162",
+        "AU2 12 l.164"
       ]
     },
     {
@@ -853,7 +853,7 @@
       "texte": "Gutele relâchée devient une alliée et peut insister pour une dernière mise en scène (duel sur un pont, saut dans la rivière).",
       "type": "consequence-ouverte",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -861,7 +861,7 @@
       "texte": "Attitude des von Bruner selon que les PJ se montrent déférents ou cherchent à faire pression.",
       "type": "consequence-ouverte",
       "ref": [
-        "AU2 12 l.178"
+        "AU2 12 l.176"
       ]
     },
     {
@@ -869,8 +869,8 @@
       "texte": "Boniel intervient après une comparution au conseil ou toute humiliation publique de sa sœur ; capturer aussi Boniel double les enjeux.",
       "type": "encart-optionnel",
       "ref": [
-        "AU2 12 l.196",
-        "AU2 12 l.204"
+        "AU2 12 l.194",
+        "AU2 12 l.202"
       ]
     },
     {
@@ -878,7 +878,7 @@
       "texte": "Refus ou hésitation des PJ face à l'exécution d'un faux coupable : fureur de Moritz, « quelqu'un » finira pendu.",
       "type": "consequence-ouverte",
       "ref": [
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -886,10 +886,10 @@
       "texte": "Suites politiques : von Bruner pour le statu quo, conseil municipal contre noblesse, culte de Sigmar et Héraut impérial, soutien populaire au « Freux-pêcheur ».",
       "type": "consequence-ouverte",
       "ref": [
+        "AU2 13 l.15",
         "AU2 13 l.17",
         "AU2 13 l.19",
-        "AU2 13 l.21",
-        "AU2 13 l.23"
+        "AU2 13 l.21"
       ]
     },
     {
@@ -921,7 +921,7 @@
       "texte": "Les Personnages peuvent finir champions du peuple, héros pour certains mais en danger ; les aventures qui en découlent restent ouvertes.",
       "type": "consequence-ouverte",
       "ref": [
-        "AU2 13 l.27"
+        "AU2 13 l.25"
       ]
     }
   ],
@@ -967,23 +967,23 @@
       "id": "ind6",
       "texte": "Erasmus : le bandit avait l'air très frêle et sentait légèrement le parfum pour femme.",
       "ref": [
-        "AU2 11 l.47",
-        "AU2 11 l.53"
+        "AU2 11 l.45",
+        "AU2 11 l.51"
       ]
     },
     {
       "id": "ind7",
       "texte": "Erasmus situe l'attaque à quelques centaines de mètres des ruines de l'auberge Le Griffon et le Marteau.",
       "ref": [
-        "AU2 11 l.55"
+        "AU2 11 l.53"
       ]
     },
     {
       "id": "ind8",
       "texte": "Les cochers savent qu'il s'agit d'un bandit en chair et en os et donnent les localisations exactes des attaques.",
       "ref": [
-        "AU2 11 l.61",
-        "AU2 11 l.63"
+        "AU2 11 l.59",
+        "AU2 11 l.61"
       ]
     },
     {
@@ -1026,8 +1026,8 @@
       "id": "ind14",
       "texte": "Boniel a remarqué les absences, les retours tardifs et boueux, la lecture du roman et les bijoux que Gutele lui a offerts.",
       "ref": [
-        "AU2 12 l.190",
-        "AU2 12 l.192"
+        "AU2 12 l.188",
+        "AU2 12 l.190"
       ]
     },
     {
@@ -1042,7 +1042,7 @@
       "id": "ind16",
       "texte": "Erasmus a vu, avec le bandit, une bande de vauriens débraillés et masqués, menaçants mais presque inactifs pendant l'attaque.",
       "ref": [
-        "AU2 11 l.51"
+        "AU2 11 l.49"
       ]
     },
     {
@@ -1095,7 +1095,7 @@
       "id": "sec6",
       "texte": "La « bande » du Freux-pêcheur : huit jeunes gens de Sigmartempel enrôlés par Gutele, payés quelques sous de cuivre, ignorant qui elle est.",
       "ref": [
-        "AU2 11 l.51",
+        "AU2 11 l.49",
         "AU2 12 l.23",
         "AU2 12 l.42",
         "AU2 12 l.44"
@@ -1127,15 +1127,15 @@
       "id": "sec10",
       "texte": "Boniel ignore tout des agissements de sa sœur.",
       "ref": [
-        "AU2 12 l.190"
+        "AU2 12 l.188"
       ]
     },
     {
       "id": "sec11",
       "texte": "Le Freux-pêcheur qui surgit pour disculper Gutele est son frère Boniel, dans un costume bricolé à la hâte.",
       "ref": [
-        "AU2 12 l.194",
-        "AU2 12 l.196"
+        "AU2 12 l.192",
+        "AU2 12 l.194"
       ]
     },
     {
@@ -1248,7 +1248,7 @@
       "evenement": "Gutele recommence à se vanter d'avoir rencontré le Freux-pêcheur et dame Kisaiya entend lui compliquer la vie.",
       "condition": "Si les PJ la ramènent à sa famille : « dès la nuit suivante »",
       "ref": [
-        "AU2 12 l.176"
+        "AU2 12 l.174"
       ]
     },
     {
@@ -1256,7 +1256,7 @@
       "evenement": "La rumeur que Gutele est accusée d'être le Freux-pêcheur se répand très rapidement.",
       "condition": "« Si les Personnages amènent Gutele en ville pour la faire juger »",
       "ref": [
-        "AU2 12 l.190"
+        "AU2 12 l.188"
       ]
     },
     {
@@ -1264,7 +1264,7 @@
       "evenement": "Boniel apparaît en costume de Freux-pêcheur pour disculper sa sœur.",
       "condition": "« si les Personnages ont traîné Gutele devant le conseil municipal, mais toute humiliation publique de sa sœur pourrait aussi pousser Boniel à intervenir »",
       "ref": [
-        "AU2 12 l.196"
+        "AU2 12 l.194"
       ]
     },
     {
@@ -1281,7 +1281,7 @@
       "evenement": "La noblesse s'unit, le culte de Sigmar la rejoint et Dame Emmanuelle Nacht bloque la mise en justice de Gutele.",
       "condition": "Dès que les familles nobles sentent leur pouvoir menacé ; le Héraut impérial « pourrait être amené à intervenir »",
       "ref": [
-        "AU2 13 l.21"
+        "AU2 13 l.19"
       ]
     },
     {
@@ -1289,7 +1289,7 @@
       "evenement": "La foule descend dans les rues pour exiger justice, puis le conseil municipal rétablit l'ordre, par la force s'il le faut.",
       "condition": "« Toutes ces tensions atteindront leur paroxysme » ; les manifestations sont tolérées « tant qu'il le pourra »",
       "ref": [
-        "AU2 13 l.25"
+        "AU2 13 l.23"
       ]
     },
     {
@@ -1348,7 +1348,7 @@
       "evenement": "Gutele insiste pour enfiler son costume une dernière fois et mettre en scène la fin du Freux-pêcheur.",
       "condition": "« Si les Personnages décident tout simplement de laisser partir Gutele » ; « Il se peut que »",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -1356,7 +1356,7 @@
       "evenement": "Les von Bruner cherchent à se débarrasser des Personnages aussi rapidement que possible.",
       "condition": "« s'ils font pression sur cette dernière, ou s'ils se montrent beaucoup trop confiants »",
       "ref": [
-        "AU2 12 l.178"
+        "AU2 12 l.176"
       ]
     },
     {
@@ -1364,7 +1364,7 @@
       "evenement": "Moritz devient furieux et fait comprendre que quelqu'un finira pendu.",
       "condition": "« si les Personnages semblent ne serait-ce qu'hésiter à y prendre part »",
       "ref": [
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     }
   ],
@@ -1394,9 +1394,9 @@
         "AU2 10 l.21",
         "AU2 10 l.23",
         "AU2 10 l.25",
-        "AU2 12 l.190",
-        "AU2 12 l.194",
-        "AU2 12 l.198"
+        "AU2 12 l.188",
+        "AU2 12 l.192",
+        "AU2 12 l.196"
       ]
     },
     {
@@ -1412,7 +1412,7 @@
         "AU2 10 l.5",
         "AU2 13 l.9",
         "AU2 13 l.11",
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -1422,7 +1422,7 @@
       "motivation": "Volonté de fer ; livide en apprenant les « exploits » de Gutele, elle compte lui compliquer la vie.",
       "ref": [
         "AU2 09 l.7",
-        "AU2 12 l.176"
+        "AU2 12 l.174"
       ]
     },
     {
@@ -1451,9 +1451,9 @@
       "motivation": "Préserver la réputation de la famille ; se débarrasser au plus vite de qui fait pression sur elle.",
       "ref": [
         "AU2 09 l.5",
+        "AU2 12 l.174",
         "AU2 12 l.176",
-        "AU2 12 l.178",
-        "AU2 12 l.204"
+        "AU2 12 l.202"
       ]
     },
     {
@@ -1485,7 +1485,7 @@
         "AU2 11 l.31",
         "AU2 11 l.33",
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -1496,7 +1496,7 @@
       "ref": [
         "AU2 11 l.31",
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -1505,8 +1505,8 @@
       "role": "Victime réelle (semaine 3), passagère d'une diligence des Lignes Rochet, convaincue d'avoir affaire à un fantôme.",
       "motivation": "Crédule et terrifiée ; croit sincèrement à tout ce qu'elle raconte.",
       "ref": [
-        "AU2 11 l.41",
-        "AU2 11 l.43"
+        "AU2 11 l.39",
+        "AU2 11 l.41"
       ]
     },
     {
@@ -1515,12 +1515,12 @@
       "role": "Membre mineur du culte de Sigmar, victime (semaine 4) ; témoin des Corbillats, du parfum de femme et de l'emplacement près de l'auberge.",
       "motivation": "Était en mission pour Sigmar ; applique la clémence quand c'est possible mais veut voir « ce maigrichon » pendu ; catégorique sur la nature humaine du bandit.",
       "ref": [
+        "AU2 11 l.45",
         "AU2 11 l.47",
         "AU2 11 l.49",
         "AU2 11 l.51",
         "AU2 11 l.53",
-        "AU2 11 l.55",
-        "AU2 11 l.75"
+        "AU2 11 l.73"
       ]
     },
     {
@@ -1529,9 +1529,9 @@
       "role": "Témoins interrogeables aux relais ; donnent les localisations des attaques ; l'un d'eux peut aiguiller vers les ruines.",
       "motivation": "Orgueil professionnel : grossissent la menace du bandit ; celui qui a vu des lumières se taisait pour sa réputation.",
       "ref": [
+        "AU2 11 l.57",
         "AU2 11 l.59",
         "AU2 11 l.61",
-        "AU2 11 l.63",
         "AU2 12 l.7"
       ]
     },
@@ -1567,10 +1567,10 @@
       "role": "Avocate halfling, seule juriste acceptant d'aider les Personnages contre les von Bruner.",
       "motivation": "« Défendre les petites gens » ; ne se laisse pas intimider et adore les causes perdues.",
       "ref": [
+        "AU2 12 l.178",
         "AU2 12 l.180",
         "AU2 12 l.182",
-        "AU2 12 l.184",
-        "AU2 12 l.186"
+        "AU2 12 l.184"
       ]
     },
     {
@@ -1579,10 +1579,10 @@
       "role": "Seule instance pouvant juger Gutele, à l'autorité douteuse.",
       "motivation": "Paraître impartial sans heurter la noblesse ; peut aussi voir dans l'affaire le moyen d'affaiblir la noblesse et de rester au pouvoir ; rétablir l'ordre face aux manifestations.",
       "ref": [
-        "AU2 12 l.162",
-        "AU2 12 l.166",
-        "AU2 13 l.19",
-        "AU2 13 l.25"
+        "AU2 12 l.160",
+        "AU2 12 l.164",
+        "AU2 13 l.17",
+        "AU2 13 l.23"
       ]
     },
     {
@@ -1600,7 +1600,7 @@
       "role": "Figure de la démarche du conseil municipal contre la noblesse, soutenue par le père Gutenberg (répercussions).",
       "motivation": "Affaiblir la noblesse et rester au pouvoir avec le conseil.",
       "ref": [
-        "AU2 13 l.19"
+        "AU2 13 l.17"
       ]
     },
     {
@@ -1609,7 +1609,7 @@
       "role": "Prêtre de Verena, appui d'Ernst Maler.",
       "motivation": "Justice naturelle : la noblesse doit se soumettre à la loi.",
       "ref": [
-        "AU2 13 l.19"
+        "AU2 13 l.17"
       ]
     },
     {
@@ -1618,7 +1618,7 @@
       "role": "Héraut impérial d'Ubersreik ; bloquera toute tentative de juger Gutele.",
       "motivation": "Ce procès prouverait que le conseil détient un pouvoir supérieur à celui que l'Empereur accorde à travers Sa noblesse.",
       "ref": [
-        "AU2 13 l.21"
+        "AU2 13 l.19"
       ]
     },
     {
@@ -1627,8 +1627,8 @@
       "role": "Camps politiques des répercussions : nobles et culte unis contre la procédure, marchands pour l'extension du conseil.",
       "motivation": "Défendre pouvoir et privilèges (nobles) ; soutenir l'autonomie de la noblesse et la Loi impériale (culte) ; soutenir l'influence du conseil (Karstadt-Stampf).",
       "ref": [
-        "AU2 13 l.19",
-        "AU2 13 l.21"
+        "AU2 13 l.17",
+        "AU2 13 l.19"
       ]
     },
     {
@@ -1637,8 +1637,8 @@
       "role": "Public du procès et de l'intervention de Boniel ; peut descendre dans la rue.",
       "motivation": "Réclamer justice contre l'arrogance des dirigeants, ou soutenir le « Freux-pêcheur » divertissant.",
       "ref": [
-        "AU2 13 l.23",
-        "AU2 13 l.25"
+        "AU2 13 l.21",
+        "AU2 13 l.23"
       ]
     },
     {
@@ -1729,7 +1729,7 @@
       "id": "lieu5",
       "texte": "Relais des diligences des Quatre Saisons et des Lignes Rochet à Ubersreik : interrogatoire des cochers.",
       "ref": [
-        "AU2 11 l.59"
+        "AU2 11 l.57"
       ]
     },
     {
@@ -1857,43 +1857,43 @@
       "id": "lieu21",
       "texte": "Conseil municipal d'Ubersreik : procès éventuel de Gutele.",
       "ref": [
-        "AU2 12 l.162",
-        "AU2 12 l.164"
+        "AU2 12 l.160",
+        "AU2 12 l.162"
       ]
     },
     {
       "id": "lieu22",
       "texte": "Bureau exigu de Péri Maurer, loin du quartier des juristes.",
       "ref": [
-        "AU2 12 l.184"
+        "AU2 12 l.182"
       ]
     },
     {
       "id": "lieu23",
       "texte": "Là où se trouvent les Personnages, devant la foule présente : Boniel y surgit déguisé en Freux-pêcheur (le livre ne fixe pas le lieu).",
       "ref": [
-        "AU2 12 l.196"
+        "AU2 12 l.194"
       ]
     },
     {
       "id": "lieu24",
       "texte": "Un pont au-dessus d'une rivière : duel mis en scène et saut du Freux-pêcheur (épilogue).",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
       "id": "lieu25",
       "texte": "Rues d'Ubersreik : manifestations de la foule.",
       "ref": [
-        "AU2 13 l.25"
+        "AU2 13 l.23"
       ]
     },
     {
       "id": "lieu26",
       "texte": "Route à quelques centaines de mètres des ruines de l'auberge : lieu de l'attaque de la diligence d'Erasmus.",
       "ref": [
-        "AU2 11 l.55"
+        "AU2 11 l.53"
       ]
     }
   ],
@@ -1943,12 +1943,12 @@
       "texte": "Liste « Attaques du Freux-pêcheur » (cinq vols numérotés, repères de carte).",
       "nature": "document-verbatim",
       "ref": [
+        "AU2 11 l.63",
         "AU2 11 l.65",
         "AU2 11 l.67",
         "AU2 11 l.69",
         "AU2 11 l.71",
-        "AU2 11 l.73",
-        "AU2 11 l.75"
+        "AU2 11 l.73"
       ]
     },
     {
@@ -1969,8 +1969,8 @@
       "texte": "Discours de Boniel déguisé, se proclamant le véritable Freux-pêcheur.",
       "nature": "document-verbatim",
       "ref": [
-        "AU2 12 l.200",
-        "AU2 12 l.202"
+        "AU2 12 l.198",
+        "AU2 12 l.200"
       ]
     },
     {
@@ -1978,7 +1978,7 @@
       "texte": "Supplique de Gretchen au bandit contre ses « sortilèges de pêcheur maléfique ».",
       "nature": "document-verbatim",
       "ref": [
-        "AU2 11 l.41"
+        "AU2 11 l.39"
       ]
     },
     {
@@ -1986,7 +1986,7 @@
       "texte": "Jugement d'Erasmus : le « maigrichon » devrait être pendu.",
       "nature": "document-verbatim",
       "ref": [
-        "AU2 11 l.49"
+        "AU2 11 l.47"
       ]
     },
     {
@@ -2111,7 +2111,7 @@
         "AU2 11 l.31",
         "AU2 11 l.33",
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -2119,8 +2119,8 @@
       "texte": "Témoignage de Gretchen, convaincue du fantôme, aux souvenirs flous.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "AU2 11 l.41",
-        "AU2 11 l.43"
+        "AU2 11 l.39",
+        "AU2 11 l.41"
       ]
     },
     {
@@ -2128,11 +2128,11 @@
       "texte": "Témoignage d'Erasmus : silhouette frêle, bande masquée, parfum de femme, emplacement près de l'auberge.",
       "nature": "motivation-a-authorer",
       "ref": [
+        "AU2 11 l.45",
         "AU2 11 l.47",
         "AU2 11 l.49",
         "AU2 11 l.51",
-        "AU2 11 l.53",
-        "AU2 11 l.55"
+        "AU2 11 l.53"
       ]
     },
     {
@@ -2140,8 +2140,8 @@
       "texte": "Propos des cochers : bandit grossi, admiration à contrecœur, jamais un fantôme, localisations ; lumières dans les ruines.",
       "nature": "motivation-a-authorer",
       "ref": [
+        "AU2 11 l.59",
         "AU2 11 l.61",
-        "AU2 11 l.63",
         "AU2 12 l.7"
       ]
     },
@@ -2273,8 +2273,8 @@
       "texte": "Verdict : « usurpation de l'identité d'une personne décédée ou fictive », amende et éloignement ; ou relaxe immédiate.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "AU2 12 l.164",
-        "AU2 12 l.166"
+        "AU2 12 l.162",
+        "AU2 12 l.164"
       ]
     },
     {
@@ -2282,7 +2282,7 @@
       "texte": "Épilogue : mise en scène de la fin du Freux-pêcheur et reconnaissance de Gutele.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -2290,8 +2290,8 @@
       "texte": "Remerciements et marché du silence des von Bruner.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "AU2 12 l.176",
-        "AU2 12 l.178"
+        "AU2 12 l.174",
+        "AU2 12 l.176"
       ]
     },
     {
@@ -2299,8 +2299,8 @@
       "texte": "Conseils de Péri Maurer : chances minces, elle aide quand même.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "AU2 12 l.184",
-        "AU2 12 l.186"
+        "AU2 12 l.182",
+        "AU2 12 l.184"
       ]
     },
     {
@@ -2308,10 +2308,10 @@
       "texte": "Entrée de Boniel en costume plutôt ridicule, puis issue : sœur sauvée et Personnages raillés, ou double capture.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "AU2 12 l.190",
+        "AU2 12 l.188",
+        "AU2 12 l.192",
         "AU2 12 l.194",
-        "AU2 12 l.196",
-        "AU2 12 l.204"
+        "AU2 12 l.202"
       ]
     },
     {
@@ -2321,7 +2321,7 @@
       "ref": [
         "AU2 13 l.9",
         "AU2 13 l.11",
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -2329,12 +2329,12 @@
       "texte": "Répercussions politiques et manifestations à Ubersreik (texte de fin).",
       "nature": "narration-a-reformuler",
       "ref": [
+        "AU2 13 l.15",
         "AU2 13 l.17",
         "AU2 13 l.19",
         "AU2 13 l.21",
         "AU2 13 l.23",
-        "AU2 13 l.25",
-        "AU2 13 l.27"
+        "AU2 13 l.25"
       ]
     },
     {
@@ -2384,7 +2384,7 @@
       "difficulte": "Intermédiaire (+0) pour tous sauf pour Max ; pour Max : Difficile (–20)",
       "ref": [
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -2485,7 +2485,7 @@
       "competence": "Charme ou Divertissement (Discours)",
       "difficulte": "Complexe (–10)",
       "ref": [
-        "AU2 12 l.164"
+        "AU2 12 l.162"
       ]
     }
   ],
@@ -2546,8 +2546,8 @@
       "id": "renc7",
       "texte": "Intervention de Boniel, seul, en costume de Freux-pêcheur : il n'est expert ni en équitation ni en maniement des armes à feu, veut s'enfuir sitôt sa prestation finie, et se révèle bien plus facile à attraper que sa sœur. Profil fourni (pistolet et rapière).",
       "ref": [
-        "AU2 12 l.198",
-        "AU2 12 l.204",
+        "AU2 12 l.196",
+        "AU2 12 l.202",
         "AU2 10 l.45",
         "AU2 10 l.51"
       ]
@@ -2580,7 +2580,7 @@
       "texte": "Willie et Max, démasqués, offrent une somme d'argent contre la promesse de ne pas entacher leur réputation.",
       "ref": [
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -2594,14 +2594,14 @@
       "id": "rec5",
       "texte": "Relation : laisser partir Gutele fait d'elle une alliée de taille ; l'aider à mettre en scène la fin du Freux-pêcheur vaut aux Personnages son extrême reconnaissance.",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
       "id": "rec6",
       "texte": "Ramener Gutele à sa famille : les von Bruner paient grassement le silence (au moins plusieurs couronnes chacun).",
       "ref": [
-        "AU2 12 l.176"
+        "AU2 12 l.174"
       ]
     },
     {
@@ -2623,64 +2623,64 @@
       "id": "rec9",
       "texte": "PX : 50 points pour avoir capturé Gutele et l'avoir livrée aux autorités (en plus des PX de session).",
       "ref": [
-        "AU2 13 l.31",
-        "AU2 13 l.33"
+        "AU2 13 l.29",
+        "AU2 13 l.31"
       ]
     },
     {
       "id": "rec10",
       "texte": "PX : 25 points si Gutele, Moritz et Boniel survivent.",
       "ref": [
-        "AU2 13 l.34"
+        "AU2 13 l.32"
       ]
     },
     {
       "id": "rec11",
       "texte": "PX : 25 points pour avoir blanchi Gutele et rejeté la faute sur un fantôme.",
       "ref": [
-        "AU2 13 l.35"
+        "AU2 13 l.33"
       ]
     },
     {
       "id": "rec12",
       "texte": "PX : 25 points pour avoir aidé Gutele à mettre en scène la « mort » du Freux-pêcheur.",
       "ref": [
-        "AU2 13 l.36"
+        "AU2 13 l.34"
       ]
     },
     {
       "id": "rec13",
       "texte": "PX : 10 points si seule Gutele est sauvée.",
       "ref": [
-        "AU2 13 l.37"
+        "AU2 13 l.35"
       ]
     },
     {
       "id": "rec14",
       "texte": "PX : 10 points si Gutele est tuée.",
       "ref": [
-        "AU2 13 l.38"
+        "AU2 13 l.36"
       ]
     },
     {
       "id": "rec15",
       "texte": "PX : 10 points pour la capture du « vrai » Freux-pêcheur pour Moritz.",
       "ref": [
-        "AU2 13 l.39"
+        "AU2 13 l.37"
       ]
     },
     {
       "id": "rec16",
       "texte": "PX : 10 points si le « vrai » Freux-pêcheur est tué.",
       "ref": [
-        "AU2 13 l.40"
+        "AU2 13 l.38"
       ]
     },
     {
       "id": "rec17",
       "texte": "Faire appel à un avocat devant le conseil : les Personnages sont dispensés des Tests normalement demandés.",
       "ref": [
-        "AU2 12 l.164"
+        "AU2 12 l.162"
       ]
     },
     {
@@ -2702,7 +2702,7 @@
       "id": "rec20",
       "texte": "Réputation : les Personnages peuvent être élevés au rang de défenseurs de la justice naturelle et de champions du peuple.",
       "ref": [
-        "AU2 13 l.27"
+        "AU2 13 l.25"
       ]
     }
   ],
@@ -2723,7 +2723,7 @@
       "portee": "campagne",
       "ref": [
         "AU2 12 l.160",
-        "AU2 12 l.162"
+        "AU2 12 l.160"
       ]
     },
     {
@@ -2790,7 +2790,7 @@
       "ref": [
         "AU2 12 l.150",
         "AU2 12 l.152",
-        "AU2 13 l.38"
+        "AU2 13 l.36"
       ]
     },
     {
@@ -2799,7 +2799,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -2808,7 +2808,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.176"
+        "AU2 12 l.174"
       ]
     },
     {
@@ -2817,7 +2817,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.178"
+        "AU2 12 l.176"
       ]
     },
     {
@@ -2826,8 +2826,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.164",
-        "AU2 12 l.166"
+        "AU2 12 l.162",
+        "AU2 12 l.164"
       ]
     },
     {
@@ -2836,8 +2836,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.196",
-        "AU2 12 l.204"
+        "AU2 12 l.194",
+        "AU2 12 l.202"
       ]
     },
     {
@@ -2848,7 +2848,7 @@
       "ref": [
         "AU2 13 l.9",
         "AU2 13 l.11",
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -2858,7 +2858,7 @@
       "portee": "chapitre",
       "ref": [
         "AU2 13 l.11",
-        "AU2 13 l.13"
+        "AU2 13 l.11"
       ]
     },
     {
@@ -2867,7 +2867,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 13 l.17"
+        "AU2 13 l.15"
       ]
     },
     {
@@ -2876,8 +2876,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 13 l.19",
-        "AU2 13 l.21"
+        "AU2 13 l.17",
+        "AU2 13 l.19"
       ]
     },
     {
@@ -2886,8 +2886,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 13 l.23",
-        "AU2 13 l.25"
+        "AU2 13 l.21",
+        "AU2 13 l.23"
       ]
     },
     {
@@ -2896,7 +2896,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "AU2 13 l.27"
+        "AU2 13 l.25"
       ]
     },
     {
@@ -2905,7 +2905,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "AU2 12 l.172"
+        "AU2 12 l.170"
       ]
     },
     {
@@ -2915,7 +2915,7 @@
       "portee": "chapitre",
       "ref": [
         "AU2 11 l.35",
-        "AU2 11 l.37"
+        "AU2 11 l.35"
       ]
     },
     {
@@ -2924,8 +2924,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "AU2 12 l.164",
-        "AU2 12 l.182"
+        "AU2 12 l.162",
+        "AU2 12 l.180"
       ]
     },
     {
@@ -2934,7 +2934,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "AU2 12 l.166"
+        "AU2 12 l.164"
       ]
     },
     {
@@ -2943,7 +2943,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "AU2 13 l.35"
+        "AU2 13 l.33"
       ]
     },
     {
@@ -2952,9 +2952,9 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "AU2 13 l.13",
-        "AU2 13 l.39",
-        "AU2 13 l.40"
+        "AU2 13 l.11",
+        "AU2 13 l.37",
+        "AU2 13 l.38"
       ]
     }
   ],
@@ -2977,7 +2977,7 @@
       "id": "dur3",
       "texte": "Jours de jeu : interroger les cochers témoins peut demander d'attendre quelques jours.",
       "ref": [
-        "AU2 11 l.59"
+        "AU2 11 l.57"
       ]
     },
     {

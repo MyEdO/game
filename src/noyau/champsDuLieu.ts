@@ -186,7 +186,7 @@ const classesDuBillet = (mode: Segment, cat: Catalogue): ChoixDuContexte[] =>
 
 /** Les routes que la suite du billet en `mode` de la route `route` couvre au rang `rang` : chaque autre route de la carte
  *  qui offre ce mode, hors de celles que sa suite couvre déjà, la courante restant offerte, chacune nommée par ses
- *  extrémités. EDO 09 l.67 */
+ *  extrémités. EDO 09 l.65 */
 function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }: CadreDuPorteur): ChoixDuContexte[] {
   const carte = projet.worldMap;
   const suite = route.billets?.[mode]?.suite ?? [];
@@ -198,7 +198,7 @@ function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }
 
 /** Les choix que le contexte d'un billet de la route `route`, en `mode`, pose sous lui au chemin `reste` : ses départs
  *  (`departsDuBillet`) ; les routes de sa suite (`suitesDuBillet`) ; les clés de son prix et de celui de chaque palier
- *  de son marchandage (`classesDuBillet`). EDO 09 l.67 */
+ *  de son marchandage (`classesDuBillet`). EDO 09 l.65 */
 function choixDuBillet(route: MapRoute, mode: Segment, reste: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...sous] = reste;
   if (cle === 'depuis' && (sous.length === 0 || (sous.length === 1 && sous[0] === 'id'))) return departsDuBillet(route, sous[0], cadre);

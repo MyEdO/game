@@ -51,7 +51,7 @@
       "id": "imp7",
       "texte": "Si possible, les malfrats de la grange s'échappent tous ou sont tués, pour que les joueurs ne partent pas perdre leur temps à Altdorf à chercher un démonologue.",
       "ref": [
-        "MSR 14 l.27"
+        "MSR 14 l.25"
       ]
     },
     {
@@ -65,7 +65,7 @@
       "id": "imp9",
       "texte": "Un séjour trop long à un même endroit affaiblit le sentiment d'urgence qui doit faire avancer l'aventure.",
       "ref": [
-        "MSR 15 l.61"
+        "MSR 15 l.59"
       ]
     },
     {
@@ -79,21 +79,21 @@
       "id": "imp11",
       "texte": "La filature de la Main Pourpre se poursuit, les adeptes tués étant remplacés, jusqu'à la confrontation à Kemperbad.",
       "ref": [
-        "MSR 15 l.47"
+        "MSR 15 l.45"
       ]
     },
     {
       "id": "imp12",
       "texte": "Les aventuriers auront l'occasion de recroiser Heidlemann, envoyé à Grissenwald auprès d'Etelka Herzen.",
       "ref": [
-        "MSR 15 l.69"
+        "MSR 15 l.67"
       ]
     },
     {
       "id": "imp13",
       "texte": "Elvyra et Liza auront quitté Weissbruck sous de nouveaux noms si les aventuriers y reviennent.",
       "ref": [
-        "MSR 14 l.37"
+        "MSR 14 l.35"
       ]
     },
     {
@@ -302,7 +302,7 @@
       ],
       "ref": [
         "MSR 10 l.59",
-        "MSR 10 l.67"
+        "MSR 10 l.65"
       ]
     },
     {
@@ -407,9 +407,9 @@
       ],
       "ref": [
         "MSR 12 l.25",
-        "MSR 12 l.31",
-        "MSR 12 l.37",
-        "MSR 12 l.39"
+        "MSR 12 l.29",
+        "MSR 12 l.35",
+        "MSR 12 l.37"
       ]
     },
     {
@@ -423,8 +423,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 12 l.43",
-        "MSR 12 l.45"
+        "MSR 12 l.41",
+        "MSR 12 l.43"
       ]
     },
     {
@@ -438,7 +438,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 12 l.49"
+        "MSR 12 l.47"
       ]
     },
     {
@@ -499,9 +499,9 @@
       "ref": [
         "MSR 14 l.17",
         "MSR 14 l.19",
+        "MSR 14 l.19",
         "MSR 14 l.21",
-        "MSR 14 l.23",
-        "MSR 14 l.25"
+        "MSR 14 l.23"
       ]
     },
     {
@@ -516,9 +516,9 @@
         "coupe"
       ],
       "ref": [
+        "MSR 14 l.27",
         "MSR 14 l.29",
-        "MSR 14 l.31",
-        "MSR 14 l.33"
+        "MSR 14 l.31"
       ]
     },
     {
@@ -531,7 +531,7 @@
         "resume"
       ],
       "ref": [
-        "MSR 14 l.35"
+        "MSR 14 l.33"
       ]
     },
     {
@@ -546,8 +546,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 14 l.41",
-        "MSR 14 l.43"
+        "MSR 14 l.39",
+        "MSR 14 l.41"
       ]
     },
     {
@@ -563,8 +563,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 14 l.47",
-        "MSR 14 l.49"
+        "MSR 14 l.45",
+        "MSR 14 l.47"
       ]
     },
     {
@@ -579,9 +579,9 @@
         "coupe"
       ],
       "ref": [
-        "MSR 14 l.53",
-        "MSR 14 l.79",
-        "MSR 14 l.81"
+        "MSR 14 l.51",
+        "MSR 14 l.77",
+        "MSR 14 l.79"
       ]
     },
     {
@@ -596,7 +596,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 14 l.57"
+        "MSR 14 l.55"
       ]
     },
     {
@@ -676,8 +676,8 @@
       "ref": [
         "MSR 15 l.37",
         "MSR 15 l.39",
-        "MSR 15 l.43",
-        "MSR 15 l.45"
+        "MSR 15 l.41",
+        "MSR 15 l.43"
       ]
     },
     {
@@ -691,8 +691,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 15 l.53",
-        "MSR 15 l.55"
+        "MSR 15 l.51",
+        "MSR 15 l.53"
       ]
     },
     {
@@ -706,8 +706,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 15 l.59",
-        "MSR 15 l.61"
+        "MSR 15 l.57",
+        "MSR 15 l.59"
       ]
     },
     {
@@ -721,8 +721,8 @@
         "resume"
       ],
       "ref": [
-        "MSR 15 l.65",
-        "MSR 15 l.67"
+        "MSR 15 l.63",
+        "MSR 15 l.65"
       ]
     },
     {
@@ -792,7 +792,7 @@
       "texte": "Bonus de +10 aux Tests impliquant des bateaux que le MJ juge pertinents.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 10 l.65"
+        "MSR 10 l.63"
       ]
     },
     {
@@ -848,7 +848,7 @@
       "texte": "Contenu de l'armoire pharmaceutique à inventer librement.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
@@ -864,7 +864,7 @@
       "texte": "Sort des malfrats : les faire s'échapper ou mourir si possible, au besoin par un coup de pied d'Elvyra.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 14 l.27"
+        "MSR 14 l.25"
       ]
     },
     {
@@ -872,8 +872,8 @@
       "texte": "Durée de l'entraînement et autres possibilités de progression à la discrétion du MJ.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 14 l.41",
-        "MSR 14 l.43"
+        "MSR 14 l.39",
+        "MSR 14 l.41"
       ]
     },
     {
@@ -881,7 +881,7 @@
       "texte": "Recherche des trois voyous à la discrétion du MJ ; difficulté Intermédiaire ou plus si les aventuriers sont insistants ou hostiles.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 14 l.49"
+        "MSR 14 l.47"
       ]
     },
     {
@@ -889,7 +889,7 @@
       "texte": "Poursuite des hommes de main aussi longue que les joueurs s'amusent, avec complications à volonté.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 14 l.53"
+        "MSR 14 l.51"
       ]
     },
     {
@@ -897,7 +897,7 @@
       "texte": "Rumeurs vers Altdorf au choix ou aléatoires, reformulables et répétables.",
       "type": "veracite-rumeur",
       "ref": [
-        "MSR 14 l.57"
+        "MSR 14 l.55"
       ]
     },
     {
@@ -905,7 +905,7 @@
       "texte": "Paroles prêtées au répurgateur Heinzdork, modifiables à volonté.",
       "type": "veracite-rumeur",
       "ref": [
-        "MSR 14 l.60"
+        "MSR 14 l.58"
       ]
     },
     {
@@ -913,8 +913,8 @@
       "texte": "Raison du séjour du Prince héritier au château Reikguard à choisir ; chaque informateur donne une maladie différente.",
       "type": "veracite-rumeur",
       "ref": [
-        "MSR 14 l.68",
-        "MSR 14 l.72"
+        "MSR 14 l.66",
+        "MSR 14 l.70"
       ]
     },
     {
@@ -946,7 +946,7 @@
       "texte": "Représailles de Hollzauber (hommes de main, démon ou autre) si les enquêtes lui parviennent ; son nom peut n'être jamais appris.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     },
     {
@@ -954,8 +954,8 @@
       "texte": "Choix de l'aventurier qui aperçoit Heidlemann, et effet dramatique du nuage facultatif.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 15 l.65",
-        "MSR 15 l.67"
+        "MSR 15 l.63",
+        "MSR 15 l.65"
       ]
     },
     {
@@ -972,7 +972,7 @@
       "texte": "Entraînement à Altdorf géré de la manière qui convient le mieux au style de jeu du groupe.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 15 l.61"
+        "MSR 15 l.59"
       ]
     },
     {
@@ -1004,7 +1004,7 @@
       "texte": "Relance de la poursuite des voyous si les aventuriers sont en difficulté : un passant leur indique la bonne direction.",
       "type": "rythme-deblocage",
       "ref": [
-        "MSR 14 l.79"
+        "MSR 14 l.77"
       ]
     }
   ],
@@ -1077,14 +1077,14 @@
       "id": "ind10",
       "texte": "Liza : des hommes sont venus deux jours plus tôt et ont crié ; Elvyra lui a ensuite interdit d'approcher du Joyeux Drille.",
       "ref": [
-        "MSR 12 l.37"
+        "MSR 12 l.35"
       ]
     },
     {
       "id": "ind11",
       "texte": "Liza a entendu Elvyra crier et un homme parler de l'emmener à la grange rouge.",
       "ref": [
-        "MSR 12 l.39"
+        "MSR 12 l.37"
       ]
     },
     {
@@ -1112,29 +1112,29 @@
       "id": "ind15",
       "texte": "Les voyous décrivent confusément leur employeur et disent avoir reçu 5 CO, avec 20 CO promis à la livraison.",
       "ref": [
-        "MSR 14 l.31",
-        "MSR 14 l.33"
+        "MSR 14 l.29",
+        "MSR 14 l.31"
       ]
     },
     {
       "id": "ind16",
       "texte": "Flacons et bouteilles dérobés chez Elvyra trouvés dans la grange et sur les malfrats.",
       "ref": [
-        "MSR 14 l.33"
+        "MSR 14 l.31"
       ]
     },
     {
       "id": "ind17",
       "texte": "Elvyra dit que ses ravisseurs travaillaient pour quelqu'un à Altdorf qui voulait la forcer à faire quelque chose.",
       "ref": [
-        "MSR 14 l.35"
+        "MSR 14 l.33"
       ]
     },
     {
       "id": "ind18",
       "texte": "Hommes de Kuftsos : le patron payait en espèces et pourrait venir d'Altdorf ; des aubergistes des quais se souviennent de Kuftsos.",
       "ref": [
-        "MSR 14 l.81"
+        "MSR 14 l.79"
       ]
     },
     {
@@ -1148,15 +1148,15 @@
       "id": "ind20",
       "texte": "Note (Document 3) sur les adeptes capturés ou tués : à Loorbeer et Kuhn, la paume pourpre est transmise, signée l'Arch Lumen.",
       "ref": [
-        "MSR 15 l.45",
-        "MSR 15 l.49"
+        "MSR 15 l.43",
+        "MSR 15 l.47"
       ]
     },
     {
       "id": "ind21",
       "texte": "Heidlemann aperçu montant en diligence, qui s'éclipse en croisant un regard.",
       "ref": [
-        "MSR 15 l.67"
+        "MSR 15 l.65"
       ]
     },
     {
@@ -1185,7 +1185,7 @@
       "id": "ind25",
       "texte": "Liza ne sait pas qui étaient les hommes, seulement qu'ils étaient grands, brutaux et sentaient mauvais.",
       "ref": [
-        "MSR 12 l.41"
+        "MSR 12 l.39"
       ]
     },
     {
@@ -1199,7 +1199,7 @@
       "id": "ind27",
       "texte": "Les mercenaires lancés contre les aventuriers sont payés en espèces par des intermédiaires ; on sait seulement que quelqu'un de riche et puissant a déboursé une belle somme.",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     }
   ],
@@ -1258,14 +1258,14 @@
       "id": "sec8",
       "texte": "Liza, orpheline de dix ans, pense qu'Elvyra est la sœur de sa mère sans en être certaine.",
       "ref": [
-        "MSR 12 l.37"
+        "MSR 12 l.35"
       ]
     },
     {
       "id": "sec9",
       "texte": "L'armoire pharmaceutique d'Elvyra est dissimulée à la cave derrière un faux pan de mur.",
       "ref": [
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
@@ -1294,7 +1294,7 @@
       "id": "sec13",
       "texte": "Heidlemann est membre de la Couronne Rouge, envoyé à Grissenwald aider la sorcière Etelka Herzen à organiser une expédition dans les Collines Stériles.",
       "ref": [
-        "MSR 15 l.69"
+        "MSR 15 l.67"
       ]
     },
     {
@@ -1416,7 +1416,7 @@
       "condition": "Deux Rounds après l'alerte ou les bruits de combat ; au troisième Round",
       "ref": [
         "MSR 14 l.19",
-        "MSR 14 l.21"
+        "MSR 14 l.19"
       ]
     },
     {
@@ -1424,8 +1424,8 @@
       "evenement": "Elvyra est emmenée à Altdorf et disparaît pour de bon.",
       "condition": "Si les aventuriers échouent",
       "ref": [
-        "MSR 14 l.25",
-        "MSR 15 l.53"
+        "MSR 14 l.23",
+        "MSR 15 l.51"
       ]
     },
     {
@@ -1433,7 +1433,7 @@
       "evenement": "Elvyra et Liza déménagent sous de nouveaux noms.",
       "condition": "Si les aventuriers reviennent un jour à Weissbruck",
       "ref": [
-        "MSR 14 l.37"
+        "MSR 14 l.35"
       ]
     },
     {
@@ -1441,7 +1441,7 @@
       "evenement": "Bengt, Gurt et Willi apprennent les enquêtes et disparaissent.",
       "condition": "Trois ou quatre Tests ratés",
       "ref": [
-        "MSR 14 l.51"
+        "MSR 14 l.49"
       ]
     },
     {
@@ -1497,7 +1497,7 @@
       "evenement": "Les adeptes tués sont remplacés et la filature continue.",
       "condition": "Jusqu'à ce que les aventuriers soient confrontés, à Kemperbad",
       "ref": [
-        "MSR 15 l.47"
+        "MSR 15 l.45"
       ]
     },
     {
@@ -1505,7 +1505,7 @@
       "evenement": "Hollzauber prend des mesures pour réduire les aventuriers au silence.",
       "condition": "Si les nouvelles de leurs enquêtes arrivent jusqu'à lui (cas d'Elvyra non secourue)",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     },
     {
@@ -1513,8 +1513,8 @@
       "evenement": "Un aventurier aperçoit Heidlemann montant dans une diligence, qui s'éloigne.",
       "condition": "Alors que les aventuriers quittent la ville pour la deuxième fois",
       "ref": [
-        "MSR 15 l.65",
-        "MSR 15 l.67"
+        "MSR 15 l.63",
+        "MSR 15 l.65"
       ]
     },
     {
@@ -1562,7 +1562,7 @@
       "evenement": "Liza tente d'esquiver les aventuriers et de s'échapper, et mord ceux qui la tiennent.",
       "condition": "Si le Test de Sociabilité échoue",
       "ref": [
-        "MSR 12 l.33"
+        "MSR 12 l.31"
       ]
     },
     {
@@ -1578,7 +1578,7 @@
       "evenement": "Les coupe-jarrets se rendent, espérant s'enfuir lorsqu'ils seront conduits hors de la grange.",
       "condition": "S'il devient évident qu'ils ne peuvent pas gagner dans un face-à-face ou un combat",
       "ref": [
-        "MSR 14 l.23"
+        "MSR 14 l.21"
       ]
     },
     {
@@ -1586,7 +1586,7 @@
       "evenement": "Un passant indique aux aventuriers la direction prise par Bengt, Gurt et Willi.",
       "condition": "Si les aventuriers ont l'air de passer un mauvais quart d'heure",
       "ref": [
-        "MSR 14 l.79"
+        "MSR 14 l.77"
       ]
     },
     {
@@ -1602,7 +1602,7 @@
       "evenement": "Les adeptes qui filent le groupe font de leur mieux pour éviter le combat.",
       "condition": "S'ils se rendent compte qu'ils ont été repérés (Test réussi) ; si le Test est raté, ils vont droit dans l'embuscade des Personnages",
       "ref": [
-        "MSR 15 l.43"
+        "MSR 15 l.41"
       ]
     }
   ],
@@ -1632,7 +1632,7 @@
       "motivation": "Correspond avec Teugen ; organise une expédition dans les Collines Stériles.",
       "ref": [
         "MSR 08 l.17",
-        "MSR 15 l.69"
+        "MSR 15 l.67"
       ]
     },
     {
@@ -1642,7 +1642,7 @@
       "motivation": "Poursuivait le groupe parce qu'il croyait que l'un des Personnages était Kastor Lieberung ; n'a jamais dit aux habitants de Weissbruck ce qui l'amenait.",
       "ref": [
         "MSR 08 l.27",
-        "MSR 14 l.81"
+        "MSR 14 l.79"
       ]
     },
     {
@@ -1718,7 +1718,7 @@
       "ref": [
         "MSR 10 l.53",
         "MSR 10 l.59",
-        "MSR 10 l.67",
+        "MSR 10 l.65",
         "MSR 17 l.43"
       ]
     },
@@ -1762,10 +1762,10 @@
       "motivation": "Passionnée de remèdes, extravertie ; escroque pour le profit mais fournit de vrais produits à ceux qu'elle apprécie ; refuse de céder au chantage et d'en dire plus.",
       "ref": [
         "MSR 08 l.31",
-        "MSR 12 l.45",
+        "MSR 12 l.43",
         "MSR 13 l.7",
-        "MSR 14 l.35",
-        "MSR 14 l.41",
+        "MSR 14 l.33",
+        "MSR 14 l.39",
         "MSR 17 l.91",
         "MSR 17 l.95"
       ]
@@ -1776,9 +1776,9 @@
       "role": "Fillette de dix ans cachée dans la cave ; témoin de l'enlèvement. Variante : complice des ravisseurs tendant une embuscade.",
       "motivation": "Aime beaucoup Elvyra et fera tout pour l'aider ; terrifiée. Variante : rancune contre Elvyra.",
       "ref": [
-        "MSR 12 l.31",
+        "MSR 12 l.29",
+        "MSR 12 l.35",
         "MSR 12 l.37",
-        "MSR 12 l.39",
         "MSR 17 l.61",
         "MSR 11 l.25"
       ]
@@ -1790,7 +1790,7 @@
       "motivation": "Faire chanter Elvyra pour obtenir des ingrédients rares d'un sort puissant ; se protège de tout désagrément. Variante : se sert de l'enlèvement comme appât pour les complices.",
       "ref": [
         "MSR 13 l.5",
-        "MSR 15 l.55",
+        "MSR 15 l.53",
         "MSR 11 l.27"
       ]
     },
@@ -1842,7 +1842,7 @@
         "MSR 14 l.9",
         "MSR 14 l.15",
         "MSR 14 l.17",
-        "MSR 14 l.33",
+        "MSR 14 l.31",
         "MSR 17 l.74"
       ]
     },
@@ -1853,8 +1853,8 @@
       "motivation": "Ne veulent pas la tuer (valeur pour leur maître) ; menacer pour fuir avec elle, se rendre s'ils ne peuvent gagner.",
       "ref": [
         "MSR 14 l.19",
+        "MSR 14 l.19",
         "MSR 14 l.21",
-        "MSR 14 l.23",
         "MSR 13 l.7"
       ]
     },
@@ -1864,7 +1864,7 @@
       "role": "Contact auquel Elvyra peut présenter un aventurier qualifié.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "MSR 14 l.41"
+        "MSR 14 l.39"
       ]
     },
     {
@@ -1873,9 +1873,9 @@
       "role": "Trois voyous de Kuftsos, travailleurs des quais, à retrouver et poursuivre.",
       "motivation": "Ont accompli un travail payé en espèces et se sont amusés ; disparaissent s'ils apprennent qu'on enquête sur eux.",
       "ref": [
-        "MSR 14 l.47",
-        "MSR 14 l.51",
-        "MSR 14 l.81"
+        "MSR 14 l.45",
+        "MSR 14 l.49",
+        "MSR 14 l.79"
       ]
     },
     {
@@ -1935,8 +1935,8 @@
       "ref": [
         "MSR 15 l.35",
         "MSR 15 l.37",
-        "MSR 15 l.43",
-        "MSR 15 l.47"
+        "MSR 15 l.41",
+        "MSR 15 l.45"
       ]
     },
     {
@@ -1945,7 +1945,7 @@
       "role": "Destinataires et signataire de la note Document 3.",
       "motivation": "Ne plus perdre la trace du magot du culte.",
       "ref": [
-        "MSR 15 l.49"
+        "MSR 15 l.47"
       ]
     },
     {
@@ -1954,8 +1954,8 @@
       "role": "Étudiant en médecine entrevu montant en diligence au départ d'Altdorf ; à recroiser.",
       "motivation": "Membre de la Couronne Rouge, envoyé à Grissenwald aider Etelka Herzen ; s'éclipse précipitamment.",
       "ref": [
-        "MSR 15 l.67",
-        "MSR 15 l.69"
+        "MSR 15 l.65",
+        "MSR 15 l.67"
       ]
     },
     {
@@ -2004,7 +2004,7 @@
       "role": "Indique la bonne direction pendant la poursuite de Bengt, Gurt et Willi.",
       "motivation": "Les voyous ont rarement beaucoup d'amis : personne ne sera contrarié s'ils prennent une raclée.",
       "ref": [
-        "MSR 14 l.79"
+        "MSR 14 l.77"
       ]
     },
     {
@@ -2013,7 +2013,7 @@
       "role": "Se souviennent de Kuftsos, qui ne passait pas inaperçu, sans savoir ce qui l'amenait.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "MSR 14 l.81"
+        "MSR 14 l.79"
       ]
     },
     {
@@ -2022,7 +2022,7 @@
       "role": "Exécutent ses représailles possibles contre les aventuriers.",
       "motivation": "Payés en espèces par des intermédiaires.",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     }
   ],
@@ -2132,15 +2132,15 @@
       "ref": [
         "MSR 12 l.25",
         "MSR 12 l.27",
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
       "id": "lieu14",
       "texte": "Maison d'Elvyra, D et E : deux chambres retournées",
       "ref": [
-        "MSR 12 l.47",
-        "MSR 12 l.49"
+        "MSR 12 l.45",
+        "MSR 12 l.47"
       ]
     },
     {
@@ -2172,7 +2172,7 @@
       "texte": "Grange rouge, extérieur : ruine presque envahie par les feuillages, portes rouges délavées et écaillées, tas de paille moisie sous le grenier à foin",
       "ref": [
         "MSR 14 l.5",
-        "MSR 14 l.23"
+        "MSR 14 l.21"
       ]
     },
     {
@@ -2189,23 +2189,23 @@
       "ref": [
         "MSR 14 l.7",
         "MSR 14 l.19",
-        "MSR 14 l.21"
+        "MSR 14 l.19"
       ]
     },
     {
       "id": "lieu21",
       "texte": "Lieu de formation auprès d'Elvyra à Weissbruck",
       "ref": [
-        "MSR 14 l.41"
+        "MSR 14 l.39"
       ]
     },
     {
       "id": "lieu22",
       "texte": "Quais, entrepôts et auberges de Weissbruck (recherche et poursuite des voyous de Kuftsos)",
       "ref": [
-        "MSR 14 l.47",
-        "MSR 14 l.53",
-        "MSR 14 l.81"
+        "MSR 14 l.45",
+        "MSR 14 l.51",
+        "MSR 14 l.79"
       ]
     },
     {
@@ -2250,15 +2250,15 @@
       "id": "lieu28",
       "texte": "Haltes de nuit du voyage, où l'on peut repérer et piéger les suiveurs",
       "ref": [
-        "MSR 15 l.41",
-        "MSR 15 l.43"
+        "MSR 15 l.39",
+        "MSR 15 l.41"
       ]
     },
     {
       "id": "lieu29",
       "texte": "Relais des Quatre Saisons près des quais d'Altdorf, vu depuis le bateau",
       "ref": [
-        "MSR 15 l.67"
+        "MSR 15 l.65"
       ]
     },
     {
@@ -2539,8 +2539,8 @@
       "ref": [
         "MSR 10 l.61",
         "MSR 10 l.63",
-        "MSR 10 l.67",
-        "MSR 10 l.71"
+        "MSR 10 l.65",
+        "MSR 10 l.69"
       ]
     },
     {
@@ -2595,7 +2595,7 @@
       "ref": [
         "MSR 12 l.13",
         "MSR 12 l.19",
-        "MSR 12 l.49"
+        "MSR 12 l.47"
       ]
     },
     {
@@ -2611,7 +2611,7 @@
       "texte": "Témoignage de Liza : prénom, travail chez Elvyra, visite des hommes, interdit du Joyeux Drille.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 12 l.37"
+        "MSR 12 l.35"
       ]
     },
     {
@@ -2619,8 +2619,8 @@
       "texte": "Témoignage de Liza : punition à la cave, cris, « l'emmener à la grange rouge », description des hommes.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 12 l.39",
-        "MSR 12 l.41"
+        "MSR 12 l.37",
+        "MSR 12 l.39"
       ]
     },
     {
@@ -2628,7 +2628,7 @@
       "texte": "Elvyra vend ses remèdes à moitié prix, ou se fâche si on s'est servi.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 12 l.45"
+        "MSR 12 l.43"
       ]
     },
     {
@@ -2687,8 +2687,8 @@
       "texte": "Menace des ravisseurs, dague sous la gorge d'Elvyra, et reddition.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 14 l.21",
-        "MSR 14 l.23"
+        "MSR 14 l.19",
+        "MSR 14 l.21"
       ]
     },
     {
@@ -2696,7 +2696,7 @@
       "texte": "Aveux des voyous : « On a été engagés par un homme grand... ».",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.31"
+        "MSR 14 l.29"
       ]
     },
     {
@@ -2704,7 +2704,7 @@
       "texte": "Fouille de la grange et paiement 5 CO plus 20 CO promis.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 14 l.33"
+        "MSR 14 l.31"
       ]
     },
     {
@@ -2712,7 +2712,7 @@
       "texte": "Réponse et remerciements d'Elvyra ; refus d'en dire plus.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 14 l.35"
+        "MSR 14 l.33"
       ]
     },
     {
@@ -2720,7 +2720,7 @@
       "texte": "Épilogue : Elvyra et Liza installées ailleurs sous de nouveaux noms au retour.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 14 l.37"
+        "MSR 14 l.35"
       ]
     },
     {
@@ -2728,7 +2728,7 @@
       "texte": "Proposition de formation Charlatan ou Apothicaire par Elvyra.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 14 l.41"
+        "MSR 14 l.39"
       ]
     },
     {
@@ -2736,8 +2736,8 @@
       "texte": "Rumeur Weissbruck-Altdorf : deux diligences en embuscade (le livre autorise à reformuler les rumeurs de cette liste).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.59",
-        "MSR 14 l.57"
+        "MSR 14 l.57",
+        "MSR 14 l.55"
       ]
     },
     {
@@ -2745,11 +2745,11 @@
       "texte": "Rumeur : Heinzdork chez le Grand Théogoniste, avec ses variantes sur Teufelfeuer.",
       "nature": "document-verbatim",
       "ref": [
+        "MSR 14 l.58",
+        "MSR 14 l.59",
         "MSR 14 l.60",
         "MSR 14 l.61",
-        "MSR 14 l.62",
-        "MSR 14 l.63",
-        "MSR 14 l.64"
+        "MSR 14 l.62"
       ]
     },
     {
@@ -2757,7 +2757,7 @@
       "texte": "Rumeur : l'Empereur absent et malade.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.65"
+        "MSR 14 l.63"
       ]
     },
     {
@@ -2765,7 +2765,7 @@
       "texte": "Rumeur : édit sur les mutants impopulaire.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.66"
+        "MSR 14 l.64"
       ]
     },
     {
@@ -2773,11 +2773,11 @@
       "texte": "Rumeur : le Prince héritier au château Reikguard, avec variantes.",
       "nature": "document-verbatim",
       "ref": [
+        "MSR 14 l.66",
+        "MSR 14 l.67",
         "MSR 14 l.68",
         "MSR 14 l.69",
-        "MSR 14 l.70",
-        "MSR 14 l.71",
-        "MSR 14 l.72"
+        "MSR 14 l.70"
       ]
     },
     {
@@ -2785,7 +2785,7 @@
       "texte": "Rumeur : corruption des patrouilleurs et collecteurs.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.73"
+        "MSR 14 l.71"
       ]
     },
     {
@@ -2793,7 +2793,7 @@
       "texte": "Rumeur : mort de Hergard von Tasseninck, hommes-bêtes à armes à feu.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.74"
+        "MSR 14 l.72"
       ]
     },
     {
@@ -2801,7 +2801,7 @@
       "texte": "Rumeur : le Grand Prince d'Ostland accuse Gustav von Krieglitz.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.75"
+        "MSR 14 l.73"
       ]
     },
     {
@@ -2809,7 +2809,7 @@
       "texte": "Rumeur : persécutés du Middenland, Loup Blanc et Chevaliers Panthères.",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.76"
+        "MSR 14 l.74"
       ]
     },
     {
@@ -2817,7 +2817,7 @@
       "texte": "Rumeur : eau-de-vie bretonnienne requalifiée « Produit du Sudenland ».",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.77"
+        "MSR 14 l.75"
       ]
     },
     {
@@ -2825,7 +2825,7 @@
       "texte": "Passant qui indique la direction des voyous.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 14 l.79"
+        "MSR 14 l.77"
       ]
     },
     {
@@ -2833,7 +2833,7 @@
       "texte": "Aveux des hommes de Kuftsos : « On a juste rempli notre mission... On s'est amusés et on a bien rigolé ».",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 14 l.81"
+        "MSR 14 l.79"
       ]
     },
     {
@@ -2890,7 +2890,7 @@
       "texte": "Description brève des adeptes repérés.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 15 l.43",
+        "MSR 15 l.41",
         "MSR 17 l.111"
       ]
     },
@@ -2899,8 +2899,8 @@
       "texte": "Document 3, note à Loorbeer et Kuhn signée l'Arch Lumen (« N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! »).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 15 l.49",
-        "MSR 15 l.45"
+        "MSR 15 l.47",
+        "MSR 15 l.43"
       ]
     },
     {
@@ -2908,8 +2908,8 @@
       "texte": "Poursuite vaine des ravisseurs à Altdorf si Elvyra n'a pas été sauvée ; représailles anonymes.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 15 l.53",
-        "MSR 15 l.55"
+        "MSR 15 l.51",
+        "MSR 15 l.53"
       ]
     },
     {
@@ -2917,7 +2917,7 @@
       "texte": "Visage familier : Heidlemann à la fenêtre de la diligence, nuage devant le soleil.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 15 l.67"
+        "MSR 15 l.65"
       ]
     },
     {
@@ -2956,7 +2956,7 @@
       "texte": "Fillette terrifiée cachée au milieu d'un amas de chiffons et de boîtes dans un coin de la cave.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 12 l.31"
+        "MSR 12 l.29"
       ]
     },
     {
@@ -2964,7 +2964,7 @@
       "texte": "Découverte de l'armoire pharmaceutique derrière un faux pan de mur, à la serrure très complexe.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
@@ -2972,7 +2972,7 @@
       "texte": "Poursuite des trois voyous autour et à travers des entrepôts et des auberges, en terrain connu pour eux.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 14 l.53"
+        "MSR 14 l.51"
       ]
     },
     {
@@ -3085,7 +3085,7 @@
       "difficulte": "Intermédiaire (+0)",
       "ref": [
         "MSR 10 l.63",
-        "MSR 10 l.65"
+        "MSR 10 l.63"
       ]
     },
     {
@@ -3185,7 +3185,7 @@
       "difficulte": "Très Difficile (-30)",
       "ref": [
         "MSR 12 l.27",
-        "MSR 12 l.29"
+        "MSR 12 l.27"
       ]
     },
     {
@@ -3194,7 +3194,7 @@
       "competence": "Sociabilité",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 12 l.31"
+        "MSR 12 l.29"
       ]
     },
     {
@@ -3203,8 +3203,8 @@
       "competence": "Sociabilité",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 12 l.31",
-        "MSR 12 l.35"
+        "MSR 12 l.29",
+        "MSR 12 l.33"
       ]
     },
     {
@@ -3213,7 +3213,7 @@
       "competence": "Initiative / Esquive",
       "difficulte": "Test opposé (+0)",
       "ref": [
-        "MSR 12 l.33"
+        "MSR 12 l.31"
       ]
     },
     {
@@ -3222,8 +3222,8 @@
       "competence": "Résistance",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 12 l.33",
-        "MSR 12 l.35"
+        "MSR 12 l.31",
+        "MSR 12 l.33"
       ]
     },
     {
@@ -3232,7 +3232,7 @@
       "competence": "Perception",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
@@ -3241,7 +3241,7 @@
       "competence": "Crochetage",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 12 l.43"
+        "MSR 12 l.41"
       ]
     },
     {
@@ -3304,7 +3304,7 @@
       "competence": "Sociabilité",
       "difficulte": "Accessible (+20) ; Intermédiaire (+0) ou plus difficile si les aventuriers sont insistants ou hostiles",
       "ref": [
-        "MSR 14 l.49"
+        "MSR 14 l.47"
       ]
     },
     {
@@ -3313,7 +3313,7 @@
       "competence": "Série de Tests de Poursuite (compétence non précisée)",
       "difficulte": "Non écrite",
       "ref": [
-        "MSR 14 l.53"
+        "MSR 14 l.51"
       ]
     },
     {
@@ -3332,7 +3332,7 @@
       "difficulte": "Intermédiaire (+0)",
       "ref": [
         "MSR 15 l.39",
-        "MSR 15 l.41"
+        "MSR 15 l.39"
       ]
     },
     {
@@ -3341,7 +3341,7 @@
       "competence": "Intelligence (adeptes)",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 15 l.43"
+        "MSR 15 l.41"
       ]
     },
     {
@@ -3420,7 +3420,7 @@
       "id": "renc8",
       "texte": "Liza dans la cave : la fillette tente de s'échapper et mord qui la tient (1 Blessure au bras). B 7, Trait Petit.",
       "ref": [
-        "MSR 12 l.33",
+        "MSR 12 l.31",
         "MSR 17 l.66",
         "MSR 17 l.70"
       ]
@@ -3432,8 +3432,8 @@
         "MSR 14 l.7",
         "MSR 14 l.9",
         "MSR 14 l.19",
-        "MSR 14 l.21",
-        "MSR 14 l.23"
+        "MSR 14 l.19",
+        "MSR 14 l.21"
       ]
     },
     {
@@ -3450,9 +3450,9 @@
       "id": "renc11",
       "texte": "Bengt, Gurt et Willi, les trois voyous engagés par Kuftsos : recherche et poursuite sur les quais, possible raclée.",
       "ref": [
-        "MSR 14 l.47",
-        "MSR 14 l.53",
-        "MSR 14 l.79"
+        "MSR 14 l.45",
+        "MSR 14 l.51",
+        "MSR 14 l.77"
       ]
     },
     {
@@ -3486,15 +3486,15 @@
       "texte": "Filature : deux adeptes de rang inférieur suivent les aventuriers nuit et jour ; les adeptes repérés évitent le combat ; tout adepte tué est remplacé.",
       "ref": [
         "MSR 15 l.37",
-        "MSR 15 l.43",
-        "MSR 15 l.47"
+        "MSR 15 l.41",
+        "MSR 15 l.45"
       ]
     },
     {
       "id": "renc16",
       "texte": "Représailles possibles d'Alberich Hollzauber si les aventuriers enquêtent à Altdorf : hommes de main, démon ou autres moyens (effectifs non écrits).",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     }
   ],
@@ -3567,29 +3567,29 @@
       "id": "rec10",
       "texte": "+10 aux Tests impliquant des bateaux pour les élèves de Josef qui réussissent.",
       "ref": [
-        "MSR 10 l.65"
+        "MSR 10 l.63"
       ]
     },
     {
       "id": "rec11",
       "texte": "Armoire d'Elvyra : 1d6 doses du remède ou de l'herbe cherché ; après son sauvetage, elle vend jusqu'à la moitié de ses réserves à 50 %.",
       "ref": [
-        "MSR 12 l.43",
-        "MSR 12 l.45"
+        "MSR 12 l.41",
+        "MSR 12 l.43"
       ]
     },
     {
       "id": "rec12",
       "texte": "Butin de la grange et des ravisseurs : flacons et bouteilles volés chez Elvyra, trois dagues, deux paires de coups-de-poing, 10 pistoles.",
       "ref": [
-        "MSR 14 l.33"
+        "MSR 14 l.31"
       ]
     },
     {
       "id": "rec13",
       "texte": "Elvyra sauvée forme au métier de Charlatan ou d'Apothicaire pour 100 PX de moins, présente au Médecin de la ville et peut procurer d'autres entraîneurs.",
       "ref": [
-        "MSR 14 l.41"
+        "MSR 14 l.39"
       ]
     },
     {
@@ -3603,7 +3603,7 @@
       "id": "rec15",
       "texte": "Relation : Renate Hausier propose son aide et rejoint le groupe si on l'invite.",
       "ref": [
-        "MSR 10 l.67",
+        "MSR 10 l.65",
         "MSR 17 l.43"
       ]
     },
@@ -3618,7 +3618,7 @@
       "id": "rec17",
       "texte": "Entraînement à Altdorf : avec les bonnes recommandations, presque toutes les Compétences, et des instructeurs pour tout changement de Carrière.",
       "ref": [
-        "MSR 15 l.59"
+        "MSR 15 l.57"
       ]
     }
   ],
@@ -3715,7 +3715,7 @@
       "sens": "lu",
       "portee": "chapitre",
       "ref": [
-        "MSR 14 l.47"
+        "MSR 14 l.45"
       ]
     },
     {
@@ -3734,7 +3734,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 15 l.67"
+        "MSR 15 l.65"
       ]
     },
     {
@@ -3792,8 +3792,8 @@
       "portee": "campagne",
       "ref": [
         "MSR 11 l.17",
-        "MSR 15 l.45",
-        "MSR 15 l.49"
+        "MSR 15 l.43",
+        "MSR 15 l.47"
       ]
     },
     {
@@ -3812,8 +3812,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 14 l.25",
-        "MSR 15 l.53"
+        "MSR 14 l.23",
+        "MSR 15 l.51"
       ]
     },
     {
@@ -3822,7 +3822,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 12 l.45"
+        "MSR 12 l.43"
       ]
     },
     {
@@ -3831,7 +3831,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 14 l.37"
+        "MSR 14 l.35"
       ]
     },
     {
@@ -3840,8 +3840,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 14 l.27",
-        "MSR 14 l.33"
+        "MSR 14 l.25",
+        "MSR 14 l.31"
       ]
     },
     {
@@ -3850,7 +3850,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 14 l.51"
+        "MSR 14 l.49"
       ]
     },
     {
@@ -3870,7 +3870,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 15 l.37",
-        "MSR 15 l.47"
+        "MSR 15 l.45"
       ]
     },
     {
@@ -3889,7 +3889,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 15 l.55"
+        "MSR 15 l.53"
       ]
     },
     {
@@ -3898,8 +3898,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 15 l.67",
-        "MSR 15 l.69"
+        "MSR 15 l.65",
+        "MSR 15 l.67"
       ]
     },
     {
@@ -3908,7 +3908,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 14 l.25",
+        "MSR 14 l.23",
         "MSR 80 l.85"
       ]
     },
@@ -3919,7 +3919,7 @@
       "portee": "campagne",
       "ref": [
         "MSR 10 l.63",
-        "MSR 10 l.65"
+        "MSR 10 l.63"
       ]
     }
   ],
@@ -3964,14 +3964,14 @@
       "id": "dur6",
       "texte": "Le sauvetage d'Elvyra ne devrait pas être très difficile ; en cas d'échec, elle est emmenée à Altdorf et disparaît.",
       "ref": [
-        "MSR 14 l.25"
+        "MSR 14 l.23"
       ]
     },
     {
       "id": "dur7",
       "texte": "La durée d'entraînement est au choix du MJ : par exemple une semaine, ou une disponibilité à la prochaine session de jeu.",
       "ref": [
-        "MSR 14 l.43"
+        "MSR 14 l.41"
       ]
     },
     {
@@ -3987,7 +3987,7 @@
       "texte": "Les aventuriers sont pressés par le temps à Altdorf : visite courte mais non tranquille ; s'attarder émousse l'urgence.",
       "ref": [
         "MSR 15 l.11",
-        "MSR 15 l.61"
+        "MSR 15 l.59"
       ]
     },
     {

@@ -36,7 +36,13 @@ import { garanti } from '../lib/garanti';
 import { ficheDeSequelle } from './sequellesDuTest';
 import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import type { CodexTarget } from './ruleRefs';
-import { armureOtee, effetsAgissants, passifsRecus, sequellesAgissantes } from './suspension';
+import {
+  armureOtee,
+  effetsAgissants,
+  passifsRecus,
+  traitsAgissants,
+  sequellesAgissantes,
+} from './suspension';
 import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
@@ -51,10 +57,6 @@ export interface SpellLike {
    *  entre parenthèses (`VDM 12 l.40`), gatée sur les Domaines que PRATIQUE le lanceur. */
   ritual?: { reduced?: RitualReduced };
   label: string;
-  /** ÉCOLE — libellé d'affichage hérité du Sort (`SpellData.ecole`) ; le discriminant moteur est `famille`. */
-  ecole: string;
-  /** Domaine/Vent (« Feu », « Ombres »…) ou culte — null pour les sorts génériques. */
-  subType?: string | null;
   /** Domaine de magie (`SpellData.domain`) — source RUNTIME des attributs de Domaine (LDB 48). */
   domain?: { id: string };
   /** Les Vents d'un Sort qui en réunit plusieurs. HEPG 37 l.5 */
@@ -204,7 +206,7 @@ type PenaliteNommee = CastPenalty & Pick<ModLine, 'ref'>;
 /** Les `castPenalty` passifs d'un Trait, d'une mutation, d'une séquelle ou d'un effet actif. MDG 34 l.56 ; VDM 69 l.229 */
 function passiveCastPenalties(c: Combatant, cat: Catalogue): PenaliteNommee[] {
   const sources: { label: string; ref?: CodexTarget; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
-    ...(c.traits ?? []).map((t) => {
+    ...traitsAgissants(c).map((t) => {
       const trait = garanti(entreeDe('traits', t.id, cat), t.id, 'Trait du lanceur');
       return { label: trait.label, ref: { category: 'traits', id: t.id }, ops: trait.passive ?? [] };
     }),
@@ -312,7 +314,7 @@ export function priestCult(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 function sourcesDePriere(c: Combatant, cat: Catalogue): { famille: 'beni' | 'invocation'; dieu?: string }[] {
   const portees = [
     ...featuresOf(c, cat).map(({ def, ctx }) => ({ famille: def.castingKind, dieu: ctx.spec })),
-    ...(c.traits ?? []).map((t) => ({ famille: entreeDe('traits', t.id, cat)?.capabilities?.castingKind, dieu: t.arg })),
+    ...traitsAgissants(c).map((t) => ({ famille: entreeDe('traits', t.id, cat)?.capabilities?.castingKind, dieu: t.arg })),
   ];
   return portees.flatMap(({ famille, dieu }) => (famille === 'beni' || famille === 'invocation' ? [{ famille, dieu }] : []));
 }
@@ -356,7 +358,7 @@ export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalog
  * aucun sniff d'espèce. ADE II 13 l.15 ; Salzenmund 59 l.95
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): CharKey {
-  const duTrait = (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities)
+  const duTrait = traitsAgissants(c).map((t) => entreeDe('traits', t.id, cat)?.capabilities)
     .find((k) => k?.castingChar && (!k.castingSkill || refCouvre(k.castingSkill, test.skill)));
   return duTrait?.castingChar ?? effectiveSkillCharKey(c, { skill: test.skill }, undefined, cat);
 }
@@ -404,7 +406,7 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
 function sorcierDuChaos(c: Combatant, cat: Catalogue): boolean {
   const talents = casterTalents(c, cat);
   return talents.some((t) => t.kind === 'chaos')
-    || ((talents.length > 0 || traitCapability(c.traits, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
+    || ((talents.length > 0 || traitCapability(c, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
 }
 
 /** Le malus d'armure de `c` au Test d'un Sort lancé dans le seul Domaine `domaine`, hors des matières que ce Domaine ignore

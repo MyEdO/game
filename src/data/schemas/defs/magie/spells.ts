@@ -99,10 +99,10 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Rubrique **Conséquences** (`VDM 12 l.33`) VERBATIM. */
   consequences: z.string().optional(),
   /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
-   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
+   *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.13 */
   beteEnHarmonie: ref('trait').optional(),
   /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
-   *  (`lierLaBete`). ADE3 70 l.23 */
+   *  (`lierLaBete`). ADE3 70 l.21 */
   niParBeteLiee: castingNumberModSchema.optional(),
   /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 12 l.181, l.370 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
@@ -157,10 +157,9 @@ const ritualSchema = nommerChamps(z.strictObject({
 /** Champs PROPRES d'une entrée de `spells.json` — l'enveloppe (id/label/desc/source/alsoIn/variants)
  *  est posée par `document()`. */
 const champs = {
-  /** VDM */
-  ecole: z.string(),
-  subType: z.string().nullable(),
   domain: ref('domain').optional(),
+  /** LDB 41 l.5 */
+  dieu: ref('god').optional(),
   /** LDB 47 l.307 ; VDM 11 l.5-7. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
@@ -260,12 +259,8 @@ const doc = document(
   famille,
   champs,
   {
-    ecole: {
-      label: 'École',
-      hint: 'Libellé d’école hérité, non normalisé (18 valeurs, casse double) — la famille de logique vit sur Famille de sort et Domaine',
-    },
-    subType: { label: 'Sous-type' },
     domain: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
+    dieu: { label: 'Dieu', hint: 'Celui qui accorde ce Miracle, ou dont les fidèles lancent ce Sort' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présent : seuls leurs membres apprennent ce Sort' },
     ventsDeMagie: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },

@@ -30,7 +30,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -89,11 +89,11 @@ const vehicule = (
 });
 
 function makeHero(id: string): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id, label: id, camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
+  });
 }
 
 type BetePossession = Extract<Possession, { nature: 'bete' }>;

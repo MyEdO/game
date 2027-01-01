@@ -774,7 +774,7 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
 
 /** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
  *  `inattaquable`). VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
-export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c)
+export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c, 'inattaquable', cat) || tempsSuspendu(c)
   || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion

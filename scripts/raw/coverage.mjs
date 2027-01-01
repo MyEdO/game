@@ -394,7 +394,7 @@ function rendu(rawDir = RAWDIR, lecteur = LECTEUR_DU_DISQUE) {
       const c = classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages, lecteur)
       // Un stub de découpe sort du registre — MAIS seulement s'il n'est cité par personne. Un stub
       // CITÉ par l'Atlas est une anomalie qui doit HURLER : ses réfs `ABBR NN l.X` pointent dans un
-      // fichier sans une ligne de source (mesuré : `LDB 06` « Classes », 6 réfs, fichier vide). Le
+      // fichier sans une ligne de source. Le
       // taire serait remplacer un masquage par un autre.
       if (chText && markerSplitStub(chText)) {
         if (c.total === 0) { lines2.push(`| ${nn} | *(artefact OCR)* | ➖ | |`); continue }

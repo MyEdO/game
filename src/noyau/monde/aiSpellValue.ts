@@ -9,6 +9,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { foisDeLInvocationAuLieu } from '../../engine/magicEnvironment';
 import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -305,8 +306,8 @@ function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
     }),
     auras: aurasDeLActeur(c, cat),
     passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] !== 'string'),
-    immunites: immunityTypes(c.traits, cat),
-    voit: traitSeesInDark(c.traits, cat),
+    immunites: immunityTypes(c, cat),
+    voit: traitSeesInDark(c, cat),
   };
 }
 
@@ -695,8 +696,7 @@ function valeurDeLInvoque(op: Extract<GameOp, { op: 'summon' }>, invoque: Combat
     .reduce((n, { poids, ops }) => n + poids * (!ops.some((o) => o.op.op === 'allegeance' && !o.duLanceur) ? venue : ops.some((o) => ordreUnique(o.op)) ? coup : fiche), 0);
 }
 
-/** Valeur d'une INVOCATION ≈ `count ×` celle de la créature invoquée (`valeurDeLInvoque`). Sa fiche sort de `spawnEnemy` (déterministe sans extras) ; une réf qui ne
- *  se résout pas vaut un proxy borné. */
+/** Valeur d'une INVOCATION ≈ `count ×` celle de la créature invoquée (`valeurDeLInvoque`) ; une réf qui ne se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const drs = drsAttendus(ctx);
   const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
@@ -704,7 +704,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);
-    return count * valeurDeLInvoque(op, c, caster, ctx, cat);
+    return count * foisDeLInvocationAuLieu(ctx.lieu?.duCorps(caster), c.traits, cat) * valeurDeLInvoque(op, c, caster, ctx, cat);
   } catch (e) {
     if (e instanceof RefIrresoluble) return venu(op) * count * 6;
     throw e;

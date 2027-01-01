@@ -1,3 +1,5 @@
+import { resolution } from '../engine/resolution.testkit';
+import { testDeclare } from '../engine/resolutionDActivite';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
@@ -13,7 +15,7 @@ import { composeRollLabel, effectiveTarget, stepDetail } from './libellesDeJet';
 import { libelleDuTeste } from './rollSeam';
 import { type RollRequest } from './jetMonte';
 import { testValue } from '../engine/skills';
-import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte } from '../engine/types';
+import { modificateurDeDifficulte } from '../engine/types';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -74,7 +76,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const hero = get().party.find((h) => h.id === cartographe.id)!;
     const test: RollRequest['test'] = { skill: { id: 'metier', spec: 'cartographe' } };
     const def = activityById('cartographie')!;
-    const difficulty = def.difficulty ?? 'complexe';
+    const difficulty = testDeclare(def)!.difficulty;
     const attendu = {
       id: `merActiviteCarte-${hero.id}`, kind: 'merActiviteCarte', actorId: hero.id,
       label: composeRollLabel(hero, 'Cartographie', test), difficulty, rollLabel: 'Métier (Cartographe)',
@@ -152,11 +154,11 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
 
   /**
    * Chemin GÉNÉRIQUE (`merActiviteGenerique`) : AUCUNE Activité de contexte 'mer' ne l'emprunte
-   * aujourd'hui (chaque entrée 'mer' d'`activities.json` a son résolveur), mais la donnée est éditable au
-   * Compendium. Le `def` étant un ARGUMENT du mint, il s'exerce avec une Activité 'mer' SANS résolveur
+   * aujourd'hui (chaque entrée 'mer' d'`activities.json` a son travail de mer), mais la donnée est éditable au
+   * Compendium. Le `def` étant un ARGUMENT du mint, il s'exerce avec une Activité 'mer' sans travail de mer
    * dérivée d'une entrée réelle d'`activities.json`, à DEUX compétences (le choix de la meilleure est exercé).
    */
-  const MER = activiteMer({ id: 'releve-des-cotes', label: 'Relevé des côtes', test: { skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'art', spec: 'cartographie' }, difficulty: 'intermediaire' }] } });
+  const MER = activiteMer({ id: 'releve-des-cotes', label: 'Relevé des côtes', resolution: resolution({ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'art', spec: 'cartographie' } }] }) });
 
   it('chemin GÉNÉRIQUE — le MINT rend la MÊME cible et la MÊME valeur que `travelActivitySpec`, et possède le héros', () => {
     const hero = get().party[0];
@@ -198,7 +200,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
     const actif = avecActiviteRecomposee(banc, def, () => buildSeaGenericStep(get, set, cible, def))!;
     expect(actif.target, 'le plafond se lève avec la règle').toBeGreaterThan(99);
     expect(actif.target, 'la cible est la valeur PLEINE : 80 Dex + 200 avances, Difficulté intermédiaire (+0)').toBe(280);
-    expect(actif.target).toBe(actif.base! + sommeMods(actif.mods) + modificateurDeDifficulte(def.difficulty ?? DIFFICULTE_PAR_DEFAUT, '4e'));
+    expect(actif.target).toBe(actif.base! + sommeMods(actif.mods) + modificateurDeDifficulte(testDeclare(def)!.difficulty, '4e'));
     expect(travelActivitySpec(cible, def)!.target, 'la même cible bornée par le constructeur').toBe(actif.target);
   });
 });

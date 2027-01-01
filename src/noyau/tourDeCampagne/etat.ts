@@ -2,7 +2,7 @@ import type { IdDeCompagnie, IdDeModeDeVoyage, IdDePossession, IdDeRoute } from 
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { ButDeCampagne } from '../../engine/journal';
+import type { ButDeCampagne } from '../../engine/butsDeCampagne';
 import type { IssueDuCamp } from '../../engine/toucheResolue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { Bande } from '../bandeDeRencontre';

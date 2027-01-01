@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { buildNightCascade } from './restFlow.testkit';
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -26,6 +27,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -102,7 +107,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([dormeur]);
     const { steps } = buildNightCascade(get, set, restPending([dormeur]), {
       fedDaily: 'offert',
-      extraContagion: [{ porteurId: dormeur.id, diseaseName: 'courante-galopante', difficulty: 'accessible' }],
+      extraContagion: [{ porteurId: dormeur.id, diseaseName: 'courante-de-test', difficulty: 'accessible' }],
     } as never);
 
     const contagion = jetDe(steps.find((s) => s.kind === 'contagion')!);
@@ -358,7 +363,7 @@ describe('Infirmerie / Activité — cibles montées par `rollLine` (#1153 L3)',
       id: 'act', skills: [{ id: 'ragot', advances: 20, characteristic: 'sociabilite' }] as never,
       conditions: [{ id: 'empoisonne', value: 1 }] as never,
     });
-    const activite: ActivityDef = { id: 'ragot-complexe', type: 'activities', label: 'Ragot', icon: 'navigation/activite', source: { book: 'livre-de-base', page: 1 }, contexts: ['interlude'], test: { skill: { id: 'ragot' }, difficulty: 'complexe' } };
+    const activite: ActivityDef = { id: 'ragot-complexe', type: 'activities', label: 'Ragot', icon: 'navigation/activite', source: { book: 'livre-de-base', page: 1 }, contexts: ['interlude'], resolution: resolution({ skill: { id: 'ragot' }, difficulty: 'complexe' }) };
     const pick = travelActivitySpec(h, activite)!;
     expect(pick.value).toBe(testValue(h, { skill: { id: 'ragot' } }));
     expect(pick.target).toBe(clampTarget(cibleDuTest(pick.value + modificateurDeDifficulte('complexe', '4e'))).target);

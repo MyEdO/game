@@ -65,6 +65,11 @@ export function folioGoverning(
   line: number,
 ): number | null;
 export function citedEntries(data: unknown, file: string): CitedEntry[];
+export function recopierLesFolios(
+  data: unknown,
+  file: string,
+  folioDe: (entree: Omit<CitedEntry, 'cite'> & { cite: string | null }) => number | undefined,
+): number;
 export function citeSonLivre(texte: unknown, abbr: string): boolean;
 export function entreesSansPreuve(
   data: unknown,

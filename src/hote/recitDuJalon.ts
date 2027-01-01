@@ -101,7 +101,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'cloture': return texteDeLaClotureDeTaverne(j);
         case 'arret':
           switch (j.cause) {
-            case 'sousLaTable': return t('journal.jalon.jeuDeTaverne.arret.sousLaTable', { nom: j.joueur.nom });
+            case 'sousLaTable': case 'effondrement': return t(`journal.jalon.jeuDeTaverne.arret.${j.cause}`, { nom: j.joueur.nom });
             case 'plusDeMiseur': return t('tavern.potPlusDeJoueurs');
             default: { const jamais: never = j; return jamais; }
           }
@@ -137,11 +137,14 @@ function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne
   const p = j.partie;
   let score: string;
   switch (p.forme) {
-    case 'pot': score = t('tavern.potFinal', { manches: rounds, mise: formatMoney(fromBrass(p.mise)), s: pluriel(rounds) }); break;
+    case 'pot': score = t('tavern.potFinal', {
+      manches: rounds, mise: formatMoney(fromBrass(p.mise)), s: pluriel(rounds),
+      soldes: listeEt(p.soldes.map(({ joueur, montant }) => t(montant > 0 ? 'tavern.potSoldeGagne' : montant < 0 ? 'tavern.potSoldePerd' : 'tavern.potSoldeNul', { who: joueur.nom, montant: formatMoney(fromBrass(Math.abs(montant))) }))),
+    }); break;
     case 'torchon': score = t('tavern.torchonFinal', { mien, sien, lancers: rounds, sm: pluriel(mien), sl: pluriel(rounds) }); break;
     case 'equipe': score = t('tavern.equipeFinal', { mien, sien, tours: rounds, sm: pluriel(mien), st: pluriel(rounds) }); break;
     case 'camps': case 'volee': {
-      const unite = uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
+      const unite = 'auxPoints' in p ? t('tavern.unitePoint', { s: pluriel(mien) }) : uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
       score = p.forme === 'camps'
         ? t('tavern.sideFinal', { mien, sien, tours: rounds, unite, st: pluriel(rounds) })
         : t('tavern.volleyFinal', { mien, sien, manches: rounds, unite, sm: pluriel(rounds) });

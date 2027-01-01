@@ -99,6 +99,7 @@ import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import { castAfterCrit } from '../../engine/testDeMagie';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
 import { adversaireDuSortAcquis, eprouverLeSortAcquis } from './sortDetourne';
+import { pousserLaTempete, surincantationDueALaTempete } from './tempeteDuSort';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';
 import { zoneNonPosee } from '../targetingHolder';
 import { aiDriven } from '../netOwnership';
@@ -530,7 +531,7 @@ function reglagesDeLEtape(get: Get, set: Set) {
       if (!pc || !e || !attaquant) return;
       const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
       const { attaque, cible, passe } = e.meta ?? {};
-      const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
+      const etape = etapeDeManoeuvre(get, attaquant, { attaque: garanti(attaque, e.id, 'manœuvre'), ...(typeof cible === 'string' ? { cible } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
       if (etape) poserLaCourante(get, set, etape);
     },
     effort: (n) => {
@@ -577,7 +578,7 @@ export function validationsDuCombat(get: Get, set: Set) {
 /** Valide l'incantation de l'étape courante. Les dés que son jet fait lancer passent devant elle, son jet encore ouvert
  *  (`desDuTestDus`, EDO 21 l.25). Ce qu'elle doit ensuite passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : les gardes de son Test (VDM 75 l.211), le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis ce dont une Tempête le gonfle (VDM 85 l.103), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();
@@ -599,7 +600,8 @@ function cloreLIncantation(get: Get, set: Set): void {
     : candidats.length ? () => pousserLeContreSort(get, set, candidats)
       : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
         : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
-          : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
+          : aboutit && surincantationDueALaTempete(get(), pc, lanceur, joue) ? () => pousserLaTempete(get, set, lanceur, joue)
+            : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);

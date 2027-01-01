@@ -1,6 +1,6 @@
 /**
  * LES RUMEURS DE COMMERCE (#7588) : la halle, le milieu, le Ragot d'auberge et la route y ouvrent les deux dés d'une
- * rumeur entendue, le lieu qu'elle désigne puis la rangée de sa table. MSRC 40 l.176 ; EDOC 053 l.27 ; Salzenmund 71 l.98-113
+ * rumeur entendue, le lieu qu'elle désigne puis la rangée de sa table. MSRC 40 l.174 ; EDOC 053 l.27 ; Salzenmund 71 l.98-113
  */
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -49,7 +49,7 @@ const sansRumeur = (auteur: Combatant): Applique => [entreeDeSansObjet(nomDe(aut
 
 /** `auteur` entend une rumeur de `table` pour la compagnie `porteur`, ailleurs qu'en `ici` : le dé du lieu, parmi ceux à
  *  marché de la carte que la compagnie connaît (`visiblePlaces`), puis celui de la rangée ; sans autre lieu, le constat
- *  qu'aucune rumeur neuve ne circule. MSRC 40 l.176 ; MyEdO/game#7023 */
+ *  qu'aucune rumeur neuve ne circule. MSRC 40 l.174 ; MyEdO/game#7023 */
 export function entendreUneRumeurDePrix(
   get: Get, set: Set, { auteur, porteur }: { auteur: Combatant; porteur: IdDeCompagnie }, ici: IdDeLieu | null, table: TableDeRumeurs = 'land-cargo.json',
 ): Applique {
@@ -74,7 +74,7 @@ function tirerLaRangee(get: Get, set: Set, auteur: Combatant, rumeurATirer: Rume
 
 /** La rumeur `rangee` de `table` sur le lieu `placeId`, une par sens qu'elle dit (`biensDeLaRumeur`), ajoutée à celles de sa
  *  compagnie : même table, même sens, même lieu et mêmes biens ne s'empilent pas. Rend les pistes, ou le constat qu'aucune
- *  n'est neuve. MSRC 40 l.176 ; Salzenmund 71 l.98-113 */
+ *  n'est neuve. MSRC 40 l.174 ; Salzenmund 71 l.98-113 */
 function retenirLaRumeur(get: Get, set: Set, auteur: Combatant, { porteur, table }: RumeurATirer, placeId: IdDeLieu, rangee: string): Applique {
   const { worldMap, catalogue: cat, gameTime } = get();
   const lieu = garanti(worldMap?.places.find((p) => p.id === placeId), placeId, 'lieu de la rumeur');

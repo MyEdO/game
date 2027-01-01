@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
@@ -32,15 +32,15 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * un Coup Critique). Le plancher des Tests opposés (« vous l'emportez avec au moins DR +1 ») reste dû.
  */
 const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'X', name: 'X', label: 'X', camp: 'groupe',
+  combattantDeTest({
+    id: 'X', label: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 /** Langue (Magick) du lanceur : Intelligence 30 + 15, la cible 45 de son jet posé. */
 const LANGUE_MAGICK_45 = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 } as const;

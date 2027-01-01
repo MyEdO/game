@@ -46,7 +46,8 @@ export const TABLES = {
     /** Sans effet quand le support a quitté le héros pendant son Test. VDM 74 l.26 */
     ecritureDeParchemin: (get, set, p, done) => {
       const cat = get().catalogue;
-      const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));
+      const { kind, meta } = garanti(p.outcome, 'ecritureDeParchemin', 'issue de l’écriture');
+      const heroId = garanti(meta?.heroId, kind, 'héros qui écrit'), uid = garanti(meta?.uid, kind, 'support'), spec = garanti(meta?.spellId, kind, 'Sort écrit'), ecrit = garanti(meta?.ecrit, kind, 'objet écrit');
       if (!done) return;
       const hero = garanti(membreParId(get(), heroId), heroId, 'héros du support');
       const source = { entite: { kind: 'objet', id: ecrit } } as const;

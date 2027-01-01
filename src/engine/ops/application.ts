@@ -93,7 +93,7 @@ export function ouvrirLApplication(target: Combatant, opsRecues: GameOp[], ctx: 
   const blessuresNullifiees = (source: SourceDeDegats): boolean =>
     !(ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) && incomingDamageNullified(target, source, cat);
   /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 83 l.159 */
-  const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
+  const malSansPrise = (): boolean => traitCapability(target, 'etatsDeSourceMagique', cat) && !subiDeMagie();
   /** Pose sur `c` le modificateur `n` de la réserve `attr` ; une baisse du maximum de Blessures n'emporte que les Points courants
    *  qui le dépassent. CRB 007 l.121 ; CRB 071 l.87 */
   const varierLAttribut = (c: Combatant, attr: Extract<GameOp, { op: 'attrMod' }>['attr'], n: number, duration: Duration, borne: Pick<ActiveEffect, 'finDeRencontre'> = {}): Applique => {

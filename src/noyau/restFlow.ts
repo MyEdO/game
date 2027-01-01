@@ -62,7 +62,7 @@ import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPenda
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Cloture } from './pendings/cloture';
 import { isRation } from '../engine/items/inventaire';
 import { rationsDeLaCale } from '../engine/provisions';
@@ -132,6 +132,8 @@ export interface NightEntry {
   actorId?: string;
   icon?: IconId;
   label: string;
+  /** Le rôle que nomme `label` est essentiel à son Test d'équipage. MDG 72 l.9-15 */
+  essentiel?: true;
   /** Le jet (base + mods = cible · d100 · DR). */
   d?: RollBreakdown;
   /** Issue / note du jet (« +7 PB », « jour 4/6 »), rédigée par l'hôte, entrées jointes par une espace. */
@@ -290,7 +292,7 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
       pousseSi(etapes, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
         rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind as GenreDEnjeu<'nuit'>, undefined, catalogue),
-        ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
+        ligne: { test }, meta: spec.meta }, catalogue));
     }, journee, catalogue, dehors(h) ? auCamp : undefined));
   }
   return { etapes, journal };
@@ -325,7 +327,7 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
  *  clé d'enjeu doit nommer pour que le renvoi descende à SA fiche (et non à l'intro du chapitre). */
 function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
-  return typeof meta?.symptom === 'string' ? meta.symptom : undefined;
+  return meta?.symptom;
 }
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
@@ -333,8 +335,8 @@ function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
  *  à la reprise de la cascade. Une Infection résorbée n'appelle plus de jet. */
 export function denouerLaPlaie(get: Get, set: Set, band: CascadeStep, row: BatchParticipant, hero: Combatant, ctx: { steps: CascadeStep[]; index: number }): ReturnType<NightRowApplier> {
   const cat = get().catalogue;
-  const jour = Number(row.meta?.day ?? band.meta?.day);
-  const fin = Number(row.meta?.dernierJour);
+  const jour = garanti(row.meta?.day ?? band.meta?.day, row.id, 'jour de la plaie');
+  const fin = garanti(row.meta?.dernierJour, row.id, 'dernier jour de l’infection');
   const echec = band.kind === 'infection-plaie' && !row.result!.success;
   const temps: DeferredUpkeepTest[] = [];
   const ouvrir = tempsALEntretien(differe(get, set, hero, jour, (test) => { temps.push(test); }, cat), cat);
@@ -395,7 +397,7 @@ export function deferredUpkeepSteps(
     // MSRC 55 l.74 ; LDB 20 l.170
     if (t.tirage) {
       pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
-        actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
+        actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } }));
       continue;
     }
     const st = monoStep({ id, kind: t.kind, actor: h, label: dataLabel(t.label),
@@ -404,14 +406,14 @@ export function deferredUpkeepSteps(
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
       difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
-      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
+      stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta) }, cat),
       // Ligne montée par le wrapper d'entretien (`entretien/tests.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: ligneReportee(t),
       teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.
-      meta: { ...t.meta, day: t.day } as CascadeStepMeta }, cat);
+      meta: { ...t.meta, day: t.day } }, cat);
     if (!st) continue;
     steps.push(st);
   }

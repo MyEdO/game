@@ -349,7 +349,7 @@ describe('un pont bas de la couche 0 contre un pont haut de la couche 1, 1,95 m 
   });
 
   it('un Grimpant passe d’un pas normal (LDB 85 l.160-162)', () => {
-    const traverse = traverseeDe({ traits: [{ id: 'grimpant' }] } as Combatant, false, CAT);
+    const traverse = traverseeDe(combattantDeTest({ traits: [{ id: 'grimpant' }] }), false, CAT);
     expect(reachable(scene, BAS0, 1, { blocked: new Set(), traverse }, CAT).get('7,6,1')).toBe(1);
     expect(reachable(scene, HAUT, 1, { blocked: new Set(), traverse }, CAT).get(tileKey(BAS0.x, BAS0.y, BAS0.z))).toBe(1);
     expect(reachable(scene, BAS0, 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);
@@ -411,7 +411,7 @@ describe.each([
   });
 
   it('un Grimpant passe d’un pas normal (LDB 85 l.160-162)', () => {
-    const traverse = traverseeDe({ traits: [{ id: 'grimpant' }] } as Combatant, false, CAT);
+    const traverse = traverseeDe(combattantDeTest({ traits: [{ id: 'grimpant' }] }), false, CAT);
     expect(reachable(scene, BAS, 1, { blocked: new Set(), traverse }, CAT).get('7,6,1')).toBe(1);
     expect(reachable(scene, HAUT, 1, { blocked: new Set(), traverse }, CAT).get('7,5,1')).toBe(1);
     expect(reachable(scene, BAS, 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);

@@ -1,4 +1,4 @@
-/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.72, EDO 80 l.3-17 */
+/** Jouer un moyen d'ouverture (`moyensDOuverture`) sur une porte ou un contenant que ses verrous tiennent fermé. LDB 09 l.168-176 ; CRB 027 l.144-170 ; EDO 79 l.70, EDO 80 l.3-17 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -48,7 +48,7 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
   if (moyen === 'graveur') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDuGraveur(scene, tenu.p, porteurs)));
   if (moyen === 'force') {
     const { BE, B } = solidite(scene, tenu, cat);
-    return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), doorBE: BE, doorB: B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
+    return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), BE, B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
   }
   const { rang, test } = garanti(aCrocheter(scene, tenu.p, cat), cle, 'serrure crochetée');
   const { ou, label, drCible, skill, difficulty } = test;
@@ -73,7 +73,7 @@ export const TABLES = {
     crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
-      const tenu = scene && fermetureDe(scene, String(cle), catalogue);
+      const tenu = scene && fermetureDe(scene, garanti(cle, p.outcome?.kind, 'fermeture à crocheter'), catalogue);
       const serrure = tenu && aCrocheter(scene, tenu.p, catalogue);
       if (!serrure) return;
       if (done) poser(set, defaireLesVerrous(scene, tenu.p, [serrure.rang]));

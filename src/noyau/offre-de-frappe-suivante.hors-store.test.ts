@@ -16,7 +16,7 @@ import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { coupFerme, champTenu } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
@@ -27,6 +27,7 @@ import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { incantationOrpheline } from './etapeDIncantation';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,11 +35,11 @@ const g = (): JeuDuNoyau => banc.getState();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
     weapons: [epee], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 /** Une touche d'un plus grand : elle ouvre le balayage (LDB 85 l.362). */
-const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
+const touche = (): AttackResult => (naitreLaTouche({ cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 }, 'gardee'));
 
 /** Héros Énorme à Assaut féroce (LDB 10 l.72) au contact de trois ennemis ; `gmSeat` : le siège qui tient les ennemis. */
 function monte(gmSeat: number | undefined): Combatant {

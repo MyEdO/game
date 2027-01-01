@@ -312,7 +312,7 @@ const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
 /** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
- *  allégeance n'a pas de conducteur en action. ZI 44 l.55 */
+ *  allégeance n'a pas de conducteur en action. ZI 44 l.53 */
 function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
   if (!allegeance) return c;
@@ -657,8 +657,6 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fouillerLaPiece: null,
   jouerAction: null,
   tenterLeTest: (_s, args) => [idArg(args[2])],
-  avancerDUnPas: null,
-  pivoterLeGroupe: null,
   designerLeMeneur: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
   repartirLaCharge: null,
@@ -681,6 +679,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   desarmerLeNavire: null,
   monterLaPiece: null,
   reparerParLeGroupe: null,
+  reparerAvecLEquipage: null,
   reparerEnRoute: null,
   carenerLeNavire: null,
   installerLAmelioration: null,

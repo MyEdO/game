@@ -2,8 +2,6 @@
 
 # <span id="page-78-0" data-folio="78"></span>Pour étoffer un peu
 
-*(Page 79 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*
-
 # **Démarrer l'Aventure**
 
 Le début de *Cœur de Verre* suppose que les Personnages se sont déjà taillé une réputation : dame Emmanuelle Nacht les considère comme des agents compétents, assez pour leur confier une affaire sensible. Heureusement, le réseau d'espionnage de dame Nacht est fort étendu : cette réputation peut donc être facilement expliquée par des rumeurs qui lui seraient parvenues concernant les actes passés des Personnages. Cependant, si cette explication ne convient pas, vous pourriez à la place recourir à l'une des alternatives suivantes pour démarrer l'aventure :

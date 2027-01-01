@@ -112,8 +112,7 @@ function lancerLaPiece(face: 1 | 2): void {
 function trancher(kind: string, cle: string): void {
   const cur = courant();
   expect(cur?.kind, `le choix « ${kind} » est ouvert`).toBe(kind);
-  get().jetRegler('cascade', 'choix', cle, cur!.id);
-  get().jetValider('cascade');
+  avanceEtapeCascade(get, undefined, () => cle);
 }
 
 /** SAISIT le nombre de l'étape « quantité » ouverte (gain libre, l.97), et le commit. */
@@ -374,6 +373,19 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     expect(courant()?.id, 'la même étape reste ouverte').toBe(gain?.id);
   });
 
+  it('Tireur d’élite : le dé des unités se lit à un près, au choix du lanceur (NADJ 62 l.9)', () => {
+    const gainsOfferts = (talents: Combatant['talents']) => {
+      const a = seul();
+      banc.setState({ party: [{ ...a, talents }] });
+      get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'profil', id: 'humain' } });
+      lancerLaPiece(1);
+      poseLancer(12, 2);
+      return courant()?.options?.map((o) => Number(o.key)).sort((x, y) => x - y);
+    };
+    expect(gainsOfferts([])).toEqual([1, 2, 10, 20]);
+    expect(gainsOfferts([{ talentId: 'tireur-d-elite', times: 1 }])).toEqual([1, 2, 3, 10, 20, 30]);
+  });
+
   it('un ÉCHEC CRITIQUE ne marque rien, là où un échec simple marque son dé des unités', () => {
     aDeuxDoigts(0);
     poseLancer(99, -3); // 99 : double sur un échec = Échec critique
@@ -396,6 +408,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
   it('le score du camp est sa MEILLEURE boule, jamais la somme des trois', () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'humain' } });
+    trancher('taverneFormule', 'simple');
     poseLancer(12, 2);
     poseLancer(13, 5);
     expect(volley().gains.joueur).toEqual([2, 5]);
@@ -407,6 +420,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
   it('une boule RATÉE est hors-jeu (elle ne compte pas), et le DR est plafonné à 6', () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'humain' } });
+    trancher('taverneFormule', 'simple');
     poseLancer(99, -4); // hors-jeu
     poseLancer(12, 9); // DR brut 9 : le plafond mord
     expect(volley().gains.joueur).toEqual([0, 6]);
@@ -428,6 +442,46 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     expect(res.resultat.dr.joueur).toBeGreaterThanOrEqual(0);
     expect(res.resultat.dr.joueur).toBeLessThanOrEqual(6);
     expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
+  });
+
+  /** Une partie de boules à la formule `formule`, l'adversaire ayant déjà lancé ses boules à `adverses` DR. */
+  function apresLAdversaire(formule: 'simple' | 'points', adverses: number[]): void {
+    const a = seul();
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'humain' } });
+    trancher('taverneFormule', formule);
+    const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
+    banc.setState({ sequence: { ...seq, chargeUtile: { ...seq.chargeUtile, volley: { seat: 0, jet: 1, manche: 1, gains: { adversaire: adverses } } } } });
+  }
+
+  it('une boule dépense ses DR pour écarter celle qu’elle atteint ; ce qui reste compte (NADJ 59 l.7)', () => {
+    apresLAdversaire('simple', [4, 6, 0]);
+    poseLancer(12, 5);
+    expect(courant()?.options?.map((o) => o.key), 'la boule à 6 DR dépasse les 5 obtenus, celle à 0 est hors-jeu').toEqual(['garder', '4']);
+    trancher('taverneEcartage', '4');
+    expect(courant()?.quantity).toMatchObject({ min: 1, max: 4 });
+    saisir('taverneEcartageDR', 3);
+    expect(volley().gains).toEqual({ adversaire: [1, 6, 0], joueur: [2] });
+  });
+
+  it('garder ses DR laisse les boules adverses en place', () => {
+    apresLAdversaire('simple', [4]);
+    poseLancer(12, 5);
+    trancher('taverneEcartage', 'garder');
+    expect(volley().gains).toEqual({ adversaire: [4], joueur: [5] });
+  });
+
+  it('aux points, chaque boule au-dessus de la meilleure adverse en marque un, sur trois manches (NADJ 59 l.7)', () => {
+    apresLAdversaire('points', [3, 1]);
+    for (const dr of [5, 2, 4]) {
+      poseLancer(12, dr);
+      while (courant()?.kind === 'taverneEcartage') trancher('taverneEcartage', 'garder');
+    }
+    expect(get().sequence?.cumuls.joueur ?? 0, 'la manche se compte quand les deux camps ont lancé').toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get);
+    const { resultat, partie } = get().tavernGames!.result!;
+    expect(partie).toEqual({ forme: 'volee', auxPoints: true });
+    expect(resultat.dr.joueur).toBeLessThanOrEqual(9);
+    expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toContain('point');
   });
 });
 
@@ -552,6 +606,15 @@ describe('Plafond de DR et départage — les deux juges', () => {
     expect(sans.winner).toBe('joueur');
   });
 
+  /** Une manche simple de boules, les six à 4 DR, sans qu'aucune soit écartée : les deux camps à égalité. */
+  function lancerSixBoules(): void {
+    trancher('taverneFormule', 'simple');
+    for (let i = 0; i < 6; i++) {
+      poseLancer(12, 4);
+      if (i > 2) trancher('taverneEcartage', 'garder');
+    }
+  }
+
   /** Une volée n'oppose pas deux jets mais deux SCORES : à égalité, c'est le départage DÉCLARÉ qui
    *  tranche (famille 1bis) — sans quoi un jeu de lancers N+1 verrait son `tieBreak` ignoré. */
   it('à SCORE ÉGAL, la volée passe par le départage DÉCLARÉ (jamais une égalité recodée)', () => {
@@ -560,7 +623,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'heros', id: b.id } });
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, tieBreak: cleDeFixture('test-le-defiant-gagne') } } });
-    for (let i = 0; i < 6; i++) poseLancer(12, 4); // six boules à 4 DR : les deux camps à égalité
+    lancerSixBoules();
     const res = get().tavernGames!.result!;
     expect([res.resultat.dr.joueur, res.resultat.dr.adversaire], 'même score des deux côtés').toEqual([4, 4]);
     expect(res.resultat.winner, 'le départage déclaré tranche l’égalité').toBe('joueur');
@@ -570,7 +633,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as Combatant[];
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'heros', id: b.id } });
-    for (let i = 0; i < 6; i++) poseLancer(12, 4);
+    lancerSixBoules();
     expect(get().tavernGames!.result!.resultat.winner).toBe('egalite');
   });
 });

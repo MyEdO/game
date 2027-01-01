@@ -99,7 +99,7 @@ describe('la cargaison d’une compagnie', () => {
     expect(livraisonDe(undefined)).toBeUndefined();
   });
 
-  it('sans rien à livrer ni lot, aucune ; les lots d’un chariot valent leur prix de base (MSRC 40 l.140)', () => {
+  it('sans rien à livrer ni lot, aucune ; les lots d’un chariot valent leur prix de base (MSRC 40 l.138)', () => {
     const id = ouvrir();
     expect(cargaisonDe(g(), id)).toBeNull();
     banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, cargo: [{ uid: 'l', cargoId: 'metal', enc: 20, basePriceGold: 0.8 }] })) }));
@@ -215,7 +215,7 @@ describe('le négoce d’une compagnie de l’IA', () => {
     expect(lieuxDuNegoce(g(), pauvres, HALLE, LIEUX, gratuit), 'sans de quoi payer le lot minimal').toEqual([]);
   });
 
-  it('son navire à quai est une cale : il se charge comme un chariot, et ne mène ses lots que par l’eau (MSRC 40 l.124-156 ; MDG 54 l.21-37)', () => {
+  it('son navire à quai est une cale : il se charge comme un chariot, et ne mène ses lots que par l’eau (MSRC 40 l.122-154 ; MDG 54 l.21-37)', () => {
     const id = ouvrir();
     const mer = { id: 'mer', voie: { id: 'maritime' }, modes: ['mer'] }, piste = { id: 'piste', modes: ['pied'] };
     const aQuai = (lieu: string) => banc.setState({ possessions: [{ uid: 'nef', ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest(lieu) } }, items: [] }] });
@@ -249,7 +249,7 @@ describe('le négoce d’une compagnie de l’IA', () => {
     expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, gratuit)).toEqual([FLORISSANT]);
   });
 
-  it('à la halle, elle charge son chariot et paie ; au Florissant, elle vend tout au-dessus de son achat, sans toucher à la bourse du groupe (MSRC 40 l.124-156)', () => {
+  it('à la halle, elle charge son chariot et paie ; au Florissant, elle vend tout au-dessus de son achat, sans toucher à la bourse du groupe (MSRC 40 l.122-154)', () => {
     const id = ouvrir();
     const groupe = toBrass(totalDesBourses(g().party));
     const depart = bourse(id);

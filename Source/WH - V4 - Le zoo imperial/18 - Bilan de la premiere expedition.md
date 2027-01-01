@@ -28,7 +28,7 @@ La suite de notre voyage de retour vers Altdorf fut longue, mais sans histoire. 
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 5   | 50  | 30  | 45  | 50  | 30  | 50  | 20  | 10  | 40  | 10  | 23  |
 
-**Compétences :** Discrétion (Rurale) 60 (+5 DR grâce à Furtif )
+**Compétences :** Discrétion (Rurale) 60 (+5 DR grâce à Furtif)
 
 **Traits :** Corruption (Modérée), Corruption mentale (Totalement déséquilibré et 2 autres lancers), Endurant, Furtif, Mutation 3, Peur 2, Rage, Redoutable, Vision nocturne
 

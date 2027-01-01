@@ -9,18 +9,18 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { ligneDeValeur, refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDeVisibilite, refDuDegre } from '../engine/ciel';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
- * (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76) et la visibilité (MDG 63 l.74-83), sommés sous le plafond (LDB 14 l.93).
+ * (EDOC 052 l.29, l.33, l.78 ; LDB 14 l.76) et la visibilité (MDG 63 l.74-83), sommés sous le plafond (LDB 14 l.93).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, advantage: elanFixe(0),
      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
+     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 const scene = (over: Partial<Scene> = {}): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'exterieur', metresPerTile: 2,
      layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], ...over }) as unknown as Scene;
@@ -62,7 +62,7 @@ describe('Exemple RAW LDB 14 l.93 — « le Test devient simplement Très Diffic
   });
 });
 
-describe('Temps du lieu au tir et en mêlée (EDOC 052 l.31, l.35, l.80 ; LDB 14 l.76)', () => {
+describe('Temps du lieu au tir et en mêlée (EDOC 052 l.29, l.33, l.78 ; LDB 14 l.76)', () => {
   it('une scène de pluie sous un jour de pluie diluvienne ne compte qu’UN temps au tir : celui du jour', () => {
     const { env } = envDe({ scene: scene({ meteo: { temps: { id: 'pluie' } } }), travelPlan: voyageSous('pluie-diluvienne') });
     expect(negatives(env)).toEqual([[refDeRegle('tir-sous-la-pluie-diluvienne'), ligneDeValeur('tir-sous-la-pluie-diluvienne', 'pluie-diluvienne', undefined, CAT)!.value]]);
@@ -70,10 +70,10 @@ describe('Temps du lieu au tir et en mêlée (EDOC 052 l.31, l.35, l.80 ; LDB 14
   it('pluie authorée hors voyage → son modificateur de tir', () => {
     expect(negatives(envDe({ scene: scene({ meteo: { temps: { id: 'pluie' } } }) }).env)).toEqual([[refDeRegle('tir-sous-la-pluie'), ligneDeValeur('tir-sous-la-pluie', 'pluie', undefined, CAT)!.value]]);
   });
-  it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.35 ne règle que le tir)', () => {
+  it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.33 ne règle que le tir)', () => {
     expect(negatives(envDe({ scene: scene({ meteo: { temps: { id: 'pluie-diluvienne' } } }), weapon: sword }).env)).toEqual([]);
   });
-  it('blizzard : tir impossible (EDOC 052 l.80), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
+  it('blizzard : tir impossible (EDOC 052 l.78), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
     const blizzard = scene({ meteo: { temps: { id: 'blizzard' } } });
     expect(envDe({ scene: blizzard }).blocked).toBe('temps');
     expect(negatives(envDe({ scene: blizzard, weapon: sword }).env)).toEqual([[refDeRegle('climat-extreme'), ligneDeValeur('climat-extreme', 'climat-extreme', undefined, CAT)!.value]]);

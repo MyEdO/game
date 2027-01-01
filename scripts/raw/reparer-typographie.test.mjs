@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
+import { sitesComposeSoude, sitesEspaceDeTrop, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { livreExtraitDe } from './_lib.mjs'
 import {
@@ -148,6 +148,24 @@ test('du site relevé au geste : chaque ligne du rapport rend son geste, l’esp
     if (geste) lignes[s.ligne - 1] = reecrire(lignes[s.ligne - 1], [geste])
   }
   assert.equal(lignes.join('\n'), ['<span id="page-3-0"></span>Le garde dort là ! Il ronfle.', 'Le **Veilleur** : il veille ;tard.'].join('\n'))
+})
+
+test('espace de trop : ôtée si le PDF n’en imprime pas ou coupe la ligne là, gardée s’il l’imprime, indécise si ses signes diffèrent', () => {
+  const md = ['<span id="page-3-0"></span>**Le garde** , dit-il, dort là.', "La nuit de l' homme (celle ) passe.", 'Le veilleur , las, attend enfin.'].join('\n')
+  const sites = sitesEspaceDeTrop(md).map((s) => ({ ...s, fichier: 'livre/01 - Garde.md', famille: 'espace-de-trop', garde: true, texteFichier: md }))
+  const ligneDuPdf = (y0, texte, signes = []) => ({ page: 4, y0, texte, signes: signes.map(([i, signe, cotes]) => ({ i, signe, corps: 10, gauche: null, droite: null, ...cotes })) })
+  const pdf = [
+    ligneDuPdf(500, 'Le garde, dit-il, dort là.', [[8, ',', { gauche: { voisin: 'e', espace: false, ecart: 1.3 } }]]),
+    ligneDuPdf(480, 'La nuit de l’'),
+    ligneDuPdf(460, 'homme (celle ) passe.', [[13, ')', { gauche: { voisin: 'e', espace: true, ecart: 1.5 } }]]),
+    ligneDuPdf(440, 'Le veilleur ; las, attend enfin.'),
+  ]
+  const rapport = trancher('livre', null, { sites, pagesL: new Map([[3, pdf]]), ecartsDe: () => pdf })
+  assert.deepEqual(rapport.map((s) => [s.ligne, s.page, s.verdict]), [[1, 4, 'colle'], [2, 4, 'colle'], [2, 4, 'espace'], [3, 4, 'indecis']])
+  const lignes = md.split('\n')
+  for (const s of rapport) if (gesteDe(s)) lignes[s.ligne - 1] = reecrire(lignes[s.ligne - 1], [gesteDe(s)])
+  assert.deepEqual(lignes.slice(0, 2), ['<span id="page-3-0"></span>**Le garde**, dit-il, dort là.', "La nuit de l'homme (celle ) passe."])
+  assert.equal(infidelite(md, lignes.join('\n'), { espaces: -2, traits: 0 }), null)
 })
 
 test('ancre d’une ligne de table : les suites d’espaces s’écrivent ` {n}` et l’ancre ne désigne qu’elle', () => {

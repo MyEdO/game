@@ -22,7 +22,7 @@ import type { EffectSource } from './lignesDeModificateur';
  *  `damageString` ; remplace la chaîne « +BF+4 » re-parsée par regex au runtime. */
 export type WeaponDamageSpec =
   | { literal: string }
-  /** Dégâts « – » imprimés : une touche sans prise (`SansPrise` 'sans-degats'). LDB 62 l.76 ; AA 78 l.58 ; #4202. */
+  /** Dégâts « – » imprimés : une touche sans prise (`SansPrise` 'sans-degats'). LDB 62 l.76 ; AA 78 l.56 ; #4202. */
   | { aucun: true }
   | { plusBF: boolean; flat: number; bare?: true; bfInclus?: true; talentsInclus?: number };
 
@@ -115,7 +115,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
   qualities: QualityInstance[];
-  /** AA 48 l.59-67 ; ADE I 41 l.82 */
+  /** AA 48 l.57-65 ; ADE I 41 l.82 */
   atoutOptionnel?: string;
   /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
   critiqueChoisi?: true;
@@ -139,7 +139,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
   /** Groupe de Projectiles qui OPÈRE une arme de siège (`WeaponGroupData.id` : arbalete/catapulte/ingenierie/
-   *  poudre-noire, AA 78 l.44-59) quand `subType` porte la catégorie de catalogue (« armes-de-siege »).
+   *  poudre-noire, AA 78 l.42-57) quand `subType` porte la catégorie de catalogue (« armes-de-siege »).
    *  Résolu par `acceptableSpecs` (`groupeDeLArme`) → Spé de tir du chef ET décompte d'équipage
    *  (servants à la bonne Projectiles, AA 79 l.5). Absent = `subType` EST le Groupe (armes normales). */
   weaponGroup?: string;
@@ -161,7 +161,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
    *  engine/qualities/dispatch). VDM 33 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Passifs d'ARME portés en DONNÉE par le catalogue (`TrappingData.passifDArme`), lus au MÊME point
-   *  (`weaponPassiveOps`). ZI 44 l.61 */
+   *  (`weaponPassiveOps`). ZI 44 l.59 */
   passifDArme?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
   /** Qualités NEUTRALISÉES sur cette arme par id (altération `augmentWeapon.removeQualities`) — retirées
    *  APRÈS la fusion des qualités de FAMILLE (`resolveQualities`), qui sont sur le même plan RAW. */
@@ -292,7 +292,7 @@ export interface WeaponEnchant {
   suppressEnchants?: boolean;
   /** Son premier Dégât détruit l'objet. VDM 33 l.179 */
   fragile?: true;
-  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`rangerLesObjets`). LRCC 23 l.449 */
+  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`rangerLesObjets`). LRCC 23 l.447 */
   passager?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 33 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
@@ -391,7 +391,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   usagesDePouvoir?: Record<string, number[]>;
   /** CET exemplaire a donné ses Points de Chance depuis le début de la séance (`synchroniserLaChanceDesObjets`). DPG 34 l.207 */
   chanceDonnee?: boolean;
-  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
+  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.150 */
   dosesPrises?: number;
   /** Les effets durables que porte CET exemplaire (`effetDurable.objet`, `objetVise`). TOS 20 l.9 ; VDM 12 l.340 */
   effetsDurables?: EffetDurableId[];
@@ -430,7 +430,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
    *  (`purgeClockEffects`). ADE II 21 l.347 */
   premierDegatDuJour?: true;
-  /** L'arme a perdu ses effets à la touche : sa prochaine attaque la brise (`epuisement` de sa fiche). ZI 48 l.31 */
+  /** L'arme a perdu ses effets à la touche : sa prochaine attaque la brise (`epuisement` de sa fiche). ZI 48 l.29 */
   epuisee?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
@@ -494,7 +494,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
    *  tête de `c.weapons` par recomputeLoadout) et retiré à l'expiration du Sort. */
   conjured?: boolean;
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
-   *  `synchroniserLesPiecesRecoltees`. ZI 46 l.123-135 */
+   *  `synchroniserLesPiecesRecoltees`. ZI 46 l.121-133 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
   /** Une préparation : la minute où elle fut faite, l'état du composant dont elle le fut (ZI 47 l.15-33), l'issue du Test qui l'a
    *  faite, que lit son usage (`flowDUsage`, CRB 031 l.50, l.54, l.72-83), et d'une cuvée brassée ses DR et sa voie

@@ -20,11 +20,9 @@ Bien qu'elle soit proche d'Hoffmann, Büffa a beaucoup de motifs de se débarras
 
 ### **Wilhelm « Grand Willi » Docker.**
 
-Le rival de longue date d'Hoffmann et son successeur au sein de la Guilde des Débardeurs (voir **Ubersreik**, page 26). Il est à l'origine de la descente qui a conduit à l'emprisonnement d'Hoffmann, et exploite maintenant sa disparition à des fins politiques, en clamant être de ses meilleurs amis. Il est également responsable de la campagne de libération d'Hoffmann ! La haine du Grand Willi pour le clan Havrebas 
+Le rival de longue date d'Hoffmann et son successeur au sein de la Guilde des Débardeurs (voir **Ubersreik**, page 26). Il est à l'origine de la descente qui a conduit à l'emprisonnement d'Hoffmann, et exploite maintenant sa disparition à des fins politiques, en clamant être de ses meilleurs amis. Il est également responsable de la campagne de libération d'Hoffmann ! La haine du Grand Willi pour le clan Havrebas est légendaire. Il s'est vanté à plusieurs reprises à qui voulait l'entendre qu'il provoquerait leur chute, quel que soit le prix à payer.
 
-<span id="page-32-0" data-folio="33"></span>est légendaire. Il s'est vanté à plusieurs reprises à qui voulait l'entendre qu'il provoquerait leur chute, quel que soit le prix à payer.
-
-### **Général von Dabernick**
+### <span id="page-32-0" data-folio="33"></span>**Général von Dabernick**
 
 Le commandant des Altdorfers qui se sont emparés de Roche Noire (voir **Ubersreik**, page 19) et occupent la ville à l'heure actuelle. Sa position à Ubersreik a été mise à mal par l'influence politique d'Hoffmann. Le général, sans être un politicien, est assez malin pour se rendre compte des dégâts que peut lui occasionner cette disparition. Il est actuellement en train de batailler en coulisses avec Wilhelm « Grand Willi » Docker, qu'il prenait pour un allié (et qu'il a aidé à prendre la tête de la Guilde des Débardeurs).
 
@@ -38,4 +36,4 @@ Un agitateur qui exerce du côté de Sprichstumpf (voir **Ubersreik**, page 34),
 
 #### **Cluedo**
 
-Alors, qui est le coupable ? Et où est Hoffmann ? C'est à vous de choisir. Le graf Sigismund s'est-il décidé à retirer l'épine de son pied ? Le général l'a-t-il liquidé pour mettre fin à ses ambitions politiques, et utilise-t-il l'enquête comme écran de fumée ? Le Grand Willi essaie-t-il d'avoir le beurre et l'argent du beurre ? Ou d'anciennes fréquentations douteuses sontelles venues réclamer leur dû ? Hoffmann semble avoir bien plus d'ennemis qu'il n'y paraît…
+Alors, qui est le coupable ? Et où est Hoffmann ? C'est à vous de choisir. Le graf Sigismund s'est-il décidé à retirer l'épine de son pied ? Le général l'a-t-il liquidé pour mettre fin à ses ambitions politiques, et utilise-t-il l'enquête comme écran de fumée ? Le Grand Willi essaie-t-il d'avoir le beurre et l'argent du beurre ? Ou d'anciennes fréquentations douteuses sont-elles venues réclamer leur dû ? Hoffmann semble avoir bien plus d'ennemis qu'il n'y paraît…

@@ -1,3 +1,4 @@
+import { idDeMaladie, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { rangeeAuTotal } from '../engine/travelTables.testkit';
 import { auContact } from './monde/footprint';
 import { nomDe } from '../engine/nom';
@@ -78,6 +79,9 @@ import {
   set,
   vivres,
 } from '../navireFlow.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 poserLeBanc();
 
@@ -115,16 +119,16 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
   });
 
   it('une exposition HORS combat ouvre tout de suite la bande de Contraction, et consomme le marqueur (LDB 20)', () => {
-    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'peste-noire' } }] } as never }, 'Puces'));
+    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'grande-peste-de-test' } }] } as never }, 'Puces'));
     const bande = bandeDeContraction();
-    expect(bande?.meta).toEqual({ entry: 'contagion', disease: 'peste-noire' });
+    expect(bande?.meta).toEqual({ entry: 'contagion', disease: 'grande-peste-de-test' });
     expect(bande?.participants?.map((p) => [p.id, p.difficulty])).toEqual(get().party.map((h) => [h.id, 'accessible']));
     expect(get().party.every((h) => !h.diseaseExposure?.length)).toBe(true);
   });
 
   it('`membreAuHasard` : la feuille touche UN héros quand l’équipage PNJ est vide', () => {
     sansMarins();
-    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] } as never }, 'Rats'));
+    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops: [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' } }] } as never }, 'Rats'));
     tomberLesDes(get);
     expect(bandeDeContraction()?.participants).toHaveLength(1);
   });
@@ -139,20 +143,20 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
   };
   /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 79 l.65 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
-    { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },
+    { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' } }] }, { min: 31, max: 100, ops: [] },
   ] };
   /** Le dé 1d10 + |DR négatif| (`drAjoute`) : 6 et plus expose. MSRC 55 l.27 */
   const parLeDRNegatif: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, drAjoute: 'negatif', entries: [
-    { min: 1, max: 5, ops: [] }, { min: 6, max: 99, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] },
+    { min: 1, max: 5, ops: [] }, { min: 6, max: 99, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' } }] },
   ] };
 
   it('un marin tiré, dé 1-30 : la bande de l’équipage seul ; son échec lui donne la fièvre du rongeur (MDG 79 l.65)', () => {
     feuilleAuHasard([fievreA30], 30);
     const bande = bandeDeLEquipage();
-    expect(bande?.meta).toEqual({ disease: 'fievre-du-rongeur' });
+    expect(bande?.meta).toEqual({ disease: 'fievre-de-test' });
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
     draineCascade(get, 20, (_e, rangee) => (rangee ? 100 : undefined));
-    expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
+    expect(maladiesDeLEquipage()).toEqual(['fievre-de-test']);
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
@@ -191,19 +195,19 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
   });
 
   it('un marin tiré, `contractDisease` : l’équipage porte la maladie sans bande (`contractDisease`, #4448)', () => {
-    applyEffects(get, set, [{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'contractDisease', disease: { id: 'fievre-du-rongeur' } }] } as never]);
+    applyEffects(get, set, [{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'contractDisease', disease: { id: 'fievre-de-test' } }] } as never]);
     avanceEtapeCascade(get, poseLeMaximum);
-    expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
+    expect(maladiesDeLEquipage()).toEqual(['fievre-de-test']);
     expect(get().pendingCascade!.participants.slice(1).map((e) => [e.kind, e.worldOwner]), 'son incubation se tire, sans Test').toEqual([['temps-de-maladie', true]]);
   });
 
   it('un marin tiré, `contractDisease` aux temps et à la contraction de l’op, comme un héros', () => {
     const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'days' as const });
-    const fievre = { op: 'contractDisease' as const, disease: { id: 'fievre-du-rongeur' as const } };
+    const fievre = { op: 'contractDisease' as const, disease: { id: idDeMaladie('fievre-de-test') } };
     feuilleAuHasard([{ ...fievre, contraction: false }], 100);
     expect(maladiesDeLEquipage()).toEqual([]);
     feuilleAuHasard([{ ...fievre, incubation: jours(2), duration: jours(1) }], 100);
-    expect(get().vessel!.porteurDeLEquipage!.diseases!.map((d) => [d.id, d.phase, d.minutesLeft, d.durationMinutes])).toEqual([['fievre-du-rongeur', 'incubation', 2 * MINUTES_PER_DAY, MINUTES_PER_DAY]]);
+    expect(get().vessel!.porteurDeLEquipage!.diseases!.map((d) => [d.id, d.phase, d.minutesLeft, d.durationMinutes])).toEqual([['fievre-de-test', 'incubation', 2 * MINUTES_PER_DAY, MINUTES_PER_DAY]]);
   });
 
   it('`maladie-mode` désactivée : l’équipage tiré n’est pas exposé (LDB 20 l.35)', () => {

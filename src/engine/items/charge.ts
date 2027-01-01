@@ -55,7 +55,7 @@ export function quitterSonPorteur(it: ItemInstance, pour: Pick<Combatant, 'id' |
 type PorteurDeCharge = Pick<Combatant, 'id' | 'size'> & { traits?: TraitsDesignes };
 
 /** L'Encombrement des objets `items` de `porteur`, ou sans personne qui les porte (gabarits, possession sans corps).
- *  LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 12 l.106 · CRB 084 l.39 · HEPG 09 l.74 · #616 */
+ *  LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 12 l.106 · CRB 084 l.39 · HEPG 09 l.72 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus(), porteur: PorteurDeCharge | undefined = undefined): number {
   return items.reduce((s, i) => s + encombrementPorte(i, porteur, cat), 0);
 }
@@ -70,7 +70,7 @@ export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | u
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');
   const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : Math.max(enc, qualiteACapacite(i, 'encTransporteMin', cat)?.qualite.caps?.encTransporteMin ?? 0);
   const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
-  const double = traitCapability(porteur?.traits, 'encombrementDouble', cat) && i.possessionDeDepart !== porteur?.id && !estMagique(i, cat);
+  const double = traitCapability(porteur, 'encombrementDouble', cat) && i.possessionDeDepart !== porteur?.id && !estMagique(i, cat);
   return (Math.max(0, eff) + moneyEnc) * (double ? 2 : 1);
 }
 

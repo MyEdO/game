@@ -33,7 +33,7 @@ L'abbesse n'a qu'une chose en tête : se venger des vivants. Elle attaque toutes
 
 **Compétences :** Corps à corps (Base) 60, Perception 50, Savoir (Théologie) 65
 
-**Traits :** Arme (un symbole souillé de Sigmar) +8, Éthéré, Haine ( Jungfreud, Sigmarites), Hurlement fantomatique, Infravision, Instable, Mort-vivant, Rage, Terreur 4, Vol 20
+**Traits :** Arme (un symbole souillé de Sigmar) +8, Éthéré, Haine (Jungfreud, Sigmarites), Hurlement fantomatique, Infravision, Instable, Mort-vivant, Rage, Terreur 4, Vol 20
 
 ### <span id="page-103-0" data-folio="103"></span>TERREURS NOCTURNES
 

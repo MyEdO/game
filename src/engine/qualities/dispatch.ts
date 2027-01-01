@@ -112,7 +112,7 @@ export const passifsDeLInstance = <P extends GameOp>(passive: readonly P[], p: A
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (`resolveQualities`),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 28-33
- *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.61). Tout lecteur de passif
+ *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.59). Tout lecteur de passif
  *  d'arme passe ICI. Celles qui visent une cible (`envers`) n'y sont que sur un `coup` porté à elle. */
 export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus(), coup: CoupPorte = HORS_DU_COUP): GameOp[] {
   if (!w) return [];
@@ -206,7 +206,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualities ?? []);
     merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
   }
-  // VDM 28-33 ; ZI 44 l.85, l.101
+  // VDM 28-33 ; ZI 44 l.83, l.99
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: (ResolvedQuality & { clauses: ClauseDObjet[] })[] = [];
@@ -411,7 +411,7 @@ const lignesDeLaPhase = (w: ObjetALignes | undefined, phase: RollPhase, cat: Cat
   (w ? lignesDeDRDeLObjet(w, (op) => op.phase === phase && joueSurLeCoup(op, HORS_DU_COUP, cat), cat) : []);
 
 /** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
- *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
+ *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.59 ; LSS 10 l.55 ; LSS 25 l.37 */
 export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhase, coup: CoupPorte, cat: Catalogue): LigneDeSource[] {
   return resolveQualities(w, cat).filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && !!op.inversion && op.phase === phase && joueSurLeCoup(op, coup, cat)))
     .map((r) => ({ label: r.def.key, famille: 'jet', ref: r.ref, sens: 'avantage', cause: `qualities/${r.id}` }));
@@ -601,7 +601,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'pa
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
- *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.55). `undefined` si la
+ *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.53). `undefined` si la
  *  qualité est absente des deux. */
 export function protectriceQuiCompte(
   parryWeapon: Weapon | undefined, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
@@ -681,7 +681,7 @@ export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bou
   });
 }
 
-/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.55 */
+/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.53 */
 export function bouclierQuiCompte(
   c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
 ): ObjetQuiProtege | undefined {

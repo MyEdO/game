@@ -35,7 +35,7 @@ La ville est placée sous l'autorité directe de l'Empereur. Son représentant e
 
 - Un représentant du Culte de Sigmar (assassiné sur les marches du temple).
 - Un représentant des autres cultes (actuellement sœur Cordula Kurtz du Culte de Shallya).
-- Deux représentants des guildes d'artisans, ces postes étant occupés par celle des Armuriers et celle des Forgerons ( Johann Pielstock représente les artisans, car le deuxième représentant, le grand maître Detlef Rotlander, a disparu après avoir mené le coup d'État).
+- Deux représentants des guildes d'artisans, ces postes étant occupés par celle des Armuriers et celle des Forgerons (Johann Pielstock représente les artisans, car le deuxième représentant, le grand maître Detlef Rotlander, a disparu après avoir mené le coup d'État).
 - L'officier le plus haut gradé du Collège militaire (le capitaine Theocritus von Hayek).
 - Un représentant de la Guilde des Marchands, un ajout récent et très controversé (assassiné en pleine rue).
 

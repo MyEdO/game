@@ -27,6 +27,8 @@ import { findTierEntry } from './tables';
 export type OvercastSource = 'arcane' | 'blessing' | 'miracle';
 /** Axe sur lequel un pas de surincantation se dépense. */
 export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' | 'option';
+/** Un axe où le lieu peut verser ses DR : tous sauf l'échelle propre au Sort. VDM 85 l.103 */
+export type AxeDeLaTempete = Exclude<OvercastAxis, 'option'>;
 
 /** Les pas alloués à chaque axe. */
 export type AllocationDeSurincantation = Record<OvercastAxis, number>;

@@ -1804,5 +1804,61 @@
     "label": "Vert de fiole",
     "domain": "couleur",
     "couleur": "#4d9555"
+  },
+  {
+    "id": "cheveux-brun-noir",
+    "type": "materials",
+    "label": "Cheveux brun-noir",
+    "domain": "couleur",
+    "couleur": "#2a2019"
+  },
+  {
+    "id": "cheveux-noisette",
+    "type": "materials",
+    "label": "Cheveux noisette",
+    "domain": "couleur",
+    "couleur": "#8a6a3c"
+  },
+  {
+    "id": "cheveux-acajou",
+    "type": "materials",
+    "label": "Cheveux acajou",
+    "domain": "couleur",
+    "couleur": "#7c3f1f"
+  },
+  {
+    "id": "cheveux-brun-chaud",
+    "type": "materials",
+    "label": "Cheveux brun chaud",
+    "domain": "couleur",
+    "couleur": "#4a3626"
+  },
+  {
+    "id": "cheveux-poivre-et-sel",
+    "type": "materials",
+    "label": "Cheveux poivre et sel",
+    "domain": "couleur",
+    "couleur": "#8d8478"
+  },
+  {
+    "id": "peau-doree",
+    "type": "materials",
+    "label": "Peau dorée",
+    "domain": "couleur",
+    "couleur": "#c99778"
+  },
+  {
+    "id": "peau-rosee",
+    "type": "materials",
+    "label": "Peau rosée",
+    "domain": "couleur",
+    "couleur": "#e2b79c"
+  },
+  {
+    "id": "peau-tannee",
+    "type": "materials",
+    "label": "Peau tannée",
+    "domain": "couleur",
+    "couleur": "#b98663"
   }
 ]

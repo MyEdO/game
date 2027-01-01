@@ -46,7 +46,6 @@ import {
   type Bloc,
   BULLET,
   type ChapitreParse,
-  type DescRef,
   estLigneDeTable,
   foliosIn,
   type Fragment,
@@ -70,6 +69,7 @@ import {
 import { decoupeDuParagraphe, joinNorm, memeTexte, normText, slugify, sumOf, unite, type Unite } from './unites.ts';
 import { caseVautCle, LEGENDE, type LigneTrouvee, ouDe, rowsMatching, type TableDeSection, tablesOf } from './tables-de-section.ts';
 import { estCleDePlage } from './table.ts';
+import { type DescRef } from './bloc.ts';
 
 /* ─── LE NUMÉRO DE CHAPITRE — sa maison UNIQUE (#1739) ───────────────────────────────────────
  * Le numéro est un ENTIER ; sa GRAPHIE (préfixe de fichier, `descRef.ch`, segment de route, libellé)

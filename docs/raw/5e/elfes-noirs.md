@@ -900,74 +900,74 @@ Armement et usage :
 
 ## Épine de Verre : agents et espions
 
-**Source :** TOS 33 l.96-248
+**Source :** TOS 33 l.94-246
 
-**Homme de main des quais** (*Dockside Thug*, TOS 33 l.106-114)
+**Homme de main des quais** (*Dockside Thug*, TOS 33 l.104-112)
 
 | M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | 35 | 35 | 40 | 30 | 35 | 30 | 35 | 30 | 35 | 30 | 13 |
 
-> TOS 33 l.110 : Attacks Boat Hook (40/+8)
+> TOS 33 l.108 : Attacks Boat Hook (40/+8)
 
-> « **Toughness Bonus:** 3 **Light Armour:** +1 AP » — TOS 33 l.112
+> « **Toughness Bonus:** 3 **Light Armour:** +1 AP » — TOS 33 l.110
 
-> « **Armour Skills** Climb 45, Dodge 35, Melee (Basic) 40, Swim 45 » — TOS 33 l.114
+> « **Armour Skills** Climb 45, Dodge 35, Melee (Basic) 40, Swim 45 » — TOS 33 l.112
 
-**Harzeth Duskmantle** (TOS 33 l.148-166)
+**Harzeth Duskmantle** (TOS 33 l.146-164)
 
 | M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | 60 | 45 | 35 | 30 | 75 | 60 | 40 | 85 | 75 | 70 | 16 |
 
-> TOS 33 l.154 : **Dagger** (75/+5)
+> TOS 33 l.152 : **Dagger** (75/+5)
 
-> TOS 33 l.156 : **Repeater Handbow and Bolts:** (55/+6) range of 10 yards with the *Impale, Pistol*, and *Repeater 3* Qualities, and the *Reload 9* Flaw
+> TOS 33 l.154 : **Repeater Handbow and Bolts:** (55/+6) range of 10 yards with the *Impale, Pistol*, and *Repeater 3* Qualities, and the *Reload 9* Flaw
 
-> TOS 33 l.158 : **Toughness Bonus:** 3
+> TOS 33 l.156 : **Toughness Bonus:** 3
 
-> « **Skills** Bribery 85, Charm 90, Climb 45, Cool 90, Entertain (Acting) 95, Evaluate 90, Gossip 90, Haggle 80, Intuition 95, Language (Bretonnian 90, Classical 90, Reikspiel 95, Wastelander 100), Leadership 85, Lore (Coasts and Tides 90, High Elf 100, History 95, Naggaroth 110) Melee (Basic) 75, Navigation 90, Perception 95, Ranged (Crossbow) 55, Research 95, Secret Signs (Druchii Spy) 95, Sleight of Hand 55, Stealth (Rural 70, Urban 80), Swim 40 » — TOS 33 l.162
+> « **Skills** Bribery 85, Charm 90, Climb 45, Cool 90, Entertain (Acting) 95, Evaluate 90, Gossip 90, Haggle 80, Intuition 95, Language (Bretonnian 90, Classical 90, Reikspiel 95, Wastelander 100), Leadership 85, Lore (Coasts and Tides 90, High Elf 100, History 95, Naggaroth 110) Melee (Basic) 75, Navigation 90, Perception 95, Ranged (Crossbow) 55, Research 95, Secret Signs (Druchii Spy) 95, Sleight of Hand 55, Stealth (Rural 70, Urban 80), Swim 40 » — TOS 33 l.160
 
-> « **Traits and Talents** Acute Sense (Hearing, Sight), Alley Cat, Beneath Notice, Blather, Bookish, Briber, Cat-tongued, Coolheaded, Etiquette (High Elf, Scholar), Gregarious, Lip Reading, Master of Disguise, Mimic, Night Vision, Read/Write, Second Sight, Shadow, Suave, Tower of Memories **Trappings** » — TOS 33 l.164
+> « **Traits and Talents** Acute Sense (Hearing, Sight), Alley Cat, Beneath Notice, Blather, Bookish, Briber, Cat-tongued, Coolheaded, Etiquette (High Elf, Scholar), Gregarious, Lip Reading, Master of Disguise, Mimic, Night Vision, Read/Write, Second Sight, Shadow, Suave, Tower of Memories **Trappings** » — TOS 33 l.162
 
-> « Dagger, Repeater Handbow with 21 Bolts, Sea Elf Robes, Veilstone Ring (casts Lore of Shadows *Illusion* Spell once per day) » — TOS 33 l.166
+> « Dagger, Repeater Handbow with 21 Bolts, Sea Elf Robes, Veilstone Ring (casts Lore of Shadows *Illusion* Spell once per day) » — TOS 33 l.164
 
-**Selin Ebonspite** (TOS 33 l.184-208)
+**Selin Ebonspite** (TOS 33 l.182-206)
 
 | M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | 55 | 45 | 35 | 35 | 80 | 60 | 40 | 70 | 55 | 45 | 14 |
 
-> TOS 33 l.190 : **Dagger** (80/+5)
+> TOS 33 l.188 : **Dagger** (80/+5)
 
-> « **Longbow and Elf Arrows:** (65/+7) range of 70 yards with the *Impale* Quality » — TOS 33 l.192
+> « **Longbow and Elf Arrows:** (65/+7) range of 70 yards with the *Impale* Quality » — TOS 33 l.190
 
-> TOS 33 l.194 : **Toughness Bonus:** 3
+> TOS 33 l.192 : **Toughness Bonus:** 3
 
-> TOS 33 l.198 : **Light Armour:** +1 AP
+> TOS 33 l.196 : **Light Armour:** +1 AP
 
-> « Animal Care 80, Athletics 70, Bribery 55, Charm 55, Climb 45, Cool 70, Dodge 75, Entertain (Acting) 65, Gossip 70, Haggle 55, Intimidate 55, Intuition 95, Language (Bretonnian 80, Reikspiel 80), Lore (Athel Loren 85, Beasts 80, Bretonnia 80, Naggaroth 90, Reikland 90), Melee (Basic) 80, Outdoor Survival 95, Navigation 95, Perception 95, Ranged (Bow) 65, Secret Signs (Asrai 75, Druchii Spy 80, Ranger 75), Set Trap 75, Sleight of Hand 55, Stealth (Rural) 75, Swim 45, Track 85 » — TOS 33 l.202
+> « Animal Care 80, Athletics 70, Bribery 55, Charm 55, Climb 45, Cool 70, Dodge 75, Entertain (Acting) 65, Gossip 70, Haggle 55, Intimidate 55, Intuition 95, Language (Bretonnian 80, Reikspiel 80), Lore (Athel Loren 85, Beasts 80, Bretonnia 80, Naggaroth 90, Reikland 90), Melee (Basic) 80, Outdoor Survival 95, Navigation 95, Perception 95, Ranged (Bow) 65, Secret Signs (Asrai 75, Druchii Spy 80, Ranger 75), Set Trap 75, Sleight of Hand 55, Stealth (Rural) 75, Swim 45, Track 85 » — TOS 33 l.200
 
-> « Blather, Cat-tongued, Etiquette (Asrai), Gregarious, Lip Reading, Master of Disguise, Night Vision, Read/Write, Second Sight, Shadow, Suave, Tower of Memories **Trappings** » — TOS 33 l.206
+> « Blather, Cat-tongued, Etiquette (Asrai), Gregarious, Lip Reading, Master of Disguise, Night Vision, Read/Write, Second Sight, Shadow, Suave, Tower of Memories **Trappings** » — TOS 33 l.204
 
-> « Backpack, Hooded Cloak, Longbow and 10 Arrows, Light Armour, Travel Clothes, Sword » — TOS 33 l.208
+> « Backpack, Hooded Cloak, Longbow and 10 Arrows, Light Armour, Travel Clothes, Sword » — TOS 33 l.206
 
-**Dalaethra Bladeborn** (TOS 33 l.224-248)
+**Dalaethra Bladeborn** (TOS 33 l.222-246)
 
 | M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 5 | 85 | 60 | 40 | 30 | 85 | 65 | 45 | 60 | 85 | 75 | 18 |
 
-> TOS 33 l.230 : **Sword** (100/+8)
+> TOS 33 l.228 : **Sword** (100/+8)
 
-> TOS 33 l.232 : **Repeater Handbow and Bolts:** (55/+6) range of 10 yards with the *Impale, Pistol*, and *Repeater 3* Qualities, and the *Reload 9* Flaw
+> TOS 33 l.230 : **Repeater Handbow and Bolts:** (55/+6) range of 10 yards with the *Impale, Pistol*, and *Repeater 3* Qualities, and the *Reload 9* Flaw
 
-> TOS 33 l.234 : **Toughness Bonus:** 3
+> TOS 33 l.232 : **Toughness Bonus:** 3
 
-> « Animal Care 65, Animal Training (Pigeon) 65, Athletics 80, Bribery 95, Charm 95, Climb 50, Consume Alcohol 40, Cool 90, Dodge 75, Entertain (Acting) 90, Evaluate 65, Gamble 65, Gossip 90, Haggle 85, Intimidate 65, Intuition 95, Language (Guilder 70, Reikspiel 75), Leadership 85, Lore (Altdorf 80, Khaine 75, Naggaroth 80, Ulthuan 75), Melee (Basic) 100, Perception 95, Ranged (Crossbow) 70, Secret Signs (Druchii Spy) 85, Sleight of Hand 55, Stealth (Urban) 80 » — TOS 33 l.240
+> « Animal Care 65, Animal Training (Pigeon) 65, Athletics 80, Bribery 95, Charm 95, Climb 50, Consume Alcohol 40, Cool 90, Dodge 75, Entertain (Acting) 90, Evaluate 65, Gamble 65, Gossip 90, Haggle 85, Intimidate 65, Intuition 95, Language (Guilder 70, Reikspiel 75), Leadership 85, Lore (Altdorf 80, Khaine 75, Naggaroth 80, Ulthuan 75), Melee (Basic) 100, Perception 95, Ranged (Crossbow) 70, Secret Signs (Druchii Spy) 85, Sleight of Hand 55, Stealth (Urban) 80 » — TOS 33 l.238
 
-> « Attractive, Blather, Carouser, Cat-tongued, Combat Reflexes, Dealmaker, Etiquette (High Elves, Merchants, Nobles), Gregarious, Lip Reading, Master of Disguise, Mimic, Night Vision, Read/Write, Savvy, Shadow, Strike to Injure, Suave, Warrior Born » — TOS 33 l.244
+> « Attractive, Blather, Carouser, Cat-tongued, Combat Reflexes, Dealmaker, Etiquette (High Elves, Merchants, Nobles), Gregarious, Lip Reading, Master of Disguise, Mimic, Night Vision, Read/Write, Savvy, Shadow, Strike to Injure, Suave, Warrior Born » — TOS 33 l.242
 
-> « Fine and Fashionable Attire, Repeater Handbow with 21 Bolts, Sacred Dagger, Small Import Business, Sword, Vial of Black Lotus Blade Venom » — TOS 33 l.248
+> « Fine and Fashionable Attire, Repeater Handbow with 21 Bolts, Sacred Dagger, Small Import Business, Sword, Vial of Black Lotus Blade Venom » — TOS 33 l.246
 
 **Implémente :** [État calculé](../implemente.generated.md#5eelfes-noirsepine-de-verre-agents-et-espions)

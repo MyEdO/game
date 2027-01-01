@@ -21,7 +21,13 @@ import { bonusDe } from './characteristics';
 import { passiveMods, opsDuPorteur } from './trauma';
 import { settleHealedCriticals } from './evolutionDesTraumas';
 import { incomingDamageNullified } from './mitigation';
-import { effetsAgissants, memeSource, passifsPosesSur, passifsRecus, traitSuspendu } from './suspension';
+import {
+  effetsAgissants,
+  memeSource,
+  passifsPosesSur,
+  passifsRecus,
+  traitsAgissants,
+} from './suspension';
 import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -378,7 +384,7 @@ const exceptionsDesTraits = memoParIdentite((cat: Catalogue) => {
 });
 
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 83 l.151 */
-export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
+export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => traitsAgissants(c)
   .flatMap((x) => exceptionsDesTraits(cat).get(x.id) ?? [])
   .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
 
@@ -388,7 +394,7 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
  *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 83 l.151 */
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
-  if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
+  if (!inst || degatsDeLEtatIgnores(c, id, cat)) return 0;
   const epargne = !!exceptionDeLEtat(c, id, cat);
   const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
   const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre', etat: id }, cat));
@@ -613,7 +619,7 @@ export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolea
 
 /** Un Trait de `c` réserve-t-il l'État `id` aux sources magiques (`etatsDeSourceMagique`) ? VDM 83 l.155 */
 export const etatReserveALaMagie = (c: Combatant, id: string, cat: Catalogue): boolean =>
-  (c.traits ?? []).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
+  traitsAgissants(c).some((x) => entreeDe('traits', x.id, cat)?.capabilities?.etatsDeSourceMagique?.some((e) => e === id));
 
 /** `entite` est-elle un mal que `c` ne porte que de magie : une maladie, un symptôme, un État réservé
  *  (`etatReserveALaMagie`) ? Ses suites en viennent aussi. VDM 83 l.155, l.159 */
@@ -625,13 +631,13 @@ export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefine
 export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
   return [
     ...passiveMods(c, cat).map((m) => m.op),
-    ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
+    ...traitsAgissants(c).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
   ];
 }
 
 /** `c` est-il immunisé à l'État `id` : un objet, qui n'en subit aucun (`isObjet`), une op `conditionWard` de ses ops passives (`opsPassivesDe`), ou une armure complète qui résiste
- *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.80 ; EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
+ *  à son Type (`etatEcarteParLArmure`). LDB 16 l.5 ; HEPG 09 l.78 ; EERC 008 l.41 ; ZI 47 l.135, l.239 ; AA 40 l.57 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
   return isObjet(c) || etatEcarteParLArmure(c, id, undefined, cat) || opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
@@ -746,14 +752,14 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
-    || (c.wounds?.current <= 0 && traitCapability(c.traits?.filter((t) => !traitSuspendu(c, t.id)), 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362 ; VDM 87 l.75
+    || (c.wounds?.current <= 0 && traitCapability(c, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362 ; VDM 87 l.75
 }
 
 /** Tué : mort ; hors du régime `crb`, sorti par la Mort subite à 0 Blessure, sauf par un coup `retenu` ; renvoyé à 0 Blessure (lecture
  *  maison) ; ou détruit, pour ce qui ne meurt pas. LDB 14 l.9 ; LDB 18 l.30, l.46 ; LDB 85 l.98 ; AA 45 l.43 ; CRB 038 l.96 ; MSRC 43 l.74 */
 export function estTue(c: Combatant, cat: Catalogue, { retenu }: { retenu?: true } = {}): boolean {
   if (c.dead || isInanimate(c)) return estTerrasse(c, cat);
-  return c.wounds.current <= 0 && estTerrasse(c, cat) && (traitCapability(c.traits, 'horsDeCombatAZero', cat) || (!retenu && regimeDesBlessures(cat).regime !== 'crb' && usesSuddenDeath(c, cat)));
+  return c.wounds.current <= 0 && estTerrasse(c, cat) && (traitCapability(c, 'horsDeCombatAZero', cat) || (!retenu && regimeDesBlessures(cat).regime !== 'crb' && usesSuddenDeath(c, cat)));
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */
@@ -771,7 +777,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   if (pb != null && c.wounds.current < pb) delete c.soinJusqua; // LDB 43 l.20
   // CRB 038 l.31. Toute perte effective expose une fois dans la journée, même sans Critique.
   if (pb != null && c.wounds.current < pb && !isInanimate(c) && plaiesOuvertesActives(cat)
-    && !traitCapability(c.traits, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
+    && !traitCapability(c, 'etatsDeSourceMagique', cat)) c.plaieOuverte = true; // VDM 83 l.159
   // CRB 038 l.17. Les coups et les pertes hors attaque passent tous par la bascule.
   // Une scène ou un combat sans perte ne rend pas un jet déjà consommé.
   if (!cause && pb != null && c.wounds.current < pb && !c.perteDePBDansLaRencontre && regimeDesBlessures(cat).regime === 'crb') {

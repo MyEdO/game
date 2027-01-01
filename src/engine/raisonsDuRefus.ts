@@ -258,7 +258,7 @@ export type RaisonDuRefus =
   | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
   | { motif: 'dejaMagique' | 'proprieteInconnue' }
   | { motif: 'sansRancuneDeSang'; qui: NomDeDonnee; qualite: { id: string } }
-  /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
+  /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.184 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
       | 'competence' | 'sourceARelever' | 'depot' | 'sort' | 'groupe' | 'talent' | 'entrainement' | 'animal' | 'familier' | 'discipline' | 'ingredient' | 'objet' | 'rune' | 'vise' | 'sens' | 'identite' | 'arme' | 'cible' }
@@ -384,7 +384,7 @@ export type RaisonDuRefus =
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'objetPerime'; objet: NomDeDonnee; jours: number }
   | { motif: 'usageTropLongEnCombat'; objet: NomDeDonnee; minutes: number }
-  /** ZI 47 l.151 */
+  /** ZI 47 l.147 */
   | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }

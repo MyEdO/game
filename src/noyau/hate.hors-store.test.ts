@@ -1,5 +1,5 @@
 /**
- * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
+ * Hâte (`poudre-d-escampette`), LRCC 23 l.465 : le Mouvement monte du Bonus de Force Mentale, plus un
  * point par +2 DR alloués à l'option du Sort (LDB 47 l.17). Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -12,7 +12,7 @@ import type { CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/sceneNeuve';
@@ -21,13 +21,13 @@ import { emptyScene } from './monde/sceneNeuve';
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
 
 const lanceur = (): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'mage', label: 'mage', camp: 'ennemis', characteristics: { ...CHARS },
     wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  }) as unknown as Combatant);
+  }));
 
 let banc: Banc;
 
@@ -50,7 +50,7 @@ function mouvementApresHate(sl: number, drDOption: number): number {
   return effectiveMovement(banc.getState().battle!.combatants[0]);
 }
 
-describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.467)', () => {
+describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.465)', () => {
   it.each([[4, 0, 7], [8, 0, 7], [8, 2, 8], [8, 4, 9]])('DR %i contre NI 4, %i DR alloués : Mouvement %i', (sl, drDOption, attendu) => {
     expect(mouvementApresHate(sl, drDOption)).toBe(attendu);
   });

@@ -150,9 +150,7 @@ Perform a **Cool** Test to remove Psychology at the beginning of a Turn.
 
 **Fear (Rating):** When confronted by the source of Fear, a Character must achieve Rating **SL** on an **Extended Cool** Test, testing at the end of each Round. Whilst subject to Fear, the Character suffers −10 to all Tests to affect the source, and may not approach the source without passing a **Challenging (+0) Cool** Test. If the source approaches the Character, they must pass a **Challenging (+0) Coolest** or take the _Broken_ Condition. 
 
-**Frenzy:** On a Successful WP Test, the Character becomes Frenzied, making them immune to all other Psychology. A Frenzied Character 
-
-must move towards the closest opponent, and attack when possible. Free Melee Attack each Round, and +1 **SL** on Attacks. When Frenzy ends, gain the _Fatigued_ Condition. 
+**Frenzy:** On a Successful WP Test, the Character becomes Frenzied, making them immune to all other Psychology. A Frenzied Character must move towards the closest opponent, and attack when possible. Free Melee Attack each Round, and +1 **SL** on Attacks. When Frenzy ends, gain the _Fatigued_ Condition. 
 
 **Hatred (Various):** As Animosity, but must use physical violence to overcome the target. The Character is immune to Fear caused by the target. 
 

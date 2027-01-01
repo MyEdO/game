@@ -13,8 +13,9 @@ import { casesDeMain } from './items/lots';
 import { cannotWieldTwoHanded } from './trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant, ItemInstance } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
-const mk = (items: ItemInstance[]): Combatant => ({ items } as unknown as Combatant);
+const mk = (items: ItemInstance[]): Combatant => (combattantDeTest({ items }));
 const item = (o: Partial<ItemInstance>): ItemInstance =>
   ({ uid: o.uid ?? 'x', name: o.label ?? 'Objet', kind: 'misc', qualities: [], enc: 0, equipped: false, ...o } as unknown as ItemInstance);
 

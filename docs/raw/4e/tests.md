@@ -780,7 +780,7 @@ Talents concernés (LDB 10) :
 
 **Dans ces jeux, un Critique** est un double sur un Test réussi. (NADJ 54 l.7)
 
-**Un client de l'auberge peut tenir la table.** Mercinelline joue *L'Impératrice écarlate* contre quiconque le propose, pour 1 pistole de mise par partie. (NADJ 14 l.84)
+**Un client de l'auberge peut tenir la table.** Mercinelline joue *L'Impératrice écarlate* contre quiconque le propose, pour 1 pistole de mise par partie. (NADJ 14 l.82)
 
 #### Jeux de taverne › Bras de fer
 

@@ -277,7 +277,7 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     expect(v.has(`${6 - R},0,0`)).toBe(true); // bord du rayon : éclairé, en vue
     expect(v.has(`${6 - R - 1},0,0`)).toBe(false); // hors du rayon, près du viewer mais sombre → invisible
   });
-  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 052 l.31)', () => {
+  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 052 l.29)', () => {
     const s = { ...scene(13, 1), metresPerTile: 2, entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const light = computeLightField(s, 1, mapLights(s, CAT), undefined, undefined, CAT);
     const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 12, darkTiles: 0, voile: { fumee: [], porteeM: 7 } }], light, undefined, CAT);

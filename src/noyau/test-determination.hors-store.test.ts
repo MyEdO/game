@@ -19,7 +19,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { isPsychImmune, sourceInterlocuteur } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIGNE_D_ANIMOSITE, cascadeDuTest, idDuTest, testOuvert, type TestEcrit } from './testDeScene.testkit';
 
@@ -27,12 +27,12 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const mk = (id: string, resolve: number): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'groupe',
+  (combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 45 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], weapons: [], resolve,
-  }) as unknown as Combatant);
+  }));
 
 /** Un Test social ouvert, une Animosité dans sa ligne, avec l'`issue` de son dé s'il est jeté. */
 const ouvert = (issue: Partial<TestEcrit> = {}) => cascadeDuTest({ actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25, ...issue });
@@ -40,7 +40,7 @@ const ouvert = (issue: Partial<TestEcrit> = {}) => cascadeDuTest({ actorId: 'h1'
 /** Le même héros, porteur d'une Animosité CIBLÉE (LDB 21) — c'est ce trait qui produit le −20 des
  *  Tests sociaux envers ce groupe, calculé par `socialPsychMod` (siège unique). */
 const avecAnimosite = (resolve: number): Combatant =>
-  ({ ...mk('h1', resolve), psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] } as unknown as Combatant);
+  (combattantDeTest({ ...mk('h1', resolve), psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }));
 
 describe('Test de scène — Détermination contre un malus psy social (LDB 17 l.59)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });

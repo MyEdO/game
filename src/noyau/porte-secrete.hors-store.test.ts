@@ -34,7 +34,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * PORTE SECRÈTE — `EDO 58 l.241` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
+ * PORTE SECRÈTE — `EDO 58 l.239` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
  * de Perception Complexe (-10) »), `LDB 09 l.397`. Tant qu'elle n'est pas révélée, l'arête n'est PAS
  * une porte pour le jeu (`porteEnJeu`) : elle bloque comme un mur, ne s'offre pas, ne s'enrôle pas.
  */

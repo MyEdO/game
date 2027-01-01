@@ -90,11 +90,9 @@ Les Personnages risquent de se perdre aux croisements et dans les tunnels. À mo
 
 ## **Éboulement**
 
-Le système de canalisation ou de caverne est instable et des fissures s'étendent sur le plafond. Le Personnage en tête doit effectuer un Test de **Perception Difficile (-20)** pour repérer 
+Le système de canalisation ou de caverne est instable et des fissures s'étendent sur le plafond. Le Personnage en tête doit effectuer un Test de **Perception Difficile (-20)** pour repérer qu'une partie du plafond est sur le point de s'écrouler. Les Personnages peuvent facilement arracher une pierre dangereuse qui se détache du plafond grâce à une arme d'hast, mais s'ils continuent leur chemin, chacun d'entre eux doit effectuer un Test d'**Athlétisme Complexe (-10)**. Une pierre tombe sur la tête du premier Personnage qui échoue au Test, lui faisant subir 5 Dégâts qui peuvent être réduits par le Bonus d'Endurance et toute Armure portée sur la tête.
 
-<span id="page-27-0" data-folio="24"></span>qu'une partie du plafond est sur le point de s'écrouler. Les Personnages peuvent facilement arracher une pierre dangereuse qui se détache du plafond grâce à une arme d'hast, mais s'ils continuent leur chemin, chacun d'entre eux doit effectuer un Test d'**Athlétisme Complexe (-10)**. Une pierre tombe sur la tête du premier Personnage qui échoue au Test, lui faisant subir 5 Dégâts qui peuvent être réduits par le Bonus d'Endurance et toute Armure portée sur la tête.
-
-## **Éclaireur skaven**
+## <span id="page-27-0" data-folio="24"></span>**Éclaireur skaven**
 
 Il s'agit d'un unique skaven du clan Scruten. Les éclaireurs sont des guerriers des clans, mais ils disposent d'une Perception de 65 et du Talent Fuite !. L'éclaireur tente de regagner Sous-Middenheim dès qu'il repère les Personnages.
 
@@ -142,11 +140,9 @@ Le grisou puant irrite les poumons. La poche de gaz fait 1d10 mètres de long et
 
 ## **Moisissure bleue**
 
-Un Test de **Savoir (Plantes) Complexe (-10)** ou de **Savoir (Herbes) Très Difficile (-30)** permet de découvrir une plaque de Moisissure bleue sur le mur. Les Personnages peuvent empêcher la moisissure de libérer ses spores en effectuant un Test de **Discrétion Accessible (+20)** s'ils se trouvent dans un tunnel normal, ou un Test de **Discrétion Complexe (-10)** s'ils se trouvent dans une fissure étroite. Si elle est dérangée, la moisissure libère un nuage de spores sur 5 mètres de part et 
+Un Test de **Savoir (Plantes) Complexe (-10)** ou de **Savoir (Herbes) Très Difficile (-30)** permet de découvrir une plaque de Moisissure bleue sur le mur. Les Personnages peuvent empêcher la moisissure de libérer ses spores en effectuant un Test de **Discrétion Accessible (+20)** s'ils se trouvent dans un tunnel normal, ou un Test de **Discrétion Complexe (-10)** s'ils se trouvent dans une fissure étroite. Si elle est dérangée, la moisissure libère un nuage de spores sur 5 mètres de part et d'autre de la plaque. L'effet du nuage dure 1d10 Rounds. Les Personnages dans la zone doivent réussir un Test de **Résistance Accessible (+20)** ou gagner 1 État *Empoisonné*, plus 1 État *Empoisonné* supplémentaire par DR négatif.
 
-<span id="page-28-0" data-folio="25"></span>d'autre de la plaque. L'effet du nuage dure 1d10 Rounds. Les Personnages dans la zone doivent réussir un Test de **Résistance Accessible (+20)** ou gagner 1 État *Empoisonné*, plus 1 État *Empoisonné* supplémentaire par DR négatif.
-
-## **Moisissure jaune**
+## <span id="page-28-0" data-folio="25"></span>**Moisissure jaune**
 
 Un Test de **Savoir (Plantes) Facile (+40)** ou de **Savoir (Herbes) Intermédiaire (+0)** permet de découvrir une plaque de Moisissure jaune sur le mur. Les Personnages peuvent empêcher la moisissure de libérer ses spores en effectuant un Test de **Discrétion Accessible (+20)** s'ils se trouvent dans un tunnel normal, ou un Test de **Discrétion Complexe (-10)** s'ils se trouvent dans une fissure étroite. Si elle est stimulée, la moisissure libère un nuage de spores sur 5 mètres de part et d'autre de la plaque. L'effet du nuage dure 1d10 Rounds. Les Personnages dans la zone doivent réussir un Test de **Résistance Accessible (+20)** ou gagner 1 État *Aveuglé*, plus 1 État *Aveuglé* supplémentaire par DR négatif. De plus, tous les Personnages reçoivent 1 Point de Blessure pour chaque Round passé dans le nuage non modifié par l'Armure ou le Bonus d'Endurance.
 

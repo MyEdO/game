@@ -38,6 +38,7 @@ import { visiereSchema } from '../../grammaire/casque';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { salveSchema } from '../../grammaire/salve';
 import { entreeDe } from '../../catalogue/catalogue';
+import { enTexte } from '../../../../lib/enTexte';
 
 
 export const file = 'qualities.json';
@@ -164,11 +165,11 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   coupManqueRattrape: z.int().min(2).max(10).optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
-  /** HEPG 09 l.74 */
+  /** HEPG 09 l.72 */
   encTransporteMin: z.number().int().min(0).optional(),
-  /** HEPG 09 l.76, l.89 */
+  /** HEPG 09 l.74, l.87 */
   facteurDePrix: z.number().positive().optional(),
-  /** HEPG 09 l.80-85 */
+  /** HEPG 09 l.78-83 */
   resisteAuxDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
   fatigueDuVoyageDoublee: z.boolean().optional(),
@@ -416,40 +417,40 @@ const doc = document(
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, v.passive, selonLObjet, variants]))
-            ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+            ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${enTexte(v.id)} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
           if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, selonLObjet, v.magieSi, variants]))
-            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${enTexte(v.id)} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           (selonLObjet ?? []).forEach((c, i) => {
             if ((c.exemplaires ?? 1) > 1 && !capabilities?.repetable)
-              ctx.addIssue({ code: 'custom', path: ['selonLObjet', i, 'exemplaires'], message: `Qualité « ${v.id} » : seule une Qualité répétable a plusieurs exemplaires.` });
+              ctx.addIssue({ code: 'custom', path: ['selonLObjet', i, 'exemplaires'], message: `Qualité « ${enTexte(v.id)} » : seule une Qualité répétable a plusieurs exemplaires.` });
           });
           if (v.artefacts && !capabilities?.objetMagique)
-            ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+            ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${enTexte(v.id)} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
           const rune = v.rune as z.output<typeof runeSchema> | undefined;
           const artefacts = v.artefacts as readonly string[] | undefined;
           if (rune && !(capabilities?.objetMagique && artefacts))
-            ctx.addIssue({ code: 'custom', path: ['rune'], message: `Qualité « ${v.id} » : une rune est une capacité magique (« objetMagique ») et nomme ses genres d’artefact.` });
+            ctx.addIssue({ code: 'custom', path: ['rune'], message: `Qualité « ${enTexte(v.id)} » : une rune est une capacité magique (« objetMagique ») et nomme ses genres d’artefact.` });
           artefacts?.forEach((id, i) => {
             const genre = entreeDe('artefacts', id, genres());
             if (genre && !genre.runique === !!rune)
-              ctx.addIssue({ code: 'custom', path: ['artefacts', i], message: `Qualité « ${v.id} » : ${rune ? `« ${id} » n’est pas un genre runique` : `seule une rune se grave sur le genre runique « ${id} »`}.` });
+              ctx.addIssue({ code: 'custom', path: ['artefacts', i], message: `Qualité « ${enTexte(v.id)} » : ${rune ? `« ${id} » n’est pas un genre runique` : `seule une rune se grave sur le genre runique « ${id} »`}.` });
           });
           if (rune?.majeure && capabilities?.repetable)
-            ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
+            ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${enTexte(v.id)} » : une rune maîtresse ne se répète pas sur un objet.` });
           const passifs = [v, ...(selonLObjet ?? [])].flatMap((d) => (d as { passive?: OpPassive[] }).passive ?? []);
           if (passifs.some((op) => op.op === 'aura' && op.rayonRunique) && !artefacts?.every((id) => entreeDe('artefacts', id, genres())?.runique?.radiusM))
-            ctx.addIssue({ code: 'custom', path: ['passive'], message: `Qualité « ${v.id} » : une aura au rayon du genre runique exige que chacun de ses genres en ait un.` });
+            ctx.addIssue({ code: 'custom', path: ['passive'], message: `Qualité « ${enTexte(v.id)} » : une aura au rayon du genre runique exige que chacun de ses genres en ait un.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];
           for (const { path, refs: liste } of conferees) liste?.forEach((q, i) => {
             const data = entreeDe('qualities', q.id, qualites()) as DonsLus | undefined;
             if (data?.confere || data?.selonLObjet)
-              ctx.addIssue({ code: 'custom', path: [...path, i, 'id'], message: `Qualité « ${v.id} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
+              ctx.addIssue({ code: 'custom', path: [...path, i, 'id'], message: `Qualité « ${enTexte(v.id)} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
           });
           // Clément, #1816, 2026-09-18 : « Le livre v5 remplace le LDB v4 si on choisi cette édition. »
           if (entreeDe('books', (v.source as { book: string }).book, cat())?.coeur === '4e' && !variants?.some((x) => x.when?.coeur === '5e'))
-            ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${v.id} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });
+            ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${enTexte(v.id)} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });
         };
       }),
   },

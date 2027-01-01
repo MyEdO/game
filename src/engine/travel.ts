@@ -203,7 +203,7 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
 }
 
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
- *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.67), puis `NEGOTIATOR_PCT`
+ *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.65), puis `NEGOTIATOR_PCT`
  *  (LDB 10 l.814 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
 export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome): number {
   const classe = classeRetenue(tarif, classeId);

@@ -266,7 +266,7 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
   });
 });
 
-describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.43-49)', () => {
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.41-47)', () => {
   it('chaque Taille donne son symbole', () => {
     expect([1, 2, 3, 4].map((taille) => motifDuLieu({}, taille))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
   });

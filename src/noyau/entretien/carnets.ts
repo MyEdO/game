@@ -26,7 +26,7 @@ import { ecrireActeur } from '../monde/combatants';
 import type { SourceDuFait } from '../../engine/journal';
 
 
-/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
+/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 58 l.36 */
 export const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
 export const dater = (ent: Entretien, id: string, jour: number, brass: number) => {
   const parJour = ent.depensesDatees.get(id) ?? new Map<number, number>();
@@ -53,7 +53,7 @@ const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: n
   return true;
 };
 /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
- *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
+ *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 58 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
 export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number, surLesSacs = false): boolean => {
   const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
   const cout = coutDUnJour(h, ent.cat);
@@ -136,7 +136,7 @@ export const debiterLesCarnets = (ent: Entretien): void => {
   const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
   const debiterLesBetes = (seul: boolean) => { for (const f of desBetes) if (f.seul === seul) debiter(f.cle, f.note, 'service', { libelle: t(f.libelle) }); };
   debiterLesBetes(true);
-  // LDB 57 l.36 ; MyEdO/game#7129
+  // LDB 58 l.36 ; MyEdO/game#7129
   for (const [cle, note] of ent.couverts) debiter(cle, note, 'trainDeVie', sourceDuCouvert());
   debiterLesBetes(false);
 };

@@ -32,7 +32,7 @@ import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/declenchement';
 import type { Get } from '../noyau/flowTypes';
 import { aucunDe, desEnSuite } from './dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { valeurAuxDes } from './formule';
@@ -143,14 +143,14 @@ function seq(values: number[]): RNG {
 }
 
 function mk(over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
+  return combattantDeTest({
+    id: 'c', label: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, wounds: blessuresDeBase(12),
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 const mail = (pa: number): ItemInstance => ({
@@ -199,7 +199,7 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.397/1
   it('evaluateMissile intègre l’attribut (Métal : +PA métal en Dégâts, PA métal ignorées)', () => {
     const caster = mk({ id: 'w', label: 'Doré' }); // BFM 4
     const t = mk({ id: 't', items: [mail(3)], armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } as Combatant['armour'] });
-    const spell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
+    const spell = { label: 'Test Métal', domain: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
     const cr = { cast: true, roll: 54, target: 60, sl: 2, isCritical: false, isFumble: false }; // jet inversé 45 → corps
     const r = evaluateMissile(caster, t, spell as never, cr as never, undefined, undefined, CATALOGUE);
     // Dégâts = 4 (sort) + 2 (DR) + 4 (BFM) + 3 (PA métal) = 13 ; mitigation = BE 3 + (PA 3 − 3 ignorées) = 3.
@@ -295,11 +295,11 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
 });
 
 describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData)', () => {
-  const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const beteSpell = { label: 'Test Bête', ecole: 'Magie des Arcanes', subType: 'Bête', domain: { id: 'bete' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const otherSpell = { label: 'Autre', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const feuSpell = { label: 'Test Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const vieSpell = { label: 'Test Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const cieuxSpell = { label: 'Test Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const beteSpell = { label: 'Test Bête', domain: { id: 'bete' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const otherSpell = { label: 'Autre', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const caster = (domainSpec: string): Combatant => mk({
     id: 'w', camp: 'groupe',
@@ -378,8 +378,8 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
 });
 
 describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifiers (DomainData)', () => {
-  const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const hyshSpell = { label: 'Test Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const metalSpell = { label: 'Test Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const wizard = (domainSpec: string): Combatant => mk({
     id: 'w', camp: 'groupe',

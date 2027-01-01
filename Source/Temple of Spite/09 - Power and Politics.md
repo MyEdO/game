@@ -64,9 +64,7 @@ Supreme Sorceress Xalthea Nightwind was Anethra Helbane's apprentice and represe
 
 ### **OTHER RESIDENT SORCERESSES**
 
-Other than Xalthea, there are five other sorceresses resident on
-
-the ark, while others travel on board on their own affairs:
+Other than Xalthea, there are five other sorceresses resident on the ark, while others travel on board on their own affairs:
 
 - **Saerith the Bladed** is bonded to *Temple of Spite*. She tends to the physical and mystical substance of the ark. Saerith has become distracted of late; she is a secret Slaaneshi cultist and occasional bedmate of Duriath Helbane.
 - **Samuril** is a restless soul, preoccupied with conquest and exploration. She travels with Khaine's Eyes (see page 91) and the other sorceresses resent her frequent absences.

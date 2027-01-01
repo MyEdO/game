@@ -14,7 +14,7 @@ import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps'
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { traitsSansTirage, type TraitList } from './statEntry';
 import { indiceSurLeProfil, resolveFormula } from './formule';
-import { passifsPosesSur } from './suspension';
+import { passifsPosesSur, traitsAgissants } from './suspension';
 import { immunityTypes } from './traits/dispatch';
 import type { Combatant, ItemInstance, Weapon } from './types';
 
@@ -35,7 +35,7 @@ export type AmortiParTest = Attenuation<'degats'>['op'] & { test: object };
 export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: Catalogue = catalogueDuProcessus()): Attenuation<M>[] {
   const estDuMode = (op: OpPassive): op is Extract<OpDAttenuation, { mode: M }> => op.op === 'mitigateIncoming' && op.mode === mode;
   return [
-    ...(c.traits ?? []).flatMap((t) => (entreeDe('traits', t.id, cat)?.passive ?? []).filter(estDuMode).map((op) => ({ op }))),
+    ...traitsAgissants(c).flatMap((t) => (entreeDe('traits', t.id, cat)?.passive ?? []).filter(estDuMode).map((op) => ({ op }))),
     ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, ops }) => ops.filter(estDuMode).map((op) => ({ op, objet }))),
     ...passifsPosesSur(c).flatMap((op) => (estDuMode(op as OpPassive) ? [{ op: op as Extract<OpDAttenuation, { mode: M }> }] : [])),
   ];
@@ -44,7 +44,7 @@ export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: C
 /** L'attaque du porteur compte-t-elle comme `keyword` (op passive `attackKeyword`, par id) ? Magique/
  *  Démoniaque/Fabriqué → 'magic'. (La qualité d'arme 'magic' est vérifiée à part par `estMagique`.) */
 export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue = catalogueDuProcessus()): boolean {
-  for (const t of c.traits ?? []) for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'attackKeyword' && op.keyword === keyword) return true;
+  for (const t of traitsAgissants(c)) for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'attackKeyword' && op.keyword === keyword) return true;
   return false;
 }
 
@@ -84,7 +84,7 @@ function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonl
  *  LDB 85 l.134, l.174 ; VDM 69 l.271 */
 export function incomingDamageNullified(defender: Combatant, source: SourceDeDegats | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return attenuationsSubies(defender, 'nullify', cat).some(({ op }) => joueContre(op.contre, source, cat))
-    || (!!source && typesJugesParLImmunite(source, cat).some((t) => immunityTypes(defender.traits, cat).includes(t)));
+    || (!!source && typesJugesParLImmunite(source, cat).some((t) => immunityTypes(defender, cat).includes(t)));
 }
 
 /** Les Traits de sauvegarde que ses effets donnent à `c` contre `source`. LDB 48 l.260 ; CRB 071 l.153 */

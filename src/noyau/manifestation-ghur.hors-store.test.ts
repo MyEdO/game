@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const mob = (id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, camp: 'creature',
+    id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 30, sociabilite: 20 },
     wounds: blessuresDeBase(25), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -60,11 +60,11 @@ const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCrit
 describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (#18)', () => {
   it('capability lue PAR ID : domainesImmunises → ["bete"] ; immuneToSpellDomain gate par Domaine', () => {
     const ghur = [{ id: 'manifestation-de-ghur' }];
-    expect(domainesImmunises(ghur)).toEqual(['bete']);
-    expect(immuneToSpellDomain(ghur, 'bete')).toBe(true);
-    expect(immuneToSpellDomain(ghur, 'feu')).toBe(false);
-    expect(immuneToSpellDomain(ghur, null)).toBe(false);
-    expect(immuneToSpellDomain([], 'bete')).toBe(false);
+    expect(domainesImmunises({ traits: ghur })).toEqual(['bete']);
+    expect(immuneToSpellDomain({ traits: ghur }, 'bete')).toBe(true);
+    expect(immuneToSpellDomain({ traits: ghur }, 'feu')).toBe(false);
+    expect(immuneToSpellDomain({ traits: ghur }, null)).toBe(false);
+    expect(immuneToSpellDomain({ traits: [] }, 'bete')).toBe(false);
   });
 
   it('un Sort du Domaine de la Bête N’applique AUCUN effet au porteur de Manifestation de Ghur', () => {

@@ -23,7 +23,7 @@ Les lames de jet de Riktus ont trois pointes. Son épée, lorsqu'on la regarde d
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 62 | 64 | 42 | 45 | 55 | 65 | 55  | 45  | 55 | 30  | 21 |
 
-**Compétences :** Athlétisme 80, Corps à corps (Base) 77, Discrétion (Urbaine) 75 (+6 DR en raison de son Trait Furtif ), Esquive 85, Projectiles (Lancer) 84
+**Compétences :** Athlétisme 80, Corps à corps (Base) 77, Discrétion (Urbaine) 75 (+6 DR en raison de son Trait Furtif), Esquive 85, Projectiles (Lancer) 84
 
 **Talents :** Assaut féroce, Chanceux 2, Combat instinctif, Distraire, Dur à Cuire, Frappe blessante 2, Impitoyable 2, Maîtrise du combat 2, Maniement de deux armes, Pas de côté, Tir précis 3, Tir sûr 3
 

@@ -84,7 +84,7 @@
       "marque-du-rat-cornu",
       "servitude-du-rat"
     ],
-    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.30)."
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.28)."
   },
   {
     "id": "clan-eshin",
@@ -808,7 +808,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.490"
+      "note": "LDB 08 l.504"
     }
   },
   {
@@ -1269,7 +1269,7 @@
     "label": "Gobelins et snotlings",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
@@ -1280,7 +1280,7 @@
     "label": "Orcs",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit orc, et l’espèce Orcs. Lecture révisable."
@@ -1302,7 +1302,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 326,
-      "note": "LDB 80 l.41"
+      "note": "LDB 81 l.41"
     }
   },
   {
@@ -1366,7 +1366,7 @@
     "label": "Démons de Tzeentch",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Tzeentch. Lecture révisable."
@@ -1377,7 +1377,7 @@
     "label": "Démons de Nurgle",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Nurgle. Lecture révisable."
@@ -1388,7 +1388,7 @@
     "label": "Démons de Khorne",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Khorne. Lecture révisable."
@@ -1399,7 +1399,7 @@
     "label": "Démons de Slaanesh",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Slaanesh. Lecture révisable."
@@ -1410,7 +1410,7 @@
     "label": "Squelettes et zombies",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
@@ -1421,7 +1421,7 @@
     "label": "Morts-vivants éthérés",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable.",
@@ -1433,7 +1433,7 @@
     "label": "Hommes-lézards",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable.",
@@ -1445,7 +1445,7 @@
     "label": "Trolls",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit troll. Lecture révisable."
@@ -1466,7 +1466,7 @@
     "label": "Géants",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Géant. Lecture révisable."
@@ -1477,7 +1477,7 @@
     "label": "Farfadets, dryades, lémures, hommes arbres",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Farfadets, Dryades et Hommes-arbres ; aucune lémure au bestiaire. Lecture révisable."
@@ -1488,7 +1488,7 @@
     "label": "Araignées",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par toute araignée, géante comprise. Lecture révisable."
@@ -1499,7 +1499,7 @@
     "label": "Véritables fidèles",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Talents Béni et Invocation (ADE II 21 l.133). Lecture révisable."
@@ -1510,7 +1510,7 @@
     "label": "Lanceurs de sorts",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Talents Magie des Arcanes, Magie mineure et Sorcier !, et le Trait Lanceur de Sorts (ADE II 21 l.133). Lecture révisable."
@@ -1521,7 +1521,7 @@
     "label": "Araignées géantes",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
@@ -1532,7 +1532,7 @@
     "label": "Manticores, chimères",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par la Manticore et la Chimère. Lecture révisable."
@@ -1543,7 +1543,7 @@
     "label": "Pégases",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Pégase. Lecture révisable."
@@ -1554,7 +1554,7 @@
     "label": "Griffons, hippogriffes, demigriffons",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Griffon, l’Hippogriffe et le Demigriffon. Lecture révisable."
@@ -1565,7 +1565,7 @@
     "label": "Dragons",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit dragon, les Dragons zombies compris. Lecture révisable."
@@ -1576,7 +1576,7 @@
     "label": "Jabberslythes",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Jabberslythe. Lecture révisable."
@@ -1778,7 +1778,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 31,
-      "note": "SWC 03 l.410"
+      "note": "SWC 03 l.408"
     }
   },
   {

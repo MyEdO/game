@@ -118,8 +118,8 @@ describe('camper devant une enceinte gardée (AA 21 l.261)', () => {
     const { o, ligue } = assiegee({ vivres: { rations: 0, faim: 1 } });
     const dedans = poserSous(o, 'Dedans', ['g'], A, GUILDE, undefined);
     fermer(o, () => {
-      const refus = (id: string, category: string) => refusDuService(etat(o), { id: 'service', label: 'Service', category } as never, id as never)?.motif;
-      expect([refus(ligue, 'marche'), refus(dedans, 'auberge'), refus(dedans, 'marche')]).toEqual(['devantLaPlace', 'placeAffamee', undefined]);
+      const refus = (id: string, rest?: object) => refusDuService(etat(o), { id: 'service', label: 'Service', category: 'marche', rest } as never, id as never)?.motif;
+      expect([refus(ligue), refus(dedans, {}), refus(dedans)]).toEqual(['devantLaPlace', 'placeAffamee', undefined]);
     });
   });
 

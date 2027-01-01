@@ -1,7 +1,7 @@
 /**
  * Migration #4095 — un `rollTable` à `tableId` tire le dé de SA table (`tables.json` › `die`, lu par
  * `effectTableDie`), jamais un `die` posé sur l'op : la variante `tableId` de `GameOp` déclare `die?: never`
- * (`src/engine/ops.ts`) et son schéma n'a pas la clé (`src/data/schemas/grammaire/mecanique.ts`).
+ * (`src/engine/ops.ts`) et son schéma n'a pas la clé (`src/data/schemas/grammaire/`).
  *
  *   fichier             entrée                avant                                         après         source
  *   `trappings.json`    `poings-d-ignominie`  `{ op: 'rollTable', die: 'd10', tableId: T }`  `die` retiré  VDM 12 l.920

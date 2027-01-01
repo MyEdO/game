@@ -59,7 +59,7 @@ Hegel était capitaine de la garde avant son fâcheux trépas, il y a trois mois
 
 Cette tour se dresse sur un monticule isolé qui sépare la haute et la basse lice. Son rôle est de défendre le pont qui relie les deux parties du château. Cinq gardes sont postés là en permanence. Ils ne laissent personne entrer dans la haute lice, mais n'interpellent pas ceux qui se rendent dans la basse. En cas d'assaut sur la porte extérieure (Zone 3), ces gardes seront remplacés par d'autres venant de la basse lice (s'il en reste suffisamment), tandis qu'eux-mêmes iront défendre la porte intérieure, la dernière position qu'ils tiendront avant la fuite.
 
-#### **28. Rez d e -chaussée – Pont**
+#### **28. Rez-de-chaussée – Pont**
 
 Le pont qui relie les deux cours passe sous un large porche voûté. De part et d'autre du porche se trouvent deux pièces habituellement désertes. Ce n'est qu'en cas d'alarme que deux gardes armés d'une arbalète s'y rendent. Les deux pièces sont presque vides, et ne contiennent que quelques sacs de farine, des barils de bière, de nourriture ou d'huile.
 

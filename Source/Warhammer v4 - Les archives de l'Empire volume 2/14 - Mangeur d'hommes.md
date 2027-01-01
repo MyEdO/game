@@ -30,7 +30,7 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 #### ② **Mangeur d'hommes — Argent 1**
 
-**Compétences :** Corps à corps (Bagarre), Corps à corps (Deuxmains), Divertissement (Beuglement), Projectiles (Poudre noire), Ragot, Savoir (Région)
+**Compétences :** Corps à corps (Bagarre), Corps à corps (Deux-mains), Divertissement (Beuglement), Projectiles (Poudre noire), Ragot, Savoir (Région)
 
 **Talents :** Coup puissant, Rechargement rapide, Savoir-vivre (Minus), Voyageur aguerri
 

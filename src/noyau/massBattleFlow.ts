@@ -21,7 +21,7 @@
 import { candidatsDuTest } from './jetDeGroupe';
 import { entrepris, sansLesGardes } from './gardesDuTest';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/difficultes';
-import { entreeDeCompte, entreeDeRefus, type DetailDeDonnee, type EffetDeBataille, type EntreeDuJournal, entreeDeDonnee } from '../engine/journal';
+import { entreeDeCompte, entreeDeRefus, type DetailDeDonnee, type EntreeDuJournal, entreeDeDonnee } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
@@ -50,18 +50,11 @@ import { collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/ca
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { hydrateTR, estJete } from '../engine/tests';
+import { hydrateTR, estJete, ECHEC_SANS_JET } from '../engine/tests';
 import { isAstoundingSuccess } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
-import {
-  activityById,
-  activitiesFor,
-  activityModLines,
-  matchBattleOutcomes,
-  battleOutcomeAmount,
-  type BattleResolution,
-  testCombine,
-} from '../engine/activities';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import { activityById, activitiesFor, activityModLines, type BattleResolution, testCombine } from '../engine/activities';
 import { testsDeLActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { depenserDesActivites } from './opsDIntermede';
 import {
@@ -91,8 +84,8 @@ import {
   aleaDeLEtape,
   appliquerLeChoc,
   appliquerLeChoixDuVaincu,
-  applyBattleBands,
-  applyBattleOutcome,
+  appliquerLIssue,
+  peserLIssue,
   assignedHeroesFor,
   battleActivityDifficulty,
   battleSceneById,
@@ -383,6 +376,9 @@ export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): Rais
   return heroDuRassemblement(mb, s.party) ? null : { motif: 'rallyNobody' };
 }
 
+/** L'issue d'une Scène que dit son verdict, combat ou tenue, à `sl` DR. ADE II 29 l.30, l.54 */
+export const issueSansJet = (gagne: boolean, sl: number, cat: Catalogue): IssueDeTest => issueDeTest(ECHEC_SANS_JET, { gagne, net: sl }, cat);
+
 /** ADE II 29 l.99, l.108 */
 function testResolution(issue: BattleResolution['issue'], roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
   const generalDown = def.generalDownOn === 'stupefying'
@@ -403,19 +399,8 @@ function applyHoldResolution(
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   if (r.held) {
     // ADE II 29 l.54
-    const tenue = testResolution({ reussi: true, sl: jet.sl }, jet.roll, scene, cat);
-    const effets: EffetDeBataille[] = [];
-    const lignesDesEffets: EntreeDuJournal[] = [];
-    for (const b of matchBattleOutcomes(scene, tenue, cat)) {
-      for (const o of (b.battle ?? [])) {
-        const amount = battleOutcomeAmount(o, tenue);
-        if (amount === 0) continue;
-        const ap = applyBattleOutcome(next, o, amount, idNeuf, cat);
-        next = ap.mb;
-        effets.push(ap.effet);
-        lignesDesEffets.push(...ap.lignes);
-      }
-    }
+    const { mb: pesee, effets, lignes: lignesDesEffets } = peserLIssue(next, scene, testResolution(issueSansJet(true, jet.sl, cat), jet.roll, scene, cat), idNeuf, cat);
+    next = pesee;
     lines.push(entreeDeCompte(r.next.broken
       ? { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets }
       : { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets, bonus: r.nextEnemyBonus }), ...lignesDesEffets);
@@ -439,12 +424,12 @@ function applyHoldResolution(
 function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
-  const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
+  const def = garanti(battleActivityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de préparation');
   const issue = issueDeLEtape(step, step.result, cat); // ADE II 28 l.19, l.46
-  const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
+  const applied = appliquerLIssue(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
-  const meneur = String(step.meta?.heroId);
+  const meneur = garanti(step.meta?.heroId, step.id, 'héros de l’étape');
   depenserDesActivites(get, set, meneur);
   if (regle('interlude-assister-coute-un-creneau', cat) === true) {
     for (const id of participantsDuJet(step)) if (id !== meneur) depenserDesActivites(get, set, id);
@@ -476,9 +461,9 @@ function traverserLeChamp(get: Get, set: Set, ids: readonly string[]): void {
  *  chacun de ses participants a agi ce Round, et traversé le champ. ADE II 29 l.7-116, l.205-213 */
 function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
+  const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de bataille');
   const issue = issueDeLEtape(step, step.result, cat);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = appliquerLIssue(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   const fin = issue.reussi ? mettreFinALAlea(applied.mb, scene, cat) : { mb: applied.mb, lines: [] };
   set({ massBattle: fin.mb });
   traverserLeChamp(get, set, participantsDuJet(step));
@@ -491,7 +476,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
 function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): BuiltCascadeStep {
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la tenue');
-  const activite = String(step.meta?.activite);
+  const activite = garanti(step.meta?.activite, step.id, 'Activité');
   const scene = garanti(battleSceneById(activite, cat), activite, 'Scène de tenue');
   const jeteur = garanti(get().party.find((h) => h.id === step.actorId), step.actorId, 'jeteur de la tenue');
   const opposed: OpposedFreeze = {
@@ -507,7 +492,7 @@ function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): B
  *  ADE II 29 l.205, l.211 ; LDB 12 l.160 */
 function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, tenue: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de tenue');
+  const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de tenue');
   const o = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la tenue');
   const jet = { sl: tenue.result.sl, roll: tenue.result.roll, enemySL: o.defender.sl - o.attacker.sl };
   const applied = applyHoldResolution(garanti(get().massBattle, step.id, 'bataille de la tenue'), scene, jet, participantsDuJet(tenue), get().forgerUnId, cat);

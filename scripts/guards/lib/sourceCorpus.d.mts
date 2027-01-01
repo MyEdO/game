@@ -44,3 +44,11 @@ export function sAppliqueA(
   fichier: Pick<CorpusFile, 'rel'>,
   declaration: { readonly foyer?: string | readonly string[]; readonly domaine?: (rel: string) => boolean },
 ): boolean;
+
+/** Les sites que `scan` rend dans `fichiers` là où `declaration` s'applique (`fautes`, `rel:ligne`), et ses foyers qui
+ *  n'en portent aucun (`foyersMuets`), une exemption qui n'exempte plus rien. */
+export function sitesHorsFoyer(
+  fichiers: ReadonlyArray<CorpusFile>,
+  declaration: { readonly foyer?: string | readonly string[]; readonly domaine?: (rel: string) => boolean },
+  scan: (rel: string, text: string) => ReadonlyArray<{ readonly line?: number }>,
+): { fautes: string[]; foyersMuets: string[] };
