@@ -5,7 +5,8 @@ paths:
 
 # Projets (`projets/<nom>/`)
 
-- Un projet (un jeu ou un outil) est une zone fermée de `COUCHES` : aucune autre zone ne l'importe, il n'importe aucun autre projet, et il lit le noyau par sa porte (`src/noyau/index.ts`), `src/hote` et les affichages que sa ligne déclare. `ligneDeProjet` (`scripts/guards/lib/couches.mjs`) n'accepte rien d'autre (#5007). Aucun projet n'est principal.
+- Pour concevoir ou éprouver la boucle d’un jeu, suivre le skill `concevoir-un-jeu`.
+- Chaque jeu ou outil est isolé par `COUCHES` (`ligneDeProjet`, `scripts/guards/lib/couches.mjs`, #5007). Aucun projet principal. Aucune autre zone ne l’importe. Il ne lit que `src/noyau/index.ts`, `src/hote` et les affichages déclarés.
 - Il naît par `npm run ops:projet -- <nom> --epique <N>` (`scripts/ops/projet.mjs` : point d'entrée, recette, ligne de `COUCHES`, rangée de `docs/architecture.md`, règle `.claude/rules/<nom>.md`), après l'inventaire de ses besoins confronté à `docs/primitives.md` et `docs/vocabulaire-mecanique.md`. Sa `SaveGame` est son seul état durable : aucun état de jeu à côté de celui du noyau (#5197).
 - Un outil sans partie (l'Atelier des PNJ) les remplace par sa façade du noyau et ses suites : son état durable est son document, validé à sa frontière (chargement, import) par le schéma du noyau sous le catalogue.
 - Un lot du projet n'écrit que sous son dossier. Toute action de jeu et toute machinerie vivent au noyau : une couture qui manque va en ticket `projet:noyau`, soldé sur son propre `chantier/<N>` avec les preuves du jeu, et y entre par sa forme générique, en étendant le verbe, l'op ou le sélecteur qui la couvre en partie, jamais par un cas propre au projet (fiche `user-doctrine-noyau-generique-besoins-des-projets`). La capacité née au noyau migre tous ses consommateurs et supprime leurs copies dans le même chantier : aucune demi-migration, aucune boucle provisoire dans le projet en l'attendant (#5197, règles 2 et 5).
