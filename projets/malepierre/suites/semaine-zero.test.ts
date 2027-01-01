@@ -8,6 +8,7 @@ import {
 import { enRepit } from '../../../src/noyau/tourDeCampagne/presence';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { garanti } from '../../../src/lib/garanti';
+import { bilanDeLaSemaine, semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { reglagesDuJeu } from '../../../src/hote/jeuDeCampagne';
@@ -77,6 +78,12 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
     };
     const [servi] = servis, inconnu = garanti(candidats(sans).find((h) => h.career === servi.career), servi.label, 'recrue du même métier');
     expect(prix(avec, servi)).toBeLessThan(prix(sans, inconnu));
+  });
+
+  it('la mort d’un prêté ne verse aux comptes la bourse d’aucun des autres', () => {
+    const s = semaineZero('bande-de-mordheim').etat(), { depart } = semaineNeuve(s);
+    const comptes = bilanDeLaSemaine({ ...s, party: s.party.map((h, i) => (i ? h : { ...h, dead: true })) }, { entrees: [], depart }).comptes;
+    expect([toBrass(comptes.reste), comptes.lignes]).toEqual([depart, []]);
   });
 
   it('Hedda conseille l’Aventure à qui rentre au complet, la Découverte à qui perd un homme ou le quartier', () => {

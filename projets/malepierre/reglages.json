@@ -1850,7 +1850,7 @@
   },
   "scenario": "escarmouche",
   "adversaire": {
-   "label": "Les rôdeurs",
+   "label": "Les forçats",
    "profil": "rodeurs",
    "faction": "forcats-evades"
   }
@@ -1891,7 +1891,7 @@
     "id": "envoyer",
     "quand": "semaineZero",
     "cible": ".gs-cite [data-id=\"sortir\"]:not([aria-disabled=\"true\"])",
-    "texte": "Je vous prête trois de mes gens. Deux rôdeurs tiennent ce quartier, pas plus : **envoyez-les**."
+    "texte": "Je vous prête trois de mes gens. Deux forçats tiennent ce quartier, pas plus : **envoyez-les**."
    },
    {
     "id": "placer",
@@ -1949,7 +1949,7 @@
    },
    {
     "id": "prise",
-    "cible": ".gs-moment .gs-corps:has(.gs-puces)",
+    "cible": ".gs-moment[data-gravure=\"moment-prise\"] .gs-lignes",
     "texte": "Le quartier est à vous. Voici ce qu’il **vous rapporte chaque semaine**."
    },
    {
@@ -1974,17 +1974,17 @@
     "id": "homme-de-main",
     "serie": "bande",
     "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/homme\"]",
-    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. À deux chevrons, presque tous gagnent l’étoile creuse."
+    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. À deux chevrons, presque tous peuvent passer lieutenant."
    },
    {
     "id": "a-servi",
-    "cible": ".gs-fondation .gs-compagnon[data-regarde$=\"/a-servi\"]",
+    "cible": ".gs-fondation .gs-compagnon[data-regarde*=\"/a-servi\"]",
     "texte": "Celui-là revient du quartier avec vous : il s’engage **pour rien**."
    },
    {
     "id": "bourse",
     "cible": ".gs-fondation .gs-bourse",
-    "texte": "J’y ai mis **cinq couronnes** du butin. Vos gens se paient une fois, à l’engagement ; leurs repas, chaque semaine."
+    "texte": "Voici **votre bourse**. Vos gens se paient une fois, à l’engagement ; leurs repas, chaque semaine."
    },
    {
     "id": "semaine",

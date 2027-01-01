@@ -22376,6 +22376,9 @@
      },
      {
       "id": "crampons"
+     },
+     {
+      "id": "elixir-de-bravoure"
      }
     ],
     "characteristics": [
@@ -22421,7 +22424,7 @@
       "id": "brassards"
      },
      {
-      "id": "jambieres-d-acier"
+      "id": "jambieres-en-cuir"
      },
      {
       "pick": 1,
@@ -39315,6 +39318,9 @@
       },
       {
        "id": "javelot"
+      },
+      {
+       "id": "elixir-de-bravoure"
       }
      ],
      "4": [
@@ -39325,7 +39331,7 @@
        "id": "brassards"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "jambieres-en-cuir"
       },
       {
        "id": "cataplasme-de-guerison"
@@ -39479,6 +39485,9 @@
       },
       {
        "id": "crampons"
+      },
+      {
+       "id": "elixir-de-bravoure"
       }
      ],
      "4": [
@@ -39489,7 +39498,7 @@
        "id": "brassards"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "jambieres-en-cuir"
       },
       {
        "id": "cataplasme-de-guerison"
@@ -39646,6 +39655,9 @@
       },
       {
        "id": "crampons"
+      },
+      {
+       "id": "elixir-de-bravoure"
       }
      ],
      "4": [
@@ -39656,7 +39668,7 @@
        "id": "brassards"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "jambieres-en-cuir"
       },
       {
        "id": "cataplasme-de-guerison"
@@ -39813,6 +39825,9 @@
       },
       {
        "id": "crampons"
+      },
+      {
+       "id": "elixir-de-bravoure"
       }
      ],
      "4": [
@@ -39823,7 +39838,7 @@
        "id": "brassards"
       },
       {
-       "id": "jambieres-d-acier"
+       "id": "jambieres-en-cuir"
       },
       {
        "id": "cataplasme-de-guerison"
@@ -43902,7 +43917,6 @@
     "type": "talents",
     "label": "Signe de Sigmar",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Elle lève le marteau. Les morts baissent la tête, et ce qui habite le possédé recule d’un pas.",
     "source": {
@@ -43937,7 +43951,6 @@
     "type": "talents",
     "label": "Protection de Sigmar",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "La Matriarche a posé la main sur son front. Depuis, la magie glisse sur elle comme la pluie sur le Roc.",
     "source": {
@@ -43959,7 +43972,6 @@
     "type": "talents",
     "label": "Juste fureur",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Elle ne crie pas. Elle marche vers eux, et elle ne s’arrêtera pas.",
     "source": {
@@ -44012,7 +44024,6 @@
     "type": "talents",
     "label": "Foi absolue",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Seule contre six, elle prie à voix haute, et sa voix ne tremble pas.",
     "source": {
@@ -44042,7 +44053,6 @@
     "type": "talents",
     "label": "Détermination absolue",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "« Le Roc ne recule pas. » Personne n’a jamais osé lui répondre.",
     "source": {
@@ -44068,7 +44078,6 @@
     "type": "talents",
     "label": "Infiltration",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "On a fouillé la rue avant la bataille. Il était au-dessus, accroché à la gouttière, et il comptait les têtes.",
     "source": {
@@ -44089,7 +44098,6 @@
     "type": "talents",
     "label": "Combat de queue",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il a noué une lame au bout de sa queue. On regarde ses mains, et c’est une erreur.",
     "source": {
@@ -44114,7 +44122,6 @@
     "type": "talents",
     "label": "Court les murs",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Le mur ne monte pas, pour lui. C’est la rue qui penche.",
     "source": {
@@ -44138,7 +44145,6 @@
     "type": "talents",
     "label": "Faim noire",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il s’est mordu la patte, une fois, pour s’arrêter. Il n’a pas recommencé avec la sienne.",
     "source": {
@@ -44197,7 +44203,6 @@
     "type": "talents",
     "label": "Art de la mort silencieuse",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Les maîtres du clan l’ont appris loin à l’est, d’hommes qui n’avaient pas d’armes et qui n’en voulaient pas.",
     "source": {
@@ -44235,7 +44240,6 @@
     "type": "talents",
     "label": "Tête dure",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "La masse a sonné sur son crâne comme sur une enclume. Il a demandé qui avait frappé à la porte.",
     "source": {
@@ -44258,7 +44262,6 @@
     "type": "talents",
     "label": "Waaagh !",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il a commencé à courir avant qu’on ait décidé d’attaquer.",
     "source": {
@@ -44280,7 +44283,6 @@
     "type": "talents",
     "label": "Et c’est parti !",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Le troll le regardait. Il a regardé le troll. Puis il a baissé la tête et il a couru dessus.",
     "source": {
@@ -44306,7 +44308,6 @@
     "type": "talents",
     "label": "Un plan malin",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "« On recule pas. On avance à l’envers. » Personne n’a compris, tout le monde est resté.",
     "source": {
@@ -44332,7 +44333,6 @@
     "type": "talents",
     "label": "Peau de cuir",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il y a peut-être du sang d’Orc Noir là-dedans. Les flèches, en tout cas, n’y entrent pas.",
     "source": {
@@ -44357,7 +44357,6 @@
     "type": "talents",
     "label": "Cogneur de têtes",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il vise toujours au même endroit. C’est rond, ça dépasse, et ça fait « tonk ».",
     "source": {
@@ -44384,7 +44383,6 @@
     "type": "talents",
     "label": "La voix du chef",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Tant qu’on l’entend, on tient. C’est tout ce que la bande a trouvé pour ne pas courir.",
     "source": {
@@ -44419,7 +44417,6 @@
     "type": "talents",
     "label": "Une voix de sergent",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il a crié des ordres par-dessus les canons de Nuln. Une rue de Mordheim, ce n’est rien.",
     "source": {
@@ -44454,7 +44451,6 @@
     "type": "talents",
     "label": "L’œil du tireur",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il a appris à tirer sur les pigeons du bourgmestre. Le bourgmestre s’en est plaint.",
     "source": {
@@ -44481,7 +44477,6 @@
     "type": "talents",
     "label": "Chair à canon",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il en manque un ? Il en manque toujours un. Personne ne s’arrête pour si peu.",
     "source": {
@@ -44518,7 +44513,6 @@
     "type": "talents",
     "label": "La crainte du maître",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "L’ennemi tue une fois. Le maître, lui, prend son temps. On reste à son poste.",
     "source": {
@@ -44553,7 +44547,6 @@
     "type": "talents",
     "label": "Vermine",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Un rat de moins. Personne n’a jamais compté les rats.",
     "source": {
@@ -44572,7 +44565,6 @@
     "type": "talents",
     "label": "Maître d’épée",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il ne court pas mieux que les autres. Il arrive mieux.",
     "source": {

@@ -37,7 +37,7 @@ export const MORDHEIM: Bande = 'bande-de-mordheim', SIGMAR: Bande = 'soeurs-de-s
 /** Ce que l'IA garde au monde d'une partie en ligne de test (`neGarderQue`) : la garde de la Fosse, et une rivale. */
 export const IA_EN_LIGNE: { garde: string; rivale: Bande } = { garde: 'fosse', rivale: 'repurgateurs' };
 /** Donne le quartier `lieu` à la faction `faction`, dans la campagne ouverte `o`. */
-export const prendre = (o: PartieDeLHote, lieu: string, faction: Bande) =>
+export const prendre = (o: Pick<PartieDeLHote, 'partie'>, lieu: string, faction: Bande) =>
   expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: faction } } }] }] as Parameters<typeof flowFromEffects>[0]) }).issue).toBe('appliquee');
 const CATALOGUE = composerLeJeu(COMPOSITION);
 export const nomDe = (faction: Bande) => entreeDe('factions', faction, CATALOGUE)!.label;

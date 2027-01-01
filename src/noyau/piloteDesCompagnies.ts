@@ -17,7 +17,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { ProfilDeCompagnie, RecrueACarriere, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { auxDesDuPlan, niveauDeLEngagement, nomDeLaRecrue, type HerosEngage, type RemplacantEngage } from './creation/engagement';
+import { auxDesDuPlan, niveauDeLEngagement, nomDeLaRecrue, sousUnNomLibre, type HerosEngage, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import { repartitionDeCarriere } from '../engine/character';
 import { graineDerivee, hashSeed } from '../engine/dice';
@@ -141,7 +141,7 @@ function archetypeTire(r: RecrueACarriere<Livre>, graine: number, cat: Catalogue
 }
 
 /** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée, sous son nom (`nomDeLaRecrue`) ; pour une recrue de la
- *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle, `figurant` sans l'être (`CreatorDraft.pnj`,
+ *  création, un brouillon de création de cette graine, sous un nom que nul des héros placés ne porte (`sousUnNomLibre`), d'un PNJ important ou non selon elle, `figurant` sans l'être (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière, à l'espèce et à l'apparence qu'elle fixe, au profil moyen de cette espèce si elle naît de son budget (`BudgetDEngagement.naissance`),  sous l'archétype qu'elle fixe ou que tire sa graine (`archetypeTire`), levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles que la faction admet et qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses Compétences de carrière
@@ -167,7 +167,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   const vise = competencesDuPlan(withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent), r, cat);
   const brouillon = leverLeBrouillon(dotationsDuPlan(sortsDuPlan(vise, r, cat), r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = auxDesDuPlan({ brouillon, ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, `recrue/${graine}`, leverLeTirage, cat);
+  const engagement = auxDesDuPlan({ brouillon: sousUnNomLibre(brouillon, graine, herosPlaces(etat), cat), ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, `recrue/${graine}`, leverLeTirage, cat);
   const niveau = niveauDeLEngagement(engagement, cat);
   return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }

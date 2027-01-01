@@ -21,6 +21,7 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { REGLAGES } from '../contenu';
+import { garanti } from '../../../src/lib/garanti';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
 import { IA_EN_LIGNE } from './bandes.testkit';
@@ -346,7 +347,9 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   /** Le niveau que tient l'écran où il se choisit, `null` ailleurs. */
   const niveauTenu = (p: Page) => p.$('[data-niveau][aria-pressed="true"]')?.dataset.niveau ?? null;
   /** Combien des recrues offertes ont déjà combattu pour la bande. */
-  const servis = (p: Page) => p.tous('.gs-fondation .gs-compagnon[data-regarde$="/a-servi"]').length;
+  const servis = (p: Page) => p.tous(cibleDuGuide('a-servi')).length;
+  /** Ce que montre la bulle `id` du guide. */
+  const cibleDuGuide = (id: string) => garanti(REGLAGES.guide.bulles.find((b) => b.id === id), id, 'bulle du guide').cible;
 
   it('la semaine 0 se joue une fois : sa bataille, son bilan, puis le niveau conseillé et la bande qui se fonde, ses prêtés parmi les recrues ; rien n’en est gardé (MyEdO/game#5215)', () => {
     const stockage = stockageEnMemoire(), p = ouvrirLaPage(stockage, undefined, 'due');

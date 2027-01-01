@@ -447,7 +447,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     auSiege(o, verbe, [...args]);
     auSiege(o, 'jouerAction', ['soigneur-havre', 'se-faire-soigner']);
     const { medic, party } = o.partie.etat();
-    expect(medic?.npc?.id, 'un vampire ne guérit que de sa morsure (CRB 115 l.366)').toBe(party[0]!.career === 'vampire' ? undefined : 'soigneur-havre');
+    expect(medic?.npc?.id, 'un vampire ne guérit que de sa morsure (CRB 115 l.366)').toBe(party[0]!.species === 'vampires' ? undefined : 'soigneur-havre');
   });
 
   it('atteint chaque fin : la cité prise, la cité perdue, la dernière bande, Mittherbst gagné ou perdu', () => {

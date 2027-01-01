@@ -160,8 +160,8 @@ Les Compétences marquées « + » s'ajoutent à celles des rangs d'avant. L'éq
 | --- | --- | --- | --- | --- |
 | 1. Piétaille | Corps à corps (Base), Corps à corps (Armes d'hast), Esquive, Résistance, Calme, Athlétisme | Coude-à-coude, Guerrier né, Infatigable | CC, E, F | Besace, calotte de cuir |
 | 2. Homme d'armes | + Intimidation, Perception, Escalade | Porte-Bouclier, Dur à cuire, Combat instinctif | + FM | Bouclier ou corde et grappin, veste de cuir, épée, bandages |
-| 3. Vieux soldat | + Commandement, Guérison | Robuste, Inébranlable, Frappe blessante | + I | Chemise de mailles, heaume ouvert, hallebarde ou lance ou javelot, crampons |
-| 4. Sergent de bande | + Marchandage | Très résistant, Assaut féroce | + Ag | Plastron, brassards, jambières d'acier, bouclier (grand) ou fumigène, cataplasme de guérison, patte de lapin |
+| 3. Vieux soldat | + Commandement, Guérison | Robuste, Inébranlable, Frappe blessante | + I | Chemise de mailles, heaume ouvert, hallebarde ou lance ou javelot, crampons, élixir de bravoure |
+| 4. Sergent de bande | + Marchandage | Très résistant, Assaut féroce | + Ag | Plastron, brassards, jambières de cuir, bouclier (grand) ou fumigène, cataplasme de guérison, patte de lapin |
 
 ### Arquebusier (Tireur)
 

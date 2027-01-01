@@ -38,7 +38,7 @@ import { panoplierChaqueArme } from '../../engine/items/armesDuPorteur';
 import { attacherLaMutation } from '../../engine/items/usure';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { nomDe } from '../../engine/nom';
-import { buildHero, draftLevel, ilManqueUnDe, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
+import { avecLesRangsDuNom, buildHero, draftLevel, ilManqueUnDe, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { pretire } from '../../data/pregens';
 import { possessionsAuxDes } from '../../data/schemas/grammaire/ficheDeHeros';
@@ -52,7 +52,7 @@ import { spawnEnemy } from '../monde/spawn';
 import type { SceneEntity } from '../monde/scene';
 import type { DotationResolue } from '../../engine/items/dotations';
 import { individuDeRace } from '../monde/sceneNpc';
-import { generateName } from '../../engine/names';
+import { banqueDeNoms, generateName } from '../../engine/names';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
@@ -165,11 +165,24 @@ export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe' | 'nom'>, 
   const portes = new Set<string>(places.map((h) => nomDe(h)));
   if (f.nom !== undefined && !portes.has(f.nom)) return f.nom;
   if (!noms && !banque) return f.nom ?? null;
-  const prenom = (nom: string) => nom.split(' ')[0];
-  const prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
   const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => (noms ? noms[(graine + k) % noms.length]
     : generateName(banque!, f.sexe ?? individu?.sexe ?? 'M', `${graine}/${k}`, sourceDeLaGraine, cat))).filter((nom) => nom !== null);
-  return essais.find((nom) => !nom.split(' ').some((mot) => mots.has(mot))) ?? essais.find((nom) => !prenoms.has(prenom(nom))) ?? essais.find((nom) => !portes.has(nom)) ?? essais[0] ?? null;
+  return lePlusLibre(essais, portes, (nom) => nom);
+}
+
+/** Parmi `essais`, celui dont le nom (`nomme`) ne partage aucun mot avec ceux de `portes`, à défaut le prénom, à défaut le nom entier, à défaut le premier ; `null` sans essai. PUR. */
+function lePlusLibre<T>(essais: readonly T[], portes: ReadonlySet<string>, nomme: (essai: T) => string): T | null {
+  const prenom = (nom: string) => nom.split(' ')[0];
+  const prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
+  return essais.find((e) => !nomme(e).split(' ').some((mot) => mots.has(mot))) ?? essais.find((e) => !prenoms.has(prenom(nomme(e)))) ?? essais.find((e) => !portes.has(nomme(e))) ?? essais[0] ?? null;
+}
+
+/** Le brouillon `d` de la graine `graine`, son nom retiré à sa banque (`CreatorDraft.jetsDuNom`) si l'un des héros `places` le porte déjà. PUR. MyEdO/game#7875 */
+export function sousUnNomLibre(d: CreatorDraft, graine: number, places: readonly Combatant[], cat: Catalogue): CreatorDraft {
+  const portes = new Set<string>(places.map((h) => nomDe(h))), race = d.jetsDuNom?.race, banque = race && portes.has(d.label) ? banqueDeNoms(race, d.apparence.sex, cat) : null;
+  if (!race || !banque) return d;
+  const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => avecLesRangsDuNom(d, race, banque.reservoirs.map((r, i) => 1 + (hashSeed(`nom/${graine}/${k}/${i}`) % r.length)), cat));
+  return lePlusLibre(essais, portes, (e) => e.label) ?? d;
 }
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse

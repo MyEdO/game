@@ -21,6 +21,7 @@ import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';
+import { chefDeBande } from '../../../src/noyau/lieutenants';
 import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
 import { garanti } from '../../../src/lib/garanti';
 import { rapportDeLaRencontre } from '../../../src/noyau/tourDeCampagne/rencontre';
@@ -324,9 +325,9 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it.each([
     ['à la plus forte, qui a abattu le chef adverse', 'clan-eshin', [75, 25, 15]],
-    ['à la plus faible, l’autre au moins un quart plus forte (`ReglageDuTour.victoire`)', BANDE, [90, 25]],
+    ['à la plus faible, l’autre au moins moitié plus forte (`ReglageDuTour.victoire`)', BANDE, [100, 25]],
   ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, gagnante, prixDuVainqueur) => {
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, { pont: gagnante === BANDE ? 'clan-eshin' : BANDE });
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, { pont: gagnante === BANDE ? 'clan-eshin' : BANDE }, { aguerrie: 'clan-eshin' });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -335,7 +336,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const bandes = ['clan-eshin', BANDE].map((f) => compagnie(o, f).id);
     expect(rencontre.camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
     const reserves = () => bandes.map((id) => o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map((m) => m.heros));
-    const avant = reserves(), chefDeLaBande = avant[1][0].id;
+    const avant = reserves(), chefDeLaBande = chefDeBande(o.partie.etat(), bandes[1])!.id;
     // Le deuxième de chaque bande y meurt ; le premier du clan Eshin y abat le chef de l'autre s'il gagne.
     const issue = rencontre.camps[0].includes(compagnie(o, gagnante).id) ? 'victoire' : 'defaite';
     const rapport = rapportDeLaRencontre(o.partie.etat(), issue);

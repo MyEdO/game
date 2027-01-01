@@ -3073,6 +3073,20 @@
     "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "chef-aguerri-dr",
+    "type": "reglesOptionnelles",
+    "label": "DR en Commandement d’un chef là où il a déjà défendu",
+    "citation": "LDB 09 l.124",
+    "maison": "LDB 09 l.124 donne le Test de Commandement, sans dire ce que vaut à un chef un lieu qu’il a déjà défendu : +1 DR à ses Tests de Commandement, valeur maison (MyEdO/game#5215).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "step": 1,
+    "hint": "Les DR qu’un chef ajoute à ses Tests de Commandement dans une bataille livrée là où il a déjà défendu. Par défaut : 1 ; 0, aucun."
+  },
+  {
     "id": "captivite-semaines",
     "type": "reglesOptionnelles",
     "label": "Durée d’une captivité (semaines)",

@@ -320,7 +320,7 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
 /** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure, le dernier mort : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
-  const mort = etat(d).battle!.combatants.filter((c) => campOf(c) === vaincu).at(-1)!.id;
+  const [mort] = etat(d).battle!.combatants.flatMap((c) => (campOf(c) === vaincu ? [c.id] : [])).slice(-1);
   changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) !== vaincu ? c : { ...c, wounds: { ...c.wounds, current: c.id === mort ? 0 : Math.min(1, c.wounds.current) }, ...(c.id === mort && { dead: true }) })) } }));
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
   jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);

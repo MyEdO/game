@@ -230,9 +230,9 @@ function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quar
  *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine, ou qui lui succède, y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
   const bande = membresDeLaCompagnieDuGroupe(s), membres = new Set(bande.map((h) => h.id));
-  /** Qui mène, ou menait : sans patron ni gages. Près d'un chef mort de la semaine, le vivant lui succède : son contrat fini, il tenait encore sa bourse. */
+  /** Qui mène, ou menait : sans patron ni gages. Près d'un chef mort de la semaine, le vivant lui succède, si le jeu le veut (`successionDuPatron`) : son contrat fini, il tenait encore sa bourse. */
   const sansContrat = (h: Combatant): boolean => h.patron === undefined && h.gages === undefined;
-  const aSuccede = (h: Combatant): boolean => !h.dead && sansContrat(h) && bande.some((m) => m.dead && sansContrat(m));
+  const aSuccede = (h: Combatant): boolean => s.successionDuPatron !== null && !h.dead && sansContrat(h) && bande.some((m) => m.dead && sansContrat(m));
   const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map((h) => ({ ...h, dead: undefined, ...(aSuccede(h) ? { gages: { payeeJusqua: 0 } } : {}) }))).map((h) => h.id));
   // Qui est parti en chemin payait avec les autres, sauf s'il tenait sa bourse.
   if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
