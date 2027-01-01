@@ -55,7 +55,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
  *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
 export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string, auMJ: boolean) => Formula): F {
   const { definitions, nonLies, auMJ } = tiragesDuFlow(flow);
-  if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
+  if (nonLies.length) throw new Error(`#1652 — valeurs liées relues sans définition dans le Flow : ${nonLies.join(', ')}.`);
   if (!definitions.size) return flow;
   const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom, auMJ.has(nom))]));
   const lier = (v: unknown): unknown => {

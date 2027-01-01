@@ -673,7 +673,7 @@ export const TABLES = {
       if (wounds.current >= wounds.max) return { applique: j };
       return { applique: j, insert: [garanti(dieStep({
         id: `${step.id}-blessures`, kind: BLESSURES_DE_L_ENTRETIEN, worldOwner: true, icon: 'voyage/reparer', label: t('sv.juryRepairsSource'),
-        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: 'Blessure(s)',
+        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: t('jet.unite.blessures'),
       }), step.id, 'dé des Blessures réparées à bord')] };
     }),
     [BLESSURES_DE_L_ENTRETIEN]: (get, set, step) => {

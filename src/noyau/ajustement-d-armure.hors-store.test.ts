@@ -167,7 +167,7 @@ describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (
   it('arrêté à 25 DR sur 40, 2 PA d’ouvrage restent ; repris à 20 DR, il s’achève', () => {
     const g = aMiOuvrage();
     expect(g.chez('a')!.mesures).toMatchObject({ essais: { a: 'mal' }, ouvrage: 2 });
-    expect([g.enc(), g.dits()]).toEqual([4, ['a avance l’ajustement de Cotte de mailles : 2 PA d’ouvrage fait(s), 2 à faire.']]);
+    expect([g.enc(), g.dits()]).toEqual([4, ['a avance l’ajustement de Cotte de mailles : 2 PA d’ouvrage faits, 2 à faire.']]);
     g.s().reparerParLeMetier(COTTE, true);
     expect(testEtendu(g.s())).toMatchObject({ drCible: 20 });
     round(g, 20);

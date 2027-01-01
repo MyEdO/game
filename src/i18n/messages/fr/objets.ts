@@ -152,15 +152,14 @@ export const objets = {
   'cargo.de.competence': 'Marchandage du marchand',
   'cargo.de.competenceAuRang': 'Marchandage du marchand, dé {n}',
   'cargo.de.opposition': 'Jet de Marchandage : {qui}',
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
-  // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
-  'money.gold': "{n} couronne{s} d'or",
-  'money.silver': "{n} pistole{s} d'argent",
-  'money.brass': '{n} sou{s} de cuivre',
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13).
+  'money.gold': "{n} {n:couronne|couronnes} d'or",
+  'money.silver': "{n} {n:pistole|pistoles} d'argent",
+  'money.brass': '{n} {n:sou|sous} de cuivre',
   'money.none': 'aucune monnaie',
-  'money.court.gold': '{n} couronne{s}',
-  'money.court.silver': '{n} pistole{s}',
-  'money.court.brass': '{n} sou{s}',
+  'money.court.gold': '{n} {n:couronne|couronnes}',
+  'money.court.silver': '{n} {n:pistole|pistoles}',
+  'money.court.brass': '{n} {n:sou|sous}',
   // ── PLAN CONSEILLÉ en un clic (`planDuNiveau`, `suivreLePlan`, `src/noyau/monde/planDuNiveau.ts`) et prix dit au joueur.
   'prix.gratuit': 'gratuit',
 } as const satisfies TextesDe<'objets'>;

@@ -4,7 +4,7 @@ import { panoramaDeLaColonie } from './cote';
 import { esc, plaque } from './kit';
 import { ligneDeListe, puce } from './listes';
 import { champ, motsDuFiltre, pourLeFiltre } from './saisies';
-import { glose, ligne, rubrique } from './textes';
+import { glose, ligne, pluriel, rubrique } from './textes';
 
 export type Registre = { domaines: readonly DomaineEnVue[]; entree: 'lieux' | 'etablissements'; carte?: boolean; joueur?: boolean; lieuxAExplorer?: Pick<ReadonlySet<string>, 'has'> };
 export interface Consultation { lieu: string; etablissement?: string }
@@ -56,7 +56,7 @@ export function registreDesDomaines({ domaines, entree, joueur, lieuxAExplorer, 
   const actifs = domaines.reduce((n, lieu) => n + (lieux ? Number(!!lieu.colonie) : lieu.etablissements.filter((e) => e.entreprise).length), 0);
   const titre = lieux ? 'Lieux' : 'Établissements';
   const lignes = domaines.flatMap((lieu) => lieux
-    ? [rang(lieu.nom, [lieu.colonie ? 'Colonie' : 'Lieu', lieu.ici ? 'Ici' : '', lieu.etablissements.length + (lieu.etablissements.length === 1 ? ' établissement' : ' établissements')].filter(Boolean).join(' · '), ouvrir(lieu.id))]
+    ? [rang(lieu.nom, [lieu.colonie ? 'Colonie' : 'Lieu', lieu.ici ? 'Ici' : '', pluriel(lieu.etablissements.length, 'établissement')].filter(Boolean).join(' · '), ouvrir(lieu.id))]
     : lieu.etablissements.map((e) => service(lieu, e)));
   return `<section data-primitive="registreDesDomaines" data-registre-domaines>${champ('', 'data-recherche-domaine aria-label="Rechercher dans le registre"', {
     valeur: filtre, attente: lieux ? 'Rechercher un lieu' : 'Nom, activité ou lieu',

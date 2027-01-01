@@ -4,8 +4,8 @@ import { type Catalogue, coeurDeLaPartie, entreeDe } from '../../../../data/sche
 import { garanti } from '../../../../lib/garanti';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../../../../data/schemas/catalogue/libelles';
 import { HIT_LOCATION_LABELS, libelleDeDifficulte } from '../../../../engine/types';
-import { pluriel, t } from '../../../../i18n';
-import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, plural, quantiteRemise, sansSigne } from '../nombres';
+import { t } from '../../../../i18n';
+import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, quantiteRemise, sansSigne } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { effetDurableSchema, familleDEnginSchema, genreDArmeSchema, settlementSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
 import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
@@ -37,7 +37,7 @@ export const MOTS_DES_OBJETS = {
     const montant = debit ? sansSigne(o.montant.brass) : o.montant.brass;
     const { valeur, note } = montantEnMonnaie(montant, cat);
     if (o.groupe) return `${t(debit ? 'codex.op.argent.groupe.perd' : 'codex.op.argent.groupe.gagne', { valeur })}${note}`;
-    return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.diceParDR ? t('codex.op.argent.parDR', { n: o.diceParDR.amount, s: pluriel(o.diceParDR.amount), dr: o.diceParDR.every }) : ''}${o.jusquAuTerme ? t('codex.op.jusquAuTerme') : ''}${auDebutDeLAventure(o)}`;
+    return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}${o.diceParDR ? t('codex.op.argent.parDR', { n: o.diceParDR.amount, dr: o.diceParDR.every }) : ''}${o.jusquAuTerme ? t('codex.op.jusquAuTerme') : ''}${auDebutDeLAventure(o)}`;
   },
   augmentWeapon: (o, cat) => {
     // LDB 42 l.145 ; LDB 43 l.252, l.281
@@ -86,11 +86,11 @@ export const MOTS_DES_OBJETS = {
     const pourcent = humanizeFormula(o.pct, cat);
     return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t(o.unSeulAchat ? 'codex.op.ecouler.unSeulAchat' : 'codex.op.ecouler', { pourcent });
   },
-  dette: (o, cat) => t(o.pret ? 'codex.op.dette.pret' : 'codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }), ...(o.pret ? { creancier: o.pret.creancier, interet: formatMoney(fromBrass(o.pret.interet)) } : {}) }),
+  dette: (o, cat) => t(o.pret ? 'codex.op.dette.pret' : 'codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), compte: Number(o.montant) }), ...(o.pret ? { creancier: o.pret.creancier, interet: formatMoney(fromBrass(o.pret.interet)) } : {}) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
   piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),
-  maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands, s: pluriel(o.hands) })}${pendant(o, cat)}`,
+  maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
   detruireLObjet: (o) => t(o.vise === 'objetUtilise' ? 'codex.op.objetDetruit.objetUtilise' : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),
   removeShipPoste: (o) => t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') }),

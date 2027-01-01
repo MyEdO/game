@@ -35,11 +35,11 @@ export const magie = {
   'rune.sommeil.objetPorte': '{objet} ({porteur})',
   // La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux (entrée `fiasco`, `redigerLEntree`, `hote/journal.ts`).
   'fiasco.tirage': '{gravite} ({jet}) : {rangee}',
-  'infraction.trahit': 'Infraction ({dieu}) : {n} Point{s} de Péché',
+  'infraction.trahit': 'Infraction ({dieu}) : {n} {n:Point|Points} de Péché',
   'infraction.renoncer': 'Renoncer',
   'infraction.renoncer.detail': 'Le geste est abandonné, sans Point de Péché.',
   'infraction.persister': 'Persister',
-  'infraction.persister.detail': 'Infraction ({dieu}) : {commandements}. {n} Point{s} de Péché à l’acte accompli.',
+  'infraction.persister.detail': 'Infraction ({dieu}) : {commandements}. {n} {n:Point|Points} de Péché à l’acte accompli.',
   // Fenêtre d'incantation — libellés lus par `fenetreDIncantation` (`noyau/fenetreDIncantation.ts`), le web et tout hôte.
   'incantation.titre': 'Incantation',
   'incantation.titrePriere': 'Prière',

@@ -34,6 +34,7 @@ import { estPoseParSesPonts } from '../planDeNavire';
 import { casesDuGroupe } from './combatants';
 import type { Jeu } from '../etat';
 import { combattantEnVue, entiteConnue, type EntreesDeLaConnaissance } from '../visionDuGroupe';
+import { interpolate, pluriel } from '../../i18n';
 
 /** Alphabet BRUT de l'allocateur, moins les mots de la grammaire du plan (`carte-ascii.ts`). Les
  *  glyphes DÉCLARÉS par la donnée (`terrains.json › ascii`) en sont retirés à chaque export : ils
@@ -91,14 +92,14 @@ const wallCatKey = (door: boolean, window: boolean, overlay: WallOverlay) =>
 /** Clés d'un `WallSeg` que le format walled ne REPRÉSENTE pas → libellé de l'avertissement d'export.
  *  Toute clé de `WallSeg` est portée par le plan ou listée ici. */
 const CLES_HORS_ASCII = {
-  climb: 'arête(s) escaladable(s)',
-  closed: 'porte(s) FERMÉE(S) par défaut',
-  secret: 'porte(s) secrète(s)',
-  verrous: 'verrou(s) de porte',
-  shuttered: 'croisée(s) aux volets clos',
-  crossable: 'croisée(s) franchissable(s)',
-  allege: 'hauteur(s) d’allège de croisée',
-  suspendu: 'hauteur(s) de suspension de croisée',
+  climb: '{n:arête escaladable|arêtes escaladables}',
+  closed: '{n:porte FERMÉE|portes FERMÉES} par défaut',
+  secret: '{n:porte secrète|portes secrètes}',
+  verrous: '{n:verrou|verrous} de porte',
+  shuttered: '{n:croisée|croisées} aux volets clos',
+  crossable: '{n:croisée franchissable|croisées franchissables}',
+  allege: '{n:hauteur|hauteurs} d’allège de croisée',
+  suspendu: '{n:hauteur|hauteurs} de suspension de croisée',
   blessuresPerdues: 'Blessures perdues d’une Structure',
 } as const satisfies Record<Exclude<keyof WallSeg, 'x' | 'y' | 'side' | 'z' | 'door' | 'window' | keyof WallOverlay>, string>;
 type CleHorsAscii = keyof typeof CLES_HORS_ASCII;
@@ -181,7 +182,7 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
     else edgeAt.set(edgeKey(seg.x, seg.y, seg.side, z), seg);
     for (const k of CLES_HORS_ASCII_LISTE) if (seg[k] !== undefined && seg[k] !== false) perdues.set(k, (perdues.get(k) ?? 0) + 1);
   }
-  for (const [k, n] of perdues) warn(`${n} ${CLES_HORS_ASCII[k]} (\`WallSeg.${k}\`) — non représentable en ASCII, à reporter à la main.`);
+  for (const [k, n] of perdues) warn(`${n} ${interpolate(CLES_HORS_ASCII[k], { n })} (\`WallSeg.${k}\`) — non représentable en ASCII, à reporter à la main.`);
 
   // ── Glyphe par arête : catégorie (door, window, overlay) → char (cf. commentaire d'en-tête) ──────
   const catCount = new Map<string, { door: boolean; window: boolean; overlay: WallOverlay; count: number }>();
@@ -203,10 +204,10 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
     if (overlaid.length) {
       wallLegend[GRAMMAIRE_ASCII.porte] = overlaid[0].overlay;
       const lostN = overlaid.slice(1).reduce((n, c) => n + c.count, 0);
-      if (lostN) warn(`${lostN} porte(s) avec un matériau/une apparence distincts de « ${overlayLabel(overlaid[0].overlay)} » — un seul overlay par glyphe « ${GRAMMAIRE_ASCII.porte} », les autres perdent leur \`structure\`/\`appearance\`.`);
+      if (lostN) warn(`${lostN} porte${pluriel(lostN)} avec un matériau/une apparence distincts de « ${overlayLabel(overlaid[0].overlay)} » — un seul overlay par glyphe « ${GRAMMAIRE_ASCII.porte} », les autres perdent leur \`structure\`/\`appearance\`.`);
     }
     const lostWindow = doorCats.filter((c) => c.window).reduce((n, c) => n + c.count, 0);
-    if (lostWindow) warn(`${lostWindow} arête(s) à la fois porte ET fenêtre — le glyphe « ${GRAMMAIRE_ASCII.porte} » ne porte que la porte, la fenêtre est perdue.`);
+    if (lostWindow) warn(`${lostWindow} arête${pluriel(lostWindow)} à la fois porte ET fenêtre — le glyphe « ${GRAMMAIRE_ASCII.porte} » ne porte que la porte, la fenêtre est perdue.`);
   }
   if (windowCats.length) {
     for (const c of windowCats) catToGlyph.set(wallCatKey(c.door, c.window, c.overlay), GRAMMAIRE_ASCII.fenetre);
@@ -214,7 +215,7 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
     if (overlaid.length) {
       wallLegend[GRAMMAIRE_ASCII.fenetre] = overlaid[0].overlay;
       const lostN = overlaid.slice(1).reduce((n, c) => n + c.count, 0);
-      if (lostN) warn(`${lostN} fenêtre(s) avec un matériau/une apparence distincts de « ${overlayLabel(overlaid[0].overlay)} » — un seul overlay par glyphe « ${GRAMMAIRE_ASCII.fenetre} », les autres perdent leur \`structure\`/\`appearance\`.`);
+      if (lostN) warn(`${lostN} fenêtre${pluriel(lostN)} avec un matériau/une apparence distincts de « ${overlayLabel(overlaid[0].overlay)} » — un seul overlay par glyphe « ${GRAMMAIRE_ASCII.fenetre} », les autres perdent leur \`structure\`/\`appearance\`.`);
     }
   }
   const nuPlain = plainCats.find((c) => !hasOverlay(c.overlay));
@@ -271,7 +272,7 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
         if (diag) {
           // Une DIAGONALE n'a pas de char de légende : `parseWalledAscii` ne lit `wallLegend` que sur les
           // arêtes N/E, un `/`/`\` réimporté revient donc TOUJOURS nu. Perte nommée, jamais silencieuse.
-          if (hasOverlay(diag)) warn(`cloison diagonale (${x},${y},z${z}) : ${overlayLabel(diag)} — le glyphe '${diag.side}' ne porte ni structure ni apparence, perdu(e) au réimport.`);
+          if (hasOverlay(diag)) warn(`cloison diagonale (${x},${y},z${z}) : ${overlayLabel(diag)} — le glyphe '${diag.side}' ne porte ni structure ni apparence : elles se perdent au réimport.`);
           if (t === base) { row += diag.side; continue; }
           warn(`diagonale (${x},${y},z${z}) abandonnée : terrain « ${t} » ≠ base « ${base} » de l'étage (le glyphe diagonal force la base sous la cloison).`);
         }
@@ -290,7 +291,7 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
   const descriptive = allZones.filter(isDescriptiveZone);
   const mechanical = allZones.filter((z) => !isDescriptiveZone(z));
   if (mechanical.length) {
-    warn(`${mechanical.length} zone(s) d'effet MÉCANIQUE (piège/aura, non descriptive) ignorée(s) : ${mechanical.map((z) => z.id).join(', ')} — non représentables en \`zoneMap\`.`);
+    warn(`${mechanical.length} zone${pluriel(mechanical.length)} d'effet MÉCANIQUE (piège/aura, non descriptive) ignorée${pluriel(mechanical.length)} : ${mechanical.map((z) => z.id).join(', ')} — non représentables en \`zoneMap\`.`);
   }
   for (const zone of descriptive as SceneEffectZone[]) {
     const z = zone.z ?? 0;
@@ -332,7 +333,7 @@ export function sceneToAscii(scene: Scene, cat: Catalogue = catalogueDuProcessus
 
   const header =
     `// ATTENTION — EXPORT PARTIEL (noyau/monde/sceneToAscii.ts) — grilles walled/zoneMap + legend/wallLegend/zoneLegend/relief SEULEMENT.\n` +
-    `// Ne PAS écraser le fichier *.ts source avec ceci : ce texte ne restitue PAS ${notRestored.length} catégorie(s) de contenu\n` +
+    `// Ne PAS écraser le fichier *.ts source avec ceci : ce texte ne restitue PAS ${notRestored.length} catégorie${pluriel(notRestored.length)} de contenu\n` +
     `// (liste ci-dessous). Ne remplacez QUE les constantes de grilles (*_ASCII/*_ZONES) et les tables\n` +
     `// (legend/wallLegend/zoneLegend/relief) dans le fichier source, en gardant intact tout le reste du MapSpec.\n` +
     notRestored.map((n) => `// - ${n}`).join('\n') +

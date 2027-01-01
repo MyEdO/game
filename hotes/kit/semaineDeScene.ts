@@ -13,6 +13,7 @@ import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
 import { aLaSuite } from './ficheDeScene';
 import { esc, majuscule } from './kit';
+import { pluriel } from './textes';
 import {
   appelDeScene, attenteDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
 } from './piecesDeScene';
@@ -118,7 +119,7 @@ export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout?.prix, dit: cout?.reste }, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${pluriel(vivres, 'jour')}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout?.prix, dit: cout?.reste }, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
       hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, groupes.length === 1, d)).join('')}</div></div>` : ''}</div>

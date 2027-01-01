@@ -9,7 +9,7 @@ import {
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie } from '../../../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../../../i18n/playerText';
 import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
-import { accorder, deElide, enTete, pluriel, t } from '../../../i18n';
+import { deElide, enTete, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
 import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
@@ -23,7 +23,7 @@ import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import type { PhenomenonScope } from '../../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
-import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } from './nombres';
+import { assertNever, deFormule, humanizeFormula, montantEnMonnaie } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { humanizeCondition, repartitionDite } from './conditions';
 import { humanizeOp } from '../humanize';
@@ -105,7 +105,7 @@ export function humanizeNiMod(m: CastingNumberMod, cat: Catalogue): string {
 
 /** La durée TIRÉE d'une feuille `ops` (`pendantJours`), en suffixe ; vide sans elle. */
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
-  (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
+  (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), compte: Number(e.pendantJours) })})`);
 
 /** La Difficulté posée d'un Test (`difficulty`, celle de chacune de ses voies `ou`, `difficultyBy`), à la suite de son nom ; vide sans elle. */
 // lecture déclarée : la fiche du Codex dit la Difficulté que la donnée écrit
@@ -118,7 +118,7 @@ export function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest,
       const cond = humanizeCondition(ligne.when, etats, false, cat);
       if ('difficulty' in ligne) return t('codex.flow.difficulte.si', { difficulte: dite(ligne.difficulty), cond });
       const n = Math.abs(ligne.crans);
-      return t(ligne.crans > 0 ? 'codex.flow.difficulte.plusFacileSi' : 'codex.flow.difficulte.plusDifficileSi', { n, s: pluriel(n), cond });
+      return t(ligne.crans > 0 ? 'codex.flow.difficulte.plusFacileSi' : 'codex.flow.difficulte.plusDifficileSi', { n, cond });
     }),
   ].join('');
 }
@@ -147,7 +147,7 @@ export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyB
 
 /** Les adversaires qu'un nœud `pourChaque` laisse au choix de l'auteur. HEPG 30 ; TOS 29 */
 export const adversairesAuChoixDits = ({ count: nombre, range: portee, engages, enVue, autourDeLaCible }: Extract<Extract<Flow, { kind: 'pourChaque' }>['who'], { auChoix: unknown }>['auChoix'], cat: Catalogue): string =>
-  [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
+  [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat), compte: Number(nombre) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
 
 /** Un Flow absent, ou une `sequence` sans étape, qui n'a rien à dire. */
 export const flowMuet = (f: Flow | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
@@ -275,7 +275,7 @@ export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | u
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
-  return accorder(enTete(humanizeFlow(f, etats, cat)));
+  return enTete(humanizeFlow(f, etats, cat));
 }
 
 /** Ce qu'un Domaine compte autour du lanceur (`castBonus`), en français de joueur et en texte plat. */

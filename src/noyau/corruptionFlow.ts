@@ -107,7 +107,7 @@ import {
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -202,7 +202,7 @@ export function etapeDExposition(c: Combatant, due: ExpositionDue, nature: Natur
     difficulty: test.difficulty,
     ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
     label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { niveau, ...(Object.keys(corruption).length ? { corruption } : {}) },
-    stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec, s: pluriel(gainEchec) } }, cat),
+    stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec } }, cat),
     menace: 'corruption', ...(domaine === undefined ? {} : { domaine }),
   }, cat);
 }

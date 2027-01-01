@@ -15,7 +15,7 @@ import { estObjet } from '../lib/objet.mjs';
 import { lireALaForme, signature, type Designes, type Forme, type ParametreDeVerbe } from './formes';
 import { ErreurDeGeste, valider } from './partie';
 import { offresDuTour } from './projection';
-import { t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 
 /** Un geste écrit : un verbe de la partie et ses arguments, joué au nom d'un siège s'il est posé. Une offre de l'actif se
@@ -81,7 +81,7 @@ function parametresDeLAppel(verbe: string, args: readonly unknown[], parametres:
 /** Les arguments d'un verbe, lus à leurs paramètres (`lireALaForme`) : un id que l'état ne désigne pas lève une erreur
  *  de validation qui nomme les ids valides, `null` omet un paramètre optionnel, un argument de forme fausse, en trop ou manquant lève une erreur de validation. */
 export function argumentsDuVerbe(etat: Jeu, verbe: string, args: readonly unknown[], parametres: readonly ParametreDeVerbe[]): unknown[] {
-  valider(args.length <= parametres.length, `${verbe} : ${parametres.length} argument(s) au plus (${signature(verbe, parametres)})`);
+  valider(args.length <= parametres.length, `${verbe} : ${parametres.length} argument${pluriel(parametres.length)} au plus (${signature(verbe, parametres)})`);
   for (const p of parametres.slice(args.length)) valider(p.optionnel, `${verbe} : l’argument ${p.nom} manque (${signature(verbe, parametres)})`);
   return args.map((brut, i) => {
     const p = parametres[i];

@@ -6,6 +6,7 @@
  */
 
 import { estObjet } from '../lib/objet.mjs';
+import { pluriel } from '../i18n';
 
 /** La forme JSON d'un argument de verbe, lue du TYPE du paramètre (`scripts/docs/lib/verbesDeLaPartie.mjs`), entière à
  *  toute profondeur : `designe`, la désignation du noyau (`DESIGNATIONS`, src/noyau/designations.ts) dont la chaîne est
@@ -143,7 +144,7 @@ export function lireALaForme(v: unknown, f: Forme, ou: string, designes: Designe
       return { valeur };
     }
     case 'tuple': {
-      if (!Array.isArray(v) || v.length !== f.elements.length) return attendu(`un tableau JSON de ${f.elements.length} élément(s)`);
+      if (!Array.isArray(v) || v.length !== f.elements.length) return attendu(`un tableau JSON de ${f.elements.length} élément${pluriel(f.elements.length)}`);
       const valeur: unknown[] = [];
       for (const [i, e] of f.elements.entries()) {
         const l = lire(v[i], e, `${ou}[${i}]`);

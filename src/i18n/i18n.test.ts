@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { t, accorder, interpolate, compteEnLettres, contracter, deElide, dire, enTete } from './index';
+import { t, interpolate, compteEnLettres, contracter, deElide, dire, enTete, pluriel } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
 import { cibleLabel } from '../engine/psychology';
 import { groupLabel, groupesLabel, groups, psychologies, psychologyLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 
 describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
   it('résout une clé en texte FR', () => {
@@ -52,9 +54,18 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(dire('tour.journal.objectifRempli', { porteur: 'Les forçats', objectif: 'Le trésor' })).toBe('Les forçats remplissent l’objectif « Le trésor ».');
   });
 
-  it('accorde chaque « (s) » au dernier nombre qui le précède (#7160)', () => {
-    expect(accorder('1 pistole(s), 3 sou(s) de cuivre, 1,5 couronne(s), 0 marin(s)')).toBe('1 pistole, 3 sous de cuivre, 1,5 couronne, 0 marin');
-    expect(accorder('héros(s) à table')).toBe('héros(s) à table');
+  it('un mot s’accorde au pluriel dès deux en valeur absolue, et à toute quantité qui n’est pas un nombre (#588)', () => {
+    const accorde = (n: string | number) => interpolate('{n:Round|Rounds}', { n });
+    expect([0, 1, -1, 1.5, -1.5, '1', '+1', '−1', '1,5'].map(accorde)).toEqual(Array(9).fill('Round'));
+    expect([2, -2, 2.5, NaN, '2', '+3', '−2', '1d10', '1-3'].map(accorde)).toEqual(Array(9).fill('Rounds'));
+    expect([1, 1.5, 2].map(pluriel)).toEqual(['', '', 's']);
+  });
+
+  it('aucun texte du catalogue ni gabarit d’enjeu n’écrit un pluriel entre parenthèses (#588)', () => {
+    const cat = catalogueDuProcessus();
+    const gabarits = ['stakes', 'psychologies', 'activities', 'etats'] as const;
+    const textes = [...Object.entries(fr), ...gabarits.flatMap((d) => collectionDuCatalogue(d, cat).map((e) => [`${d}/${e.id}`, JSON.stringify(e)] as const))];
+    expect(textes.filter(([, texte]) => /\p{L}\((?:s|x|es|nt)\)/u.test(texte))).toEqual([]);
   });
 
   it('les maps de labels DÉRIVENT du catalogue (source unique, parité verbatim)', () => {

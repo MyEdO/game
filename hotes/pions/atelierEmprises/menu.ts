@@ -12,6 +12,7 @@ import { dessiner } from './dessin';
 import { afficherTypeEnseigne, chargerHauteurs, chargerPortail, chargerVis } from './volets';
 import type { Emprise } from '../documentEmprises';
 import { esc } from '../../kit/kit';
+import { pluriel } from '../../../src/i18n';
 
 const optionsEcrites = new WeakMap<Element, string[]>();
 export function menu(atelier: Atelier) {
@@ -74,7 +75,7 @@ export function menu(atelier: Atelier) {
   atelier.bouton('garnir').disabled = atelier.bouton('niveler').disabled = atelier.bouton('degager').disabled = atelier.bouton('maconner').disabled = atelier.bouton('habiller').disabled = atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert;
   atelier.bouton('centrer').disabled = !e;
   atelier.bouton('valider').disabled = atelier.mode !== 'pans' || !!atelier.points.length || !atelier.pans.length;
-  atelier.bouton('valider').textContent = atelier.pans.length ? `Valider le toit (${atelier.pans.length} pan${atelier.pans.length > 1 ? 's' : ''})` : 'Valider le toit';
+  atelier.bouton('valider').textContent = atelier.pans.length ? `Valider le toit (${atelier.pans.length} pan${pluriel(atelier.pans.length)})` : 'Valider le toit';
   atelier.bouton('fermer').disabled = atelier.points.length < pointsAuMoins(atelier);
   atelier.bouton('fermer').textContent = atelier.mode === 'pans' ? 'Fermer le pan' : atelier.mode === 'volee' ? 'Terminer l’escalier' : atelier.mode === 'couloir' ? 'Terminer le couloir' : atelier.mode === 'vide' ? 'Fermer le trou' : atelier.mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(atelier.mode) ? `Fermer ${atelier.volets[atelier.mode].nom}` : 'Fermer les murs';
   atelier.bouton('stop').disabled = atelier.mode === 'choisir' && !atelier.prise;
@@ -132,7 +133,7 @@ export function lister(atelier: Atelier) {
   if ([...atelier.modele.options].some((o) => o.value === ancien)) atelier.modele.value = ancien;
   else if ([...atelier.modele.options].some((o) => o.value === atelier.etat.selection)) atelier.modele.value = atelier.etat.selection!;
   const murs = disponibles.filter(cloture).length, batiments = disponibles.length - murs;
-  atelier.chercher('[data-total]').textContent = `${batiments} bâtiment${batiments > 1 ? 's' : ''}` + (murs ? ` · ${murs} clôture${murs > 1 ? 's' : ''}` : '');
+  atelier.chercher('[data-total]').textContent = `${batiments} bâtiment${pluriel(batiments)}` + (murs ? ` · ${murs} clôture${pluriel(murs)}` : '');
   for (const genre of GENRES) {
     const { liste, neuf } = atelier.volets[genre], traces = tracesDe(atelier, atelier.etat, genre), choisi = liste.value;
     ecrireLesOptions(liste, [`<option value="">${neuf}</option>`, ...traces.map(({ trace, libelle }) => `<option value="${esc(trace.id)}">${esc(libelle)} · ${esc(trace.id)}</option>`)]);

@@ -51,8 +51,8 @@ export const mer = {
   'crew.moraleDelta': "Moral de l'équipage : {delta} ({before} → {after}).",
   'crew.moraleFacteur': '{facteur} : {delta} (Moral à {total})',
   // La PROSE citée est la `desc` de la bande de Moral (donnée) — seuls les guillemets sont de la locale.
-  'crew.paieDesSemaines': 'Paie de {n} semaine{s}',
-  'crew.soldeDue': 'Solde due (paie régulière, {n} semaine{s})',
+  'crew.paieDesSemaines': 'Paie de {n} {n:semaine|semaines}',
+  'crew.soldeDue': 'Solde due (paie régulière, {n} {n:semaine|semaines})',
   'crew.lEquipage': "l'équipage",
   'crew.santeDeLEquipage': "Santé de l'équipage",
   'crew.maladieEnIncubation': 'en incubation',
@@ -146,7 +146,7 @@ export const mer = {
   'sv.vent.ouest': 'Vent d’ouest',
   'sv.vent.est': 'Vent d’est',
   'sv.desertionSous': 'Désertion : chaque marin, {seuil} ou moins',
-  'sv.deserteurs': 'déserteur(s)',
+  'sv.deserteurs': '{n:déserteur|déserteurs}',
   // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 70). La ligne d'un
   // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa localisation
   // (`localisations-de-coque.json`).
@@ -156,13 +156,13 @@ export const mer = {
   'shipCrit.line': 'Critique de véhicule ({loc}) : {label}',
   'shipCrit.eclats': '{phrase} — Éclats {n}',
   'shipCrit.eclatsTouches': 'Ceux que les Éclats touchent',
-  'shipCrit.anonymes': 'Les Éclats atteignent {n} marin{s} de l’équipage.',
+  'shipCrit.anonymes': 'Les Éclats atteignent {n} {n:marin|marins} de l’équipage.',
   'shipCrit.crewNoneExposed': "Coup à l'Équipage qui n'atteint aucun marin : il porte sur {loc}.",
   'shipCrit.stationFermee': "Coup à l'Équipage sur {loc}, que ce véhicule n'a pas : personne n'est touché.",
   'shipCrit.pieceHorsService': '{arme} est hors service.',
   'shipCrit.crewExpose': 'Équipage touché : {name} encaisse le coup.',
   'grappins.corde': 'Ligne de grappin ({lanceur})',
-  'grappins.halage': '{ship} est halée de {n} rangée(s) au bout de ses lignes de grappin.',
+  'grappins.halage': '{ship} est halée de {n} {n:rangée|rangées} au bout de ses lignes de grappin.',
   'grappins.halageRetenu': '{ship} reste en place au bout de ses lignes de grappin : {raison}',
   'grappins.reunies': '{ship} touche la coque qu’elle a harponnée : les deux embarcations sont réunies.',
   'grappins.rompue': '{name} cède.',

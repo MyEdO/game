@@ -21,6 +21,7 @@ import {
   achat, marche, sejours, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
   iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
+import { pluriel as marqueDuPluriel } from '../../../../src/i18n';
 
 /** L'emplacement que la forge garnit : une main, l'arme à distance, ou l'armure. */
 export const EMPLACEMENTS = ['main', 'secondaire', 'tir', 'armure'] as const satisfies readonly (J.Tenue | 'armure')[];
@@ -31,7 +32,7 @@ export interface Contexte { e: J.PartieDuRoguelite; client: string | null; empla
 export type Service = J.IdEtablissement | 'depart' | 'chronique';
 
 const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'hospice', 'salle']);
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const pluriel = (n: number, mot: string) => `${n} ${mot}${marqueDuPluriel(n)}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
 const maitres = (d: J.Destination, cat: Catalogue) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id, cat)}`; }).join(', ');
 
@@ -52,7 +53,7 @@ function teteDeLEtablissement(e: J.PartieDuRoguelite, b: J.Etablissement) {
     apports: p.apports,
     prix: [
       { nombre: p.cout, icone: 'ressource/bourse', unite: 'CO', manque: i === niveau + 1 && !!refusDuMontant(e.etat, J.enCouronnes(p.cout), 'compagnie') },
-      { nombre: p.trophees, icone: 'journal/mort', unite: p.trophees > 1 ? 'trophées' : 'trophée', manque: i === niveau + 1 && e.trophees < p.trophees },
+      { nombre: p.trophees, icone: 'journal/mort', unite: `trophée${marqueDuPluriel(p.trophees)}`, manque: i === niveau + 1 && e.trophees < p.trophees },
     ],
   })));
   const suivant = paliers[niveau + 1];

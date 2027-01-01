@@ -17,7 +17,7 @@ import {
   choixDuNoeud,
 } from '../../noyau/index';
 import type { Scene, SessionDEdition, WallPaint, OutilDuDecor } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import { choix, ligne } from '../elements';
 import type { Bouton, Choix, Ligne } from '../elements';
 import { couchesDeLaVue } from './pion';
@@ -37,7 +37,7 @@ function optionsDeLaVolee(s: SessionDEdition, toZ: number): (Choix | Ligne | Bou
   const arrondi = (m: number) => Math.round(m * 100) / 100;
   return [
     choix('etages', t('ecran.editeur.volee.etage'), etages),
-    ligne('trace', t('ecran.editeur.volee.trace', { n: s.volee.length, s: pluriel(s.volee.length) })),
+    ligne('trace', t('ecran.editeur.volee.trace', { n: s.volee.length })),
     ...(plan.ok ? [ligne('plan', t('ecran.editeur.volee.cotes', { de: arrondi(plan.from), a: arrondi(plan.to), cotes: plan.steps.map((p) => arrondi(p.height)).join(' · ') }))]
       : s.volee.length ? [ligne('plan', plan.reason)] : []),
     boutonDEdition('volee/poser', t('ecran.editeur.volee.poser'), { geste: 'poserVolee' }, false, plan.ok ? null : plan.reason),

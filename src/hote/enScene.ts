@@ -91,7 +91,7 @@ import {
   retenusDuGroupe,
 } from '../noyau/index';
 import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
-import { listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { listeEt, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
@@ -261,7 +261,7 @@ function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): Repons
   const note = affiche ? annonceDeLAffiche(affiche) : !engage ? g.note ?? null : [
     engage.recit,
     engage.montantAuSolde === undefined || gain === undefined ? null : t('ecran.enScene.auSolde', { montant: argentEnMots(fromBrass(gain)) }),
-    engage.delaiJours === undefined ? null : t('ecran.enScene.delai', { jours: engage.delaiJours, s: pluriel(engage.delaiJours) }),
+    engage.delaiJours === undefined ? null : t('ecran.enScene.delai', { jours: engage.delaiJours }),
   ].filter(Boolean).join(' ');
   const reponse = (id: string, texte: string, geste: GesteDuService['geste'], reste: Partial<ReponseEnScene> = {}): ReponseEnScene =>
     ({ id, texte, marques: [], note: null, refus: null, jeu: { type: geste.verbe, args: geste.args }, ...reste });
@@ -275,7 +275,7 @@ function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): Repons
 function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): string {
   if (parole.de !== 'compagnie') return repliqueDuPorteParole(parole);
   const autres = parole.effectif - 1;
-  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres, s: pluriel(autres) }) })}${parole.accord === null ? '' : ` ${parole.accord}`}*`,
+  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres }) })}${parole.accord === null ? '' : ` ${parole.accord}`}*`,
     t(employeur ? 'ecran.enScene.rejointe' : parole.accord !== null ? 'ecran.enScene.lie' : parole.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${parole.but}`)].join('\n\n');
 }
 

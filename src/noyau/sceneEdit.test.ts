@@ -885,13 +885,13 @@ describe('putLayer — une couche posée porte EXACTEMENT `w×h` entrées', () =
 
   it('une couche COURTE est refusée, en nommant l’étage, le tableau, la longueur et l’attendu', () => {
     expect(() => putLayer(grille(), 1, pleines(15))).toThrow(
-      'putLayer : couche z=1, `tiles` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
+      'putLayer : couche z=1, `tiles` porte 15 entrées pour une grille 4×4 — il en faut EXACTEMENT 16',
     );
   });
 
   it('un `height` COURT est refusé de la même façon, et c’est `height` qui est nommé', () => {
     expect(() => putLayer(grille(), 0, pleines(16), new Array(15).fill(0))).toThrow(
-      'putLayer : couche z=0, `height` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
+      'putLayer : couche z=0, `height` porte 15 entrées pour une grille 4×4 — il en faut EXACTEMENT 16',
     );
   });
 

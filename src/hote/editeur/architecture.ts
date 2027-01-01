@@ -15,7 +15,7 @@ import {
   SORTES_D_ORNEMENT,
 } from '../../noyau/index';
 import type { GesteDEdition, Scene, SessionDEdition } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import { choix, ligne } from '../elements';
 import type { Bouton, Choix, Formulaire, Ligne } from '../elements';
 import { boutonDEdition } from './champs';
@@ -38,7 +38,7 @@ export function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bo
         boutonDEdition('corps/style/aucun', t('ecran.editeur.corps.style.aucun'), { geste: 'architecture', patch: { style: null } }, corps.style === undefined),
         ...styles.map((m) => boutonDEdition(`corps/style/${m.id}`, m.label, { geste: 'architecture', patch: { style: { id: m.id } } }, corps.style?.id === m.id)),
       ], 'liste'),
-      ligne('corps/etages', t('ecran.editeur.corps.etages', { n: corps.storeys.length, s: pluriel(corps.storeys.length) })),
+      ligne('corps/etages', t('ecran.editeur.corps.etages', { n: corps.storeys.length })),
       ...toitureDuCorps(scene, corps, s.catalogue),
       supprimer(),
     ];

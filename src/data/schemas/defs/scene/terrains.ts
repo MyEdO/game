@@ -25,6 +25,7 @@ import { tuileDeMotifSchema } from '../../grammaire/valeurs/plages';
 import { ref, refs } from '../../grammaire/ref';
 import { kitDEscalierSchema } from './structureAppearance';
 import type { RangeeDe } from '../../../../engine/ruleRefs';
+import { pluriel } from '../../../../i18n';
 
 /** La face d'une case qu'une tuile de motif habille : le losange du dessus, chaque étage des flancs d'une case levée, ou
  *  l'étage du sommet de ces flancs, qui porte ce qui déborde du dessus (gazon, mousse, corniche de neige). */
@@ -172,7 +173,7 @@ const doc = document(
             path: [],
             message:
               `rôle « ${role} » : EXACTEMENT UNE entrée de \`terrains.json\` doit le porter — ` +
-              `${porteurs.length} mesurée(s)${porteurs.length ? ` : ${porteurs.join(', ')}` : ''}`,
+              `${porteurs.length} mesurée${pluriel(porteurs.length)}${porteurs.length ? ` : ${porteurs.join(', ')}` : ''}`,
           });
         }
         // Le GLYPHE d'authoring (`ascii`) est une clé de LECTURE : `asciiMap` en dérive la légende de

@@ -13,11 +13,7 @@ export const soins = {
   // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.72) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
-  // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
   'dz.unitWeeks': 'sem.',
-  'dz.unitDays': 'jours',
-  'dz.unitHours': 'heures',
-  'dz.unitMinutes': 'minutes',
   'dz.jusquAuTraitement': 'jusqu’au traitement',
   'dz.jusquALaMort': 'jusqu’à la mort',
   'dz.incubationInstantanee': 'incubation instantanée',
@@ -41,7 +37,7 @@ export const soins = {
   'rest.noDiseaseToBless': '{name} : aucune maladie active à soulager{ciblee}{benie}.',
   'rest.fragTargeted': ' (ciblée)',
   'rest.fragAlreadyBlessed': ' (ou déjà bénie)',
-  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} jour{s}.',
+  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} {days:jour|jours}.',
   'rest.refus.guerisonReservee': 'ne guérit pas au repos (sa nature le lui interdit)',
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
   'rest.refus.prive': 'privé de vivres ou d’eau (pas de récupération)',
@@ -65,8 +61,8 @@ export const soins = {
   'tra.healingScar': '{label} (en cours de guérison)',
   'tra.treatFailed': '{name} : le traitement de {label} ({loc}) échoue, le mal suivra son cours.',
   'tra.fractureSet': '{name} : {label} ({loc}) est réduite et bandée, elle se ressoudera proprement.',
-  'tra.tornDiagnosed': '{name} : {label} ({loc}) demande encore {reste} jour{s} avant de pouvoir réutiliser ce membre.',
-  'tra.recoveryShortened': '{name} : la Guérison raccourcit de {jours} jour{s} la convalescence de {label} ({loc}), reste {reste}.',
+  'tra.tornDiagnosed': '{name} : {label} ({loc}) demande encore {reste} {reste:jour|jours} avant de pouvoir réutiliser ce membre.',
+  'tra.recoveryShortened': '{name} : la Guérison raccourcit de {jours} {jours:jour|jours} la convalescence de {label} ({loc}), reste {reste}.',
   // Pénalité d'Ivresse dans le détail de jet (`engine/trauma.ts`, `passiveMods`).
   'tra.kindIvresse': 'Ivresse',
   // ── #1318 V8c₃ — NUIT DE REPOS (`noyau/restFlow.ts`, `rf.*`, LDB 16/18/20/21/66). Les titres d'ÉTAPE
@@ -136,7 +132,7 @@ export const soins = {
   'medic.plaie': '{plaie} · {localisation}',
   'medic.chirurgie': 'Chirurgie',
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.469-485).
-  'drunk.failedTest': '{name} : {n} échec(s) à l’alcool{malus}.',
+  'drunk.failedTest': '{name} : {n} {n:échec|échecs} à l’alcool{malus}.',
   'drunk.malus': ', {malus} aux {caracteristiques}',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle : l’ivresse se dissipera dans {duree}.',

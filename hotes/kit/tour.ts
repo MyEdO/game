@@ -55,7 +55,7 @@ import {
 import { BUSTES } from './bustes';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
-import { etiquette, glose, ligne as regle, nom, plusLongMot, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
+import { etiquette, glose, ligne as regle, nom, plusLongMot, pluriel, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
 import { cartesPaginees, defile, enLigne, tableDApercu } from './pages';
 
@@ -63,7 +63,7 @@ import { cartesPaginees, defile, enLigne, tableDApercu } from './pages';
 /** Les mots que partagent le tour en panneaux et le combat en scène (`combatDeScene.ts`). */
 export const MOTS_DU_COMBAT = {
   round: (n: number) => `Round ${n}`,
-  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  cases: (n: number) => pluriel(n, 'case'),
   gestes: 'Gestes',
   changer: 'Appui long ou clic droit : changer',
   garnir: 'Choisir ce que porte cette case',

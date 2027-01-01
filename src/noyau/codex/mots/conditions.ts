@@ -1,7 +1,7 @@
 /** Les conditions du Codex en mots. */
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
-import { pluriel, t } from '../../../i18n';
+import { t } from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { dataLabel } from '../../../data/schemas/dataLabel';
@@ -41,7 +41,7 @@ import type { CreneauHoraire } from '../../../engine/clock';
 import { LIBELLES_DE_TAILLE } from '../../../data/schemas/defs-scenes/worldmap';
 import { seuilDuPalier } from '../../../engine/tests';
 import { getTestPolicy } from '../../../engine/testPolicy';
-import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
+import { assertNever, humanizeFormula, nombreEtParDR } from './nombres';
 import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
@@ -64,7 +64,7 @@ import { marqueDeLaSorte } from '../../../engine/croissances';
  *  cases, en cases sinon. LDB 15 l.12 */
 export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText => (estContinue(echelle)
   ? t('distance.metres', { m: (Math.round(distance * echelle.metresParUnite * 10) / 10).toLocaleString('fr-FR') })
-  : t('distance.cases', { n: distance, s: pluriel(distance) }));
+  : t('distance.cases', { n: distance }));
 
 /** Libellés JOUEUR d'un camp / d'une relation (enum FERMÉ, pas un id de registre) — pendant naturel des
  *  libellés d'atelier (« adversaire (camp ≠) »). */
@@ -215,7 +215,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
     case 'incantationCritique': return t(neg ? 'codex.c.incantationCritique.non' : 'codex.c.incantationCritique');
     case 'activitesDuGroupe':
-      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast, s: plural(c.atLeast, '', 's') });
+      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast });
       return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });

@@ -80,6 +80,7 @@ import { PartieDuRoguelite, Heros, Salle, renouvelerLesCandidats } from './etat'
 import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGestes, mouvoirLaBourse, noter, tirer } from './outils';
 import { constater, FAIT, flowDuFait, jouerLeFait } from './quete';
 import { installerLesResidents } from './sejours';
+import { pluriel } from '../../../../src/i18n';
 
 export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.niveaux.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
@@ -89,7 +90,7 @@ export const valide = (h: Heros): boolean => !isOutOfAction(h.c) && !aTerre(h);
 export const disponible = (h: Heros): boolean => valide(h) && !h.sejour;
 /** Le séjour en cours du héros, dit : le bâtiment et les jours qui restent ; `null` sans séjour. */
 export const sejourDit = (h: Heros): string | null =>
-  (h.sejour ? `${LIEUX_DE_SEJOUR[h.sejour.ou].nom} encore ${h.sejour.reste} jour${h.sejour.reste > 1 ? 's' : ''}.` : null);
+  (h.sejour ? `${LIEUX_DE_SEJOUR[h.sejour.ou].nom} encore ${h.sejour.reste} jour${pluriel(h.sejour.reste)}.` : null);
 /** Pourquoi un héros ne peut pas partir, ou `null` s'il le peut. */
 export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!valide(h) ? 'Hors de combat : il doit se remettre au hameau.' : null);
 
@@ -571,7 +572,7 @@ export function rentrer(e: PartieDuRoguelite, reussie: boolean): string[] {
   const groupe = herosDuGroupe(e);
   for (const h of groupe) e.modifierLeSuivi(h.c.id, (suivi) => { suivi.expeditions++; if (reussie) suivi.victoires++; });
   const jours = x.index;
-  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
+  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${pluriel(jours)}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${pluriel(trophees)}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
   noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
   e.modifierContenu((c) => { c.expedition = null; });
   agirAuHameau(e.session, [], HAMEAU);

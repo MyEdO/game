@@ -23,7 +23,7 @@ import {
   valeurFR,
 } from '../fiche';
 import { groupesDeRemedes, libelleDuGroupeDeRemedes } from '../../../engine/remedesDuCommerce';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { damageString } from '../../../engine/items/arme';
 import { armeDeriveeDe } from '../../../engine/items/armesDuPorteur';
 import { gabaritDuCatalogue } from '../../../engine/items/gabarit';
@@ -249,7 +249,7 @@ export const CATEGORIES_EQUIPEMENT = {
         fact(tr('codex.fiche.coutDeFabrication'), a.cout
           ? tr(a.cout.parCapacite ? 'codex.fiche.coutMultiplieParCapacite' : 'codex.fiche.coutMultiplie', { base: libelleDeValeur(baseDeCoutSchema, a.cout.base), facteur: a.cout.facteur })
           : null),
-        fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
+        fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines }) : null),
         fact(tr('codex.fiche.unites'), a.unites),
         fact(tr('codex.fiche.rayonDeRune'), a.runique?.radiusM ? tr('codex.fiche.rayonDeRune.valeur', { m: a.runique.radiusM }) : null),
         fact(tr('codex.fiche.disponibilite'), a.availability && libelleDeValeur(availabilitySchema, a.availability)),

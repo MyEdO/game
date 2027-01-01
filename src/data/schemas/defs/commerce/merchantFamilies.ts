@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { uniteAchetableSchema } from '../../grammaire/offreDuMarchand';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
+import { pluriel } from '../../../../i18n';
 
 export const file = 'merchantFamilies.json';
 export const famille = 'entite';
@@ -48,7 +49,7 @@ const doc = document(
         const familles = v as { id: string; match: { categorie?: string; shield?: boolean; unites?: string[] } }[];
         const replis = familles.filter((f) => !f.match.categorie && !f.match.shield && !f.match.unites).map((f) => f.id);
         if (replis.length !== 1)
-          ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : EXACTEMENT UNE famille de repli (\`match\` vide) — ${replis.length} mesurée(s)${replis.length ? ` : ${replis.join(', ')}` : ''}.` });
+          ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : EXACTEMENT UNE famille de repli (\`match\` vide) — ${replis.length} mesurée${pluriel(replis.length)}${replis.length ? ` : ${replis.join(', ')}` : ''}.` });
         const boucliers = familles.filter((f) => f.match.shield).map((f) => f.id);
         if (boucliers.length > 1)
           ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : AU PLUS UNE famille \`match.shield\` — ${boucliers.length} mesurées : ${boucliers.join(', ')}.` });

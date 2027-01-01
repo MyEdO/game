@@ -27,6 +27,7 @@ import {
 } from './ui/lieux';
 import { CARACS_DU_PROFIL, ONGLETS, ecranDuHeros, type Onglet } from './ui/fiche';
 import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
+import { pluriel } from '../../../src/i18n';
 
 type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
@@ -176,7 +177,7 @@ export async function demarrer(): Promise<void> {
       armure(id, cle) { return agir(() => J.acheterUneArmure(etat, id, cle)); },
       provision(id, cle) { client = id; return agir(() => J.acheterUneProvision(etat, id, cle)); },
       pas(id, cible) {
-        return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
+        return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${pluriel(r.fois)} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
       },
       plan(id) {
         return agir(() => {

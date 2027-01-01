@@ -154,9 +154,6 @@ export const zonesDeLaPageDesReglages = (): ZonesDeLaPageDesReglages => ({
   'reglages.volets': [...new Set(PREFERENCES.map((p) => p.volet))].map((volet) => entite(`volet/${volet}`, volet, PREFERENCES.filter((p) => p.volet === volet).flatMap(preferenceEnElements))),
 });
 
-/** Le pluriel d'un compte `n`, pour les patrons à `{s}`. */
-const pluriel = (n: number) => ({ n, s: n > 1 ? 's' : '' });
-
 /** L'action de la règle `r`, quand sa valeur `valeur` l'offre (`action.when`). */
 const actionDe = (r: OptionalRule, valeur: RuleValue, refus: string | null, horsPartie: boolean): Bouton | null => (r.action?.when !== valeur ? null
   : { type: 'bouton', id: `action/${r.id}`, libelle: r.action.label, jeu: { suite: [{ type: r.action.run, args: [] }] }, presse: false, focus: false, detail: null, touche: null, refus: refus ?? (horsPartie ? t('ecran.reglages.horsPartie') : null), icone: r.action.icon });
@@ -210,9 +207,9 @@ function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surc
     return {
       type: 'entite', id: `feuillet/${groupe}/${i + 1}`, ton: 'neutre', nom: groupe,
       elements: [
-        ligne('compte', t('ecran.reglages.compte', pluriel(regles.length))),
+        ligne('compte', t('ecran.reglages.compte', { n: regles.length })),
         ligne('folio', t('ecran.reglages.feuillet', { n: i + 1, total })),
-        ...(modifiees ? [ligne('modifiees', t('ecran.reglages.modifiees', pluriel(modifiees)))] : []),
+        ...(modifiees ? [ligne('modifiees', t('ecran.reglages.modifiees', { n: modifiees }))] : []),
         ...(droite.length ? [ligne('suite', t('ecran.reglages.suite', { domaine: groupe })), ligne('plage', t('ecran.reglages.plage', { de: premiere, a: premiere + droite.length - 1, n: regles.length }))] : []),
         ...gauche.map((r) => regleEnEntite(r, 'gauche', surcharges, refus, horsPartie)),
         ...droite.map((r) => regleEnEntite(r, 'droite', surcharges, refus, horsPartie)),

@@ -74,7 +74,7 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
     const marquees = doc.filter((n) => n.carriere.id === doc[i].carriere.id).flatMap((n) => n.characteristics);
     const libre = CHAR_KEYS.find((k) => !marquees.includes(k))!;
     doc[i] = { ...doc[i], characteristics: [...doc[i].characteristics, libre] };
-    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » ouvre 2 caractéristique(s) — le Schéma de Progression en ouvre 1 au niveau 2`);
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » ouvre 2 caractéristiques — le Schéma de Progression en ouvre 1 au niveau 2`);
   });
   it('une caractéristique marquée à deux Niveaux d’une carrière est refusée, nommée', () => {
     const doc = propres();
@@ -151,7 +151,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
   it.each<[string, readonly unknown[], string]>([
     ['un trou', niveaux.filter((n) => n.id !== `${etude}-4`), `les niveaux de la carrière « ${etude} » se suivent sans trou ni doublon — niveaux présents [1, 2, 3, 5]`],
     ['aucun niveau', niveaux.filter((n) => !n.id.startsWith(suite)), `la carrière « ${suite} » n’a aucun niveau`],
-    ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristique(s) — le Schéma de Progression en ouvre 5 au niveau 3`],
+    ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristiques — le Schéma de Progression en ouvre 5 au niveau 3`],
     ['un gain après le premier niveau', avec(`${suite}-4`, { skills: [gain], gain }), `« ${suite}-4 » porte une compétence de gain — seul le premier niveau de la carrière (3) en porte une`],
     ['un niveau propre sans carrière', avec(`${autre}-4`, { carriere: undefined }), `« ${autre}-4 » n’a pas de \`carriere\``],
     ['un niveau propre sans rang', avec(`${autre}-4`, { niveau: undefined }), `« ${autre}-4 » n’a pas de \`niveau\``],
@@ -163,7 +163,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
     ['un alternatif d’un premier niveau', avec(variante, { alternatifA: [`${suite}-3`] }), `« ${variante} » remplace « ${suite}-3 », premier niveau de sa carrière`],
     ['un alternatif d’un alternatif', [...niveaux, alternatifDeTest('second-de-test', [variante])], `« second-de-test » remplace « ${variante} », lui-même alternatif`],
     ['un alternatif de deux niveaux d’une même carrière', avec(variante, { alternatifA: [`${etude}-2`, `${autre}-2`, `${etude}-3`] }), `« ${variante} » remplace « ${etude}-2 » et « ${etude}-3 », deux niveaux de la carrière « ${etude} »`],
-    ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristique(s) — le niveau remplacé « ${etude}-2 » en ouvre 1`],
+    ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristiques — le niveau remplacé « ${etude}-2 » en ouvre 1`],
     ['un alternatif d’un niveau inconnu', avec(variante, { alternatifA: ['niveau-inconnu'] }), '« niveau-inconnu » est absent du catalogue des niveaux de carrière'],
   ])('%s est refusé, nommé', (_cas, entrees, message) => {
     expect(juger(entrees)).toContain(message);

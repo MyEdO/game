@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { enumNomme } from '../../grammaire/valeurs/enums';
+import { pluriel } from '../../../../i18n';
 
 export const file = 'doctrines.json';
 export const famille = 'entite';
@@ -71,7 +72,7 @@ const doc = document(
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
       const ids = new Set((v as { id: string }[]).map((d) => d.id));
       const manquantes = DOCTRINES_DE_LA_SELECTION.filter((id) => !ids.has(id));
-      if (manquantes.length) ctx.addIssue({ code: 'custom', message: `${file} : la sélection du moteur nomme ${manquantes.map((id) => `« ${id} »`).join(', ')}, absente(s) du catalogue des doctrines.` });
+      if (manquantes.length) ctx.addIssue({ code: 'custom', message: `${file} : la sélection du moteur nomme ${manquantes.map((id) => `« ${id} »`).join(', ')}, absente${pluriel(manquantes.length)} du catalogue des doctrines.` });
     }),
   },
 );

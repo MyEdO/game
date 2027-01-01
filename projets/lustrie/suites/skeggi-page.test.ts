@@ -52,7 +52,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     const annonce = () => [...page.querySelectorAll<HTMLElement>('[data-reponse]')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
     clic('[data-id="panneau-1"]');
     expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
-    for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), argentEnMots(fromBrass(5 * PA_PER_CO))]) {
+    for (const texte of [t('op.frag.jours', { n: 64 }), argentEnMots(fromBrass(5 * PA_PER_CO))]) {
       expect(texteDe(annonce())).toContain(texte);
     }
     clic('.gs-conversation [data-reponse="laisser"]');

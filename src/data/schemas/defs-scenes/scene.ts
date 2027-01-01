@@ -111,6 +111,7 @@ import { estCardinal } from '../../../geometry/dir8';
 import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { PARTS_RELIEF } from '../materials.types';
+import { pluriel } from '../../../i18n';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -1033,7 +1034,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, champ],
-          message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+          message: `\`${champ}\` porte ${n} entrée${pluriel(n)} pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
         });
       }
       // Un étage pose ses planchers à leur cote (`heightAt`) : à 0, il se confondrait avec le sol. MyEdO/game#6515
@@ -1043,7 +1044,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, 'height'],
-          message: `la couche ${l.z} pose ${sansCote.length} plancher(s) sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
+          message: `la couche ${l.z} pose ${sansCote.length} plancher${pluriel(sansCote.length)} sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
         });
       }
     });

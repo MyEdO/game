@@ -44,9 +44,8 @@ export function deFormule(f: Formula, cat: Catalogue = catalogueDuProcessus()): 
   return t('codex.de', { mots });
 }
 
-/** Accord d'un compte, chiffré ou écrit en chiffres, par `pluriel` ; toute autre quantité (dé, bonus…) s'accorde au pluriel,
- *  jamais garantie « un » à l'affichage. */
-export const plural = (n: unknown, singular: string, pluralForm: string): string => (Number.isNaN(Number(n)) || pluriel(Number(n)) ? pluralForm : singular);
+/** Accord d'un compte, chiffré ou écrit en chiffres, par `pluriel` ; toute autre quantité (dé, bonus…) s'accorde au pluriel. */
+export const plural = (n: unknown, singular: string, pluralForm: string): string => (pluriel(Number(n)) ? pluralForm : singular);
 
 /** La MÊME quantité, mais la note de règle SORTIE du nombre — pour les phrases où une UNITÉ suit le
  *  nombre (« 12 sou(s) de cuivre », « 5 minute(s) ») : la note se pose APRÈS l'unité, jamais entre. */
@@ -192,7 +191,7 @@ export function formuleSignee(f: Formula, cat: Catalogue = catalogueDuProcessus(
 export const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: string; note: string } => {
   if (typeof brass === 'number') return { valeur: formatMoney(fromBrass(brass)), note: '' };
   const { valeur, note } = humanizeQuantite(brass, cat);
-  return { valeur: t('codex.op.argent.enSous', { valeur, s: plural(valeur, '', 's') }), note };
+  return { valeur: t('codex.op.argent.enSous', { valeur, compte: Number(valeur) }), note };
 };
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 export const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;
