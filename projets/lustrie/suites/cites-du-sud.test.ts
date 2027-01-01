@@ -7,6 +7,7 @@ import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
+import { seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { partie } from '../skeggi';
 import { auLarge } from './grandLarge.testkit';
 
@@ -21,8 +22,8 @@ const avecBaldo = ({ parler, clore }: Meneur) => {
 };
 const conversation = (x: Meneur) => x.s().dialogue?.nodeId;
 
-/** Les affiches de recrutement ôtées, le temps d'une fouille aux dés fixés : un dé fixé retire sans fin le même Talent à la recrue qu'une affiche lève. */
-const sansAffiche = (x: Meneur) => x.reprendre((data) => ({ ...data, affiches: [] }));
+/** Le groupe remis des rencontres de sa route et ses affiches de recrutement ôtées, le temps d'une fouille aux dés fixés : un dé fixé retire sans fin le même Talent à la recrue qu'une affiche lève. */
+const pretAFouiller = (x: Meneur) => x.reprendre((data) => ({ ...data, affiches: [], party: data.party.map((h) => ({ ...h, conditions: [], wounds: { ...h.wounds, current: h.wounds.max } })) }));
 
 const visibles = (s: Parameters<Parameters<typeof auLarge>[0]>[0]['s']) => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id as string);
 describe('les cités du sud', () => {
@@ -122,7 +123,7 @@ describe('les cités du sud', () => {
     const { envoyer, poser, s, jouer } = x;
     poser(TLAXTLAN);
     jouer({ type: 'giveTrapping', objet: { id: 'ration' }, count: 40 });
-    sansAffiche(x);
+    pretAFouiller(x);
     lesDesA(DE, REUSSI, () => {
       envoyer('entrerAuSite');
       for (const fouille of ['infiltrer-la-cite', 'piller-la-cite-vivante']) envoyer('fouillerLeSite', s().party[0].id, fouille);
@@ -134,6 +135,7 @@ describe('les cités du sud', () => {
     poser('santa-magritta');
     envoyer('ouvrirLeLieu');
     x.reprendre((data) => ({ ...data, party: data.party.map((h) => ({ ...h, items: h.items!.map((i) => (i.grief ? { ...i, grief: { ...i.grief, levees: 0 } } : i)) })) }));
+    seulsAuPays(x.j.o.partie, [TLAXTLAN]);
     for (let n = 0; n < 8 && !bandes().length; n++) drainerCeQuiArrete(x.j.o, () => partie.jouerLeTour(x.j.o));
     expect(bandes()).toEqual([[TLAXTLAN, TLAXTLAN]]);
   }), 90_000);
@@ -151,7 +153,7 @@ describe('les cités du sud', () => {
     expect(ici()).toBe(cite);
     const prises = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId !== 'ration').map((i) => i.uid).sort();
     const avant = [x.bourse(), prises()];
-    sansAffiche(x);
+    pretAFouiller(x);
     lesDesA(DE, REUSSI, () => {
       envoyer('entrerAuSite');
       for (const fouille of fouilles) envoyer('fouillerLeSite', s().party[0].id, fouille);

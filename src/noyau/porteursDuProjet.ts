@@ -169,7 +169,7 @@ function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { c
  *  porteur singulier de son document, son ouverture. Chacun déclare la portée des avertissements qui le
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
-  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ...(zone.perRound ? [['roundTest'], ['etat']] : []), ['rendu'], ['who'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite'], ['barriere', 'echec']] : [])] },
+  zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ...(zone.onCross ? [['franchit']] : []), ['perRound'], ...(zone.perRound ? [['roundTest'], ['etat']] : []), ['rendu'], ['who'], ['auCombat'], ...(zone.barriere ? [['barriere', 'deuxSens'], ['barriere', 'test'], ['barriere', 'reussite'], ['barriere', 'echec']] : [])] },
   declencheur: { acces: { document: 'scene', collection: 'triggers' }, sel: 'trigger', schema: triggerSchema, portee: 'trigger', logique: true, champs: () => [['camp'], ['when'], ['flow']] },
   entite: {
     acces: { document: 'scene', collection: 'entities' },
