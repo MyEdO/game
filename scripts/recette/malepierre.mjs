@@ -542,7 +542,7 @@ async function enLigne() {
     await marc.clic(`${JOUEUR} [data-jeu*="decouverte"]`)
     await marc.photo('difficulte')
     await marc.choisir('repurgateurs')
-    await anna.page.locator(`${JOUEUR} .gs-offres em`).filter({ hasText: 'Marc' }).waitFor()
+    await anna.page.locator(`${JOUEUR} .gs-offres small`).filter({ hasText: 'Marc' }).waitFor()
     await anna.clic(`${JOUEUR} .gs-offres [data-regarde="faction/${FACTION}"]`)
     await anna.ecran('faction')
     await anna.choisir(FACTION)

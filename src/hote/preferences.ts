@@ -19,7 +19,8 @@ const CLE = 'wfrp4.prefs';
 
 /** Pose les préférences persistées dans `stockage` (`poserLesPreferencesPersistees`). */
 export function chargerLesPreferences(stockage: Stockage | null): void {
-  poserLesPreferencesPersistees(lireDictionnaire(stockage, CLE) ?? {});
+  const persiste = lireDictionnaire(stockage, CLE);
+  if (persiste) poserLesPreferencesPersistees(persiste);
 }
 
 /** Pose la cadence `cadence` d'un jeu (`JeuOuvert.cadence`) au joueur qui n'en a choisi aucune. MyEdO/game#7875 */
