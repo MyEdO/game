@@ -10,7 +10,19 @@ import type { Bouton, Choix, Element, Entite, Icone, Jauge, Portrait, Puce } fro
 import { carteDuChoix, choixDeScene, valeursPresentees, type Presentee } from './choixDeScene';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, type DessinsDeLHote } from './elements';
-import { aLaSuite, choseDe, gesteDe, ligneDuBouton, mesure, motsEtChoses, puceDe, signeDe } from './elementsDeScene';
+import {
+  aLaSuite,
+  choseDe,
+  gesteDe,
+  lectureDeScene,
+  ligneDuBouton,
+  mesure,
+  motsEtChoses,
+  profilDeScene,
+  puceDe,
+  reservesDeScene,
+  signeDe,
+} from './elementsDeScene';
 import { esc } from './kit';
 import { prose } from './pages';
 import { achatsDuPlan, enTeteDuRang, etapesDuPlan, moyensEtModes, panneauDeLAchat, TOUT } from './planDeScene';
@@ -279,15 +291,15 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
     combien ? aLaSuite([combien], d) : '',
     enTete,
     scene.test.length ? h3(MOTS.test) + scoresDeScene(scene.test, scene.test.length) : '',
+    lectureDeScene(desFaits, d),
     ...[...(texte ? [{ nom: null, texte }] : []), ...scene.textes].map((x) => prose([x.nom === null || x.texte.replace(/^\*+/, '').startsWith(x.nom) ? x.texte : `**${x.nom}.** ${x.texte}`], 'texte du livre', { table: d.table })),
-    faits(desFaits),
     aLaSuite(lignes.filter((l) => !['sous', 'texte', 'source'].includes(l.id)), d),
     aLaSuite(page.filter((e) => e.type !== 'ligne' && e.type !== 'icone' && !desFaits.includes(e as Puce)), d),
     aLaSuite(v.elements.filter((e) => e.type !== 'bouton' && e.type !== 'liste' && e !== combien), d),
     fermes,
     source ? `<p class="gs-source">${esc(source)}</p>` : '',
   ].join('');
-  return panneauDeScene({ titre: v.nom, sousTitre: sous, corps, pied, cle: `${cle}/${objet}/${deroule}` }, d);
+  return panneauDeScene({ regardee: { nom: v.nom, sous, dessin: elementDe(page, 'icone', 'icone')?.icone }, corps, pied, cle: `${cle}/${objet}/${deroule}` }, d);
 }
 
 /** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là ; `auPlan` : son seul geste), et `appel` dessous. */
@@ -337,7 +349,6 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   if (bien) return dossierDeScene(bien, v.deroule, d);
   const parcours = elementDe(lue.section('parcours'), 'entite', 'carriere')?.elements ?? [];
   const blessures = elementDe(porteur.elements, 'jauge', 'blessures'), px = elementDe(porteur.elements, 'puce', 'experience');
-  const chiffres: ScoreDeScene[] = zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' }));
   const reserves = puces(porteur.elements).filter((p) => p.id.startsWith('reserve/'));
   const plan = scene.plan ? undefined : elementDe(parcours, 'bouton', 'suivre-le-plan');
   const ouvertAuVolet = scene.arme ?? objet, achat = scene.plan?.achats?.choisi;
@@ -345,8 +356,7 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   const cle = `${porteur.id}/${ouverte?.o}`;
   return auxPlaces({
     cle, appel, auPlan: !v.pressee && auPlan, replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : auPlan ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
-    mesures: (blessures ? blessuresDeScene([blessures.courant, blessures.max], ouvrir('profil/b')) : '') + scoresDeScene(chiffres, 7)
-      + (reserves.length ? `<dl class="gs-reserves">${reserves.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : ''),
+    mesures: profilDeScene(zones['fiche.profil'], { vie: blessures ? [blessures.courant, blessures.max] : undefined, attrsDeLaVie: ouvrir('profil/b') }) + reservesDeScene(reserves, d),
     onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && !scene.plan && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.px}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
     page: ouverte?.page ?? { tete: '', corps: '' },
     panneau: achat && achat.cle === v.objet ? panneauDeLAchat(achat, d) : ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, plan, cle, d) : '',
@@ -359,6 +369,7 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
   const [porteur] = zones['fiche.porteur'], [fermer] = zones['fiche.gestes'];
   const sorte = v.pressee ? ['competences', 'talents', 'sorts', 'prieres'].flatMap((id) => achatsPresentes(puces(elementDe(zones['fiche.sections'], 'entite', `section/${id}`)?.elements ?? []))).find((s) => s.some((x) => x.id === v.objet)) : undefined;
   if (sorte) return choixDeScene({
+    titre: porteur.nom, sous: '',
     sorte, regardee: sorte.find((x) => x.id === v.objet)!, heros: porteur.id, reglages: null, plusieurs: null, refus,
     allees: { regarder: (x) => joue({ fiche: { porteur: porteur.id, objet: x.id } }), quitter: joue({ fiche: { porteur: porteur.id } }), engager: (x) => joue(x.jeu) },
   }, d);

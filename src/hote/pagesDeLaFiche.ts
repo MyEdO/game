@@ -72,6 +72,7 @@ import {
   paDeLaPiece,
   jusquAuxPenitences,
   isPrayerFamily,
+  iconeDuRenvoi,
 } from '../noyau/index';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
@@ -211,7 +212,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     const aug = augmentationsEcrites(avances, pas);
     return {
       ...ouvrir(terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
-        faits: [[c.abrege, valeurOuTiret(c.valeur)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
+        faits: [[c.libelle, valeurOuTiret(c.valeur), iconeDuRenvoi({ categorie: 'characteristics', id: k }, cat)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
         gestes: [...augmenter(offre), ...designer(emplacement)],
       })),
       page: entite(id, r.libelle, [

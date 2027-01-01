@@ -77,7 +77,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       const f = entreeDe('factions', id, CATALOGUE)!, dite = p.$('.gs-faction')!.textContent!;
       for (const texte of [f.label, `${f.effectifMax} membres`]) expect(dite, id).toContain(texte);
       expect(p.$('.gs-presentation > p')!.textContent, `la présentation de ${id}`).not.toBe('');
-      expect([p.tous('.gs-bande-debout > span').length > 0, p.tous('.gs-offres button').map((b) => b.getAttribute('aria-pressed')).indexOf('true')], id).toEqual([true, i]);
+      expect([p.tous('.gs-bande-debout > span').length > 0, p.tous('.gs-offres button').map((b) => b.classList.contains('vu')).indexOf(true)], id).toEqual([true, i]);
       expect(p.$('.gs-faction > .gs-appel')!.dataset.id).toBe(`choisir/${id}`);
     }
     expect(p.$('[data-geste="commencer"]'), 'rien ne commence sans faction').toBeNull();

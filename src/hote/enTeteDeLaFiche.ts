@@ -59,6 +59,7 @@ import {
 import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { fait } from './faits';
 import { renvoiDe, terme, termeDuCodex } from './ficheDePnj';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -121,10 +122,10 @@ export const ICONE_DE_SORT = 'navigation/compendium';
 export const ICONE_DE_LOCALISATION = 'objet/armure';
 
 /** Le volet de la chose `id` que nomme `r` sous le catalogue `cat` : sa page, son dessin `icone`, ce qu'elle est
- *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`), le texte du livre, ou `texte` à sa place, et sa
+ *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`, au dessin qu'ils portent), le texte du livre, ou `texte` à sa place, et sa
  *  `source` (`termeDuCodex`), puis ses `parts` (les listes à choisir) ; ses `gestes`, puis son renvoi au Compendium
  *  (`boutonDuRenvoi`). */
-export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; texte?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
+export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; texte?: string; faits?: [string, string | null, icone?: string][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
   const lu = termeDuCodex(r.renvoi, cat);
   const sous = o.sous ?? lu?.nature;
   const texte = o.texte ?? lu?.texte;
@@ -133,7 +134,7 @@ export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Cata
     page: entite(id, r.libelle, [
       iconeDe(iconeDuRenvoi(r.renvoi, cat) ?? icone),
       ...(sous ? [ligne('sous', sous)] : []),
-      ...(o.faits ?? []).map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur)),
+      ...(o.faits ?? []).map(([libelle, valeur, dessin], k) => ({ ...fait(`fait/${k}`, libelle, valeur), ...(dessin ? { icone: dessin } : {}) })),
       ...(texte ? [ligne('texte', texte)] : []),
       ...(lu?.source ? [ligne('source', lu.source)] : []),
       ...(o.parts ?? []),
@@ -455,7 +456,7 @@ export function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, 
       const faits: [string, string][] = ('faits' in x && x.faits) || [];
       return {
         ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, { faits })),
-        ...(faits.length ? { page: entite(x.id, x.nom, faits.map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur))) } : {}),
+        ...(faits.length ? { page: entite(x.id, x.nom, faits.map(([libelle, valeur], k) => fait(`fait/${k}`, libelle, valeur))) } : {}),
       };
     }
     if (c.valeur === null) return ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat));

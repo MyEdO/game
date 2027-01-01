@@ -9,7 +9,7 @@ import { attenteDes, designe, dessinDuPlan, gesteDeLaPuce, joue, quiJette, saisi
 import { apercuDe, esc, picto } from './kit';
 import { prose } from './pages';
 import {
-  chosesDeScene, curseurDeScene, faitsDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilDeScene, peinture, pucesDeScene, rondDeScene, vieDeScene, type GesteDeScene, type ChoseDeScene, type PuceDeScene,
+  blessuresDeScene, chosesDeScene, chosesLuesDeScene, curseurDeScene, faitsDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilDeScene, peinture, pucesDeScene, rondDeScene, scoresDeScene, vieDeScene, type GesteDeScene, type ChoseDeScene, type PuceDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
 /** Le geste du bouton `b`, à sa `touche`. */
@@ -17,6 +17,19 @@ export const gesteDe = (b: Bouton, touche?: string): GesteDeScene =>
   ({ nom: b.libelle, touche, designe: `${designe('bouton', b.id, null, b.refus === null ? b.detail : null)}${b.presse ? ' aria-pressed="true"' : ''}`, attrs: joue(b.jeu), fermee: b.refus });
 /** Le nom entier de la puce `p`, celui de l'entrée qu'elle abrège. */
 const nomDe = (p: Puce): string => (p.detail !== null && p.detail === p.apercu?.nom ? p.detail : p.libelle);
+/** La puce `p` est-elle une colonne du profil, sa Caractéristique abrégée ? */
+export const estDuProfil = (p: Puce): boolean => p.detail !== null && p.detail === p.apercu?.nom && p.libelle !== p.detail;
+/** Les Blessures parmi les colonnes d'un profil. */
+const estLaVie = (p: Puce): boolean => p.id === 'profil/b' || p.id === 'carac/blessure';
+/** Un profil en chiffres, le même sur tous les écrans : ses Blessures en barre (`vie`, sinon celles de ses colonnes `ps`), puis chaque colonne sous son abréviation ; `avec` : ce que l'écran y change. */
+export function profilDeScene(ps: readonly Puce[], { vie, attrsDeLaVie, avec = (p) => ({ attrs: p.jeu ? gesteDeLaPuce(p) : undefined, tenue: p.ton === 'reussite' }) }: { vie?: readonly [number, number]; attrsDeLaVie?: string; avec?: (p: Puce) => Partial<ScoreDeScene> } = {}): string {
+  const b = ps.find(estLaVie), n = Number(b?.valeur ?? NaN), blessures = vie ?? (Number.isNaN(n) ? undefined : [n, n] as const);
+  return (blessures ? blessuresDeScene(blessures, attrsDeLaVie ?? (b && avec(b).attrs)) : '')
+    + scoresDeScene(ps.filter((p) => !estLaVie(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu), mal: p.ton === 'alerte', ...avec(p) })), 6);
+}
+/** Les réserves de Points `ps` de quelqu'un, chacune à son dessin. */
+export const reservesDeScene = (ps: readonly Puce[], d: DessinsDeLHote): string =>
+  (ps.length ? `<dl class="gs-reserves">${ps.map((p) => `<div${apercuDe(p.apercu)}><dt>${p.icone ? `<i>${peinture(p.icone, d)}</i>` : ''}${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
 export const puceDe = (p: Puce): PuceDeScene =>
   ({ nom: nomDe(p), valeur: p.valeur, tenue: p.ton === 'reussite', mal: p.ton === 'alerte' || p.ton === 'echec', pale: p.ton === 'ferme', ...(p.jeu ? { attrs: gesteDeLaPuce(p) } : {}) });
 /** La puce `p` d'une chose qui se dessine. */
@@ -81,8 +94,9 @@ const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
 const seDessine = (p: Puce): boolean => (p.dessin ?? p.icone) !== undefined;
 /** Une rubrique de ce qui se lit : ses choses, celles d'une entité l'une ou l'autre ; ce qui s'y mesure en faits, le reste à la file. */
 function rubrique(els: readonly Element[], d: DessinsDeLHote): string {
-  const puces = els.filter((e): e is Puce => e.type === 'puce'), dites = puces.filter((p) => !seDessine(p));
-  return chosesDeScene(puces.filter(seDessine).map((p) => ({ ...choseDe(p), attrs: undefined, apercu: apercuDe(p.apercu) })), d)
+  const lues = els.filter((e): e is Puce => e.type === 'puce'), chiffrees = lues.filter((p) => estDuProfil(p) && p.valeur !== null), profil = chiffrees.length > 1 ? chiffrees : [];
+  const puces = lues.filter((p) => !profil.includes(p)), dites = puces.filter((p) => !seDessine(p));
+  return profilDeScene(profil) + chosesLuesDeScene(puces.filter(seDessine).map((p) => ({ ...choseDe(p), apercu: apercuDe(p.apercu) })), d)
     + els.map((e) => (e.type === 'entite' ? chosesDeScene(e.elements.filter((x): x is Puce => x.type === 'puce').map((p) => ({ ...choseDe(p), apercu: apercuDe(p.apercu) })), d, { ou: true }) : e.type === 'ligne' ? ligneDeScene({ nom: e.texte }) : '')).join('')
     + faitsDeScene(dites.flatMap((p) => (p.valeur === null ? [] : [{ libelle: p.libelle, valeur: p.valeur }]))) + pucesDeScene(dites.filter((p) => p.valeur === null).map((p) => ({ nom: p.libelle, apercu: apercuDe(p.apercu) })));
 }

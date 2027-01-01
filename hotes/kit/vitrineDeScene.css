@@ -8,32 +8,30 @@
 .gs-vitrine > header p { font: 500 max(17px, calc(26 * var(--u)))/1.2 Alegreya, serif; color: var(--gs-os); }
 .gs-regles { display: flex; align-items: center; gap: calc(12 * var(--u)); font: 700 max(14px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-vitrine > .gs-etapes { grid-area: 2 / 1 / 3 / 4; }
-.gs-presentation { grid-area: 3 / 1 / 4 / 2; min-height: 0; overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
+.gs-presentation { grid-area: 3 / 1 / 4 / 2; min-height: 0; margin: calc(-6 * var(--u)); padding: calc(6 * var(--u)); overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
 .gs-bande-debout { grid-area: 3 / 2 / 4 / 4; position: relative; z-index: -1; }
 .gs-offres { grid-area: 4 / 1 / 5 / 3; align-self: end; min-width: 0; min-height: 0; pointer-events: auto; }
 .gs-vitrine > .gs-appel { grid-area: 4 / 3; align-self: end; box-sizing: border-box; height: max(56px, calc(94 * var(--u))); }
 .etal > .gs-presentation { grid-area: 3 / 1 / 5 / 2; }
 .etal > .gs-offres { grid-area: 3 / 2 / 5 / 3; align-self: stretch; overflow: hidden auto; scrollbar-width: thin; padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(20 * var(--u)); }
+.gs-vitrine.etal { grid-template-columns: calc(540 * var(--u)) minmax(0, 1fr) calc(440 * var(--u)); }
+.etal .gs-choses.a-choisir:not(.ou) { --place: max(104px, calc(180 * var(--u))); }
 .etal > .gs-bande-debout { grid-area: 3 / 3; }
+.etal > .gs-offres .gs-outils { justify-content: flex-start; }
+.etal > .gs-offres .gs-outils { flex-wrap: wrap; gap: 0 calc(36 * var(--u)); }
+.gs-chrome.etal > .gs-offres .gs-outil { padding-inline: 0; text-decoration: underline 1px var(--gs-rond); text-underline-offset: .4em; }
 /* ce qu'on lit d'une chose, partout dans le même ordre : elle, son propos, ce qu'elle donne, ses faits, son texte */
-.gs-regardee { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-bottom: calc(14 * var(--u)); }
-.gs-regardee > :is(.gs-medaillon, .gs-astre) { --m: max(64px, calc(112 * var(--u))); grid-row: 1 / 3; grid-column: 1; width: var(--m); height: var(--m); margin-right: calc(18 * var(--u)); box-sizing: border-box; }
-.gs-regardee > h2 { grid-column: 2; align-self: end; margin: 0; font: 500 max(24px, calc(44 * var(--u)))/1.05 "Grenze Gotisch", serif; color: var(--gs-or-vif); }
-.gs-regardee > em { grid-area: 1 / 3 / 3 / 4; font: 700 max(28px, calc(56 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os); }
-.gs-regardee > p { grid-column: 2; align-self: start; margin: 0; font: max(15px, calc(21 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
-.gs-regardee > h2:last-child { grid-row: 1 / 3; align-self: center; }
 .gs-presentation > .gs-corps { overflow: visible; }
 .gs-presentation :is(.gs-choses, .gs-puces, .gs-faits, .gs-mesure, .gs-ligne, .gs-lignes, h3, p):not(.gs-regardee > *, .gs-chose > *) { margin-inline: 0; }
-.gs-presentation h3 { margin: calc(20 * var(--u)) 0 calc(8 * var(--u)); }
+.gs-chrome.gs-chrome.gs-vitrine .gs-presentation h3 { margin: calc(20 * var(--u)) 0 calc(8 * var(--u)); font: 500 max(18px, calc(28 * var(--u)))/1.15 "Grenze Gotisch", serif; color: var(--gs-or-vif); }
 .gs-presentation > h3:first-child { margin-top: 0; }
 .gs-presentation :is(p:not(.gs-regardee > p), .gs-propos) { margin: calc(12 * var(--u)) 0 0; font: max(16px, calc(23 * var(--u)))/1.42 Alegreya, serif; }
-.gs-presentation .gs-propos { margin: 0 0 calc(14 * var(--u)); }
+.gs-presentation .gs-propos.gs-propos { margin: 0 0 calc(16 * var(--u)); }
 .gs-presentation .gs-faits { margin: calc(14 * var(--u)) 0 0; }
 .gs-presentation .gs-faits dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(8 * var(--u)); }
 .gs-presentation .gs-ligne:not(button) { padding: calc(4 * var(--u)) 0; font-size: max(15px, calc(21 * var(--u))); }
 .gs-presentation .ecu { width: calc(34 * var(--u)); height: calc(40 * var(--u)); }
 .gs-vitrine .ecu .meuble { color: #f3e2ac; }
-.gs-en-grand { --m: max(96px, calc(190 * var(--u))); box-sizing: border-box; width: var(--m); height: var(--m); margin: calc(6 * var(--u)) 0 calc(16 * var(--u)) calc(6 * var(--u)); filter: drop-shadow(0 0 calc(18 * var(--u)) var(--gs-lueur)); }
 /* une constellation se lève sous la frise des étapes */
 .gs-vitrine:has(.gs-offres .gs-astre) > .gs-gravure > svg { transform: translateY(9%); }
 /* ceux qui s'y tiennent debout */
@@ -61,14 +59,14 @@
   .gs-regles { flex-wrap: wrap; }
   .gs-vitrine > header { order: -3; }
   .gs-vitrine > header > p:not(.gs-refus) { flex-basis: 100%; }
-  .gs-vitrine > .gs-etapes { order: -2; height: calc(66 * var(--u)); }
+  .gs-vitrine > .gs-etapes { order: -2; min-height: 0; height: calc(66 * var(--u)); }
   .gs-vitrine > .gs-etapes b { display: none; }
   .gs-vitrine > .gs-etapes::after { content: attr(data-rang); position: absolute; right: 0; bottom: 100%; margin-bottom: calc(6 * var(--u)); font: 600 14px/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
   /* le sujet d'une gravure se tient à ses deux tiers, à droite de ce qui se lit : ici, il vient au milieu */
-  .gs-vitrine > .gs-gravure > svg { --haut: calc(1000 * var(--u)); width: calc(var(--haut) * 16 / 9); height: var(--haut); margin-left: calc(50vw - var(--haut) * 16 / 9 * .63); }
-  :is(.gs-hors-partie:has(> .gs-vitrine), .gs-vitrine) > .gs-gravure::after { background: linear-gradient(rgba(var(--gs-fond), .86) calc(210 * var(--u)), transparent calc(340 * var(--u)), transparent calc(520 * var(--u)), rgba(var(--gs-fond), .9) calc(720 * var(--u)), rgb(var(--gs-fond)) calc(945 * var(--u))); }
+  .gs-vitrine > .gs-gravure > svg { --haut: calc(900 * var(--u)); width: calc(var(--haut) * 16 / 9); height: var(--haut); margin-left: calc(50vw - var(--haut) * 16 / 9 * .63); }
+  :is(.gs-hors-partie:has(> .gs-vitrine), .gs-vitrine) > .gs-gravure::after { background: linear-gradient(rgba(var(--gs-fond), .9) calc(330 * var(--u)), transparent calc(440 * var(--u)), transparent calc(500 * var(--u)), rgba(var(--gs-fond), .9) calc(660 * var(--u)), rgb(var(--gs-fond)) calc(845 * var(--u))); }
   .gs-vitrine.etal > .gs-gravure::after { background: rgba(var(--gs-fond), .88); }
-  .gs-bande-debout { order: -1; height: calc(430 * var(--u)); }
+  .gs-bande-debout { order: -1; height: calc(330 * var(--u)); }
   .gs-presentation { order: 0; flex: 1 1 0; }
   .gs-vitrine > .gs-offres { order: 1; align-self: stretch; }
   .gs-vitrine > .gs-appel { order: 2; align-self: stretch; }
@@ -78,11 +76,11 @@
   .etal > .gs-offres { order: 0; flex: 1 1 0; padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   .etal > .gs-presentation { order: 1; flex: 0 1 auto; max-height: 30vh; padding-top: calc(14 * var(--u)); border-top: 1px solid var(--gs-rond); }
   .etal > .gs-presentation:has(> [data-cle$="/"]) { display: none; }
-  .gs-en-grand { --m: 76px; float: left; margin-right: 14px; }
   .gs-decors { gap: calc(12 * var(--u)); }
   .gs-chrome .gs-decors > .gs-carte.a-gravure { aspect-ratio: 5 / 6; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 78px; column-gap: 16px; }
-  .gs-vitrine > header .gs-outils { flex-wrap: nowrap; gap: calc(10 * var(--u)); }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 76px; column-gap: 14px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > * + *::before { width: 14px; font-size: 13px; }
+  .gs-vitrine > header .gs-outils { flex-wrap: nowrap; min-height: 52px; gap: calc(10 * var(--u)); }
   .gs-chrome.gs-vitrine > header .gs-outil { padding-inline: calc(6 * var(--u)); font-size: 14px; white-space: nowrap; }
   /* à la dernière étape, le personnage d'abord */
   .etal:has(> .gs-presentation > [data-cle$="/profil"]) { overflow: hidden auto; }

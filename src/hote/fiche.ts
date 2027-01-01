@@ -37,6 +37,7 @@ import {
 import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { fait } from './faits';
 import { apercuDuRenvoyable, terme } from './ficheDePnj';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { ameliorationsDuBien } from './ameliorationsDuBien';
@@ -456,7 +457,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     page: entite(p.uid, p.libelle, [
       iconeDe(p.icone),
       ...(fiche?.sub ? [ligne('sous', fiche.sub)] : []),
-      ...(fiche?.meta ?? []).map((x, i) => puce(`fait/${i}`, x.label, x.value)),
+      ...(fiche?.meta ?? []).map((x, i) => fait(`fait/${i}`, x.label, x.value)),
     ]),
   }];
 }

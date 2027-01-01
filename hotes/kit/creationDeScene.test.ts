@@ -17,7 +17,7 @@ const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: 
     'creation.titre': [{ ...ligne('page', 'titre'), etapes: ETAPES.map((e, k) => valeur(e, `Page ${e}`, { presse: k === rang, refus: k > rang ? 'Choisissez d’abord.' : null })) }],
     'creation.corps': corps,
     'creation.gestes': [...(rang ? [valeur('precedente', 'Précédent')] : []), valeur('suivante', 'Suivant', { refus: v.refus ?? null })],
-    'groupe.gestes': [{ ...valeur('creation', 'Nouveau héros'), page: entite('preview', 'Skrik', [puce('px', 'PX', '70'), puce('carriere', 'Voleur', null), entite('acquis/species', 'Race', [puce('valeur', 'Skavens', null), puce('gain/px', 'PX', '+20 PX')]), puce('carac/CC', 'CC', '41')]) }],
+    'groupe.gestes': [{ ...valeur('creation', 'Nouveau héros'), page: entite('preview', 'Skrik', [puce('px', 'PX', '70'), puce('carriere', 'Carrière', 'Voleur'), entite('acquis/species', 'Race', [puce('valeur', 'Skavens', null), puce('gain/px', 'PX', '+20 PX')]), puce('carac/CC', 'CC', '41')]) }],
   };
   return Object.assign(document.createElement('div'), { innerHTML: creationDeScene({ zones, regarde: v.regarde ?? '', refus: null, seule: v.seule }, DESSINS) });
 };
@@ -53,12 +53,12 @@ describe('la création en scène (MyEdO/game#7875)', () => {
   const TIRAGE = { ...valeur('tirage', 'Tirer la race'), page: entite('tirage', 'Tirer la race', [puce('gain/px', 'PX', '+20 PX')]) };
 
   it('ce qui se choisit au milieu, chaque valeur jouée d’un clic, ce que le livre dit de la choisie à gauche', () => {
-    const page = lire('species', [TIRAGE, LIGNEE, SKAVENS]), [milieu, lue] = parts(page);
+    const page = lire('career', [TIRAGE, LIGNEE, SKAVENS]), [milieu] = parts(page), [, lue] = parts(lire('species', [TIRAGE, LIGNEE, SKAVENS]));
     expect(textes(page, 'header [data-id="tirage"]')).toEqual(['Tirer la race (+20 PX)']);
     expect([...milieu.querySelectorAll<HTMLElement>('.gs-choses.ou > button')].map((l) => [textes(l, 'b')[0], l.getAttribute('aria-pressed'), l.dataset.jeu])).toEqual([
       ['Skavens', 'true', JSON.stringify(geste('lignee/0'))], ['Humains', 'false', JSON.stringify(geste('lignee/1'))],
     ]);
-    expect([textes(lue, '.gs-regardee > *'), textes(lue, '.gs-chose > b'), textes(lue, '.gs-corps > p')]).toEqual([['Skavens', 'Trois Compétences'], ['Infravision'], ['Les hommes-rats.']]);
+    expect([textes(lue, '.gs-regardee > *'), textes(lue, '.gs-puces > *'), textes(lue, '.gs-corps > p')]).toEqual([['Skavens', 'Trois Compétences'], ['Infravision'], ['Les hommes-rats.']]);
   });
 
   const compteur = (id: string, nom: string, n: number): Choix => choix(id, nom, Array.from({ length: 6 }, (_, k) => valeur(`${id}/${k}`, String(k), { presse: k === n, refus: k === 5 ? 'Plus rien à répartir.' : null })),
@@ -86,7 +86,7 @@ describe('la création en scène (MyEdO/game#7875)', () => {
 
   it('à la dernière étape, le personnage entier se lit à gauche, ce qu’il a appris au milieu', () => {
     const [milieu, lue] = parts(lire('skills.career', [puce('nom', 'Skrik', null), puce('motivation', 'Motivation', 'La gloire')]));
-    expect([textes(lue, 'h2'), lue.textContent, milieu.querySelectorAll('.gs-dose').length]).toEqual([['Votre personnage'], expect.stringContaining('Voleur'), 0]);
+    expect([textes(lue, 'h2'), lue.textContent, milieu.querySelectorAll('.gs-dose').length]).toEqual([['Skrik'], expect.stringContaining('Voleur'), 0]);
     expect(lue.textContent).toContain('La gloire');
   });
 
@@ -97,7 +97,7 @@ describe('la création en scène (MyEdO/game#7875)', () => {
     expect(page.querySelector<HTMLElement>('.gs-offres [data-detail]')!.dataset.detail).toBe('dieu/sigmar');
     const ecran = lire('species', [dieux], { regarde: 'dieu/ulric' });
     const engager = ecran.querySelector<HTMLElement>('.gs-appel')!;
-    expect([textes(ecran, 'h1'), engager.dataset.jeu, engager.dataset.detail]).toEqual([['Le dieu/ulric'], JSON.stringify(geste('dieu/ulric')), '']);
+    expect([textes(ecran, 'h1'), engager.dataset.jeu, engager.dataset.detail]).toEqual([['Page species'], JSON.stringify(geste('dieu/ulric')), '']);
     const bagage = { ...puce('bagage', 'Le bagage', null), page: entite('bagage', 'Le bagage', [{ ...puce('objet/0', 'Dague', null), icone: 'objet/dague', page: entite('objet/0', 'Dague', [ligne('note', 'Une lame courte.')]) }]) };
     const sac = lire('species', [bagage], { regarde: 'bagage/objet/0' });
     expect([textes(sac, '.gs-choses button b'), sac.querySelector<HTMLElement>('.gs-choses button')!.dataset.detail, textes(parts(sac)[1], '.gs-corps > p')]).toEqual([['Dague'], 'bagage/objet/0', ['Une lame courte.']]);

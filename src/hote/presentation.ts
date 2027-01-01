@@ -12,6 +12,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { IdDeCouche } from '../data/schemas/paysages';
 import { t, type MsgKey } from '../i18n';
 import { blasonDeLaFaction, entite, ligne, portraitDe, puce, type Bouton, type Element, type Entite, type Ligne, type Puce } from './elements';
+import { fait } from './faits';
 import { apercuDuRenvoyable, faitsDuSort } from './ficheDePnj';
 import { idDansLaCarriere, idDeCreatureMontree, idNeDeLEspece } from './figurinesEnVue';
 
@@ -52,8 +53,8 @@ function deLEntreprise(x: EntreeDuDataset<'lieuxServices'>, cat: Catalogue): Ele
   const [depart] = x.niveaux ?? [], revenus = revenusDeLEntreprise(x), cout = depart?.price.montant.brass;
   return [
     ligne('sous', t('crea.choix.lieuxServices.sous')),
-    ...(typeof cout === 'number' ? [puce('fait/cout', t('crea.choix.lieuxServices.cout'), formatMoney(fromBrass(cout)))] : []),
-    ...(revenus ? [puce('fait/depart', t('crea.choix.lieuxServices.depart'), revenu(revenus.depart)), puce('fait/sommet', t('crea.choix.lieuxServices.sommet'), revenu(revenus.sommet))] : []),
+    ...(typeof cout === 'number' ? [fait('fait/cout', t('crea.choix.lieuxServices.cout'), formatMoney(fromBrass(cout)))] : []),
+    ...(revenus ? [fait('fait/depart', t('crea.choix.lieuxServices.depart'), revenu(revenus.depart)), fait('fait/sommet', t('crea.choix.lieuxServices.sommet'), revenu(revenus.sommet))] : []),
     ...(depart?.apporte?.sources ? [entite('metiers', t('crea.choix.lieuxServices.metiers'), depart.apporte.sources.map((s) =>
       puce(`metier/${s.id}`, s.label, s.tests.flatMap(({ skill }) => (skill ? [refLabel('skills', skill, undefined, cat)] : [])).join(', '))))] : []),
   ];
@@ -102,7 +103,7 @@ export function presentationDuSort({ id, dessin, gravure, priere }: SortPresente
     { type: 'paysage', id: 'gravure', paysage: [gravure] }, { type: 'icone', id: 'dessin', icone: dessin },
     ...(apercu?.nature ? [ligne('sous', apercu.nature)] : []),
     ligne('question', t(`crea.choix.${sorte}.question`)), ligne('engager', t(`crea.choix.${sorte}.engager`)),
-    ...faitsDuSort(r.renvoi, cat).map(([nom, valeur], i) => puce(`fait/${i}`, nom, valeur)), ...paragraphes(apercu?.texte),
+    ...faitsDuSort(r.renvoi, cat).map(([nom, valeur], i) => fait(`fait/${i}`, nom, valeur)), ...paragraphes(apercu?.texte),
   ]);
 }
 

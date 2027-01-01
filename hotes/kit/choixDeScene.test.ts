@@ -18,7 +18,7 @@ const voie = (id: string, o: Partial<Bouton> = {}, sorte = 'presentation/gods'):
 });
 const ALLEES: Allees = { regarder: (v) => `data-vu="${v.id}"`, engager: (v) => `data-pris="${v.id}"`, quitter: 'data-sorti' };
 const lire = (v: Partial<VueDuChoix> & Pick<VueDuChoix, 'sorte'>): HTMLElement => Object.assign(document.createElement('div'), {
-  innerHTML: choixDeScene({ regardee: v.sorte[0], heros: 'heros', reglages: null, plusieurs: null, allees: ALLEES, refus: null, ...v }, DESSINS),
+  innerHTML: choixDeScene({ titre: 'La foi', sous: '', regardee: v.sorte[0], heros: 'heros', reglages: null, plusieurs: null, allees: ALLEES, refus: null, ...v }, DESSINS),
 });
 const textes = (e: ParentNode, sel: string) => [...e.querySelectorAll(sel)].map((x) => x.textContent!.trim());
 const appel = (e: ParentNode) => e.querySelector<HTMLElement>('.gs-appel')!;
@@ -38,7 +38,7 @@ describe('un choix important en scène (MyEdO/game#6587)', () => {
 
   it('la regardée dit ce qu’elle est, ce qu’elle donne et ce qu’elle interdit ; l’écu de chacune mène à elle', () => {
     const page = lire({ sorte: [voie('sigmar'), voie('ulric')] });
-    expect([textes(page, 'h1'), textes(page, '.gs-presentation > p'), textes(page, '.gs-faits > div'), textes(page, '.gs-presentation h3')]).toEqual([['Le sigmar'], ['Propos sigmar'], ['Prix100 PX'], ['Ses Bénédictions', 'Ce qu’il interdit']]);
+    expect([textes(page, 'h1'), textes(page, '.gs-regardee > *'), textes(page, '.gs-presentation > p'), textes(page, '.gs-faits > div'), textes(page, '.gs-presentation h3')]).toEqual([['La foi'], ['', 'Le sigmar', 'Sous sigmar'], ['Propos sigmar'], ['Prix100 PX'], ['Ses Bénédictions', 'Ce qu’il interdit']]);
     expect([...page.querySelectorAll<HTMLElement>('.gs-offres button')].map((b) => [b.dataset.vu, b.classList.contains('vu')])).toEqual([['sigmar', true], ['ulric', false]]);
     expect(page.querySelector('.gs-bande-debout [data-qui="heros"]')).not.toBeNull();
     expect(lire({ sorte: [voie('sigmar')], heros: null }).querySelector('[data-qui]')).toBeNull();

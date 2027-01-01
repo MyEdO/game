@@ -50,8 +50,8 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     const complet = (a: Apercu) => !!(a.nature && a.texte && a.pied);
     const survole = (el: HTMLElement, a: Apercu) => {
       el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      const montre = document.querySelector<HTMLElement>('.apercu-du-jeu')!;
-      expect([montre.hidden, montre.textContent!.includes(a.nom), !a.pied || montre.textContent!.includes(a.pied)], `l’aperçu de ${a.nom} montré au survol`).toEqual([false, true, true]);
+      const montre = document.querySelector<HTMLElement>('.apercu-du-jeu')!, pied = el.dataset.bulle ?? a.pied;
+      expect([montre.hidden, montre.textContent!.includes(a.nom), !pied || montre.textContent!.includes(pied)], `l’aperçu de ${a.nom} montré au survol`).toEqual([false, true, true]);
     };
     cliquer($('.gs-fondation [data-id="creation"]'));
     menerLaCreation(racine, cliquer, gardee, () => {

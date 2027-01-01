@@ -85,8 +85,9 @@ describe('la fiche', () => {
     ]);
     const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));
     expect(puces.every((p) => p.apercu && p.jeu), 'chaque puce de la foi se survole et s’ouvre').toBe(true);
-    expect(puces[0].apercu!.faits).toContain(`Commandements reconnus : ${commandements.map((k) => `${k.label} (${prix(k.peche)})`).join(' ; ')}`);
-    expect(puces[0].apercu!.faits).toContain(actes.map((a) => a.label).join(' ; '));
+    const dits = puces[0].apercu!.lignes!;
+    expect(dits).toContainEqual(expect.objectContaining({ nom: 'Commandements reconnus', valeur: commandements.map((k) => `${k.label} (${prix(k.peche)})`).join(' ; ') }));
+    expect(dits.some((l) => l.valeur.includes(actes.map((a) => a.label).join(' ; ')))).toBe(true);
     expect(boutons(fiche('taal', 'foi/peche')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'peche' } });
     expect(boutons(fiche('taal', 'foi/culte')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'gods', id: 'taal' } });
   });

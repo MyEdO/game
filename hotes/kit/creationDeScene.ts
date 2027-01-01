@@ -7,13 +7,13 @@
 import type { ZonesDeLaCreation } from '../../src/hote/creation';
 import type { Bouton, Element, Entite, Formulaire, Jet, Puce } from '../../src/hote/elements';
 import { dansLesPages, designe, elementDe, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
-import { choseDe, lectureDeScene, motsEtChoses, saisieDeScene } from './elementsDeScene';
+import { choseDe, estDuProfil, lectureDeScene, motsEtChoses, profilDeScene, reservesDeScene, saisieDeScene } from './elementsDeScene';
 import { apercuDe, esc } from './kit';
 import { aPrendre, carteDuChoix, choixDeScene, valeursPresentees, type Presentee } from './choixDeScene';
 import { ETAPES_DE_LA_CREATION, GAINS_D_UNE_ETAPE, type EtapeDeLaCreation, type PlaceDeLEtape } from './etapesDeLaCreation';
 import { enLigne } from './pages';
 import {
-  appelDeScene, carteDeScene, chosesDeScene, etapesDeScene, familleDeScene, fondDeLEmpire, gravureDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, peinture, rondDeScene, type ChoseDeScene, type GesteDeScene,
+  appelDeScene, carteDeScene, chosesDeScene, etapesDeScene, familleDeScene, fondDeLEmpire, gravureDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, peinture, regardeeDeScene, rondDeScene, type ChoseDeScene, type GesteDeScene,
 } from './piecesDeScene';
 import { astreDeScene, figuresDebout, vitrineDeScene } from './vitrineDeScene';
 
@@ -27,11 +27,13 @@ export interface VueDeLaCreation {
 }
 
 /** Ce que le kit écrit lui-même à la création. */
-const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', retenu: 'Votre personnage', px: 'PX', competences: 'Compétences', talents: 'Talents', aChoisir: 'À choisir', reparti: 'Déjà réparti', garder: 'C’est décidé', revenir: 'Revenir', a: (palier: string) => `Compétences à ${palier}` };
+const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', px: 'PX', competences: 'Compétences', talents: 'Talents', aChoisir: 'À choisir', reparti: 'Déjà réparti', garder: 'C’est décidé', revenir: 'Revenir', a: (palier: string) => `Compétences à ${palier}` };
 /** Les valeurs au plus d'un choix qui ne se replie pas, et les lettres au plus d'une valeur à la file. */
 const SEGMENTS = 4, LETTRES = 30;
 /** Les choses au plus qui se posent l'une ou l'autre. */
 const A_COMPARER = 4;
+/** Des valeurs en toutes lettres que l'étape étale au plus. */
+const A_ETALER = 12;
 
 /** Le personnage, debout à côté de ce qu'il choisit. */
 const DEBOUT = { debout: [{ x: 50, pied: 2, hauteur: 94, plan: 3 }], sol: [], fond: [] };
@@ -40,8 +42,8 @@ type AvecValeurs = Extract<Element, { type: 'choix' | 'liste' }>;
 const aDesValeurs = (e: Element): e is AvecValeurs => e.type === 'choix' || e.type === 'liste';
 /** L'attribut qui montre l'écran de la valeur `v` d'un choix important. */
 const regarderLeChoix = (v: Presentee): string => `data-detail="${esc(v.id)}"`;
-/** Ce que contient la puce `e` quand elle est un bagage : ses objets, chacun à l'id qui l'ouvre à droite (`dansLesPages`). */
-const objetsDe = (e: Element): Puce[] => (e.type === 'puce' ? puces(dansLesPages([e])).filter((p) => p.icone) : []);
+/** Ce que contient la puce `e` quand elle est un bagage : ses objets, chacun sa page (`dansLesPages`). */
+const objetsDe = (e: Element): Puce[] => (e.type === 'puce' ? puces(dansLesPages([e])).filter((p) => p.icone && p.page) : []);
 const puces = (els: readonly Element[]): Puce[] => els.filter((e): e is Puce => e.type === 'puce');
 const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
 const pageDe = (e: Element): Entite | undefined => ('page' in e ? e.page : undefined);
@@ -83,8 +85,6 @@ function nombre(c: AvecValeurs, regardee: boolean): ChoseDeScene {
   };
 }
 
-/** La première phrase de ce qu'en dit le livre, sans ses marques. */
-const premierePhrase = (texte: string | undefined): string | undefined => texte?.replace(/[*_]/g, '').match(/^[^\n]*?[.!?](?=\s|$)/)?.[0];
 /** Le décor de la valeur `v`, que sa page montre. */
 const decorDe = (v: Bouton): readonly string[] | undefined => elementDe(v.page?.elements ?? [], 'paysage', 'gravure')?.paysage;
 /** Le choix dont chaque valeur d'un autre ouvre l'écran, par l'id de cet autre (`EtapeDeLaCreation.ouvre`). */
@@ -111,7 +111,7 @@ const titreDe = (c: AvecValeurs): string => (c.valeurs.every((v) => c.libelle.in
 /** Un choix : des décors, des choses, quelques mots à la file, sinon une ligne par valeur ; une longue liste que `replie` range sous son nom ; `ouvre` : le choix dont chaque valeur mène à l'écran. */
 function choix(c: AvecValeurs, replie: boolean, ouvre: AvecValeurs | undefined, d: DessinsDeLHote, titre: string): string {
   const aPart = valeursPresentees(c);
-  const enChose = (v: Bouton): ChoseDeScene => ({ dessin: v.icone, nom: v.libelle, dit: premierePhrase(v.apercu?.texte), tenue: v.presse, designe: designe('bouton', v.id), attrs: attrsDe(v, c), fermee: v.refus });
+  const enChose = (v: Bouton): ChoseDeScene => ({ dessin: v.icone, nom: v.libelle, tenue: v.presse, designe: designe('bouton', v.id), attrs: attrsDe(v, c), fermee: v.refus });
   if (aPart.length) return h3(c.libelle) + `<div class="gs-cartes-de-choix">${aPart.map((s) => carteDuChoix(s, regarderLeChoix, d, aPrendre(c))).join('')}</div>` + chosesDeScene(c.valeurs.filter((v) => !v.presentation).map(enChose), d, { choisir: true });
   if (c.valeurs.some(decorDe)) return h3(c.libelle) + enDecors(c, ouvre, d);
   if (c.valeurs.every((v) => v.icone)) return (titre ? h3(titre) : '') + chosesDeScene(c.valeurs.map(enChose), d, { choisir: true, ou: c.valeurs.length <= A_COMPARER });
@@ -128,8 +128,8 @@ const geste = (b: Bouton, d: DessinsDeLHote): GesteDeScene => ({
 });
 const jet = (j: Jet): string => ligneDeScene({ nom: j.libelle, precision: j.detail, marques: `<em>${esc(j.resultat ?? '')}</em>`, ...(seLit(j.page) ? { attrs: regarder(j) } : {}) });
 
-/** Des puces ensemble : les choses, chacune pressée pour s'ouvrir à gauche, puis les mots. */
-const desPuces = (ps: readonly Puce[], d: DessinsDeLHote, regarde: string): string => motsEtChoses(ps, d, (p) => ({ attrs: seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined, apercu: apercuDe(p.apercu), vu: p.id === regarde, tenue: false }));
+/** Des puces ensemble : le profil, les choses, chacune pressée pour s'ouvrir à gauche, puis les mots. */
+const desPuces = (ps: readonly Puce[], d: DessinsDeLHote, regarde: string): string => profilDeScene(ps.filter(estDuProfil), { avec: (p) => ({ attrs: seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined, tenue: p.id === regarde }) }) + motsEtChoses(ps.filter((p) => !estDuProfil(p)), d, (p) => ({ attrs: seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined, apercu: apercuDe(p.apercu), vu: p.id === regarde, tenue: false }));
 
 /** Ce que l'étape fait écrire, joué dès que c'est écrit. */
 const ecrit = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${f.champs.map(saisieDeScene).join('')}</form>`;
@@ -145,8 +145,9 @@ function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet
     if (objetsDe(e).length) { rendus.push(h3((e as Puce).libelle) + chosesDeScene(objetsDe(e).map((p) => ({ ...choseDe(p), mot: p.valeur ?? undefined, valeur: null, attrs: regarder(p), vu: p.id === regarde })), d)); k += 1; continue; }
     if (e.type === 'puce') { rendus.push(desPuces(puces(suite), d, regarde)); k += suite.length; continue; }
     if (e.type === 'bouton') { rendus.push(outilsDeScene((suite as Bouton[]).map((b) => geste(b, d)))); k += suite.length; continue; }
-    if (aDesValeurs(e) && x.aPart?.[e.id]) {
-      rendus.push(chosesDeScene([{ designe: designe('choix', e.id), dessin: x.aPart[e.id], nom: e.libelle, mot: e.valeurs.find((v) => v.presse)?.libelle ?? MOTS.aChoisir, attrs: `data-detail="${esc(e.id)}"` }], d, { choisir: true }));
+    const seul = aDesValeurs(e) ? dessinAPart(e, x) : undefined;
+    if (aDesValeurs(e) && seul) {
+      rendus.push(chosesDeScene([{ designe: designe('choix', e.id), dessin: seul, nom: e.page?.nom ?? e.libelle, mot: e.valeurs.find((v) => v.presse)?.libelle ?? MOTS.aChoisir, attrs: `data-detail="${esc(e.id)}"` }], d, { choisir: true }));
     } else if (aDesValeurs(e)) {
       const deNombres = suite.filter(aDesValeurs).findIndex((c) => !estCompteur(c));
       const compteurs = suite.filter(aDesValeurs).slice(0, deNombres < 0 ? undefined : deNombres);
@@ -169,20 +170,24 @@ function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet
   return rendus.join('');
 }
 
-/** Ce que dit la page de la chose regardée, à gauche : son dessin en grand, son nom et son chiffre, d'où il vient, puis ce que le livre en dit ; ce qu'elle a à répartir ou rapporte se lit au milieu. */
-function detail(vu: Element, page: Entite, d: DessinsDeLHote): string {
+/** Ce que dit la page de la chose regardée, à gauche : son dessin ou son `image` en grand, son nom et son chiffre, d'où il vient, puis ce que le livre en dit ; ce qu'elle a à répartir ou rapporte se lit au milieu. */
+function detail(vu: Element, page: Entite, image: string | undefined, d: DessinsDeLHote): string {
   const els = page.elements.filter((e) => !(e.type === 'puce' && (e.id.startsWith('gain/') || e.id === 'specialisation')) && !(e.type === 'jauge' && e.id.startsWith('palier/')) && !['reste', 'sous', 'valeur', 'icone', 'ciel'].includes(e.id));
   const ciel = elementDe(page.elements, 'paysage', 'ciel'), dessin = elementDe(page.elements, 'icone', 'icone')?.icone ?? ('icone' in vu ? vu.icone : undefined), chiffre = elementDe(page.elements, 'puce', 'valeur')?.valeur, sous = [elementDe(page.elements, 'puce', 'specialisation')?.libelle, elementDe(page.elements, 'ligne', 'sous')?.texte].filter((x) => !!x).join(' · ');
-  return `<header class="gs-regardee">${ciel ? astreDeScene(ciel.paysage.slice(1), d) : dessin ? `<i class="gs-medaillon">${peinture(dessin, d)}</i>` : ''}<h2>${esc(page.nom)}</h2>${chiffre ? `<em>${esc(chiffre)}</em>` : ''}${sous ? `<p>${esc(sous)}</p>` : ''}</header>${lectureDeScene(els, d)}`;
+  return regardeeDeScene({ dessin, image: ciel ? astreDeScene(ciel.paysage.slice(1), d) : image, nom: page.nom, sous, chiffre }, d) + lectureDeScene(els, d);
 }
+
+/** Ce que dit déjà le titre du personnage : ce qu'il est, d'où il vient. */
+const DANS_SON_TITRE = ['carriere', 'classe', 'espece'];
 
 /** Le personnage tel qu'il est : son état civil et son profil, ce que `corps` y ajoute, sans ce que la page montre déjà `ailleurs` ; puis ses Compétences et ses Talents. */
 function personnage(porteur: Entite, { corps, ailleurs }: { corps: readonly Element[]; ailleurs: readonly Puce[] }, d: DessinsDeLHote): [profil: string, acquis: string] {
   const montres = new Set(ailleurs.map((p) => p.libelle)), siennes = puces(porteur.elements).filter((p) => p.id !== 'px' && !montres.has(p.libelle));
   const de = (prefixe: string) => siennes.filter((p) => p.id.startsWith(prefixe));
-  const competences = de('competence/'), talents = de('talent/'), dits = new Set(siennes.map((p) => p.libelle));
+  const competences = de('competence/'), talents = de('talent/'), reserves = de('reserve/'), profil = siennes.filter(estDuProfil), dits = new Set(siennes.map((p) => p.libelle));
   const lire = (ps: readonly Puce[]) => lectureDeScene(ps, d);
-  return [lire([...siennes.filter((p) => !competences.includes(p) && !talents.includes(p)), ...puces(corps).filter((p) => !['nom', 'px', 'espece', 'carriere'].includes(p.id) && !dits.has(p.libelle))]),
+  return [profilDeScene(profil) + reservesDeScene(reserves, d)
+    + lire([...siennes.filter((p) => ![competences, talents, reserves, profil].some((ps) => ps.includes(p)) && !DANS_SON_TITRE.includes(p.id)), ...puces(corps).filter((p) => !['nom', 'px', ...DANS_SON_TITRE].includes(p.id) && !estDuProfil(p) && !dits.has(p.libelle))]),
     (competences.length ? h3(MOTS.competences) + lire(competences) : '') + (talents.length ? h3(MOTS.talents) + lire(talents) : '')];
 }
 
@@ -221,6 +226,9 @@ function imageDe(b: Bouton, porteur: Entite, d: DessinsDeLHote): string | undefi
   return qui ? rondDeScene(qui.combattant, undefined, d) : ciel ? astreDeScene(ciel.paysage.slice(1), d) : undefined;
 }
 
+/** Le dessin sous lequel le choix `c` s'ouvre à sa page : celui que l'étape `x` lui donne, le sien quand il a trop de valeurs pour s'étaler. */
+const dessinAPart = (c: AvecValeurs, x: EtapeDeLaCreation): string | undefined => x.aPart?.[c.id] ?? (!estCompteur(c) && c.valeurs.length > A_ETALER && c.valeurs.every((v) => !v.icone) ? c.icone : undefined);
+
 /** La page du choix `c`, seul : ses valeurs, et à gauche ce que dit le livre de celle qui est prise. */
 function choixSeul(c: AvecValeurs, { porteur, fil, refus, decor }: { porteur: Entite; fil: string; refus: string | null; decor?: readonly string[] }, d: DessinsDeLHote): string {
   const pris = c.valeurs.find((v) => v.presse), ici = `data-detail="${esc(c.id)}"`, quitter = 'data-detail=""';
@@ -228,7 +236,7 @@ function choixSeul(c: AvecValeurs, { porteur, fil, refus, decor }: { porteur: En
     classe: 'gs-vitrine gs-creation etal', titre: c.libelle, refus, outils: [{ nom: MOTS.revenir, touche: 'Échap', attrs: quitter }],
     corps: (decor ? gravureDeScene(decor, d) : fondDeLEmpire(d)) + fil + vitrineDeScene({
       figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], DEBOUT, d) : '', etal: true,
-      lu: `<div class="gs-corps" data-cle="${esc(`${c.id}/${pris?.id ?? ''}`)}">${pris ? `<header class="gs-regardee"><h2>${esc(pris.libelle)}</h2></header>${lectureDeScene([{ type: 'ligne', id: 'texte', ton: 'neutre', texte: pris.apercu?.texte ?? '', detail: null, touche: null }], d)}` : ''}</div>`,
+      lu: `<div class="gs-corps" data-cle="${esc(`${c.id}/${pris?.id ?? ''}`)}">${c.page ? detail(c, c.page, undefined, d) : pris ? `${regardeeDeScene({ nom: pris.libelle }, d)}${lectureDeScene([{ type: 'ligne', id: 'texte', ton: 'neutre', texte: pris.apercu?.texte ?? '', detail: null, touche: null }], d)}` : ''}</div>`,
       appel: appelDeScene({ nom: MOTS.garder, touche: 'Entrée', attrs: quitter, fermee: pris ? null : MOTS.aChoisir }),
       choses: `<div class="gs-corps gs-a-choisir" data-cle="${esc(c.id)}"><section>${modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, tenue: v.presse, attrs: `${gesteDuBouton(v)} ${ici}${apercuDe(v.apercu)}` })))}</section></div>`,
     }, d),
@@ -243,6 +251,7 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
   const reglages = (c: string) => elementsDeLaPlace({ zone: 'corps', ids: x.ecran?.[c] ?? [] }, { corps: z['creation.corps'] });
   const tete = elementsDeLaPlace({ zone: 'corps', ids: x.enTete ?? [] }, { corps: z['creation.corps'] });
   const enTete = tete.filter(aDesValeurs).map((c) => modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, attrs: gesteDuBouton(v), tenue: v.presse })))).join('');
+  const px = elementDe(porteur.elements, 'puce', 'px'), sonNom = `<p class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</p>`;
   const fil = etapesDeScene(etapes.map((b, k) => ({
     nom: b.libelle, dessin: ETAPES_DE_LA_CREATION[b.id as keyof typeof ETAPES_DE_LA_CREATION].icone, image: imageDe(b, porteur, d), dit: k < rang ? elementDe(elementDe(porteur.elements, 'entite', `acquis/${b.id}`)?.elements ?? [], 'puce', 'valeur')?.libelle : undefined,
     faite: k < rang, tenue: k === rang, ...(b.refus === null ? { attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` } : {}),
@@ -260,13 +269,14 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
     if (vue) {
       const siens = reglages(c.id).filter(aDesValeurs), plusieurs = aPrendre(c);
       return choixDeScene({
+        titre: ouverte.libelle, sous: sonNom,
         allees: { regarder: regarderLeChoix, quitter: 'data-detail=""', engager: (v) => `${joue(v.jeu)} data-detail="${x.dEmblee === c.id || x.ecran?.[c.id] || plusieurs ? esc(v.id) : ''}"` },
         sorte: sortes.find((s) => s.includes(vue))!, regardee: vue, heros: aUnCorps(porteur) ? porteur.id : null, refus,
         enTete, etapes: fil, reglages: siens.length ? siens : null, plusieurs, ...(x.dEmblee === c.id ? { etape: { outils, suite } } : {}),
       }, d);
     }
   }
-  const seul = z['creation.corps'].filter(aDesValeurs).find((c) => c.id === regarde && x.aPart?.[c.id]);
+  const seul = z['creation.corps'].filter(aDesValeurs).find((c) => c.id === regarde && dessinAPart(c, x));
   if (seul) return choixSeul(seul, { porteur, fil, refus, decor: elementDe(porteur.elements, 'paysage', 'gravure')?.paysage }, d);
   const ouvre: Ouvre = Object.fromEntries(Object.entries(x.ouvre ?? {}).map(([de, a]) => [de, z['creation.corps'].find((e) => e.id === a) as AvecValeurs]));
   const surLEcran = new Set<Element>([...tete.filter((e) => e.type !== 'jet'), ...(de ? [de] : []), ...Object.keys(x.ecran ?? {}).flatMap(reglages), ...Object.values(ouvre)]), corps = echangesFondus(z['creation.corps'].filter((e) => !surLEcran.has(e)));
@@ -276,16 +286,15 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
   const retenus = elementsDeLaPlace({ zone: 'corps', ids: x.regarde }, { corps }).flatMap((e): Element[] => (aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e] : [e]));
   const vu = lisibles.find((e) => e.id === regarde) ?? retenus.flatMap(objetsDe).find((p) => seLit(p.page)) ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
   const milieu = rubriques.filter((r) => !(de && r.place.apresLeDe)).map((r) => rendre(r, vu?.id ?? '')).join('');
-  const px = elementDe(porteur.elements, 'puce', 'px');
   // À la fin, le personnage entier se lit, ce qu'il a appris au milieu.
   const fini = !suivante && corps.every((e) => e.type === 'puce' && !seLit(e.page));
   const [profil, appris] = personnage(porteur, { corps: fini ? corps : [], ailleurs: fini ? [] : puces(corps) }, d), decor = elementDe(porteur.elements, 'paysage', 'gravure')?.paysage;
   return pageDeScene({
     classe: 'gs-vitrine gs-creation etal', titre: ouverte.libelle, refus, outils,
-    sous: `<p class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</p>${enTete}`,
+    sous: sonNom + enTete,
     corps: (decor ? gravureDeScene(decor, d) : fondDeLEmpire(d)) + fil + vitrineDeScene({
       figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], DEBOUT, d) : '',
-      lu: `<div class="gs-corps" data-cle="${esc(`${ouverte.id}/${vu?.id ?? (fini ? 'profil' : '')}`)}">${vu ? detail(vu, pageDe(vu)!, d) : `<header class="gs-regardee"><h2>${esc(MOTS.retenu)}</h2></header>${profil}${fini ? '' : appris}`}</div>`,
+      lu: `<div class="gs-corps" data-cle="${esc(`${ouverte.id}/${vu?.id ?? (fini ? 'profil' : '')}`)}">${vu ? detail(vu, pageDe(vu)!, lisibles.some((e) => e.id === regarde) ? undefined : imageDe(ouverte, porteur, d), d) : `${regardeeDeScene({ nom: porteur.nom, ...(aUnCorps(porteur) ? { image: rondDeScene(porteur.id, undefined, d) } : {}), sous: DANS_SON_TITRE.flatMap((id) => elementDe(porteur.elements, 'puce', id)?.valeur ?? []).join(' · ') }, d)}${profil}${fini ? '' : appris}`}</div>`,
       appel: appelDeScene(suite), etal: true,
       choses: `<div class="gs-corps gs-a-choisir" data-cle="${esc(ouverte.id)}">${fini ? `<section>${appris}</section>` : milieu}</div>`,
     }, d),

@@ -127,9 +127,9 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
 /** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
- *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), en `perte` ce qui coûte, en `somme` le total, le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  qualités) ou en table, chacun son dessin, son nom et sa valeur (`lignes`), en `perte` ce qui coûte, en `somme` le total, le premier paragraphe de son texte au livre (Markdown) et sa source au pied, son dessin (`icone`) (`apercuDuTerme`,
  *  `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string; ton?: 'perte' | 'somme' }[]; texte?: string; pied?: string }
+export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string; icone?: string; ton?: 'perte' | 'somme' }[]; texte?: string; pied?: string; icone?: string }
 
 /** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
  *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui

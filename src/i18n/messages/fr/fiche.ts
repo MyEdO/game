@@ -256,7 +256,7 @@ export const fiche = {
   'plan.suivre': 'Suivre le plan',
   'plan.dAbord': 'D’abord : {etapes}',
   'plan.etapeRefusee': '{etape} ({refus})',
-  'plan.dOffice': 'Suit son plan seul : {valeur}',
+  'plan.dOffice': 'Progresse tout seul : {valeur}',
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

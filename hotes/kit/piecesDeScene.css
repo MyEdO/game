@@ -1,7 +1,7 @@
 /* Les pièces d'un écran en scène (`piecesDeScene.ts`, MyEdO/game#7875) : une règle par pièce, aux teintes `--gs-*` du thème
    (`themes.ts`), que lisent aussi la scène (`grandeScene.css`), le noir d'un passage et ses fenêtres (`fenetresDeScene.css`).
    Toute cote est une cote d'un écran de 1920 × 1080, fois l'unité `--u` de la fenêtre. */
-:is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
+:is(.grande-scene, .gs-voile, .gs-guide, .gs-apercu, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #17100a; --gs-brume: 0; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #b53622; --gs-sur-arme: #f3e6c6; --gs-sur-arme-2: #ffe0cc; --gs-touche-armee: #ffffff66; --gs-survol: #9c2a1a80;
   --gs-pris: var(--gs-voile); --gs-pinceau: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'><path d='M6 15L24 11 20 7C70 2 120 5 165 4S262 1 292 7L284 12 298 16 289 22 299 29 287 34 297 42 281 46 288 52C240 58 190 55 140 57S52 60 12 54L22 48 3 44 12 37 1 30 11 24Z'/></svg>") center / 100% 100% no-repeat;
@@ -15,19 +15,19 @@
   --gs-medaillon: radial-gradient(circle at 50% 38%, #5d4a38, #241810 72%) padding-box, linear-gradient(155deg, #f3dc93, #a8842f 55%, #6b4a18) border-box; --gs-medaillon-bord: 50%; --gs-lueur: #ffd978;
 }
 :is(.en-scene, .accueil-de-campagne) { --raie: 15px; }
-[data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="clair"] :is(.grande-scene, .gs-voile, .gs-guide, .gs-apercu, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #dcd9d0; --gs-brume: .68; --gs-fond: 248, 247, 243; --gs-noir: 236, 235, 230; --gs-relief: 40, 32, 22; --gs-contour: 248, 247, 243; --gs-os: #24211d; --gs-os-2: #5d564d; --gs-voile: #7d2318; --gs-toile: #fffdf6; --gs-lune: #5d564d; --gs-or: #8a4a12; --gs-or-vif: #7d2318; --gs-perte: #9b2415;
   --gs-arme-survol: #97301f; --gs-sur-arme: #fff8f0; --gs-survol: #7d231826; --gs-choisi: linear-gradient(#8a4a120d, #8a4a1233); --gs-eclat: #8a4a1240;
   --gs-gain: #3d5a26; --gs-ferme: #8b857a; --gs-refuse: #756e63; --gs-rond: #b9b2a5; --gs-lisere: var(--gs-voile);
   --gs-medaillon: radial-gradient(circle at 50% 38%, #fffdf6, #ddd5c3 76%) padding-box, linear-gradient(#a8652c, #7d2318) border-box; --gs-lueur: #d9822b;
 }
-[data-theme-du-kit="sombre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="sombre"] :is(.grande-scene, .gs-voile, .gs-guide, .gs-apercu, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #121110; --gs-fond: 31, 29, 27; --gs-noir: 10, 9, 9; --gs-os: #e6dfd3; --gs-os-2: #b3aa9c; --gs-voile: #8a3022; --gs-toile: #e6dfd3; --gs-lune: #b3aa9c; --gs-or: #e39a7f; --gs-or-vif: #f3bda8; --gs-perte: #f0907a;
   --gs-arme-survol: #a23c2c; --gs-sur-arme: #fdeee4; --gs-survol: #8a302280; --gs-choisi: linear-gradient(#e39a7f14, #e39a7f3d); --gs-eclat: #e39a7f4d;
   --gs-ferme: #847d73; --gs-refuse: #989084; --gs-rond: #5d564e; --gs-lisere: var(--gs-voile);
   --gs-medaillon: radial-gradient(circle at 50% 38%, #55504a, #211f1d 74%) padding-box, linear-gradient(#e39a7f, #8a3022) border-box; --gs-lueur: #f3a88c;
 }
-[data-theme-du-kit="lustrie"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="lustrie"] :is(.grande-scene, .gs-voile, .gs-guide, .gs-apercu, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-noir: 5, 9, 11; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-or-vif: #ffe2a0; --gs-perte: #ffb9a6;
   --gs-arme-survol: #d64b38; --gs-sur-arme: #f1e9d8; --gs-sur-arme-2: #ffe9df; --gs-survol: #c23b2a80; --gs-choisi: linear-gradient(#e9b7571a, #e9b7574d); --gs-eclat: #e9b75759; --gs-insigne: linear-gradient(#f0cd78, #b98630);
   --gs-gain: #9fd08a; --gs-ferme: #7f8a86; --gs-refuse: #8d9892; --gs-rond: #38555a; --gs-marque: var(--gs-toile);
@@ -35,7 +35,7 @@
   --gs-lisere: repeating-linear-gradient(115deg, var(--gs-voile) 0 var(--raie), var(--gs-toile) var(--raie) calc(2 * var(--raie))); --gs-lisere-epais: calc(var(--raie) / 3);
   --gs-medaillon: radial-gradient(circle at 50% 38%, #2f6870, #0b2128 74%) padding-box, repeating-conic-gradient(#c23b2a 0 15deg, #efe3c8 15deg 30deg) border-box; --gs-lueur: #ffd978;
 }
-[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .gs-guide, .en-scene, .accueil-de-campagne) {
+[data-theme-du-kit="malepierre"] :is(.grande-scene, .gs-voile, .gs-guide, .gs-apercu, .en-scene, .accueil-de-campagne) {
   --gs-nuit: #0e0a14; --gs-fond: 15, 10, 21; --gs-noir: 8, 5, 12; --gs-os: #f4ead5; --gs-os-2: #b9b0bd; --gs-voile: #c9973c; --gs-toile: #e8d9b4; --gs-lune: #b3a4d6; --gs-or: #e5b657; --gs-or-vif: #ffe2a0; --gs-perte: #ff6a55;
   --gs-arme: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%233a2a54'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%23261a39'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-arme-survol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none' stroke-linejoin='round'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' fill='%2352406c'/><path d='M4 47L120 45 250 49 395 46 392 61 250 62 120 60 8 62Z' fill='%2335264c'/><g fill='none'><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%23120a16' stroke-width='7' vector-effect='non-scaling-stroke'/><path d='M6 3L130 5 260 2 394 4 398 31 392 61 250 62 120 60 8 62 2 34Z' stroke='%237dff6a' stroke-width='2.4' vector-effect='non-scaling-stroke'/></g></svg>") center / 100% 100% no-repeat; --gs-sur-arme: #f4ead5; --gs-sur-arme-2: #cbbfda; --gs-touche-armee: #f4ead566; --gs-survol: #c9973c40;
   --gs-pris: #56407a; --gs-choisi: linear-gradient(#e2b65a1a, #e2b65a4d); --gs-eclat: #e2b65a59; --gs-gain: #a9c6e8; --gs-precieux: #7dff6a; --gs-insigne: linear-gradient(#f0cd78, #b98630);
@@ -45,7 +45,7 @@
   --gs-lisere-haut: calc(var(--raie) * -.6); --gs-lisere-epais: calc(var(--raie) * 1.2);
   --gs-medaillon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke-linejoin='round'><defs><radialGradient id='a' cx='.5' cy='.36' r='.62'><stop offset='0' stop-color='%2354406f'/><stop offset='1' stop-color='%23170e22'/></radialGradient></defs><path d='M50 3L64 5 80 11 88 22 97 36 97 52 95 68 85 80 74 93 57 96 41 98 26 91 15 82 5 68 3 50 4 34 14 21 24 9 38 6Z' fill='%238b6b38' stroke='%23120a16' stroke-width='3'/><path d='M38 6L50 3 64 5 80 11 88 22 82 26 70 17 50 11 34 15 20 27 14 21 24 9Z' fill='%23cfa85a'/><path d='M97 52L95 68 85 80 78 74 86 62 89 51ZM15 82L5 68 3 50 11 52 14 66 22 77Z' fill='%234f7a5e'/><path d='M50 11L67 15 80 25 88 39 89 54 84 69 74 80 58 88 42 88 27 81 16 69 11 54 13 37 21 24 35 14Z' fill='url(%23a)' stroke='%23120a16' stroke-width='3'/><path d='M97 36L91 42 94 49 88 55 92 62M26 91L31 86 38 91 45 88' fill='none' stroke='%237dff6a' stroke-width='2.6'/><g fill='%23f0cd78' stroke='%23120a16' stroke-width='1.4'><circle cx='19' cy='19' r='3.4'/><circle cx='82' cy='17' r='3.4'/><circle cx='82' cy='84' r='3.4'/><circle cx='10' cy='74' r='3.4'/></g></svg>") center / 100% 100% no-repeat border-box; --gs-medaillon-bord: 0; --gs-lueur: #7dff6a;
 }
-:is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
+:is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
 :is(.grande-scene, .gs-devant, .gs-commandes) button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; }
 :is(.grande-scene, .gs-devant, .gs-commandes) button:focus-visible { outline: calc(3 * var(--u)) solid var(--gs-or); outline-offset: calc(2 * var(--u)); }
 :is(.grande-scene, .gs-devant) :is(.gs-rond, .gs-visage, .gs-buste) :is(.portrait, .portrait > div, svg.buste-fig) { display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; }
@@ -127,6 +127,28 @@
 .gs-panneau > :is(h2, .gs-sous-titre) { margin: 0 calc(32 * var(--u)); }
 .gs-panneau > h2 { font-size: calc(42 * var(--u)); }
 .gs-panneau > h2.long { font-size: calc(30 * var(--u)); }
+/* la chose qu'on regarde, en tête de ce qui s'en lit */
+.gs-regardee { --a-son-nom: calc(390 * var(--u)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-bottom: calc(14 * var(--u)); }
+.gs-regardee > :is(.gs-medaillon, .gs-astre, .gs-rond, .ecu) { --m: max(64px, calc(112 * var(--u))); grid-row: 1 / 3; grid-column: 1; width: var(--m); height: var(--m); margin-right: calc(18 * var(--u)); box-sizing: border-box; }
+.gs-regardee > h2 { grid-column: 2; align-self: end; margin: 0; font: 500 clamp(19px, calc(var(--a-son-nom) / var(--lettres) * 2.15), calc(44 * var(--u)))/1.05 "Grenze Gotisch", serif; color: var(--gs-or-vif); }
+.gs-regardee > em { grid-area: 1 / 3 / 3 / 4; font: 700 max(28px, calc(56 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os); }
+.gs-regardee > p { grid-column: 2; align-self: start; margin: 0; font: max(15px, calc(21 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-regardee:not(:has(> p)) > h2 { grid-row: 1 / 3; align-self: center; }
+.gs-regardee:not(:has(> :is(.gs-medaillon, .gs-astre, .gs-rond, .ecu))) > :is(h2, p) { grid-column: 1 / 3; }
+.gs-panneau > .gs-regardee { --a-son-nom: calc(250 * var(--u)); flex: none; margin: 0 calc(32 * var(--u)) calc(4 * var(--u)); }
+.gs-panneau > .gs-regardee > :is(.gs-medaillon, .gs-astre, .gs-rond, .ecu) { --m: max(54px, calc(92 * var(--u))); }
+.gs-panneau > .gs-regardee > em { font-size: max(24px, calc(44 * var(--u))); }
+/* ce qu'une chose du livre dit au survol : la même lecture, en petit */
+.gs-apercu { --encre: var(--gs-os); --encre-2: var(--gs-os-2); --a-son-nom: 230px; box-sizing: border-box; width: min(350px, calc(100vw - 12px)); padding: 14px 18px 12px; border-top: 3px solid var(--gs-or); background: rgba(var(--gs-fond), .97); box-shadow: 0 12px 34px rgb(var(--gs-contour)); color: var(--gs-os); }
+.gs-apercu .gs-regardee { --a-son-nom: 230px; margin-bottom: 8px; }
+.gs-apercu .gs-regardee > .gs-medaillon { --m: 54px; margin-right: 12px; }
+.gs-apercu .gs-regardee > h2 { font-size: clamp(18px, calc(var(--a-son-nom) / var(--lettres) * 2.15), 27px); }
+.gs-apercu .gs-regardee > p { font-size: 15px; }
+.gs-apercu .gs-choses { --m: 30px; --corps: 15px; --precise: 13px; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 8px; }
+.gs-apercu .gs-chose > em { font-size: 15px; }
+.gs-apercu table { width: 100%; font: 15px/1.35 "Alegreya Sans", sans-serif; color: inherit; }
+.gs-apercu.apercu-du-jeu .corps-apercu :is(p, ul, li) { font: 16px/1.38 Alegreya, serif; color: var(--gs-os); }
+.gs-apercu > .pied { margin-top: 6px; font: 500 14px/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-panneau > .gs-sous-titre { margin-top: calc(8 * var(--u)); }
 .gs-panneau > h2 > .gs-insigne { width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-right: calc(12 * var(--u)); vertical-align: -.1em; }
 .gs-corps { min-height: 0; margin-top: calc(10 * var(--u)); padding-bottom: calc(16 * var(--u)); overflow: auto; scrollbar-width: thin; }
@@ -178,8 +200,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-modes { display: flex; flex-wrap: wrap; gap: 0 calc(8 * var(--u)); }
 /* nombreux, ils se rangent en colonnes : l'œil descend, rien ne les souligne */
 .gs-modes:has(> :nth-child(9)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(132px, calc(206 * var(--u))), 1fr)); }
-.gs-chrome .gs-modes:has(> :nth-child(9)) > button { padding-inline: calc(8 * var(--u)); text-align: left; text-decoration: none; }
-.gs-chrome .gs-modes:has(> :nth-child(9)) > .tenu { justify-self: start; padding-inline: calc(16 * var(--u)); }
+.gs-chrome .gs-modes:has(> :nth-child(9)) > button { justify-self: start; text-align: left; }
 .gs-chrome .gs-modes > button { min-height: 40px; padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); font: 700 max(15px, calc(21 * var(--u))) "Alegreya Sans", sans-serif; text-shadow: 0 1px 6px rgb(var(--gs-contour)); text-decoration: underline 1px var(--gs-rond); text-underline-offset: .4em; color: var(--gs-os-2); }
 .gs-chrome .gs-modes > button:not(.tenu):hover { color: var(--gs-or-vif); text-decoration-color: var(--gs-or); }
 .gs-chrome .gs-modes > .tenu { text-decoration: none; }
@@ -230,6 +251,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chrome .gs-tuile[aria-pressed="true"]:hover { background: none; }
 .gs-scores { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .gs-chrome .gs-scores > * { box-sizing: border-box; padding: calc(6 * var(--u)) calc(2 * var(--u)); text-align: center; font: 700 max(17px, calc(29 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-chrome .gs-scores > .mal { color: var(--gs-perte); }
 .gs-scores small { display: block; margin-top: calc(4 * var(--u)); font-size: max(14px, calc(16 * var(--u))); line-height: 1.15; overflow-wrap: anywhere; }
 /* dans un panneau, une case prend au moins son mot le plus long */
 .gs-panneau .gs-scores { grid-template-columns: repeat(var(--par-rang), minmax(min-content, 1fr)); }
@@ -250,16 +272,18 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-lignes > :is([data-apercu], [data-bulle]) { cursor: help; }
 /* une chose des règles ou du bagage, partout la même. Pour se lire : son dessin nu, son nom, sa valeur dessous, en colonnes égales */
 .gs-choses { --m: max(34px, calc(46 * var(--u))); --corps: max(15px, calc(20 * var(--u))); --precise: max(13px, calc(17 * var(--u))); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(148px, calc(206 * var(--u)))), 1fr)); gap: calc(9 * var(--u)) calc(14 * var(--u)); }
-:is(.gs-chrome, .grande-scene) .gs-chose { container-type: inline-size; position: relative; box-sizing: border-box; display: grid; grid-template: auto auto / var(--m) auto minmax(0, 1fr); align-content: center; align-items: baseline; column-gap: calc(11 * var(--u)); min-width: 0; min-height: var(--m); padding: 0; border: 0; background: none; text-align: left; color: var(--gs-os); }
+:is(.gs-chrome, .grande-scene, .gs-apercu) .gs-chose { container-type: inline-size; position: relative; box-sizing: border-box; display: grid; grid-template: auto auto / var(--m) auto minmax(0, 1fr); align-content: center; align-items: baseline; column-gap: calc(11 * var(--u)); min-width: 0; min-height: var(--m); padding: 0; border: 0; background: none; text-align: left; color: var(--gs-os); }
 .gs-chose > :first-child { grid-row: 1 / 3; align-self: center; box-sizing: border-box; width: var(--m); height: var(--m); }
 .gs-chose > i { display: grid; place-items: center; }
 .gs-chose > i > svg { display: block; width: 88%; height: 88%; color: var(--gs-or); }
-.gs-chose > b { grid-column: 2 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 clamp(13px, calc((100cqw - var(--m) - 11 * var(--u)) / var(--lettres) * 2), var(--corps))/1.2 "Alegreya Sans", sans-serif; }
+.gs-chose > b { grid-column: 2 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 clamp(13px, calc((100cqw - var(--m) - 11 * var(--u)) / var(--lettres) * 2.1), var(--corps))/1.2 "Alegreya Sans", sans-serif; }
 .gs-chose:not(:has(> em, > small)) > b { grid-row: 1 / 3; align-self: center; }
 .gs-chose > em { grid-column: 2; font: 700 max(16px, calc(22 * var(--u)))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-marque); white-space: nowrap; }
 .gs-chose > small { grid-column: 3; overflow: hidden; font: 500 var(--precise)/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); white-space: nowrap; text-overflow: ellipsis; }
 .gs-chose:not(:has(> em)) > small { grid-column: 2 / -1; }
 .gs-chose > .gs-touche { position: absolute; top: auto; bottom: 0; left: calc(var(--m) - 12px); min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; }
+.gs-choses:not(.a-choisir) > .gs-chose.long { grid-column: 1 / -1; }
+.gs-choses:not(.a-choisir) > .gs-chose.long > em { grid-column: 2 / -1; font-size: max(15px, calc(20 * var(--u))); line-height: 1.25; white-space: normal; }
 .gs-chose.pale, .gs-chose[aria-disabled="true"] { opacity: .55; }
 .gs-chose.mal > :is(b, em) { color: var(--gs-perte); }
 .gs-chose.bon > em { color: var(--gs-vive); }
@@ -276,11 +300,15 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .a-choisir .gs-chose > em { order: 2; }
 .a-choisir .gs-chose > span:not(:first-child, .gs-une-case) { order: 3; display: grid; justify-items: center; min-height: 1.2em; font: 500 var(--precise)/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .a-choisir .gs-lieu-signe { gap: calc(6 * var(--u)); font: inherit; color: inherit; white-space: nowrap; }
+/* tout ce qui s'achète d'un coup d'œil : quatre de front au téléphone */
+.gs-page > .gs-choses.a-choisir:not(.en-chemin, :has(.gs-lieu-signe)) { --m: max(54px, calc(84 * var(--u))); --place: max(80px, calc(150 * var(--u))); gap: calc(14 * var(--u)) calc(8 * var(--u)); padding-inline: 6px; }
 .gs-choses.a-choisir:has(.gs-lieu-signe) { --place: max(150px, calc(236 * var(--u))); }
 .a-choisir .gs-lieu-signe > :is(svg, .objet-peint, .ecu) { width: max(15px, calc(22 * var(--u))); height: max(17px, calc(25 * var(--u))); }
 .a-choisir .gs-visages { justify-content: center; }
 .a-choisir .gs-visages > .gs-rond { width: max(26px, calc(40 * var(--u))); }
 .a-choisir .gs-chose > .gs-rond { width: var(--m); height: var(--m); }
+/* ce qui se choisit ou se regarde porte le même cerclage, visage, ciel ou objet */
+:is(.a-choisir .gs-chose, .gs-regardee, .gs-etapes > *) > .gs-rond > .portrait, :is(.a-choisir .gs-chose, .gs-regardee, .gs-etapes > *) > .gs-astre > svg { box-shadow: 0 0 0 calc(3 * var(--u)) var(--gs-or) !important; }
 .gs-chose.cher > em { color: var(--gs-perte); }
 /* l'une après l'autre : un fil d'or les relie, que l'image d'une étape trop loin cache encore */
 .en-chemin .gs-chose.pale { opacity: 1; color: var(--gs-refuse); }
@@ -314,16 +342,16 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-dose > .moins-plus > .chiffres { align-self: end; margin-bottom: calc(-14 * var(--u)); min-width: 1.5em; padding: 0 .2em; border-radius: 99px; background: rgb(var(--gs-fond)); font: 700 max(18px, calc(27 * var(--u)))/1.25 "Alegreya Sans", sans-serif; text-align: center; color: var(--gs-os-2); }
 .gs-dose.pris > .moins-plus > .chiffres { color: var(--gs-or-vif); }
 /* les étapes d'un parcours : un médaillon chacune, à sa place fixe, le fil d'or jusqu'à celle où l'on est */
-.gs-etapes { --m: calc(46 * var(--u)); position: relative; display: grid; grid-template-columns: repeat(var(--etapes), minmax(0, 1fr)); height: calc(86 * var(--u)); pointer-events: auto; }
+.gs-etapes { --m: calc(46 * var(--u)); position: relative; display: grid; grid-template-columns: repeat(var(--etapes), minmax(0, 1fr)); min-height: calc(102 * var(--u)); pointer-events: auto; }
 .gs-etapes::before { content: ""; position: absolute; z-index: -1; top: calc(29 * var(--u)); left: calc(50% / var(--etapes)); right: calc(50% / var(--etapes)); height: max(2px, calc(3 * var(--u))); background: linear-gradient(90deg, var(--gs-or) calc(var(--faites) / (var(--etapes) - 1) * 100%), rgba(var(--gs-relief), .3) 0); }
 :is(.gs-chrome, .grande-scene) .gs-etapes > * { display: grid; grid-template-rows: calc(58 * var(--u)) auto; place-items: center; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: var(--gs-os); }
 .gs-etapes > * > :first-child { box-sizing: border-box; width: var(--m); height: var(--m); }
 .gs-etapes > * > .gs-medaillon { border-width: 3px; }
 .gs-etapes > * > .gs-medaillon > svg { width: 68%; height: 68%; color: var(--gs-or); }
-.gs-etapes > * > b { max-width: 100%; white-space: nowrap; font: 500 max(13px, calc(18 * var(--u)))/1.35 "Alegreya Sans", sans-serif; }
+.gs-etapes > * > b { max-width: min(100%, 7.5em); text-align: center; text-wrap: balance; font: 500 max(13px, calc(18 * var(--u)))/1.1 "Alegreya Sans", sans-serif; }
 .gs-etapes > [aria-pressed="true"] { --m: calc(58 * var(--u)); }
 .gs-etapes > [aria-pressed="true"] > :first-child { filter: drop-shadow(0 0 calc(3 * var(--u)) var(--gs-or-vif)) drop-shadow(0 0 calc(12 * var(--u)) var(--gs-lueur)); }
-.gs-etapes > [aria-pressed="true"] > b { padding-inline: .8em; }
+.gs-etapes > [aria-pressed="true"] > b { padding: .15em .8em; }
 .gs-etapes > :is(span, button:not(.faite, [aria-pressed="true"])) > :first-child { opacity: .6; }
 .gs-etapes > :is(span, button:not(.faite, [aria-pressed="true"])) > :first-child > svg { filter: grayscale(1); }
 .gs-chrome .gs-etapes > span { color: var(--gs-refuse); }
@@ -510,7 +538,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
   .gs-tuile > span + span > small, .gs-scores small { font-size: max(14px, calc(19 * var(--u))); }
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
-@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: calc(100vw / 720); } }
+@media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vw / 720); } }
 @media (max-width: 899px) and (orientation: portrait) { .gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(100vw - 280 * var(--u)); } }
 @media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
-@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes) { --u: calc(100vh / 760); } }
+@media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vh / 760); } }

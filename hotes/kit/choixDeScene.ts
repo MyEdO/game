@@ -14,8 +14,8 @@ import {
   gravureDeScene,
   ligneDeScene, modesDeScene,
   pageDeScene,
-  peinture,
   reglageDeScene,
+  regardeeDeScene,
   rondDeScene,
   type ChoseDeScene,
   type GesteDeScene,
@@ -105,6 +105,9 @@ function reglage(c: Choix, v: Presentee, { regarder }: Allees, d: DessinsDeLHote
 }
 
 export interface VueDuChoix {
+  /** La page qui pose le choix, et ce qu'elle dit sous son titre, en HTML. */
+  titre: string;
+  sous: string;
   /** Les valeurs d'une même sorte, et celle que le joueur regarde. */
   sorte: readonly Presentee[];
   regardee: Presentee;
@@ -123,7 +126,7 @@ export interface VueDuChoix {
   refus: string | null;
 }
 
-export function choixDeScene({ sorte, regardee: v, heros, reglages, plusieurs, enTete = '', etapes = '', etape, allees, refus }: VueDuChoix, d: DessinsDeLHote): string {
+export function choixDeScene({ titre, sous, sorte, regardee: v, heros, reglages, plusieurs, enTete = '', etapes = '', etape, allees, refus }: VueDuChoix, d: DessinsDeLHote): string {
   const e = v.presentation;
   const regles = v.presse ? reglages : null, manque = regles?.some((c) => !c.valeurs.some((b) => b.presse)) ? MOTS.aChoisir : null;
   const incarne = elementDe(e.elements, 'portrait', 'incarne'), dessin = dessinDe(e);
@@ -132,11 +135,11 @@ export function choixDeScene({ sorte, regardee: v, heros, reglages, plusieurs, e
   const figures = incarne ? [incarne] : [...(heros === null ? [] : [{ combattant: heros }]), ...(dessin ? [] : e.elements.filter((x) => x.type === 'portrait'))];
   const garder = { nom: MOTS.garder, touche: 'Entrée', attrs: allees.quitter };
   return pageDeScene({
-    classe: `gs-vitrine gs-choix${etal ? ' etal' : ''}`, titre: e.nom, sous: `<p>${esc(texte(e, 'sous'))}</p>${enTete}`, refus,
+    classe: `gs-vitrine gs-choix${etal ? ' etal' : ''}`, titre, sous: `${sous}${enTete}`, refus,
     outils: etape?.outils ?? [...(plusieurs && v.presse ? [{ nom: MOTS.oublier, touche: 'O', attrs: allees.engager(v) }] : []), { nom: MOTS.revenir, touche: 'Échap', attrs: allees.quitter }],
     corps: gravureDeScene(gravureDe(e), d) + etapes + vitrineDeScene({
       figures: figuresDebout(figures, etal ? A_COTE : incarne ? SEUL : heros === null ? { ...POSES, debout: POSES.debout.slice(1) } : POSES, d),
-      lu: (dessin ? `<i class="gs-medaillon gs-en-grand">${peinture(dessin, d)}</i>` : '') + (regles ? regles.map((c) => reglage(c, v, allees, d)).join('') : '') + luDe(v, d),
+      lu: regardeeDeScene({ ...imageDe(e, d), nom: e.nom, sous: texte(e, 'sous') }, d) + (regles ? regles.map((c) => reglage(c, v, allees, d)).join('') : '') + luDe(v, d),
       appel: plusieurs?.reste === 0 || (v.presse && plusieurs) ? appelDeScene({ ...garder, precision: comptes, fermee: plusieurs.reste ? MOTS.encore(plusieurs.reste) : null })
         : v.presse ? appelDeScene(etape ? { ...etape.suite, fermee: manque ?? etape.suite.fermee } : { ...garder, fermee: manque })
         : appelDeScene({ nom: texte(e, 'engager'), touche: 'Entrée', designe: designe('bouton', v.id), attrs: allees.engager(v), precision: comptes ?? v.detail ?? undefined, fermee: v.refus }),

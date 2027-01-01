@@ -17,6 +17,7 @@ import {
 import { documentsDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
+import { dessinDuFait } from './faits';
 import type { Apercu, Jeu as JeuDeLHote, Puce } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
 
@@ -73,14 +74,15 @@ const rangeeDe = (md: string, nom: string): string => {
 /** Le paragraphe `md` est-il un tableau ? */
 const enTableau = (md: string): boolean => md.startsWith('|');
 
-/** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, ses faits puis le premier
+/** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : son dessin `icone`, sa nature, ses `faits` puis le premier
  *  paragraphe de son texte (`rangeeDe`), ou, son tableau ne la nommant pas, ses valeurs ; sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
-function apercuDuTerme(nom: string, lu: Terme | undefined): Apercu | undefined {
+function apercuDuTerme(nom: string, lu: Terme | undefined, faits: readonly [nom: string, valeur: string][], icone: string | undefined): Apercu | undefined {
   if (!lu) return undefined;
   const texte = lu.texte && rangeeDe(coupe(lu.texte, 'paragraphe'), nom);
+  const lignes = [...faits.map(([x, valeur]) => ({ nom: x, valeur, icone: dessinDuFait(x) })), ...(texte ? [] : lu.valeurs ?? [])];
   return {
-    nom, ...(lu.nature ? { nature: lu.nature } : {}), ...(lu.faits ? { faits: lu.faits } : {}),
-    ...(texte ? { texte } : lu.valeurs ? { lignes: lu.valeurs } : {}), ...(lu.source ? { pied: lu.source } : {}),
+    nom, ...(icone ? { icone } : {}), ...(lu.nature ? { nature: lu.nature } : {}), ...(lignes.length ? { lignes } : {}),
+    ...(texte ? { texte } : {}), ...(lu.source ? { pied: lu.source } : {}),
   };
 }
 
@@ -88,7 +90,7 @@ function apercuDuTerme(nom: string, lu: Terme | undefined): Apercu | undefined {
  *  (`termeDuCodex`), sous son libellé (`apercuDuTerme`), `tete` en tête de son texte (ce que l'écran en dit : un calcul,
  *  une cause, un prix) ; rien sans entrée. MyEdO/game#7066 */
 export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string | null = null): Apercu | undefined {
-  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat));
+  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat), faitsDuRenvoi(r.renvoi, cat), iconeDuRenvoi(r.renvoi, cat));
   return a && tete ? { ...a, texte: a.texte ? `${tete}\n\n${a.texte}` : tete } : a;
 }
 
