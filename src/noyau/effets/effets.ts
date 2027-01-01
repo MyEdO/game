@@ -168,6 +168,7 @@ import { makeEffectEnv, ecrireLeDrapeau, choisirHeros, ciblesDuFlow } from './en
 import {
   metaDeBranche,
   ouvrirLeTestDeLInterlocuteur,
+  ouvrirLeTestDuTiers,
   ouvrirLeTestDeChacun,
   leMoinsDoue,
   ouvrirLeTestOppose,
@@ -431,6 +432,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
       if (node.test.interlocuteur) return ouvrir(() => ouvrirLeTestDeLInterlocuteur(get, set, node, label, ccDuFlow(), groupeDuFlow(), porteur), after, after);
+      if (node.test.tiers) return ouvrir(() => ouvrirLeTestDuTiers(get, set, node, label, groupeDuFlow(), porteur), after, after);
       const { interdit } = rapportsDuTestSocial(get(), node.test, get().catalogue);
       if (node.test.chacun) {
         const vivants = groupeDuFlow().filter((h) => !h.dead);

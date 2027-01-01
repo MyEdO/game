@@ -438,6 +438,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
       borneLesVoies(v, ctx);
       combineDeuxLectures(v, ctx);
       jetteParLInterlocuteur(v, ctx);
+      jetteParUnTiers(v, ctx);
       regardeALaVue(v, ctx);
       borneLeTestDeChacun(v, ctx);
       seTireEnSecret(v, ctx);
@@ -541,12 +542,23 @@ function jetteSansOpposition(v: Readonly<Record<string, unknown>>, ctx: z.Refine
 
 /** Les champs qu'exclut le Test que jette l'interlocuteur du dialogue : chacun désigne un autre jeteur, ou lui laisse un choix. */
 const CHAMPS_SANS_INTERLOCUTEUR = ['crewTestType', 'testeur', 'ou', 'opposed'] as const;
+const CHAMPS_SANS_TIERS = [...CHAMPS_SANS_INTERLOCUTEUR, 'interlocuteur', 'chacun', 'combined', 'secret', 'aComposer'] as const;
 
 /** Le Test de l'interlocuteur (`interlocuteur`) : sans aucun champ de `CHAMPS_SANS_INTERLOCUTEUR`. ADE II 21 l.496 */
 function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.interlocuteur === undefined) return;
   for (const champ of CHAMPS_SANS_INTERLOCUTEUR)
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test de l’interlocuteur : \`interlocuteur\` exclut \`${champ}\`.` });
+}
+
+const champsDuTestDuTiers = { tiers: ref('creature').optional() };
+const metaDuTestDuTiers: MetaDesChamps<typeof champsDuTestDuTiers> = { tiers: { label: 'jeté par', hint: 'Cette créature fait le Test à la place des héros' } };
+
+/** Le Test d'une créature hors dialogue (`tiers`) : sans aucun champ de `CHAMPS_SANS_TIERS`. DSLF 041 l.91 */
+function jetteParUnTiers(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.tiers === undefined) return;
+  for (const champ of CHAMPS_SANS_TIERS)
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test d’une créature : \`tiers\` exclut \`${champ}\`.` });
 }
 
 /** Les champs du Test que lisent les Conditions d'interlocuteur de `v`, chacun avec la sienne ; la cible du Sort est l'adversaire du Test. */
@@ -599,9 +611,9 @@ const metaDeLAjoutDuTestDeSort: MetaDesChamps<typeof ajoutDuTestDeSort> = { ...m
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeSort, metaDeLAjoutDuTestDeSort, opposeSchema);
 
 /** Le Test de flux de la famille du monde (`REGIMES_DU_MONDE`), que `jouerLaRangee` joue par `runFlow`, une fois par héros
- *  visé, sur ses voies au choix (`champsDesVoies`). DSLF 060 l.51 ; DSLF 088 l.11 */
+ *  visé, sur ses voies au choix (`champsDesVoies`), ou par une créature (`tiers`). DSLF 041 l.91 ; DSLF 060 l.51 ; DSLF 088 l.11 */
 export const flowTestDuMondeSchema = testDeDonnee(
-  stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeHorsCombatSchema,
+  stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies, ...champsDuTestDuTiers }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies, ...metaDuTestDuTiers }, opposeHorsCombatSchema,
 );
 
 /** Le Test de flux à voies au choix (régime `voiesDuTest`). CRB 040 l.5 */
@@ -656,11 +668,12 @@ function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementC
 }
 
 /** Le Test de flux de la famille que `runFlow` joue (`REGIMES_DE_SCENE`) : `chacun`, chaque héros vivant admis par sa
- *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 054 l.48 ; Lustria 83 l.117 */
+ *  `when` fait le Test (étape à participants), sur sa meilleure voie ; `tiers`, une créature le fait à leur place.
+ *  EDOC 054 l.48 ; Lustria 83 l.117 ; DSLF 041 l.91 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine },
-  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine }, opposeHorsCombatSchema,
+  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine, ...champsDuTestDuTiers },
+  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine, ...metaDuTestDuTiers }, opposeHorsCombatSchema,
 );
 
 /** Le Test FIXE : sans aucun champ de décision, sa Difficulté est celle qu'il déclare. La forme du Test d'un
@@ -710,12 +723,12 @@ export type SujetAComposer = z.output<typeof sujetAComposerSchema>;
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`) ; les
  *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources ; ou l'interlocuteur du
- *  dialogue, qui le jette à la place des héros (`interlocuteur`) ; son opposition nomme la
- *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
+ *  dialogue, ou une créature hors de lui (`tiers`), qui le jette à la place des héros ; son opposition nomme la
+ *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 ; DSLF 041 l.91 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
+  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), ...champsDuTestDuTiers, aComposer: sujetAComposerSchema.optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' }, ...metaDuTestDuTiers },
   opposeHorsCombatSchema,
 );
 

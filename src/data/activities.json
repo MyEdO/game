@@ -14991,6 +14991,111 @@
     "maison": "Le jour de travail du livre compte pour une Activité, écoulement compris. Une pièce pèse trente grammes (LDB 57 l.7) et demande un quart d’once de métal : le métal, des pièces rognées ou fondues, coûte un quart de ce qu’elles valent. Un marchand des marchés tient le Test de Perception. Un faussaire se juge comme un voleur de la même somme (DSLF 091 l.29) : Grave jusqu’à une couronne, Odieux au-delà. Le marchand refuse sans crier, mais dénonce un récidiviste : qui répond déjà d’un délit."
   },
   {
+    "id": "contrefaire-des-papiers",
+    "type": "activities",
+    "label": "Contrefaire des papiers de cargaison",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bogus-documents-and-seals",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "56f24c9ecfaeafb3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.89-91"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "art",
+          "spec": "calligraphie"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "sculpture"
+            }
+          }
+        ],
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "faux-papiers"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "faux-papiers-grossiers"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de faux papiers presque parfaits, à montrer au garde qui trouve votre contrebande."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "de faux papiers grossiers, qu’un garde reconnaît bien plus aisément."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "agglomeration"
+    },
+    "refus": {
+      "texte": "Il faut une ville, où trouver de vrais papiers à copier."
+    },
+    "maison": "Le faussaire doit connaître l’original : il le trouve en ville. La semaine de travail du livre compte pour une Activité. Les papiers couvrent une cargaison taxée ou interdite, jamais subversive, qu’aucune autorité ne permet, et ne servent qu’une fois."
+  },
+  {
     "id": "payer-l-amende",
     "type": "activities",
     "label": "Payer l’amende",

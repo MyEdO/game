@@ -17,6 +17,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
@@ -35,6 +36,8 @@ import { testOuvert } from './testDeScene.testkit';
 const [A, B, C] = ['depart', 'poterne', 'bourg'].map((id) => lieuDeTest(`controle-${id}`));
 const [CHARRETTE, NAVIRE] = ['charrette-de-fixture', 'navire-de-fixture'];
 const CONTROLE = 'controle-des-cargaisons';
+/** Les deux copies du faussaire, la réussie puis la ratée, dans l'ordre où le garde se les voit offrir. */
+const FAUX = ['faux-papiers', 'faux-papiers-grossiers'];
 const lot = (uid: string, nature?: string, plus: Partial<CargoLot> = {}): CargoLot => ({ uid, cargoId: 'laine-terre', enc: 10, basePriceGold: 2, passe: A, ...(nature ? { nature } : {}), ...plus });
 /** 10 Enc à 2 CO : 20 CO, dont 10 % font 2 CO. */
 const TAXE = lot('taxe', 'taxee-courante');
@@ -42,13 +45,13 @@ const AMENDE = 480;
 
 interface Montage {
   lots?: CargoLot[]; cale?: CargoLot[]; brass?: number; casier?: Casier; controle?: string | null; presence?: number;
-  loi?: number; suborneur?: boolean; entrees?: EntreesDuBanc;
+  loi?: number; suborneur?: boolean; faux?: readonly string[]; entrees?: EntreesDuBanc;
 }
 /** g1, meneur, et g2, propriétaire d'une charrette aux lots `lots`, en A ; B a un contrôle et un marché, C ni l'un ni l'autre. */
-function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, suborneur, entrees = {} }: Montage = {}): Banc {
+function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, suborneur, faux = [], entrees = {} }: Montage = {}): Banc {
   const heros = (id: string) => {
     const h = withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(brass), idsDeTest);
-    return { ...h, ...(suborneur ? { talents: [{ talentId: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
+    return { ...h, items: [...(h.items ?? []), ...(h.id === 'g2' ? faux : []).map((id) => ({ ...itemFromTrappingById(id as never, idsDeTest)!, equipped: true }))], ...(suborneur ? { talents: [{ talentId: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
   };
   const lieu = (id: typeof A, x: number, plus: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...plus });
   const route = (id: string, a: typeof A, b: typeof A) => ({ id, a: { id: a }, b: { id: b }, km: 2, modes: ['pied'], perilDie: 0 });
@@ -68,12 +71,12 @@ const jouer = (banc: Banc, heroId: string, ...ops: GameOp[]) => applyEffects(ban
 const aller = (banc: Banc, lieu: typeof A) => jouer(banc, 'g1', { op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } });
 
 /** Ce que joue la suite : le dé du contrôle, celui de l'intégrité et du prix, la Discrétion, le choix de plaider, la Subornation, la
- *  plaidoirie (`maladresse` : son dé à 100), l'amende payée. */
-interface Issues { controle?: number; de?: number; cache?: boolean; plaider?: boolean; soudoyer?: boolean; plaide?: boolean | 'maladresse'; payer?: boolean }
-interface Joue { qui?: string; genres: string[]; tests: { skill: string; difficulty: string; qui: string }[]; invites: string[] }
+ *  plaidoirie (`maladresse` : son dé à 100), l'amende payée, les faux papiers montrés (l'option de ce rang) et s'ils trompent. */
+interface Issues { controle?: number; de?: number; cache?: boolean; plaider?: boolean; soudoyer?: boolean; plaide?: boolean | 'maladresse'; payer?: boolean; montrer?: number; trompe?: boolean }
+interface Joue { qui?: string; gardes: number[]; genres: string[]; tests: { skill: string; difficulty: string; qui: string }[]; invites: string[] }
 /** Joue ce qui attend jusqu'au bout, et rend le héros du contrôle, les étapes, les Tests et les choix rencontrés. */
 function mener(banc: Banc, o: Issues = {}): Joue {
-  const vu: Joue = { genres: [], tests: [], invites: [] };
+  const vu: Joue = { gardes: [], genres: [], tests: [], invites: [] };
   let des = 0;
   for (let i = 0; i < 80; i++) {
     const test = testOuvert(banc.getState());
@@ -87,10 +90,12 @@ function mener(banc: Banc, o: Issues = {}): Joue {
       const cur = p.participants[p.cursor];
       if (cur) vu.genres.push(cur.kind);
       if (cur?.kind === 'choixDeFlux') vu.invites.push(cur.label ?? '');
-      if (cur?.kind === 'testOppose') vu.qui = cur.actorId;
+      if (cur?.kind === 'testOppose') { vu.qui = cur.actorId; vu.gardes.push(garanti(cur.meta?.opposed, cur.id, 'jet du garde').aT.target); }
+      if (cur?.kind === 'testDeChacun') vu.gardes.push(garanti(cur.target, cur.id, 'cible du garde'));
+      const faux = cur?.options?.length === 3 || (cur?.options ?? []).some((c) => c.key === 'non') && !(cur?.options ?? []).some((c) => c.key === 'oui');
       avanceEtapeCascade(banc.getState,
-        (e) => (e.de && !e.de.result ? (des++ ? o.de ?? 5 : o.controle ?? 6) : e.kind === 'testOppose' ? (o.cache ? 1 : 100) : undefined),
-        (e) => (e.kind !== 'choixDeFlux' ? undefined : (/Plaider/.test(e.label ?? '') ? o.plaider !== false : o.payer !== false) ? 'oui' : 'non'));
+        (e) => (e.de && !e.de.result ? (des++ ? o.de ?? 5 : o.controle ?? 6) : e.kind === 'testOppose' ? (o.cache ? 1 : 100) : e.kind === 'testDeChacun' ? (o.trompe ? 100 : 1) : undefined),
+        (e) => (e.kind !== 'choixDeFlux' ? undefined : faux ? cur?.options?.[o.montrer ?? cur.options.length - 1].key as never : (/Plaider/.test(e.label ?? '') ? o.plaider !== false : o.payer !== false) ? 'oui' : 'non'));
     } else return vu;
   }
   throw new Error('le contrôle ne finit pas');
@@ -116,6 +121,31 @@ describe('le contrôle à l’entrée d’un lieu', () => {
     expect(lots(passe.banc).map((l) => l.passe)).toEqual([B, B]);
     const cachee = entrer({}, { controle: 6, cache: true });
     expect([cachee.vu.qui, cachee.vu.invites, cachee.reste]).toEqual(['g2', [], { lots: [['taxe', undefined]], casier: undefined, paye: 0, geole: [] }]);
+  });
+
+  it('trouvée, la cargaison passe sous de faux papiers si le garde ne les reconnaît pas ; réussis, il s’y trompe à −30 ; ils ne servent qu’une fois (DSLF 041 l.91)', () => {
+    const papiers = (o: Issues, m: Montage = {}) => {
+      const e = entrer({ faux: FAUX, ...m }, { ...o, plaide: false });
+      return { ...e, restants: (heros(e.banc).items ?? []).flatMap((i) => (FAUX.includes(i.trappingId ?? '') ? [i.trappingId] : [])) };
+    };
+    const [bons, grossiers] = [papiers({ montrer: 0, trompe: true }), papiers({ montrer: 1, trompe: true })];
+    for (const { reste } of [bons, grossiers]) expect(reste).toEqual({ lots: [['taxe', 'taxee-courante']], casier: undefined, paye: 0, geole: [] });
+    expect([bons.restants, grossiers.restants]).toEqual([[FAUX[1]], [FAUX[0]]]);
+    expect(grossiers.vu.gardes[1] - bons.vu.gardes[1]).toBe(30);
+    const reconnus = papiers({ montrer: 0 });
+    expect([reconnus.restants, reconnus.reste.lots, skills(reconnus.vu)]).toEqual([[FAUX[1]], [], ['charme']]);
+    const caches = papiers({});
+    expect([caches.restants, caches.vu.gardes.length, skills(caches.vu)]).toEqual([[...FAUX], 1, ['charme']]);
+  });
+
+  it('le garde lit les papiers comme tout document : ce qui gêne sa lecture le gêne (ADE II 21 l.496)', () => {
+    const regard = (...plus: string[]) => entrer({ faux: [...FAUX, ...plus] }, { montrer: 1, trompe: true, plaide: false }).vu.gardes[1];
+    expect(regard() - regard('decret-du-cinquieme-domaine')).toBe(30);
+  });
+
+  it('de faux papiers couvrent jusqu’à une marchandise interdite, jamais une subversive', () => {
+    const invite = (lots: Montage['lots']) => entrer({ faux: FAUX, lots }, { plaide: false }).vu.invites.some((i) => /papiers/.test(i));
+    expect([[TAXE], [lot('interdit', 'interdite')], [lot('subversif', 'subversive')], [TAXE, lot('subversif', 'subversive')]].map(invite)).toEqual([true, true, false, false]);
   });
 
   it('la présence du Guet s’ajoute au dé, bornée à la table', () => {

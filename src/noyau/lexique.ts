@@ -1699,6 +1699,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'testeur'
   | 'tests'
   | 'tete'
+  | 'tiers'
   | 'tir'
   | 'tirage'
   | 'tire'

@@ -212,6 +212,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       const dit = (branche: Flow): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
       const combine = combineDit(f, dit, cat);
       if (combine) return t(f.test.opposed ? 'codex.flow.jetCombineOppose' : 'codex.flow.jetCombine', { ...combine, sujet, ok: dit(f.reussite), ko: dit(f.echec) });
+      if (f.test.tiers) return t('codex.flow.jetDuTiers', { creature: refLabel('creatures', f.test.tiers, undefined, cat), sujet, ok: dit(f.reussite), ko: dit(f.echec) });
       return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: dit(f.reussite), ko: dit(f.echec) });
     }
     case 'choix': {

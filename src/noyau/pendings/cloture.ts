@@ -158,6 +158,8 @@ export type Cloture =
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, que font les `heros`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; heros: readonly string[]; rival: string; faces: FacesDeNaissance }
+  /** Le Test du nœud `noeud` que fait la créature `tiers`, née aux faces `faces`, face au `groupe` (`effets/`). DSLF 041 l.91 */
+  | { verbe: 'faireJeterLeTiers'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; groupe: readonly string[]; tiers: string; faces: FacesDeNaissance }
   /** L'acte `jeu` contre la cible de l'intrigue, sa fiche née aux faces `faces` (`intrigueFlow.ts`). HEPG 51 l.174-219 ; #7589 */
   | { verbe: 'opposerLaCible'; jeu: import('../intrigueFlow').ActeEnJeu; faces: FacesDeNaissance }
   /** Les faces `faces` des fiches des artisans gardées sur leur commande de l'ouvrage `objet`

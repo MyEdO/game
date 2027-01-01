@@ -84,6 +84,8 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 
 - **Un marchand qui les voit** les refuse, sans crier le plus souvent ; un récidiviste finit dénoncé. (DSLF 041 l.85)
 
+**Faux documents et sceaux :** le faussaire doit connaître l'original, puis réussir un Test d'Art (Calligraphie, Gravure ou Sculpture) Complexe (−10), en une semaine de travail par défaut. Réussi, seul un Test de Perception Très difficile (−30) reconnaît le faux ; raté, un Test de Perception Intermédiaire (+0) y suffit. (DSLF 041 l.91)
+
 - **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 57 l.54)
 - **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 57 l.58)
 

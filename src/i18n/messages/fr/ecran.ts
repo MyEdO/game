@@ -221,6 +221,7 @@ export const ecran = {
   'ecran.semaine.effet.grandLarcin': 'Voler 2d10 couronnes : un délit très grave',
   'ecran.semaine.effet.mouleAMonnaie': 'De quoi frapper de fausses pièces',
   'ecran.semaine.effet.fausseMonnaie': 'Écouler 50 fausses pièces : un délit grave, ou très grave',
+  'ecran.semaine.effet.fauxPapiers': 'Des papiers à montrer au garde qui trouve votre contrebande',
   'ecran.semaine.effet.leitdorf': 'Une parade secrète, une fois à la prochaine bataille',
   'ecran.semaine.effet.punchausen': 'Vendre le récit de ses exploits : 2d10 pistoles',
   'ecran.semaine.effet.remaniement': 'Une mission dangereuse : un objet au choix, et une blessure grave',
