@@ -6,6 +6,7 @@ import { endOfRound } from './conditions';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { damageString, isShieldItem, isUnarmed } from './items/arme';
 import { itemFromTrappingById } from './items/gabarit';
+import { porteUneAura } from './items/connaissance';
 import { findSpellById, findTrappingById, trappings } from '../data';
 import { schema as catalogueDesSorts } from '../data/schemas/defs/magie/spells';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
@@ -62,9 +63,9 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
     const c = mage({ skills: [{ id: 'corps-a-corps', spec: 'base', advances: 10 }] as Combatant['skills'] });
     const ids = conjureFormOptions(c).map((f) => f.weapon); // f.weapon = id de trapping
     expect(ids).toContain('arme-simple'); // arme de base commune (épée/hache/masse/lance courte)
-    const boucliersDeBase = trappings.filter((t) => t.shield && t.subType?.id === 'base').map((t) => t.id);
-    expect(boucliersDeBase, 'PRÉMISSE : des boucliers relèvent de la Spé Base').toEqual(expect.arrayContaining(['pavois', 'vision-de-vie']));
-    expect(ids.map((id) => itemFromTrappingById(id, idsDeTest)!).filter((it) => isShieldItem(it) || it.improvised || isUnarmed(it))).toEqual([]); // #2240
+    const formes = ids.map((id) => itemFromTrappingById(id, idsDeTest)!);
+    expect(formes.filter((it) => porteUneAura(it, catalogueDuProcessus()) || it.improvised || isUnarmed(it))).toEqual([]); // #2240
+    expect(formes.some((it) => isShieldItem(it))).toBe(true);
     expect(conjureFormOptions(c).every((f) => f.group === 'base')).toBe(true); // seulement la Spé connue (id de Groupe)
   });
 
