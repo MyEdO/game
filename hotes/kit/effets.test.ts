@@ -4,6 +4,7 @@ import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste,
 import { type Dessin } from './encre';
 import { ecarterLesNoms, MARQUES, poserLesMarques, voilerLesNomsCoupes, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
+import { AVANT_LE_TIR_MS, tir } from './animation/tirs';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
 const peinture = (d: Dessin, ms: number) => {
@@ -30,6 +31,25 @@ describe('les effets du kit, peints à l’encre', () => {
     const milieu = peinture(d, d.dureeMs * 0.4);
     expect(milieu.some((a) => a.startsWith('fill(') || a.startsWith('stroke(')), 'il peint quelque chose en cours de route').toBe(true);
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
+  });
+
+  it('la canalisation converge dans la main au lâcher, puis s’éteint', () => {
+    const versLaMain = (x: number) => VISUELS.canalisation(100, 200, { ...encre, sens: 1, vers: [x, 113] });
+    const dessin = versLaMain(142);
+    const auDepart = peinture(dessin, AVANT_LE_TIR_MS);
+    expect(dessin.dureeMs).toBeGreaterThan(AVANT_LE_TIR_MS);
+    expect(auDepart).toContain('fill()');
+    const pointe = (appels: string[]) => Number(appels.find((appel) => appel.startsWith('moveTo('))?.slice(7).split(',')[0]);
+    expect(pointe(auDepart) - pointe(peinture(versLaMain(58), AVANT_LE_TIR_MS))).toBeCloseTo(84);
+    expect(peinture(dessin, dessin.dureeMs)).not.toContain('fill()');
+  });
+
+  it('à l’échec, le lanceur canalise puis baisse la tête sans projeter de sort', () => {
+    const jeu = tir('echec', AVANT_LE_TIR_MS, { x: 0, sens: 1, echelle: 1 });
+    expect(jeu.some(([ms, , pose]) => ms < AVANT_LE_TIR_MS && pose === 'canalise')).toBe(true);
+    expect(jeu.some(([, , pose]) => pose === 'projette')).toBe(false);
+    expect(jeu.some(([ms, , , , q]) => ms > AVANT_LE_TIR_MS && (q?.hoche ?? 0) > 0)).toBe(true);
+    expect(jeu[jeu.length - 1][2]).toBe('garde');
   });
 
   it('la vignette d’un geste écrit le nom de son entité, cerné d’encre et souligné, puis s’efface (#5876)', () => {

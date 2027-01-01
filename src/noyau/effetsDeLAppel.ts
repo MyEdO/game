@@ -17,7 +17,7 @@ import type { ActionId } from '../data/index';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
-import { domaineDuLancement } from '../engine/grimoire';
+import { domaineAssocie, domaineDuLancement } from '../engine/grimoire';
 import { castInfoIsPrayer } from '../engine/canauxDeMagie';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
@@ -286,11 +286,11 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 }
 
 /** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui du Domaine où `lanceur` le lance
- *  (`domaineDuLancement`), ou `lance` quand l'appel le dit, de son Domaine sans lanceur connu. LDB 47 l.307 */
+ *  (`domaineDuLancement`), ou `lance` quand l'appel le dit, à défaut du Domaine associé à sa fiche ou à sa famille. LDB 47 l.307 */
 export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue, lance?: string): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);
-  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domain?.id);
+  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : undefined) ?? (sort && domaineAssocie(sort, cat));
   return renduDuDomaine(entreeDe('domains', domaine, cat), cat);
 }
 

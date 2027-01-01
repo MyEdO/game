@@ -1,4 +1,5 @@
 /** Les visuels d’un tir, d’une explosion et d’une zone. */
+import { AVANT_LE_TIR_MS } from './animation/tirs';
 import {
   anneau,
   bosses,
@@ -58,14 +59,17 @@ export const VISUELS_DE_L_IMPACT = {
     };
   },
   /** Les volutes qui se nouent autour du lanceur et convergent vers lui. */
-  canalisation: (x, y, { couleur, echelle, graine }) => {
+  canalisation: (x, y, { couleur, echelle, graine, vers }) => {
     const k = echelle * 0.6, r = hasard(graine), coin = bosses(r, 8, 0.5), cy = y - 24 * echelle;
+    const [mainX, mainY] = vers ?? [x, cy], part = vers ? AVANT_LE_TIR_MS : 590, fin = part + 160;
+    const atteint = (ms: number) => fenetre(ms, part - 140, part) ** 2;
     const rubans = [0, 1, 2].map((i) => ({ a: (i / 3) * Math.PI * 2 + r() * 0.5, v: 50 + r() * 16, l: 11 + r() * 4 }));
     /** Trois rubans d'un seul tenant, effilés aux deux bouts, s'enroulent vers sa poitrine : leur moitié du fond passe derrière lui, l'autre devant. */
     const tourner = (ctx: CanvasRenderingContext2D, ms: number, devant: boolean) => {
-      const u = fenetre(ms, 0, 620), nait = Math.min(1, 0.35 + ms / 160);
+      const u = fenetre(ms, 0, part), nait = Math.min(1, 0.35 + ms / 160);
       if (u >= 1) return;
-      ctx.save(); ctx.beginPath(); ctx.rect(x - 200 * k, devant ? cy : cy - 200 * k, 400 * k, 200 * k); ctx.clip();
+      ctx.save(); ctx.translate((mainX - x) * atteint(ms), (mainY - cy) * atteint(ms));
+      ctx.beginPath(); ctx.rect(x - 200 * k, devant ? cy : cy - 200 * k, 400 * k, 200 * k); ctx.clip();
       for (const f of rubans) {
         const tour = f.a + u * 5, au = (s: number): Point => { const t = tour - s * 3 * nait, d = f.v * k * (1 - u * u * 0.96) * (0.5 + 0.66 * s); return [x + Math.cos(t) * d, cy + Math.sin(t) * d * 0.46]; };
         const fil = Array.from({ length: 26 }, (_, i) => au(1 - i / 25)), l = f.l * k * (1 - 0.55 * u);
@@ -74,9 +78,9 @@ export const VISUELS_DE_L_IMPACT = {
       ctx.restore();
     };
     return {
-      dureeMs: 760,
+      dureeMs: fin,
       derriere(ctx, ms) {
-        const rayon = 52 * k * (1 - sortie(fenetre(ms, 0, 620)));
+        const rayon = 52 * k * (1 - sortie(fenetre(ms, 0, part)));
         if (rayon > 5 * k) {
           ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.5); ctx.rotate(ms / 290);
           ctx.setLineDash([9 * k, 5 * k]); ctx.beginPath(); ctx.arc(0, 0, rayon, 0, Math.PI * 2);
@@ -88,7 +92,15 @@ export const VISUELS_DE_L_IMPACT = {
       peindre(ctx, ms) {
         tourner(ctx, ms, true);
         /** Tout converge en un point, qui éclate d'un coup. */
-        etoile(ctx, x, cy, (10 * sortie(fenetre(ms, 120, 480)) + 20 * sortie(fenetre(ms, 540, 590))) * k * (1 - fenetre(ms, 610, 750) ** 1.6), coin, couleur, ms < 540 ? ms / 200 : 0);
+        const u = atteint(ms), rayon = 12 * sortie(fenetre(ms, 120, part - 110)) + 18 * sortie(fenetre(ms, part - 50, part));
+        if (vers && u > 0 && u < 1) {
+          const fil = [0, 0.25, 0.5, 0.75, 1].map((t): Point => [x + (mainX - x) * u * t, cy + (mainY - cy) * u * t - 4 * k * cloche(t)]);
+          const force = k * cloche(u);
+          pinceau(ctx, fil, 8 * force, ENCRE);
+          pinceau(ctx, fil, 5 * force, couleur);
+          pinceau(ctx, fil, 2 * force, LUMIERE);
+        }
+        etoile(ctx, x + (mainX - x) * u, cy + (mainY - cy) * u, rayon * k * (1 - fenetre(ms, part + 20, fin) ** 1.6), coin, couleur, Math.min(ms, part) / 200);
       },
     };
   },

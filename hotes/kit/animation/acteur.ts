@@ -6,7 +6,6 @@ import { adoucie, borne, melange } from '../peinture';
 import { estUneJambe, type Corps, type Jambe, type PieceDuCorps, type TraceDuCorps } from './corps';
 import { flecheDe, LONGUEUR_DE_FLECHE } from './objets';
 import {
-  anglesDeLaBete,
   appuisDe,
   bassinPose,
   brasPoses,
@@ -25,7 +24,8 @@ import {
   type Os,
   vuA,
 } from './pose';
-import { segmentsDe, type Boite, type Point, type Segment } from './trace';
+import { poseDeLaBete } from './betes';
+import { parLaMatrice, segmentsDe, type Boite, type Point, type Segment } from './trace';
 
 type Toile = CanvasRenderingContext2D;
 /** La lumière d'une scène : sa nuit, une couleur et sa part de 0 à 1 ; le liseré de ce qui éclaire, sa couleur et de quel côté
@@ -149,6 +149,13 @@ export function mainAuPoint(donne: Corps, { x, y, echelle }: Place, allure: Allu
 /** Où est à l'écran la bouche de `corps`, à sa place et à l'`allure` ; `null` sans visage. */
 export function boucheEnScene(donne: Corps, { x, y, echelle }: Place, allure: Allure): Point | null {
   const corps = vuA(donne, allure), tete = corps.pieces.find(({ nom }) => nom === 'tete'), { penche = 0, hoche = 0, versLaGauche = false } = allure, [bx, by] = bassinPose(corps, allure);
+  if (!corps.bras) {
+    const machoire = corps.pieces.find((q) => q.nom === 'machoire');
+    if (!machoire) return null;
+    const [u, v, l, h] = machoire.boite, [X, Y] = parLaMatrice(poseDeLaBete(corps, allure)(machoire), u + 0.9 * l, v + 0.2 * h);
+    const largeur = allure.vue === 'profil' ? allure.mince ?? 1 : 1 - 0.26 * Math.abs(allure.quart ?? 0);
+    return [x + X * largeur * echelle * (versLaGauche ? -1 : 1), y + (Y - hauteurDuCorps(corps, allure)) * echelle];
+  }
   if (!tete || !corps.visage?.bouche) return null;
   const [mx, my] = centre(corps.visage.bouche), [px, py] = tete.pivot, u = mx - px, v = my - py;
   const X = px + u * Math.cos(hoche) - v * Math.sin(hoche), dy = py + u * Math.sin(hoche) + v * Math.cos(hoche) - corps.hanche, s = Math.sin(penche), k = Math.cos(penche);
@@ -685,9 +692,8 @@ function peindreLePoing(pinceau: Pinceau, corps: Corps, i: Cote, main: Point, an
 
 /** Une bête : chaque pièce tourne sur son pivot, portée par celle qui la porte. */
 function peindreLaBete(pinceau: Pinceau, corps: Corps, allure: Allure): void {
-  const { ctx } = pinceau, angle = anglesDeLaBete(corps, allure), nommee = new Map(corps.pieces.map((q) => [q.nom, q]));
-  const poser = (q: PieceDuCorps) => { const porteuse = q.parent === undefined ? undefined : nommee.get(q.parent); if (porteuse) poser(porteuse); tourne(ctx, q.pivot, angle(q.nom)); };
-  for (const q of corps.pieces) dans(ctx, () => { poser(q); if (q.nom === 'tete') peindreLaTete(pinceau, corps, q, allure.visage ?? {}, 0, false); else for (const t of q.traces) pinceau.trace(t); });
+  const { ctx } = pinceau, poser = poseDeLaBete(corps, allure);
+  for (const q of corps.pieces) dans(ctx, () => { ctx.transform(...poser(q)); if (q.nom === 'tete') peindreLaTete(pinceau, corps, q, allure.visage ?? {}, 0, false); else for (const t of q.traces) pinceau.trace(t); });
 }
 
 /** La tête, qui joue : sans réglage, celle du modèle ; de dos, ses seuls aplats. */

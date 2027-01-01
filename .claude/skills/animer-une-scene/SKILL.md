@@ -10,7 +10,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 ## 1. Où vit quoi
 - `hotes/kit/animation/`, sans rien d'un projet : `dessin.ts` (le SVG lu en pièces), `corps.ts` (os, jambes, robe, visage, mesurés sur le dessin), `tourner.ts` (la face tournée de trois quarts), `pose.ts` (`Allure` : ce que fait un corps à un instant), `acteur.ts` (`peindreActeur`, `mainEnScene`, `surLArme`), `postures.ts` (`POSTURES`, `jouer`, `saisir`, `peindreLeSillage`), `assauts.ts` (`assaut`, `duel`, `RECEPTIONS`, `CHUTE`, `RAGE` : ce que jouent l'un et l'autre quand un coup part), `tirs.ts` (`tir`, `enMainAuTir`, `viser` : arc, arme qui s'épaule, arme de poing, lancer, sort, souffle), `gestes.ts` (`porter`, `enMarche`), `objets.ts` (lanterne, torche, chaîne), `temps.ts` (`suivre`, `trajet`, `clignement`), `scene.ts` (`Scene`, `cadrer`, `jouerLaScene`), `lecteur.ts` (`monterLaScene` : la scène et ses commandes), `essais.ts` (`ESSAIS`).
 - `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
-- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
+- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour les bipèdes articulés et les bêtes à mâchoire).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
 - **Un film hors du jeu** (les arrivées de Malepierre) se refait depuis le dépôt privé `MyEdO/ubersreik-prototype`, dossier `cinematiques/`, dont le `LISEZ-MOI.md` donne les commandes : il lit les figurines et le studio de ce dépôt.
 - **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, dont la face du jeu est tournée par le calcul (`figureTournee`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
@@ -24,7 +24,11 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - Une scène de campagne ou de légende se vérifie au `Source/`, réf nue en tête de fichier ; ce qu'on ajoute y est dit d'adaptation.
 
 ## 3. Le jeu des corps
-- **Un combat se joue avec `jouer`**, un temps par ligne : `[ms, x, posture, rythme, retouches]`. Un coup est une suite : `garde`, `elan` (240 à 400 ms), `fente` au rythme `sec` (150 à 330 ms), la même tenue 100 à 170 ms, `suite` au rythme `jete`, `garde`.
+- **Une bête** ouvre la gueule à l’élan et referme les mâchoires au choc. Suivre la hiérarchie des pivots du cou, de la tête et de la mâchoire, y compris les têtes multiples. Vérifier les appuis, la queue et les ailes avec `anglesDeLaBete` et `peindreLaBete`. Contrôler le cadrage sur le plus grand corps et le plus petit.
+- Dans « Figurines », éprouver **Frappe**, **Encaisse un coup** et **Tombe** sur un quadrupède et sur une bête à deux pattes. Regarder les griffes à la réception et les membres encore en l’air à la fin de la chute. En **Charge**, regarder les deux extrémités d’une hampe à deux mains.
+- Dans « Domaines de magie », arrêter le trait d’essai avec le curseur. La main et le projectile doivent se rejoindre au lâcher, même avec un bâton dans l’autre main. Toucher **Lecture** pour vérifier le retour en garde.
+- En bataille, caler le geste sur le `choc` fourni à `frapper`. Une charge raccourcit l’élan. Pour un tir ou un sort, suivre aussi `ajouter-un-effet`.
+- **Un combat entre humanoïdes se joue avec `jouer`**, un temps par ligne : `[ms, x, posture, rythme, retouches]`. Un coup est une suite : `garde`, `elan` (240 à 400 ms), `fente` au rythme `sec` (150 à 330 ms), la même tenue 100 à 170 ms, `suite` au rythme `jete`, `garde`.
 - **Un grand coup s'annonce** : `elanHaut`, tenu 250 à 350 ms, puis `abat` au rythme `sec`, et l'arme reste au sol 300 à 400 ms. C'est là que l'autre agit ; sans ce temps, une esquive paraît gratuite.
 - **Une esquive part après l'annonce et finit avant l'impact**, hors de la place frappée, et le coup touche cette place. La roulade : `boule`, puis `boule` avec `{ tour: 0.5 }`, puis `{ tour: 1 }`, en 400 à 450 ms ; elle avance d'environ trois hauteurs de hanche.
 - Entre deux coups, celui qui a l'avantage recule d'un pas et le montre (cri, arme ramenée derrière) : son arme ne pend pas devant le visage de l'autre.
@@ -74,6 +78,7 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - **Ni bruit ni musique** (même fiche que §7) : le studio n'en joue pas. Une scène se comprend à l'image et à ses mots.
 
 ## 7. Regarder avant de montrer
+- Essayer la figurine dans le studio (`node hotes/pions/animation/construire.mjs`, puis `npx vite dist/animation`). Pour couvrir un jeu, partir également de ses engagements avec `apercuDeLEngagement` et `apparenceDuCombattant`. La galerie regroupe les créatures par espèce et ne porte pas toutes les variantes équipées. Vérifier pour chacune que `corpsAJouer` la prend et que la peinture change entre l’élan, le choc et la reprise.
 - `node scripts/recette/planche-de-scene.mjs <scène.ts> 14.3,14.6,14.95 --colonnes 5 --taille 390x220 --sortie <png>` : une planche par geste, des instants serrés de 40 à 150 ms. Des images espacées d'une seconde cachent la raideur, les sauts et les mains fausses.
 - À chaque coup, lis cinq choses : les pieds, le bassin, la main qui frappe, ce qu'elle touche, celui qui reçoit. Puis `--loupe x,y,part` sur chaque main qui tient, donne ou reçoit.
 - La page construite se regarde sur ordinateur, téléphone et téléphone couché, jusqu'au bout.

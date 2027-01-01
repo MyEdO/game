@@ -6,6 +6,10 @@ import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import {
   AVANT_LE_CHOC_MS,
   auChoc,
+  CHOC_DE_LA_CHARGE_MS,
+  gueuleDe,
+  leLongDeLArme,
+  mainLibre,
   avantLeTir,
   confier,
   corpsAJouer,
@@ -29,7 +33,7 @@ import { poserLEtat } from './gestesDesPions';
 import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
-const ORC = apparence('orc-essai', 'orc'), GOULE = apparence('goule-essai', 'goule-de-crypte'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
+const ORC = apparence('orc-essai', 'orc'), GOULE = apparence('goule-essai', 'goule-de-crypte'), LOUP = apparence('loup-essai', 'loup');
 
 describe('les pions d’un combat joués par le studio (#7981)', () => {
   /** L'horloge que chaque animation de la page rend, et ses images à venir. */
@@ -70,15 +74,78 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   /** La demi-case, aux unités de la figurine : ses pieds y restent. */
   const DEMI_CASE = 23;
 
-  it('ne prend que les figurines qui se tournent de trois quarts', () => {
+  it('prend les figurines de trois quarts et les bêtes articulées, laisse les cavaliers en selle', () => {
     expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
-    expect(corpsAJouer(SANS_TROIS_QUARTS)).toBeNull();
-    expect(corpsAJouer({ ...ORC, monture: { corps: { id: 'cheval' }, echelle: 1 } as never })).toBeNull();
-    const [joue, laisse] = [poser(ORC, -1), poser(SANS_TROIS_QUARTS, -1)];
+    expect(corpsAJouer(LOUP)?.bras).toBeNull();
+    const monte = { ...ORC, monture: { corps: { id: 'cheval' }, echelle: 1 } as never };
+    expect(corpsAJouer(monte)).toBeNull();
+    const [joue, laisse] = [poser(ORC, -1), poser(monte, -1)];
     expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([true, true, true]);
     expect([estJoue(laisse), laisse.classList.contains('en-jeu'), !!laisse.querySelector('canvas')]).toEqual([false, false, false]);
     confier(joue, null, -1);
     expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([false, false, false]);
+  });
+
+  it('le chamane orc sauvage garde son bâton au-dessus du sol durant la charge', () => {
+    const chamane = figurineDe('chamane', { creature: { id: 'chamane-orc-sauvage' }, inventaire: { 'baton-de-combat': true } } as Parameters<typeof figurineDe>[1]);
+    const el = poser(chamane, 1);
+    courir(el, [[420, 3, 70], [380, 3, -70]], 380, 1, true);
+    for (const ms of [100, 140, 200, 460, 500, 700]) {
+      a(el, ms);
+      const arme = leLongDeLArme(el);
+      expect(arme[arme.length - 1][1]).toBeLessThan(0);
+    }
+  });
+
+  it.each(['chien-de-chasse', 'rat-geant', 'rat-ogre', 'loup-funeste', 'squig', 'chimere'])('%s pose ses crocs au contact, en charge comme à l’arrêt, puis encaisse et tombe', (id) => {
+    const el = poser(apparence(id, id), 1), vers = poser(ORC, -1);
+    expect(estJoue(el)).toBe(true);
+    expect(mainLibre(el)).toBeNull();
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    for (const [sens, choc] of [[1, AVANT_LE_CHOC_MS], [-1, CHOC_DE_LA_CHARGE_MS]] as const) {
+      if (sens < 0) {
+        courir(el, [[400, 2, -60]], 380, 1, true);
+        a(el, 420);
+        a(el, 780);
+      }
+      const de = sens < 0 ? 780 : 0, contact = frapper(el, vers, [80 * sens, 0], 38, choc, 0, 1, { mord: true })!;
+      a(el, de + choc - 80);
+      const ouverte = gueuleDe(el)!;
+      a(el, de + choc);
+      expect(contact.every(Number.isFinite)).toBe(true);
+      expect(contact[0] * sens).toBeGreaterThan(0);
+      expect(gueuleDe(el)).toEqual(contact);
+      expect(Math.hypot(contact[0] - ouverte[0], contact[1] - ouverte[1])).toBeGreaterThan(1);
+      auChoc(el);
+      a(el, de + choc + 1100);
+    }
+    const debout = gueuleDe(el)!;
+    recevoir(el, 'manque', -55, 460, 1, false);
+    a(el, 460);
+    expect(gueuleDe(el)).not.toEqual(debout);
+    auChoc(el);
+    a(el, 1600);
+    tenir(el, true, false, 1);
+    recevoir(el, 'touche', -55, 300, 1, true);
+    a(el, 300);
+    auChoc(el);
+    a(el, 1100);
+    immobiliser(el);
+    expect(gueuleDe(el)![1]).toBeGreaterThan(debout[1]);
+    tenir(el, false, true, 1);
+    a(el, 3200);
+    seCamper(el, { cernes: 1, blesse: false }, 55, 1);
+    a(el, 600);
+    immobiliser(el);
+  });
+
+  it.each(['jet-de-souffle', 'jet-de-flammes'] as const)('le %s de la chimère quitte sa gueule ouverte à la fin de son élan', (jet) => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(apparence('chimere', 'chimere'), -1), part = avantLeTir(el);
+    const origine = tirer(el, jet, [0, -120], part, 1);
+    a(el, part);
+    expect(origine).not.toBeNull();
+    expect(origine).toEqual(gueuleDe(el));
   });
 
   it('la déroute se dit avant la peur, et rien d’autre n’est un émoi', () => {
@@ -230,9 +297,24 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(x).toBeGreaterThan(-110);
   });
 
+  it('le sort part de la main tendue vers la cible, même à la verticale, sans emporter le boulet ni l’échec', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const lancer = (projectile: Parameters<typeof tirer>[1], dx: number, dy: number, reussie = true) => {
+      const el = poser(ORC, 1);
+      return tirer(el, projectile, [dx, dy], avantLeTir(el), 1, reussie);
+    };
+    const [x, y] = lancer('trait-magique', 80, 0)!;
+    expect(x).toBeGreaterThan(0);
+    expect(lancer('rayon', -80, 0)![0]).toBeCloseTo(-x);
+    expect(lancer('eclair', 0, -80)![1]).toBeLessThan(y);
+    expect(lancer(null, 80, 0)).toEqual([x, y]);
+    expect(lancer(null, 80, 0, false)).toBeNull();
+    expect(lancer('boulet', 80, 0)).toBeNull();
+  });
+
   it('se prépare les pieds plantés, s’avance vers sa cible quand part son tir, et reprend sa garde', () => {
     const el = poser(ORC, 1), avance = avantLeTir(el);
-    expect([avance > 0, avantLeTir(poser(SANS_TROIS_QUARTS, 1))]).toEqual([true, 0]);
+    expect(avance).toBeGreaterThan(0);
     tirer(el, 'trait-magique', [-120, -40], avance, 1);
     expect(horloges).toHaveLength(1);
     expect(a(el, avance - 200)[0]).toBeCloseTo(0);

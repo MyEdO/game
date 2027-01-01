@@ -1,4 +1,5 @@
 /** Les visuels d’un sort posé et d’une attaque de bête. */
+import { VISUELS_DES_DOMAINES } from './visuelsDesDomaines';
 import {
   anneau,
   bosses,
@@ -44,6 +45,7 @@ import {
 
 /** Les visuels d’un sort posé et d’une attaque de bête. */
 export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
+  ...VISUELS_DES_DOMAINES,
   /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible. LDB 48 l.743 */
   ronces: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);

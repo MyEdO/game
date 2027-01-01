@@ -124,8 +124,8 @@ export const POSTURES = {
   vise: { fond: [0.46], pres: [-0.5, 0, 16], bassin: [0.04, 0.1], penche: 2, hoche: 2, torse: 1.2, arme: [87, 1, 87], libre: [156, 0.6], barre: 1 },
   releve: { fond: [0.46], pres: [-0.5, 0, 14], bassin: [-0.14, 0.12], penche: -13, hoche: 4, torse: 0.6, arme: [58, 0.92, 30], libre: [160, 0.62], barre: 1 },
   /** Le sort qu'il rassemble, l'arme basse et la main levée ; qu'il projette, la main tendue. */
-  canalise: { fond: [0.4], pres: [-0.44], bassin: [-0.12, 0.08], penche: -12, hoche: 16, torse: 0.8, arme: [214, 0.8, 252], libre: [92, 0.62] },
-  projette: { fond: [0.76], pres: [-0.5, 0, 42], bassin: [0.36, 0.26], penche: 20, hoche: -14, torse: -1.6, arme: [226, 0.96, 240], libre: [80, 1] },
+  canalise: { fond: [0.4], pres: [-0.44], bassin: [-0.12, 0.08], penche: -12, hoche: 16, torse: 0.8, arme: [214, 0.8, 252], libre: [92, 0.62], quitte: 1 },
+  projette: { fond: [0.76], pres: [-0.5, 0, 42], bassin: [0.36, 0.26], penche: 20, hoche: -14, torse: -1.6, arme: [226, 0.96, 240], libre: [80, 1], quitte: 1 },
   /** Un genou à terre. */
   genou: { fond: [0.42], pres: [-0.6, 0, 90], bassin: [-0.04, 0.47], penche: 6, hoche: 4, torse: 0, arme: [112, 0.7, 20], libre: [134, 0.8] },
   /** Les genoux lâchent : le premier temps d'une chute. */
@@ -241,6 +241,7 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     const enGarde = nom === 'garde' && !arc && corps.deCote ? (objet === 'arme' ? gardeDe(corps) : !objet && corps.deCote.voute ? GRIFFES : null) : null;
     const p: Posture = { ...DEBOUT, ...POSTURES[nom], ...(arc && corps.deCote?.voute ? ARC_DU_VOUTE[nom] : {}), ...(nom === 'fente' && corps.deCote?.voute ? { arme: AU_VENTRE } : {}), ...(enGarde ? { arme: enGarde.arme, libre: enGarde.libre } : {}) }, deux = enNombres((enGarde && 'deux' in enGarde ? enGarde.deux : A_DEUX_MAINS[nom]) ?? p.arme);
     const q = { ...p, arme: enNombres(p.arme).map((v, i) => v + (deux[i] - v) * aDeuxMains) as unknown as Prise, ...(aLEcu ? { libre: AU_BOUCLIER[nom] ?? p.libre } : auFond ? { libre: SON_OBJET[nom] ?? p.libre } : arc ? { libre: A_L_ARC[nom] ?? p.libre } : {}), ...retouches };
+    if (objet === 'arme' && corps.arme?.baton && q.quitte && !q.barre) return { ...q, arme: nom === 'canalise' ? [279, 0.86, -6] : [270, 0.89, -25] };
     if (!objet && !q.saisie && enGarde !== GRIFFES && !DE_LA_MAIN.has(nom)) return { ...q, arme: retouches?.arme ?? q.libre };
     if (arc || q.saisie || q.barre) return q;
     const [direction, loin, angle, plusBas = 0] = aSaPlace(corps, q.arme);
@@ -276,10 +277,11 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const vie = (1 - couche) * Math.sin(ms / 330 + graine), lent = (1 - couche) * Math.sin(ms / 710 + graine * 2.3);
   const inclinaison = penche + 0.8 * lent + (1 - couche) * (5 * choc + 3 * ressort);
   const au = (i: 0 | 1, [dir, loin]: readonly number[]): Point => { const [ex, ey] = epauleDeProfil(corps, i, torse), l = longueurDuBras(corps.bras![i]) * loin, d = RAD * (dir + 1.6 * vie); return [ex + Math.sin(d) * l, ey - Math.cos(d) * l - epauleLevee(corps, d)]; };
-  /** À l'arc, la main de la corde va droit d'un point à l'autre, sans passer devant le visage. */
+  /** La main de la corde et celle du bâton vont droit d'un point à l'autre, sans faire d'arc vers le sol. */
   const main = (i: 0 | 1): Point => {
-    if (!arc || !i) return au(i, entre(!!i === arc ? 'libre' : 'arme'));
-    const [[x0, y0], [x1, y1]] = [au(1, enNombres(A.libre)), au(1, enNombres(B.libre))], k = a_('libre');
+    const baton = objet === 'arme' && corps.arme?.baton && (A.quitte || B.quitte) && !A.barre && !B.barre;
+    if (!i || (!arc && !baton)) return au(i, entre(!!i === arc ? 'libre' : 'arme'));
+    const cle = arc ? 'libre' : 'arme', [x0, y0] = au(i, enNombres(A[cle])), [x1, y1] = au(i, enNombres(B[cle])), k = baton && A.quitte !== B.quitte ? adoucie(adoucie(a_(cle))) : a_(cle);
     return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
   };
   /** À la corde, sa main la prend où elle est : au milieu de ses deux bouts. */

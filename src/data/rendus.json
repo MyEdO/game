@@ -657,11 +657,173 @@
     "projectile": "trait-magique",
     "vitesseMs": 25,
     "cloche": 0.1,
+    "impactVisuel": "vortex-noir",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "vortex-noir"
+  },
+  {
+    "id": "sort-de-necromancie",
+    "type": "rendus",
+    "label": "Sort de Nécromancie",
+    "couleur": "#6fae6f",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "mains-spectrales",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "mains-spectrales"
+  },
+  {
+    "id": "sort-de-magie-naturelle",
+    "type": "rendus",
+    "label": "Sort de Magie naturelle",
+    "couleur": "#7fb35a",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "halo",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "halo"
+  },
+  {
+    "id": "sort-des-mers-de-triton",
+    "type": "rendus",
+    "label": "Sort des mers de Triton",
+    "couleur": "#3fa0bf",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "lame-d-eau",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "lame-d-eau"
+  },
+  {
+    "id": "sort-du-marais-de-mona",
+    "type": "rendus",
+    "label": "Sort du marais de Mòna",
+    "couleur": "#6b8e23",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
     "impactVisuel": "bourbier",
     "impactSon": {
       "id": "sort"
     },
     "manqueVisuel": "bourbier"
+  },
+  {
+    "id": "sort-de-ruine",
+    "type": "rendus",
+    "label": "Sort de Ruine",
+    "couleur": "#6ee03a",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "secousse",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "secousse"
+  },
+  {
+    "id": "sort-de-peste",
+    "type": "rendus",
+    "label": "Sort de Peste",
+    "couleur": "#9a9a3a",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "nuage",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "nuage"
+  },
+  {
+    "id": "sort-de-ruse",
+    "type": "rendus",
+    "label": "Sort de Ruse",
+    "couleur": "#4a4658",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "yeux-dans-la-brume",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "yeux-dans-la-brume"
+  },
+  {
+    "id": "sort-de-la-petite-waaagh",
+    "type": "rendus",
+    "label": "Sort de la Petite Waaagh !",
+    "couleur": "#5aa02c",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "onde",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "onde"
+  },
+  {
+    "id": "sort-de-haute-magie",
+    "type": "rendus",
+    "label": "Sort de Haute Magie",
+    "couleur": "#b8f5eb",
+    "departVisuel": "canalisation",
+    "departSon": {
+      "id": "chant-d-incantation"
+    },
+    "projectile": "trait-magique",
+    "vitesseMs": 25,
+    "cloche": 0.1,
+    "impactVisuel": "tresse-des-vents",
+    "impactSon": {
+      "id": "sort"
+    },
+    "manqueVisuel": "tresse-des-vents"
   },
   {
     "id": "sort-de-la-gueule",

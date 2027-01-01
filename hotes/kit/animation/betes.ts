@@ -1,0 +1,67 @@
+/** Les temps du combat lus sur le squelette d'une bête. MyEdO/game#8159 */
+import { adoucie } from '../peinture';
+import type { Corps, PieceDuCorps } from './corps';
+import { anglesDeLaBete, hauteurDesPattes, type Allure } from './pose';
+import type { Temps } from './postures';
+import { suivre, type Repere } from './temps';
+import { composee, type Matrice, type Point } from './trace';
+
+export const aUneGueule = (corps: Corps) => !corps.bras && corps.pieces.some((q) => q.nom === 'machoire');
+
+/** Une bête ramassée, dressée, projetée ou couchée : son élan, l'inclinaison du tronc et du cou, ses pattes repliées et sa gueule. */
+function appui([t, , nom, , q]: Temps): Repere {
+  if (nom === 'surLeDos' || nom === 'surLeVentre') return [t, -0.22, 0.13, 0.45, 1, 0];
+  if (nom === 'assis' || nom === 'prostre') return [t, -0.16, 0.06, 0.1, 0.86, 0.1];
+  if (nom === 'cede' || nom === 'genou') return [t, -0.23, -0.08, 0.35, 0.66, 0.25];
+  if (nom === 'projete' || nom === 'recule' || nom === 'elan' || nom === 'elanHaut') return [t, -0.27, -0.14, (q?.hoche ?? 16) / 75, 0.18, 0.42];
+  if (nom === 'plie' || nom === 'pare' || nom === 'effraye') return [t, -0.24, 0.08, 0.35, 0.42, 0.36];
+  if (nom === 'ramasse' || nom === 'baisse' || nom === 'accroupi' || nom === 'boule') return [t, -0.2, 0.08, -0.14, 0.5, 0.3];
+  if (nom === 'fente' || nom === 'abat' || nom === 'suite' || nom === 'projette') return [t, (q?.penche ?? 38) / 78, 0.12, (q?.hoche ?? 2) / 68, 0.12, 0];
+  if (nom === 'rugit' || nom === 'bond') return [t, 0.14, -0.11, (q?.hoche ?? -20) / 72, 0.06, 1];
+  return [t, 0, (q?.penche ?? 0) / 265, (q?.hoche ?? 0) / 110, q?.bassin?.[1] ?? 0, 0];
+}
+
+/** L'attaque passe par les mêmes temps que la morsure du studio. Le corps reste sur ses appuis jusqu'au bond. */
+export function allureDeLaBete(corps: Corps, ms: number, jeu: readonly Temps[], mord?: number | null): Allure {
+  const [elan, penche, hoche, plie, ouvre] = suivre(ms, jeu.map(appui));
+  const [gueule, bond] = mord == null ? [ouvre, 0] : suivre(ms - mord, [[-500, 0, 0], [-190, 0.8, 0], [-80, 1, 0.28], [0, 0, 0.12], [110, 0.05, 0], [290, 0.2, 0], [650, 0, 0]]);
+  const taille = Math.min(42, hauteurDesPattes(corps)), aTerre = adoucie((plie - 0.45) / 0.55);
+  const bascule = corps.jambes || !corps.pieces.some((q) => q.nom === 'tete') ? aTerre * 1.36 : 0;
+  return { vue: 'profil', bassin: [elan * taille, -bond * taille], penche: penche + bascule, hoche, plie, visage: { ouvre: gueule }, souffle: 0.5 + 0.5 * Math.sin(ms / 620) };
+}
+
+/** Rotation d'une pièce rigide autour de sa jointure. */
+const articulation = ([x, y]: Point, angle: number): Matrice => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [c, s, -s, c, x - c * x + s * y, y - s * x - c * y];
+};
+
+/** La même chaîne de pivots place une pièce et ce qui s'y attache, jusqu'aux crocs. */
+export function poseDeLaBete(corps: Corps, allure: Allure) {
+  const angle = anglesDeLaBete(corps, allure), nommee = new Map(corps.pieces.map((q) => [q.nom, q]));
+  const [x, y] = allure.bassin ?? [0, 0], penche = allure.penche ?? 0;
+  const axe: Point = [0, -hauteurDesPattes(corps)];
+  const incliner = (angle: number) => composee([1, 0, 0, 1, x, 0], articulation(axe, angle));
+  const racine = incliner(penche);
+  const pattes = nommee.has('tete') ? racine : incliner(penche * adoucie(((allure.plie ?? 0) - 0.45) / 0.55));
+  const poses = new Map<PieceDuCorps, Matrice>();
+  const poser = (q: PieceDuCorps): Matrice => {
+    const deja = poses.get(q);
+    if (deja) return deja;
+    const porteuse = q.parent === undefined ? undefined : nommee.get(q.parent);
+    const base = porteuse ? poser(porteuse) : q.nom.startsWith('patte-') ? pattes : racine;
+    const m = composee(base, articulation(q.pivot, angle(q.nom)));
+    poses.set(q, m);
+    return m;
+  };
+  /** La patte d'appui, puis le flanc quand les pattes se replient, portent le poids. */
+  let bas = -Infinity;
+  for (const q of corps.pieces) {
+    const [, b, , d, , f] = poser(q);
+    for (const trace of q.traces) for (const ligne of trace.lignes) {
+      for (const [u, v] of ligne.points) bas = Math.max(bas, b * u + d * v + f);
+    }
+  }
+  const sol: Matrice = [1, 0, 0, 1, 0, y - bas];
+  return (q: PieceDuCorps) => composee(sol, poser(q));
+}

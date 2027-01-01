@@ -10,16 +10,17 @@ import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, pi
 import { t } from '../../src/i18n';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { AVANT_LE_CHOC_MS, avantLeTir, estJoue } from './figurants';
+import * as figurants from './figurants';
 import type { CombatDuProjet } from './figurinesDuCombat';
-import { pionsDu } from './mesuresDesPions';
-import { poserLePas, dureeDesEffets } from './animationDuCoup';
+import { aLaMesure, coeurDe, echelleDe, piedDe, pionsDu } from './mesuresDesPions';
+import { jouerLesEffets, poserLePas, dureeDesEffets } from './animationDuCoup';
 import { gisant } from './pionCouche';
 import { LE_CHAMP_SE_POSE_MS } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { ouvertureDuPlateau, PIED_DU_PION, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
-import { TRAINEES, VISUELS } from '../kit/effets';
+import { PROJECTILES, TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
@@ -487,6 +488,49 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1, a.pos![2]), '#c0392b']]);
     expect(dureeDesEffets([geste])).toBeGreaterThan(0);
     fureur.mockRestore();
+  });
+
+  it('un trait vertical quitte la main au sommet de la canalisation, quelle que soit la taille de sa cible', () => {
+    const canalise = vi.spyOn(VISUELS, 'canalisation'), vol = vi.spyOn(PROJECTILES, 'trait-magique');
+    const main = vi.spyOn(figurants, 'tirer').mockReturnValue([18, -67]);
+    const tir = coup({ depart: { visuel: 'canalisation', son: null }, trajet: { projectile: 'trait-magique', dureeS: 0.6, hauteurM: 0 } });
+    const pas: Pas = { ...pasAvec([tir]), plateau: base.plateau.map((c) => (c.id === a.id ? { ...c, pos: [2, 1, 0] } : c.id === b.id ? { ...c, pos: [3, 2, 0], empreinte: 2 } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pas, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
+    const de = pion(a.id), vers = pion(b.id), [x, y] = piedDe(de);
+    expect(piedDe(vers)[0]).toBe(x);
+    expect(echelleDe(de)).not.toBe(echelleDe(vers));
+    const origine = [x + 18 * echelleDe(de), y - 67 * echelleDe(de)];
+    expect(canalise.mock.calls[0][2]).toMatchObject({ echelle: aLaMesure(echelleDe(de)), vers: origine });
+    expect(vol.mock.calls[0][0]).toEqual(origine);
+    expect(vol.mock.calls[0][1]).toEqual([x, piedDe(vers)[1] - coeurDe(vers) * echelleDe(vers)]);
+    main.mockRestore(); vol.mockRestore(); canalise.mockRestore();
+  });
+
+  it('une incantation ratée joue la dissipation à l’échelle de son auteur sans geste de projection', () => {
+    ouvrir([]);
+    const de = pion(a.id), rate = vi.spyOn(VISUELS, 'dissipation'), geste = vi.spyOn(figurants, 'tirer');
+    de.style.setProperty('--s', '1.3');
+    jouerLesEffets([{ quoi: 'incantation', de: a.id, vers: a.id, reussie: false, couleur: '#a77bd6', depart: { visuel: 'dissipation', son: null }, arrivee: null, flottants: [] }]);
+    expect(rate.mock.calls[0][2].echelle).toBe(aLaMesure(echelleDe(de)));
+    expect(geste.mock.calls[0][5]).toBe(false);
+    geste.mockRestore(); rate.mockRestore();
+  });
+
+  it('une zone en chaîne reprend la main pour la cible lointaine puis rebondit du cœur de celle-ci', () => {
+    const vol = vi.spyOn(PROJECTILES, 'trait-magique'), geste = vi.spyOn(figurants, 'tirer').mockReturnValue([23, -61]);
+    const trajet = { projectile: 'trait-magique', dureeS: 0.2, hauteurM: 0 } as const, nappe = { visuel: 'poing-de-la-waaagh', son: null } as const;
+    const sur = (vers: string) => coup({ vers, trajet: { ...trajet, dureeS: 1 }, arrivee: nappe });
+    ouvrir([{ quoi: 'zone', de: a.id, centre: { x: 2, y: 1, z: 0 }, cases: [], couleur: '#a77bd6', trajet, depart: null, nappe }, sur(b.id), sur(pionsDu(base)[2].id)]);
+    const de = pion(a.id), premiere = pion(b.id), [x, y] = piedDe(de);
+    const origine = [x + 23 * echelleDe(de), y - 61 * echelleDe(de)], [px, py] = piedDe(premiere);
+    const coeur = [px, py - coeurDe(premiere) * echelleDe(premiere)];
+    vi.advanceTimersByTime(4500);
+    expect(vol.mock.calls).toHaveLength(3);
+    expect(vol.mock.calls.map(([de]) => de)).toEqual([origine, coeur, origine]);
+    expect(vol.mock.calls[2][1]).toEqual(coeur);
+    geste.mockRestore(); vol.mockRestore();
   });
 
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {

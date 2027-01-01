@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, TEINTE_DU_GESTE, type Effet } from './effetsDeLAppel';
+import { effetsDeLAppel, renduDuSort, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, TEINTE_DU_GESTE, type Effet } from './effetsDeLAppel';
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
 import type { Evenement } from './partie/appels';
@@ -46,6 +46,7 @@ const CATALOGUE = catalogueDeTest({
     },
     { id: 'attaque-naturelle', type: 'rendus', label: 'Morsure', couleur: '#b04030' },
     { id: 'jet', type: 'rendus', label: 'Jet', couleur: '#ab8967' },
+    { id: 'sort-de-dhar', type: 'rendus', label: 'Dhar', couleur: '#5a1a6a', impactVisuel: 'vortex-noir' },
     { id: 'sort-arcane', type: 'rendus', label: 'Vents', couleur: '#9b7bff' },
     {
       id: 'sort-de-feu', type: 'rendus', label: 'Sort de feu', couleur: '#ab1234',
@@ -74,9 +75,14 @@ const CATALOGUE = catalogueDeTest({
     },
   ],
   'domains.json': [
+    { id: 'dhar', type: 'domains', label: 'Dhar', famille: 'chaos', rendu: { id: 'sort-de-dhar' } },
     { id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } },
   ],
   'spells.json': [
+    {
+      id: 'decharge-de-corruption', type: 'spells', label: 'Décharge de corruption', famille: 'chaos',
+      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    },
     {
       id: 'cauteriser', type: 'spells', label: 'Trait de feu', famille: 'arcane', domain: { id: 'feu' },
       ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
@@ -226,6 +232,15 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
 
   it('un Projectile magique du Feu : le rendu du Domaine, teint à sa couleur', () => {
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'coup', issue: 'touche', couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes', son: { id: 'sort-feu' } } });
+  });
+
+  it('le domaine de la famille donne son impact à un sort sans domaine, sauf si le lancement en dit un autre', () => {
+    const id = 'decharge-de-corruption', auteur = ETAT.battle!.combatants[0];
+    for (const lanceur of [undefined, auteur]) {
+      expect(renduDuSort(id, lanceur, CATALOGUE).rendu.impactVisuel).toBe('vortex-noir');
+      expect(renduDuSort(id, lanceur, CATALOGUE, 'feu').rendu.impactVisuel).toBe('gerbe-de-flammes');
+      expect(renduDuSort('drain', lanceur, CATALOGUE).rendu.id).toBe('sort-arcane');
+    }
   });
 
   it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive sur sa cible', () => {
