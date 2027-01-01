@@ -4717,6 +4717,126 @@
           }
          }
         ]
+       },
+       {
+        "race": "skink",
+        "sex": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "value": "Kaxotl Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.68 · l.78 · l.52"
+          }
+         },
+         {
+          "repere": "salutation",
+          "value": "Cher Herr Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.64 · l.52"
+          }
+         },
+         {
+          "repere": "heritier",
+          "value": "le dernier parent vivant de feu le baronet Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.66 · l.52"
+          }
+         },
+         {
+          "repere": "manoir",
+          "value": "manoir de Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.68 · l.52"
+          }
+         },
+         {
+          "repere": "civilite",
+          "value": "Herr Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
+          }
+         },
+         {
+          "repere": "nom",
+          "value": "Kaxotl Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
+          }
+         }
+        ]
+       },
+       {
+        "race": "skink",
+        "sex": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "value": "Kaxotl Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.68 · l.78 · l.52"
+          }
+         },
+         {
+          "repere": "salutation",
+          "value": "Chère Frau Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.64 · l.52"
+          }
+         },
+         {
+          "repere": "heritier",
+          "value": "la dernière parente vivante de feu le baronet Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.66 · l.52"
+          }
+         },
+         {
+          "repere": "manoir",
+          "value": "manoir de Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 16 l.68 · l.52"
+          }
+         },
+         {
+          "repere": "civilite",
+          "value": "Frau Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 32 l.123 · l.125 · EDO 16 l.52"
+          }
+         },
+         {
+          "repere": "nom",
+          "value": "Kaxotl Queue-Vive",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 32 l.103 · l.123 · EDO 16 l.52"
+          }
+         }
+        ]
        }
       ]
      }

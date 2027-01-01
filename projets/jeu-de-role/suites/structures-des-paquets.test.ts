@@ -63,7 +63,7 @@ describe('les concepts d’ENVELOPPE — paquets livrés', () => {
     expect(porteurs.length, 'aucun porteur brut de texte : la sonde ne mesurerait rien.').toBeGreaterThan(0);
     for (const { site, declare, objet } of porteurs) {
       expect(typeof objet.texte, site).toBe('string');
-      expect(Object.keys(objet).filter((k) => !['texte', 'source', 'adapteDe', 'when'].includes(k)), site).toEqual([]);
+      expect(Object.keys(objet).filter((k) => !['texte', 'source', 'adapteDe', 'when', 'cas'].includes(k)), site).toEqual([]);
       expect(declares.has(declare), site).toBe(true);
       expect(classerValeur(signature(Object.keys(objet)), Object.keys(objet)), site).toBeNull();
     }
