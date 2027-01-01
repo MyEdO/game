@@ -8,9 +8,7 @@ import { ref } from '../ref';
 import { effetSigneSchema } from '../valeurs/des';
 import { enumNomme } from '../valeurs/enums';
 import { formuleNommee } from '../valeurs/formules';
-import { nombreOuPecheSchema } from './valeursDOp';
-
-const nomDOpJauge = { op: z.literal('jauge') };
+import { nomDOpJauge, nombreOuPecheSchema } from './valeursDOp';
 
 /** La variation de l'op `jauge` : signée, ou `versZero`, contre le signe du score ; `moins` s'en retranche.
  *  MDG 50 l.55 ; MDG 53 l.26 */

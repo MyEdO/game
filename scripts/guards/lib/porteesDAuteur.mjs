@@ -41,7 +41,8 @@ export const norm = (p) => p.replace(/\\/g, '/');
 /** Le fichier `fichier` (relatif à `root`) du programme. */
 export function fichierSource(program, root, fichier) {
   const want = norm(path.resolve(root, fichier));
-  return program.program.getSourceFileNames().map((file) => program.program.getSourceFile(file)).find((sf) => norm(sf.fileName) === want);
+  const nom = program.program.getSourceFileNames().find((file) => norm(file) === want);
+  return nom && program.program.getSourceFile(nom);
 }
 
 /** Nœud CANONIQUE d'une déclaration appelable : `export const f = () => …` déclare la fonction sur

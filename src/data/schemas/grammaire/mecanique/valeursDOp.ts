@@ -968,7 +968,9 @@ export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);
 
-const champsDeLaJaugeDuGroupe = { op: z.literal('jauge'), groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
+export const nomDOpJauge = { op: z.literal('jauge') };
+
+const champsDeLaJaugeDuGroupe = { ...nomDOpJauge, groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
 /** Les formes de `jauge` à `groupe`, op du MONDE (`estOpDeJaugeDeCampagne`), admise au régime `opsDuGroupe`. EER 007 l.226-240 ; MyEdO/game#7486 */
 export const FORMES_DE_LA_JAUGE_DU_GROUPE = [
   variante('variation, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, delta: formuleNommee }), { ...metaDeLaJaugeDuGroupe, delta: { label: 'variation' } }), 'opJaugeDe', 'groupe.variation')),

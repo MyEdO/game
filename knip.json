@@ -13,6 +13,7 @@
     "hotes/immersion/filDesDessins.ts!",
     "hotes/immersion/filDesEbauches.ts!",
     "hotes/immersion/filDuBati.ts!",
+    "hotes/immersion/filDuSol.ts!",
     "hotes/texte/serveur.ts!",
     "projets/roguelite/src/main.ts!",
     "projets/roguelite/{balayage,equilibrage,catalogue}.ts!",

@@ -41,6 +41,8 @@ function rendu() {
   out += '> Sous quelle forme un concept est-il écrit, dans quel document, sous quel champ ? Les défauts de forme se refusent\n';
   out += '> aux gardes : `src/data/references-jugees.test.ts`, `src/data/redeclarations.test.ts`,\n';
   out += '> `scripts/guards/lib/formesDeNotion.mts`.\n\n';
+  out += `**Périmètre mesuré / angles morts** — les documents de ${code(RACINE_DES_DONNEES)} et les paquets de ${code(RACINE_DES_PAQUETS)}, lus par le schéma de leur def. `;
+  out += 'Un document sans def n’a que ses clés comptées ; la donnée des projets ne sert qu’à dire les clés que rien ne porte ; un concept écrit sans le nœud de la grammaire manque au § 3.\n\n';
 
   out += '## 1. Documents\n\n';
   for (const [id, retenus] of [[RACINE_DES_DONNEES, 'ses `*.json`'], [RACINE_DES_PAQUETS, 'ses paquets']] as const)
