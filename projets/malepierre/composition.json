@@ -2327,6 +2327,11 @@
     "maison": "Le sort prêté dure la semaine de la campagne, valeur d’adaptation MyEdO/game#5215."
    }
   },
+  "calendarIntercalary": {
+   "hexenstag": {
+    "annee": 2002
+   }
+  },
   "gardeRobe": {
    "robe-de-sorcier-du-chaos": {
     "carrieres": [
@@ -8811,7 +8816,7 @@
       "id": "habit-de-combattant-gor"
      },
      "mutant": {
-      "id": "habit-de-mendiant"
+      "id": "loques-de-mutant"
      },
      "possede": {
       "id": "habit-de-maraudeur-du-chaos"
@@ -14699,6 +14704,9 @@
     "type": "garde-robe",
     "label": "Loques de mutant",
     "kind": "tenue",
+    "rendu": {
+     "id": "mutant"
+    },
     "carrieres": [
      "mutant"
     ],

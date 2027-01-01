@@ -806,8 +806,8 @@ function humanoide(g: Gabarit): string {
       + enPieceDuHaut(g, 'epaules', [0, epaule[1]], epaules) + enPiece(g, 'tete', [hx, hy + 8 * g.chef], figure) + reneDe(1) + deLaMonture('devant') + reneDe(-1) + gauche
       + (g.bouclier ? enPieceDuHaut(g, 'bouclier', auBouclier(g), bouclier(g, g.bouclier, ...auBouclier(g))) : '') + droit;
   }
-  return sur(large(dos)) + bas(jambes) + monture + sur(mancheD + large(tenue)) + figure
-    + sur(mancheG + epaules + gauche + (g.bouclier ? bouclier(g, g.bouclier, ...auBouclier(g)) : '') + droit);
+  return sur(large(dos)) + bas(jambes) + monture + sur(mancheD + large(tenue) + mancheG + epaules) + figure
+    + sur(gauche + (g.bouclier ? bouclier(g, g.bouclier, ...auBouclier(g)) : '') + droit);
 }
 
 /** Le corps d'une créature, dans le repère de la figurine. */
@@ -902,6 +902,8 @@ export function empriseDeLaFigurine(apparence: ApparenceDePion): { largeur: numb
 /** Le cadre du buste d'un humanoïde, au repère de sa tête : de combien il monte au-dessus du haut de sa tête, son
  *  demi-côté le plus petit, et jusqu'où il descend au moins sous le centre du visage. */
 const BUSTE = { marge: 6, rayon: 19, bas: 20 };
+/** Le cadre du buste d'une créature, au repère de sa tête : de combien il recule vers son corps, monte au-dessus d'elle, et son demi-côté. */
+const BUSTE_DE_CREATURE = { recul: 5, dessus: 21, rayon: 25 };
 /** La hauteur du cadre d'un buste, en demi-côtés. */
 const HAUTEUR_DU_BUSTE = 2.3;
 
@@ -917,9 +919,9 @@ export function buste(apparence: ApparenceDePion, camp: CampEnVue): string {
   const g = gabaritDe(apparence);
   const t = g.taille, sens = camp !== 'groupe' ? -1 : 1, k = g.chef;
   const [hx, hy] = tete(g);
-  const sommet = sommetDeLaTete(g) - BUSTE.marge;
-  const [haut, r] = g.creature ? [hy - 15 * k, 19 * k] : [hy + sommet * k, Math.max(BUSTE.rayon, (BUSTE.bas - sommet) / HAUTEUR_DU_BUSTE) * k];
-  return `<svg class="buste-fig" viewBox="${(hx * sens - r) * t} ${haut * t} ${2 * r * t} ${HAUTEUR_DU_BUSTE * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}${figure(g, camp)}</svg>`;
+  const sommet = sommetDeLaTete(g) - BUSTE.marge, recul = g.creature ? BUSTE_DE_CREATURE.recul * k : 0;
+  const [haut, r] = g.creature ? [hy - BUSTE_DE_CREATURE.dessus * k, BUSTE_DE_CREATURE.rayon * k] : [hy + sommet * k, Math.max(BUSTE.rayon, (BUSTE.bas - sommet) / HAUTEUR_DU_BUSTE) * k];
+  return `<svg class="buste-fig" viewBox="${((hx - recul) * sens - r) * t} ${haut * t} ${2 * r * t} ${HAUTEUR_DU_BUSTE * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}${figure(g, camp)}</svg>`;
 }
 
 /** L'arme que tient une figurine, peinte seule (`armePeinte`) ; `undefined` les mains nues. */

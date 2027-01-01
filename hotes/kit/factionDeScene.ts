@@ -26,10 +26,10 @@ export interface VueDeLaFaction {
 const POSES: Readonly<Record<'debout' | 'sol' | 'fond', readonly Pose[]>> = {
   debout: [
     debout(50, 0, 88, 8), debout(31, 5, 74, 7), debout(69, 5, 74, 6), { x: 14, pied: 9, hauteur: 66, plan: 5 }, { x: 86, pied: 9, hauteur: 66, plan: 4, versLaGauche: true },
-    ...[40, 60, 22].map((x, i): Pose => ({ ...debout(x, 17, 61, 2 + i), loin: true })),
+    ...[40, 77, 23, 60, 50].map((x): Pose => ({ ...debout(x, 24, 62, 3), loin: true })),
   ],
   sol: [78, 21, 61, 39].map((x) => debout(x, 3, 75, 9)),
-  fond: [75, 25].map((x) => ({ ...debout(x, 21, 59, 1), loin: true })),
+  fond: [82, 18].map((x) => ({ ...debout(x, 26, 59, 1), loin: true })),
 };
 /** Ce que le kit écrit lui-même à la page. */
 const MOTS = { atouts: 'Atouts', troupes: 'Troupes' };

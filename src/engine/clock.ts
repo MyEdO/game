@@ -40,8 +40,8 @@ export function minutesParSemaine(cat: Catalogue = catalogueDuProcessus()): numb
   return joursParSemaine(cat) * MINUTES_PER_DAY;
 }
 
-/** L'année impériale de la minute 0 de l'horloge. */
-export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de config)
+/** L'année impériale de la minute 0 de l'horloge, quand le jour qui ouvre l'année ne dit pas la sienne (`annee`). */
+export const EPOCH_YEAR = 2512;
 
 /** Un « slot de jour » de l'année : soit un jour intercalaire (par id), soit un (index de mois, jour). */
 type YearSlot = { intercalaire: string } | { mois: number; jour: number };
@@ -63,6 +63,7 @@ const yearData = memoParIdentite((cat: Catalogue) => {
   for (const slot of slots) { monthDaysBeforeSlot.push(c); if (!('intercalaire' in slot)) c++; }
   return {
     slots,
+    epoque: inter(-1).find((i) => i.annee !== undefined)?.annee ?? EPOCH_YEAR,
     monthDaysBeforeSlot,
     daysPerYear: slots.length,
     monthDaysPerYear: mois.reduce((s, m) => s + m.jours, 0),
@@ -95,7 +96,7 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   const yd = yearData(cat);
   const totalDays = Math.floor(minutes / MINUTES_PER_DAY);
   const minOfDay = minutes - totalDays * MINUTES_PER_DAY;
-  const annee = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
+  const annee = yd.epoque + Math.floor(totalDays / yd.daysPerYear);
   const dayOfYear = jourDeLAnnee(minutes, yd);
   const slot = yd.slots[dayOfYear];
   const base = { annee, heure: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
@@ -105,7 +106,7 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   }
   const weekdays = collectionDuCatalogue('calendarWeekdays', cat);
   const week = weekdays.length;
-  const monthDaysElapsed = (annee - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
+  const monthDaysElapsed = (annee - yd.epoque) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
   const semaine = nomDuCalendrier(weekdays[((monthDaysElapsed % week) + week) % week]);
   const mois = collectionDuCatalogue('calendarMonths', cat)[slot.mois];
   return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, jour: slot.jour, semaine };
@@ -127,7 +128,7 @@ export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProces
     'intercalaire' in d ? 'intercalaire' in s && s.intercalaire === d.intercalaire
       : 'mois' in s && s.mois === d.mois && s.jour === d.jour,
   );
-  const totalDays = (d.annee - EPOCH_YEAR) * yd.daysPerYear + dayOfYear;
+  const totalDays = (d.annee - yd.epoque) * yd.daysPerYear + dayOfYear;
   return totalDays * MINUTES_PER_DAY + d.heure * 60 + d.minute;
 }
 
@@ -170,7 +171,7 @@ export function formatJourImperial(minutes: number, cat: Catalogue = catalogueDu
 export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const jahrdrung = mois[1];
-  return jahrdrung ? fromDate({ annee: EPOCH_YEAR, mois: 1, jour: jahrdrung.jours, heure: 8, minute: 0 }, cat) : 0;
+  return jahrdrung ? fromDate({ annee: yearData(cat).epoque, mois: 1, jour: jahrdrung.jours, heure: 8, minute: 0 }, cat) : 0;
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───

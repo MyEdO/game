@@ -28,12 +28,10 @@ import {
   placeDuHeros,
   pretiresOfferts,
   refusDeLancer,
-  refLabel,
   toBrass,
   type BuiltinCampaign,
   type Catalogue,
   type Combatant,
-  creatureMontree,
   formeDuCombattant,
   sizeGap,
   type Jeu as Partie,
@@ -46,10 +44,13 @@ import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
-import { idDuMetier, nomDuMetier, type EntreeDuDataset } from '../data/schemas/catalogue/libelles';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { idDuMetier, nomDuMetier, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
+import type { MapPlace } from '../noyau/worldMap';
 import {
   avecCout,
   blasonDeLaFaction,
@@ -71,7 +72,7 @@ import {
   type Puce,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
-import { idDeCreatureMontree } from './figurinesEnVue';
+import { idDeRecrueMontree, recrueMontree } from './figurants';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
 import { coutDe } from './reserveEnScene';
@@ -98,8 +99,8 @@ export interface ZonesDeLaPartie {
    * chaque faction à mener en entité : celle d'une compagnie de départ de la carte (`MapPlace.compagnies`) qui déclare ses
    * espèces (`faction.especes`), au rang de sa présentation (`CompagnieDeDepart.presentation`) : en lignes son nom sous
    * l'écu (`court`), ses races et son effectif (`sous`) et son propos (`propos`) ; en puces ce qu'elle change au jeu (`atoutsDeLaFaction`) ;
-   * en entités ses métiers, chacun son portrait (`troupesDeLaFaction`) ; les
-   * portraits de sa bande (`figuresDeLaFaction`), son écu (`Entite.blason`), et « Fonder cette bande », pressé pour celle de la compagnie du groupe, dont le `jeu`
+   * en entités ses métiers, chacun son portrait (`bandeDeLaFaction`) ; les
+   * portraits de sa bande debout, son écu (`Entite.blason`), et « Fonder cette bande », pressé pour celle de la compagnie du groupe, dont le `jeu`
    * `{ faction }` rouvre la partie neuve à sa graine pour elle (`factionARouvrir`), refusé comme `groupe.coeur`.
    */
   'groupe.factions': Entite[];
@@ -197,46 +198,51 @@ const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined =
 
 /** Combien des membres d'une bande l'écran du choix de la faction montre. */
 const FIGURES_DE_LA_FACTION = 8;
-/** Le type d'unité de `h` : sa créature, sinon sa carrière et son espèce. */
-const typeDUnite = (h: Combatant): string => h.creatureId ?? `${h.career ?? ''}/${h.species ?? ''}`;
 /** Où `h` se tient dans sa bande : au fond s'il dépasse la Taille moyenne, au sol s'il est une bête. */
 const planDe = (h: Combatant, cat: Catalogue): PlanDuPortrait | undefined =>
   sizeGap(h.size, undefined, cat) > 0 ? 'fond' : formeDuCombattant(h, cat)?.corps ? 'sol' : undefined;
-/** Les portraits de la bande que mène la faction `faction` dans la partie `etat` : un membre de chaque type d'unité, son
- *  chef en tête, les créatures `figures` qu'elle engage plus tard, puis le reste de ses membres. */
-function figuresDeLaFaction(etat: Pick<Partie, 'compagnies'> & Parameters<typeof effectifDeLaCompagnie>[0], faction: string, figures: readonly string[], cat: Catalogue): Portrait[] {
+/** La condition `quand` n'admet-elle que le groupe de la faction `faction` ? */
+const estReserveA = (quand: Condition | undefined, faction: string): boolean =>
+  quand?.kind === 'all' ? quand.of.some((c) => estReserveA(c, faction)) : quand?.kind === 'factionDuGroupe' && quand.faction.id === faction;
+/** Les profils des recrues que le lieu `lieu` n'offre qu'à la faction `faction` (`offrirDesRecrues`). */
+const profilsOfferts = (lieu: MapPlace, faction: string): string[] => (lieu.services ?? []).filter((e) => estReserveA(e.when, faction)).flatMap((e) => e.offres ?? [])
+  .flatMap(({ flow }) => (flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? [flow.effet.profil] : []));
+
+/** La bande de la faction `faction` dans la partie `etat`. Ses `troupes` : chaque métier une fois, son chef d'abord, ceux que lui offre son lieu de départ `lieu` (`profilsOfferts`), chacun sous les traits d'un membre, sinon de sa recrue (`recrueMontree`, `troupe/<métier>`). Ses `figures` debout : les mêmes, puis d'autres de ses membres, tant
+ *  qu'elles sont moins de `FIGURES_DE_LA_FACTION`. MyEdO/game#5215 */
+function bandeDeLaFaction(etat: Parameters<typeof effectifDeLaCompagnie>[0] & Pick<Partie, 'compagnies' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, faction: string, lieu: MapPlace, cat: Catalogue): { troupes: Entite[]; figures: Portrait[] } {
   const membres = etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id));
-  const premiers = [...new Map([...membres].reverse().map((h) => [typeDUnite(h), h])).values()].sort((a, b) => membres.indexOf(a) - membres.indexOf(b));
-  const aVenir = figures.map((id) => creatureMontree(id, idDeCreatureMontree(id), cat));
-  return [...premiers, ...aVenir, ...membres.filter((h) => !premiers.includes(h))].slice(0, FIGURES_DE_LA_FACTION).map((h) => {
-    const plan = planDe(h, cat);
-    return { ...portraitDe(h.id), ...(plan ? { plan } : {}) };
-  });
+  const qui = new Map<string, Combatant>();
+  for (const profil of profilsOfferts(lieu, faction)) for (const r of etat.profilsDeCompagnie[profil]?.recrues ?? []) {
+    const metier = metierDeLaRecrue(r, cat);
+    if (!qui.has(metier)) qui.set(metier, membres.find((h) => idDuMetier(h, cat) === metier) ?? garanti(recrueMontree(idDeRecrueMontree(faction, profil, metier), etat), metier, 'recrue montrée'));
+  }
+  const montres = [...qui.values()];
+  return {
+    troupes: [...qui].map(([metier, h]) => entite(`troupe/${metier}`, nomDuMetier(metier, cat), [portraitDe(h.id)])),
+    figures: [...montres, ...membres.filter((h) => !montres.includes(h)).slice(0, Math.max(0, FIGURES_DE_LA_FACTION - montres.length))].map((h) => {
+      const plan = planDe(h, cat);
+      return { ...portraitDe(h.id), ...(plan ? { plan } : {}) };
+    }),
+  };
 }
 
-/** Ceux que la faction `faction` mène dans la partie `etat`, chaque métier une fois, son chef d'abord (`troupe/<métier>`) : ceux du profil de sa compagnie, puis les créatures
- *  `figures` qu'elle engage plus tard, chacun sous les traits d'un membre, sinon de sa créature ; un métier que rien ne montre encore n'y est pas. MyEdO/game#5215 */
-function troupesDeLaFaction(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Partie, 'profilsDeCompagnie'>, faction: string, figures: readonly string[], cat: Catalogue): Entite[] {
-  const siennes = etat.compagnies.filter((c) => c.faction === faction), membres = siennes.flatMap((c) => effectifDeLaCompagnie(etat, c.id));
-  const metiers = siennes.flatMap((c) => (c.pilotage ? etat.profilsDeCompagnie[c.pilotage.profil]?.recrues ?? [] : [])).map((r) => metierDeLaRecrue(r, cat));
-  return [...new Set([...metiers, ...figures])].flatMap((m) => {
-    const qui = membres.find((h) => idDuMetier(h, cat) === m)?.id ?? (entreeDe('creatures', m, cat) && idDeCreatureMontree(m));
-    return qui ? [entite(`troupe/${m}`, nomDuMetier(m, cat), [portraitDe(qui)])] : [];
-  });
-}
-
-/** Ce que la faction `f` change au jeu, chacun son nom et son effet, son coût en `valeur` : les Talents qu'elle donne, sa richesse, les raretés qu'on lui montre, puis ce qu'elle fait seule de ce
+/** Ce que la faction `f` change au jeu, chacun son nom et son effet, son coût en `valeur` : ce qu'elle est seule à avoir d'abord, Talents, richesse et raretés, puis
+ *  les Talents que des `rivales` donnent aussi, du plus rare au plus commun, enfin ce qu'elle fait seule de ce
  *  qu'elle met en réserve et de ses prisonniers, hors des `communes` à toutes les factions. MyEdO/game#5215 */
-function atoutsDeLaFaction(f: EntreeDuDataset<'factions'>, communes: readonly string[], cat: Catalogue): Puce[] {
+function atoutsDeLaFaction(f: EntreeDuDataset<'factions'>, rivales: readonly EntreeDuDataset<'factions'>[], communes: readonly string[], cat: Catalogue): Puce[] {
   const atout = (id: string, nom: PlayerText, icone: string | undefined, effet: string, cout: string | null = null): Puce => ({ ...puce(`atout/${id}`, nom, cout, effet), icone });
   const activite = (id: string, cout: (a: EntreeDuDataset<'activities'>) => string): Puce[] => {
     const a = entreeDe('activities', id, cat);
     return a?.flow && a.stake && !communes.includes(id) ? [atout(id, dataLabel(a.label), a.icon, texteDesIssues(a.stake), cout(a))] : [];
   };
+  const talents = (f.atouts ?? []).flatMap((a) => a.talents.map((x) => ({ rivales: rivales.filter((r) => r.atouts?.some((b) => b.talents.some((y) => y.id === x.id))).length, puce: atout(x.id, refLabel('talents', x, undefined, cat), entreeDe('talents', x.id, cat)?.icon, a.effet) })));
+  const propres = talents.filter((x) => x.rivales === 0), partages = talents.filter((x) => x.rivales > 0).sort((a, b) => a.rivales - b.rivales);
   return [
-    ...(f.atouts ?? []).flatMap((a) => a.talents.map((x) => atout(x.id, refLabel('talents', x, undefined, cat), entreeDe('talents', x.id, cat)?.icon, a.effet))),
+    ...propres.map((x) => x.puce),
     ...(f.richesseDeDepartPct === undefined ? [] : [atout('richesse', t('ecran.groupe.factions.richesse'), 'ressource/bourse', t('ecran.groupe.factions.richesse.effet', { pct: avecSigne(f.richesseDeDepartPct) }))]),
     ...(f.raretesEnPlus === undefined ? [] : [atout('raretes', t('ecran.groupe.factions.raretes'), 'objet/joyau', t('ecran.groupe.factions.raretes.effet', { n: f.raretesEnPlus }))]),
+    ...partages.map((x) => x.puce),
     ...(f.usages ?? []).flatMap((id) => activite(id, (a) => t('ecran.reserveDeLaBande.cout', { n: coutDe(a.flow) }))),
     ...voiesDesCaptifs(f).flatMap((id) => activite(id, () => t('ecran.groupe.factions.captif'))),
   ];
@@ -246,25 +252,25 @@ const voiesDesCaptifs = (f: EntreeDuDataset<'factions'>): readonly string[] => (
 
 /** Les factions qu'un joueur mène dans la partie neuve `etat`, au rang de leur présentation (`groupe.factions`), leur
  *  choix refusé par `refus`. MyEdO/game#5215 */
-function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Partie, 'worldMap' | 'compagnieDuGroupe' | 'profilsDeCompagnie'>, cat: Catalogue, refus: string | null): Entite[] {
+function factionsAMener(etat: Parameters<typeof bandeDeLaFaction>[0] & Pick<Partie, 'worldMap' | 'compagnieDuGroupe'>, cat: Catalogue, refus: string | null): Entite[] {
   const departs = (etat.worldMap?.places ?? []).flatMap((lieu) => (lieu.compagnies ?? []).flatMap((c) => {
     const faction = c.faction && entreeDe('factions', c.faction.id, cat);
-    return faction?.races ? [{ faction, especes: faction.races, presentation: c.presentation }] : [];
+    return faction?.races ? [{ faction, lieu, especes: faction.races, presentation: c.presentation }] : [];
   })).sort((a, b) => (a.presentation?.rang ?? Infinity) - (b.presentation?.rang ?? Infinity));
   const courante = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
   const communes = departs.slice(1).reduce((voies, d) => voies.filter((id) => voiesDesCaptifs(d.faction).includes(id)), departs.length > 1 ? voiesDesCaptifs(departs[0].faction) : []);
-  return departs.map(({ faction, especes, presentation }) => ({
-    ...entite(`faction/${faction.id}`, faction.label, [
+  return departs.map(({ faction, lieu, especes, presentation }) => {
+    const { troupes, figures } = bandeDeLaFaction(etat, faction.id, lieu, cat);
+    return { ...entite(`faction/${faction.id}`, faction.label, [
       ligne('court', presentation?.nomCourt ?? faction.label),
       ligne('sous', [especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').groupe).join(', '), ...(faction.effectifMax === undefined ? [] : [t('ecran.groupe.factions.effectif', { n: faction.effectifMax })])].join(' · ')),
       ...(presentation ? [ligne('propos', presentation.propos)] : []),
-      ...atoutsDeLaFaction(faction, communes, cat),
-      ...troupesDeLaFaction(etat, faction.id, presentation?.figures ?? [], cat),
-      ...figuresDeLaFaction(etat, faction.id, presentation?.figures ?? [], cat),
+      ...atoutsDeLaFaction(faction, departs.flatMap((d) => (d.faction === faction ? [] : [d.faction])), communes, cat),
+      ...troupes,
+      ...figures,
       bouton(`choisir/${faction.id}`, t('ecran.groupe.factions.choisir'), { faction: faction.id }, faction.id === courante, refus),
-    ]),
-    blason: blasonDeLaFaction(faction, cat),
-  }));
+    ]), blason: blasonDeLaFaction(faction, cat) };
+  });
 }
 
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,

@@ -38,6 +38,8 @@
 .gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose > small { grid-area: 2 / 2 / 3 / 4; white-space: normal; }
 .gs-faction .gs-presentation > .gs-choses.a-choisir { --m: max(46px, calc(62 * var(--u))); --place: max(66px, calc(86 * var(--u))); --corps: max(12px, calc(16 * var(--u))); grid-template-columns: repeat(auto-fill, minmax(var(--place), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
 .gs-faction .gs-presentation > .gs-choses.a-choisir > .gs-chose > b { font-size: var(--corps); line-height: 1.1; white-space: normal; text-wrap: balance; }
+/* ce qui se paie, à part de ce qui est acquis */
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose:not(:has(> em)) + .gs-chose:has(> em) { margin-top: calc(10 * var(--u)); }
 .gs-faction .gs-regardee > .ecu { width: max(48px, calc(72 * var(--u))); height: max(56px, calc(84 * var(--u))); }
 .gs-presentation .ecu { width: calc(34 * var(--u)); height: calc(40 * var(--u)); }
 .gs-vitrine .ecu .meuble { color: #f3e2ac; }
@@ -45,7 +47,7 @@
 .gs-vitrine:has(.gs-offres .gs-astre) > .gs-gravure > svg { transform: translateY(9%); }
 /* ceux qui s'y tiennent debout */
 .gs-bande-debout > span { position: absolute; aspect-ratio: 2 / 3; transform: translateX(-50%); }
-.gs-bande-debout > .loin { filter: brightness(.55); }
+.gs-bande-debout > .loin { filter: brightness(.75); }
 .gs-bande-debout svg.figurine { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(5 * var(--u)) #000a); }
 .gs-bande-debout svg.figurine > :not(defs, .corps, .halo) { display: none; }
 .gs-bande-debout svg.figurine > .halo { fill: #000; opacity: .6; transform: scale(.62, .42); }

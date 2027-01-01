@@ -17,6 +17,7 @@ const doc = document(
   {
     afterMonth: z.number(),
     labelNain: z.string().min(1).optional(),
+    annee: z.int().positive().optional(),
   },
   {
     labelNain: { label: 'Nom nain', hint: 'Nom du calendrier nain', texte: { regime: 'designation' } },
@@ -24,6 +25,7 @@ const doc = document(
       label: 'Mois précédent',
       hint: 'Index du mois après lequel ce jour intercalaire se place (avant le 1ᵉʳ mois = -1)',
     },
+    annee: { label: 'Année de départ', hint: 'Année impériale qu’ouvre ce jour quand l’horloge du jeu est à zéro ; sans elle, 2512' },
   },
   {
     codex: { keys: ['calendarIntercalary'] },
