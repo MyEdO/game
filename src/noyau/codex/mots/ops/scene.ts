@@ -30,7 +30,7 @@ import { exposureLevelSchema } from '../../../../data/schemas/grammaire/valeurs/
 function zoneDirigee({ metres, pendantRounds, auxRoundsAjoutes, balayage, effects }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
   const n = humanizeFormula(typeof metres === 'object' && 'sides' in metres ? { dice: metres } : metres, cat);
   return metres === 0 ? t('codex.op.zone.dirigee.surPlace') : t(ouHasard ? 'codex.op.zone.dirigee.ouHasard' : auxRoundsAjoutes ? 'codex.op.zone.dirigee.auxRoundsAjoutes' : 'codex.op.zone.dirigee', { n })
-    + (pendantRounds === undefined ? '' : t('codex.op.zone.dirigee.pendant', { n: humanizeFormula(pendantRounds, cat) })) + (balayage ? t('codex.op.zone.dirigee.balayage') : '') + (effects ? t('codex.op.zone.dirigee.effets', { effet: humanizeFlow(effects, [], cat) }) : '');
+    + (pendantRounds === undefined ? '' : t('codex.op.zone.dirigee.pendant', { n: humanizeFormula(pendantRounds, cat), compte: Number(pendantRounds) })) + (balayage ? t('codex.op.zone.dirigee.balayage') : '') + (effects ? t('codex.op.zone.dirigee.effets', { effet: humanizeFlow(effects, [], cat) }) : '');
 }
 
 /** Le temps qu'une zone change à la ronde. HEPG 46 l.135 */
@@ -61,7 +61,7 @@ function profilDInvocation(o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue)
 /** Ce qui retient une créature invoquée, et ce qui lui en coûte ou l'y ramène. */
 const laisseDite = ({ metres, autour, sursis, retour }: NonNullable<Extract<GameOp, { op: 'summon' }>['laisse']>, cat: Catalogue): string =>
   t(`codex.op.invocation.laisse.${autour}`, { n: humanizeFormula(metres, cat) })
-  + (sursis === undefined ? '' : t('codex.op.invocation.laisse.sursis', { n: humanizeFormula(sursis, cat) })) + (retour ? t('codex.op.invocation.laisse.retour') : '');
+  + (sursis === undefined ? '' : t('codex.op.invocation.laisse.sursis', { n: humanizeFormula(sursis, cat), compte: Number(sursis) })) + (retour ? t('codex.op.invocation.laisse.retour') : '');
 
 /** Le nom de ce qu'une op `summon` invoque. */
 const nomDeLInvoque = (o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue): PlayerText =>
@@ -80,13 +80,13 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
     case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : o.vers === 'objetPerdu' ? 'codex.op.reveler.direction.objetPerdu' : 'codex.op.reveler.direction');
     case 'objet': return o.champs ? o.champs.map((c) => t(c === 'fabrication' ? 'codex.op.reveler.objet.fabrication' : 'codex.op.reveler.objet.danger')).join(', ') : t('codex.op.reveler.objet');
     case 'objets': return complete(t('codex.op.reveler.objets', { ou, objets: o.cibleObjet ? mentionDeLObjetVise(o.cibleObjet, cat) : '' }),
-      (fait) => o.durationRounds !== undefined && t('codex.op.reveler.objets.duree', { fait, rounds: humanizeFormula(o.durationRounds, cat) }));
+      (fait) => o.durationRounds !== undefined && t('codex.op.reveler.objets.duree', { fait, rounds: humanizeFormula(o.durationRounds, cat), compte: Number(o.durationRounds) }));
     case 'lieux': return t('codex.op.reveler.lieux', { n, nature: libelleDeValeur(natureDesLieuxSchema, o.nature ?? 'naturels') });
     case 'parole': case 'tempetes': return t(`codex.op.reveler.${o.quoi}`);
     case 'passages': return t('codex.op.reveler.passages', { n });
     case 'mort': return o.radiusM === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n, mois: humanizeFormula(o.count ?? 1, cat) });
     case 'maladies': case 'objetsMagiques': return t(`codex.op.reveler.${o.quoi}`);
-    case 'meteo': return t('codex.op.reveler.meteo', { n: humanizeFormula(o.count ?? 1, cat) });
+    case 'meteo': return t('codex.op.reveler.meteo', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) });
     case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) });
   }
 }
@@ -122,7 +122,7 @@ export const MOTS_DE_LA_SCENE = {
     const { impact } = o;
     const collision = impact
       ? t(`codex.op.poussee.${impact.personnages ? 'collision' : 'obstacle'}${impact.damage === 'distance' ? '.distance' : ''}` as const, {
-        degats: impact.damage === 'distance' ? '' : humanizeFormula(impact.damage, cat),
+        degats: impact.damage === 'distance' ? '' : humanizeFormula(impact.damage, cat), compte: Number(impact.damage),
       }) + (impact.attaque ? t('codex.op.poussee.attaque') : '')
       : o.renverse ? t('codex.op.poussee.renverse') : '';
     if (o.versTerrain) return t('codex.op.poussee.terrain', { terrain: refLabel('terrains', o.versTerrain, undefined, cat).toLowerCase(), n: humanizeFormula(o.metres, cat) });
@@ -145,7 +145,7 @@ export const MOTS_DE_LA_SCENE = {
   deplacerLaZone: (o) => o.entendueAM !== undefined ? t('codex.op.deplacerLaZone.entendue', { n: o.entendueAM }) : t('codex.op.deplacerLaZone'),
   detournerLeSort: (o, cat) => t(`codex.op.detournerLeSort.${o.par}`, { puis: o.puis ? t('codex.op.detournerLeSort.puis', { flow: humanizeFlow(o.puis, [], cat) }) : '' }),
   retirerDuJeu: (o, cat) => t('codex.op.retirerDuJeu', {
-    terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat) }),
+    terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat), compte: Number(o.durationRounds ?? o.durationHours ?? 0) }),
     retour: (o.retour ? t('codex.op.retirerDuJeu.retour', { flow: humanizeFlow(o.retour, [], cat) }) : '') + (o.siLanceurMort ? t('codex.op.retirerDuJeu.siLanceurMort', { flow: humanizeFlow(o.siLanceurMort, [], cat) }) : ''),
   }),
   summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.dureeDouble ? t('codex.op.invocation.dureeDouble', { condition: humanizeCondition(o.dureeDouble, [], false, cat) }) : ''}${o.dansLaZone ? t('codex.op.invocation.dansLaZone', { sort: refLabel('spells', o.dansLaZone, undefined, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}${o.corps ? t('codex.op.invocation.corps') : ''}`,

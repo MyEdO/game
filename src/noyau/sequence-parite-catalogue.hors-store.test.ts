@@ -227,11 +227,6 @@ const V8C2: Site[] = [
     apres: t('dz.persists', { name: HEROS3, disease: MALADIE, days: 7 }),
   },
   {
-    site: 'disease.ts — restant d’une instance à l’échelle du jour (unité accolée)',
-    avant: `${3} j`,
-    apres: t('dz.remainDays', { n: 3 }),
-  },
-  {
     site: 'disease.ts — libellé d’étape du Test de cycle (symptôme + maladie, clé `step.*` partagée)',
     avant: `${'Fièvre'} (${MALADIE})`,
     apres: t('step.sujetPrecision', { sujet: 'Fièvre', precision: MALADIE }),
@@ -331,7 +326,7 @@ const V8C4: Site[] = [
   {
     site: 'spellRangeFormat.ts — cible en ZdE (l’ÉTENDUE est un fragment, rayon/diamètre)',
     avant: `ZdE ${'rayon'} ${6} mètres`,
-    apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6 }),
+    apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6, compte: 6 }),
   },
   {
     site: 'portFlow.ts — cale surchargée (pourcentage, palier et deux malus signés)',

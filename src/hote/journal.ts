@@ -372,7 +372,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
     case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
     case 'repartir': {
-      const objets = g.objets > 1 ? t('journal.geste.repartir.objets', { objets: enCapitale(compteEnLettres(g.objets)) }) : t('journal.geste.repartir.unObjet');
+      const objets = g.objets > 1 ? t('journal.geste.repartir.objets', { objets: enCapitale(compteEnLettres(g.objets)), compte: g.objets }) : t('journal.geste.repartir.unObjet');
       const [premier, ...autres] = g.restent;
       return autres.length ? t('journal.geste.repartir.restent', { objets, qui: listeEt(g.restent.map((r) => t('journal.geste.repartir.de', r))) })
         : premier ? t('journal.geste.repartir.reste', { objets, ...premier }) : t('journal.geste.repartir', { objets });

@@ -39,7 +39,7 @@ export const MOTS_DU_MONDE = {
   contactEvolue: (o, cat) => t(o.auHasard ? 'codex.op.contactEvolue.auHasard' : 'codex.op.contactEvolue', { lus: [
     ...(o.service === undefined ? [] : [t('codex.op.contactEvolue.service', { crans: avecSigne(o.service) })]),
     ...(o.relation === undefined ? [] : [t('codex.op.contactEvolue.relation', { crans: avecSigne(o.relation) })]),
-    ...(o.absence === undefined ? [] : [t('codex.op.contactEvolue.absence', { jours: humanizeFormula(o.absence, cat) })]),
+    ...(o.absence === undefined ? [] : [t('codex.op.contactEvolue.absence', { jours: humanizeFormula(o.absence, cat), compte: Number(o.absence) })]),
     ...(o.depart === undefined ? [] : [t(`codex.op.contactEvolue.${o.depart}`)]),
   ].join(', ') }),
   liberer: (o) => t(o.auTerme ? 'codex.op.liberer.auTerme' : 'codex.op.liberer'),
@@ -85,5 +85,5 @@ export const MOTS_DU_MONDE = {
     ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
     : o.offre !== undefined
       ? t('codex.op.marcheDuPort.offre', { enc: humanizeFormula(o.offre.enc, cat), pct: o.offre.remisePct })
-      : t('codex.op.marcheDuPort.demande', { delta: avecSigne(o.demande), n: humanizeFormula(o.jours, cat) }),
+      : t('codex.op.marcheDuPort.demande', { delta: avecSigne(o.demande), n: humanizeFormula(o.jours, cat), compte: Number(o.jours) }),
 } satisfies Partial<MotsDesOps>;

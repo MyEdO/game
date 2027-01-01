@@ -68,6 +68,19 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(textes.filter(([, texte]) => /\p{L}\((?:s|x|es|nt)\)/u.test(texte))).toEqual([]);
   });
 
+  it('aucun texte du catalogue n’écrit un genre entre parenthèses (#588)', () => {
+    expect(Object.entries(fr).filter(([, texte]) => /\p{L}\((?:e|ne|le|te|se|ve|trice)\)/u.test(texte))).toEqual([]);
+  });
+
+  it('un trou du catalogue n’est jamais suivi d’un pluriel figé : le mot s’accorde à son nombre (#588)', () => {
+    const invariables = new Set(['fois', 'mois', 'voix', 'pas', 'px', 'héros', 'acquis', 'pris', 'après', 'aux', 'dans', 'depuis', 'des', 'dès', 'désormais', 'envers', 'hors', 'les', 'mais', 'moins', 'plus', 'sans', 'sous', 'tous', 'toutes', 'vers', 'vous']);
+    const trousDeNom = new Set(['objet', 'compagnie', 'gravite', 'metier', 'oubli']);
+    const figes = ([cle, texte]: readonly [string, string]) =>
+      [...texte.matchAll(/\{(\w+)(?::[^}]*)?\}[ \u00a0]+(?:(?:PB|PA|PX|DR|Enc|m|km|min|h)[ \u00a0]+)?(\p{L}+[sx])(?![\p{L}’'])/gu)].filter(([, trou, mot]) => !trousDeNom.has(trou) && !invariables.has(mot)).map(([lu]) => `${cle} : ${lu}`);
+    expect(figes(['x', '{n} jours, {n} PB perdus, {n:autre|autres} personnes, {n} fois, {n} {n:jour|jours}'])).toEqual(['x : {n} jours', 'x : {n} PB perdus', 'x : {n:autre|autres} personnes']);
+    expect(Object.entries(fr).flatMap(figes)).toEqual([]);
+  });
+
   it('les maps de labels DÉRIVENT du catalogue (source unique, parité verbatim)', () => {
     expect(CHAR_LABELS['capacite-de-combat']).toBe(t('char.capacite-de-combat'));
     expect(CHAR_LABELS.sociabilite).toBe('Sociabilité');
@@ -116,12 +129,12 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     // @ts-expect-error — un id de Groupe n'est pas un libellé
     void t('ref.armeDuGroupeAuChoix', { groupe });
     // @ts-expect-error — des ids de Groupe ne sont pas un libellé
-    void t('eff.psychologieSocialeEnvers', { mods: 'm', groupes: groupe });
+    void t('codex.op.statut.devant', { groupes: groupe });
     // @ts-expect-error — un nom de Talent écrit en dur n'est pas un libellé
     void t('step.sansPeur', { skill: psychologyLabel(psy), talent: 'Sans Peur' });
     expect(t('op.sansPsychologieAFinir', { name: 'n', psych: psychologyLabel(psy) })).toContain(psychologyLabel(psy));
     expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe) })).toContain(groupLabel(groupe));
-    expect(t('eff.psychologieSocialeEnvers', { mods: 'm', groupes: groupesLabel([groupe]) })).toContain(groupLabel(groupe));
+    expect(t('codex.op.statut.devant', { groupes: groupesLabel([groupe]) })).toContain(groupLabel(groupe));
   });
 });
 

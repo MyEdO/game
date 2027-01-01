@@ -47,7 +47,7 @@ export const MOTS_DES_OBJETS = {
       ...(o.auChoix ? [t('codex.op.armeAugmentee.auChoix', { noms: o.auChoix.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),
       ...(o.magie ? [libelleDeValeur(magieDeLArmeSchema, o.magie)] : []),
       ...(o.matiere ? [t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, o.matiere) })] : []),
-      ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
+      ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat), compte: Number(o.damageBonus) })] : []),
       ...(o.severiteDesCritiques != null ? [t('codex.op.armeAugmentee.severite', { n: humanizeFormula(o.severiteDesCritiques, cat) })] : []),
       ...(o.allongeEnPlus ? [t('codex.op.armeAugmentee.allonge', { n: o.allongeEnPlus })] : []),
       ...(o.allongeAEgalite ? [t('codex.op.armeAugmentee.allongeAEgalite')] : []),
@@ -55,13 +55,13 @@ export const MOTS_DES_OBJETS = {
       ...retraitsDits(o, cat),
       ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
       ...(o.fragile ? [t('op.frag.fragile')] : []),
-      ...(o.exemplaires !== undefined ? [t('codex.op.armeAugmentee.nombre', { n: humanizeFormula(o.exemplaires, cat) })] : []),
+      ...(o.exemplaires !== undefined ? [t('codex.op.armeAugmentee.nombre', { n: humanizeFormula(o.exemplaires, cat), compte: Number(o.exemplaires) })] : []),
       ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
     ];
     return `${t('codex.op.armeAugmentee', { arme: o.armes ? t('codex.op.armeAugmentee.visee', { nom: o.armes.map((id) => refLabel('trappings', { id }, undefined, cat)).join(', ') }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' })}${echeance(o, cat)}`;
   },
   damageArmour: (o, cat) => o.moitie ? t('codex.op.armureEndommagee.moitie', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass!) }) : o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
-    : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat) })
+    : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat), compte: Number(o.auHasard) })
     : o.objet
     ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? o.localisation ? t('codex.op.armureEndommagee.matiere', { loc: HIT_LOCATION_LABELS[o.localisation] }) : t('codex.op.armureEndommagee')
     : t(o.localisation ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.localisation ? HIT_LOCATION_LABELS[o.localisation] : '' }),
@@ -113,7 +113,7 @@ export const MOTS_DES_OBJETS = {
     const { remove } = o;
     const retraits = [...(remove?.malediction ? [t('codex.op.qualite.retire.malediction')] : []), ...(remove?.qualities ? [t('codex.op.qualite.retire', { qualites: remove.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') })] : [])];
     if (retraits.length) return [...retraits, ...(o.qualities ? [t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') })] : [])].join(', ');
-    return o.qualities?.length ? t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.target) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) + (o.defaut ? t('codex.op.qualite.pose.defaut') : '') : t('codex.op.qualite.pose.aCacher');
+    return o.qualities?.length ? t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.target) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat), compte: Number(o.jours) })) + (o.defaut ? t('codex.op.qualite.pose.defaut') : '') : t('codex.op.qualite.pose.aCacher');
   },
   objetPerdu: (o, cat) => o.gardes ? t('codex.op.objetPerdu.gardes') : o.enEtat ? t('codex.op.objetPerdu.enEtat', { etat: refLabel('etatsDObjet', o.enEtat, undefined, cat) }) : o.cibleObjet ? t('codex.op.objetPerdu.tous', { objets: mentionDeLObjetVise(o.cibleObjet, cat) }) : o.enMetal ? t('codex.op.objetPerdu.enMetal', { defaut: refLabel('qualities', o.enMetal, undefined, cat) }) : o.aLaTire ? t('codex.op.objetPerdu.aLaTire') : o.magiques ? t(o.tirage === 'auHasard' ? 'codex.op.objetPerdu.magiques.auHasard' : o.tirage === 'auChoix' ? 'codex.op.objetPerdu.magiques.auChoix' : 'codex.op.objetPerdu.magiques.plusPrecieux') : t(o.encMax === undefined ? `codex.op.objetPerdu.${o.tirage}` : 'codex.op.objetPerdu.leger', { enc: o.encGarde ?? o.encMax ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '', valeur: o.valeurMin ? formatMoney(fromBrass(o.valeurMin)) : '' }),
 } satisfies Partial<MotsDesOps>;

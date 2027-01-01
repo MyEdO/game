@@ -39,7 +39,7 @@ export const edition = {
   'bati.signalement.local-sans-piece': 'Le local « {local} » n’a aucune pièce.',
   'bati.signalement.local-traverse': 'Le local « {local} » ne s’atteint qu’en traversant celui d’un autre : {pieces}.',
   'bati.signalement.niveau-sans-piece': 'Le niveau {niveau} de l’emprise « {emprise} » n’a aucune pièce.',
-  'bati.signalement.sol-sans-piece': 'Au niveau {niveau}, {aire} mètres carrés de sol ne sont à aucune pièce.',
+  'bati.signalement.sol-sans-piece': 'Au niveau {niveau}, {aire} {aire:mètre carré de sol n’est|mètres carrés de sol ne sont} à aucune pièce.',
   'bati.signalement.comble-sans-escalier': 'Aucun escalier n’atteint le comble : tracez une volée.',
   'bati.signalement.ajouts-chez-le-voisin': 'Dans « {voisin} », où personne ne les voit : {rangs}. Retirez-les ou changez-les de côté.',
   'bati.signalement.meuble-chez-le-voisin': '« {meuble} », posé dehors, loge dans « {voisin} » : retirez-le ou déplacez-le.',

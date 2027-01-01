@@ -2,8 +2,8 @@
 import type { Formula, ResolveWindow } from '../../../engine/ops/formules';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { type MsgKey, deElide, t } from '../../../i18n';
-import { humanizeFormula, humanizeQuantite, plural } from './nombres';
+import { deElide, t } from '../../../i18n';
+import { humanizeFormula, humanizeQuantite } from './nombres';
 import { type EnvironnementDeScene, contexteDeTestSchema, environnementDeSceneSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { matiereDObjetSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -21,8 +21,8 @@ import { sourceNommee, stateItal } from './noms';
  *  contexte). */
 export function dureePropre(o: { durationRounds?: Formula; durationMinutes?: Formula; durationHours?: Formula; durationDays?: Formula; jusquALAube?: true }, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   if (o.jusquALAube) return t('codex.jusquALAube');
-  const echelle = (f: Formula | undefined, un: MsgKey, plusieurs: MsgKey) => (f != null ? `${humanizeFormula(f, cat)} ${plural(f, t(un), t(plusieurs))}` : undefined);
-  return echelle(o.durationRounds, 'codex.unite.round', 'codex.unite.rounds') ?? echelle(o.durationMinutes, 'codex.unite.minute', 'codex.unite.minutes') ?? echelle(o.durationHours, 'codex.unite.heure', 'codex.unite.heures') ?? echelle(o.durationDays, 'codex.unite.jour', 'codex.unite.jours');
+  const echelle = (f: Formula | undefined, unite: 'rounds' | 'minutes' | 'heures' | 'jours') => (f != null ? t(`codex.duree.${unite}`, { n: humanizeFormula(f, cat), compte: Number(f) }) : undefined);
+  return echelle(o.durationRounds, 'rounds') ?? echelle(o.durationMinutes, 'minutes') ?? echelle(o.durationHours, 'heures') ?? echelle(o.durationDays, 'jours');
 }
 
 /** PLANCHER d'un `charMod` (EDO 82 l.21) : « min 10 », `undefined` sans plancher. */
@@ -67,10 +67,10 @@ export function humanizeResolveWindow(w: ResolveWindow | undefined, cat: Catalog
   if (w.echelle === 'rounds') {
     return w.left === 1
       ? t('codex.fenetre.finDuRound')
-      : t('codex.fenetre.suspend', { valeur: humanizeFormula(w.left, cat), unite: plural(w.left, t('codex.unite.round'), t('codex.unite.rounds')) });
+      : t('codex.fenetre.suspend', { duree: t('codex.duree.rounds', { n: humanizeFormula(w.left, cat), compte: Number(w.left) }) });
   }
   const { valeur, note } = humanizeQuantite(w.minutes, cat);
-  return `${t('codex.fenetre.suspend', { valeur, unite: plural(w.minutes, t('codex.unite.minute'), t('codex.unite.minutes')) })}${note}`;
+  return `${t('codex.fenetre.suspend', { duree: t('codex.duree.minutes', { n: valeur, compte: Number(w.minutes) }) })}${note}`;
 }
 
 /** La cible qu'exige un passif d'arme, vide pour toute cible (`viseParLePassif`). */

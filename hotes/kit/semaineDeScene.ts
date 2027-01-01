@@ -112,7 +112,7 @@ function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote):
 }
 
 /** Combien sont prêts à se battre, sur combien ; vide quand tous le sont. */
-export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${prets} sur ${membres} prêt${prets > 1 ? 's' : ''} à se battre`);
+export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${pluriel(prets, 'prêt', `${prets} sur ${membres}`)} à se battre`);
 
 export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const { titre, dates, vivres, argent, cout, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
