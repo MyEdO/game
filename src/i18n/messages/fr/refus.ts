@@ -1103,7 +1103,7 @@ export const refus = {
   'refus.domaineNonOffert': 'Ce Domaine n’est pas offert à ce lancement.',
   'refus.axeFerme': 'Ce Sort ne s’étend pas sur cet axe.',
   'refus.aucunPasARendre': 'Aucun pas à rendre sur cet axe.',
-  'refus.surincantationExclusive': 'Cette option prend la place de toute autre Surincantation.',
+  'refus.surincantationExclusive': 'Cette option ne se cumule pas avec une autre déjà prise.',
   'refus.surincantationEpuisee': 'Plus aucun DR excédentaire à allouer.',
   'refus.horsCranDOption': 'L’option du Sort ne s’achète pas à ce nombre de DR.',
   'refus.conditionDOptionNonTenue': 'Condition non tenue par le lanceur : {condition}.',

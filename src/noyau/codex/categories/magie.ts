@@ -53,6 +53,7 @@ import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
+import { presagesDuSort } from '../../../engine/optionsDuLancement';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -419,7 +420,7 @@ export const CATEGORIES_MAGIE = {
         spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         spellFlowSection(s.echec, ETATS_DU_CODEX, tr('codex.fiche.effetsDeLEchec'), cat),
         ...sectionsDesFlows(fichierSorts, s, ['ritual', 'target'], cat),
-        surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
+        surincantationSection([...(s.surincantation ?? []), ...(presagesDuSort(s.id, cat)?.groupes ?? [])], ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
     }, cat);

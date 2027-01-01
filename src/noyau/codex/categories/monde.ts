@@ -67,7 +67,7 @@ import { harvestDangerSchema, harvestRaritySchema, trappingCategorieSchema } fro
 import { garanti } from '../../../lib/garanti';
 import { attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import { procedureDeVoieSchema } from '../../../data/schemas/defs/voyage/voies-de-deplacement';
-import { effectsSection, passiveSection } from '../describe';
+import { effectsSection, passiveSection, surincantationSection } from '../describe';
 import { metierDAcheteurSchema, qualitesMinimalesSchema, uniteAchetableSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
 import { file as fichierMarchands } from '../../../data/schemas/defs/commerce/merchants';
 import { rangeesDeQualites } from './equipement';
@@ -762,6 +762,7 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
+        surincantationSection(r.surincantationDesSorts?.groupes, [], cat),
         ...sectionsDesFlows(fichierRegles, r, ['geste', 'faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
       return depuisEnveloppe(r, sections(...blocs).length ? { sections: () => sections(...blocs) } : undefined, cat);

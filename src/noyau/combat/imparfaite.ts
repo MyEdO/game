@@ -18,6 +18,9 @@ import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
+import { presagesDuSort } from '../../engine/optionsDuLancement';
+import { jouerDesOps } from '../effets/ops';
+import { actorIn } from '../monde/combatants';
 import { hebergerLesCibles } from '../combatPlacement';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../engine/ops/formules';
@@ -246,11 +249,15 @@ export function rangeeReduite(caster: Combatant, ctx: PendingMiscastStep, table:
  * Imparfaite » (`noyau/codex/triggerLabels.ts`), et ses consommateurs (hooks de machinerie +
  * `effects` de donnée) réagissent à l'ÉVÉNEMENT, pas à chaque lancer d'une cascade de relances.
  * D'où l'émission au site d'`applyMiscast` et NON dans le dénouement : sous l'option « Dés fixés »,
- * une Multiplication d'infortune dénoue DEUX fois et sur-déclencherait. Inerte sans donnée.
+ * une Multiplication d'infortune dénoue DEUX fois et sur-déclencherait. Inerte sans donnée. Un Sort de présage y attache un
+ * symbole inversé à ses cibles (`presagesDuSort`). VDM 19 l.75
  */
-export function emitMiscastTriggered(get: Get, set: SetFn, caster: Combatant, sort: string | undefined): EntreeDuJournal[] {
+export function emitMiscastTriggered(get: Get, set: SetFn, caster: Combatant, { sort, targetIds }: Pick<PendingMiscastStep, 'sort' | 'targetIds'>): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   emitCombatEvent('onMiscast', { get, set, battle: get().battle, self: caster, ...(sort === undefined ? {} : { triggerCtx: { sortLance: { id: sort } } }), sink: (entree) => lines.push(entree) });
+  const presage = sort === undefined ? undefined : presagesDuSort(sort, get().catalogue)?.imparfaite;
+  if (presage) for (const cible of targetIds?.length ? targetIds.flatMap((id) => actorIn(get(), id) ?? []) : [caster])
+    lines.push(...jouerDesOps(get, set, cible, presage, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, source: { kind: 'sort', id: sort! }, catalogue: get().catalogue }));
   return lines;
 }
 

@@ -2999,7 +2999,7 @@
     },
     "surincantation": [
       {
-        "exclusif": true,
+        "exclusif": "lancer",
         "options": [
           {
             "id": "chance-du-chaman",

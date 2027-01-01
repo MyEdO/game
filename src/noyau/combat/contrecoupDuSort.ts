@@ -146,7 +146,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     }));
     return { lignes, issue: 'aDecider' };
   }
-  if (ctx.sortSubi) return { lignes: [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort), ...lancerLeSortGaranti(get, set, caster, caster, ctx.sortSubi.id)], issue: 'subie' };
+  if (ctx.sortSubi) return { lignes: [...lignes, ...emitMiscastTriggered(get, set, caster, ctx), ...lancerLeSortGaranti(get, set, caster, caster, ctx.sortSubi.id)], issue: 'subie' };
   // Le tirage de la table est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun effet n'est
   // appliqué avant que le DERNIER dé ne tombe (relances comprises), et il tombe au RANG de l'étape.
   // Ce qu'il advient de l'étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le
@@ -159,7 +159,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
   // tient dans UNE séquence. Hors combat, une séquence d'un autre `purpose` en vol est donc PARQUÉE
   // puis reprise — doctrine du slot, jamais un écrasement.
   pushStep(set, (index) => etapeDImparfaite(get, caster, miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`, get().catalogue)), 'combat');
-  return { lignes: severity === 'complication' || severity === 'grimoire' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
+  return { lignes: severity === 'complication' || severity === 'grimoire' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
 /** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : ops immédiats et expiation

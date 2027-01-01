@@ -78,7 +78,7 @@ import {
 import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice, MissileResult, SpellLike, SortNomme } from '../../engine/magic';
 import type { OvercastAxis } from '../../engine/overcast';
 import { cransDOption, drRestantsDeSurincantation, jetsSurLeTableauPermis, overcastSourceOf, SANS_SURINCANTATION } from '../../engine/overcast';
-import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
+import { exclusionRompue, groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { ObjetVise } from '../../engine/items/usure';
 import { caseDuRegard } from '../visionState';
@@ -1213,10 +1213,10 @@ export function aiOvercastPlan(
   };
   let prises: OptionDuLancement[] = [];
   for (;;) {
-    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && !g.exclusif).flatMap((g) => g.options)
+    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && g.exclusif !== 'lancer').flatMap((g) => g.options)
       .filter((o) => nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
-      .filter(({ avec }) => survitAuPrix(avec) && !optionsEnTrop(avec, sousOptions(avec).effects, spell.effects));
+      .filter(({ avec }) => survitAuPrix(avec) && !exclusionRompue(groupes, clesDe(avec)) && !optionsEnTrop(avec, sousOptions(avec).effects, spell.effects));
     if (!payables.length) break;
     const acquis = valeur(prises);
     const gains = payables.map(({ dr, avec }) => ({ avec, parDR: (valeur(avec) - acquis) / Math.max(1, dr) })).filter((g) => g.parDR > 0);
@@ -1249,7 +1249,7 @@ export function aiOvercastPlan(
   const autre = plan.extras.length || option || damage || duration;
   // TT 11 l.124
   const exclusive = autre || prises.length ? undefined
-    : groupes.filter((g) => g.ouvert && g.exclusif).flatMap((g) => g.options).find((o) => o.dr <= surplus && survitAuPrix([o]));
+    : groupes.filter((g) => g.ouvert && g.exclusif === 'lancer').flatMap((g) => g.options).find((o) => o.dr <= surplus && survitAuPrix([o]));
   if (exclusive) prises = [exclusive];
   const options = prises.length ? { optionsDeSurincantation: clesDe(prises) } : {};
   if (!autre) return options;
