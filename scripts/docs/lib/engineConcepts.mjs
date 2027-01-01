@@ -190,6 +190,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/magic.ts', 'Magie : incantation, sorts'],
   ['src/engine/politiqueDIncantation.ts', "Magie : règles d'incantation de l'édition (Focalisation, Imparfaite, interruption)"],
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
+  ['src/engine/recitAuLieu.ts', "Test d'un récit ou d'une dissipation modifié par son lieu"],
   ['src/engine/magieDesObjets.ts', 'Magie des objets : éveil, sommeil, entretien et échéance'],
   ['src/engine/marqueursNarratifs.ts', 'Marqueurs narratifs hors du chapitre des États : Pétrifié'],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
