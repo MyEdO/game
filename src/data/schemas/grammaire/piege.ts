@@ -1,13 +1,14 @@
-/** Les pièges qu'un piégeur pose, ce qui les fait voir, ce qu'ils font et ce qui les désarme. CRB 027 l.97-180 */
+/** Les pièges qu'un piégeur pose, ce qui les fait voir, ce qu'ils font et ce qui les désarme. CRB 027 l.100-180 */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { opsExecutees } from './mecanique/opsExecutees';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
+import { bandeDeDR } from './valeurs/plages';
 import { maisonSchema } from './valeurs/source';
 
-/** Une sorte de piège. CRB 027 l.147-155 */
+/** Une sorte de piège. CRB 027 l.152-160 */
 const sorteDePiegeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
@@ -32,15 +33,15 @@ const sorteDePiegeSchema = nommerChamps(z.strictObject({
   poids: { label: 'Préférence', hint: 'Le poids de ce piège quand le jeu choisit pour une bande' },
 });
 
-/** La Difficulté de repérer un piège posé à partir de `dr`. CRB 027 l.168-173 */
-const reperageSchema = nommerChamps(z.strictObject({ dr: z.number().int().min(0), difficulty: difficultySchema }), {
-  dr: { label: 'DR de la pose', hint: 'À partir duquel la rangée se lit' }, difficulty: { label: 'Difficulté de le repérer' },
+/** La Difficulté de repérer un piège posé à partir de `drMin`. CRB 027 l.171-180 */
+const reperageSchema = nommerChamps(z.strictObject({ drMin: bandeDeDR.drMin, difficulty: difficultySchema }), {
+  drMin: { label: 'DR de la pose', hint: 'À partir duquel la rangée se lit' }, difficulty: { label: 'Difficulté de le repérer' },
 });
 
 export const piegesSchema = nommerChamps(z.strictObject({
   pose: ref('skill'),
   reperer: ref('skill'),
-  reperage: z.array(reperageSchema).min(1).refine((t) => t.every((r, i) => !i || r.dr < t[i - 1].dr) && t[t.length - 1].dr === 0, 'les rangées vont du plus haut DR à 0.'),
+  reperage: z.array(reperageSchema).min(1).refine((t) => t.every(({ drMin = 0 }, i) => drMin >= 0 && (!i || drMin < (t[i - 1].drMin ?? 0))) && !t[t.length - 1].drMin, 'les rangées vont du plus haut DR à 0.'),
   fouilleM: z.number().positive(),
   crans: z.number().int().positive(),
   declenche: opsExecutees(),

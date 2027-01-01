@@ -47,7 +47,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   // ── LES PORTÉES de règle chiffrées en mètres
   { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
   { fichier: 'noyau/combat/environnement.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
-  { fichier: 'noyau/pieges.ts', texte: 'const rayon = regle.fouilleM / sceneMetresPerTile(scene);', role: 'PORTÉE de la fouille d’un piège (m, `regleDesPieges`, CRB 027 l.117-129) → cases' },
+  { fichier: 'noyau/pieges.ts', texte: 'const rayon = regle.fouilleM / sceneMetresPerTile(scene);', role: 'PORTÉE de la fouille d’un piège (m, `regleDesPieges`, CRB 027 l.126-138) → cases' },
   { fichier: 'noyau/visionState.ts', texte: 'const pas = metres / sceneMetresPerTile(scene);', role: 'PORTÉE d’un regard posé hors du porteur (m, `regardDepuis`) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 

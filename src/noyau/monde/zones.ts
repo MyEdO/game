@@ -93,7 +93,7 @@ export interface BattleZone {
   /** Le gabarit que ses cases prennent où qu'on la pose, d'une zone posée au combat. LDB 47 l.28 */
   forme?: FormeDeZdE;
   /** Le piège qu'elle est : sa sorte, qui l'a posé et pour quel camp, ce qu'il faut pour le voir, les camps qui le connaissent et s'en gardent (`piegeConnuDe`), et l'objet qu'il tient.
-   *  CRB 027 l.97-180 */
+   *  CRB 027 l.100-180 */
   piege?: { sorte: string; poseur: string; camp: Camp; reperage: Difficulty; connus: Camp[]; objet?: ItemInstance };
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
@@ -856,7 +856,7 @@ export type PriseDeZone = {
   sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
-/** La zone `z` est-elle un piège que connaît le camp `camp` : il s'en garde. CRB 027 l.123 */
+/** La zone `z` est-elle un piège que connaît le camp `camp` : il s'en garde. CRB 027 l.134 */
 export const piegeConnuDe = (z: Pick<BattleZone, 'piege'>, camp: Camp): boolean => !!z.piege?.connus.includes(camp);
 
 /** Traversée : ce que la zone `z` fait à `mover` dont le `corps` la traverse par son CHEMIN (`zoneTraversee`), ou en franchit le bord

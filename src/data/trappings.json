@@ -571,7 +571,6 @@
     "label": "Bouclier",
     "icon": "objet/bouclier",
     "accord": "masculin",
-    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -656,7 +655,6 @@
     "label": "Bouclier (Grand)",
     "icon": "objet/bouclier",
     "accord": "masculin",
-    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -740,7 +738,6 @@
     "label": "Bouclier (Targe)",
     "icon": "objet/bouclier",
     "accord": "masculin",
-    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -6585,9 +6582,8 @@
     "type": "trappings",
     "label": "Calotte de cuir",
     "accord": "feminin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "cuir-souple"
     },
@@ -7010,9 +7006,8 @@
     "type": "trappings",
     "label": "Coiffe de mailles",
     "accord": "feminin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "mailles"
     },
@@ -7233,9 +7228,8 @@
     "type": "trappings",
     "label": "Heaume",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -7322,9 +7316,8 @@
     "type": "trappings",
     "label": "Heaume ouvert",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -7666,9 +7659,8 @@
     "type": "trappings",
     "label": "Camail",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "doublure"
     },
@@ -7782,9 +7774,8 @@
     "type": "trappings",
     "label": "Bassinet",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -7852,9 +7843,8 @@
     "type": "trappings",
     "label": "Armet",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -7955,9 +7945,8 @@
     "type": "trappings",
     "label": "Salade",
     "accord": "feminin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -26202,7 +26191,6 @@
     "label": "Bouclier de jezaïl",
     "icon": "objet/bouclier",
     "accord": "masculin",
-    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -53364,9 +53352,8 @@
     "type": "trappings",
     "label": "Coiffe de maille silencieuse",
     "accord": "feminin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "mailles"
     },
@@ -53494,9 +53481,8 @@
     "type": "trappings",
     "label": "Heaume ouvert en gromril",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -53658,9 +53644,8 @@
     "type": "trappings",
     "label": "Heaume en gromril",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -55896,9 +55881,8 @@
     "type": "trappings",
     "label": "Heaume de mineur",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -58003,9 +57987,8 @@
     "type": "trappings",
     "label": "Heaume ouvert en ithilmar",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -58061,9 +58044,8 @@
     "type": "trappings",
     "label": "Heaume ouvert draconique",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -58343,9 +58325,8 @@
     "type": "trappings",
     "label": "Heaume en ithilmar",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -58404,9 +58385,8 @@
     "type": "trappings",
     "label": "Heaume draconique",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -58465,9 +58445,8 @@
     "type": "trappings",
     "label": "Heaume ithiltaen",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },
@@ -59796,9 +59775,8 @@
     "type": "trappings",
     "label": "Heaume elfe noir à visière",
     "accord": "masculin",
-    "icon": "objet/casque",
-    "categorie": "armor",
     "icon": "objet/heaume",
+    "categorie": "armor",
     "subType": {
       "id": "plate"
     },

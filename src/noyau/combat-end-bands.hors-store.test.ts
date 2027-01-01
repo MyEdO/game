@@ -149,7 +149,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.5
     if (issue === 'arrete') {
       expect([bandesEnJeu.flatMap((st) => st.participants!.filter((r) => !r.result)), willAutoResolve(g())]).toEqual([[], false]);
       expect(jetsEnVue(g()).flatMap((j) => j.lignes).length, 'un seul écran, une ligne par Test').toBe(bandesEnJeu.flatMap((st) => st.participants!).length);
-      g().jetValider('cascade');
+      draineEtapes(g);
       banc.jusquA(() => false);
     }
     expect([g().pendingCascade, g().party.map((h) => h.diseases?.length)]).toEqual([null, [1, 1]]);

@@ -1,7 +1,7 @@
 /**
  * LES PIÈGES D'UNE BATAILLE : au déploiement, chaque piégeur d'un camp qui en a eu le temps (`ScenarioEnBataille.pieges`) en pose un sur le plateau, hors du bord
  * adverse, à l'insu des autres camps ; au combat, qui le traverse l'aperçoit ou le déclenche (`traverserUnPiege`), et l'on peut les chercher et les désarmer.
- * CRB 027 l.97-180 ; MyEdO/game#8113
+ * CRB 027 l.100-180 ; MyEdO/game#8113
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Pieges, SorteDePiege } from '../data/schemas/grammaire/piege';
@@ -52,7 +52,7 @@ import type { PoseDePiege } from './etatDeBataille';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** La règle des pièges du catalogue `cat` ; `undefined` : il n'en a pas. CRB 027 l.97-180 */
+/** La règle des pièges du catalogue `cat` ; `undefined` : il n'en a pas. CRB 027 l.100-180 */
 const regleDesPieges = (cat: Catalogue): Pieges | undefined => entreeDe('regles', 'pieges', cat)?.pieges;
 
 /** L'objet que `c` laisse au piège `sorte` : son piège, ou une lame qu'il ne tient pas ; `null` : il n'en a pas, `undefined` : il n'en faut pas. */
@@ -115,7 +115,7 @@ export function casesDuPiege(s: EnJeu, id: string, sorteId: string): Pt[] {
 }
 
 /** `id` tente son Test de Piégeage pour le piège `sorte` en `p` : réussi, le piège est au plateau, avec ce qu'il y laisse, connu de son seul camp ; Maladresse, il en
- *  pâtit. CRB 027 l.101-113, l.147-155 */
+ *  pâtit. CRB 027 l.102-104, l.152-160 */
 function tenterLaPose(get: Get, set: SetFn, id: string, sorte: SorteDePiege, p: Pt): void {
   const { catalogue: cat, battle } = get(), regle = garanti(regleDesPieges(cat), id, 'règle des pièges');
   const poseur = garanti(inBattleId(battle, id), id, 'piégeur'), { jet, cible } = enSecret(poseur, { skill: regle.pose }, sorte.difficulty, cat);
@@ -146,7 +146,7 @@ function tenterLaPose(get: Get, set: SetFn, id: string, sorte: SorteDePiege, p: 
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Les Dégâts imprimés de la lame `objet`, sans la Force de qui la tient. CRB 027 l.155 */
+/** Les Dégâts imprimés de la lame `objet`, sans la Force de qui la tient. CRB 027 l.160 */
 function degatsDeLaLame(objet: ItemInstance, cat: Catalogue): number {
   const { damage } = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return 'flat' in damage ? damage.flat : 0;
@@ -196,7 +196,7 @@ function gesteDePiege(id: string, label: string, test: Extract<Flow, { kind: 'te
   } };
 }
 
-/** Les gestes de `c` sur les pièges : chercher ceux que le camp d'en face a pu poser, désarmer chacun de ceux qu'il connaît à son contact, avec Avantage sur le sien. CRB 027 l.117-129 */
+/** Les gestes de `c` sur les pièges : chercher ceux que le camp d'en face a pu poser, désarmer chacun de ceux qu'il connaît à son contact, avec Avantage sur le sien. CRB 027 l.126-138 */
 export function gestesDesPieges(s: Pick<Jeu, 'battle' | 'scene'>, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const regle = regleDesPieges(cat), { battle, scene } = s;
   if (!regle || !battle || !c.pos) return [];
@@ -219,7 +219,7 @@ function leverLePiege(get: Get, set: SetFn, z: BattleZone): void {
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Le crochet d'`applyOps` qui JOUE l'op `piegeAlentour` (`OpsCtx.onPiegeAlentour`). CRB 027 l.117-129 */
+/** Le crochet d'`applyOps` qui JOUE l'op `piegeAlentour` (`OpsCtx.onPiegeAlentour`). CRB 027 l.126-138 */
 export function crochetDesPieges(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPiegeAlentour'>> {
   return {
     onPiegeAlentour: (op, cible, { issue }) => {
