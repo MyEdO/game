@@ -85,7 +85,8 @@ noeuds._getMemoizedQueries = function () {
 noeuds._invalidateCaches = function () {
   if (!sansEffet) {
     mutations += 1;
-    for (let n: Noeud | null = this; n; n = n.parentNode) n.mutationDesClasses = mutations;
+    this.mutationDesClasses = mutations;
+    for (let n = this.parentNode; n; n = n.parentNode) n.mutationDesClasses = mutations;
   }
   sansEffet = false;
   invalider.call(this);
