@@ -35,7 +35,7 @@ afterAll(() => rmSync(dossier, { recursive: true, force: true }));
 
 describe('le serveur MCP de l’hôte texte', () => {
   it('trois outils ; une suite de gestes s’écrit ; un second serveur attend la main, puis rejoue la même vue', { timeout: 240_000 }, async () => {
-    const premier = await serveur();
+    const [premier, second] = await Promise.all([serveur(), serveur()]);
     try {
       expect((await premier.listTools()).tools.map((t) => t.name).sort()).toEqual(['jouer', 'lire', 'nouvelle']);
       expect(premier.getInstructions()).toMatch(/\.hote-texte\/<nom>\.jsonl/);
@@ -49,25 +49,20 @@ describe('le serveur MCP de l’hôte texte', () => {
       expect(horsSchema.isError).toBe(true);
       expect(horsSchema.content[0].text).toMatch(/Input validation error/);
 
-      const second = await serveur();
-      try {
-        const tenue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
-        expect(tenue.isError).toBe(true);
-        expect(tenue.content[0].text).toMatch(/^erreur permission : la partie combat est tenue par le processus \d+/);
-        const vuePremier = await appeler(premier, 'lire', { quoi: 'vue' });
-        await premier.close();
-        const vue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
-        expect(vue.isError, vue.content[0].text).toBeFalsy();
-        expect(vue.content[0].text, 'deux rejeux, deux vues').toBe(vuePremier.content[0].text);
-        expect(vue.structuredContent, 'le texte seul porte la réponse').toBeUndefined();
-        expect(vue.content[0].text, 'le second serveur ne voit pas l’intention armée').toMatch(/intention armée : mouvement/);
-        // Les tours de l'IA du Round 1 ne se jouent que par la reprise des jetons : sans elle, aucun Round 2.
-        expect(vue.content[0].text, 'les jetons ne sont pas repris : le combat n’a pas avancé').toMatch(/^R2 /);
-      } finally {
-        await second.close();
-      }
-    } finally {
+      const tenue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
+      expect(tenue.isError).toBe(true);
+      expect(tenue.content[0].text).toMatch(/^erreur permission : la partie combat est tenue par le processus \d+/);
+      const vuePremier = await appeler(premier, 'lire', { quoi: 'vue' });
       await premier.close();
+      const vue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
+      expect(vue.isError, vue.content[0].text).toBeFalsy();
+      expect(vue.content[0].text, 'deux rejeux, deux vues').toBe(vuePremier.content[0].text);
+      expect(vue.structuredContent, 'le texte seul porte la réponse').toBeUndefined();
+      expect(vue.content[0].text, 'le second serveur ne voit pas l’intention armée').toMatch(/intention armée : mouvement/);
+      // Les tours de l'IA du Round 1 ne se jouent que par la reprise des jetons : sans elle, aucun Round 2.
+      expect(vue.content[0].text, 'les jetons ne sont pas repris : le combat n’a pas avancé').toMatch(/^R2 /);
+    } finally {
+      await Promise.all([premier.close(), second.close()]);
     }
   });
 });
