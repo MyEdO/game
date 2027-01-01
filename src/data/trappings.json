@@ -13006,6 +13006,81 @@
     }
   },
   {
+    "id": "moule-a-sous",
+    "type": "trappings",
+    "label": "Moule à sous",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le livre fait graver ce moule par le faussaire, sans prix ni Encombrement : il ne se vend pas et tient dans une poche.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.83"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "moule-a-pistoles",
+    "type": "trappings",
+    "label": "Moule à pistoles",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le livre fait graver ce moule par le faussaire, sans prix ni Encombrement : il ne se vend pas et tient dans une poche.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.83"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "moule-a-couronnes",
+    "type": "trappings",
+    "label": "Moule à couronnes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le livre fait graver ce moule par le faussaire, sans prix ni Encombrement : il ne se vend pas et tient dans une poche.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.83"
+    },
+    "matiere": "metal"
+  },
+  {
     "id": "eprouvettes",
     "type": "trappings",
     "label": "Éprouvettes",
