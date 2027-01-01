@@ -58,11 +58,6 @@ export const aPrendre = (c: Pick<Choix, 'page'>): APrendre | null => {
   return j?.max ? { reste: j.courant, quota: j.max } : null;
 };
 
-/** La carte d'une seule valeur, qui ouvre son écran. */
-export const carteDeLaValeur = (v: Presentee, regarder: Allees['regarder'], d: DessinsDeLHote): string => carteDeScene({
-  nom: v.presentation.nom, gravure: gravureDe(v.presentation), dit: texte(v.presentation, 'propos'), tenue: v.presse, designe: designe('bouton', v.id), attrs: regarder(v), fermee: v.refus,
-}, d);
-
 /** La carte qui ouvre l'écran des valeurs `sorte` : celle que le personnage a prise, sinon la question qu'elles posent ; où il en prend plusieurs (`plusieurs`), celles qu'il a retenues. */
 export function carteDuChoix(sorte: readonly Presentee[], regarder: Allees['regarder'], d: DessinsDeLHote, plusieurs: APrendre | null = null): string {
   if (plusieurs) {
