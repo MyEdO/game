@@ -83,6 +83,7 @@ import {
 } from '../engine/tests';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { IdDeVoie } from './designations';
 import {
   cleDuTeste,
@@ -476,8 +477,8 @@ export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'd
 }
 
 /** Les champs `cles` que `spec` porte, les vides écartés. */
-const champsPortes = <S extends object, K extends keyof S>(spec: S, ...cles: readonly K[]): Partial<Pick<S, K>> =>
-  Object.fromEntries(cles.filter((k) => spec[k]).map((k) => [k, spec[k]])) as Partial<Pick<S, K>>;
+const champsPortes = <S extends object, K extends keyof S & string>(spec: S, ...cles: readonly K[]): Partial<Pick<S, K>> =>
+  tableTotale(cles.filter((k) => spec[k]), (k) => spec[k]) as Partial<Pick<S, K>>;
 
 /**
  * CONSTRUCTEUR DE BANDE (#1262) — UNE fenêtre, une RANGÉE par porteur, et la POSSESSION posée ICI.

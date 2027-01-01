@@ -1,11 +1,13 @@
 /**
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
- * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`).
+ * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`), et
+ * les règles chiffrées de tout déplacement, que la suite remplace par leur id (`REGLES_DU_BANC`).
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef } from '../grammaire/valeurs/prose';
 import type { SourceRef } from '../grammaire/valeurs/source';
+import { REGLES_DU_BANC } from '../../../engine/reglesDuBanc.testkit';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
@@ -19,8 +21,9 @@ export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition
   & { readonly regles?: Composition['regles']; readonly coeur?: Composition['coeur']; readonly composition?: never };
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
-  const { regles = {}, coeur, ...documents } = livre;
-  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents }, { regles, ...(coeur ? { coeur } : {}) });
+  const { regles = {}, coeur, 'regles.json': declarees = [], ...documents } = livre;
+  const duBanc = REGLES_DU_BANC.filter((r) => !declarees.some((d) => d.id === r.id));
+  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents, 'regles.json': [...declarees, ...duBanc] }, { regles, ...(coeur ? { coeur } : {}) });
 }
 
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`), ses règles et son cœur, à étendre en un

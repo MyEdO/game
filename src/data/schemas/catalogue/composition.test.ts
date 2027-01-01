@@ -25,8 +25,11 @@ const SPECIALISATION = 'specialisation-de-la-composition';
 const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée', source: SOURCE };
 const TAILLES = { ...TAILLES_DU_BANC, source: SOURCE };
 
+/** La bibliothèque des seuls documents de `livre`, sans les règles du banc. */
+const bibliotheque = (livre: LivreDeTest) => ({ ...bibliothequeDe(catalogueDeTest(livre)), 'regles.json': [] });
+
 /** La bibliothèque des documents du livre de test. */
-const BIB = bibliothequeDe(catalogueDeTest({
+const BIB = bibliotheque({
   'sizes.json': TAILLES,
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', langue: null, folder: null }],
   'races.json': [documentDeRaceDeTest('humain', SOURCE)],
@@ -45,7 +48,7 @@ const BIB = bibliothequeDe(catalogueDeTest({
     qualities: [], price: null, source: SOURCE,
     variants: [{ when: { rule: REGLE }, availability: 'rare' }],
   }],
-}));
+});
 
 /** Le catalogue de `regles` et `modifications` sur la bibliothèque du livre de test, qui doit être accepté. */
 function composee(modifications: Modifications, regles: Catalogue['composition']['regles'] = {}, bib = BIB): Catalogue {
@@ -74,7 +77,7 @@ describe('composerLaComposition — une modification remplace des champs sur l�
 });
 
 /** La bibliothèque du livre de test, une compétence à spécialisations et une espèce qui en lit une. */
-const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
+const BIB_A_LECTEUR = { ...BIB, ...bibliotheque({
   'skills.json': [{
     id: COMPETENCE, type: 'skills', label: 'Compétence de la composition', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test',
     specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition', source: SOURCE }, GARDEE], source: SOURCE,
@@ -90,7 +93,7 @@ const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
     baseChar: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0,
       dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   }],
-})) };
+}) };
 
 describe('remplacerLesChamps — un texte demandé à la lecture ne se lit pas à la composition (#7810)', () => {
   it('l’accesseur passe à la copie, la variante et la modification comprises ; un champ nul de la variante se retire', () => {
@@ -199,7 +202,7 @@ const espece = (id: string, source: SourceRef) => ({
 
 /** La bibliothèque d'un jeu à livre : celle du livre de test, une colonne de carrières, une espèce, une créature de cette
  *  espèce et une carrière. */
-const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
+const BASE_DU_PROJET = { ...BIB, ...bibliotheque({
   'sizes.json': TAILLES,
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
@@ -212,7 +215,7 @@ const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
   'species.json': [espece(ESPECE_DE_BASE, SOURCE)],
   'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe de la composition', desc: 'Classe de test.', source: SOURCE, trappings: [] }],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de la composition', desc: 'Carrière de test.', source: SOURCE, class: { id: CLASSE } }],
-})) };
+}) };
 
 /** Le livre d'un projet : son entrée `books`, et une espèce jouable sous les deux procédures, tirée du bestiaire. */
 const LIVRE_DU_JEU: Livre = {

@@ -1523,7 +1523,7 @@ export function meilleureOption<O>(caster: Combatant, options: readonly O[], flo
 }
 
 /** L'option que l'automate prend parmi les `payables` d'un choix joué sur `cible` : d'un sort, d'une Prière ou d'une action, celle qui vaut le plus (`meilleureOption`) ; d'une réaction offerte, la première. SOURCE UNIQUE de l'estimation et du jeu. #3045 */
-export const optionDeLAutomate = <O>(genre: EffectSource['kind'] | undefined, auteur: Combatant, payables: readonly O[], flowDe: (o: O) => Flow | undefined, cible: Combatant, lieu: Lieu | undefined, cat: Catalogue): O | undefined => (payables.length && (genre === 'sort' || genre === 'priere' || genre === 'action') ? meilleureOption(auteur, payables, flowDe, [cible], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu }) : payables[0]);
+export const optionDeLAutomate = <O>(genre: EffectSource['kind'] | undefined, auteur: Combatant, payables: readonly O[], flowDe: (o: O) => Flow | undefined, cible: Combatant, lieu: Lieu | undefined, cat: Catalogue): O | undefined => (payables.length && (genre === 'sort' || genre === 'priere' || genre === 'action') ? meilleureOption(auteur, payables, flowDe, [cible], { refEnemy: effectivelyHostile(auteur, cible) ? cible : null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu }) : payables[0]);
 
 const porteUnChoix = (flow: FlowDeSort): boolean => !walkFlow(flow, (n) => (n.kind === 'choix' ? 'stop' : undefined));
 

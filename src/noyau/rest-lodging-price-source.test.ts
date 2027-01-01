@@ -3,6 +3,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { couchagesDeLaNuit, restCost, type PendingRest } from './restFlow';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { NUIT_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
@@ -35,14 +36,7 @@ const tarif = (id: string, brass: number): NonNullable<LivreDeTest['trappings.js
 });
 
 const tarifs = [tarif(commune, 34), tarif(privee, 55), tarif(repas, 17)];
-/** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
-const LA_NUIT: LivreDeTest['regles.json'] = [{
-  type: 'regles', id: 'nuit-a-l-auberge', label: 'Nuit à l’auberge', source, nuitALAuberge: {
-    qualites: { pietre: { prixPct: 50, courantePct: 10 }, normale: { prixPct: 100, courantePct: 0 }, grande: { prixPct: 200, courantePct: 0 } },
-    chambres: { chambre: { lits: 2, prixPct: 100 }, grande: { lits: 4, prixPct: 200 }, belle: { lits: 2, prixPct: 200 } },
-  },
-}] as never;
-const livreDesTarifs = catalogueDeTest({ 'trappings.json': tarifs, 'regles.json': LA_NUIT });
+const livreDesTarifs = catalogueDeTest({ 'trappings.json': tarifs, 'regles.json': [NUIT_DU_BANC] });
 
 function sousLeLivreDuRepos(livre: LivreDeTest = {}): ReturnType<typeof catalogueDeTest> {
   const fond = catalogueDuBanc();
@@ -91,7 +85,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
   });
 
   it('refuse le tarif manquant et accepte la gratuité déclarée', () => {
-    const sansTarif = catalogueDeTest({ 'regles.json': LA_NUIT });
+    const sansTarif = catalogueDeTest({ 'regles.json': [NUIT_DU_BANC] });
     const h = hero('a');
     const nuit = basePending({ a: { lodging: 'commune', food: 'rien' } });
     expect(() => restCost(nuit, [h], sansTarif)).toThrow(commune);

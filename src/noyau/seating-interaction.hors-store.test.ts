@@ -14,13 +14,14 @@ import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { PART_DE_L_HOMME_DE_MAIN_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
-const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON, 'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'] };
+const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON, 'reglesOptionnelles.json': [...LIVRE_D_INTERACTION['reglesOptionnelles.json'], PART_DE_L_HOMME_DE_MAIN_DU_BANC], 'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'] };
 const CAT = catalogueDeTest(LIVRE);
 
 let banc: Banc;

@@ -191,7 +191,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     gestesOfferts: {
       'aimant-de-sang': 'horsCombat',
       almanach: 'horsCombat',
-      'ame-emprisonnee': 'horsCombat',
       degout: 'horsCombat',
       'endurer-l-exces': 'horsCombat',
       'escalier-en-colimacon': 'situationAbsente',
@@ -440,7 +439,6 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     gestesOfferts: {
       'aimant-de-sang': 'horsCombat',
       almanach: 'horsCombat',
-      'ame-emprisonnee': 'horsCombat',
       degout: 'horsCombat',
       'endurer-l-exces': 'horsCombat',
       'escalier-en-colimacon': 'situationAbsente',
