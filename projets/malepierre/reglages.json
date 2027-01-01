@@ -1950,7 +1950,7 @@
    {
     "id": "prise",
     "cible": ".gs-moment[data-gravure=\"moment-prise\"] .gs-lignes",
-    "texte": "Le quartier est à vous. Voici ce qu’il **vous rapporte chaque semaine**."
+    "texte": "Le quartier est à vous. Voici ce qu’il **vous donne**, et en rouge ce qu’il **vous coûte**."
    },
    {
     "id": "chef",
