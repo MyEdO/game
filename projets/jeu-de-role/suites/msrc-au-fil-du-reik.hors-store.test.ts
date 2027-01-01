@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetDesFixes } from '../../../src/engine/fixedDie';
 import { moralDeTest } from '../../../src/engine/moralDeTest.testkit';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { applyEffects } from '../../../src/noyau/effets/effets';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
@@ -193,7 +194,7 @@ describe('les rencontres de la carte, et le voyage qui reprend', () => {
     ['route-wittgenstein-grissenwald', WITTGENSTEIN, [], 'maria-borger', undefined],
     ['route-wittgenstein-grissenwald-retour', GRISSENWALD, [], BORD, 'msrc-bord-isabelle'],
   ] as const)('%s depuis %s, %s : on accoste en %s', (route, lieu, flags, scene, page) => {
-    a(lieu, [], 20, { ...EN_ROUTE, ...Object.fromEntries(flags.map((f) => [f, true])) });
+    a(lieu, [], 20, { ...EN_ROUTE, ...tableTotale(flags, () => true) });
     lire(); depuis(lieu); get().partirEnVoyage(route, 'barge-fluviale', { classeId: 'pont' }); voguer(); expect(ou()).toBe(scene); unPas(); expect(dialogue()).toBe(page);
   });
 

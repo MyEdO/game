@@ -772,7 +772,7 @@ export const adjustVesselSchema = nommerChamps(z.strictObject({
 
 /** Le groupe n'a plus de navire de campagne : `perdu` (brûlé, vendu) avec sa cale, ou laissé à quai, au registre des
  *  possessions, d'où il se réarme (`armerLeNavire`). Dans les deux cas l'équipage engagé est débarqué. MSR 83 l.23-47 */
-export const leaveVesselSchema = nommerChamps(z.strictObject({ type: z.literal('leaveVessel'), devenir: z.enum(['perdu', 'a-quai']) }), { type: { label: "type"  }, devenir: { label: "devenir du navire", hint: "perdu : il ne revient pas, sa cale non plus ; à quai : il attend au lieu où l’on est" } });
+export const leaveVesselSchema = nommerChamps(z.strictObject({ type: z.literal('leaveVessel'), devenir: enumNomme({ perdu: 'Perdu', 'a-quai': 'À quai' }) }), { type: { label: "type"  }, devenir: { label: "devenir du navire", hint: "perdu : il ne revient pas, sa cale non plus ; à quai : il attend au lieu où l’on est" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 

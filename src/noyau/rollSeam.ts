@@ -62,8 +62,8 @@ import {
   compteurDeSequence,
   tirageDeTable,
   roulerDe,
-  testAuxDesTombes,
 } from './cascade';
+import { testAuxDesTombes } from './desDeLigne';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
 import {

@@ -18,7 +18,8 @@ import {
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { energiesEtrangeres } from '../../engine/energieEtrangere';
 import { crochetDuChoixDOp, jouerDesOps } from '../effets/ops';
-import { domaineDeLImparfaite, testDuRecitAuLieu, uniteDeLaColere } from '../../engine/magic';
+import { domaineDeLImparfaite, uniteDeLaColere } from '../../engine/magic';
+import { testDuRecitAuLieu } from '../../engine/recitAuLieu';
 import { nomDe } from '../../engine/nom';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { castNearCorruption } from './finDeCombat';

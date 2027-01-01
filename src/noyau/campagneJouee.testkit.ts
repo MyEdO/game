@@ -4,6 +4,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campsPresents } from './blocs';
 import { partyMoneyTotal } from './bourseFlow';
@@ -95,7 +96,7 @@ export const gagner = (...dabord: string[]) => abattre(...dabord, ...get().battl
 export function tomber(): void {
   naitreDOffice(banc.getState);
   for (const h of engages()) combattant(h.id).wounds.current = 0;
-  finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire', ...Object.fromEntries(campsPresents(get().battle!).filter((camp) => camp !== 'groupe').map((camp) => [camp, 'victoire'])) });
+  finishCombatEnd(banc.getState, banc.setState, { ...tableTotale(campsPresents(get().battle!), () => 'victoire' as const), groupe: 'defaite' });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);
 }

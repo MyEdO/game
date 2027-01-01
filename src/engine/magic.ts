@@ -1429,7 +1429,7 @@ export const maitriseLaMalepierre = (c: Combatant, cat: Catalogue): boolean =>
   c.creatureId !== undefined && !!regleDeMalepierre(c, cat)?.accomplis.some((id) => id === c.creatureId);
 
 /** Est-ce un Test de Langue (Magick) ? LDB 46 l.22-24 */
-const estLangueMagick = ({ skill }: Pick<CeQueTeste, 'skill'>): boolean => {
+export const estLangueMagick = ({ skill }: Pick<CeQueTeste, 'skill'>): boolean => {
   const { skill: magick } = incantationArcane();
   return skill?.id === magick.id && skill.spec === magick.spec;
 };
@@ -1437,20 +1437,6 @@ const estLangueMagick = ({ skill }: Pick<CeQueTeste, 'skill'>): boolean => {
 /** Le Test `joue` tel que le lit le lieu, sur ce que teste `teste` ; absent, Langue (Magick). EDO 21 l.25 ; DPG 34 l.219 ; LDB 47 l.15 */
 export const testAuLieu = (joue: CastTestKind, teste?: Pick<CeQueTeste, 'skill'>): TestAuLieu =>
   ({ joue, langueMagick: joue !== 'focalisation' && (!teste || estLangueMagick(teste)) });
-
-/** Le Test `jet` d'un récit ou d'une dissipation tel que le lit le lieu ; `null` : il n'est ni de Langue (Magick), ni de
- *  Focalisation, ni d'une dissipation. EDO 21 l.25 ; EER 040 l.15 */
-export function testDuRecitAuLieu({ teste, contexte }: Pick<JetDeTest, 'teste' | 'contexte'>): TestAuLieu | null {
-  if (contexte === 'dissipation') return testAuLieu('dissipation', teste);
-  if (teste.skill?.id === 'focalisation') return testAuLieu('focalisation', teste);
-  return estLangueMagick(teste) ? { langueMagick: true } : null;
-}
-
-/** Ce que le lieu `env` ajoute au Test `teste` d'un récit que jette `c`. EDO 21 l.25 ; EER 040 l.15 */
-export function lignesDuLieuAuRecit(c: Combatant, teste: CeQueTeste, env: MagicEnvironment, cat: Catalogue): LigneDeDR[] {
-  const test = testDuRecitAuLieu({ teste });
-  return test ? lignesDuLieu({ focalisation: test.joue === 'focalisation' && teste.skill?.spec !== undefined ? [teste.skill.spec] : [] }, test, 'toujours', env, c, cat) : [];
-}
 
 /** Ce que le Vent du Sort `lance` ajoute à un Test : la mer, la rubrique de son Domaine et le lieu, sous le prisme de celui-ci
  *  (`sousLePrisme`), qui lit aussi les Vents `focalisation` que teste une Focalisation. MDG 11 l.11-15 ; VDM 21 l.154-166 ; VDM 23 l.25-33 ; VDM 85 l.16 */

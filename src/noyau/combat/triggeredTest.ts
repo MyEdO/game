@@ -137,7 +137,8 @@ import {
 import { lierLesTirages, tiragesDuFlow, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { elanDuTestDeCombat, issuesSelonLaTaille, type ModLine } from '../../engine/combat';
 import { mountOf } from '../mount';
-import { TEST_DE_PRIERE, lignesDuLieuAuRecit } from '../../engine/magic';
+import { TEST_DE_PRIERE } from '../../engine/magic';
+import { lignesDuLieuAuRecit } from '../../engine/recitAuLieu';
 import type { FaitAccompli } from '../../engine/actesReconnus';
 import { viseLeTest } from '../../engine/talentsPossedes';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';

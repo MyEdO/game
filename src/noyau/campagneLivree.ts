@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './worldMap';
+import type { Scene } from './monde/scene';
 import { campagneDuDocument, type CampagneLancee } from './persistance/bibliotheque';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
@@ -12,8 +13,10 @@ import { refuserSansProvenance } from '../data/schemas/grammaire/document';
 import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
-import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps, parId } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
+import { retenirLaFormeProuvee } from './validateScene/schema';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -44,9 +47,14 @@ function paquetCommite(c: BuiltinCampaign) {
 
 /** Le paquet d'une campagne livrée passé par la porte `parseProject`, AU GESTE, sous le catalogue de son jeu, en copie : un
  *  refus lève `ProjetRefuse`, laissé à l'appelant. Sa première scène est l'entrée. #2097 */
-export function paquetDuJeu(c: BuiltinCampaign): ProjectDoc {
+export const paquetDuJeu = (c: BuiltinCampaign): ProjectDoc => structuredClone(prouver(c));
+
+/** La scène `id` d'une campagne livrée, en copie, sous la même porte que son paquet (`paquetDuJeu`). */
+export const sceneDuJeu = (c: BuiltinCampaign, id: string): Scene => structuredClone(garanti(parId(prouver(c).scenes, id), id, `scène de la campagne ${c.id}`));
+
+function prouver(c: BuiltinCampaign): ProjectDoc {
   const { paquet, cat = catalogueDuProcessus() } = paquetCommite(c);
-  return structuredClone(paquetProuve(c, [cat], () => parseProject(paquet, cat)));
+  return paquetProuve(c, [cat], () => parseProject(paquet, cat));
 }
 /** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
 const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
@@ -66,6 +74,7 @@ export function paquetDisqueDuJeu(c: BuiltinCampaign): PaquetDuJeu & Record<stri
  *  (`paquetDuJeu`), l'`id` est celui de la campagne, l'entrée sa première scène. */
 export function campagneDuJeu(c: BuiltinCampaign): CampagneLancee {
   const doc = paquetDuJeu(c);
+  retenirLaFormeProuvee(doc, paquetCommite(c).cat ?? catalogueDuProcessus());
   return campagneDuDocument(doc, c.id, doc.scenes[0].id);
 }
 

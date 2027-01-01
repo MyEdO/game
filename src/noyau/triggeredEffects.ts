@@ -162,7 +162,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType, selonCible } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
-import { type IssueDeTest } from '../engine/issueDeTest';
+import type { IssueDeTest, IssueDuTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent, traitsPortes } from '../engine/talentsPossedes';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
@@ -1199,12 +1199,6 @@ let issueEnCours = false;
 /** Reset du drapeau de ré-entrance `issueEnCours` pour le point de reset CANONIQUE des singletons de test
  *  (`src/test-setup.ts`, `isolate:false`). */
 export function resetIssueDuTest(): void { issueEnCours = false; }
-
-/** L'issue d'un Test joué, à son propre DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
- *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
- *  opposé (`statuQuo`), dont `oppose` dit l'issue ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
- *  `contrecoupJoue` : le geste de son Sort joue ce que le dé coûte (`suitesDuTest`). LDB 40 l.36, l.46 ; EDO 21 l.25 */
-export interface IssueDuTest { issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; contrecoupJoue?: true; statuQuo?: true; oppose?: 'gagne' | 'perdu' }
 
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est

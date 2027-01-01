@@ -202,6 +202,8 @@ const NOMMES = [
   'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
+  // `leaveVessel.devenir`. MSR 83 l.23-47
+  'perdu|a-quai',
   // `effetVoulu` d'une rangée de détérioration. VDM 75 l.80
   'perdu|garde',
   // `grantPsychTrait.envers` : qui le Trait vise. VDM 63 l.78 ; ADE II 21 l.254
@@ -527,7 +529,7 @@ const NOMMES = [
   'groupe|individu',
   'harness|jolt|wheel|crash',
   'imparfaite|moyenne|totale',
-  'incantation|focalisation|dissipation',
+  'incantation|focalisation|dissipation|langue-magick',
   'ingestion|immersion',
   'ligne-de-force|pierre-gardienne|vortex|nexus|appui-arcanique|tempete|corruption|site',
   'melee|distance',

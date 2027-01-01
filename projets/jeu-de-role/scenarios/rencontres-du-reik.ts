@@ -6,7 +6,7 @@
  * Valeurs d'adaptation : la Couronne Rouge au premier jour et la Maria Borger au premier jour du
  * Stir ; 120 km de Kemperbad à Grissenwald, 10 jusqu'à l'écluse ; le bateau laissé sans garde perd la moitié de ses Blessures.
  */
-import { augmenterLaCompetence, carteEcrite, entreeDe, flowFromEffects, paquetDuJeu, testFlow, type Catalogue, type Scene } from '../../../src/noyau';
+import { augmenterLaCompetence, carteEcrite, entreeDe, flowFromEffects, sceneDuJeu, testFlow, type Catalogue, type Scene } from '../../../src/noyau';
 import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { bergeDuReik } from './_berge-du-reik';
 import { diligenceCampaign } from '../campagnes';
@@ -93,8 +93,6 @@ const construireEmbuscade = (cat: Catalogue): Scene => bergeDuReik({
   encounters: [{ id: 'bande', enemies: [], adversaire: { id: 'rive' }, deroute: { premierTest: 1, difficulty: 'accessible' } }],
 }, cat);
 
-const mariaBorger = (): Scene => structuredClone(paquetDuJeu(diligenceCampaign).scenes.find((s) => s.id === MARIA_BORGER)!);
-
 const construireHalte = (id: string, label: string, cat: Catalogue): Scene =>
   bergeDuReik({ id, label, barge: 'Votre barge', startMessage: { texte: `${label}. (Reprenez la carte pour repartir.)` } }, cat);
 
@@ -159,7 +157,7 @@ export const scenario = scenarioDuJeu({
     const max = entreeDe('vehicles', VEHICULE, cat)!.hull!.char.B;
     return {
       scene: construireQuai(cat, Math.ceil(max / 2)),
-      extraScenes: [construireHalte('reik-grissenwald', 'Grissenwald, les quais', cat), construireHalte('reik-ecluse-du-stir', 'L’écluse du Stir', cat), construireHalte('reik-haut-stir', 'Le ravin du Stir', cat), construireEmbuscade(cat), construireCavaliers(cat), mariaBorger()],
+      extraScenes: [construireHalte('reik-grissenwald', 'Grissenwald, les quais', cat), construireHalte('reik-ecluse-du-stir', 'L’écluse du Stir', cat), construireHalte('reik-haut-stir', 'Le ravin du Stir', cat), construireEmbuscade(cat), construireCavaliers(cat), sceneDuJeu(diligenceCampaign, MARIA_BORGER)],
       worldMap: construireCarte(),
       vessel: { vehicleId: VEHICULE, wounds: { current: max, max } },
     };
