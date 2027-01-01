@@ -4,8 +4,7 @@
  *
  * Trois portes, chacune tenue par la grammaire partagée et non par un contrôle local : un TERRAIN
  * hors du registre (`idDe('terrain')`), un ÉCLAIRAGE qui n'est pas un palier réel
- * (`idDe('lightLevel')` — plus strict que `Scene.ambientLight`, chaîne libre ; ABSENT = `auto`, la
- * sentinelle est l'absence du champ), une PENTE hors de
+ * (`idDe('lightLevel')`, comme `Scene.ambientLight` ; ABSENT = suit l'horloge), une PENTE hors de
  * `PENTE_TOIT_DEG` (`sceneRoofDefaultsSchema`, le schéma de la scène lui-même, jamais une copie).
  *
  * Le document LIVRÉ est validé en premier : sans lui, les trois refus ne prouveraient rien (un
@@ -82,7 +81,6 @@ describe('semences-de-scene.json — le schéma refuse une semence qui mentirait
       dimensions: { w: 8, h: 8 },
       ambiance: 'exterieur',
       metresPerTile: 2,
-      ambientLight: 'auto',
       reliefDefaults: { cliff: { id: 'terre' }, ramp: { id: 'terre' }, deck: { id: 'pierre' }, pilier: { id: 'pilier' } },
       roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: 45, riseMaxStoreys: 1 },
       layers: [{ z: 0, tiles: new Array(64).fill('herbe') }],
@@ -94,11 +92,10 @@ describe('semences-de-scene.json — le schéma refuse une semence qui mentirait
     });
   });
 
-  it('ÉCLAIRAGE absent de la semence → la scène neuve porte `auto` EN CLAIR (#841 FU-A tenu)', () => {
-    // Le câblage de la SENTINELLE : côté semence l’absence dit « suit l’horloge » (champ typé
-    // `idDe('lightLevel')`, qui ne connaît aucun `auto`) ; côté SCÈNE le défaut reste ÉCRIT, pour que
-    // l’inspecteur affiche la valeur réellement effective au lieu d’un vide à deviner.
+  it('ÉCLAIRAGE absent de la semence → absent de la scène neuve ; nommé par elle → posé', () => {
+    const cat = catalogueDuProcessus(), eclairage = (semence: object) => emptyScene('scene-test', undefined, undefined, { ...cat, 'semences-de-scene.json': { ...semencesDeScene, ...semence } });
     expect(semencesDeScene.ambientLight, 'la semence livrée ne doit nommer AUCUN palier').toBeUndefined();
-    expect(emptyScene('scene-test', undefined, undefined, catalogueDuProcessus()).ambientLight).toBe('auto');
+    expect(eclairage({})).not.toHaveProperty('ambientLight');
+    expect(eclairage({ ambientLight: 'nuit' }).ambientLight).toBe('nuit');
   });
 });

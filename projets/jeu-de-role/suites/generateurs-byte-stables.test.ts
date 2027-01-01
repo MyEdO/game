@@ -14,10 +14,6 @@ import { dossierDesProjetsLivres, estManuscrit, listerProjetsLivres } from '../.
  * `bundled-projects.test.ts`) : un générateur N+1 coûte zéro ligne ici. Le volet COUVERTURE ferme l'autre bout : tout
  * paquet du jeu voisin d'un `generate.mjs` est l'artefact de ce générateur ; un paquet sans générateur voisin est
  * manuscrit (`estManuscrit`, `projetsLivres.mjs`).
- *
- * Réserve de convention : le générateur écrit `ambientLight: "auto"` EXPLICITE là où l'éditeur
- * SUPPRIME la clé sur « auto » — les deux formes sont équivalentes
- * à la lecture (`src/noyau/monde/vision.ts`) ; cette garde juge la forme GÉNÉRATEUR.
  */
 
 type Generateur = { build: () => unknown; OUT: string };

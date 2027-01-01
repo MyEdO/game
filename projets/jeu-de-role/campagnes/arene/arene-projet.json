@@ -43,7 +43,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -826,7 +825,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -6478,8 +6476,8 @@
    ],
    "architecture": [
     {
-     "id": "bourg",
-     "label": "Le Bourg de l’Arène",
+     "id": "taverne",
+     "label": "Taverne « Au Trophée »",
      "storeys": [
       {
        "id": "taverne-z0",
@@ -6497,60 +6495,6 @@
        ],
        "roomZoneIds": [
         "piece-taverne"
-       ]
-      },
-      {
-       "id": "chapelle-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "chapelle-volume",
-         "foot": {
-          "x": 34,
-          "y": 3,
-          "w": 13,
-          "h": 11
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-chapelle"
-       ]
-      },
-      {
-       "id": "forge-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "forge-volume",
-         "foot": {
-          "x": 3,
-          "y": 27,
-          "w": 11,
-          "h": 9
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-forge"
-       ]
-      },
-      {
-       "id": "echoppe-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "echoppe-volume",
-         "foot": {
-          "x": 36,
-          "y": 27,
-          "w": 11,
-          "h": 9
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-echoppe"
        ]
       }
      ],
@@ -6581,7 +6525,53 @@
          "offset": 0.5
         }
        ]
-      },
+      }
+     ],
+     "masses": [
+      {
+       "id": "taverne",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 3,
+         "y": 3,
+         "w": 15,
+         "h": 10
+        }
+       ],
+       "niveaux": 1,
+       "profilDuToit": "gable",
+       "pitchDeg": 30,
+       "material": {
+        "id": "tuile"
+       }
+      }
+     ]
+    },
+    {
+     "id": "chapelle",
+     "label": "Chapelle de Sigmar",
+     "storeys": [
+      {
+       "id": "chapelle-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "chapelle-volume",
+         "foot": {
+          "x": 34,
+          "y": 3,
+          "w": 13,
+          "h": 11
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-chapelle"
+       ]
+      }
+     ],
+     "facades": [
       {
        "id": "chapelle-facade-sud",
        "z": 0,
@@ -6608,7 +6598,53 @@
          "offset": 0.5
         }
        ]
-      },
+      }
+     ],
+     "masses": [
+      {
+       "id": "chapelle",
+       "z": 0,
+       "footprint": [
+        {
+         "x": 34,
+         "y": 3,
+         "w": 13,
+         "h": 11
+        }
+       ],
+       "niveaux": 1,
+       "profilDuToit": "gable",
+       "pitchDeg": 30,
+       "material": {
+        "id": "toit-ardoise"
+       }
+      }
+     ]
+    },
+    {
+     "id": "forge",
+     "label": "Forge du Bourg",
+     "storeys": [
+      {
+       "id": "forge-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "forge-volume",
+         "foot": {
+          "x": 3,
+          "y": 27,
+          "w": 11,
+          "h": 9
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-forge"
+       ]
+      }
+     ],
+     "facades": [
       {
        "id": "forge-facade-ouest",
        "z": 0,
@@ -6627,42 +6663,6 @@
      ],
      "masses": [
       {
-       "id": "taverne",
-       "z": 0,
-       "footprint": [
-        {
-         "x": 3,
-         "y": 3,
-         "w": 15,
-         "h": 10
-        }
-       ],
-       "niveaux": 1,
-       "profilDuToit": "gable",
-       "pitchDeg": 30,
-       "material": {
-        "id": "tuile"
-       }
-      },
-      {
-       "id": "chapelle",
-       "z": 0,
-       "footprint": [
-        {
-         "x": 34,
-         "y": 3,
-         "w": 13,
-         "h": 11
-        }
-       ],
-       "niveaux": 1,
-       "profilDuToit": "gable",
-       "pitchDeg": 30,
-       "material": {
-        "id": "toit-ardoise"
-       }
-      },
-      {
        "id": "forge",
        "z": 0,
        "footprint": [
@@ -6679,7 +6679,34 @@
        "material": {
         "id": "toit-ardoise"
        }
-      },
+      }
+     ]
+    },
+    {
+     "id": "echoppe",
+     "label": "Échoppe « Le Bric-à-Broc »",
+     "storeys": [
+      {
+       "id": "echoppe-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "echoppe-volume",
+         "foot": {
+          "x": 36,
+          "y": 27,
+          "w": 11,
+          "h": 9
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-echoppe"
+       ]
+      }
+     ],
+     "facades": [],
+     "masses": [
       {
        "id": "echoppe",
        "z": 0,
@@ -6780,7 +6807,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -7903,7 +7929,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -8932,7 +8957,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -10070,7 +10094,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -11056,7 +11079,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -12396,7 +12418,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -13649,7 +13670,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -14694,7 +14714,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -15919,7 +15938,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -17395,7 +17413,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -18700,7 +18717,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -19875,7 +19891,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -21593,7 +21608,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -23456,7 +23470,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -24892,7 +24905,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -26616,8 +26628,8 @@
    ],
    "architecture": [
     {
-     "id": "felsbach",
-     "label": "Felsbach — village pesteux",
+     "id": "maison-1",
+     "label": "Maison du charron",
      "storeys": [
       {
        "id": "maison-1-z0",
@@ -26635,78 +26647,6 @@
        ],
        "roomZoneIds": [
         "piece-maison-1"
-       ]
-      },
-      {
-       "id": "maison-2-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "maison-2-volume",
-         "foot": {
-          "x": 12,
-          "y": 2,
-          "w": 3,
-          "h": 3
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-maison-2"
-       ]
-      },
-      {
-       "id": "maison-3-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "maison-3-volume",
-         "foot": {
-          "x": 22,
-          "y": 3,
-          "w": 3,
-          "h": 3
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-maison-3"
-       ]
-      },
-      {
-       "id": "maison-prevot-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "maison-prevot-volume",
-         "foot": {
-          "x": 25,
-          "y": 14,
-          "w": 5,
-          "h": 4
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-maison-prevot"
-       ]
-      },
-      {
-       "id": "maison-4-z0",
-       "z": 0,
-       "parts": [
-        {
-         "id": "maison-4-volume",
-         "foot": {
-          "x": 5,
-          "y": 14,
-          "w": 3,
-          "h": 3
-         }
-        }
-       ],
-       "roomZoneIds": [
-        "piece-maison-4"
        ]
       }
      ],
@@ -26730,7 +26670,34 @@
        "material": {
         "id": "tuile"
        }
-      },
+      }
+     ]
+    },
+    {
+     "id": "maison-2",
+     "label": "Maison morte",
+     "storeys": [
+      {
+       "id": "maison-2-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-2-volume",
+         "foot": {
+          "x": 12,
+          "y": 2,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-maison-2"
+       ]
+      }
+     ],
+     "facades": [],
+     "masses": [
       {
        "id": "maison-2",
        "z": 0,
@@ -26749,7 +26716,34 @@
        "material": {
         "id": "tuile"
        }
-      },
+      }
+     ]
+    },
+    {
+     "id": "maison-3",
+     "label": "Maison aux volets clos",
+     "storeys": [
+      {
+       "id": "maison-3-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-3-volume",
+         "foot": {
+          "x": 22,
+          "y": 3,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-maison-3"
+       ]
+      }
+     ],
+     "facades": [],
+     "masses": [
       {
        "id": "maison-3",
        "z": 0,
@@ -26768,7 +26762,34 @@
        "material": {
         "id": "tuile"
        }
-      },
+      }
+     ]
+    },
+    {
+     "id": "maison-prevot",
+     "label": "Logis du prévôt",
+     "storeys": [
+      {
+       "id": "maison-prevot-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-prevot-volume",
+         "foot": {
+          "x": 25,
+          "y": 14,
+          "w": 5,
+          "h": 4
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-maison-prevot"
+       ]
+      }
+     ],
+     "facades": [],
+     "masses": [
       {
        "id": "maison-prevot",
        "z": 0,
@@ -26786,7 +26807,34 @@
        "material": {
         "id": "toit-ardoise"
        }
-      },
+      }
+     ]
+    },
+    {
+     "id": "maison-4",
+     "label": "Ferme aux portes battantes",
+     "storeys": [
+      {
+       "id": "maison-4-z0",
+       "z": 0,
+       "parts": [
+        {
+         "id": "maison-4-volume",
+         "foot": {
+          "x": 5,
+          "y": 14,
+          "w": 3,
+          "h": 3
+         }
+        }
+       ],
+       "roomZoneIds": [
+        "piece-maison-4"
+       ]
+      }
+     ],
+     "facades": [],
+     "masses": [
       {
        "id": "maison-4",
        "z": 0,
@@ -26887,7 +26935,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"

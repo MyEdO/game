@@ -481,10 +481,12 @@ export function selZ(scene: Scene, sel: Sel): number {
 }
 
 /** La case de la poignée de redimensionnement de la sélection `sel` de `scene` sur la couche `z` : le coin SE de son
- *  rectangle (`selRect`), `null` pour une sélection ponctuelle ou d'une autre couche (`selZ`). */
+ *  rectangle (`selRect`), `null` pour une sélection ponctuelle, d'une autre couche (`selZ`), ou pour une masse de toit de
+ *  plusieurs parties, que `resizeSel` ne redimensionne pas (#837). */
 export function poigneeDeLaSelection(scene: Scene, sel: Sel, z: number): Pt | null {
   const r = selRect(scene, sel);
-  return r && selZ(scene, sel) === z ? { x: r.x + r.w - 1, y: r.y + r.h - 1 } : null;
+  const masse = sel?.type === 'roofSection' ? scene.architecture?.find((b) => b.id === sel.bodyId)?.masses.find((m) => m.id === sel.id) : undefined;
+  return r && selZ(scene, sel) === z && !(masse && masse.footprint.length > 1) ? { x: r.x + r.w - 1, y: r.y + r.h - 1 } : null;
 }
 
 /** Position d'ancrage de la sélection (coin NW pour les rects) — cible des flèches de nudge. */

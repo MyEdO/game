@@ -549,7 +549,7 @@ export const CATEGORIES_TABLES = {
           rows: [
             { t: 'kv', k: tr('codex.fiche.ambiance'), v: semencesDeScene.ambiance },
             { t: 'kv', k: tr('codex.fiche.metresParCase'), v: `${semencesDeScene.metresPerTile} m` },
-            // Absent = `auto` : l’éclairage suit l’horloge (même convention que `Scene.ambientLight`).
+            // Absent : l’éclairage suit l’horloge (même convention que `Scene.ambientLight`).
             { t: 'kv', k: tr('codex.fiche.eclairage'), v: semencesDeScene.ambientLight ?? tr('codex.fiche.automatiqueSuitLHorloge') },
             { t: 'kv', k: tr('codex.fiche.solDeDepart'), v: refLabelAuCatalogue('terrains', semencesDeScene.terrain, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.matieresDeRelief'), v: Object.entries(semencesDeScene.reliefDefaults).map(([part, mat]) => `${libelleDuChamp(part, { noeud: reliefDefaultsSchema, niveau: 'profondeur' }, cat)} : ${matiereLabel(mat.id, cat)}`).join(' · ') },

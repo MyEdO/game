@@ -268477,7 +268477,6 @@
     "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -269461,7 +269460,6 @@
     "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -270434,7 +270432,6 @@
     "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -271429,7 +271426,6 @@
     "h": 17
    },
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -272389,7 +272385,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -275640,7 +275635,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -277114,7 +277108,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -278756,7 +278749,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"

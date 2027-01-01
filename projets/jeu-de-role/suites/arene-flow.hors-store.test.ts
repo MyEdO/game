@@ -125,8 +125,8 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     banc.getState().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
     expect(poserLaCampagneLivree(banc.getState, areneCampaign, 'arene-hub')).toBeNull();
     const hub = banc.getState().scene!;
-    const bourg = hub.architecture?.find((body) => body.id === 'bourg');
-    const taverne = bourg?.masses.find((mass) => mass.id === 'taverne');
+    const corps = hub.architecture?.find((body) => body.id === 'taverne');
+    const taverne = corps?.masses.find((mass) => mass.id === 'taverne');
     expect(taverne, 'la taverne porte une masse authorée').toBeTruthy();
     const isNorE = (w: WallSeg): w is WallSeg & { side: 'N' | 'E' } => w.side === 'N' || w.side === 'E';
     const foot = taverne!.footprint.reduce((box: RectDeCases, part: RectDeCases) => ({

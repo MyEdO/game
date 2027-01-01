@@ -404,7 +404,7 @@ export interface Scene {
   /** Son état magique (VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
-   *  ou `'auto'`/absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
+   *  absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
   ambientLight?: string;
   /** NORD de la carte — rotation HORAIRE (degrés, `[0,360[`) du nord réel par rapport au nord IMPLICITE
    *  du plan, qui est `−y` (la forme canonique de `WallSeg.side:'N'` ci-dessous). Absent = 0 = le nord
@@ -1338,14 +1338,10 @@ function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'
   return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
 }
 
-/** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
- *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
- *  laisserait l'auteur deviner (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
+/** Scène neuve, son échelle posée en clair (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
  *  Domaine) est une valeur légitime à part entière, pas un défaut caché.
  *  Tout ce que la scène reçoit ici vient de la SEMENCE éditable (`semences-de-scene.json`, #1716) :
- *  ce module ne choisit ni matière, ni terrain, ni échelle. `ambientLight` ABSENT de la semence
- *  vaut `auto` — la sentinelle est l’absence côté semence (champ typé `idDe('lightLevel')`), et la
- *  scène produite la porte EN CLAIR. L'`id` vient de l'appelant : l'hôte le forge
+ *  ce module ne choisit ni matière, ni terrain, ni échelle. L'`id` vient de l'appelant : l'hôte le forge
  *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
 export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
   const semence = cat['semences-de-scene.json'];
@@ -1356,7 +1352,7 @@ export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogu
     dimensions: { w, h },
     ambiance: semence.ambiance,
     metresPerTile: semence.metresPerTile,
-    ambientLight: semence.ambientLight ?? 'auto',
+    ...(semence.ambientLight && { ambientLight: semence.ambientLight }),
     reliefDefaults: structuredClone(semence.reliefDefaults), // #2097
     roofDefaults: structuredClone(semence.roofDefaults), // #2097
     layers: coucheDeSemence(w, h, semence.terrain.id),
