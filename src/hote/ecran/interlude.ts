@@ -15,7 +15,7 @@ import {
   humanizeRefus,
 } from '../../noyau/index';
 import type { Catalogue, LieuDInterlude, Jeu } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { Projection } from '../formesDeLaProjection';
 import { apercuDuRenvoyable } from '../ficheDePnj';
 import { trahison } from '../pagesDeLaFiche';
@@ -46,8 +46,8 @@ export function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }
   if (!itl) return [];
   const rythme = rythmeDesActivites(cat);
   return [
-    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) }), 'neutre', t('ecran.repit.rythme', {
-      ...rythme, s: pluriel(rythme.parSemaine),
+    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines }), 'neutre', t('ecran.repit.rythme', {
+      ...rythme,
     })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),

@@ -797,8 +797,8 @@ function assertAuthoredIds(spec: MapSpec, scene: Scene, cat: Catalogue): void {
   }
   if (inconnus.length)
     throw new Error(
-      `buildScene « ${spec.id} » : id(s) de catalogue inconnu(s) —\n  ` +
-        inconnus.map((e) => `${e.source} : ${e.quoi} « ${e.id} » absent(e) de ${e.catalogue}`).join('\n  '),
+      `buildScene « ${spec.id} » : ids de catalogue inconnus —\n  ` +
+        inconnus.map((e) => `${e.source} : ${e.quoi} « ${e.id} » introuvable dans ${e.catalogue}`).join('\n  '),
     );
 }
 

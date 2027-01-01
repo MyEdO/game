@@ -109,7 +109,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       engage(vif(), vif('nain'));
       banc.setState({ battle: { ...g().battle!, turn, acted: false } });
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
-      expect([terme(95, { choixDeclenche: 'oui' }), action()]).toEqual([1, aussitot]);
+      expect([terme(95, { choixDeclenche: 'avantage' }), action()]).toEqual([1, aussitot]);
       vif('nain').loseNextAction = vif('nain').loseNextMovement = undefined;
       expect([auTourSuivant(), auTourSuivant()]).toEqual(ensuite);
     });
@@ -140,14 +140,14 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       aSonTour();
       const avant = tirer();
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
-      expect([avant, terme(95, { choixDeclenche: 'oui' }), tirer()]).toEqual([false, 1, true]);
+      expect([avant, terme(95, { choixDeclenche: 'avantage' }), tirer()]).toEqual([false, 1, true]);
     });
 
     describe('l’Action prise rompt la Focalisation, la seule perte non (VDM 10 l.139)', () => {
       const AU_CONTACT = { conditions: [{ id: 'surpris', value: 1 }] as never };
       const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
       const frapper = (id: string, suite: object) => applyAttackResult(banc.getState, banc.setState, vif(), vif(id), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } });
-      const gratuite = (suite: object) => { frapper('nain', { ...suite, gratuitesALaTouche: true }); return terme(95, { choixDeclenche: 'oui' }); };
+      const gratuite = (suite: object) => { frapper('nain', { ...suite, gratuitesALaTouche: true }); return terme(95, { choixDeclenche: 'avantage' }); };
       const balayer = (prevActed: boolean) => {
         applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { passe: PASSE, restitution: { prevActed }, enchainement: { mode: 'balayage', wasChain: false } } });
         g().frapperEnBalayage('nain');
@@ -220,7 +220,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       banc.setState({ battle: { ...g().battle!, order: [...ordre], baseOrder: [...ordre], turn: rang } });
       engage(vif(), vif('nain'));
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
-      terme(95, { choixDeclenche: 'oui' });
+      terme(95, { choixDeclenche: 'avantage' });
       const pendant = vif().infractionsConsenties?.length;
       vif('nain').loseNextAction = undefined;
       poserLEtat(vif(), 'inconscient', 1, g().catalogue, { auteur: null });
@@ -293,7 +293,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       engage(vif(), vif('nain'));
       aSonTour();
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
-      expect([terme(de, { choixDeclenche: 'oui' }), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
+      expect([terme(de, { choixDeclenche: 'avantage' }), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
     });
 
     it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {

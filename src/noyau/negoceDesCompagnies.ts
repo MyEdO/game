@@ -5,7 +5,7 @@
  */
 import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { dayIndex } from '../engine/clock';
-import { minCargoEnc, offreAttendue, partialSurchargePct } from '../engine/landCargo';
+import { minCargoEnc, offreAttendue } from '../engine/landCargo';
 import { PA_PER_CO, toBrass } from '../engine/money';
 import { currentSeason } from '../engine/saisons';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -106,11 +106,10 @@ function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: r
   if (!halle || !porteur) return undefined;
   const bourse = toBrass(bourseDeLaCotisation(vueDeLaCompagnie(s, id)));
   return halle.offers.flatMap((o) => {
-    const entier = devisDAchatDeCargaison(s, porteur.id, o.id, undefined, s.catalogue);
-    const abordable = Math.floor(bourse / (o.basePrice * PA_PER_CO * (1 + partialSurchargePct(s.catalogue) / 100)));
-    const devis = Math.round(entier.estimationGold * PA_PER_CO) > bourse ? devisDAchatDeCargaison(s, porteur.id, o.id, Math.min(entier.enc, abordable), s.catalogue) : entier;
-    if (devis.refus) return [];
-    const vente = meilleureVente(s, id, [{ id: porteur.id, cargo: [lotAchete(s, halle.placeId, o.cargoId, devis.enc, o.basePrice)] }], halle.placeId, lieux, chemin, Math.round(devis.estimationGold * PA_PER_CO));
+    const devis = devisDAchatDeCargaison(s, porteur.id, o.id, undefined, s.catalogue);
+    const prix = Math.round(devis.estimationGold * PA_PER_CO);
+    if (devis.refus || prix > bourse) return [];
+    const vente = meilleureVente(s, id, [{ id: porteur.id, cargo: [lotAchete(s, halle.placeId, o.cargoId, devis.enc, o.basePrice)] }], halle.placeId, lieux, chemin, prix);
     return vente ? [{ offre: o.id, porteur: porteur.id, enc: devis.enc, net: vente.net }] : [];
   }).sort((a, b) => b.net - a.net)[0];
 }

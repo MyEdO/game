@@ -21,7 +21,7 @@ import {
   coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { dire, enTete, listeEt, pluriel, t } from '../i18n';
+import { dire, enTete, listeEt, t } from '../i18n';
 import { curseur, PREPARER, type TenueAuCommerce } from './commerce';
 import {
   auServiceOuvert,
@@ -44,7 +44,7 @@ type Troupe = Lieu['auLieu'][number];
 type Fermable = Lieu['indemniser'];
 
 const nombre = (n: number) => n.toLocaleString('fr');
-const compte = (cle: 'hommes' | 'jours' | 'aFaire' | 'nBaties', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
+const compte = (cle: 'hommes' | 'jours' | 'aFaire' | 'nBaties', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n) });
 /** Le nom d'une faction en tête d'une fiche, sans son article. */
 export const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
 const suite = (...dits: (string | null | undefined | false)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
@@ -114,7 +114,7 @@ const auSiege = ({ travaux }: Lieu): CompteDuDomaine[] => (travaux && travaux.pu
 
 /** Ce que la garnison du lieu ne touche pas de sa solde. ADE II 27 l.42 */
 const soldeDue = ({ solde }: Lieu): Ligne[] => (solde === null ? []
-  : [ligne('avis/solde', solde === 'demie' ? t('ecran.lieuTenu.soldeDemie') : t('ecran.lieuTenu.soldeImpayee', { n: nombre(solde.impayee), s: pluriel(solde.impayee) }), 'alerte')]);
+  : [ligne('avis/solde', solde === 'demie' ? t('ecran.lieuTenu.soldeDemie') : t('ecran.lieuTenu.soldeImpayee', { n: nombre(solde.impayee) }), 'alerte')]);
 
 /** Les troupes du lieu et celles des rangs, ce qu'on en mobilise ou qu'on y laisse, et ce que la solde y gagne. */
 function lesHommes(lieu: Lieu, geste: Geste): ServiceDuDomaine {
@@ -293,7 +293,7 @@ const quiPrend = (etat: Partie, candidats: Commandement['prendre'], cat: Catalog
 
 /** Les chefs du lieu : celui que l'on regarde et ce que le groupe en fait, ou le poste vacant ou tenu par un des siens, qui se prend et se quitte. */
 function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, geste: Geste, cat: Catalogue): ServiceDuDomaine {
-  const nom = ({ nom: n, mort, jours }: Chef['chef']) => n ?? t(`ecran.lieuTenu.${mort ? 'mort' : 'parti'}${jours ? '' : '.0'}`, { n: jours, s: pluriel(jours) });
+  const nom = ({ nom: n, mort, jours }: Chef['chef']) => n ?? t(`ecran.lieuTenu.${mort ? 'mort' : 'parti'}${jours ? '' : '.0'}`, { n: jours });
   const { vie, poste } = vu;
   const note = !vie ? 'noteDesChefs' : vie.debaucher?.refus === null ? 'noteDebaucher' : vie.appel?.refus === null ? 'noteAppel' : 'noteLoyaute';
   return {

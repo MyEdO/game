@@ -209,8 +209,7 @@ export interface TavernGamesState {
 
 /** NADJ 54 l.9-11 */
 export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogue = catalogueDuProcessus()): number {
-  if (game.skill || game.characteristic) return testValue(hero, game, undefined, cat);
-  return testValue(hero, { skill: { id: 'pari' } }, undefined, cat);
+  return testValue(hero, tavernTestSpec(game), undefined, cat);
 }
 
 /**
@@ -442,8 +441,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
 }
 
 /**
- * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9` : « un Test combiné
- * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
+ * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9`) — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
  * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne

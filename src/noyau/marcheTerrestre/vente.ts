@@ -30,10 +30,12 @@ import {
   type DecisionDuNegoce,
   type IssueConclue,
   type IssueDuNegoce,
+  prixDeVenteLocal,
+  sourceDeVente,
 } from '../negoceDeCargaison';
 import type { CascadeStep } from '../pendings/cascade';
 import { garanti } from '../../lib/garanti';
-import { fromBrass, PA_PER_CO, toBrass, type Money } from '../../engine/money';
+import { toBrass, type Money, enCo } from '../../engine/money';
 import { distributeCredit, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain } from '../bourseFlow';
 import {
   availabilityPct,
@@ -140,16 +142,16 @@ export const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteALaHalle =>
 /** Les termes de la vente `v` du lot `lot` à la halle `st` : le prix à la variation `pct` du Marchandage (MSRC 40 l.152) d'une
  *  offre par point d'Enc. Licite, la Mise à prix (MSRC 40 l.142-150) et la rumeur du board que la compagnie du groupe a entendue et qui
  *  vise ce Lieu et ce bien (MSRC 40 l.174). Illicite, le prix de base à l'acheteur connu, le prix payé à l'acheteur de rencontre, à
- *  défaut le prix de base, aux `termes` de la contrebande (Salzenmund 71 l.59, l.81). PUR. */
+ *  défaut le prix de base, aux `termes` de la contrebande (Salzenmund 71 l.59, l.81), hors de la taxe de la ville (`prixDeVenteLocal`). PUR. */
 function termesDeVenteALaHalle(s: Jeu, st: LandMarketState, v: VenteALaHalle, lot: CargoLot, cat: Catalogue) {
-  const { facteur, refus } = prixDeCargaisonLocale(s, st.placeId, lot.cargoId, cat);
   const illicite = illiciteALaHalle(st, lot, cat);
+  const { facteur, taxePct, refus } = illicite ? { ...prixDeCargaisonLocale(s, st.placeId, lot.cargoId, cat), taxePct: 0 } : prixDeVenteLocal(s, st.placeId, lot.cargoId, cat);
   const connu = acheteurConnu(s, st, lot, cat);
   const base = lot.basePriceGold * facteur;
   const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(rumeursDePrix(s), vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
     : connu ? base * connu.mult : lot.achat?.prixGold ?? base;
-  const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * offre * (1 + pct / 100) * PA_PER_CO)));
-  return { prixAu, refus, termes: illicite ? cat['contrebande.json'].marchandage.vente : undefined };
+  const prixAu: PrixAu = (pct) => enCo(v.sellEnc * offre * (1 + pct / 100));
+  return { prixAu, taxePct, refus, termes: illicite ? cat['contrebande.json'].marchandage.vente : undefined };
 }
 
 /** Les termes de la vente marchandée `v`, sa halle ouverte et son lot tenu. */
@@ -172,11 +174,11 @@ export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueCo
   const tenu = lotDeCargaison(vueDuMarche(s), v.lotId, cat);
   if (!st || !tenu) return refusDuNegoce([]);
   const { porteur, lot } = tenu;
-  const { prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
+  const { prixAu, taxePct, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
   const credits = partsDuGain(vueDuMarche(s), prix);
-  const source = { libelle: t('port.actionSell') };
+  const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, porteur, lot, prix, credits, source, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(vueDuMarche(s), porteur.id, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(porteur.cargo) - v.sellEnc, source),
@@ -264,8 +266,8 @@ export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue
     const { offreId, want } = achatDeLEtape(step);
     const offre = st.offers.find((o) => o.id === offreId);
     if (!offre) return;
-    const { prixGoldAu, termes } = termesDAchatALaHalle(s, offre, want, cat);
-    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: fromBrass(prixGoldAu(0) * PA_PER_CO), termes };
+    const { prixGoldAu, termes } = termesDAchatALaHalle(s, offre, cat);
+    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: enCo(prixGoldAu(want, 0)), termes };
   }
   if (step.kind !== LAND_SELL_BARGAIN_KIND) return;
   const v = venteDeLEtape(step);
@@ -280,8 +282,8 @@ export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue
 function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, lot: CargoLot, cat: Catalogue): TermesDeBradage {
   const { cargoId } = lot;
   const pct = landDumpingPct(st.market, cat);
-  const local = prixDeCargaisonLocale(s, st.placeId, cargoId, cat);
-  return { pct, facteur: local.facteur,
+  const local = prixDeVenteLocal(s, st.placeId, cargoId, cat);
+  return { pct, facteur: local.facteur, taxePct: local.taxePct,
     refus: illiciteALaHalle(st, lot, cat) ? { motif: 'cargaisonIllicite', cargaison: { id: cargoId } }
       : pct == null ? { motif: 'bradageRefuse', cargaison: { id: cargoId } } : local.refus?.raison ?? null };
 }
@@ -291,7 +293,7 @@ export function refusDeBradageALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue = c
 }
 
 const prixBradeALaHalle = (lot: CargoLot, pct: number, facteur: number) =>
-  fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur * PA_PER_CO)));
+  enCo(lot.enc * lot.basePriceGold * (pct / 100) * facteur);
 
 /** Mise à prix de tout le lot, avant le dé d'acheteur et l'opposition. MSRC 40 l.140-154 */
 export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {
@@ -300,7 +302,7 @@ export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {
   const bradage = termesDeBradageALaHalle(s, st, lot, cat);
   return {
     cible: acheteurConnu(s, st, lot, cat) ? null : cibleDeLAcheteur(st, lot, cat), ragot: false,
-    estimation: vente.prixAu(0),
+    estimation: vente.prixAu(0), taxePct: vente.taxePct,
     braderie: bradage.pct == null || bradage.refus ? null : prixBradeALaHalle(lot, bradage.pct, bradage.facteur),
   };
 }
@@ -331,7 +333,7 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   const pct = garanti(termes.pct, st.placeId, 'pourcentage de bradage');
   const prix = prixBradeALaHalle(lot, pct, termes.facteur);
   // MSRC 40 l.154
-  const source = { libelle: t('ecran.marche.braderie') };
+  const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
   const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix), source);
   const reste = porteur.cargo.filter((l) => l.uid !== lotId);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: reste }]));

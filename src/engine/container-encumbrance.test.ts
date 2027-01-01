@@ -5,8 +5,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { totalEncumbrance } from './items/charge';
-import { canStow, defaultContainerFor } from './items/rangement';
-import { containerFillEnc, mainsDesContenants } from './items/contenants';
+import { defaultContainerFor } from './items/rangement';
+import { canStow, containerFillEnc, mainsDesContenants } from './items/contenants';
 import { sePorteAReception } from './items/port';
 import { equipConflicts } from './items/armesDuPorteur';
 import { casesDeMain } from './items/lots';

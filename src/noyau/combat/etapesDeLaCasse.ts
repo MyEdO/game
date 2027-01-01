@@ -7,9 +7,11 @@ import type { BladeTrapFreeze } from '../pendings/gels';
 import type { CascadeStep } from '../pendings/cascade';
 import type { PendingCasseDArme } from '../pendings/suiteDuCoup';
 import { journaliser } from '../combatLog';
-import { hasBladeTrap } from '../../engine/qualities/dispatch';
+import { hasBladeTrap, qualiteACapacite } from '../../engine/qualities/dispatch';
+import { garanti } from '../../lib/garanti';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { estJete } from '../../engine/tests';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 
 import { entreesDesFaits, porteurParId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
@@ -103,21 +105,22 @@ export const appliquerLePiegeALame: CascadeApplier = (get, set, step) => {
   if (isOutOfAction(attacker, get().catalogue)) return;
   const cat = get().catalogue;
   const stake = combatStakeRef('piege-lame-force', undefined, cat);
+  const label = refLabel('qualities', { id: 'piege-lame' }, undefined, cat);
   const drDuPiege = pbt.defSL ? { drAjoutes: [{ dr: pbt.defSL }] } : {};
   const breakBlade: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } };
   if (hasBladeTrap(parade, cat) === 'arrachement') {
     const saisie = step.chosen === 'saisir' || step.chosen === 'saisirEtBriser';
     const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'arrachement', saisie, brisure: false } };
     if (step.chosen === 'briser' || step.chosen === 'saisirEtBriser') {
-      runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-        testFlow<Effect>({ characteristic: 'force', difficulty: 'tresDifficile', label: 'Piège-lame', stake, ...drDuPiege }, breakBlade, breakBlade));
+      runCombatFlow({ get, set, target: defender, caster: attacker, label, piegeALame: bt },
+        testFlow<Effect>({ ...garanti(qualiteACapacite(parade, 'brisureDeLaLame', cat)?.qualite.caps?.brisureDeLaLame, 'piege-lame', 'Test de brisure'), label, stake, ...drDuPiege }, breakBlade, breakBlade));
       return;
     }
-    nePeutPasDifferer(applyBladeTrap(get, set, defender, bt, 0), 'Piège-lame sans Test de brisure');
+    nePeutPasDifferer(applyBladeTrap(get, set, defender, bt, 0), `${label} sans Test de brisure`);
     return;
   }
   const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'opposeDeForce' } };
   // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.278
-  runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
-    testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
+  runCombatFlow({ get, set, target: defender, caster: attacker, label, piegeALame: bt },
+    testFlow<Effect>({ characteristic: 'force', label, stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
 };

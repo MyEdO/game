@@ -101,7 +101,7 @@ describe('l’éditeur de carte au poste, l’architecture', () => {
     jouer({ geste: 'glisse', point: point(4, 5) });
     const exclue = jouer({ geste: 'relache', point: point(4, 5) });
     expect(boutonDe(exclue, 'architecture/selection').presse, 'l’exclusion tirée, le clic revient à la sélection').toBe(true);
-    expect(inspecteur(exclue).find((el) => el.id === 'toiture/exclusion/0')).toMatchObject({ texte: 'Exclusion de toiture : 2 × 3 cases depuis 3, 3 · couche 0' });
+    expect(inspecteur(exclue).find((el) => el.id === 'toiture/exclusion/0')).toMatchObject({ texte: 'Exclusion de toiture, en cases : 2 × 3 depuis 3, 3 · couche 0' });
     expect(inspecteur(presser(boutonDe(exclue, 'toiture/exclusion/0/retirer'))).some((el) => el.id.startsWith('toiture/exclusion/'))).toBe(false);
   });
 

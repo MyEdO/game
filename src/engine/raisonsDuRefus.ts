@@ -69,6 +69,8 @@ type RefusPourLAuteur =
   | { motif: 'politiqueInconnue'; faction: string; valeur: string }
   | { motif: 'politiqueSansRepli'; faction: string }
   | { motif: 'politiqueCondition'; faction: string; valeur: string }
+  | { motif: 'politiqueConduite'; faction: string; valeur: string; lieu: string }
+  | { motif: 'leveeCondition'; faction: string }
   | { motif: 'politiqueButs'; faction: string; valeur: string; raison: RaisonDuRefus }
   | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'equipeSansPoste'; sorte: string; poste: string }
@@ -330,20 +332,21 @@ export type RaisonDuRefus =
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'sansObturateurs' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'aucunEffraye' | 'influencePerdue' | 'noFrenzy'
-      | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noChargeTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
+      | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noObservedTarget' | 'observationInterrompue' | 'noChargeTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'tropHaut' | 'tropBas'; qui: NomDeDonnee; metres: number }
   | { motif: 'enVol' | 'pasEnVol' | 'auSol' | 'appareilDejaManoeuvre' | 'altitudeAuPlusHaut' | 'altitudeAuPlusBas'; qui: NomDeDonnee }
-  | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'frenzyMustAttack' | 'engageAilleurs' | 'structureInentamable'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee; averti?: true }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
   | { motif: 'marcheSeulement'; temps: NomDeDonnee }
-  | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
+  | { motif: 'bordeeNoArc' | 'bordeeDechargee'; navire: NomDeDonnee; cote: FireArc }
   | { motif: 'bordeeHorsPortee' | 'bordeeSansServant'; navire: NomDeDonnee }
+  | { motif: 'bordeeSurPassager'; qui: NomDeDonnee; navire: NomDeDonnee }
   | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
   | { motif: 'ripostesPortees'; n: number; plafond: number }
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
@@ -569,7 +572,8 @@ export type RaisonDuRefus =
   | { motif: 'serviceTropCourt'; n: number }
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
   | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
-      | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens' }
+      | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens'
+      | 'neSeComprennentPas' | 'neVeutPasDArgent' | 'butinReclame' | 'rienARendre' }
   /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
   | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
   | { motif: 'placeFermee' | 'lieuEnVue'; lieu: NomDeDonnee }

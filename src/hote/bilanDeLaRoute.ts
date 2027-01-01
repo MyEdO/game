@@ -47,7 +47,7 @@ function coutDeLEtape({ noms, suites }: EtapeDuChemin): string | null {
     const n = -faits.reduce((somme, f) => somme + (f.genre === 'blessures' ? f.valeur : 0), 0);
     const perdus = faits.flatMap((f) => (f.genre === 'possession' ? [libelleDeLObjetPossede(f.objet)] : []));
     return [
-      ...(n ? [t(n > 1 ? 'ecran.depart.blessures' : 'ecran.depart.uneBlessure', { nom: qui, n })] : []),
+      ...(n ? [t('ecran.depart.blessures', { nom: qui, n })] : []),
       ...(perdus.length ? [t('ecran.depart.perd', { nom: qui, quoi: listeEt(perdus) })] : []),
     ];
   });

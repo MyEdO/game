@@ -1,7 +1,7 @@
 /** Les phrases des ops : les États. */
-import { humanizeFormula, humanizePerSL, plural } from '../nombres';
+import { humanizeFormula, humanizePerSL } from '../nombres';
 import { auDebutDeLAventure, echeance, humanizeResolveWindow, pendant } from '../portees';
-import { pluriel, t } from '../../../../i18n';
+import { t } from '../../../../i18n';
 import { quoiDuTourPerdu, stateItal } from '../noms';
 import { libelleDElan } from '../../../../engine/elan';
 import { INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
@@ -27,7 +27,7 @@ export const MOTS_DES_ETATS = {
     }) + (o.difficulty ? t('codex.op.condition.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }) : '') + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
   },
   removeCondition: (o, cat) => o.grapple ? t('codex.op.lachePrise') : o.desSymptomes ? t('codex.op.perd.desSymptomes', { symptomes: o.desSymptomes.map((id) => refLabel('symptoms', { id }, undefined, cat)).join(', ') }) : t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix') + (o.sauf ? t('codex.op.etatAuChoix.sauf', { etats: o.sauf.map((e) => stateItal(e, cat)).join(', ') }) : '')}${o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + (o.verrouCompris ? t('codex.op.perd.verrouCompris') : '') + auDebutDeLAventure(o),
-  gainAdvantage: (o, cat) => libelleDElan('gain', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : ''),
+  gainAdvantage: (o, cat) => libelleDElan('gain', { n: humanizeFormula(o.amount, cat), compte: Number(o.amount) }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : ''),
   gainFocus: (o, cat) => t('codex.op.gainFocus', { n: humanizeFormula(o.amount, cat) }),
   topUpAdvantage: (o, cat) => libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat),
   frappeEnDernier: (o, cat) => t('codex.op.frappeEnDernier', { etat: stateItal(o.tantQue.id, cat), dr: avecSigne(o.drAdverse) }),
@@ -54,7 +54,7 @@ export const MOTS_DES_ETATS = {
   vivresAssures: (o, cat) => t(o.eauSeule ? 'codex.op.eauAssuree' : 'codex.op.vivresAssures')
     + (o.durationDays === undefined ? '' : pendant(o, cat))
     + (o.etapes ? t('codex.op.vivresAssures.etapes', { n: o.etapes }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
-  loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count, s: pluriel(o.count) })),
+  loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count })),
   testDAgir: (o, cat) => {
     const tests = voiesDuTestAuChoix(o.test).map(({ test, difficulty }) => `${garanti(testSkillLabel(test, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
     if (o.avantUnTest) {
@@ -68,5 +68,5 @@ export const MOTS_DES_ETATS = {
       + (o.echec ? t('codex.op.testDAgir.echec', { ops: o.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : o.contre ? '' : t('codex.op.testDAgir.choix'));
   },
   mouvementOuAction: () => t('codex.op.mouvementOuAction'),
-  spendAdvantage: (o, cat) => o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat),
+  spendAdvantage: (o, cat) => o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount }, cat),
 } satisfies Partial<MotsDesOps>;

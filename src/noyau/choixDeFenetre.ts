@@ -123,7 +123,7 @@ import { battleSceneById, refusDAlea, refusDeMelee } from './chocDeBataille';
 import { herosQuiSePostent, postesDeBataille, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
-import { actFirstIds } from './turnEconomy';
+import { actAfterIds, actFirstIds, precedentDuPlace } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { libelleDeDifficulte, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -567,6 +567,7 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 17 l.25, LDB 11 l.97-103
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
+    agirApres: reglage('debutDuRound', 'agirApres', (s) => actAfterIds(s).map((id) => combattant(s, id)), precedentDuPlace),
     viser: reglage('debutDuRound', 'viser', (s, _pid, cat) => {
       if (s.preemptAiming) return [ouverte(null, t('valeur.viser.aucun', { nom: nomDuPorteur(s, s.preemptAiming) }))];
       const declares = s.battle?.tirsRapides ?? [];

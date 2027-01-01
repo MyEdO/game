@@ -268,6 +268,8 @@ export interface TerrainEnVue {
    *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
    *  (`banniereDe`), son nom, et ce qu'on y prend, l'icône de chaque objet ou de la fouille qui y reste à faire, à sa place, `auFond` de l'eau d'où l'on en sort plusieurs. Vide sans but au sol. MyEdO/game#5215 */
   buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; objets: { icone: string; pos: [x: number, y: number, z: number]; auFond?: true }[] }[];
+  /** Ses nappes au sol, sur une scène à cases : les cases de chaque zone qui dure, à sa teinte, et celles que vise le geste d'un adversaire (`null`). */
+  nappes: { cases: [x: number, y: number, z: number][]; couleur: string | null }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };

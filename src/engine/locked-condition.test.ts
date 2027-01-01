@@ -92,12 +92,13 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
   });
 
   // Matrice croisée : chaque verrou n’est levé QUE par le bon acte (et magie ⊇ Aide Médicale).
-  const ACTS: ConditionUnlock[] = ['medicalAid', 'surgery', 'magic', 'priere'];
+  const ACTS: ConditionUnlock[] = ['medicalAid', 'surgery', 'magic', 'priere', 'toilette'];
   const lifts: Record<ConditionUnlock, ConditionUnlock[]> = {
     medicalAid: ['medicalAid', 'magic'], // magie compte comme Aide Médicale (LDB 18 l.309)
     surgery: ['surgery'],
     magic: ['magic'],
     priere: ['priere'], // CRB 065 l.56
+    toilette: ['toilette'], // LDB 46 l.68
   };
   for (const lock of ACTS) {
     for (const act of ACTS) {

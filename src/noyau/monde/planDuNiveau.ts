@@ -9,10 +9,10 @@ import { interditALEspece } from '../../engine/acquisitionTalents';
 import { poserLInventaire } from '../../engine/items/pose';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
+  competencesExigees,
+  contexteDeCarriere,
   niveauAcheve,
   seuilsDAchevement,
-  competencesAAmeliorer,
-  contexteDeCarriere,
 } from '../../engine/advancement';
 import { caracteristiqueInexistante } from '../../engine/caracteristiqueInexistante';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -82,7 +82,7 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   switch (passage.type) {
     case 'completion': {
       const { niveau: entree = { niveau }, skillSlots } = contexteDeCarriere(c, c.career ?? '', niveau, cat);
-      return { type: 'completion', points: seuilsDAchevement(entree, cat), competences: competencesAAmeliorer(skillSlots.length, cat) };
+      return { type: 'completion', points: seuilsDAchevement(entree, cat), competences: competencesExigees(c, skillSlots, cat) };
     }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];

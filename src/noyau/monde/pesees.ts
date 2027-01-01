@@ -56,6 +56,7 @@ import { sourcesDesGratuitesDArme } from '../refusDuTour';
 import { AVG_DR, finite, uneFoisParFiche } from './chanceDeToucher';
 import { aisance, chanceDuTest, drsMedians, MED_DR, testAttendu, type DrsDesOps } from './chanceDuTest';
 import { saitNager } from '../../engine/nage';
+import { deMoyen } from './invoquesAttendus';
 
 export type SpellData = EntreeDuDataset<'spells'>;
 export type FlowDeSort = Flow<unknown>;
@@ -94,8 +95,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   scene?: Scene | null;
   /** Un frappeur a-t-il encore l'Action que sa frappe lui prend (`sansAction`) ? Tous, sans elle. SWC 05 l.141 */
   aSonAction?: (c: Combatant) => boolean;
-  /** L'arme de choc du véhicule de l'auteur contre sa cible (`armeDeChoc`). SWC 05 l.73 */
-  choc?: Weapon;
+  /** L'arme de choc du véhicule de l'auteur contre sa cible (`armeDeChoc`), et les corps à relever là où l'effet invoque, sous la liste qu'en nomme son op (`summon.corps`), sans borne sans lui. SWC 05 l.73 ; LDB 50 l.94 */
+  choc?: Weapon; corps?: ReadonlyMap<string, number>;
   /** Les effets que joue la venue de ce qu'invoque l'effet mesuré ; `unSeulOrdre` : l'effet ne lui laisse qu'un ordre. */
   auxInvoques?: readonly TriggeredEffect[];
   unSeulOrdre?: true;
@@ -125,8 +126,6 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
 export type Lieu = ReturnType<typeof faitsDuLieu>;
 /** Les DR que lisent les échelles sous `ctx`. */
 export const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
-/** Un dé à sa moyenne. */
-export const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
 
 /** Ce que vaut `f` pour `auteur`, la réserve lue sur `vehicule`, un dé à sa moyenne. EW 18 l.7-9 */
 export const valeurAuVehicule = (f: Formula, auteur: Combatant, vehicule: Combatant, drs: DrsDuCtx, cat: Catalogue): number =>

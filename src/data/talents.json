@@ -592,20 +592,57 @@
       {
         "trigger": "onHit",
         "on": "soi",
+        "attackType": "melee",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "grantFreeAttack",
-                "weapon": "held",
-                "when": "immediate",
-                "avantageOuMouvement": true
+          "kind": "choix",
+          "invite": "Assaut féroce",
+          "icon": "action/attaque-gratuite",
+          "options": [
+            {
+              "id": "avantage",
+              "label": "Dépenser un Avantage",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantFreeAttack",
+                      "weapon": "held",
+                      "when": "immediate",
+                      "coutEnAvantage": 1,
+                      "uneFoisParRound": true
+                    }
+                  ]
+                }
               }
-            ]
-          }
+            },
+            {
+              "id": "mouvement",
+              "label": "Dépenser le Mouvement",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "grantFreeAttack",
+                      "weapon": "held",
+                      "when": "immediate",
+                      "coutEnMouvement": true,
+                      "uneFoisParRound": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
         }
       }
     ],
@@ -2819,8 +2856,59 @@
       "raw": "Tests sociaux pour influencer un supérieur",
       "matches": [
         {
-          "characteristic": "sociabilite",
-          "manual": true
+          "skill": {
+            "id": "charme"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "intimidation"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "marchandage"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "subornation"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
         }
       ]
     },
@@ -3855,9 +3943,15 @@
       "matches": [
         {
           "skill": {
+            "id": "perception"
+          },
+          "contexte": "filature"
+        },
+        {
+          "skill": {
             "id": "discretion"
           },
-          "manual": true
+          "contexte": "filature"
         }
       ]
     },
@@ -3879,6 +3973,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
+    },
+    "combat": {
+      "combineAuPlusHaut": "filature"
     },
     "variants": [
       {
@@ -3903,6 +4000,14 @@
           "book": "core-rulebook-5e",
           "page": 125,
           "note": "CRB 021 l.580"
+        },
+        "combat": {
+          "echangeDeLecture": {
+            "contexte": "filature",
+            "skill": {
+              "id": "discretion"
+            }
+          }
         },
         "max": 1,
         "test": null
@@ -5327,7 +5432,7 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "plaidoirie"
         }
       ]
     },
@@ -5722,7 +5827,7 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "plaidoirie"
         }
       ]
     },
@@ -6677,7 +6782,7 @@
                 "id": "savoir",
                 "spec": "loi"
               },
-              "manual": true,
+              "contexte": "plaidoirie",
               "donne": "avantage"
             }
           ]
@@ -6837,7 +6942,7 @@
           "skill": {
             "id": "savoir"
           },
-          "manual": true
+          "contexte": "questionFluviale"
         }
       ]
     },
@@ -6942,8 +7047,11 @@
       "raw": "Force Mentale (Groupe à combattre)",
       "matches": [
         {
-          "characteristic": "force-mentale",
-          "manual": true
+          "skill": {
+            "id": "calme"
+          },
+          "contexte": "psych",
+          "groupeDeLInstance": true
         }
       ]
     },
@@ -7166,7 +7274,12 @@
             "id": "divertissement",
             "spec": "interpretation"
           },
-          "manual": true
+          "when": {
+            "kind": "testDActivite",
+            "activite": {
+              "id": "identite-d-emprunt"
+            }
+          }
         }
       ]
     },
@@ -7481,7 +7594,7 @@
           "skill": {
             "id": "calme"
           },
-          "manual": true
+          "contexte": "poudreNoire"
         }
       ]
     },
@@ -9071,7 +9184,30 @@
             "id": "divertissement",
             "spec": "interpretation"
           },
-          "manual": true
+          "contexte": "deguisement"
+        },
+        {
+          "skill": {
+            "id": "divertissement",
+            "spec": "interpretation"
+          },
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "infiltration"
+                }
+              },
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "sabotage"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -9898,8 +10034,99 @@
       "raw": "N'importe quel Test influencé par votre Statut",
       "matches": [
         {
-          "characteristic": "sociabilite",
-          "manual": true
+          "skill": {
+            "id": "charme"
+          },
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "ecartAvecLInterlocuteur",
+                "ecart": "echelon",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "ecartAvecLInterlocuteur",
+                "ecart": "echelon",
+                "op": "<=",
+                "value": -1
+              },
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "regle",
+                    "rule": {
+                      "id": "social-statut-meme-echelon"
+                    },
+                    "value": true
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "ecartAvecLInterlocuteur",
+                        "ecart": "statut",
+                        "op": ">=",
+                        "value": 1
+                      },
+                      {
+                        "kind": "ecartAvecLInterlocuteur",
+                        "ecart": "statut",
+                        "op": "<=",
+                        "value": -1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "skill": {
+            "id": "ragot"
+          },
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "ecartAvecLInterlocuteur",
+                "ecart": "echelon",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "ecartAvecLInterlocuteur",
+                "ecart": "echelon",
+                "op": "<=",
+                "value": -1
+              }
+            ]
+          }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "echelon",
+            "op": ">=",
+            "value": 1
+          }
+        },
+        {
+          "skill": {
+            "id": "intimidation"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": ">=",
+            "value": 1
+          }
         }
       ]
     },
@@ -9922,6 +10149,18 @@
       "book": "livre-de-base",
       "page": 142
     },
+    "grantGroups": [
+      "noble"
+    ],
+    "combat": {
+      "auDessusDesAutres": {
+        "mesure": "statut",
+        "sauf": [
+          "noble"
+        ]
+      }
+    },
+    "maison": "Le livre dit « d’un plus haut Statut » sans dire de combien : devant qui n’est pas noble, le porteur vaut au moins l’Échelon de l’autre, avec un Standing d’un cran au-dessus. Le groupe Noble est celui de qui possède le Talent Noblesse ou en suit la Carrière. La tenue ne se vérifie pas : le porteur est tenu pour vêtu à son rang.",
     "variants": [
       {
         "when": {
@@ -9949,15 +10188,19 @@
         "max": 1,
         "test": null,
         "combat": {
-          "echelonAuDessusSauf": [
-            "noble"
-          ],
+          "auDessusDesAutres": {
+            "mesure": "echelon",
+            "sauf": [
+              "noble"
+            ]
+          },
           "entreeEnCarriere": {
             "memeClasse": [
               "noble-5e"
             ]
           }
-        }
+        },
+        "maison": "Le Statut compté est l’Échelon au-dessus de l’interlocuteur, Or au plus, et l’écart reste d’un Échelon au moins face à l’Or. Le groupe Noble est celui de qui possède le Talent Noblesse ou en suit la Carrière. La tenue ne se vérifie pas : le porteur est tenu pour vêtu à son rang."
       }
     ]
   },
@@ -13831,7 +14074,7 @@
           "skill": {
             "id": "ragot"
           },
-          "manual": true
+          "contexte": "voyageurs"
         }
       ]
     },
@@ -14929,7 +15172,7 @@
           "skill": {
             "id": "perception"
           },
-          "manual": true
+          "contexte": "piege"
         },
         {
           "skill": {
@@ -15812,7 +16055,7 @@
           "skill": {
             "id": "savoir"
           },
-          "manual": true
+          "contexte": "particularitesLocales"
         }
       ]
     },
@@ -15925,8 +16168,11 @@
       "raw": "Force Mentale (Résister à la cible)",
       "matches": [
         {
-          "characteristic": "force-mentale",
-          "manual": true
+          "skill": {
+            "id": "calme"
+          },
+          "contexte": "psych",
+          "groupeDeLInstance": true
         }
       ]
     },

@@ -63,10 +63,10 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
  *  établissement, une faction présente, qui le tient. */
 export type FaitDeCible = 'metier' | 'nature' | 'force' | 'faiblesse' | 'etablissement' | 'faction' | 'tenant';
 
-/** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
+/** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939), `false` si un jet tiré la cause (#4911) ;
  *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
  *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472) ; `auSiegeDe`, seul le siège du porteur `auSiegeDe` la lit (MyEdO/game#6255). */
-type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true; auSiegeDe?: string };
+type HabitCommun = { deFixe?: boolean; rattache?: true; ailleurs?: true; auMJ?: true; auSiegeDe?: string };
 
 /** L'intention d'un être : son camp dans la rencontre, l'attaque que son dialogue peut déclencher, le but de sa compagnie ou rien d'arrêté. */
 export type IntentionRevelee =
@@ -911,6 +911,7 @@ export type GesteJoue =
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
   | { verbe: 'agirEnPremier'; rapide?: true }
+  | { verbe: 'agirApres'; apres: string }
   | { verbe: 'agirEnDernier' }
   /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 51 l.107 */
   | { verbe: 'subirLeMouvement'; source: NomDeDonnee }
@@ -921,7 +922,7 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer' | 'reculer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'neRepererAucunPiege' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'neRepererAucunPiege' | 'monterLaTente' | 'faireSaToilette' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
   /** CRB 027 l.126-138 */

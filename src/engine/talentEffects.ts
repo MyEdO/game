@@ -34,11 +34,12 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
-import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
+import { wildcardSpecs, inCareerStatus, refKey, parseRefKey, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { specsNommees } from '../data/schemas/catalogue/ids';
+import { groupeDuChoix } from '../data/schemas/catalogue/marqueurs';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { fixerLesSortsOfferts, retenirLeSort } from './grimoire';
 
@@ -157,9 +158,11 @@ export const POINTS_ACCORDES: Partial<Record<ReserveVariee, 'grantedFortune' | '
 /** Les réserves dont des points s'accordent pour un temps, et leur champ (`POINTS_ACCORDES`). */
 export const reservesAccordees = () => Object.entries(POINTS_ACCORDES) as [ReserveVariee, NonNullable<(typeof POINTS_ACCORDES)[ReserveVariee]>][];
 
-/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent. */
-function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): void {
+/** `n` points dépensés du champ `champ` de `hero` se prennent d'abord sur ceux que ses effets accordent ; rend ceux qu'un effet
+ *  accordait corrupteurs (`ActiveEffect.fortuneCorruptrice`). LDB 46 l.75 */
+function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: number): number {
   let reste = n;
+  let corrupteurs = 0;
   hero.activeEffects = hero.activeEffects?.map((e) => {
     let suivant = e;
     for (const [reserve, cle] of reservesAccordees()) {
@@ -167,9 +170,11 @@ function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: num
       if (pris <= 0) continue;
       suivant = { ...suivant, [cle]: (suivant[cle] ?? 0) - pris };
       reste -= pris;
+      if (e.fortuneCorruptrice) corrupteurs += pris;
     }
     return suivant;
   });
+  return corrupteurs;
 }
 
 /** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
@@ -181,7 +186,7 @@ export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Ca
 function regainPermis(hero: Combatant, reserve: ReserveVariee, cat: Catalogue): number {
   if (reserve === 'determination') return Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve));
   if (champVarie(hero, reserve) !== 'fortune') return Infinity;
-  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : [])));
+  return Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? e.regainDeFortune.plafond ?? [] : [])));
 }
 
 /** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), un regain au plus à `regainPermis` ; une perte
@@ -193,8 +198,8 @@ export function varierLaReserve(hero: Combatant, reserve: ReserveCourante, delta
 /** `ecrireLaReserve`, une perte entamant d'abord les points accordés. HEPG 49 l.45 */
 function ecrireEtEntamer(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
   const fait = ecrireLaReserve(hero, reserve, delta, cat);
-  if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
-  return fait;
+  const corrupteurs = fait && fait.valeur < 0 ? entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur) : 0;
+  return fait && corrupteurs ? { ...fait, corrupteurs } : fait;
 }
 
 /** Les Points de la réserve `champ` de `hero` que ses effets lui accordent encore (`POINTS_ACCORDES`). */
@@ -257,16 +262,21 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
 }
 
 /** Une Compétence ajoutée aux listes de carrière, et les PX qu'elle ôte à l'Augmentation que la Carrière donnait déjà. */
-interface AjoutDeCompetence { ref: RefASpecialisation; remise: number }
+interface AjoutDeCompetence { ref: RefASpecialisation; remise: number;
+  /** Le groupe de spécialisations que nomme l'ajout, dont le porteur choisit un membre par Carrière (`cleDeLAjout`). LDB 11 l.204 */
+  groupe?: string }
+
+/** La clé sous laquelle une Carrière retient (`careerSlotChoices`) le membre choisi du groupe `groupe`. LDB 11 l.204 */
+const cleDeLAjout = (id: string, groupe: string): string => `groupe:${refKey(id, groupe)}`;
 
 /** Les Compétences qu'ajoute l'op `op` : l'emplacement `choix` désigné par la spécialisation `spec` du Talent qui la porte,
- *  ouvert sans elle, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
+ *  ouvert sans elle, à ses membres s'il nomme un groupe, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
  *  CRB 021 l.566 */
 function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[]): AjoutDeCompetence[] {
   const { skill: { id, choix, ...reste }, remise = 0 } = op;
   if (op.duLieu) return ici.map((savoir) => ({ ref: { id, spec: savoir }, remise }));
   if (choix == null) return [{ ref: { id, spec: reste.spec }, remise }];
-  return [{ ref: spec ? { id, spec } : { id, choix }, remise }];
+  return [spec ? { ref: { id, spec }, remise } : { ref: { id, choix }, remise, groupe: groupeDuChoix({ choix }) }];
 }
 
 /** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.741, l.887 ; CRB 021 l.566 */
@@ -355,7 +365,9 @@ export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue =
 
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.741) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`), Savoirs du lieu `ici` compris → `'ajout'`.
- *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà. LDB 10 l.741 ; CRB 021 l.566 */
+ *  Un ajout de groupe ne couvre qu'un membre par Carrière, celui qu'elle retient (`retenirLAjout`), autre que ceux qu'elle donne.
+ *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà, ou un autre membre du même groupe.
+ *  LDB 10 l.741 ; LDB 11 l.204 ; CRB 021 l.566 */
 export function competenceEnCarriere(
   hero: Combatant,
   slots: CareerSlot[],
@@ -366,8 +378,25 @@ export function competenceEnCarriere(
   ici: readonly string[] = [],
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
   const statut = inCareerStatus(slots, designations, skillId, spec, undefined, cat);
-  const ajouts = ajoutsDeCompetence(hero, cat, ici).filter(({ ref }) => ajoutCouvre(deplierAjouts([ref], 'skill', cat), skillId, spec));
-  return { statut: statut ?? (ajouts.length ? 'ajout' : null), remise: statut == null ? 0 : Math.max(0, ...ajouts.map((a) => a.remise)) };
+  const donnee = (id: string, s: string | undefined): boolean => inCareerStatus(slots, designations, id, s, undefined, cat) != null;
+  const remises = ajoutsDeCompetence(hero, cat, ici).flatMap(({ ref, remise, groupe }): number[] => {
+    const membres = deplierAjouts([ref], 'skill', cat);
+    if (!ajoutCouvre(membres, skillId, spec)) return [];
+    if (groupe === undefined) return [statut == null ? 0 : remise];
+    const retenu = designations[cleDeLAjout(ref.id, groupe)];
+    const libre = retenu === undefined || donnee(ref.id, parseRefKey(retenu).spec);
+    if (statut == null && !libre && retenu !== refKey(skillId, spec)) return [];
+    return [membres.some((m) => donnee(ref.id, m.spec)) ? remise : 0];
+  });
+  return { statut: statut ?? (remises.length ? 'ajout' : null), remise: Math.max(0, ...remises) };
+}
+
+/** La Carrière `career` de `hero` retient (`id`, `spec`) pour le membre de chaque ajout de groupe qui le couvre. LDB 11 l.204 */
+export function retenirLAjout(hero: Combatant, career: string, { id, spec }: RefDesignee, cat: Catalogue = catalogueDuProcessus()): void {
+  for (const { ref, groupe } of ajoutsDeCompetence(hero, cat, [])) {
+    if (groupe === undefined || !ajoutCouvre(deplierAjouts([ref], 'skill', cat), id, spec)) continue;
+    hero.careerSlotChoices = { ...hero.careerSlotChoices, [career]: { ...hero.careerSlotChoices?.[career], [cleDeLAjout(id, groupe)]: refKey(id, spec) } };
+  }
 }
 
 /** Talents AJOUTÉS à la carrière, dépliés (`deplierAjouts`). Source UNIQUE des rangées d'avancement et de

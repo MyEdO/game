@@ -58,7 +58,11 @@ function lireTables(section: Section): TableDeSection[] {
   });
 }
 
-/** Ligne de table dont une cellule vaut la clé cherchée, et son rang parmi les rangées de sa table. */
+/** Les noms des colonnes d'une table : ses en-têtes ; sans aucun en-tête imprimé, leurs rangs (`#1`, `#2`…). LDB 46 l.36 ; VDM 10 l.220 */
+export const colonnesDe = ({ headers }: Pick<TableParse, 'headers'>): string[] =>
+  headers.some((h) => normText(h)) ? headers : headers.map((_, i) => `#${i + 1}`);
+
+/** Ligne de table dont une cellule vaut la clé cherchée, les noms de ses colonnes (`colonnesDe`), et son rang parmi les rangées de sa table. */
 export interface LigneTrouvee { block: Bloc; table?: string; headers: string[]; row: string[]; rangee: number; cols: number[] }
 
 /** Recherche d'une CLÉ DÉJÀ NORMALISÉE : la case (ou l'en-tête) brute vaut-elle `cle` ? La clé ne se
@@ -77,7 +81,7 @@ export function rowsMatching(section: Section, target: string, table?: string): 
     if (table != null && t.cle !== table) return;
     t.table.rows.forEach((row, rangee) => {
       const cols = normes[k][rangee].flatMap((n, i) => (n === target ? [i] : []));
-      if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: t.table.headers, row, rangee, cols });
+      if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: colonnesDe(t.table), row, rangee, cols });
     });
   });
   return out;

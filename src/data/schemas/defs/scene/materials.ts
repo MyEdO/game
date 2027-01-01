@@ -28,6 +28,7 @@ import { tuileDeMotifSchema } from '../../grammaire/valeurs/plages';
 import { type MaterialDomain } from '../../materials.types';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { kitDeToitSchema } from './structureAppearance';
+import { pluriel } from '../../../../i18n';
 
 export const file = 'materials.json';
 export const famille = 'entite';
@@ -171,7 +172,7 @@ const doc = document(
           code: 'custom',
           path: [],
           message:
-            `materials.json : ${plans.length} entrée(s) marquée(s) « plan vu du dessus » ` +
+            `materials.json : ${plans.length} entrée${pluriel(plans.length)} marquée${pluriel(plans.length)} « plan vu du dessus » ` +
             `(${plans.map((e) => e.id).join(', ') || 'aucune'}) — il en faut EXACTEMENT une.`,
         });
       }),

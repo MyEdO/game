@@ -5,8 +5,6 @@ import type { BattleState } from './etatDeBataille';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Weapon } from '../engine/types';
 import { elanDe, poserLElan } from '../engine/elan';
 import { nomDe } from '../engine/nom';
-import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
-import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction } from './combatLog';
 import type { CascadeApplier } from './cascade';
 import { inBattleId } from './monde/combatants';
@@ -22,7 +20,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { armeLeModeDeTouche, distraireDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { distanceDeContact } from './monde/footprint';
@@ -36,6 +34,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { t } from '../i18n';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { etapeOpposee } from './combat/testOppose';
 
 // ---------------------------------------------------------------------------
 // TEST de l'attaquant d'une manœuvre, et des Tests de combat sans Atout d'arme
@@ -71,7 +70,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (campOf(foe) === campOf(attacker) || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
-  return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
+  return foeArmed && sizeGap(tailleCourante(foe), tailleCourante(attacker), cat) < 1 && isEngagedWith(attacker, foe);
 }
 
 /** Avantage retiré à l'adversaire par un Battement RÉUSSI de `dr` DR : LDB (l.103) « −1 et −1 par DR » ;
@@ -141,7 +140,7 @@ export function adversairesADesarmer(c: Combatant, combatants: readonly Combatan
     ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping, cat)
     : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
-    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));
+    campOf(f) !== campOf(c) && sizeGap(tailleCourante(f), tailleCourante(c), cat) <= 0 && !!armeAPerdre(f));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -166,35 +165,33 @@ export function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant):
 }
 
 /** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
- *  le Test `contre` de `foe`, figé à la construction. LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
+ *  le Test `contre` de `foe` (`etapeOpposee`). LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
 export function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
-  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', conditionsTenues(get()), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), cadreDuTest: { action: 'distraire' }, difficulty: 'intermediaire',
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
-    meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction('distraire') },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet, difficulty: 'intermediaire' });
 }
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
- *  figé à la construction, que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
+ *  (`etapeOpposee`), que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
 export function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const { teste, ligne } = testDeCombatBrut(mover, 'melee', armeDeMainPrincipale(mover, cat), cat);
   const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = testDeCombatBrut(foe, 'melee', tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat), cat);
-  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, adverse.ligne);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
-    meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction('desarmer') },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne });
 }
 
 /** Chaque manœuvre d'un Test contre un seul adversaire : l'étape du choix de cet adversaire, et celle de son Test. */

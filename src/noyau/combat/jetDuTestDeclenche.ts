@@ -15,7 +15,7 @@ import {
   avecLesDesTombes,
   bumpSL,
 } from '../../engine/tests';
-import { type OpposedResult } from '../../engine/testOppose';
+import { type OpposedResult, opposedBranchSuccess } from '../../engine/testOppose';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { contexteDuSujet, cleDuTeste, type TestDesigne, type SujetContextualise } from '../../engine/skills';
@@ -47,8 +47,8 @@ import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
 import { combatConditionCtx } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze } from '../pendings/gels';
-import type { BatchParticipant, CascadeStep } from '../pendings/cascade';
+import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze, OpposedRowFreeze } from '../pendings/gels';
+import type { BatchParticipant, CascadeStep, CascadeSecondRead, CascadeRoll } from '../pendings/cascade';
 import { battleRng } from '../battleRng';
 import { ancreDeLaCascade } from '../sequenceOuverte';
 import { resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, issueEntiere } from '../jetDeLEtape';
@@ -56,7 +56,7 @@ import type { Jeu } from '../etat';
 import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
 import { rollStep, type BandLigne } from '../jetMonte';
 import { bandStep } from '../bandes';
-import { monoStep } from '../rollSeam';
+import { monoStep, type MonoSpec } from '../rollSeam';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -129,15 +129,23 @@ export const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionC
 export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
   flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
+/** La seconde lecture du `jet` d'un Test combiné opposé, contre le jet adverse `fige` de la première. LDB 09 l.190 ; LDB 12 l.160 */
+export function secondeOpposee({ base }: CascadeSecondRead, jet: CascadeRoll, fige: OpposedRowFreeze, cat: Catalogue) {
+  const o = resoudreOppositionDeCascade(hydrateTR({ ...garanti(jet.secondeLecture, 'second', 'seconde lecture du jet'), base }, cat), fige, base);
+  return { gagne: opposedBranchSuccess(o, fige.defenderMustWin), defender: o.defender, net: o.defender.sl - o.attacker.sl };
+}
+
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
  *  `tous`, jamais sur un total, et celle d'un Test combiné sur ses deux lectures. LDB 12 l.92-94, l.127, l.164, l.206 */
 export function issueDeLEtape(step: CascadeStep, jet: NonNullable<CascadeStep['result']>, cat: Catalogue, rangee?: BatchParticipant): IssueDeTest {
   const fige = stepOpposedFreeze(step);
   if (fige && estJete(jet)) {
-    const { base } = rangee ?? step;
+    const { base, second } = rangee ?? step;
     const o = resoudreOppositionDeCascade(hydrateTR({ ...jet, base }), fige, base);
-    return issueDeTest(o.defender, { gagne: jet.success, net: o.defender.sl - o.attacker.sl }, cat);
+    const net = o.defender.sl - o.attacker.sl;
+    const autre = second && secondeOpposee(second, jet, fige, cat);
+    return autre ? issueDeTest(jet.secondeLecture?.success ? autre.defender : o.defender, { gagne: jet.success && autre.gagne, net: Math.min(net, autre.net) }, cat) : issueDeTest(o.defender, { gagne: jet.success, net }, cat);
   }
   const rangees = !rangee && step.participants ? { rangees: step.aggregate === 'tous' ? step.participants.map((p) => p.result) : [] } : {};
   const { second } = rangee ?? step;
@@ -357,6 +365,20 @@ export function rollFrozenOpposedAttacker(
 ): TestResult {
   const oppose: SujetContextualise = { ...sujet, contexte: sujet.contexte ?? 'oppose' };
   return figerLeJet(attacker, oppose, rollLine({ ...ligne, actor: attacker, test: oppose, difficulty, whenHolds }, cat), cat);
+}
+
+/** L'étape où `adversaire`, qu'un siège humain tient, jette son Test `jet` avant l'étape `etape` qui s'y oppose : elle la porte, et
+ *  l'`opposition` à laquelle ce jet manque (`meta.opposeEnAttente`), sous l'enjeu `stake`. LDB 12 l.160 */
+export function etapeDeLAdversaire(
+  etape: BuiltCascadeStep, adversaire: Combatant, { sujet, difficulty, ligne, whenHolds }: { sujet: SujetContextualise; difficulty: Difficulty; ligne: BandLigne; whenHolds: WhenHolds },
+  opposition: Omit<OpposedFreeze, 'aT'>, stake: MonoSpec['stake'], cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { source, differeLaSuite } = etape.meta ?? {};
+  return monoStep({
+    id: `${etape.id}-adverse`, kind: 'adverseDuTestOppose', label: garanti(etape.label, etape.id, 'intitulé du Test opposé'), icon: etape.icon, actor: adversaire, difficulty,
+    ligne: { ...ligne, test: { ...sujet, contexte: sujet.contexte ?? 'oppose' }, whenHolds }, stake,
+    meta: { ...(source ? { source } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), opposeEnAttente: { etape, opposition: { ...opposition, issueDuFige: true } } },
+  }, cat);
 }
 
 /** Les DR que la donnée accorde à l'attaquant d'un Test opposé (`FlowTest.opposed.drDeLAttaquant`), en ligne nommée par l'entité

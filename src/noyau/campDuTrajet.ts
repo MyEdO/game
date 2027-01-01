@@ -20,9 +20,9 @@ import type { Applique } from '../engine/faits';
 import { retirerLesUnites, isRation, unitesDeLObjet } from '../engine/items/inventaire';
 import { entreeDeJalon, type SourceDuFait } from '../engine/journal';
 import { estRationCrue } from '../engine/provisions';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { forageYield, vivreDuFourrage } from '../engine/travelStages';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -329,7 +329,7 @@ export function ouvrirLeCamp(get: Get, set: Set, voyageurs: VoyageursDuTrajet): 
 const enDoubleJournee = ({ results, auCamp }: StageContext, id: string): boolean => results.slice(0, auCamp).some((r) => r.actorId === id);
 
 /** Le Test de qui tient un poste de la route et un poste du camp. DSLF 116 l.7 */
-const DOUBLE_JOURNEE = ['activites-de-voyage', 'double-journee'] as const;
+const DOUBLE_JOURNEE = ['double-journee', 'tenir'] as const;
 
 /** Le Test de chacun des `heros` qui a tenu un poste de la route et prend une Activité au camp ; aucun sans. DSLF 116 l.7 */
 function prixDuCamp(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {

@@ -6,8 +6,8 @@
  * leur document (`sea-cargo.json`, `land-cargo.json`) : deux livres, deux barèmes.
  *
  * UNE SEULE FORME D'ENTRÉE, deux disjonctions bornées au parse :
- *  - par `voie` (`espace.chargeParDiscriminant`, `refusDeCharge`) : `wine` n'appartient qu'à la voie
- *    terrestre (MSRC 40 l.89-100) ;
+ *  - par `voie` (`espace.chargeParDiscriminant`, `refusDeCharge`) : `wine` (MSRC 40 l.89-100) et `remplacants`
+ *    (AA 22 l.88) n'appartiennent qu'à la voie terrestre ;
  *  - par `echangeable` (`affinerEntree`) : une MARCHANDISE porte son prix, un MARQUEUR de colonne
  *    Production/Produits (`echangeable: false`, MDG 81 l.15, MSRC 40 l.21-25, l.114) n'en porte aucun
  *    et seul il porte `hint` et `tradeHub`. Porter un prix (`espace.marqueurs`) désigne donc les
@@ -16,6 +16,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { enumNomme } from '../../grammaire/valeurs/enums';
+import { refs } from '../../grammaire/ref';
 import { prixSaisonnierSchema } from '../../grammaire/valeurs/monnaie';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -65,6 +66,8 @@ const doc = document(
     etanche: z.literal(true).optional(),
     /** MDG 68 l.28 */
     resisteAuFeu: z.literal(true).optional(),
+    /** AA 22 l.88 */
+    remplacants: refs('cargo', { min: 1, sousListe: 'terre' }).optional(),
     /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 40 l.25 ; MSRC 40 l.114 */
     hint: z.string().optional(),
     /** MDG 81 l.15 ; MSRC 40 l.21-25 */
@@ -80,6 +83,7 @@ const doc = document(
     shipParts: { label: 'Pièces détachées de navire', hint: 'Le lot de cale paie la réparation du navire par le groupe' },
     etanche: { label: 'Étanche', hint: 'Le lot de cale garde sa valeur quand le bateau prend l’eau' },
     resisteAuFeu: { label: 'Résiste au feu', hint: 'Un incendie dans la cale ne gâte pas ce lot' },
+    remplacants: { label: 'Remplacée par', hint: 'Les marchandises que le marchand qui a celle-ci peut vendre à sa place, à leur propre prix, sur la même quantité' },
     hint: { label: 'Aide' },
     tradeHub: { label: 'Centre de commerce' },
   },
@@ -89,7 +93,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
-    espace: { discriminant: 'voie', chargeParDiscriminant: { mer: [], terre: ['wine'] }, requisesParDiscriminant: { terre: [] }, marqueurs: ['price', 'aliment'] },
+    espace: { discriminant: 'voie', chargeParDiscriminant: { mer: [], terre: ['wine', 'remplacants'] }, requisesParDiscriminant: { terre: [] }, marqueurs: ['price', 'aliment'] },
     affinerEntree: (entree) =>
       entree
         .refine((e): e is Marchandise | (Marqueur & { price?: undefined }) => !estMarqueur(e) || e.price === undefined, verdict('price', 'marqueur', 'refusée'))
@@ -97,6 +101,7 @@ const doc = document(
         .refine((e): e is Marchandise | (Marqueur & { wine?: undefined }) => !estMarqueur(e) || e.wine === undefined, verdict('wine', 'marqueur', 'refusée'))
         .refine((e): e is Marchandise | (Marqueur & { etanche?: undefined }) => !estMarqueur(e) || e.etanche === undefined, verdict('etanche', 'marqueur', 'refusée'))
         .refine((e): e is Marchandise | (Marqueur & { resisteAuFeu?: undefined }) => !estMarqueur(e) || e.resisteAuFeu === undefined, verdict('resisteAuFeu', 'marqueur', 'refusée'))
+        .refine((e): e is Marchandise | (Marqueur & { remplacants?: undefined }) => !estMarqueur(e) || e.remplacants === undefined, verdict('remplacants', 'marqueur', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { hint?: undefined }) => estMarqueur(e) || e.hint === undefined, verdict('hint', 'marchandise', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { tradeHub?: undefined }) => estMarqueur(e) || e.tradeHub === undefined, verdict('tradeHub', 'marchandise', 'refusée'))
         .refine((e): e is Marqueur | (Marchandise & { price: object }) => estMarqueur(e) || e.price !== undefined, verdict('price', 'marchandise', 'exigée')),

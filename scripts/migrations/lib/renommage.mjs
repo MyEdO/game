@@ -8,7 +8,7 @@ import { cheminsDesProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
 const canoniqueDeScene = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
-/** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés, leurs compositions
+/** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés et leur composition,
  *  et les textes d'ops des sorts qu'une migration passée pose. */
 const documentsDe = (racine) => {
   const paquets = cheminsDesProjetsLivres(racine);
@@ -16,11 +16,10 @@ const documentsDe = (racine) => {
   ...readdirSync(join(racine, 'src/data')).filter((f) => f.endsWith('.json')).map((f) => `src/data/${f}`),
   ...readdirSync(join(racine, 'src/scenes/villes')).filter((f) => f.endsWith('.json')).map((f) => `src/scenes/villes/${f}`),
   'src/scenes/fixtures/paquet-de-test.json',
-  ...new Set(paquets.map((p) => `${dirname(p)}/composition.json`).filter((c) => existsSync(join(racine, c)))),
   'scripts/migrations/entrees/2026-12-06-5332-narratives-des-sorts.json',
-  ...paquets,
-  ];
-};
+  ...cheminsDesProjetsLivres(racine),
+  ...new Set(cheminsDesProjetsLivres(racine).map((rel) => `${dirname(rel)}/composition.json`).filter((rel) => existsSync(join(racine, rel)))),
+];
 
 /** `doc` où chaque clé suit la première des `regles` (`{ cle, nom, ou? }`, `ou(porteur, chemin, rel)`) qui tient, à son
  *  rang ; une règle sans `nom` garde la clé. Compte les gestes par `cle→nom` dans `compte`, et pousse à `fautes` une

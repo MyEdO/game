@@ -21,7 +21,7 @@ import {
   kmDuTrace,
 } from '../../noyau/index';
 import type { Scene, SessionDEdition, SorteDeDocument } from '../../noyau/index';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import { ligne } from '../elements';
 import type { Bouton, Ligne } from '../elements';
 import type { ZonesDeLEditeur, RepereDeLEdition } from './zones';
@@ -55,12 +55,12 @@ const historique = (s: SessionDEdition): Bouton[] => [
 export function reperesDuPlan(s: SessionDEdition) {
   if (s.document === 'scene') {
     const { northDeg, dimensions: { w, h }, entities } = sceneEditee(s);
-    return { nord: northDeg ?? 0, taille: `${w} × ${h} cases · ${entities.length} entité${entities.length > 1 ? 's' : ''}` };
+    return { nord: northDeg ?? 0, taille: `${w} × ${h} cases · ${entities.length} entité${pluriel(entities.length)}` };
   }
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes: routes.flatMap((r) => { const km = r.km ?? kmDuTrace(carte, r); return km === undefined ? [] : [{ ...r, km, mer: procedureDeLaVoie(r.voie?.id) === 'mer' }]; }), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.flatMap((r) => { const km = r.km ?? kmDuTrace(carte, r); return km === undefined ? [] : [{ ...r, km, mer: procedureDeLaVoie(r.voie?.id) === 'mer' }]; }), taille: `${places.length} lieu${pluriel(places.length) && 'x'} · ${routes.length} route${pluriel(routes.length)}` };
 }
 
 /** Les zones de l'éditeur de la session `s` : l'historique, le menu Fichier, la logique, l'inspecteur et la validation,

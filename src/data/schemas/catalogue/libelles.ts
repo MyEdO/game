@@ -26,6 +26,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
+import { poolDeSpecs } from './ids';
 import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
 import { rangeeDUneTable } from './effectTables';
@@ -297,12 +298,19 @@ export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalo
   return refLabel('skills', { id: s.id, spec: s.spec }, undefined, cat);
 }
 
+/** L'emplacement dont la liste `choix` tient tout le pool de spécialisations de l'entrée (`poolDeSpecs`) se dit « Au choix », comme `choix: true`. */
+const tientToutLePool = (category: string, id: string, choix: readonly string[], cat: Catalogue): boolean => {
+  const def = category === 'skills' || category === 'talents' ? entreeDe(category, id, cat) : undefined;
+  const pool = def ? poolDeSpecs(def, cat) : [];
+  return pool.length > 0 && pool.every((s) => choix.includes(s));
+};
+
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
   const groupe = groupeDuChoix({ choix });
   if (groupe !== undefined) return t('ref.auChoix', { base, mot: dataLabel(groupeDeSpecs(category as Parameters<typeof groupeDeSpecs>[0], id, groupe, cat).label) });
-  return Array.isArray(choix) && choix.length
+  return Array.isArray(choix) && choix.length && !tientToutLePool(category, id, choix, cat)
     ? t('ref.auChoix', { base, mot: ouListe(choix.map((o) => specLabel(category, id, o, cat))) })
     : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
 }
@@ -324,14 +332,16 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 /** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
  *  compris), le Savoir du lieu (`duLieu`) ou sa Caractéristique. */
 type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duLieu?: true };
-/** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
-export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
-/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
+/** Ce que déclare un Test : sa voie, son Test d'équipage, ses voies au choix (`ou`), ou la seconde Compétence que lit le même dé (`combined`). */
+export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[]; readonly combined?: VoieDeclaree };
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou », ou sa seconde Compétence, par « et ». LDB 09 l.190 ; LDB 14 l.153 ; LDB 46 l.24 ;
  *  MDG 79 l.59 ; EDOC 050 l.9 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
   const premiere = libelleDeLaVoie(test, cat);
+  const combinee = test.combined && libelleDeLaVoie(test.combined, cat);
+  if (premiere !== undefined && combinee !== undefined) return dataLabel(listeEt([premiere, combinee]));
   return premiere !== undefined && test.ou
     ? ouListe([premiere, ...test.ou.flatMap((v) => libelleDeLaVoie(v, cat) ?? [])])
     : premiere;

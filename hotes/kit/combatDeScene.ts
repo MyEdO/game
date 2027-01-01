@@ -21,6 +21,7 @@ import {
   outilsDeScene,
   type GesteDeScene,
 } from './piecesDeScene';
+import { pluriel } from './textes';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Offre = Bouton | Choix;
@@ -28,7 +29,7 @@ type Offre = Bouton | Choix;
 /** Les mots du combat. */
 export const MOTS_DU_COMBAT = {
   round: (n: number) => `Round ${n}`,
-  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  cases: (n: number) => pluriel(n, 'case'),
   gestes: 'Gestes',
   changer: 'Appui long ou clic droit : changer',
   garnir: 'Choisir ce que porte cette case',

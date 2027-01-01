@@ -28,6 +28,7 @@ export const fiche = {
   // ── Narration moteur (États, upkeep). ──
   'cond.natureEtat': 'État',
   'cond.natureAura': 'Aura',
+  'cond.lockLifted': '{name} : plus rien ne retient l’État {cond}, qui peut se retirer.',
   'cond.lockReleased': "{name} : l'État {cond} est levé par le soin (Blessure critique).",
   // États PORTÉS par un canal passif (`syncDerivedConditions`) : la ligne NOMME le fait porteur.
   'cond.derivedGain': '{name} gagne l’État {cond} — {src}{duree}.',
@@ -46,8 +47,8 @@ export const fiche = {
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode})',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
-  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} ferme(s), jusqu’à la fin de la prochaine aventure.',
-  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} ferme(s).',
+  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} {n:ferme|fermes}, jusqu’à la fin de la prochaine aventure.',
+  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} {n:ferme|fermes}.',
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
@@ -84,6 +85,8 @@ export const fiche = {
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',
+  'eff.echangeDeLecture': 'Une seule Compétence réussit : laquelle ?',
+  'eff.echangeDeLecture.seule': '{competence} seule',
   'eff.recompenseDeDestin': 'Récompense de Destin',
   'eff.garderLeDestin': 'Garder ce Point de Destin plutôt que de devenir « {option} » ?',
   'eff.valeurLiee.de': '{label} — valeur tirée',
@@ -147,8 +150,8 @@ export const fiche = {
   'eff.etatDuLieu.pose.eau-croupie': 'L’eau de {lieu} est croupie, imbuvable.',
   'eff.etatDuLieu.pose.vivres-gates': 'Les vivres et les boissons des auberges de {lieu} sont gâtés : nul repas à y prendre.',
   'eff.etatDuLieu.blocusLeve': 'Le blocus de {lieu} est levé.',
-  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} Déforestation(s) avant toute Construction.',
-  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} Déforestation(s) encore avant toute Construction.',
+  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} {n:Déforestation|Déforestations} avant toute Construction.',
+  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} {n:Déforestation|Déforestations} encore avant toute Construction.',
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
@@ -232,7 +235,7 @@ export const fiche = {
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',
-  'ref.talentsAleatoires': '{n} Talents aléatoires',
+  'ref.talentsAleatoires': '{n} {n:Talent aléatoire|Talents aléatoires}',
   'ref.armeAuChoix': 'Arme (au choix)',
   'ref.objetMagiqueAuChoix': 'Objet magique (au choix)',
   'ref.armeMagiqueAuChoix': 'Arme magique (au choix)',
@@ -257,6 +260,6 @@ export const fiche = {
   'plan.dAbord': 'D’abord : {etapes}',
   'plan.etapeRefusee': '{etape} ({refus})',
   'plan.dOffice': 'Progresse tout seul : {valeur}',
-  'plan.objets': '{n} objet{s} · {prix}',
-  'plan.etapes': '{n} étape{s} · {px} PX',
+  'plan.objets': '{n} {n:objet|objets} · {prix}',
+  'plan.etapes': '{n} {n:étape|étapes} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

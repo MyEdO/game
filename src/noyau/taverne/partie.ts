@@ -73,8 +73,8 @@ export function testDeSequence(test: Pick<FlowTest, 'skill' | 'characteristic'>)
   return designeGaranti(test, 'séquence de taverne');
 }
 
-/** Déclaration du Test (Compétence ou Caractéristique) d'un jeu — MÊME repli que `tavernGameValue` (Pari si rien
- *  d'indiqué), réutilisée par les mints (`req.test`, qui calculent eux-mêmes la valeur par acteur). */
+/** Le Test d'un jeu, sa Compétence, sinon sa Caractéristique, sinon Pari (NADJ 54 l.9-11) : celui que ses étapes jettent
+ *  et dont `tavernGameValue` donne la valeur. */
 export function tavernTestSpec(game: TavernGame): TestDesigne {
   if (game.skill) return { skill: structuredClone(game.skill) }; // #2097
   if (game.characteristic) return { characteristic: game.characteristic };
@@ -365,13 +365,6 @@ export interface TavernVolleyState {
 }
 
 /* ── LE TEST COMBINÉ À CONSÉQUENCES DISTINCTES (Cerevis, `NADJ 61 l.9`) ────────────────────────
- * « à chaque tour de Cerevis, chaque joueur effectue un Test combiné d'**Initiative** et de **Pari
- * Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test de **Pari** perd le tour, et
- * doit marquer une chouette. En cas d'échec du Test d'Initiative, le joueur utilise accidentellement
- * le nom correct d'une des cartes et doit prendre une grosse gorgée. Pour chaque 3 Tests d'Initiative
- * auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à
- * l'alcool Intermédiaire (+0)**. »
- *
  * UN SEUL DÉ, DEUX LECTURES (`LDB 12 l.202-208`) : le jet du tour est celui de la première lecture
  * (le Test que la manche joue déjà) ; la seconde se juge sur LE MÊME dé quand il tombe
  * (`jeterLeCombine`) — aucun second tirage n'existe.

@@ -692,8 +692,9 @@ export interface EtatDeJeu {
   scheduledEffects: ScheduledEffect[];
   /** Chanson de marin en cours (Talent, MDG 39 l.32-40 : choix de la chanson + Test de Divertissement (Chant)). */
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
-  /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
-  pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
+  /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative) ; `places` : ceux qui choisissent le moment où
+   *  ils agissent ce Round, le dernier choisi au bout. LDB 17 l.25 ; LDB 62 l.298 */
+  pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean>; places?: string[] } | null;
   /** Tir rapide (LDB 11 l.103) : le tireur dont le rang est venu et qui choisit sa cible, `pendingRoundStart` posé — le
    *  prochain clic sur un adversaire (carte OU frise) la lui donne (`declencherLeTirPreventif`). `null` = aucune. */
   preemptAiming: string | null;

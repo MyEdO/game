@@ -63,7 +63,6 @@ import { libellesDeLEchecDExposition } from '../../engine/exposure';
 import { joursEntreEvenementsDeBord, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
 import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
 import { enjeuDuTirage } from '../rangeesDeTable';
-import { shipHasNavalTrait, hullNavalTraits } from '../../engine/navalTraits';
 import { traverseeCommandee } from '../voyageCadence';
 import type { VoyageCadence } from '../voyageCadence';
 import { estCompetenceDePropulsion, drSansBras } from '../../engine/crewMorale';
@@ -109,10 +108,10 @@ import { effectiveSeaM } from './perils';
 import { ECHOUE, perilDeLEtat } from './etatDePeril';
 import { patchSea, noteSeaLine, log, meteoDuJour, tell } from './journal';
 import { etapeDeDegagement } from './avaries';
-import { entrainerDansLeDetroit, poserLaDeriveSousLeVent, millesDuCourant } from './detroit';
+import { entrainerDansLeDetroit, poserLaDeriveSousLeVent, porteUneAncre, millesDuCourant } from './detroit';
 import { buildVoyageCrewStep } from './equipage';
 import { buildForcePaceStep } from './allure';
-import { buildProgressionChoiceStep, openSeaHalt } from './poursuite';
+import { buildAnchorChoiceStep, buildProgressionChoiceStep, openSeaHalt } from './poursuite';
 import {
   buildSeaPlan,
   dureeDeTraversee,
@@ -198,8 +197,7 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   const eff = effectiveSeaM(get);
   if (arrete) {
     patchSea(get, set, { milesToday: 0, effMToday: 0, causeDuJour: { cause: 'avaries' } });
-    if (eff.affaler) poserLaDeriveSousLeVent(get, set);
-    return buildPostProgressionSteps(get);
+    return eff.affaler ? etapesSousLeVent(get, set) : buildPostProgressionSteps(get);
   }
   if (eff.affaler) {
     patchSea(get, set, { sailsDown: true });
@@ -208,21 +206,14 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   }
   // 3. Progression du jour : MDG 73 l.7-11 ; MDG 78 l.77. Encalminé : MDG 63 l.132-134. Voiles
   // affalées : MDG 63 l.130.
-  const plan = get().travelPlan!;
-  const sea = plan.sea!;
-  const effAfterAffaler = effectiveSeaM(get);
-  if (sea.sailsDown || effAfterAffaler.m === null) {
-    const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
-    if (!sea.sailsDown) {
-      // MDG 63 l.134 ; sea-navigation.json `vent.encalmine.maison`
-      const cat = get().catalogue;
-      patchSea(get, set, {
-        milesToday: 0,
-        causeDuJour: anchored ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(sectionDuVent(cat).encalmine.currentM, true, 0, cat)) },
-      });
-    } else {
-      poserLaDeriveSousLeVent(get, set);
-    }
+  if (get().travelPlan!.sea!.sailsDown) return [...steps, ...etapesSousLeVent(get, set)];
+  if (effectiveSeaM(get).m === null) {
+    // MDG 63 l.134 ; sea-navigation.json `vent.encalmine.maison`
+    const cat = get().catalogue;
+    patchSea(get, set, {
+      milesToday: 0,
+      causeDuJour: porteUneAncre(get) ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(sectionDuVent(cat).encalmine.currentM, true, 0, cat)) },
+    });
     steps.push(...buildPostProgressionSteps(get));
     return steps;
   }
@@ -241,6 +232,15 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
+}
+
+/** Le jour sous le vent, voiles affalées : l'Ancre ou la dérive au choix (`buildAnchorChoiceStep`), sinon l'Ancre d'un navire qui la
+ *  porte et la dérive de qui n'en a pas, puis le reste du jour. MDG 63 l.130 */
+function etapesSousLeVent(get: Get, set: Set): BuiltCascadeStep[] {
+  const choix = buildAnchorChoiceStep(get);
+  if (choix) return [choix];
+  poserLaDeriveSousLeVent(get, set, porteUneAncre(get));
+  return buildPostProgressionSteps(get);
 }
 
 /** Appareille en TRAVERSÉE RAPIDE (MDG 78 l.21-37) : construit un plan `sea.fast` (jamais la boucle jour par
@@ -396,7 +396,7 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (vessel?.daysToEvent === undefined) {
     return dieStep({
       id: PROCHAIN_EVENEMENT, kind: PROCHAIN_EVENEMENT, worldOwner: true, icon: 'voyage/vague', label: t('step.seaNextEvent'),
-      spec: { ...joursEntreEvenementsDeBord(get().catalogue) }, unite: 'jour(s)',
+      spec: { ...joursEntreEvenementsDeBord(get().catalogue) }, unite: t('jet.unite.jours'),
     });
   }
   return vessel.daysToEvent > 0 ? undefined : calculDeLHumeur(get, SEA_BOARD_EVENT_KIND);

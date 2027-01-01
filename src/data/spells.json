@@ -28790,6 +28790,10 @@
                   "creature": {
                     "id": "zombie"
                   },
+                  "corps": [
+                    "cadavre",
+                    "corps-sous-linceul"
+                  ],
                   "count": {
                     "bonusOf": "force-mentale"
                   },
@@ -28821,6 +28825,10 @@
                   "creature": {
                     "id": "squelette"
                   },
+                  "corps": [
+                    "ossements",
+                    "squelette-d-etude"
+                  ],
                   "count": {
                     "bonusOf": "force-mentale"
                   },
@@ -28874,6 +28882,10 @@
                           "creature": {
                             "id": "zombie"
                           },
+                          "corps": [
+                            "cadavre",
+                            "corps-sous-linceul"
+                          ],
                           "count": {
                             "bonusOf": "force-mentale"
                           },
@@ -28905,6 +28917,10 @@
                           "creature": {
                             "id": "squelette"
                           },
+                          "corps": [
+                            "ossements",
+                            "squelette-d-etude"
+                          ],
                           "count": {
                             "bonusOf": "force-mentale"
                           },
@@ -76908,8 +76924,7 @@
             "on": "target",
             "ops": [
               {
-                "op": "leverLEffetDurable",
-                "effet": "souille"
+                "op": "toilette"
               }
             ]
           }
@@ -103496,8 +103511,12 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "area",
+      "span": "diameter",
+      "metres": {
+        "bonusOf": "force-mentale"
+      },
+      "choixDeCibles": "uneOuZone"
     },
     "duration": {
       "kind": "instant"
@@ -103512,8 +103531,7 @@
             "on": "target",
             "ops": [
               {
-                "op": "leverLEffetDurable",
-                "effet": "souille"
+                "op": "toilette"
               }
             ]
           }

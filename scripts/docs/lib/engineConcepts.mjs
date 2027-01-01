@@ -327,6 +327,8 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/size.ts', 'Taille'],
   ['src/engine/skillCombatApps.ts', 'Applications de compétence en combat'],
   ['src/engine/skills.ts', 'Compétences'],
+  ['src/engine/toilette.ts', 'Se laver et se changer'],
+  ['src/engine/verrousDEtat.ts', "Verrous d'un État : l'acte qui le lève et la Difficulté de s'en défaire"],
   ['src/engine/voiesDuTest.ts', 'Voies d’un Test au choix, et la plus sûre'],
   ['src/engine/intrigues.ts', "Intrigue : paliers, leviers et réponse de la cible"],
   ['src/engine/social.ts', 'Interaction sociale, Standing'],

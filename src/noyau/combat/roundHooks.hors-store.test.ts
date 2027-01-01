@@ -8,6 +8,7 @@ import {
   type LivreDeTest,
   REGLES_DE_MAGIE,
   TABLES_DE_SURINCANTATION,
+  testNommeDeTest,
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
@@ -50,6 +51,8 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
 
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
+    id: 'reperer-les-vents', type: 'regles', label: 'Vents tourbillonnants', desc: '', source, tests: [testNommeDeTest('reperer', 'perception', 'facile')],
+  }, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
     rangees: [
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },
@@ -274,10 +277,10 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   ]);
 });
 
-// AA 45 l.43 ; LDB 46 l.96
+// LDB 18 l.46 ; AA 45 l.43 ; LDB 46 l.96
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
-  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
-  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);
+  const sousLeLivreDeBase = catalogueDeRound({ 'combat-aa-blessures': 'ldb' }, AUX_ARMES_DE_TEST);
+  const sousAuxArmes = catalogueDeRound({ 'combat-aa-blessures': 'aa' }, AUX_ARMES_DE_TEST);
   const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
   const jouer = (catalogue: Catalogue) => {
     const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
@@ -304,7 +307,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: 'blessant',
   };
-  expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
+  expect([jouer(sousLeLivreDeBase), jouer(sousAuxArmes), jouer(sousLeLivreDeBase)]).toEqual([
     maintenue, {
       combattants: ['lanceur'], ordre: ['lanceur'], ordreDeBase: ['lanceur'],
       retraits: [retrait('liee'), retrait('echue')], attribution: 'blessant',

@@ -14,7 +14,7 @@ import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './avanceeDuTrajet';
 import { aretesUtilisables, caseOpposee, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
-import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
+import { aretesOffertes, corpsDuGeste, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import {
   cheminMarchable,
   gesteDeLaPorte,
@@ -79,19 +79,19 @@ const denivelesBordes = (ctx: ContexteAretes) =>
 
 /** Les dénivelés que borde le mobile du tour, à son étage ; aucun, le geste refusé (`gesteDArete`). */
 function denivelesDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
-  const v = gesteDArete(s, 'escalade');
+  const grimpant = gesteDArete(s, 'escalade'), v = 'refus' in grimpant ? gesteDArete(s, 'chute') : grimpant;
   if ('refus' in v) return [];
   const cat = catalogueDu(s), { escalade } = v.mobile;
-  const aPied = gestesDeplacantsOuverts(s);
   const nommer = (geste: PlayerText, arrivee: Pt, reste: number): PlayerText => {
     const climb = climbEdgeBetween(v.scene, v.case, arrivee, cat)?.climb, metres = { geste, gravis: escalade?.gravis ?? 0, reste };
     return climb?.kind === 'surface' ? t('arete.paroi', { ...metres, difficulte: libelleDeDifficulte(climb.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) }) : t('arete.echelle', metres);
   };
-  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: v.mobile, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
+  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: corpsDuGeste(v), activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
   const offres = denivelesBordes(ctx).flatMap(({ arete, geste }): GesteDExploration[] => {
     const enFace = caseOpposee(arete), bord = ctx.scene.deplacement === 'libre' ? {} : { arete: { de: v.case, vers: enFace } };
     const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(v.scene, v.case, enFace, cat)?.arrivee : undefined;
-    if (!arrivee) return aPied ? [{ libelle: arete.libelle, gestes: [geste], ...bord }] : [];
+    if ('refus' in gesteDArete(s, geste.args[1])) return [];
+    if (!arrivee) return [{ libelle: arete.libelle, gestes: [geste], ...bord }];
     if (escalade && !memeCase(arrivee, escalade.arrivee)) return [];
     return [{ libelle: nommer(arete.libelle, arrivee, metresDEscalade(v.scene, v.case, arrivee) - (escalade?.gravis ?? 0)), gestes: [geste], ...bord }];
   });

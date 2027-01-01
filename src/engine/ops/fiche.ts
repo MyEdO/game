@@ -263,10 +263,10 @@ export const OPS_DE_LA_FICHE = {
       }, sortie, cat);
     }
   },
-  // CRB 070 l.206 ; CRB 065 l.67
+  // CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79
   regainDeFortune: (o, { target, ctx, appliquer }) => {
     const duree: Duration = { scale: o.jusqua === 'intermedeOuTrahison' ? 'adventure' : 'permanent' };
-    poserLEffet(target, ctx, duree, { regainDeFortune: { plafond: o.plafond, jusqua: o.jusqua } });
+    poserLEffet(target, ctx, duree, { regainDeFortune: { ...(o.rendTout ? { rendTout: true } : { plafond: o.plafond }), jusqua: o.jusqua } });
     appliquer(o, duree);
   },
   // Lustria 86 l.82

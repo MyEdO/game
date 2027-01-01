@@ -53,6 +53,8 @@ import { armeUnNavire } from './compagnies';
 import { leveesDu } from './reglage';
 import { journaliser, avecLeTour } from './journal';
 import { moisPasse } from '../politiques';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { conditionCtxDe } from '../bourseFlow';
 import { dechueDuSiege } from '../pretentions';
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : créée sous
@@ -163,11 +165,12 @@ function tirerLaCachette(get: Get, set: Set, levee: Extract<Cloture, { verbe: 'l
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
  *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme ; rien pour
- *  la faction qui doit une réponse à ce tour (`reponseDue`). MyEdO/game#5959 ; MyEdO/game#7770 */
+ *  la faction qui doit une réponse à ce tour (`reponseDue`), ni pour celle dont la Condition n'est pas vraie (`LeveeDeFaction.when`). MyEdO/game#5959 ; MyEdO/game#7770 ; MyEdO/game#8124 */
 export function leveesEchues(s: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
   const { gameTime, tourDeCampagne, reglageDuTour, catalogue } = s;
   const enReponse = new Set(griefsDuMonde(s).flatMap((g) => reponseDue(s, g)?.lese ?? []));
-  return leveesDu(reglageDuTour!).filter(([faction]) => !enReponse.has(faction)).map(([faction, { rythme }]) => {
+  const ctx = conditionCtxDe(s);
+  return leveesDu(reglageDuTour!).filter(([faction, { when }]) => !enReponse.has(faction) && (!when || evalCondition(when, ctx, catalogue))).map(([faction, { rythme }]) => {
     const periode = dureeEnJours(rythme, catalogue) * MINUTES_PER_DAY;
     return { verbe: 'leverDesCompagnies', faction, nombre: Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode) };
   });

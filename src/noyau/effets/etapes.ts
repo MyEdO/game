@@ -5,7 +5,6 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../../engine/tables';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { Jeu } from '../etat';
 import { tableTotale } from '../../lib/tableTotale';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Suite } from '../pendings/cloture';
@@ -23,6 +22,7 @@ import { tablesDIntermedeDe } from '../verdictsDInterlude/tirage';
 import { activityById } from '../../engine/activities';
 import { issueDeLEtape } from '../combat/jetDuTestDeclenche';
 import { echeanceTombee } from '../../engine/evolutionDesTraumas';
+import { suiteDuTest } from '../testCombine';
 import { dayIndex } from '../../engine/clock';
 import { payerLePrix, prixDeLEtape, porteursDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
@@ -37,7 +37,7 @@ import {
 import { reecrireFlow} from '../../engine/marcheDuFlux';
 import type { TableStepDef } from '../tableDEtape';
 import { touchActors } from '../combatOrParty';
-import { ecrireActeur, porteurParId } from '../monde/combatants';
+import { porteurParId } from '../monde/combatants';
 import { coqueReprise, referentDeScene } from '../navireOps';
 import { garanti } from '../../lib/garanti';
 import { optionPrise } from '../noeudDeChoix';
@@ -70,7 +70,7 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
+import { rouvrirLeTestSocial, brancheDeLEtape, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
@@ -224,12 +224,12 @@ export const TABLES = {
       else jouerLaFeuille(env, effet, desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+    /** APPLIER d'un dé social (`ouvrirLeDeSocial`) : la porte du Test, rouverte avec les dés déjà tombés, ouvre le suivant, sinon le Test. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
     [DE_DU_TEST_SOCIAL]: (get, set, step) => {
-      const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
+      const { testSocial, onSuccess, onFail, premiereSeule, secondeSeule, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
-      const { test, cle, des, ...qui } = testSocial;
-      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
+      const { test, cle, qui, des } = testSocial;
+      rouvrirLeTestSocial(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {
@@ -278,10 +278,11 @@ export const TABLES = {
     }),
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition, cuite sur ses
      *  participants (`avecLesParticipants`). LDB 12 l.160 */
-    testOppose: entrepris((get, set, step) => {
-      if (!step.result) return;
-      const cuite = (flow?: Flow) => (flow ? avecLesParticipants(flow, participantsDuJet(step)) : undefined);
-      jouerLaBranche(get, set, { ...step.meta, onSuccess: cuite(step.meta?.onSuccess), onFail: cuite(step.meta?.onFail) }, issueDeLEtape(step, step.result, get().catalogue));
+    testOppose: entrepris((get, set, step, hero) => {
+      const { onSuccess, onFail, premiereSeule, secondeSeule, flowLabel, flowPorteur } = step.meta ?? {};
+      if (!step.result || !onSuccess || !onFail) return;
+      const { issue, flow, echange } = suiteDuTest(hero, step, step.result, { reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, get().catalogue);
+      jouerFlowEntier(runFlow(get, set, avecLesParticipants(flow, participantsDuJet(step)), flowLabel, echange && hero ? flowPorteur ?? { heroId: hero.id, pourSaCompagnie: true } : flowPorteur, issue));
       return { applique: [] };
     }),
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
@@ -365,15 +366,12 @@ export const TABLES = {
       return { applique };
     },
     /** APPLIER du dé d'une échéance de séquelle (`ouvrirLesEcheances`). LDB 18 l.180, l.200 */
-    echeanceDe: (_get, set, step, hero) => {
+    echeanceDe: (get, set, step, hero) => {
       const jours = step.de?.result?.total;
-      if (!hero || jours === undefined) return;
-      set((s: Jeu) => ecrireActeur(s, hero.id, (h) => ({ ...h, traumas: h.traumas?.map((x) => {
-        if (x.uid !== step.meta?.sequelleUid || !x.joursDus) return x;
-        const echue = structuredClone(x);
-        echeanceTombee(echue, jours);
-        return echue;
-      }) })));
+      const due = hero?.traumas?.find((x) => x.uid === step.meta?.sequelleUid && x.joursDus);
+      if (!hero || !due || jours === undefined) return;
+      echeanceTombee(due, jours);
+      set(touchActors(get(), [hero.id]));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

@@ -132,8 +132,9 @@ export interface ConditionLocks {
 /** Acte de soin qui LÈVE un verrou d'État de Critique (LDB 18). `medicalAid` = une des 3 formes d'Aide
  *  Médicale (Guérison réussie / bandage-cataplasme / sort-prière de soin) ; `surgery` = acte de Chirurgie ;
  *  `magic` = soin magique (qui compte AUSSI comme Aide Médicale, LDB 18 l.309 → lève aussi `medicalAid`) ;
- *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 */
-export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere';
+ *  `priere` = Test de Prière, que la donnée de l'effet joue (`removeCondition.verrouCompris`). CRB 065 l.46, l.56 ;
+ *  `toilette` = se laver et se changer, au repos ou par un Sort (`faireLaToilette`). LDB 46 l.68 ; VDM 10 l.238 */
+export type ConditionUnlock = 'medicalAid' | 'surgery' | 'magic' | 'priere' | 'toilette';
 
 /** SENTINELLE de portée d'une `CastPenalty` RUNTIME : toute magie (Prière + Langue + Focalisation).
  *  C'est la projection de l'op `castPenalty` SANS référence de Compétence (`src/engine/ops/jets.ts`). */
@@ -190,6 +191,9 @@ export interface ActiveEffect {
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 55 l.15 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
+  /** La morsure de `par` ne se sent pas : l'effet ne compte pas ses Rounds tant que le porteur est Empoigné par lui, et sa fin
+   *  réveille le dormeur (`reveiller`). MSRC 52 l.45 */
+  morsureIndolore?: { par: string };
   /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
   finDeRencontre?: true;
   /** L'effet ne sort pas de la scène : la quitter le retire (`horsDeLaScene`). HEPG 44 l.195 */
@@ -429,11 +433,13 @@ export interface ActiveEffect {
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** Au plus `plafond` points de Chance regagnés à la fois (op `regainDeFortune`), lu par `varierLaReserve` et
-   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`.
-   *  CRB 070 l.206 ; CRB 065 l.67 */
-  regainDeFortune?: { plafond: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain' };
-  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), lu par
-   *  `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de séance. CRB 070 l.203 */
+   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`. Sans
+   *  plafond, une tentation : la première trahison rend tous les points (`rendTout`, alors effacé), et chaque Point de Destin que le
+   *  porteur fait perdre à un autre Personnage lui en vaut un (`destinDeLaTrahison`). CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
+  regainDeFortune?: { plafond?: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain'; rendTout?: true };
+  /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), ceux de
+   *  `grantedFortune` seuls quand l'effet en accorde ; lu par `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de
+   *  séance. CRB 070 l.203 ; LDB 46 l.75 */
   fortuneCorruptrice?: true;
   /** L'aire hors de laquelle l'effet prend fin (op marquée `dansLAire`). CRB 070 l.173 */
   aire?: AireDEffet;
@@ -742,7 +748,7 @@ export interface Trauma {
   partieDeJambe?: 'pied' | 'jambe';
   /** « Épaule luxée » (AA 46 l.57 / LDB 18 l.120) / « Genou démis » (AA 46 l.109 / LDB 18 l.179) : membre DÉSACTIVÉ
    *  (les `ops` passives — bras `maxWeaponHands:1` / jambe `moveScale` — tiennent tant que la séquelle vit).
-   *  Après Aide Médicale (`awaitingMedicalAid` levé), un Test ÉTENDU de Guérison Accessible (+20) de
+   *  Après Aide Médicale (`awaitingMedicalAid` levé), un Test ÉTENDU de Guérison de
    *  `drCible` DR (acte « Guérison » de l'Infirmerie, `medicFlow`) rend l'usage : la séquelle est retirée et
    *  `recoveryPenalty` posé à la cible (durée d'horloge partagée = 1d10 jours). */
   drCible?: CibleEtendue['drCible'];

@@ -187,6 +187,10 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
     });
     deDeCombat(30);
     runEnemyAI(banc.getState, banc.setState, 'e');
+    const [adverse] = banc.getState().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    banc.getState().jetLancer('cascade', adverse.id);
+    banc.getState().jetValider('cascade');
     banc.jusquA((st) => !!effetActif(st.battle!.combatants.find((c) => c.id === 'h')!, EFFET_DISTRAIT) || st.battle!.turn !== 0);
     banc.abandonner();
     expect(effetActif(vif('h'), EFFET_DISTRAIT)?.duration).toEqual({ scale: 'rounds', left: 2 });

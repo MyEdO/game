@@ -61,11 +61,14 @@ import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
+import type * as testDeBarre from './testDeBarre';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
+import type * as testOppose from './combat/testOppose';
+import type * as protection from './combat/protection';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
@@ -203,11 +206,14 @@ export type GenreDEtape =
   | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
+  | (typeof testDeBarre.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
+  | (typeof testOppose.GENRES_D_ETAPE)[number]
+  | (typeof protection.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]

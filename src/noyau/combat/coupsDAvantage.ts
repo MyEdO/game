@@ -21,15 +21,14 @@ import { EVT, bus } from '../bus';
 import { entiteDAction } from '../combatLog';
 import { touchActors } from '../combatOrParty';
 import { faitsDuLieu } from '../faitsDuLieu';
-import { designeGaranti } from '../ligneDeJet';
 import { duelDeLEtape, inBattleId } from '../monde/combatants';
-import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from '../rollSeam';
+import { idDansLaSequence, openChoice, ouvrirLEtape } from '../rollSeam';
 import { participantsDuJet } from '../jetDeGroupe';
-import { conditionsTenues } from '../soldeDuJet';
 import { campSpend } from './advantagePool';
 import { payerLesActions } from './etapes';
 import { combatConditionCtx } from './flowEval';
-import { issueDeLEtape, rollFrozenOpposedAttacker, sujetDeLOpposition, withDerivedStake  } from './jetDuTestDeclenche';
+import { issueDeLEtape, sujetDeLOpposition, withDerivedStake } from './jetDuTestDeclenche';
+import { etapeOpposee } from './testOppose';
 import { applyTriggeredTestBranch } from './triggeredTest';
 
 type Action = EntreeDuDataset<'actions'>;
@@ -59,13 +58,12 @@ function etapeDuCoup(get: Get, def: Action, mover: Combatant, foe: Combatant): B
   const cat = get().catalogue;
   const { test, deLAuteur, deLAdversaire } = coupDe(def);
   const { difficulty } = resoudreFlowTest(test, { cc: combatConditionCtx(foe, { caster: mover, catalogue: cat }, faitsDuLieu(get)), sujet: foe, adversaire: mover, catalogue: cat });
-  const aT = rollFrozenOpposedAttacker(foe, deLAdversaire, difficulty, conditionsTenues(get()), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'coupDAvantage'), kind: 'coupDAvantage', label: dataLabel(def.label), actor: mover,
     ligne: { test: deLAuteur }, difficulty, stake: structuredClone(withDerivedStake(test, entiteDAction(def.id), cat).stake), // #2097
-    meta: { source: entiteDAction(def.id), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: designeGaranti(deLAdversaire, def.id), difficulty, defenderMustWin: true, issueDuFige: true } },
+    meta: { source: entiteDAction(def.id) },
     annulable: {},
-  }, cat);
+  }, { adversaire: foe, sujet: deLAdversaire, difficulty });
 }
 
 /** Ouvre le coup `id` de `mover` parmi les adversaires `candidats` (`adversairesDuCoup`) : l'étape de son Test contre le seul,

@@ -62,6 +62,7 @@ import { mainsNuesDe } from '../engine/items/armesDuPorteur';
 import { recapDe } from './recapLine';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { avecLaTestee, avecLesParticipants } from '../engine/brancheDuTest';
+import { suiteDuTest } from './testCombine';
 
 /** Le genre d'étape d'un Round de Test étendu, et d'un Round à enfoncer une porte. */
 const TEST_ETENDU = 'testEtendu';
@@ -210,7 +211,7 @@ export const TABLES = {
       const { result } = step;
       if (!estJete(result) || !hero) return;
       const test = garanti(step.meta?.testDeScene, step.id, 'Test de scène de l’étape');
-      const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
+      const { issue, flow, echange } = suiteDuTest(hero, step, result, { ...test, reussite: test.onSuccess, echec: test.onFailure }, get().catalogue);
       const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
       if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil)) {
@@ -223,6 +224,7 @@ export const TABLES = {
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
         const gagne = c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue) ? campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu') : null;
+        if (c && issue.reussi) c.observation = 'suivie';
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: AVANTAGE }), ...evLines(direLElan(c, gagne, AVANTAGE), 'detail', c.id)]) : b.log } });
       }
@@ -230,7 +232,7 @@ export const TABLES = {
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (!issue.reussi && !test.subi) montrerLEchec(get(), hero.id);
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
-      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? flow), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, echange ? test.porteur ?? { heroId: hero.id, pourSaCompagnie: true } : test.porteur, issue));
       return { applique: [] };
     }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le

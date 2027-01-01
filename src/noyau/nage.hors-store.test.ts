@@ -14,6 +14,7 @@ import { suffocationAuRound } from '../engine/suffocation';
 import type { Combatant } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { drainPendingLog } from './effets/journal';
 import { computeMoveReach } from './combat/deplacement';
@@ -146,6 +147,14 @@ describe('Le sauvetage d’un noyé (CRB 032 l.49)', () => {
     expect(etape(c)?.meta?.opposed?.test).toEqual({ characteristic: 'force' });
     jouer(c, 95);
     expect(c.ici('n')).toMatchObject({ dansLEau: true, pos: NOYE });
+  });
+  it.each([[95, 11, 2], [5, 95, 1]])('la Force de la victime, tombée à %i contre la Natation à %i, joue son issue propre, une fois (LDB 12 l.160)', (de, natation, attendu) => {
+    const c = scene({ activeEffects: [{ label: 'Dépit de fixture', bonus: 0, duration: { scale: 'permanent' }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } } }] } as never] });
+    c.banc.getState().secourirUnNoye('n');
+    imposerLesD100(de, de);
+    jouer(c, 95);
+    jouer(c, natation);
+    expect(c.ici('n').conditions.find((x) => x.id === 'aveugle')?.value, 'un pour son Calme raté').toBe(attendu);
   });
   it('une victime inconsciente ne se débat pas : le sauveteur nage aussitôt', () => {
     const c = scene({ conditions: [{ id: 'inconscient', value: 1 }] });

@@ -134,7 +134,6 @@ import {
   cloneSousLesOps,
   type CorpsPose,
   damageOpOutput,
-  deMoyen,
   drsAttendus,
   eveilDesTraitsPsy,
   faitsDeLaFrappe,
@@ -158,6 +157,8 @@ import {
   valeurAuVehicule,
   valeurDesTests,
 } from './pesees';
+import { deMoyen, corpsRestants, invoquesAttendus } from './invoquesAttendus';
+import { tailleCourante } from '../../engine/size';
 
 /**
  * Espérance de Blessures d'une attaque d'arme `attacker → target` (PUR, sans dé) : probabilité de
@@ -541,7 +542,7 @@ export function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonl
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
-  let { miracleCompte } = ctx;
+  let { miracleCompte, corps } = ctx;
   for (const posee of ops) {
     // La fin de l'État qu'elles posent se compte dans sa durée (`roundsDeLEtat`).
     const op = liberations.length && posee.op === 'effetsDeclenches' ? { ...posee, effects: posee.effects.map((e) => (liberations.includes(e) ? { ...e, flow: reecrireLesOps(e.flow, (o) => (retire(o) ? null : o)) } : e)) } : posee;
@@ -561,8 +562,9 @@ export function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonl
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
     const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
     if (typeof mesure === 'object') prises.push({ op, rounds });
-    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, corps, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
     if (op.op === 'wounds' && mesuree) miracleCompte = true;
+    if (op.op === 'summon' && op.corps && corps) corps = new Map(corps).set(op.corps.join(), corpsRestants(op, corps) - invoquesAttendus(op, auteur, corps, drsAttendus(ctx), cat));
     if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
     else total += finite(mesuree ?? 0, 0);
   }
@@ -699,9 +701,7 @@ function valeurDeLInvoque(op: Extract<GameOp, { op: 'summon' }>, invoque: Combat
 
 /** Valeur d'une INVOCATION ≈ `count ×` celle de la créature invoquée (`valeurDeLInvoque`) ; une réf qui ne se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const drs = drsAttendus(ctx);
-  const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
-  const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR));
+  const count = invoquesAttendus(op, caster, ctx.corps, drsAttendus(ctx), cat);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);
@@ -819,7 +819,7 @@ export interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; de
  *  moins. SWC 05 ; HEPG 30 ; TOS 29 */
 function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, { combatants = [], aSonAction = () => true, choc }: Pick<OpEvalCtx, 'combatants' | 'aSonAction' | 'choc'>, cat: Catalogue): number {
   const bord = op.frappeurs || op.weapon === 'choc' ? bordDe(combatants, auteur, cat) : undefined;
-  if (op.weapon === 'choc') return bord && choc && effectivelyHostile(auteur, cible) ? finite(blessuresDUneTouche({ ...bord.vehicule, size: cible.size }, cible, choc, 0, cat), 0) : 0;
+  if (op.weapon === 'choc') return bord && choc && effectivelyHostile(auteur, cible) ? finite(blessuresDUneTouche({ ...bord.vehicule, size: tailleCourante(cible) }, cible, choc, 0, cat), 0) : 0;
   const frappeurs = (op.frappeurs ? ((op.frappeurs === 'attelage' ? bord?.betes : bord?.gens) ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet]).filter((c) => !op.sansAction || aSonAction(c));
   const riposte = !op.frappeurs && sujet.id !== auteur.id;
   const vise = riposte ? auteur : cible;

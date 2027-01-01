@@ -85,11 +85,12 @@ import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../gra
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
+  testDeCaracteristiqueSchema,
   testFixeAVoiesSchema,
   porteurDeTestFixe,
   peurInfligeeSchema,
-  ordreAuxEffrayesSchema,
   groupeDeSymptomesSchema,
+  ordreAuxEffrayesSchema,
 } from '../../grammaire/mecanique/tests';
 import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
@@ -244,6 +245,8 @@ const doc = document(
     premierEchec: z.partialRecord(causeDePrivationSchema, z.array(charKeySchema).min(1)).optional(),
     /** LDB 18 l.328-340 */
     malusDEchec: z.number().int().negative().optional(),
+    /** LDB 18 l.112 ; AA 46 l.49 ; CRB 038 l.132 */
+    mainEnsanglantee: testDeCaracteristiqueSchema.optional(),
     /** CRB 037 l.57-67 */
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
@@ -481,6 +484,7 @@ const doc = document(
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
     premierEchec: { label: 'Caractéristiques du premier échec', hint: 'Par cause, les Caractéristiques que touche le premier Test échoué ; le second touche les autres' },
     malusDEchec: { label: 'Malus d’échec', hint: 'Ce que perd chaque Caractéristique touchée, hors du Désavantage' },
+    mainEnsanglantee: { label: 'Main ensanglantée', hint: 'Le Test qui précède une Action avec un objet tenu dans la main blessée' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },

@@ -372,7 +372,7 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
   const { objets, sommes } = resoudreLesDotations([ref], (de) =>
     totalDuDe(de, restantes.splice(0, estDotationDArgent(ref) ? de.n : 1).reduce((a, f) => a + f, 0)));
   const { patch, faits } = patchDeLaRemise(get(), objets.length
-    ? { [heros.id]: inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(heros, cat), undefined, cat) } : {}, undefined, cat);
+    ? { [heros.id]: inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(heros, cat), undefined, cat, heros) } : {}, undefined, cat);
   set(patch);
   return [...faits, ...sommes.flatMap((montant) => [...(volee ? volerUnCompagnon(get, set, heros, montant) : []), ...verserLaRichesse(get, set, heros, montant)])];
 }

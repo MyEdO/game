@@ -40,7 +40,7 @@ const catalogueDe = (coeur: Coeur): Catalogue => composer({
   ...base,
   'etats.json': etats(coeur),
   'characteristics.json': (base['characteristics.json'] ?? []).map((e) => (e.id === 'determination' ? DETERMINATION : e)),
-} satisfies LivreDeTest, { ...(coeur === '5e' ? { coeur: '5e' as const } : {}), regles: { ...SANS_DEROUTE, 'combat-mort-subite': 'off' } });
+} satisfies LivreDeTest, { ...(coeur === '5e' ? { coeur: '5e' as const } : {}), regles: SANS_DEROUTE });
 
 /** Un combat où le héros `h` (1 Fortune au 5e, 1 Détermination au 4e) reçoit ses États par `poser`. */
 function combat(coeur: Coeur, poser: (h: Combatant, cat: Catalogue) => void) {

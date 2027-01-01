@@ -14,6 +14,7 @@ import type {
   ReverseQuery,
   Weapon,
   CoverClass,
+  ContexteDeTest,
 } from '../types';
 import { isShieldItem } from '../items/arme';
 import { contexteTenu } from '../tests';
@@ -27,7 +28,7 @@ import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualit
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
-import { effectiveSize } from '../size';
+import { tailleCourante } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
@@ -36,6 +37,7 @@ import { garanti } from '../../lib/garanti';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
+import type { EcartDeStatut } from '../../data/schemas/grammaire/valeurs/recolte';
 import type { RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs/poursuite';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
@@ -108,6 +110,16 @@ export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
 export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.secondeArmeSansMomentum);
+}
+
+/** Le porteur fait-il du Test combiné de contexte `contexte` un Test simple de sa plus haute Compétence ? LDB 10 l.354 */
+export function combineAuPlusHaut(c: Combatant, contexte: ContexteDeTest | undefined, cat: Catalogue): boolean {
+  return contexte !== undefined && featuresOf(c, cat).some(({ def }) => def.combineAuPlusHaut === contexte);
+}
+
+/** Le porteur échange-t-il, à un Test combiné de contexte `contexte`, l'échec de la Compétence `ratee` contre celui de l'autre ? CRB 021 l.580 */
+export function echangeDeLecture(c: Combatant, contexte: ContexteDeTest | undefined, ratee: RefDesignee | undefined, cat: Catalogue): boolean {
+  return ratee !== undefined && featuresOf(c, cat).some(({ def: { echangeDeLecture: e } }) => e !== undefined && e.contexte === contexte && refCouvre(e.skill, ratee));
 }
 
 /** Les racines d'apparence des armes qui gagnent la Parade quand le porteur combat à deux armes. CRB 021 l.232 */
@@ -567,7 +579,7 @@ export function aggregateCapabilities(c: Combatant, cat: Catalogue = catalogueDu
 /** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear`, ou le plus
  *  haut Indice chiffré (`peurChiffree`), celui de sa Taille effective s’il est dit. LDB 10 « Effrayant » ; CRB 021 l.290 */
 export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const taille = effectiveSize(c.size);
+  const taille = tailleCourante(c);
   const chiffres = featuresOf(c, cat).flatMap(({ def }) => (def.peurChiffree ? [def.peurChiffree.parTaille?.[taille] ?? def.peurChiffree.indice] : []));
   return Math.max(levelSum(c, (d) => !!d.causesFear, cat), ...chiffres);
 }
@@ -579,9 +591,9 @@ export function capaciteSurLaCompetence(
   return teste && featuresOf(c, cat).find(({ def }) => def[champ]?.some((s) => refCouvre(s, teste)))?.ctx.source;
 }
 
-/** Un Talent de `c` le tient-il un Échelon au moins au-dessus de qui est des Groupes `devant` ? CRB 021 l.440 */
-export function echelonAuDessusDe(c: Combatant, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): true | undefined {
-  return featuresOf(c, cat).some(({ def }) => def.echelonAuDessusSauf && !def.echelonAuDessusSauf.some((g) => groupMatch(g, devant, cat))) || undefined;
+/** Un Talent de `c` le tient-il au-dessus, en `mesure`, de qui est des Groupes `devant` ? LDB 10 l.824 ; CRB 021 l.440 */
+export function auDessusDe(c: Combatant, mesure: EcartDeStatut, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def: { auDessusDesAutres: tenu } }) => tenu?.mesure === mesure && !tenu.sauf.some((g) => groupMatch(g, devant, cat)));
 }
 
 /** La source d'Avantage du Talent de `c` qui l'introduit auprès d'un Échelon supérieur à un Test de `competence`.

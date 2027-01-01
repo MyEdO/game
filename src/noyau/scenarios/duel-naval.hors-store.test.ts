@@ -28,6 +28,9 @@ import { draineEtapes } from '../cascade.testkit';
 import { bordeeDeLIA } from '../equipageEnCombat.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { hoverTargeting } from '../targeting';
+import { capEnCombat } from '../planDeNavire';
+import { batteryBlock } from '../apercusDuCiblage';
 
 const CAT = catalogueDuBanc();
 
@@ -105,6 +108,29 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-7
     const heroesAboard = banc.getState().party.filter((h) => grimm.crewIds!.includes(h.id));
     expect(heroesAboard.length).toBeGreaterThan(0);
     for (const h of heroesAboard) expect(b.order).not.toContain(h.id);
+  });
+
+  it('la bordée vise le navire : un marin embarqué se refuse, au survol comme à l’ouverture (MDG 73 l.73)', () => {
+    const [grimm, cogue, marin] = ['grimm-duel', 'cogue-duel', 'cogue-gun'].map(ship);
+    const raison = { motif: 'bordeeSurPassager', qui: nomDe(marin), navire: nomDe(cogue) };
+    expect(batteryBlock(banc.getState, grimm, marin)).toMatchObject({ refus: raison });
+    banc.setState({ battle: { ...banc.getState().battle!, action: 'bordee' } });
+    expect(hoverTargeting(banc.getState, grimm, marin)).toEqual({ kind: 'invalid', reason: 'cibleInattaquable' });
+    banc.getState().ouvrirLaBordee(grimm.id, marin.id);
+    expect(banc.getState().refus?.raison).toEqual(raison);
+    expect(batteryBlock(banc.getState, grimm, cogue)).not.toMatchObject({ refus: { motif: 'bordeeSurPassager' } });
+  });
+
+  it('un bord dont nulle pièce n’est chargée le dit ; sans pièce, nulle ne porte (MDG 73 l.73)', () => {
+    const [grimm, cogue] = ['grimm-duel', 'cogue-duel'].map(ship);
+    const cote = targetArc(capEnCombat(banc.getState(), grimm.id)!, directionDesCorps(banc.getState().scene, corpsDe(grimm)!, corpsDe(cogue)!, CAT));
+    const [piece] = grimm.postes!;
+    const refus = (postes: ShipPoste[]) => { grimm.postes = postes; return batteryBlock(banc.getState, grimm, cogue); };
+    expect([refus([{ ...piece, side: cote, loaded: false }]), refus([])]).toMatchObject([
+      { refus: { motif: 'bordeeDechargee', navire: nomDe(grimm), cote } }, { refus: { motif: 'bordeeNoArc', navire: nomDe(grimm), cote } },
+    ]);
+    expect(refus([{ ...piece, side: cote, loaded: true, minuterie: { rounds: 2 } }]), 'DPG 30 l.165-167').toMatchObject({ refus: { motif: 'pieceCoincee', rounds: 2 } });
+    expect(refus([{ ...piece, side: cote, loaded: true }]), 'témoin : chargée, le refus est autre').not.toMatchObject({ refus: { motif: 'bordeeDechargee' } });
   });
 
   it('APPROCHE : les coques s’ouvrent à ~150 m (portée LONGUE, MDG 57 l.40) — plusieurs Rounds avant contact', () => {
@@ -206,10 +232,12 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
     const enAttente = () => banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId]) ?? [];
-    expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-helm']);
+    expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-gun']);
     avanceEtapeCascade(banc.getState, () => DOUBLE);
     expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
     avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));
+    expect(enAttente(), 'le dé désigne le marin parmi les exposés').toContainEqual(['deDuCritiqueDeNavire', 'grimm-duel']);
+    avanceEtapeCascade(banc.getState, () => 1);
     expect(enAttente(), 'la Localisation du Critique attend le marin').toContainEqual(['localisationDuCoup', marin]);
     expect(tirs(), 'le tir 2 attend la Localisation du Critique du tir 1').toBe(1);
     const cap = banc.getState().facing['cogue-duel'];

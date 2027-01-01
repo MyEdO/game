@@ -31,6 +31,7 @@ import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
 import { applyHealWounds, soinMagiqueOperant } from '../healing';
+import { faireLaToilette } from '../toilette';
 import {
   LEG,
   type SequelleNeuve,
@@ -185,6 +186,7 @@ export const OPS_DE_BLESSURES = {
     absorber(receiveMedicalAid(target));
     absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.306-309
   },
+  toilette: (_o, { target, cat, absorber }) => { absorber(faireLaToilette(target, cat)); },
   kill: (o, { target, ctx, cat, auteur, sortie }) => {
     if (isStructure(target)) { target.effondree = true; return; } // AA 77 l.35 ; VDM 57 l.64
     fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat, o.survie);
@@ -219,7 +221,7 @@ export const OPS_DE_BLESSURES = {
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
     if (n > 0 && !o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
     const operees = o.chirurgie ? surgeryTraumas(target).slice(0, n) : [];
-    for (const plaie of operees) absorber([...removeSurgicalTrauma(target, plaie.uid, cat), ...releaseConditionLocks(target, 'surgery', cat, plaie.critiqueId ?? null)]);
+    for (const plaie of operees) absorber([...removeSurgicalTrauma(target, plaie.uid, cat), ...releaseConditionLocks(target, 'surgery', cat, { critiqueId: plaie.critiqueId ?? null })]);
     absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n - operees.length, cat));
     const prothese = o.prothese && protheseAPoser(target);
     if (prothese) recevoirLesObjets(target, [{ ...itemFromGive({ trappingId: prothese }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), equipped: true, prosthesisTrained: true }], sortie, sourceDuLot(ctx), cat);

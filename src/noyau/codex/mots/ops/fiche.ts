@@ -1,6 +1,6 @@
 /** Les phrases des ops : la fiche du personnage. */
 import { deElide, listeEt, t } from '../../../../i18n';
-import { estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, nombreOuPeche, palierDuScore, plural, quantiteParDRDite } from '../nombres';
+import { estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, nombreOuPeche, palierDuScore, quantiteParDRDite } from '../nombres';
 import { CHAR_LABELS } from '../../../../engine/types';
 import { auDebutDeLAventure, pendant, plafond, plancher } from '../portees';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
@@ -18,7 +18,7 @@ import { formatDice, formatEffetSigne } from '../../../../engine/dice';
 
 export const MOTS_DE_LA_FICHE = {
   charMod: ({ mod, plus = 0, ...o }, cat) => `${[t(estDebit(mod || plus) ? 'codex.op.modificateur.subitEn' : 'codex.op.modificateur.gagneEn', { mod: formuleSignee(mod || plus, cat), nom: CHAR_LABELS[o.characteristic] }), plancher(o), plafond(o)].filter(Boolean).join(', ')}${pendant(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`,
-  gainResource: (o) => `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), s: plural(o.amount, '', 's'), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : o.jusquAuDebutDuProchainTour ? t('codex.op.gainDeRessource.auProchainTour') : o.finDeRencontre ? t('codex.op.gainDeRessource.finDeRencontre') : ''}` + auDebutDeLAventure(o),
+  gainResource: (o) => `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : o.jusquAuDebutDuProchainTour ? t('codex.op.gainDeRessource.auProchainTour') : o.finDeRencontre ? t('codex.op.gainDeRessource.finDeRencontre') : ''}` + auDebutDeLAventure(o),
   statusMod: (o, cat) => {
     const duree = o.durationDays == null && o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat);
     if (o.aComposer) return t('codex.op.statut.auChoix', { n: [o.amount !== 0 && humanizeFormula(o.amount, cat), o.parDR && humanizePerSL(o.parDR)].filter(Boolean).join(', '), duree });
@@ -32,7 +32,7 @@ export const MOTS_DE_LA_FICHE = {
   removeTrait: (o, cat) => t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) }),
   grantTalent: (o, cat) => (o.enPlus || o.parDR ? t('codex.op.octroiDeTalent.enPlus', { n: [...(o.enPlus ? [humanizeFormula(o.enPlus, cat)] : []), ...(o.parDR ? [quantiteParDRDite(o.parDR, cat)] : [])].join(', '), nom: refLabel('talents', o.talent, undefined, cat) }) : t(o.sAjoute ? 'codex.op.octroiDeTalent.plus' : 'codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat), duree: o.jusquALaFinDuTourDuPorteur ? ` ${t('op.periode.tourPorteur')}` : '' })) + (o.contexte ? t('codex.op.octroiDeTalent.contexte', { contexte: libelleDeValeur(contexteDeTestSchema, o.contexte) }) : '') + pendant(o, cat) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   suppressTalents: (o, cat) => o.talents === 'tous' ? t('codex.op.suppressionDeTalents.tous', { duree: pendant(o, cat) }) : 'talentDuSort' in o ? t('codex.op.suppressionDeTalents.duSort', { duree: pendant(o, cat) }) : t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: o.sansEcheance ? t('codex.sansEcheance') : pendant(o, cat) }),
-  regainDeFortune: (o) => t(`codex.op.regainDeFortune.${o.jusqua}`, { n: o.plafond }),
+  regainDeFortune: (o) => (o.plafond === undefined ? t('codex.op.regainDeFortune.tout') : t(`codex.op.regainDeFortune.${o.jusqua}`, { n: o.plafond })),
   competenceALaPlace: (o, cat) => t(o.contreLePorteur ? 'codex.op.competenceALaPlace.contreLePorteur' : 'codex.op.competenceALaPlace', {
     competence: o.skill ? refLabel('skills', o.skill, undefined, cat) : CHAR_LABELS[garanti(o.characteristic, o.op, 'Caractéristique imposée')],
     tests: listeEt(o.tests.map((x) => (x.skill ? refLabel('skills', x.skill, undefined, cat) : x.characteristic ? CHAR_LABELS[x.characteristic] : '') + (x.psychType ? t('codex.op.competenceALaPlace.trait', { trait: refLabel('psychologies', x.psychType, undefined, cat) }) : '') + (x.etat ? t('codex.op.competenceALaPlace.etat', { etat: refLabel('etats', x.etat, undefined, cat) }) : ''))),
@@ -87,7 +87,7 @@ export const MOTS_DE_LA_FICHE = {
   },
   attrMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.mod, cat);
-    const attr = o.attr === 'wounds' ? plural(n, t('codex.ligne.blessure'), t('codex.ligne.blessures')) : o.attr === 'activites' ? t('codex.op.modificateurDAttribut.activites')
+    const attr = o.attr === 'wounds' ? t('codex.op.modificateurDAttribut.blessures', { compte: Number(n) }) : o.attr === 'activites' ? t('codex.op.modificateurDAttribut.activites')
       : libelleDeValeur(reserveVarieeSchema, o.attr === 'resolve' ? 'determination' : o.attr);
     return t(perte ? 'codex.op.modificateurDAttribut.perd' : 'codex.op.modificateurDAttribut', { n, attr }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '') + ('finDeRencontre' in o && o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '');
   },

@@ -36,9 +36,9 @@ const COMPETENCES = [
     combatSubstitute: { role: 'lesDeux', gate: 'peur', leveSurEchec: { id: 'intimider' } },
   }),
   competence('dressage', 'intelligence', 'avancee', { specsOpen: true, combatSubstitute: { role: 'lesDeux', gate: 'peur', peurDeLAction: { id: 'dresser' } } }),
-  competence('intuition', 'initiative', 'base', { combatAdvantage: { cap: 'intelligence' } }),
-  competence('survie-en-exterieur', 'intelligence', 'base', { combatAdvantage: { cap: 'intelligence' } }),
-  competence('savoir', 'intelligence', 'avancee', { combatAdvantage: { cap: 'intelligence' } }),
+  competence('intuition', 'initiative', 'base', { combatAdvantage: { cap: 'intelligence', sansInterruption: true, enVue: true } }),
+  competence('survie-en-exterieur', 'intelligence', 'base', { combatAdvantage: { cap: 'intelligence', sansInterruption: true, enVue: true } }),
+  competence('savoir', 'intelligence', 'avancee', { combatAdvantage: { cap: 'intelligence', sansInterruption: true } }),
   competence('priere', 'sociabilite', 'avancee', { combatAdvantage: { cap: 'sociabilite' } }),
 ] satisfies NonNullable<LivreDeTest['skills.json']>;
 

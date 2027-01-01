@@ -48,8 +48,8 @@ export interface DevisDeCargaison { enc: number; max: number; estimationGold: nu
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
 
 /** Estimation pour le lot entier. L'acheteur, à la cible `cible` (`null` : connu d'une rumeur), et les variations du
- *  Marchandage restent à jouer. */
-export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; braderie: Money | null }
+ *  Marchandage restent à jouer ; les prix sont nets de la taxe `taxePct` de la ville (MDG 10 l.21). */
+export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; taxePct: number; braderie: Money | null }
 
 /** Les variations non nulles parmi `pourcents`. */
 const variationsDe = (pourcents: [genre: VariationDeLAchat['genre'], pourcent: number | undefined][]): VariationDeLAchat[] =>

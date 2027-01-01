@@ -459,7 +459,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
     expect(triton).toContain(t('codex.op.combatEnMer', { nombre: 1, adversaire: 'Triton' }));
     expect(triton).toContain(t('codex.op.combatEnMer.victoire', { victoire: '' }).trim());
     const monstre = humanizeFlow(consequence('monstre-marin')!, []);
-    expect(monstre).toContain(t('codex.op.combatEnMer.repousse', { pct: 50, s: '' }));
+    expect(monstre).toContain(t('codex.op.combatEnMer.repousse', { pct: 50, compte: 1 }));
     expect(monstre).toContain('Nuée');
   });
 

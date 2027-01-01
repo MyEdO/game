@@ -4,7 +4,6 @@ export const systeme = {
   // Menu principal (UI) — Phase D.
   'houseRules.refus.horsCoeur': 'règle optionnelle « {id} » non offerte sous le cœur {coeur}',
   'houseRules.refus.sansAuxArmes': 'Les règles de Blessures d’Aux Armes sont indisponibles dans cette partie.',
-  'houseRules.refus.sansBlessuresCrb': 'Ce choix exige les règles de Blessures du CRB.',
   'houseRules.refus.livreEcarte': 'Le livre de la règle « {id} » n’est pas proposé dans cette partie.',
   'houseRules.livres': 'Livres',
   'houseRules.livre.aide': 'Proposé, ce livre apporte {liste}. Écarté, il ne propose plus rien : ce que la partie a déjà reste, et la campagne garde ses personnages.',
@@ -25,7 +24,7 @@ export const systeme = {
   'saveload.slot.auto.remplacer': 'Remplacer la partie',
   'saveload.moment.instant': 'À l’instant',
   'saveload.moment.uneMinute': 'Il y a une minute',
-  'saveload.moment.minutes': 'Il y a {n} minutes',
+  'saveload.moment.minutes': 'Il y a {n} {n:minute|minutes}',
   'saveload.moment.aujourdhui': 'Aujourd’hui',
   'saveload.moment.hier': 'Hier',
   'saveload.moment.avantHier': 'Avant-hier',

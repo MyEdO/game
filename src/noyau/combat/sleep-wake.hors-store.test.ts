@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
-import { removeActiveEffects } from '../../engine/conditions';
+import { removeActiveEffects, tickDurations } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
 import type { AttackResult } from '../../engine/modeDeCombat';
@@ -13,6 +13,8 @@ import { isMagicallyAsleep } from '../../engine/sommeil';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../../engine/ops';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { empoigner, clearGrapple } from '../../engine/grapple';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
 const sommeil = (sursaute: boolean): GameOp[] => endormi(sursaute
@@ -43,9 +45,9 @@ const eveille = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest(
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
 let banc: ReturnType<typeof ouvrirLeBanc>;
-const ecrit = (attacker: Combatant, target: Combatant, autoKill = true): { res: AttackResult; applique: Applique } => {
+const ecrit = (attacker: Combatant, target: Combatant, autoKill = true, attackKind?: string): { res: AttackResult; applique: Applique } => {
   const issue = wakeMod().toucher({
-    attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee', differe: false,
+    attacker, target, weapon: { type: 'melee', label: 'Arme', attackKind } as never, attaque: 'melee', differe: false,
     res: { hit: true, autoKill } as unknown as AttackResult, etat: { battle: { combatants: [] } } as never,
   });
   return { res: issue.res, applique: issue.ecrire?.({ get: banc.getState, set: banc.setState }) ?? [] };
@@ -87,11 +89,32 @@ describe('wake-sleeper (modifier de touche)', () => {
     expect(faitsDe(applique).flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['inconscient', -1], ['a-terre', 1], ['extenue', 1]]);
   });
 
-  it('une créature à Salive analgésique NE réveille PAS sa proie (morsure indolore → s’accroche et draine)', () => {
+  it.each([
+    ['la morsure d’une créature à Salive analgésique', true, 'morsure', true],
+    ['son autre attaque', true, 'attaque-caudale', false],
+    ['son arme', true, undefined, false],
+    ['la morsure d’une autre créature', false, 'morsure', false],
+  ] as const)('%s laisse dormir : %s, %s → %s (MSRC 52 l.45)', (_nom, salive, attackKind, dort) => {
     const target = mk();
-    const res = run(foe([{ id: 'salive-analgesique' }]), target);
-    expect(target.conditions.find((c) => c.id === 'inconscient')).toBeDefined(); // reste endormi
-    expect(res.autoKill).toBe(true); // inchangé (le modifier n'est pas intervenu)
+    const { res } = ecrit(foe(salive ? [{ id: 'salive-analgesique' }] : []), target, true, attackKind);
+    expect([target.conditions.some((c) => c.id === 'inconscient'), res.autoKill]).toEqual([dort, dort]);
+  });
+
+  it.each([[30, 7], [90, 1], [120, 1]])('Endurance %i : la créature détachée, sa morsure laisse dormir %i Rounds (MSRC 52 l.45)', (endurance, rounds) => {
+    const target = eveille(); target.characteristics.endurance = endurance;
+    applyOps(target, sommeil(true), { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 60, source: SOURCE, label: 'Sommeil', catalogue: catalogueDuProcessus() });
+    const sangsue = foe([{ id: 'salive-analgesique' }]);
+    const dort = () => target.conditions.some((c) => c.id === 'inconscient');
+    const round = () => jouerLesFinsDEffet(banc.getState, banc.setState, target, tickDurations(target, banc.getState().catalogue).echus);
+    empoigner(sangsue, target, 'morsure');
+    for (let i = 0; i < 2; i++) ecrit(sangsue, target, true, 'morsure');
+    for (let i = 0; i < 12; i++) round();
+    expect(dort(), 'accrochée, elle ne réveille pas').toBe(true);
+    clearGrapple(sangsue, target);
+    for (let i = 1; i < rounds; i++) round();
+    expect(dort(), 'un Round plus tôt').toBe(true);
+    round();
+    expect(dort()).toBe(false);
   });
 
   it('le retrait de l’Inconscient de sommeil laisse le réveillé À Terre et Exténué (LDB 16 l.119)', () => {

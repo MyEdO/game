@@ -1,7 +1,7 @@
 /**
  * COMMANDANT D'ÉQUIPE (Talent, AA 86 l.29-35) — couche STATE pure (dépend de la GÉOMÉTRIE de combat comme
- * `shipPostes`/`fireArc` ; le moteur reste pur). Un Personnage doté du Talent peut, par un Test de Commandement
- * Intermédiaire (+0), AIDER une équipe servant une Arme d'équipe « à portée de voix » : sur réussite, l'équipe
+ * `shipPostes`/`fireArc` ; le moteur reste pur). Un Personnage doté du Talent peut, par un Test de Commandement,
+ * AIDER une équipe servant une Arme d'équipe « à portée de voix » : sur réussite, l'équipe
  * tire ENSUITE au score de Projectiles DU COMMANDANT.
  *
  * « À portée de voix » n'est chiffrée NULLE PART (AA 86 l.35, LDB 09 l.128) : la portée est une RÈGLE

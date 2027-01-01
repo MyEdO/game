@@ -24,7 +24,7 @@ import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { itemLabel } from '../engine/items/don';
 import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat, defautARabais, reparerARabais } from '../engine/repair';
 import { facteurDePrixDeLObjet } from '../engine/size';
-import { issueDuMarchandage, variationDuMarchandage, type BargainOutcome } from '../engine/bargain';
+import { issueDuMarchandage, variationDuMarchandage, type BargainOutcome, MARCHANDAGE } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -334,7 +334,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
 
 /** Le refus d'un Marchandage qu'aucun des `membres` ne peut tenter ; `null` sinon. LDB 59 l.43 */
 export const refusSansNegociateur = (membres: readonly Combatant[], cat: Catalogue): RaisonDuRefus | null =>
-  (membres.some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' });
+  (membres.some((h) => peutTenter(h, MARCHANDAGE, cat)) ? null : { motif: 'sansNegociateur' });
 
 /**
  * Raison du refus de Marchandage pour le `mode` demandé, ou `null` si le Test peut être lancé.

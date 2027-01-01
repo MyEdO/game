@@ -6,6 +6,7 @@ import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Suite } from './pendings/cloture';
 import { defautInterne } from '../lib/defautInterne';
 import { type RecapLine } from './recapLine';
+import { pluriel } from '../i18n/index';
 
 // DOCTRINE UNIQUE du slot `pendingCascade` — partagée par `pushStep` et `startCascade` (#942 L1) :
 // il porte UNE séquence, et **rien n'y est jamais écrasé**.
@@ -262,7 +263,7 @@ export function assertBandeDeclarePossession(steps: readonly CascadeStep[]): voi
     const porteurs = new Set(rows.map((r) => r.id)).size;
     if (st.groupOwner) continue;               // possession de GROUPE : toute forme
     if (porteurs <= 1 && st.actorId) continue; // porteur UNIQUE : nommé
-    defautInterne(`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `
+    defautInterne(`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur${pluriel(porteurs)} et AUCUNE possession déclarée `
       + '(`groupOwner` au-delà d\'un porteur, `actorId` pour un seul) — la fenêtre échoirait au siège du monde, '
       + 'et le siège du porteur ne verrait jamais sa rangée.');
   }

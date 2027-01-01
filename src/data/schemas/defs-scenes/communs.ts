@@ -7,7 +7,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { objetDonneSchema } from '../grammaire/valeurs/objets';
 import { z } from 'zod';
-import { possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
+import { listeDeDotations, possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { cell2Schema } from '../grammaire/valeurs/plan';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -93,7 +93,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
   /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures/creatures.ts`). */
-  trappings: listeSansCle(z.array(possessionDeCreatureSchema)).optional(),
+  trappings: listeSansCle(listeDeDotations(possessionDeCreatureSchema)).optional(),
   /** AA/MDG 54-58 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
   specialisationDeDressage: specialisationDeDressageSchema.optional(),

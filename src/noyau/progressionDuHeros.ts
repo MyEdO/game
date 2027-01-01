@@ -18,7 +18,6 @@ import { loadoutCreate, loadoutDelete, loadoutSetSlot, casesDeMain } from '../en
 import { essaiPour, tableDEssayage } from '../engine/items/charge';
 import { estUnGanteletVerrouille } from '../engine/items/retenue';
 import { isWearable, armuresSansLeurDoublure, manqueDeDoublure } from '../engine/items/port';
-import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
 import { isOffHandEligible, setADeuxMains, mainsDuPorteur } from '../engine/items/maniement';
 import { objetEtContenu } from '../engine/items/lacher';
@@ -81,6 +80,7 @@ import {
   prixDuTalentOuvert,
   maximaDesReserves,
   reporterLaHausseDesMaxima,
+  retenirLAjout,
 } from '../engine/talentEffects';
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
@@ -123,6 +123,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { jouerLaDepouille } from './declenchement';
 import { ESSAYAGE } from './genresDuGroupe';
+import { canStow } from '../engine/items/contenants';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
@@ -787,6 +788,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
     const slot = freeSlotFor(ctx.skillSlots, ctx.designations, skillId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, skillId, spec, slots, cat);
   }
+  if (status === 'ajout') retenirLAjout(clone, ctx.career, skill, cat);
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'competence', competence: skill }, !inC) };
 }
 

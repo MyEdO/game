@@ -41,7 +41,7 @@ import { campSpend, rendreLAttaqueAchetee } from './advantagePool';
 import { previewAttack } from './apercu';
 import { attackWeaponOf, firedWeapon } from './arme';
 import { lancerLAttaque } from './lancement';
-import { plancherOpposeForce, porteeDuCoup } from './oppositionDuCoup';
+import { plancherOpposeForce, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
 import { bouclierDuBinomeEnDefense } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
@@ -220,7 +220,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
-  const retenu = p.withhold || s.battle?.coupsRetenus;
+  const retenu = retientSesCoups(s, p.withhold);
   const lieu = p.localisationAuPalier ?? p.location ?? undefined;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté

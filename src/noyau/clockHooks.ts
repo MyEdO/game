@@ -266,10 +266,10 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  */
 export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[], now = get().gameTime): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
-  const resolveTrapping = objetDuNarratif(get().campaignNarratif);
+  const { campaignNarratif, catalogue } = get();
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
-    if (!effectSourcesOf(h, resolveTrapping, undefined, undefined, 'onWake').length) continue;
+    if (!effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue, 'onWake').length) continue;
     lines.push(...fireTriggers(get, h, 'onWake', { set, now }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;

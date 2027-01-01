@@ -16,7 +16,7 @@ import { delierLeHorsDeCombat } from '../coup';
 import { finishPlayerAction } from '../finDeCombat';
 import { servirLeTir } from '../gratuites';
 import { armeDuCoupDeGrace } from '../resolution';
-import { gacherLaVisee } from '../../visee';
+import { gacherLaVisee, refusDeLElanDeCompetence } from '../../visee';
 import { markAttacked } from '../../../engine/engagement';
 import type { Applique } from '../../../engine/faits';
 import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
@@ -61,7 +61,7 @@ import { barreDuGeste } from './porte';
 import { ACTION_GATES } from '../../gestesOfferts';
 import { refusDeTirerAvantLeRound, refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
-import { elanAuPlafond, skillAdvantageCap } from '../../../engine/skillCombatApps';
+import { skillAdvantageCap } from '../../../engine/skillCombatApps';
 import { libelleDElan } from '../../../engine/elan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { CHAR_LABELS } from '../../../engine/types';
@@ -347,7 +347,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, cat)) return;
       const cap = skillAdvantageCap(active, skillId, cat);
-      if (cap <= 0 || elanAuPlafond(active, cap, cat)) return; // pas d'application « Avantage », ou déjà au plafond de la méthode
+      if (cap <= 0 || refusDeLElanDeCompetence(battle, get().scene, () => voileDuLieu(get(), active), active, skillId, cat)) return;
       const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence

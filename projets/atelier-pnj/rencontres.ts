@@ -307,7 +307,7 @@ export function lireLaMesure(m: Omit<MesureDeLaRencontre, 'joues'>): { danger: D
   return {
     danger: dangerDe(m).id,
     libelle: doux === dur ? doux : `${doux} à ${dur.toLowerCase()}`,
-    phrase: `Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}. ${pertes.length ? `En moyenne, sur ${Math.round(engages / m.combats)} allié${pluriel(Math.round(engages / m.combats))}, ${pertes.join(' et ')}` : 'Aucun ne tombe'}.`,
+    phrase: `Sur ${m.combats} combat${pluriel(m.combats)}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}. ${pertes.length ? `En moyenne, sur ${Math.round(engages / m.combats)} allié${pluriel(Math.round(engages / m.combats))}, ${pertes.join(' et ')}` : 'Aucun ne tombe'}.`,
   };
 }
 

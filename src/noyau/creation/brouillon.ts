@@ -50,6 +50,7 @@ import {
   baseDEspece,
   variationDEspece,
   octroisDeNaissance,
+  traitsDesOptions,
   caracteristiquesDeLEspece,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
@@ -74,9 +75,9 @@ import { offreDuJet } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
 import { MODELES_DE_PROGRESSION, modeleDe } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
-import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation, refCouvre } from '../../data/schemas/grammaire/ref';
 import { trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -502,7 +503,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   });
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], traits: traitsDesOptions(prisesDuBrouillon(d, cat)), movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 const competencesRetenues = memoParIdentiteEtDeps<CreatorDraft, readonly CompetenceDeCarriere[]>();
@@ -624,12 +625,12 @@ export function withSortChoisi(d: CreatorDraft, id: string, cat: Catalogue = cat
   return sortsChoisis.includes(id) ? { ...d, sortsChoisis } : d;
 }
 
-/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
+/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon `d` (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
  *  l'étape et par son offre. LDB 10 l.18 ; CRB 021 l.394 */
-export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+export function refusDuTalentVise(d: CreatorDraft, probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
   const raison = refusDeLaPrise(probe, talent, cat);
   if (!raison) return null;
-  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: nomDe(probe), quoi: { talent }, raison };
+  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: dataLabel(garanti(draftSpecies(d, cat), d.speciesId, 'espèce du brouillon').label), quoi: { talent }, raison };
 }
 
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
@@ -646,7 +647,7 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
+  return refusDuTalentVise(d, probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
 /** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker,

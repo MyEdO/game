@@ -59,8 +59,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
    *  pénalité ») — consommé par `SkillData.tool` (crochetage → −10 sans outil, LDB 09 l.168). NON gaté
    *  sur le port : les posséder suffit (on les sort pour s'en servir, comme `isRations`). */
   lockpicks: z.boolean().optional(),
-  /** Soupe de chou fermenté (MDG 75 l.29) : le Test de contraction du scorbut passe à Facile (+40)
-   *  « si le Personnage mange régulièrement de la soupe » — NON gaté (posséder ses rations suffit). */
+  /** Soupe de chou fermenté : la posséder suffit. MDG 75 l.29 */
   scurvyGuard: z.boolean().optional(),
   /** Le DR que l'objet PORTÉ donne au Test d'Exposition au froid. MDG 76 l.45 */
   drContreLeFroid: z.number().optional(),

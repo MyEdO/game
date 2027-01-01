@@ -36,6 +36,7 @@ import {
   titreDuFichier,
   type Resolu,
   unitesDeLAdresse,
+  cellRefFor,
 } from './decoupe/chapitre.ts';
 import { aligner, joinNorm, unitesDuTexte, normText, sumOf } from './decoupe/unites.ts';
 import { tablesOf } from './decoupe/tables-de-section.ts';
@@ -241,6 +242,16 @@ describe('resoudreFragment — cellules, empreinte, bornes', () => {
   it('C : `findCells` compte une fois une case répétée à ses rangées voisines, et deux fois deux cases séparées', () => {
     const c = parseChapitre('# Essais\n\n| D100 | Qui | Quoi |\n|---|---|---|\n| 01 | Un fou | Un témoin |\n| 02 | Un roi | Un témoin |\n| 03 | Un fou | Une clé |\n');
     expect(['Un témoin', 'Un fou'].map((texte) => findCells(c, normText(texte)).map(({ row }) => row[0]))).toEqual([['01'], ['01', '03']]);
+  });
+
+  it('C : une table sans en-têtes nomme ses colonnes par leur rang, à la résolution comme à la recherche', () => {
+    const c = parseChapitre('# Essais\n\n| | |\n|---|---|\n| 01 | Un fou |\n| 02 | Un roi |\n');
+    const choix = { sec: 'essais', secOcc: 1, row: '02', col: '#2' };
+    const adresse = fragmentCellule(c, choix);
+    expect((resoudreFragment(c, adresse) as Resolu).md).toBe('Un roi');
+    expect(findCells(c, normText('Un roi')).map((trouvee) => cellRefFor(c, trouvee))).toEqual([adresse]);
+    expect(resoudreFragment(c, { ...adresse, col: '#3' })).toMatchObject({ error: 'colonne-inconnue' });
+    expect(resoudreFragment(c, { ...adresse, col: '' })).toMatchObject({ error: 'colonne-inconnue' });
   });
 
   it('D : empreinte — une adresse juste passe, une adresse falsifiée est refusée', () => {

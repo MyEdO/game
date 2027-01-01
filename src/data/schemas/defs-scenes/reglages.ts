@@ -123,11 +123,12 @@ export const reglageDesLieutenantsSchema = nommerChamps(z.strictObject({
 /** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme, en jours ou
  *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`) ; `puis`, les ops jouées sur son premier
  *  membre ; `cachee`, elle se cache (`Compagnie.cachee`), là où le sort la pose ; `transfugeDe`, elle n'engage personne :
- *  un membre d'une compagnie de cette faction la forme (`transfuge`). MyEdO/game#5959 ; MyEdO/game#7467 */
+ *  un membre d'une compagnie de cette faction la forme (`transfuge`) ; `when`, elle ne lève que sous cette Condition, et la politique de
+ *  sa faction se suit sans bande (`suivreLesPolitiques`). MyEdO/game#5959 ; MyEdO/game#7467 ; MyEdO/game#8124 */
 export const leveeDeFactionSchema = nommerChamps(z.strictObject({
-  profil: texte, label: texte, rythme: dureeEnJoursSchema, plafond: compte,
+  profil: texte, label: texte, rythme: dureeEnJoursSchema, plafond: compte, when: conditionSchema.optional(),
   puis: z.array(DE_SCENE.gameOp as unknown as z.ZodType<GameOp>).readonly().optional(), cachee: oui.optional(), transfugeDe: idDe('faction').optional(),
-}), { profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, rythme: { label: 'rythme' }, plafond: { label: 'plafond' }, puis: { label: 'ops du premier membre' }, cachee: { label: 'cachée' }, transfugeDe: { label: 'transfuge de' } });
+}), { profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, rythme: { label: 'rythme' }, plafond: { label: 'plafond' }, when: { label: 'quand' }, puis: { label: 'ops du premier membre' }, cachee: { label: 'cachée' }, transfugeDe: { label: 'transfuge de' } });
 
 /** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
  *  MyEdO/game#6501 */
@@ -146,11 +147,12 @@ export const bandeDeDeserteursSchema = nommerChamps(z.strictObject({ faction: id
 
 /** La politique d'une faction : ses choix dans leur ordre de préférence, le dernier toujours recevable ; un état de campagne la garde (`etatDePolitique`). Un choix : sa valeur de
  *  l'état, quand il se prend (`siMenacee`, un hostile à l'un des lieux de la faction ou en marche vers lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois
- *  (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens). MyEdO/game#8011 */
+ *  (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens) ; `conduite`, ce que ses
+ *  compagnies visent d'abord, comme par un objectif. MyEdO/game#8011 ; MyEdO/game#8124 */
 export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
   valeur: texte, urgent: oui.optional(), siMenacee: oui.optional(), when: conditionSchema.optional(),
-  buts: z.record(texte, z.partialRecord(conduiteSchema.shape.but, z.number().min(0))).optional(),
-}), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil', texte: { regime: 'technique' } } })).readonly();
+  buts: z.record(texte, z.partialRecord(conduiteSchema.shape.but, z.number().min(0))).optional(), conduite: conduiteSchema.optional(),
+}), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil', texte: { regime: 'technique' } }, conduite: { label: 'ce que ses compagnies visent' } })).readonly();
 
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu

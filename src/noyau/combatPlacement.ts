@@ -36,7 +36,7 @@ import {
 } from './monde/footprint';
 import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { emitCombatEvent } from './combatEvents';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
 import { isOutOfAction } from '../engine/poseDesEtats';
@@ -104,7 +104,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
 
 export const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
-const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
+const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(tailleCourante(c), tailleCourante(mover), cat) < 0;
 
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT

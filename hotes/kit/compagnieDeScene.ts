@@ -12,6 +12,7 @@ import { enLettres } from './enLettres';
 import { modesDeLaBande } from './besoinsDeScene';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
+import { pluriel } from './textes';
 import {
   membreDeScene,
   blessuresDeScene,
@@ -125,7 +126,7 @@ const blesses = (hommes: Troupe): number => hommes.filter((m) => m.vie[0] < m.vi
 const nomDeTroupe = ([premier]: Troupe): string => premier.qui ?? premier.nom;
 const etatDeTroupe = (hommes: Troupe): string => {
   const n = blesses(hommes);
-  return hommes.length > 1 ? `${enLettres(hommes.length, true)}, ${n ? `${enLettres(n)} blessé${n > 1 ? 's' : ''}` : 'tous prêts'}` : `Un seul, ${n ? 'blessé' : 'indemne'}`;
+  return hommes.length > 1 ? `${enLettres(hommes.length, true)}, ${n ? pluriel(n, 'blessé', enLettres(n)) : 'tous prêts'}` : `Un seul, ${n ? 'blessé' : 'indemne'}`;
 };
 
 const estTropCharge = ({ charge: { porte, limite } }: MarcheurEnScene): boolean => porte > limite;
@@ -135,7 +136,7 @@ function chargeDeTroupe(hommes: Troupe): string {
   const trop = hommes.filter(estTropCharge);
   return mesureDeScene({
     nom: MOTS.charge, valeur: `${porte} / ${limite}`, barre: jaugeDeScene(porte, limite), passee: trop.length > 0,
-    cout: trop.length ? `${enLettres(trop.length, true)} porte${trop.length > 1 ? 'nt' : ''} trop` : null, bulle: trop.map((m) => `${m.nom} ${m.charge.porte} / ${m.charge.limite} : ${m.charge.cout}`).join('\n'),
+    cout: trop.length ? pluriel(trop.length, 'surchargé', enLettres(trop.length, true)) : null, bulle: trop.map((m) => `${m.nom} ${m.charge.porte} / ${m.charge.limite} : ${m.charge.cout}`).join('\n'),
   });
 }
 

@@ -344,7 +344,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
       ...table, entries: table.entries.map((e) => ({ ...e, traumas: ['fracture-temoin'] })),
     })),
     'traumas.json': [{ id: 'fracture-temoin', type: 'traumas', label: 'Coude', desc: 'Fracture du témoin',
-      kind: 'fracture', gravite: 'majeur', source },
+      kind: 'fracture', gravite: 'majeur', difficulteDeGuerison: 'intermediaire', source },
     { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Coude tordu', desc: 'Fracture mal ressoudée du témoin', source }],
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);

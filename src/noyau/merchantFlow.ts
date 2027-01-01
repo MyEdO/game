@@ -491,7 +491,6 @@ export function chercherLaDisponibilite(get: Get, set: Set): void {
   const ent = get().scene?.entities.find((e) => e.id === m.entityId);
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'recherche de Disponibilité');
   const restockPeriod = (ent?.merchant?.restockDays ?? arch.restockDays ?? 1) * MINUTES_PER_DAY;
-  // Test de Ragot de la compagnie (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
   if (!membres.some((h) => peutTenter(h, RAGOT_AU_MARCHE, cat))) {
     get().ecrireAuJournal(entreeDeRefus(refusPersonneNePeutTenter({ skill: { id: 'ragot' } })));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);

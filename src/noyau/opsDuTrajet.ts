@@ -28,7 +28,7 @@ import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effetActif } from '../engine/conditions';
 import { EFFET_ANIMAL_SOUFFRANT } from '../engine/effetsActifs';
-import { effectiveSize, SIZE_ORDER, tailleCourante } from '../engine/size';
+import { SIZE_ORDER, tailleCourante } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -205,7 +205,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s, _o, porteurId) => (porteurId !== undefined && lieuFragile(s, porteurId) ? null : { motif: 'lieuSansIntegrite' }),
     jouer: (get, set, o, ctx) => {
       const auteur = garanti(membreParId(get(), garanti(ctx.heros()[0], 'perilDuLieu', 'héros visé')), 'perilDuLieu', 'héros visé');
-      risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: effectiveSize(auteur.size) }, o.plus);
+      risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: tailleCourante(auteur) }, o.plus);
       return [];
     },
   },

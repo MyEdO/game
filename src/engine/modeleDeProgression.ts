@@ -87,8 +87,8 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 export interface TermeDeBareme { bareme: PosteDeRecompense; value?: number }
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
- *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
-export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
+ *  même id (`especeDuModele`), ses langues à `augmentationsDesLangues` Augmentations quand l'espèce n'en écrit pas le nombre. */
+export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; augmentationsDesLangues: number };
 
 /** La progression d'un personnage sous une édition : espèces, tirages, coûts et barèmes. */
 export interface ModeleDeProgression {
@@ -157,7 +157,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     motivation: true, // LDB 06 l.115-127 ; LDB 17 l.81
   },
   '5e': {
-    especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
+    especes: { type: 'crb', augmentationsDesLangues: 6 }, // CRB 006 l.5 ; CRB 008 l.55
     clauseDuCinq: false, // CRB 014 l.5 ; CRB 102 l.19
     pas: 5, // CRB 045 l.15
     coutDuTalent: { base: 100, parPrise: 0 }, // CRB 045 l.60
@@ -203,7 +203,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
       return e ? especesJouees.crb(sp, [e], () => ({
-        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
+        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, naissance: undefined, fate: { fate: e.fate, resilience: 0, extra: 0 },
         facultatifs: e.optionals ?? [], physique: e.physique,
       })) : undefined;
     }

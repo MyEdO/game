@@ -3,7 +3,7 @@
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
  * d'insertion de son hôte (`cascade.passerLEtapeCourante`) ; la frappe suivante pose son slot sur elle.
  */
-import { jouerLaFrappe } from './cascade.testkit';
+import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -69,6 +69,7 @@ function frappePrimaire(): string[] {
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
   g().jetValider('cascade');
+  avanceEtapeCascade(g, undefined, () => 'avantage');
   jouerLaFrappe(g, 12);
   desabonner();
   return fautes;

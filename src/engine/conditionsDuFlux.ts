@@ -6,12 +6,12 @@ import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { ARG_TEMPLATE } from './indiceDeLInstance';
 import type { z } from 'zod';
-import type { EcartDeStatut, Condition } from '../data/schemas/grammaire/mecanique/conditions';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dansLeCreneau, rangDuMois, isNight } from './clock';
-import type { Status } from './money';
+import type { Status, StatutCompare } from './money';
 import { memeLancer, type BodyShape, type CharKey, type Combatant, type EffectSource, type HitLocation } from './types';
 import { relationBetween, type Camp, type CampDeLaRencontre } from './relations';
 import { abattusVises, type Abattu } from './abattus';
@@ -84,6 +84,7 @@ import { natureSchema, type FaitDeBataille } from '../data/schemas/grammaire/val
 import { type Quantificateur, auQuantificateur } from './quantificateurDuGroupe';
 import { termesDuDrapeau } from './termesDuDrapeau';
 import { type StageOutcome } from './resolutionDActivite';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 
 /** Bourse (sous-ensemble de `Money`) — comparée en sous de cuivre (1 CO = 240 sc, 1 pistole = 12 sc). */
 export interface Purse { gold?: number; silver?: number; brass?: number }
@@ -240,9 +241,9 @@ export interface ActorView {
   mats?: number;
   /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
-  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
-   *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */
-  statut?: (devant: readonly string[]) => Status;
+  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), et face à qui a le Statut `sien` (`statutFaceA`), lu par
+   *  `compare` via `{who, ecart}`. Absent sans carrière. LDB 08 l.9-11 ; DPG 19 l.101 ; LDB 10 l.824 */
+  statut?: (devant: readonly string[], sien?: Status) => StatutCompare;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : le quantificateur du groupe (`auQuantificateur`), ou
@@ -507,7 +508,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   }
   if ('ecart' in sel) {
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
-    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups, autre.statut(a.groups)), autre.statut(a.groups, a.statut(autre.groups)));
   }
   if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
   if (sel.field === 'armureDeLObjet') return ctx.location && ctx.source?.exemplaire !== undefined ? a.armureA?.(ctx.location, ctx.source.exemplaire) : undefined;
@@ -683,7 +684,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
       return cond.detenu ? detenteurs.includes(ctx.monde!.compagnieDuGroupe) : detenteurs.length > 0;
     }
-    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction.id;
+    case 'factionDuGroupe': return !!ctx.monde && factionDuGroupe(ctx.monde) === cond.faction?.id;
     case 'lieuxTenus': {
       const faction = ctx.monde && (cond.faction?.id ?? factionDuGroupe(ctx.monde));
       if (!ctx.monde || faction === undefined) return false;
@@ -712,7 +713,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
-      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups, autre), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
       const dr = drLu(ctx, cond.de) ?? 0;

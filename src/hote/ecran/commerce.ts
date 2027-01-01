@@ -110,6 +110,7 @@ export function marche(p: Projection, cat: Catalogue): Element[] {
         parEnc(l.prixParEnc),
         ...(l.devis && !l.vendre.refus ? [
           puce('estimation', t('ecran.marche.vente'), formatMoney(l.devis.estimation)),
+          ...(l.devis.taxePct ? [puce('taxe', t('ecran.marche.taxe'), t('codex.fiche.pourcentage', { pct: l.devis.taxePct }))] : []),
           puce('acheteur', t('ecran.marche.acheteur'), l.devis.cible === null ? t('ecran.marche.acheteurConnu') : t(l.devis.ragot ? 'ecran.marche.ragot' : 'ecran.marche.cible', { cible: l.devis.cible })),
           puce('marchandage', t('ecran.marche.marchandage'), marchandage),
         ] : []),

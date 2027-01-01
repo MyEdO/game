@@ -30,6 +30,8 @@ export function fromBrass(pa: number): Money {
 }
 /** Le montant `gold`, en couronnes, fractions comprises, en monnaie (`fromBrass`). */
 export const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
+/** Le prix `gold`, en couronnes, arrondi au sou et jamais négatif. LDB 57 */
+export const auSou = (gold: number): number => toBrass(enCo(gold)) / PA_PER_CO;
 /** Les montants `montants`, en sous de cuivre par clé, en monnaie (`fromBrass`). */
 export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
   return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));
@@ -124,7 +126,7 @@ export function formuleDeRevenus(tier: StatusTier, standing = 1): string {
 export function formuleDeMonnaie(de: DiceSpec, unite: keyof Money): string {
   const fixe = de.plus ?? 0;
   if (de.n === 0 && fixe === 0) return t('money.none');
-  return t(`money.${unite}`, de.n > 0 ? { n: formatDice(de), s: 's' } : { n: fixe, s: fixe > 1 ? 's' : '' });
+  return t(`money.${unite}`, { n: de.n > 0 ? formatDice(de) : fixe });
 }
 
 /** Affichage canon de la monnaie (LDB 58 « La monnaie », LDB 58 l.7/11/13). Abréviations canon : couronne
@@ -150,7 +152,7 @@ export const avecLeMontant = (libelle: string, montant?: Money): string => (mont
 export const spellMoney = (m: Money): string => epeler(m, 'money').join(', ') || t('money.none');
 
 /** Un montant en toutes lettres, sans le métal de ses pièces : « 5 pistoles 9 sous ». */
-export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.court.brass', { n: 0, s: '' });
+export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.court.brass', { n: 0 });
 
 const epeler = (m: Money, forme: 'money' | 'money.court'): string[] =>
-  (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece], s: m[piece] > 1 ? 's' : '' }));
+  (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece] }));

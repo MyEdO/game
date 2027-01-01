@@ -13,6 +13,7 @@ import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
 import { conditionCtxDe, prixHorsChoix } from '../bourseFlow';
 import { vitesseAPied } from '../devisDeTrajet';
+import type { Conduite } from '../../data/schemas/grammaire/campagne';
 import { toBrass } from '../../engine/money';
 import { walkFlow } from '../../engine/flowCore';
 import { gabaritDObjet } from '../../engine/items/gabarit';
@@ -66,7 +67,7 @@ import {
   VALEURS,
 } from './conduite';
 import type { OrdreDeCampagne, MotifDeLIA } from './etat';
-import { butsDe } from '../profilsDeCompagnie';
+import { butsDe, choixDePolitiqueDe } from '../profilsDeCompagnie';
 import { TENIR, TRAVAILLER, ASSAILLIR, REJOINDRE } from './reglage';
 import { refusDOrdonner } from './ordres';
 import { routesOuvertes } from './marche';
@@ -299,12 +300,13 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const garde = c!.pilotage!.motif;
   const vises = lieuxDeLaMission(monde, c!);
   const rentre = missionFinie(monde, c!);
-  const conduites = objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
+  const lue = ({ but, lieu }: Conduite): { but: ButDeCampagne; lieux?: IdDeLieu[] } => ({ but, ...(lieu ? { lieux: [lieu.id] } : {}) });
+  const politique = choixDePolitiqueDe(s, c!)?.conduite;
+  const conduites = [...(politique ? [lue(politique)] : []), ...objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
     const cible = lieuxDeLaCible(s, objectif);
-    const d: { but: ButDeCampagne; lieux?: IdDeLieu[] } | undefined = conduite ? { but: conduite.but, ...(conduite.lieu ? { lieux: [conduite.lieu.id] } : {}) }
-      : cible ? { but: 'chasser', lieux: cible } : conduiteDuQuand(s, id, objectif.when);
+    const d = conduite ? lue(conduite) : cible ? { but: 'chasser' as const, lieux: cible } : conduiteDuQuand(s, id, objectif.when);
     return d ? [d] : [];
-  });
+  })];
   const butsDesObjectifs = tableTotale(conduites.map(({ but }) => but), () => 1);
   /** Les lieux que visent les objectifs en cours au but `but` : l'union de leurs `lieux` ; `undefined` sans objectif de ce
    *  but, ou si l'un n'en vise aucun. */

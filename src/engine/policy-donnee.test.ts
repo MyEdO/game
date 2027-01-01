@@ -116,7 +116,7 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     const drapeau = { id: 'sonde', type: 'reglesOptionnelles', label: 'Sonde', citation: 'LDB 12', group: 'Tests', source: { book: 'livre-de-base', page: 150 }, kind: 'flag', default: true };
     expect(parserSousCatalogue(schema, [drapeau], catalogueDuProcessus()).error?.issues).toBeUndefined();
     const refus = parserSousCatalogue(schema, [{ ...drapeau, modificateur: 'bonus' }], catalogueDuProcessus()).error?.issues.map((i) => i.message) ?? [];
-    expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au\(x\) cas kind « param »/)]);
+    expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au cas kind « param »/)]);
   });
 
   it('FORME : un `param` borne son défaut (min ≤ défaut ≤ max), un `flag` vaut un booléen', () => {

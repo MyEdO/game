@@ -189,14 +189,14 @@ describe('l’éditeur de carte au poste, les zones', () => {
     const choisie = posee.surcouche.zones.filter((z) => z.choisi);
     expect(choisie).toEqual([{ sorte: 'piece', nom: 'Pièce', cases: [{ x: 2, y: 2, z: 0 }, { x: 3, y: 2, z: 0 }, { x: 2, y: 3, z: 0 }, { x: 3, y: 3, z: 0 }], choisi: true }]);
     expect(posee.surcouche.poignee, 'la poignée, au coin sud-est').toEqual({ x: 3, y: 3, z: 0 });
-    expect(posee.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce » · 2 × 2 cases depuis 2, 2 · couche 0');
+    expect(posee.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce », en cases : 2 × 2 depuis 2, 2 · couche 0');
     expect(boutonDe(posee, 'zone/nature/interior').presse).toBe(true);
 
     presser(boutonDe(posee, 'outil/select'));
     jouer({ geste: 'appui', point: point(3, 3) });
     jouer({ geste: 'glisse', point: point(5, 4) });
     const agrandie = jouer({ geste: 'relache', point: point(5, 4) });
-    expect(agrandie.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce » · 4 × 3 cases depuis 2, 2 · couche 0');
+    expect(agrandie.vue.zones['editeur.pointee'].map((l) => l.texte)).toContain('Pièce « Pièce », en cases : 4 × 3 depuis 2, 2 · couche 0');
     expect(agrandie.surcouche.poignee).toEqual({ x: 5, y: 4, z: 0 });
     expect(presser(boutonDe(agrandie, 'annuler')).surcouche.zones.find((z) => z.nom === 'Pièce')?.cases, 'annuler défait le redimensionnement').toHaveLength(4);
   });

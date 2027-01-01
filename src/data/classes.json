@@ -23,7 +23,10 @@
         "id": "besace"
       },
       {
-        "id": "dejeuner"
+        "id": "dejeuner",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "descRef": {
@@ -59,11 +62,17 @@
         "id": "besace"
       },
       {
-        "id": "corde"
+        "id": "corde",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "flasque",
-        "spec": "Alcool"
+        "spec": "Alcool",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bourse"
@@ -123,16 +132,25 @@
         "id": "bourse"
       },
       {
-        "id": "pince-a-epiler"
+        "id": "pince-a-epiler",
+        "place": {
+          "id": "bourse"
+        }
       },
       {
         "id": "cure-oreille",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "bourse"
         }
       },
       {
-        "id": "peigne"
+        "id": "peigne",
+        "place": {
+          "id": "bourse"
+        }
       }
     ],
     "desc": "Ceux qui dirigent ou qui leur fournissent des services spécialisés. Même les Courtisans les plus humbles de naissance possèdent un statut plus élevè que la plupart des gens, et ont tous la possibilité d'accéder à des posts d'influence.",
@@ -210,13 +228,22 @@
         "id": "sac-a-dos"
       },
       {
-        "id": "boite-a-amadou"
+        "id": "boite-a-amadou",
+        "place": {
+          "id": "sac-a-dos"
+        }
       },
       {
-        "id": "couverture"
+        "id": "couverture",
+        "place": {
+          "id": "sac-a-dos"
+        }
       },
       {
-        "id": "ration"
+        "id": "ration",
+        "place": {
+          "id": "sac-a-dos"
+        }
       }
     ],
     "desc": "Personnes qui gagnent leur vie sur les routes, voyageant loin de leurs villes et villages. La plupart des Itinérants appartiennent à la classe inférieure, mais certains peuvent accéder à des posts de haut statut s'ils persévèrent.",
@@ -249,7 +276,10 @@
         "id": "besace"
       },
       {
-        "id": "necessaire-d-ecriture"
+        "id": "necessaire-d-ecriture",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "parchemin",
@@ -258,6 +288,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -307,7 +340,10 @@
       },
       {
         "id": "flasque",
-        "spec": "Alcool"
+        "spec": "Alcool",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "desc": "Personnes qui vivivent et travaillent sur les rivières et voies navigables à travers le Reikland et au-delà. Les Riverains commencent tous avec un statut inférieur, mais certains ont des opportunités qui peuvent mener à une vie confortable.",
@@ -346,6 +382,9 @@
         "id": "bougie",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
@@ -355,16 +394,25 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "pick": 1,
         "of": [
           {
-            "id": "capuchon"
+            "id": "capuchon",
+            "place": {
+              "id": "besace"
+            }
           },
           {
-            "id": "masque"
+            "id": "masque",
+            "place": {
+              "id": "besace"
+            }
           }
         ]
       }
@@ -402,7 +450,10 @@
         "id": "besace"
       },
       {
-        "id": "ration"
+        "id": "ration",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "desc": "Personnes qui vivent et travaillent dans les fermes, les villages et les campagnes. Les Ruraux appartiennent tous à la classe inférieure, bien qu'il soit possible qu'ils obtiennent une influence significative localement.",

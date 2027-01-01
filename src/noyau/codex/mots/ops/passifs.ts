@@ -1,10 +1,10 @@
 /** Les phrases des ops : les passifs, que le jeu lit sans les jouer. */
 import type { Formula } from '../../../../engine/ops/formules';
 import { type Catalogue, coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
-import { deElide, listeEt, pluriel, t } from '../../../../i18n';
+import { deElide, listeEt, t } from '../../../../i18n';
 import { type ArmourBypass, CHAR_LABELS, libelleDeDifficulte, montantAffiche } from '../../../../engine/types';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { deFormule, humanizeFormula, plural } from '../nombres';
+import { deFormule, humanizeFormula } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { armourBypassCategorieSchema, metalOuGemmeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
 import { groupesLabel, qualityRefLabel, refLabel } from '../../../../data/schemas/catalogue/libelles';
@@ -40,7 +40,7 @@ export const MOTS_DES_PASSIFS = {
   multiplieLesBlessures: (o, cat) => t('codex.op.multiplieLesBlessures', { n: o.facteur, plus: o.plus ? t('codex.op.multiplieLesBlessures.plus', { n: o.plus }) : '', envers: enversLisible(o.envers, cat) }),
   confereDesQualites: (o, cat) => t('codex.op.armeGagneQualite', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', '), arme: t(`codex.op.armeGagneQualite.${o.genre ?? 'arme'}`), envers: enversLisible(o.envers, cat) })
     + (o.armureSiDeja === undefined ? '' : t('codex.op.armeGagneQualite.deja', { armure: t('codex.op.perceArmure.pa', { n: o.armureSiDeja.nonMetal }) })),
-  plafondDActivites: (o) => t('codex.op.plafondDActivites', { n: o.n, s: pluriel(o.n) }),
+  plafondDActivites: (o) => t('codex.op.plafondDActivites', { n: o.n }),
   remiseEnPx: (o, cat) => t('codex.op.remiseEnPx', {
     pct: o.pct, achats: listeEt([...(o.spells ? [t('codex.op.remiseEnPx.sorts')] : []), ...(o.talents ?? []).map((id) => refLabel('talents', { id }, undefined, cat))]),
   }),
@@ -94,7 +94,7 @@ export const MOTS_DES_PASSIFS = {
   coursMajore: (o) => t('codex.op.coursMajore', { pct: o.pct }),
   determinationAuTestEtendu: () => t('codex.op.determinationAuTestEtendu'),
   disponibilite: (o) => t('codex.op.disponibilite', { mod: avecSigne(o.mod) }),
-  statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),
+  statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),
   traitSuspendu: (o, cat) => t('codex.op.traitSuspendu', { trait: refLabel('traits', o.trait, undefined, cat) }),
   issueDeSeance: (o, cat) => t('codex.op.issueDeSeance', {
     moment: libelleDeValeur(momentDeLUsageSchema, o.moment).toLowerCase(),

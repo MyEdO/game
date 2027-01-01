@@ -225,6 +225,19 @@ describe('Azyr, le Domaine des Cieux', () => {
   });
 });
 
+describe('Une seule cible, ou la zone', () => {
+  it.each([['zone', [[], []]], ['une', [[], ['souille']]]] as const)('Ôter la saleté, « %s » (HEPG 36 l.61)', (choix, attendu) => {
+    const boue = { activeEffects: [{ label: 'boue', bonus: 0, duration: { scale: 'permanent' }, effectId: 'souille' }] } as never;
+    const c = lancer(auCombat(E('a', 3, boue, 'groupe'), E('b', 4, boue, 'groupe'), E('loin', 20)), 'oter-la-salete', {
+      en: { x: 3, y: 4 }, avant: ({ banc, qui }) => {
+        qui('l').characteristics['force-mentale'] = 80;
+        banc.getState().jetRegler('cascade', 'choixDeCibles', choix, idDeLIncantation(banc.getState()));
+      },
+    });
+    expect(['a', 'b'].map((id) => (c.qui(id).activeEffects ?? []).map((e) => e.effectId))).toEqual(attendu);
+  });
+});
+
 describe('Ulgu, le Domaine des Ombres', () => {
   const INVISIBLE = { activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never;
 

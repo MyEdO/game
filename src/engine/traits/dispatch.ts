@@ -8,7 +8,7 @@ import { elanDe } from '../elan';
 import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
-import { sizeGap, type SizeCategory } from '../size';
+import { sizeGap, type SizeCategory, tailleCourante } from '../size';
 import { type TraitList, type TraitsDesignes } from '../statEntry';
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
@@ -214,6 +214,10 @@ export function traitCapability(porteur: PorteurDeTraitsDesignes | undefined, ca
 export function avantageDeCharge(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.max(0, ...(traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.avantageDeCharge ?? 0));
 }
+
+/** Une armure de la matière `matiere` pèse-t-elle double à qui porte `traits` (`armuresAuDouble`) ? Lustria 67 l.127 */
+export const armureAuDouble = (traits: TraitsDesignes | undefined, matiere: string | undefined, cat: Catalogue): boolean =>
+  (traits ?? []).some((t) => entreeDe('traits', t.id, cat)?.capabilities?.armuresAuDouble?.some((m) => m === matiere));
 
 /** Le Trait de `traits` qui porte la capacité `cap` (`traitCapability`), comme source d'effet ; `undefined` sans lui. */
 export function traitALaCapacite(porteur: PorteurDeTraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
@@ -435,13 +439,13 @@ export function isSkittishMount(porteur: PorteurDeTraits | undefined, cat: Catal
 /** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 67 l.9, AA 70 l.21 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
  *  Dressé (Monture) et `competenceDuCavalier` : #4816). */
 export function accepteUnCavalier(
-  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string; readonly dompteurId?: string },
-  cavalier: Pick<Combatant, 'id' | 'size' | 'skills'>,
+  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly activeEffects?: Combatant['activeEffects']; readonly creatureId?: string; readonly dompteurId?: string },
+  cavalier: Pick<Combatant, 'id' | 'size' | 'activeEffects' | 'skills'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture, 'monture', cat)
-    && sizeGap(cavalier.size, monture.size, cat) <= 0
+    && sizeGap(tailleCourante(cavalier), tailleCourante(monture), cat) <= 0
     && (!exigee || actorHasSkill(cavalier, exigee, cat))
     && (!monture.dompteurId || monture.dompteurId === cavalier.id);
 }

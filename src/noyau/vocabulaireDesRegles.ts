@@ -372,7 +372,7 @@ export {
   depenseOfferteDe,
   collectionDuCatalogue,
 } from '../data/schemas/catalogue/catalogue';
-export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
+export { blessuresAuxArmesOffertes } from '../engine/regimeDesBlessures';
 export {
   levelsForCareer,
   entreesDeNiveau,

@@ -145,7 +145,7 @@ export { admisParLOrigine, originesDuGroupe } from './origines';
 export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteursEnScene';
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
-export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
+export { estRescape, swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
 export { fenetreDeLEffort } from './combat/effort';
 export { fenetreDesRangees } from './testsDeScene';
@@ -157,7 +157,7 @@ export { rangeesAPoser } from './naturelsDeTable';
 export { stepInteraction } from './interactionDEtape';
 export { lanceurDeLaCorde } from './grappins';
 export { zoneEnPose } from './targetingHolder';
-export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
+export { hoverTargeting, solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { ownsLocal, quiTientLaMain, withActingSeat } from './netOwnership';
@@ -411,7 +411,7 @@ export {
   montreeEpinglee,
 } from './codex/session';
 export { CODEX_GROUPS, categoryByKey, codexGroupLabel, codexLookupById } from './codex/registry';
-export { type CodexItem, type CodexRow } from './codex/fiche';
+export { type CodexItem, type CodexRow, type CodexSource } from './codex/fiche';
 export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
@@ -487,7 +487,7 @@ export {
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';
-export { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
+export { effetsDeLAppel, nappesEnVue, type Effet } from './effetsDeLAppel';
 export {
   combattantEnVue,
   formeInapercue,
@@ -946,6 +946,7 @@ export type { DocumentNarratif, NarratifBlock, PresetPnj } from '../data/schemas
 export { augmenterLaCompetence } from '../engine/character';
 export { surFichesFigees } from '../engine/fichesFigees';
 export type { DeDeFouille } from '../engine/journal';
+export { windAspect } from '../engine/navigationAuVent';
 export { opposeSansMainSecondaire } from '../engine/weaponGroup';
 export { gesteDUtiliserLeCoffre, gesteDeVendreDuCoffre, usagesDuCoffre } from './affairesDuCoffre';
 export type { DessinDeLArme, DessinDuBouclier } from './apparence/gardeRobe';

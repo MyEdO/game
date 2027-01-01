@@ -340,6 +340,10 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
     deDeCombat(30);
     runEnemyAI(banc.getState, banc.setState, 'e');
+    const [adverse] = banc.getState().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    banc.getState().jetLancer('cascade', adverse.id);
+    banc.getState().jetValider('cascade');
     banc.jusquA((st) => !st.battle!.combatants.find((c) => c.id === 'h')!.weapons.some((w) => w.uid === lame) || st.battle!.turn !== 0);
     banc.abandonner();
     expect(tient('h', lame)).toBe(false);

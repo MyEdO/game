@@ -19,6 +19,7 @@ import { reprendreLeClic } from './etapes';
 import { etapeDAttaqueCourante } from '../etapeDAttaque';
 import {
   type CauseCoupCritique,
+  type CompteDesCritiques,
   type CriticalResolved,
   type OrigineCritique,
   critiquesDuCoup,
@@ -179,6 +180,7 @@ export function applyCoupCritiqueSec(
 ): void {
   const cat = get().catalogue;
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
+  direLeCritiqueEcarte(compte, victim, log);
   if (!compte.critiques.length) return;
   const sec: CritiqueSansTouche = { ...ctx, roll, cause };
   if (!ctx.weaponObj) {
@@ -209,6 +211,7 @@ export function infligerLeCritiqueSansTouche(
   const { roll, cause, ...ctx } = sec;
   const cat = get().catalogue;
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
+  direLeCritiqueEcarte(compte, victim, log);
   const [entree] = compte.critiques;
   if (!entree) return;
   // CRB 070 l.15 ; MDG 68 l.7 ; AA 77 l.13
@@ -390,6 +393,11 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
   return [];
 }
 
+/** Dit le Coup Critique que la Mort subite de `cible` écarte du `compte`. LDB 18 l.44 */
+function direLeCritiqueEcarte(compte: CompteDesCritiques, cible: Combatant, log: EntreeDuJournal[]): void {
+  if (compte.critiqueEcarte) log.push(entreeDeSansObjet(nomDe(cible), { motif: 'critiqueEcartee', cause: 'mortSubite' }));
+}
+
 /** APPLIQUE le plan des Blessures critiques d'un coup, Blessures du coup déjà retirées : Mort subite, puis
  *  chaque décision dans l'ordre — Dévier (LDB 63 l.30 ; son échec applique la Blessure) ou Subir —, la
  *  casse de la pièce Bâclée après le Coup Critique. S'arrête à la première Blessure létale (LDB 18 l.53).
@@ -404,6 +412,7 @@ export function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTab
   retenirLesEffets(a.avantLeCoup, cat);
   const suspendreSesEtapes = releverLesEtapesDuCoup(a.get, a.set, target.id, a.avantLeCoup);
   const porteurs = comptePorteursDeSuite(a.get());
+  direLeCritiqueEcarte(compte, target, log);
   if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, cat, ctx.source);
   // LDB 60 l.50 ; #1595 c.6225326419 : la casse suit le Coup Critique, dévié, subi ou ignoré.
   let bacle = coupCritique;

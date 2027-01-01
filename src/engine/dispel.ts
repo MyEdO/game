@@ -15,7 +15,7 @@ import type { Applique } from './faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { finDEffet, removeActiveEffects } from './conditions';
 import { isConditionLocked, isOutOfAction, retirerLesPions } from './poseDesEtats';
-import { aUneDureeDHorloge, type PionLie } from './dureeDesEtats';
+import { aUneDuree, aUneDureeDHorloge, type PionLie } from './dureeDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';
@@ -47,10 +47,12 @@ export function lancerDe({ spell, source }: TraceDeLancer): Pick<SortActif, 'spe
   return source?.lancer && (source.kind === 'sort' || source.kind === 'priere') ? { spellId: source.id, casterId: source.lancer.parId } : undefined;
 }
 
-/** Le pion `p` du sort `spellId` date-t-il de lui : il porte une échéance, ou dure tant qu'un Sort « Spéciale » ? LDB 46 l.122, l.163 */
-function pionTient(p: PionLie, spellId: string, cat: Catalogue): boolean {
+/** Le pion `p` de l'État `etat` posé par le sort `spellId` date-t-il de lui : il porte une échéance, ou dure tant qu'un Sort
+ *  « Spéciale », hors d'un État qui est un fait accompli ? LDB 46 l.122, l.163 ; LDB 47 l.275 */
+function pionTient(p: PionLie, etat: string, spellId: string, cat: Catalogue): boolean {
+  if (aUneDureeDHorloge(p) || p.roundsLeft !== undefined) return true;
   const sort = entreeDe('spells', spellId, cat);
-  return aUneDureeDHorloge(p) || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
+  return sort?.duration?.kind === 'special' && !sort.missile && !entreeDe('etats', etat, cat)?.faitAccompli;
 }
 
 /** Les Sorts et Prières actifs, un par (sort, lanceur) : SEULE lecture de « ce Sort de ce lanceur est actif », par les effets
@@ -69,9 +71,9 @@ export function sortsActifs(combatants: readonly Combatant[], zones: readonly (T
   };
   for (const c of combatants) {
     for (const e of c.activeEffects ?? []) compter(lancerDe(e), e.spell?.label ?? e.label, c.id, e.spell?.ni);
-    for (const p of (c.conditions ?? []).flatMap((inst) => inst.pionsLies ?? [])) {
+    for (const { id, pionsLies } of c.conditions ?? []) for (const p of pionsLies ?? []) {
       const lancer = lancerDe(p);
-      if (lancer && pionTient(p, lancer.spellId, cat)) compter(lancer, refLabel('spells', { id: lancer.spellId }, undefined, cat), c.id);
+      if (lancer && pionTient(p, id, lancer.spellId, cat)) compter(lancer, refLabel('spells', { id: lancer.spellId }, undefined, cat), c.id);
     }
     const { summon } = c;
     if (summon?.spellId && !isOutOfAction(c, cat)) compter({ spellId: summon.spellId, casterId: summon.byId }, summon.label ?? summon.spellId, c.id);
@@ -111,10 +113,11 @@ export function isFromSpell(trace: TraceDeLancer & Pick<ActiveEffect, 'sourceSpe
 }
 
 /** Le pion `p` de l'État `inst` part-il avec le sort `spellId` de `casterId` quand il se lève de `c` ? L'État qu'un Sort
- *  Instantané a posé sans échéance ne tient plus à lui. LDB 46 l.96, l.163 */
+ *  Instantané a posé sans échéance, ou qui est un fait accompli sans durée, ne tient plus à lui. LDB 46 l.96, l.163 ; LDB 47 l.275 */
 export function pionLeveAvecLeSort(p: PionLie, inst: ConditionInstance, c: Combatant, spellId: string, casterId: string | undefined, cat: Catalogue): boolean {
   if (!isFromSpell(p, spellId, casterId) || isConditionLocked(inst, c, cat)) return false;
-  return aUneDureeDHorloge(p) || p.roundsLeft !== undefined || entreeDe('spells', spellId, cat)?.duration?.kind !== 'instant';
+  return aUneDureeDHorloge(p) || p.roundsLeft !== undefined
+    || (entreeDe('spells', spellId, cat)?.duration?.kind !== 'instant' && (aUneDuree(inst) || !entreeDe('etats', inst.id, cat)?.faitAccompli));
 }
 
 /** Les effets qu'un retrait a ôtés à `porteur`, que l'appelant passe au collecteur des fins (`jouerLesFinsDEffet`). */

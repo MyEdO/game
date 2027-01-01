@@ -23,7 +23,7 @@ import { flowLitLaCondition, reecrireLesOps } from './marcheDuFlux';
 import { flowPorteUneOp } from './flowCore';
 import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { depenseOfferteDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { depenseOfferteDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf } from './relations';
@@ -41,7 +41,6 @@ import { type ResolveWindow, resolveWindowDuration } from './ops/formules';
 import { applyOps } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { isDoubleRoll } from './tests';
-import { type TestDesigne } from './skills';
 import {
   dropExpiredGrantedPsych,
   dropExpiredGrantedTraits,
@@ -113,11 +112,12 @@ export function viderLesBlessures(c: Combatant, auteur: string | null, log: Entr
   if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
 }
 
-/** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
+/** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (AA 45 l.43 ; CRB 038 l.96-98) : la mort de qui porte
+ *  `Combatant.meurtSubitement`, l'Inconscient des autres. */
 export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
   if (target.dead || target.outOfRencontre) return;
   viderLesBlessures(target, auteur, log, cat, source);
-  if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
+  if (target.meurtSubitement && !hasActiveFlag(target, 'mortSuspendue')) {
     constaterDeces(target, auteur === null ? { genre: 'effet', ...(source && { source }) } : { genre: 'coup', assaillantId: auteur, ...(source && { source }) }, auteur, log, cat);
     return;
   }
@@ -675,7 +675,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
-    for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e)) e.duration = tickRound(e.duration);
+    for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e) && !(e.morsureIndolore && c.grapplingWith?.includes(e.morsureIndolore.par))) e.duration = tickRound(e.duration);
     for (const e of c.activeEffects) if (e.roundsDepuisLaPose != null && ecoule.effet(e)) e.roundsDepuisLaPose++;
     // PDTC 35 l.13
     for (const e of c.activeEffects) if (e.regimeDeRelance?.jouee) e.regimeDeRelance = { ...e.regimeDeRelance, jouee: undefined };
@@ -737,9 +737,6 @@ export function epuiserLesRoundsHorsCombat(c: Combatant, cat: Catalogue): Appliq
     && flowPorteUneOp(flow.alors, (op) => op.op === 'removeCondition' && op.id?.id === id));
   return c.conditions.filter(passe).flatMap(({ id }) => retirerLEtat(c, id, 'tous', cat));
 }
-
-/** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
-export const TEST_DES_CAUCHEMARS: TestDesigne = { skill: { id: 'calme' } };
 
 /** Un dé d'agonie (`deDAgonie`) attend `c` à la fin du Round. AA 42 l.7 ; LDB 16 l.105 ; #2915 */
 export function saigneAuRound(c: Readonly<Combatant>): boolean {
@@ -837,6 +834,7 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
     return;
   }
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
+  if (regime === 'aa' && c.meurtSubitement && usesSuddenDeath(c, cat)) return appliquerMortSubite(c, auteur, a, cat, source); // AA 45 l.43
   // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     if (regime === 'crb') {

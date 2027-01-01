@@ -647,7 +647,7 @@ const buveur = (sl: number, cat: Catalogue) => {
   applyOps(c, [{ op: 'intoxicate' }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 0, issue: issueDeMarge(sl), des: new Map([[cleDeDe(0, 'ivresse'), 1]]) } as never);
   return c;
 };
-const infecte = { ...heros('h', 40, []), diseases: [{ id: 'vers-du-reik', infectedMinutes: 60 * MINUTES_PER_DAY }] } as unknown as Combatant;
+const infecte: Combatant = { ...heros('h', 40, []), diseases: [{ id: 'vers-du-reik', symptoms: [], phase: 'active', minutesLeft: 0, durationMinutes: 0, infectedMinutes: 60 * MINUTES_PER_DAY }] };
 const AVANTAGES = { maneuverability: 'groupe', threat: { camp: 'ennemis', tier: 'extreme' }, outnumber: { camp: 'bande', ratio: 2 } } as never;
 const reserves = (circonstances: object) => (cat: Catalogue) => initialAdvantagePools(['groupe', 'ennemis', 'bande'] as never, circonstances as never, cat);
 

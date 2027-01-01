@@ -114,6 +114,7 @@ import {
 import { etapeDeResistanceDuCamp, etapesDuCampDuGroupe, expositionDuCamp, SKILL_RESISTANCE } from './nuitAuCamp';
 import { COND } from '../engine/etatsNommes';
 import { poserLEtat } from '../engine/poseDesEtats';
+import { seLaverAuRepos } from './toiletteDuRepos';
 
 export type RestKind = keyof SceneRestPlaces;
 
@@ -263,7 +264,7 @@ export function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): v
     const { camp } = phase;
     if (quotidien) reveillerLeGroupe(get, set);
     const { catalogue } = get();
-    const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, () => false, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
+    const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, () => false, () => true, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
     set(touchActors(get()));
     if (journal.length) get().ecrireAuJournal(journal);
     if (camp) etapes.push(...etapesDuCampDuGroupe(get, campeursVivants(get, camp.campeurs), camp.jour));
@@ -278,8 +279,9 @@ export function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): v
 }
 
 /** La nuit des dormeurs du groupe, de ses bêtes et de ses serviteurs (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
- *  dit au journal rendu. `dehors` : qui dort dehors. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.294 ; LDB 21 l.95 ; DSLF 119 l.33 ; #4804 */
-function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], dehors: (h: Combatant) => boolean, avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
+ *  dit au journal rendu. `dehors` : qui dort dehors ; `sousToit` : si celui-ci, le propriétaire pour une bête, dort sous un toit, où chacun se lave d'abord
+ *  (`seLaverAuRepos`). `avant` : ce que chacun passe avant sa nuit. LDB 18 l.294 ; LDB 21 l.95 ; DSLF 119 l.33 ; #4804 */
+function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], dehors: (h: Combatant) => boolean, sousToit: (id: string) => boolean, avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { party, catalogue } = get();
   const etapes: BuiltCascadeStep[] = [];
   const journal: EntreeDuJournal[] = [];
@@ -287,6 +289,7 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
   for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (avant) journal.push(...avant(h));
+    journal.push(...seLaverAuRepos(get(), h, sousToit(possessionEnJeu(get(), h.id)?.ownerId ?? h.id)));
     journal.push(...nuitDuDormeur(h, (spec) => {
       const test = garanti(spec.test, spec.kind, 'Test du dormeur');
       pousseSi(etapes, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
@@ -518,7 +521,8 @@ export function etapesDuSommeil(get: Get, set: Set, p: PendingRest, pas: PasDeNu
   const log: EntreeDuJournal[] = [];
   const { catalogue } = get();
 
-  const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, (h) => p.perHero[h.id]?.lodging === 'dehors');
+  const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, (h) => p.perHero[h.id]?.lodging === 'dehors',
+    (id) => !!p.perHero[id] && toitDuCouchage(p.perHero[id].lodging) !== 'campement');
   const steps = [...dormeurs.etapes];
   log.push(...dormeurs.journal);
 
@@ -590,7 +594,7 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
   const out: CouchageSansChambre[] = [];
   if (couchageDuRepos(p, 'commune')) out.push('commune');
   if (places.maison) out.push('maison');
-  if (places.bord) out.push('bord'); // à bord = hamacs (MDG 15 l.9) ; par défaut si offert
+  if (places.bord) out.push('bord'); // MDG 15 l.9 ; MDG 40 l.33 ; MSRC 37 l.91
   if (places.camp || places.auberge || places.maison) out.push('dehors'); // la belle étoile reste un choix
   return out;
 }

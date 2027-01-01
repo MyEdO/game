@@ -113,7 +113,7 @@ import {
 } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
-import { cranDeTaille } from '../engine/size';
+import { cranDeTaille, tailleCourante } from '../engine/size';
 import { porteeEnCases } from '../engine/grid';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { combatantsWithinRadius } from './monde/combatGeometry';
@@ -237,10 +237,8 @@ export function effectSourcesOf(
   // LRCC 65 l.84
   const tueuse = actor.deces?.genre === 'maladie' ? entreeDe('maladies', actor.deces.maladieId, cat) : undefined;
   if (tueuse?.aLaMort) out.push({ effects: withSource([{ trigger: 'onDeath', on: 'soi', flow: tueuse.aLaMort }], { kind: 'maladie', id: tueuse.id }), cap: 1, key: `maladie:${tueuse.id}`, label: tueuse.label });
-  // Mutations de Corruption — leurs `effects` sont lus AU REGISTRE (`findMutationById`), jamais sur
-  // l'instance portée : `c.mutations` est une copie GELÉE au tirage, une mutation maison (hors
-  // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
-  // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
+  // Mutations : leurs `effects` se lisent au registre, `c.mutations` en est une copie gelée au tirage ; insérées entre symptômes et
+  // États, source non-statut, dans l'ordre de `c.mutations`.
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   out.push(...sourcesDesEffetsActifs(actor, cat));
   // DPG 34 l.277, l.331, l.355 ; HEPG 37 l.115
@@ -262,11 +260,14 @@ const aSaPeriode = (tousLes: TriggeredEffect['tousLes'], rounds: number | undefi
 
 /** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, à leur période (`aSaPeriode`), leur
  *  provenance tamponnée à la pose. LRCC 23 l.245 ; CRB 065 l.56 */
-export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => {
-    const effects = effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? (e.effects ?? []).filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
+export function sourcesDesEffetsActifs(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  if (!actor.activeEffects?.some((e) => e.effects?.length)) return [];
+  const agissants = new Set(effetsAgissants(actor)), ecoule = quiSEcoule(actor);
+  return actor.activeEffects.flatMap((e, i) => {
+    const effects = e.effects?.length && agissants.has(e) && ecoule.effet(e) ? e.effects.filter(({ tousLes }) => aSaPeriode(tousLes, e.roundsDepuisLaPose, actor, cat)) : [];
     return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
   });
+}
 
 /** Les règles optionnelles actives à effets déclenchés, ou à ceux du seul `declencheur` : chaque personnage joueur les porte, ou tout combattant (`chezTous`). GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue, declencheur?: EffectTrigger): TriggerSource[] {
@@ -577,11 +578,11 @@ function targetsFor(get: Get, actor: Combatant, { trigger, on, source }: Trigger
       const held = actor.grapplingWith ?? [];
       const capacity = Math.max(0, on.max - held.length);
       if (capacity === 0) return { cibles: [] };
-      const selfSize = cranDeTaille(actor.size, cat);
+      const selfSize = cranDeTaille(tailleCourante(actor), cat);
       const eligible = battle.combatants.filter((c) =>
         c.id !== actor.id && campOf(c) !== campOf(actor)
         && isEngagedWith(actor, c, cat) && !held.includes(c.id)
-        && (on.sizeAtMost !== 'soi' || cranDeTaille(c.size, cat) <= selfSize));
+        && (on.sizeAtMost !== 'soi' || cranDeTaille(tailleCourante(c), cat) <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
       return { cibles: eligible.slice(0, capacity) };
     }
