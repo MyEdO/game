@@ -7,7 +7,6 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { Applique } from '../engine/faits';
 import { constaterDeces } from '../engine/fortune';
-import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { deLaCompagnie } from './accords';
@@ -25,11 +24,12 @@ import type { Get, PatchDeFlux, Set as Ecrire } from './flowTypes';
 import { rentrerAuLieu, tenantEnPersonne } from './garde';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { clesNeuves } from './partieDeLaBande';
-import { leguerLaPossession, patchDeLaMiseEnReserve, recruterLeHeros, refusDeRecruter } from './partyFlow';
 import type { Possession } from '../engine/possession';
 import { refuserGeste } from './refusVisible';
 import { retirerLaCompagnie, traceDesPartis } from './tourDeCampagne/compagnies';
 import { avecLeTour } from './tourDeCampagne/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { leguerLaPossession, patchDeLaMiseEnReserve, recruterLeHeros, refusDeRecruter } from './compositionDuGroupe';
 
 /** La compagnie du groupe tient-elle de quoi être reprise : un lieu, un établissement ou un accord. PUR. */
 const tientDeQuoiReprendre = (s: Jeu): boolean => {

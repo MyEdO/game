@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences au fil des jours : la semaine du train de vie se juge à l'entretien quotidien
  * (`jugerLesTrainsDeVie`, `upkeep.ts`), et une semaine sous le seuil s'offre à régler au héros, à son siège
- * (`etapesDuTrainDeVie`), là où l'entretien en a un. Règle `conserver-les-apparences`. LDB 08 l.93-101 ; LDB 57 l.36
+ * (`etapesDuTrainDeVie`), là où l'entretien en a un. Règle `conserver-les-apparences`. LDB 08 l.93-101 ; LDB 58 l.36
  */
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { avancerLeCompte, compteOuvert, coutDUnJour, effetsApresLaSemaine, trainDeVieCompte, type SemaineJugee, type TrainDeVie } from '../engine/trainDeVie';
@@ -21,6 +21,7 @@ import { membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 const REGLEMENT = 'reglementDuTrainDeVie';
 
@@ -125,11 +126,11 @@ export const TABLES = {
       if (semaine === undefined || !heroId || (step.chosen !== 'completer' && step.chosen !== 'renoncer')) return;
       const tete = membreParId(get(), heroId)?.trainDeVie?.jugees?.[0];
       if (tete?.semaine !== semaine || tete.manque === undefined) return { applique: [] };
-      const tenue = step.chosen === 'completer' && debitBourse(get, set, heroId, fromBrass(tete.manque), { motif: 'trainDeVie' });
+      const paye = step.chosen === 'completer' ? debitBourse(get, set, heroId, fromBrass(tete.manque), { motif: 'trainDeVie', source: { libelle: dataLabel(step.label) } }) : null;
       const h = garanti(membreParId(get(), heroId), heroId, 'héros du règlement');
       const compte = garanti(h.trainDeVie, heroId, 'train de vie du règlement');
-      const applique: Applique = [];
-      const apres = apresLaSemaine(h, tenue, applique);
+      const applique: Applique = [...paye ?? []];
+      const apres = apresLaSemaine(h, paye !== null, applique);
       const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres } : {}) }, compte.jugees?.slice(1) ?? [], applique);
       const ecrit = { trainDeVie: avecLesJugees(compte, suite.jugees), ...(suite.activeEffects ? { activeEffects: suite.activeEffects } : {}) };
       set((s) => ecrireActeur(s, heroId, (c) => ({ ...c, ...structuredClone(ecrit) })));

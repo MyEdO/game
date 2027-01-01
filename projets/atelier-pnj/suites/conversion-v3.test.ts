@@ -2,17 +2,9 @@
 /** Le convertisseur du document de la version 3 (MyEdO/game#7427) : au chargement de ses clés comme à l'import, les choix
  *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée, lui important (LDB 17 l.9 ; LDB 18 l.46) ; des choix abîmés laissent le
  *  PNJ sans brouillon, et c'est dit ; un document de la version 2 y passe par la version 3. */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  apresLeGeste,
-  careersForSpecies,
-  especesOffertes,
-  newDraft,
-  refusDuBrouillon,
-  rubriquesDeLaPage,
-  tiragesDeTalentAFaire,
-  withSpecies,
-} from '../../../src/noyau';
+import { apresLeGeste, especesOffertes, newDraft, refusDuBrouillon, rubriquesDeLaPage, tiragesDeTalentAFaire, withSpecies } from '../../../src/noyau';
 import { brouillonDuPJ, faconPJ, ficheALaDivinite, personnageDuProfil, profilsDuBestiaire, type CreatorDraft, type SceneEntity } from '../atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2 } from '../conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3 } from '../conversion-v3';

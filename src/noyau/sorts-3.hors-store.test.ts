@@ -22,7 +22,7 @@ import { avecLaPosition } from './compagnies';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { moveEnv } from './monde/combatGeometry';
 import { decorVise } from './monde/decorVise';
-import { emptyScene, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { reachable } from './monde/path';
 import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
@@ -30,21 +30,27 @@ import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { presencesRevelees } from './revelation';
-import { fireTriggers, type TriggerCtx } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { drDesEffets, drPassifs, hasCondition, inattaquable, poserLEtat, retirerLesPions, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { drDesEffets, drPassifs, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import {
+  hasCondition,
+  inattaquable,
+} from '../engine/conditions';
 import { isSpellActive } from '../engine/dispel';
+import { stacks } from '../engine/pionsDEtat';
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
@@ -60,6 +66,8 @@ import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat, retirerLesPions } from '../engine/poseDesEtats';
 
 const cat4 = catalogueDuBanc();
 type Coeur = '4e' | '5e';
@@ -216,9 +224,9 @@ describe('Aqshy, le Domaine du Feu', () => {
     const coute = (grapple: boolean) => {
       const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 6), loin()]);
       lancer(b, 'corps-de-feu', { dr: 2 });
-      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), {
-        hit, attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
-      }, { suite: { passe: PASSE, grapple } });
+      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), coupDeTest(hit, {
+        attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
+      }), { suite: { passe: PASSE, grapple } });
       draineCascade(b.getState, 20);
       return perdues(b, 'e');
     };

@@ -1,10 +1,11 @@
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from '../designations';
-import { COND, hasCondition, purgerLesEtats } from '../../engine/conditions';
+import { hasCondition, purgerLesEtats } from '../../engine/conditions';
 import { ecrireActeur } from '../monde/combatants';
-import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
+import { applyOps } from '../../engine/ops';
+import { avecLaReserve, effectifDeLaCompagnie, membresDebout } from '../compagnies';
 import { garanti } from '../../lib/garanti';
 import { ecrireLesMarques } from '../marques';
 import { ecrireLeSite, finirLaVisite } from '../sites';
@@ -21,6 +22,7 @@ import {
   avantLaRencontre,
   suivreLIssue,
 } from './bataille';
+import { COND } from '../../engine/etatsNommes';
 
 /** Les membres des compagnies `ids` ne sont plus Brisés : leur retour les tient cachés de tout ennemi. LDB 16 l.56-58 ; CRB 042 l.69 */
 function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): void {
@@ -31,6 +33,18 @@ function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): vo
     const remis = structuredClone(h);
     purgerLesEtats(remis, (x) => x.id === COND.brise, catalogue);
     return remis;
+  }));
+}
+
+/** Chaque membre en vie des compagnies `ids` dont l'un des leurs tient debout reçoit les premiers soins du jeu (`ReglageDuTour.premiersSoins`). MyEdO/game#7875 */
+function donnerLesPremiersSoins(get: Get, set: Set, ids: readonly IdDeCompagnie[]): void {
+  const { reglageDuTour, forgerUnId, gameTime: now, catalogue } = get(), ops = reglageDuTour?.premiersSoins;
+  if (!ops) return;
+  const blesses = ids.flatMap((id) => (membresDebout(get(), id).length ? effectifDeLaCompagnie(get(), id) : [])).filter((h) => !h.dead).map((h) => h.id);
+  set((s: Jeu) => ecrireActeur(s, blesses, (h) => {
+    const soigne = structuredClone(h);
+    applyOps(soigne, [...ops], { idNeuf: forgerUnId, auteurId: null, source: { kind: 'regle', id: 'guerison-des-blessures' }, now, catalogue });
+    return soigne;
   }));
 }
 
@@ -95,6 +109,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   ecrireLeJournalDuRapport(get, monde, rapport);
   direLesRevelations(get, faits);
   reprendreCourage(get, set, ids);
+  donnerLesPremiersSoins(get, set, ids);
   suivreLIssue(get, set, rencontre, issues, avant, enfuis);
   return null;
 }

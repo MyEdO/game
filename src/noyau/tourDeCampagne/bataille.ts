@@ -1,3 +1,5 @@
+import { campDuSiege, puissancesDeLaRencontre, campAuComplice } from './puissance';
+import { quitterLesBateauxPerdus } from '../finDuTrajet';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -26,7 +28,6 @@ import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parPa
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
 import { journalAvec, vueParLaCompagnie } from '../journal';
 import type { JournalTenu } from '../journal';
-import { quitterLesBateauxPerdus } from '../finDuTrajet';
 import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
@@ -36,8 +37,8 @@ import { referentDesVoyageurs } from '../rencontresDeVoyage';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { partagerLesSacs } from '../partageDesSacs';
+import { laisserPartirLeHeros } from '../compositionDuGroupe';
 import { passerLesPossessions } from '../affairesDesMorts';
-import { laisserPartirLeHeros } from '../partyFlow';
 import { recompenserLaCompagnie } from '../piloteDesCompagnies';
 import { mettreAuxFers } from '../justiceFlow';
 import { remplirAuCombat } from '../chasse';
@@ -55,13 +56,13 @@ import { noterEntreLesCamps } from '../ententes';
 import { lignesDeLaFaim } from '../placeAssiegee';
 import { croisementAuLieu } from '../croisement';
 import { rentrerLesEclaireurs } from '../eclaireurs';
-import { compterLaBataille, meneurParmi } from '../lieutenants';
+import { meneurParmi } from '../lieutenants';
 import { connaitLesPrisonniers } from '../captifs';
 import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonniers';
 import { lignesDeLaSolde } from '../soldeDesTroupes';
 import { battleOutcome } from '../../engine/massBattle';
 import type { IssueDeLaBataille } from '../../engine/massBattle';
-import type { SuiteDeBataille } from '../massBattleFlow';
+import type { SuiteDeBataille } from '../chocDeBataille';
 import { poserInconscientSiAbsent, saigneAuRound } from '../../engine/conditions';
 import { fateSaveOrDie, survivreParLeDestin } from '../../engine/fortune';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -107,7 +108,6 @@ import {
   vainqueursEtVaincus,
   type PartageDeLIssue,
 } from './rencontre';
-import { campAuComplice, campDuSiege, puissancesDeLaRencontre } from './puissance';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
 import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
 import type { CampsDuTour, IssuesDuTour, RencontreDuTour, ReglageDuTour } from './etat';
@@ -358,7 +358,6 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   if (deCetteIssue) acheverLesVaincus(get, set, deCetteIssue.vaincus);
   journaliserLesMorts(get, avant.morts);
   if (!cause) payerLeCombat(get, set, rencontre, avant);
-  if (!rencontre.auxPrises) compterLaBataille(get, set, avant.idsDebout.flat());
   if (partage && deCetteIssue) {
     const valeurDesVaincus = partage.battus.reduce((n, rang) => n + avant.valeurs[rang], 0);
     for (const rang of partage.gagnants) {
@@ -411,6 +410,7 @@ const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [
 
 /** Les Rounds de bataille d'un siège. ADE II 29 l.15 */
 const ROUNDS_D_UN_SIEGE = 5;
+
 
 /** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
 export const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);

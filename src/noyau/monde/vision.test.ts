@@ -13,7 +13,7 @@ import {
   rayonEnCases,
   type LightField,
 } from './vision';
-import { Scene, WallSeg, emptyScene, wallBetween } from './scene';
+import { Scene, WallSeg, wallBetween } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
@@ -25,6 +25,7 @@ import { computeStateVisible, sceneLightSources } from '../visionState';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
 import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const structures = collectionDuCatalogue('structures', CAT);
@@ -276,7 +277,7 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     expect(v.has(`${6 - R},0,0`)).toBe(true); // bord du rayon : éclairé, en vue
     expect(v.has(`${6 - R - 1},0,0`)).toBe(false); // hors du rayon, près du viewer mais sombre → invisible
   });
-  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 052 l.31)', () => {
+  it('au-delà de la portée du voile, ni case claire ni source lointaine ne se voit (EDOC 052 l.29)', () => {
     const s = { ...scene(13, 1), metresPerTile: 2, entities: [{ id: 'b', kind: 'prop', pos: { x: 8, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const light = computeLightField(s, 1, mapLights(s, CAT), undefined, undefined, CAT);
     const v = computeVisible(s, [{ pos: { x: 0, y: 0 }, radiusTiles: 12, darkTiles: 0, voile: { fumee: [], porteeM: 7 } }], light, undefined, CAT);
@@ -487,7 +488,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
       .toEqual(POSTES.map(([x, y, z, attendue]) => `${x},${y},${z} → ${attendue}`));
   });
 
-  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/scene.ts`). */
+  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/vueDesAretes.ts`). */
   it('la refend pleine coupe ; la porte, la croisée et le clayonnage laissent voir', () => {
     const carte = carteTemoin();
     expect(vueAu(carte, 4, 1, 0).has('5,1,0'), 'à travers la refend PLEINE').toBe(false);

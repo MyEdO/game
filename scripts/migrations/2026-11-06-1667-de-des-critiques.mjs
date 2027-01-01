@@ -1,6 +1,6 @@
 /**
  * Migration #1667 train (a) — chaque document-table de `criticals.json` porte son dé de tirage sous
- * `die` (`options.deDeTirage`, `src/data/schemas/defs/criticals.ts`), posé juste avant `entries`.
+ * `die` (`options.deDeTirage`, `src/data/schemas/defs/combat/criticals.ts`), posé juste avant `entries`.
  *
  * Dé imprimé, le même pour les 8 tableaux :
  *   - `jeu: 'ldb'` (4 tableaux) : « lancez 1d100 et référez-vous au tableau approprié », LDB 18 l.53 ;

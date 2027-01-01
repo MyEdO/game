@@ -10,23 +10,15 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
 ## 1. Pipeline
 
 - **Paquet MANUSCRIT** `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json`, commité (fiche
-  `user-doctrine-campagne-jamais-generee-par-script`), édité à l'éditeur ou comme document JSON. Un paquet est
-  manuscrit quand aucun `generate.mjs` n'est son voisin (`estManuscrit`, `scripts/guards/lib/projetsLivres.mjs` ;
-  volet couverture de `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`). Modèle :
+  `user-doctrine-campagne-jamais-generee-par-script`), édité à l'éditeur ou comme document JSON. Modèle :
   `projets/jeu-de-role/campagnes/diligence/`.
-- **Chargement et validation** : `parseProject()` (`src/noyau/worldMap.ts`) est la porte UNIQUE — relit
+- **Chargement et validation** : `parseProject()` (`src/noyau/documentDeProjet.ts`) est la porte UNIQUE — relit
   le JSON, résout les réfs sparse (ports, cf. §5), refuse un document mal formé. `validateScene()`
   (`src/noyau/validateScene.ts`) et `projets/jeu-de-role/suites/bundled-projects.test.ts` (tout `*-projet.json` au glob)
   confrontent le contenu. Un changement de forme réécrit les paquets commités dans le MÊME commit, par
-  leur générateur ou, pour un paquet manuscrit, par un script one-shot non commité (#2404).
-- **Générateurs (dette)** `projets/jeu-de-role/campagnes/<dossier>/generate.mjs` + lib `projets/jeu-de-role/campagnes/lib.mjs` : contrat byte-stable
-  (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`, #1522 — `build()` PUR et chemin `OUT`, artefact comparé
-  à l'octet) qui fait du script le propriétaire exclusif de son paquet ; leur `scene()` compile un `MapSpec` par
-  `buildScene()` (`src/noyau/mapSpec.ts`), comme les scénarios de test décrits dans `docs/test-scenarios.md`.
-  Une option que `scene()` ne lit pas LÈVE en se nommant. Régime réservé au contenu CALCULÉ
-  non authorable à la main, jamais à un projet de campagne : `barge-du-sel`, `loup-et-saumure` et `arene`
-  sont une dette dont la migration vers le manuscrit relève de l'épique #665. Les validateurs id-only de la lib (`creatureId`/`skillId`/`spellId`/`speciesId`/
-  `tenueId`/`inventaire`) FAIL-FAST pour ses seuls consommateurs.
+  un script one-shot non commité (#2404).
+- **Scénario de test** : un groupe et une scène composée d'un `MapSpec` par `buildScene()` (`src/noyau/mapSpec.ts`), où une
+  mécanique se vérifie hors de la campagne ; leur catalogue est `docs/test-scenarios.md`.
 
 ## 2. Navire de campagne (`state.vessel`)
 
@@ -37,6 +29,8 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
+- `leaveVessel` — ÔTE le navire au groupe, équipage débarqué : `perdu` (brûlé, vendu) avec sa cale, ou `a-quai`, au registre
+  des possessions, d'où il se réarme.
 - `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `OPS_DU_NAVIRE`,
   `src/engine/famillesDOps.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
@@ -131,7 +125,7 @@ persistance — chaque combat spawn une coque fraîche.
   de l'établissement (`offres[].id`, ou `entrer`, `dormir`, `informations` de sa sorte) : prix, refus et Flow s'y lisent, donc ne
   s'écrivent pas au choix. `validateScene` refuse une sorte qui vend dans un lieu sans `taille` ni `port`.
 - Les deux `when` s'écrivent dans l'algèbre `Condition` (§ 9 : `setFlag` pose le drapeau, `evalCondition`
-  — `src/engine/flowCore.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
+  — `src/engine/conditionsDuFlux.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring
   (ils seraient FAUX en silence, et le lieu disparaîtrait sans qu'aucune donnée ne soit fautive).
 
@@ -157,7 +151,7 @@ persistance — chaque combat spawn une coque fraîche.
   `factionDuGroupe` réserve une offre au groupe d'une faction.
 - Une portée régionale (un modificateur du marché tiré « dans la région », LDB 22 l.64) touche la région du tirage et
   ses sous-régions (`dansLaRegion`).
-- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 052 l.17-21) décale le jet de météo d'étape des
+- `decalageMeteo` (0, de +10 à +30 au nord, de −30 à −10 au sud, EDOC 052 l.17) décale le jet de météo d'étape des
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 63 l.7) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
@@ -225,8 +219,7 @@ frappe : formation d'interface (#210)) ; une position de scène DISTINCTE prime 
 
 Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un personnage au plus un de
 `creature` (bestiaire), `vehicule` (`vehicles.json`, #218) et `engin` (engin de siège), chacun `{ id }`. Un `vehicule`
-(`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES ; le générateur
-le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
+(`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES.
 Une coque RICHE (équipage exposé `equipage`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
 Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
@@ -341,7 +334,7 @@ L'état narratif d'une partie se partitionne par la FORME de ce que le récit re
 - **Issue exclusive nommée → état ÉNUMÉRÉ** (registre `narratif.etats`, forme `enum`, ses `valeurs`
   déclarées, id stable + libellé) : l'Effet `{ type: 'poserEtat', etat, valeur }` le pose, la Condition
   `{ kind: 'etat', etat, value }` le compare (sans `value` : « est défini »). Aucun paquet livré n'en
-  déclare encore (l'issue de Phillipe, EDO 09 l.158-165 : à venir, #685).
+  déclare encore (l'issue de Phillipe, EDO 09 l.156-163 : à venir, #685).
 - **Un héros → RÉFÉRENCE** (registre `narratif.etats`, forme `heros`) : l'Effet
   `{ type: 'designerHeros', etat, invite? }` ouvre la désignation d'un héros VIVANT par le joueur (modale
   `designationHeros`, décision de groupe, non annulable ; `invite` = la prose affichée, `adapteDe` pour
@@ -426,7 +419,7 @@ chaîne de nom dupliquée dans la donnée.
 
 Un `DialogueChoice.when` accepte, en plus des kinds génériques (§9), 4 kinds PARTY-LEVEL — vrai si UN
 héros VIVANT du groupe (`who: 'any'`, défaut) ou TOUS (`who: 'all'`) satisfont la condition
-(`evalCondition`, `src/engine/flowCore.ts`) :
+(`evalCondition`, `src/engine/conditionsDuFlux.ts`) :
 
 - `{ kind: 'skill', id, spec?, advances? }` — un héros possède la Compétence `id` (`spec` éventuelle,
   ex. Langue) avec au moins `advances` avances (défaut 0 = simple possession).
@@ -572,8 +565,7 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
 - `atDate: { annee?, jour: { mois, jour }, heure?, minute? }` — date impériale ABSOLUE ; `annee` absente = année
   courante de la partie. `jour` est le jour du calendrier (`jourDuCalendrierSchema`, `grammaire/valeurs/plages.ts`), refusé au
-  parse hors du calendrier de la partie ; ⚠ `mois` est **0-based** (index dans la collection `calendarMonths` du
-  catalogue de la partie) — utiliser le formulaire de l’éditeur pour la saisie.
+  parse hors du calendrier de la partie ; `mois` est l'id d'un mois de `calendarMonths`.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
@@ -723,7 +715,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   référence désigne l'entrée et le refus indique ses lieux. À l'éditeur, chaque
   registre créable (`RegistreCreable`, objets compris) se liste à la zone Logique, se crée par son corps neuf
   (`CORPS_NEUFS`, `src/noyau/sceneEdit/surLaCarte.ts` ; un objet naît sans `source`, que son schéma dit absente) et s'édite par
-  le formulaire tiré du schéma de son entrée (`FORMULAIRES_DES_REGISTRES`, `src/noyau/sceneEditLecture.ts`).
+  le formulaire tiré du schéma de son entrée (`FORMULAIRES_DES_REGISTRES`, `src/noyau/porteursDuProjet.ts`).
 - **Remettre un document.** L'Effect `{ type: 'document', documentId }` désigne une entrée de
   `narratif.documents` ; `apply` la résout (`documentDuNarratif`) et ouvre la modale `DocumentModal`
   (`store.document`, qui porte `documentId` : sa prose est nommée par les identités, § 9). L'Effet est
@@ -756,7 +748,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   le schéma du porteur juge seul la forme ; id inconnu → son registre ; sous-entrée inconnue → son entrée
   (stade → son indice, valeur → son état).
 - **Identité (à plat).** Le paquet porte aussi son identité de campagne (`ProjectIdentite`,
-  `src/noyau/worldMap.ts`) — champs PLATS à la racine du document depuis #1467 L1b, sans poche
+  `src/noyau/documentDeProjet.ts`) — champs PLATS à la racine du document depuis #1467 L1b, sans poche
   intermédiaire : `id`/`label`/`versionContenu` forment un trio TOUT-OU-RIEN, `icon`/`desc`/`auteur`
   sont optionnels. `versionContenu` est le numéro de CONTENU de l'auteur ; le document ne porte aucun
   numéro de FORME. Identité pour la bibliothèque (#766), REQUISE par la porte : un document sans
@@ -766,11 +758,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   document : aucun numéro de version, aucune migration de chargement — un document d'une autre forme est
   REFUSÉ par `parseProject` (`ProjetRefuse`, cause `schema`, rapport zod), et une scène d'autosave par
   `parseSceneDeProjet` (#2404, décision utilisateur du 2026-10-05). La fabrique UNIQUE du document est
-  `documentDeProjet` (`src/noyau/worldMap.ts`) : l'éditeur y passe, et les générateurs y délèguent par
-  `projectDoc` (`projets/jeu-de-role/campagnes/lib.mjs`). Les paquets committés (corpus `listerProjetsLivres`,
-  `scripts/guards/lib/projetsLivres.mjs`) sont produits par le `generate.mjs` de leur dossier, sauf les manuscrits, sans générateur voisin
-  (`estManuscrit` du même module) — « La Diligence »
-  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, doctrine `user-doctrine-campagne-jamais-generee-par-script`) ;
+  `documentDeProjet` (`src/noyau/documentDeProjet.ts`) : l'éditeur y passe. Les paquets committés (corpus `listerProjetsLivres`,
+  `scripts/guards/lib/projetsLivres.mjs`) sont manuscrits (doctrine `user-doctrine-campagne-jamais-generee-par-script`) ;
   tous passent `parseProject` et `validateScene` en CI (`projets/jeu-de-role/suites/bundled-projects.test.ts`).
   Un Effect `document` désigne son entrée du registre `narratif.documents` par `{ documentId }` (#679).
 - **Éditeur.** Ouvrir le narratif puis les documents. Le formulaire édite le titre,
@@ -829,7 +818,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   module servi, pour tout document de `RACINES_PROSE` (catalogues ET projets livrés). `parseProject`
   refuse la forme dépôt (cause `prose-non-materialisee`, chemins nommés) : un lecteur Node d'un projet
   livré passe par `lireProjetLivre` (`scripts/source/projetLivre.mjs`). Au moment d’enregistrer,
-  `texteDuDepot` appelle `projetVersDepot` (`src/noyau/worldMap.ts`) pour ramener la prose et les ports
+  `texteDuDepot` appelle `projetVersDepot` (`src/noyau/documentDeProjet.ts`) pour ramener la prose et les ports
   par référence à leur forme canonique.
 
 ## 10quater. Cadre du chapitre : ouverture cérémonielle et fins (`narratif.ouverture` / `.clotures`, #717, #7432)

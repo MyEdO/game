@@ -4,13 +4,15 @@
  * (`TourDeCampagne.trajets`). Le départ au tour pose toujours l'état d'Étape ; au pas, l'Étape dont le seuil est passé
  * s'ouvre à sa minute et se joue, à l'écran quand un siège tient la compagnie, d'office et sans écran sinon ;
  * l'arrivée joue la fin de la dernière Étape puis la Phase d'arrivée, avant le fait `arrivee` et la visite.
- * EDOC 048 l.9, EDOC 050 l.5, EDOC 052 l.5, l.43, EDOC 053 l.5, EDOC 054 l.3 ; EDOC 055 l.13 ; Lustria 83 l.131.
+ * EDOC 048 l.9, EDOC 050 l.5, EDOC 052 l.5, l.41, EDOC 053 l.5, EDOC 054 l.3 ; EDOC 055 l.13 ; Lustria 83 l.131.
  *
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la route de 4 km du comptoir aux
  * ruines en deux Étapes, dans une région au profil de voyage de fixture, sans Test d'Orientation ; la Pluie à chaque
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { etapesDuJour } from './etapesDuJour';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -24,25 +26,25 @@ import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
-import { ouvrirLeBanc } from './banc.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { noyauDe, ouvrirLeBanc } from './banc.testkit';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
-import { surfaceDesEtapes } from './rollSeam';
-import { etapesDuJour } from './etapesDuJour';
+import { surfaceDesEtapes } from './surfaceDesJets';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';
 import { jetSurfaced } from './sieges';
-import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
-import { kmDeLaRoute } from './mesureDesRoutes';
-import { type WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
@@ -273,7 +275,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(relevees.filter((r) => r.kind === 'faim').map((r) => r.participants), 'chaque Étape, la dernière comprise').toEqual(affames.filter((ids) => ids.length));
   }, 120_000);
 
-  it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 052 l.45 ; Lustria 83 l.72)', (porteur) => {
+  it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 052 l.43 ; Lustria 83 l.72)', (porteur) => {
     const { o, c } = enMarche(porteur);
     resoudreLeTour(o);
     expect(trajetDe(o, c)?.stage?.index, 'prémisse : une Étape ouverte').toBe(0);
@@ -288,7 +290,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const { o, c } = enMarche(porteur);
     try {
       resoudreLeTour(o);
-      const get = () => o.partie.etat();
+      const get = () => noyauDe(o.partie);
       const km = kmDeLaRoute(get().worldMap, get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!);
       const etapes = etapesDuJour(get, { compagnie: c }, km);
       expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);

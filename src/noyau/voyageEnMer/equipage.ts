@@ -5,7 +5,7 @@ import { rangeesDEquipage } from '../bandeDEquipage';
 import { voieEnVigueur } from '../../engine/coque';
 import { navigationDuNavire, titulairesDuTestDEquipage } from '../shipCrew';
 import { shipManeuverParams } from '../shipManeuver';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import type { StakeRef, VoyageStakeId } from '../../data';
@@ -13,10 +13,14 @@ import type { PairedSense } from '../../engine/ops/contexte';
 import { lignesDeVisibilite } from '../../engine/ciel';
 import { vapeursPercees } from '../../engine/perception';
 import { drDuCritiqueAuTestDEquipage, lignesDeLaBarre, navigationSousSesEtats } from '../../engine/shipCritical';
+import { reparationMaritime } from '../../engine/seaNavigation';
+import { t } from '../../i18n';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import type { Difficulty, LigneDeDR, ContexteDeTest } from '../../engine/types';
+import type { Combatant, Difficulty, LigneDeDR, ContexteDeTest } from '../../engine/types';
 import type { Get } from '../flowTypes';
-import { displayStep, bandStep, idDansLaSequence } from '../rollSeam';
+import { displayStep } from '../etapesSansTest';
+import { bandStep } from '../bandes';
+import { idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { equipageApte } from '../monde/combatants';
@@ -35,13 +39,17 @@ import { drDeLEmpetrement } from './etatDePeril';
  *  est indexée par `kind`, pas `testTypeId`). L'enjeu est celui que le `kind` nomme (`buildVoyageCrewStep`),
  *  ou celui que le Test de Flow porte. */
 export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, stake: StakeRef, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
+  const ship = get().travelPlan?.vehicle;
+  return ship && etapeDeLEquipageDe(get, ship, testTypeId, kind, stake, opts);
+}
+
+/** L'étape du Test d'équipage `testTypeId` à bord de la coque `ship`, en route ou à quai. MDG 72 l.34 */
+export function etapeDeLEquipageDe(get: Get, ship: Combatant, testTypeId: string, kind: GenreDEtape, stake: StakeRef, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
   const { travelPlan: plan, party: membres, vessel, gameTime, catalogue } = get();
-  const ship = plan?.vehicle;
-  if (!ship) return undefined;
   const party = equipageApte(membres);
   if (!party.length) return undefined;
   ship.crewIds = party.map((h) => h.id); // MDG 72 l.34
-  const titulaires = titulairesDuTest(get, testTypeId, opts.sense);
+  const titulaires = titulairesDuTestDEquipage(get, ship, party, testTypeId, opts.sense);
   if (!titulaires.length) return undefined;
   const navigation = navigationDuNavire(get, ship);
   const testType = garanti(entreeDe('crewTestTypes', testTypeId, catalogue), testTypeId, 'type de Test d’équipage');
@@ -58,7 +66,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
     ...(opts.surLeDR ?? []),
     ...(testType.steering ? drDeLEmpetrement(ship, catalogue) : []),
     ...(rows.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, navigation, catalogue), ...drDuDetroit(get), ...(barre ? [] : drDeLaCarene(get))] : []),
-    ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : lignesDeVisibilite(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
+    ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : lignesDeVisibilite(plan?.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
   ];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
@@ -71,6 +79,10 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   }, rows.map((r) => ({ ...r, interactive: true })));
   return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget, extendedDrDone: opts.extendedDrDone } : st;
 }
+
+/** Le DR qu'un Test d'équipage d'Entretien perd à remplacer un Métier. MDG 73 l.67 */
+export const lignesDeLEntretien = (cat: Catalogue): LigneDeDR[] =>
+  [{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: reparationMaritime(cat).entretienCrewTestDR, ref: { category: 'regles', id: 'test-equipage-entretien' } }];
 
 /** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 72 l.5, l.34-38 */
 export function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSense) {

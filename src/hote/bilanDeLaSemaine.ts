@@ -17,6 +17,7 @@ import {
   offresDeCompetence,
   offresDeTalent,
   porteursDuPot,
+  rationDe,
   REGLE_DES_GAGES,
   retenusDuGroupe,
   toBrass,
@@ -37,10 +38,11 @@ import { ecuDe } from './citeEnScene';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { libelleDeLaSource } from './desAuJournal';
-import { libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { libelleDeLObjetPossede, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { nomDeLAcquis } from './recitDuCoup';
 import { raconter } from './nouvelles';
 import type { Pastille } from './pastille';
-import { effetDe, enTeteEtSuite, jourDit } from './semaine';
+import { effetEnJeu, enTeteEtSuite, jourDit } from './semaine';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Fait = Extract<EntreeDuJournal, { sorte: 'fait' }>;
@@ -124,11 +126,21 @@ function corruptionReunie(siens: readonly Fait[]): Fait[] {
   return [...(dernier && net ? [{ ...dernier, fait: { ...dernier.fait, valeur: net } }] : []), ...siens.filter((e) => !compteLaCorruption(e))];
 }
 
+/** Le Test de l'occupation de `nom` est-il réussi, d'après les entrées `suite` qui la suivent ? `null` si elle n'en demande aucun. */
+function issueDeLOccupation(suite: readonly EntreeDuJournal[], nom: string): boolean | null {
+  const fin = suite.findIndex((e) => (e.sorte === 'geste' && e.geste.verbe === 'accepterLOffre') || e.sorte === 'tour' || (e.sorte === 'fait' && e.fait.genre !== 'reserve'));
+  return suite.slice(0, fin < 0 ? undefined : fin).reduce<boolean | null>((issue, e) => (e.sorte === 'jet' && e.camp.nom === nom ? e.reussi : issue), null);
+}
+
 /** Ce que la semaine a fait au membre `heros`, une ligne par effet, et les PX qu'il y a gagnés. */
-function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
+function vecuDuMembre(s: Partie, entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
   const siens = corruptionReunie(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : [])));
-  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
-  const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
+  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetEnJeu(s, source.entite.id) ?? [] : []));
+  const occupations = entrees.flatMap((e, i) => {
+    if (e.sorte !== 'geste' || e.acteur?.id !== id || e.geste.verbe !== 'accepterLOffre' || e.geste.lieu) return [];
+    const issue = issueDeLOccupation(entrees.slice(i + 1), e.acteur.nom);
+    return [issue === null ? e.geste.offre : t(issue ? 'ecran.bilan.occupationReussie' : 'ecran.bilan.occupationRatee', { nom: e.geste.offre })];
+  });
   const appris = entrees.flatMap((e) => (e.sorte === 'nouvelles' && e.acteur.id === id ? (e.faits.length ? e.faits.map((f) => t('ecran.bilan.appris', { nouvelle: raconter(f) })) : [t('ecran.bilan.rienAppris')])
     : e.sorte === 'narration' && e.acteur?.id === id ? [e.texte] : []));
   const evenements = entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'evenementDuHeros' && e.detail.heros === id ? [t('ecran.bilan.evenement', { nom: libelleDeLaCible(e.cible) })] : []));
@@ -180,7 +192,7 @@ function cartesDe(s: Partie, membres: readonly MembreDeLaBande[], entrees: reado
   const parLignes = new Map<string, Omit<CarteDuBilan, 'noms'>>();
   for (const m of membres) {
     const { id, nom, rang, bete, vie } = m;
-    const { lignes, px } = vecuDuMembre(entrees, heros.get(id)!);
+    const { lignes, px } = vecuDuMembre(s, entrees, heros.get(id)!);
     const vecu = { lignes: arrivee ? [...etatALArrivee(m, entrees), ...lignes] : lignes, px, aDepenser: pxADepenser(s, heros.get(id)!), vie: arrivee || vie[0] < vie[1] ? vie : null };
     if (!lignes.length && !px && !vecu.vie && vecu.aDepenser === null) continue;
     const cle = JSON.stringify(vecu);
@@ -207,7 +219,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
     for (const { fait, nom: porteur } of faits) if (fait.genre === 'possession' && fait.valeur > 0) parPorteur.set(porteur, [...parPorteur.get(porteur) ?? [], ...fois(libelleDeLObjetPossede(fait.objet), fait.valeur)]);
     const lignes = [
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
-      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
+      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' && x.jalon.origine === nom ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
     return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });
@@ -227,15 +239,20 @@ function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quar
 }
 
 /** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé (`de`), et ce que les autres membres en ont reçu en
- *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
+ *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine, ou qui lui succède, y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
   const bande = membresDeLaCompagnieDuGroupe(s), membres = new Set(bande.map((h) => h.id));
-  const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map(({ dead: _, ...h }) => h)).map((h) => h.id));
+  /** Qui mène, ou menait : sans patron ni gages. Près d'un chef mort de la semaine, le vivant lui succède, si le jeu le veut (`successionDuPatron`) : son contrat fini, il tenait encore sa bourse. */
+  const sansContrat = (h: Combatant): boolean => h.patron === undefined && h.gages === undefined;
+  const aSuccede = (h: Combatant): boolean => s.successionDuPatron !== null && !h.dead && sansContrat(h) && bande.some((m) => m.dead && sansContrat(m));
+  const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map((h) => ({ ...h, dead: undefined, ...(aSuccede(h) ? { gages: { payeeJusqua: 0 } } : {}) }))).map((h) => h.id));
   // Qui est parti en chemin payait avec les autres, sauf s'il tenait sa bourse.
   if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
   const ouverture = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture');
   const estAvance = (i: number): boolean => i < ouverture;
-  const payes = (avance: boolean): number => new Set(entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && estAvance(i) === avance && !pot.has(e.fait.cible) ? [e.fait.cible] : []))).size;
+  // Ce que mange une bête quitte la bourse commune, même quand elle en porte une part.
+  const nourris = new Set(bande.filter((h) => rationDe(h, catalogueDu(s))).map((h) => h.id));
+  const payes = (avance: boolean): number => new Set(entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && estAvance(i) === avance && (!pot.has(e.fait.cible) || nourris.has(e.fait.cible)) ? [e.fait.cible] : []))).size;
   const duPot = new Map<string, number>(), desAutres = new Map<string, number>();
   for (const [i, e] of entrees.entries()) {
     if (e.sorte !== 'fait' || (e.fait.genre !== 'argent' && e.fait.genre !== 'logement')) continue;

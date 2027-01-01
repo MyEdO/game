@@ -7,6 +7,7 @@
  */
 import type { CharKey, Difficulty } from './types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { DiceSpec } from './dice';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import type { JetFixe } from './flowCore';
@@ -52,8 +53,8 @@ export interface SequenceRoundOps {
   attritionEvery?: number | { charBonus: CharKey };
   /** Va à qui rate le Test de la manche de `dr` ou pire. EDO 43 l.156 */
   echec?: { dr: number; ops: readonly GameOp[] };
-  /** Qui porte plus de `etat` que son Bonus s'effondre, et perd. EDO 43 l.156 */
-  effondrement?: { etat: string; charBonus: CharKey };
+  /** Qui la remplit après une manche s'effondre et perd. EDO 43 l.156 ; MyEdO/game#2876 */
+  effondrement?: Condition;
 }
 
 /** Ce qui s'ajoute au DR de chaque manche : un Bonus de Caractéristique, ou le Mouvement. EDO 43 l.155 */
@@ -196,6 +197,11 @@ export interface SequenceVolleyRules {
    *  quand le socle, lui, compte des manches. La borne effective s'en dérive (passages × lanceurs ×
    *  lancers), sous le plafond absolu du contrat. */
   manchesBorne?: number;
+  /** Un lancer peut dépenser ses DR pour réduire d'autant un lancer adverse qui ne le dépasse pas. NADJ 59 l.7 */
+  ecartage?: true;
+  /** La formule AUX POINTS, au choix du challenger : chaque lancer au-dessus du meilleur lancer adverse marque un point,
+   *  sur `manches` passages. NADJ 59 l.7 */
+  auxPoints?: { manches: number };
 }
 
 /** CE QUE VOIT un effet de lancer — le jet, son DR (plafond et Bonus déjà appliqués), ses formes
@@ -213,6 +219,8 @@ export interface SequenceThrowTurn {
   rowIndex?: number;
   rows: readonly SequenceVolleyRow[];
   libre?: { min: number; max: number };
+  /** Ce que le lanceur peut ajouter ou soustraire à son dé des unités. NADJ 62 l.9 */
+  ecartDesUnites?: number;
   /** Gain DÉJÀ calculé, quand l'effet est rappelé pour en juger (dépassement de la cible exacte). */
   gain?: number;
 }
@@ -236,6 +244,7 @@ export interface SequenceThrowOutcome {
  * Une séquence où les deux camps ne jouent pas le même jeu : le total d'une manche s'y CONVERTIT en
  * prises sur l'adversaire, selon un diviseur propre au camp, et la partie se gagne quand un camp a
  * pris plus de la moitié des pièces d'en face (`NADJ 56 l.7-10`). */
+/** Un camp d'une séquence asymétrique : ses pièces et la conversion de ses manches. */
 export interface SequenceSide {
   /** Id du camp (donnée : écrit dans les saves). */
   id: string;
@@ -253,6 +262,7 @@ export interface SequenceSide {
  * comparant donc un unique jet de pourcentage avec la valeur de ces deux Compétences » ; `NADJ 61 l.9`). La première lecture
  * est le Test que la séquence joue déjà (Compétence/Difficulté de l'entrée) ; la seconde est déclarée
  * ici, avec ce qu'elle coûte quand elle échoue et le RYTHME auquel ce coût se paie. */
+/** La seconde lecture d'un même dé, avec ses échéances et ses conséquences. */
 export interface SequenceCombinedRules {
   /** La SECONDE valeur confrontée au même dé (Compétence ou Caractéristique). */
   second: { skill?: RefASpecialisation; characteristic?: CharKey };
@@ -282,6 +292,7 @@ export interface SequenceCombinedRules {
  * ce que son échec applique au lanceur, et ce qu'il coûte à son camp (`NADJ 64 l.7`). Rien ici ne
  * nomme son premier client — un second jeu à lanceurs dont la sanction diffère est une entrée JSON.
  */
+/** Ce que coûte un coup manqué au lanceur et à son camp. */
 export interface SequenceThrowerPenalty {
   /** Le Test que doit passer le lanceur qui a manqué (« un Test de **Résistance à l'alcool
    *  Intermédiaire (+0)** », `NADJ 64 l.7`). */

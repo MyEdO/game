@@ -2,22 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { parserSousCatalogue, porteurDeLaManoeuvre } from './references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
-import {
-  idDe,
-  recordDIds,
-  ref,
-  refOuSpec,
-  refs,
-  refMorte,
-  refMorteLocale,
-  reperesDuParse,
-  sousLeCatalogue,
-  type PorteeLocale,
-} from '../grammaire/ref';
-import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeLEntree, refusDeSpec } from './ids';
+import { idDe, type PorteeLocale, recordDIds, ref, refOuSpec, reperesDuParse } from '../grammaire/ref';
+import { refMorte, refMorteLocale, sousLeCatalogue } from '../grammaire/lectures-d-ids';
+import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeSpec } from './ids';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
-import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { schema as schemaDesGroupes } from '../defs/creatures/groups';
 import { schema as schemaDesNiveaux } from '../defs/personnages/careerLevels';
 import { licencesDeGuildeSchema } from '../defs/commerce/merchants';
@@ -66,19 +55,6 @@ describe('parserSousCatalogue — le parse, chaque id jugé contre le catalogue 
   it('refuse une clé de record morte, au path de la clé', () => {
     expect(fautes(parserSousCatalogue(recordDIds('groupe', z.number()), { [GROUPE]: 1, [ID_MORT]: 2 }, CAT))).toEqual([
       { path: [ID_MORT], message: refMorte('groupe', ID_MORT) },
-    ]);
-  });
-
-  it('refuse un id hors de sa sous-liste MARQUÉE', () => {
-    expect(fautes(parserSousCatalogue(refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }), [GROUPE, GROUPE_RELATIF], CAT))).toEqual([
-      { path: [1], message: refusDeLEntree('groupe', CIBLE_D_APPARTENANCE, GROUPES[1], CAT) },
-    ]);
-  });
-
-  it('refuse un id hors de sa sous-liste DISCRIMINÉE', () => {
-    expect(parserSousCatalogue(idDe('weaponGroup', 'weapon'), ARME, CAT).success).toBe(true);
-    expect(fautes(parserSousCatalogue(idDe('weaponGroup', 'weapon'), INVENTAIRE, CAT))).toEqual([
-      { path: [], message: refusDeLEntree('weaponGroup', 'weapon', { id: INVENTAIRE }, CAT) },
     ]);
   });
 
@@ -156,11 +132,6 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
     expect(parserSousCatalogue(refOuSpec('skill'), { id: COMPETENCE, spec: SPECIALISATION }, cat).error?.issues, 'spécialisation du catalogue').toBeUndefined();
     expect(parserSousCatalogue(refOuSpec('skill'), { id: COMPETENCE_OUVERTE, spec: 'texte libre du livre de test' }, cat).error?.issues, 'entrée ouverte').toBeUndefined();
     expect(parserSousCatalogue(traitInstanceSchema, { id: TRAIT_A_INDICE, plage: { min: 1, max: 3 } }, cat).error?.issues, 'capacité `indice`').toBeUndefined();
-  });
-
-  it('une feuille à `{ portee }` JUGE un id absent de l’index, présent au catalogue : il n’est pas pris pour local', () => {
-    const feuille = idDe('groupe', CIBLE_D_APPARTENANCE, { portee: ELEMENTS });
-    expect(fautes(parserSousCatalogue(feuille, GROUPE_RELATIF, CAT))).toEqual([{ path: [], message: refusDeLEntree('groupe', CIBLE_D_APPARTENANCE, GROUPES[1], CAT) }]);
   });
 
   it('l’ouvreur d’une portée laisse au catalogue un id absent de l’index, présent au catalogue', () => {

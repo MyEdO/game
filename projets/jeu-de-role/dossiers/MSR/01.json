@@ -1,0 +1,4017 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Quelle que soit leur destination, les aventuriers doivent d'abord descendre la Bögen vers Weissbruck.",
+      "ref": [
+        "MSR 07 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Des joueurs partis sur un autre chemin sont tôt ou tard reconnus par un agent de la Main Pourpre, et les questions sur Lieberung, le Culte et Bögenhafen doivent les ramener à chercher la vérité.",
+      "ref": [
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Les aventuriers se séparent de Josef et il leur manque un bateau pour continuer l'aventure.",
+      "ref": [
+        "MSR 10 l.5"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "À Weissbruck, les aventuriers doivent d'abord faire face aux adeptes de la Main Pourpre, qui réitèrent leur tentative jusqu'à ce que la paume pourpre soit correctement délivrée (ou abandonnent au bout de deux jours).",
+      "ref": [
+        "MSR 11 l.7",
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les joueurs ne doivent pas court-circuiter l'histoire en allant droit à la Grange rouge sans enquêter chez Elvyra.",
+      "ref": [
+        "MSR 11 l.23"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Les aventuriers sont à peu près le seul espoir de sauver Elvyra.",
+      "ref": [
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Si possible, les malfrats de la grange s'échappent tous ou sont tués, pour que les joueurs ne partent pas perdre leur temps à Altdorf à chercher un démonologue.",
+      "ref": [
+        "MSR 14 l.25"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Les aventuriers sont pressés par le temps à Altdorf : ils ne peuvent pas explorer la ville.",
+      "ref": [
+        "MSR 15 l.11"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Un séjour trop long à un même endroit affaiblit le sentiment d'urgence qui doit faire avancer l'aventure.",
+      "ref": [
+        "MSR 15 l.59"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Encourager les aventuriers à dépenser une partie de l'argent de la laine en équipement, nécessaire plus tard dans l'aventure.",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "La filature de la Main Pourpre se poursuit, les adeptes tués étant remplacés, jusqu'à la confrontation à Kemperbad.",
+      "ref": [
+        "MSR 15 l.45"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Les aventuriers auront l'occasion de recroiser Heidlemann, envoyé à Grissenwald auprès d'Etelka Herzen.",
+      "ref": [
+        "MSR 15 l.67"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Elvyra et Liza auront quitté Weissbruck sous de nouveaux noms si les aventuriers y reviennent.",
+      "ref": [
+        "MSR 14 l.35"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "À la visite suivante d'Altdorf, les avis de recherche ont disparu et la Garde ne représente plus de danger pour cet incident.",
+      "ref": [
+        "MSR 15 l.31"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "La lettre d'Etelka Herzen, si elle a été trouvée, est la seule piste probante : le voyage vers Grissenwald pourrait être indispensable.",
+      "ref": [
+        "MSR 08 l.17",
+        "MSR 08 l.19"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "Le contrôle fluvial sert à mettre les aventuriers mal à l'aise : s'ils transportent quelque chose d'illégal, la patrouille doit le manquer de justesse, et on les encourage à distraire leurs visiteurs.",
+      "ref": [
+        "MSR 15 l.15"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Descendre la Bögen vers Weissbruck (cadre du chapitre)",
+      "statut": "obligatoire",
+      "preuveDuStatut": "les aventuriers doivent en premier lieu descendre la rivière Bögen vers Weissbruck",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 07 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Détour : les joueurs s'écartent et sont reconnus par un agent de la Main Pourpre",
+      "statut": "optionnel",
+      "preuveDuStatut": "Si vos joueurs sont déterminés à emprunter un autre chemin, vous pouvez les laisser faire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Départ de Bögenhafen : les raisons de partir et les pistes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les aventuriers ont plusieurs raisons impérieuses de quitter la ville ; aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "resume",
+        "dialogue",
+        "interlude",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 08 l.5",
+        "MSR 08 l.31"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Josef propose de ramener le groupe à Weissbruck sur le Bérébéli",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Josef leur propose donc de les ramener à Weissbruck ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "interlude",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 08 l.35"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Voyage vers Weissbruck : navigation, nouvelles et rumeurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "Le voyage vers Weissbruck peut être aussi bien paisible que mouvementé, à vous de choisir. / Vous pouvez révéler les nouvelles et les rumeurs suivantes",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 09 l.5",
+        "MSR 09 l.7",
+        "MSR 09 l.11"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "La séparation d'avec Josef s'annonce",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "À présent, il est temps pour eux de se séparer ; aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 10 l.5"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "La première victime : un cadavre dans la rivière (ou un mourant par la route)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Tout commence lorsqu'un des membres du groupe aperçoit un cadavre ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 10 l.9",
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le bateau à la dérive et l'approche en barque",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "les aventuriers aperçoivent un bateau fluvial [...] à la dérive ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 10 l.15",
+        "MSR 10 l.17"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L'abordage et le combat contre les mutants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Alors que les aventuriers tentent de monter à bord du bateau, le mutant ailé plonge vers eux ; aucun qualificatif (seuls les ennemis sont substituables).",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 10 l.19",
+        "MSR 10 l.21",
+        "MSR 10 l.23",
+        "MSR 10 l.37",
+        "MSR 10 l.39"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Faire l'inventaire du bateau et fouiller les corps",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "les aventuriers peuvent examiner le bateau ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 10 l.43",
+        "MSR 10 l.45"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Il y a quelque chose en bas : Renate cachée dans une caisse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "ils entendent un bruit de mouvement dans la cale ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 10 l.49",
+        "MSR 10 l.51",
+        "MSR 10 l.53"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Et maintenant ? Prendre le bateau et sa cargaison en sauvetage",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si les aventuriers ne savent pas quoi faire après avoir gagné le combat, Renate les encourage à prendre le contrôle du bateau ; aucun qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 10 l.59",
+        "MSR 10 l.65"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Adieux à Josef et leçon de maniement du bateau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si aucun des aventuriers ne possède de Compétence de Navigation (Ramer ou Voile), Josef passera une journée à enseigner ; condition, sans qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 10 l.61",
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Arrivée à Weissbruck : achats, entraînement, cargaison, recherches",
+      "statut": "optionnel",
+      "preuveDuStatut": "les aventuriers ont la possibilité d'acheter des équipements et des provisions [...] Ils ont aussi la possibilité de se renseigner",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 11 l.5"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "La Paume Pourpre : les faux colporteurs",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Dans un premier temps, ils doivent faire face aux adeptes de la Main Pourpre qui ont anticipé leur arrivée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 11 l.7",
+        "MSR 11 l.11",
+        "MSR 11 l.13"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Suivre ou acculer les adeptes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les aventuriers peuvent tenter de suivre les adeptes ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 11 l.19"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La maison d'Elvyra : abords, effraction et fouille",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Les joueurs ne doivent pas « court-circuiter » l'histoire (aller à la Grange rouge sans prendre la peine d'enquêter sur la maison d'Elvyra).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 12 l.5",
+        "MSR 12 l.7",
+        "MSR 12 l.9",
+        "MSR 11 l.23"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Petit salon et cuisine : la note manuscrite et la porte cachée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ces pièces ; la porte dérobée a une voie de rattrapage si elle n'est pas découverte.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 12 l.13",
+        "MSR 12 l.19",
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "La cave : calmer Liza et l'écouter",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Une fillette terrifiée se cache [...] dans un coin de la cave ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 12 l.25",
+        "MSR 12 l.29",
+        "MSR 12 l.35",
+        "MSR 12 l.37"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "L'armoire pharmaceutique cachée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "il faudra une recherche très approfondie pour la trouver ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 12 l.41",
+        "MSR 12 l.43"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Les chambres retournées",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les deux chambres ont été complètement retournées ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 12 l.47"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Signaler l'enlèvement à la Garde et confier Liza",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Signaler ce crime évident à la Garde de la ville n'a que peu d'effet ; aucun qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Le Joyeux Drille : gagner la confiance et interroger Otto",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les aventuriers doivent gagner la confiance des habitants pour obtenir des informations : condition d'obtention, aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 13 l.17",
+        "MSR 13 l.19",
+        "MSR 13 l.25"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "La Grange rouge : approche et sentinelle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les aventuriers ont de bonnes chances de pouvoir s'approcher de la grange sans être repérés ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 14 l.7",
+        "MSR 14 l.11",
+        "MSR 14 l.13",
+        "MSR 14 l.15"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "La Grange rouge : combat, otage au grenier et sauvetage d'Elvyra",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le sauvetage d'Elvyra ne devrait pas être très difficile. Si les aventuriers échouent, elle sera emmenée à Altdorf ; l'échec est prévu, aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 14 l.17",
+        "MSR 14 l.19",
+        "MSR 14 l.19",
+        "MSR 14 l.21",
+        "MSR 14 l.23"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Interrogatoire des voyous et fouille de la grange",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si un interrogatoire a lieu, les voyous avouent ; conditionnel, aucun qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 14 l.27",
+        "MSR 14 l.29",
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Les remerciements d'Elvyra libérée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si on l'interroge sur ses ravisseurs, Elvyra répondra ; aucun qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 14 l.33"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Une nouvelle carrière auprès d'Elvyra",
+      "statut": "optionnel",
+      "preuveDuStatut": "elle formera volontiers quiconque souhaite [...] D'autres possibilités d'entraînement et de progression sont à votre discrétion.",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 14 l.39",
+        "MSR 14 l.41"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Le chasseur de primes : retrouver Bengt, Gurt et Willi",
+      "statut": "optionnel",
+      "preuveDuStatut": "les aventuriers peuvent décider de partir à la recherche de Bengt, Gurt et Willi",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 14 l.45",
+        "MSR 14 l.47"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Poursuite et interrogatoire des hommes de main de Kuftsos",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si les aventuriers suivent leur cible, les malfrats les entraînent dans une joyeuse poursuite ; conditionnel, aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 14 l.51",
+        "MSR 14 l.77",
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Nouvelles et rumeurs de Weissbruck à Altdorf",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les informations suivantes peuvent être apprises [...] vous pouvez choisir les informations",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 14 l.55"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Le trajet par le canal (ou par Carroburg) jusqu'à Altdorf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie le trajet ; seuls ses dangers et rencontres sont à la discrétion du MJ.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.5",
+        "MSR 15 l.7"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Un contrôle de routine : la patrouille fluviale et le titre du bateau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Une patrouille fluviale intercepte les aventuriers ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 15 l.15",
+        "MSR 15 l.17",
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Au marché : Herr Hohenzoll achète la laine",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Si les Personnages n'ont pas encore réussi à trouver un acheteur ; conditionnel, aucun qualificatif.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Avis de recherche : dénonciation et arrestation",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "il y a 20 % de chances par jour que quelqu'un dénonce les aventuriers ; événement aléatoire, aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.27",
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Surveillance : la filature des adeptes",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Poursuivez la filature en remplaçant tous les adeptes tués jusqu'à ce que les aventuriers soient confrontés, à Kemperbad.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 15 l.37",
+        "MSR 15 l.39",
+        "MSR 15 l.41",
+        "MSR 15 l.43"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "À la poursuite des ravisseurs (Elvyra non secourue) et représailles de Hollzauber",
+      "statut": "optionnel",
+      "preuveDuStatut": "Si les aventuriers n'ont pas secouru Elvyra [...] Ce dernier peut prendre des mesures pour les réduire au silence",
+      "mediasCandidats": [
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.51",
+        "MSR 15 l.53"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Entraînement et progression à Altdorf",
+      "statut": "optionnel",
+      "preuveDuStatut": "vous pouvez gérer l'entraînement de la manière qui convient le mieux au style de jeu de votre groupe",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.57",
+        "MSR 15 l.59"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "Un visage familier : Heidlemann à la diligence",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "l'un d'entre eux [...] apercevra un visage étrangement familier ; aucun qualificatif.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 15 l.63",
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "Arrivée à Altdorf : la capitale au-dessus du quai, une visite courte et sans tranquillité",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La capitale de l'Empire se dessine au-dessus du quai, vaste et pleine de promesses ; aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 15 l.11"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Stratagèmes au choix pour empêcher les joueurs de s'égarer, ou les laisser faire jusqu'à ce qu'un agent de la Main Pourpre les reconnaisse.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 07 l.5",
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Voyage vers Weissbruck paisible ou mouvementé, au choix ; dangers et rencontres du Compagnon facultatifs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 09 l.5",
+        "MSR 09 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Rumeurs choisies ou tirées au d10, réutilisables en les modifiant ou déformant.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 09 l.11"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Le motif de la réclusion du Prince héritier Wolfgang change à chaque récit (choisir une explication différente).",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 09 l.17",
+        "MSR 09 l.23"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Encart « Ce ne sont pas des mutants » : remplacer les mutants par d'autres ennemis, par exemple des pirates des rivières (3 à bord, renfort de 4 à 8 selon la force du groupe).",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 10 l.31",
+        "MSR 10 l.33",
+        "MSR 10 l.35"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Bonus de +10 aux Tests impliquant des bateaux que le MJ juge pertinents.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Difficulté de la filature des adeptes à Weissbruck : Difficile ou Très Difficile, à la discrétion du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 11 l.19"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Au bout de quelques rencontres, le MJ peut signaler aux joueurs que les gesticulateurs leur semblent familiers et bizarres.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Joueurs allant droit à la Grange rouge : en faire un simple bâtiment de ferme (chiens, fermier au tromblon) pendant qu'Elvyra est retenue ailleurs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 11 l.23"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Liza pourrait être une alliée des ravisseurs, gardant rancune à Elvyra, et mener les aventuriers dans une embuscade.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 11 l.25"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Ravisseurs plus nombreux, mieux organisés, avec Hollzauber présent ; ou Hollzauber répurgateur ayant arrêté Elvyra soupçonnée de démonologie et tendant un piège.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 11 l.27"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Test de Perception Très Facile proposable pour entendre le bruit de la cave si la porte dérobée n'est pas découverte.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Contenu de l'armoire pharmaceutique à inventer librement.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Bonus de +10 possible pour repérer l'imposteur (connaissances locales ou Carrière de Classe Ruraux).",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 14 l.15"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Sort des malfrats : les faire s'échapper ou mourir si possible, au besoin par un coup de pied d'Elvyra.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 14 l.25"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Durée de l'entraînement et autres possibilités de progression à la discrétion du MJ.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 14 l.39",
+        "MSR 14 l.41"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Recherche des trois voyous à la discrétion du MJ ; difficulté Intermédiaire ou plus si les aventuriers sont insistants ou hostiles.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 14 l.47"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Poursuite des hommes de main aussi longue que les joueurs s'amusent, avec complications à volonté.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 14 l.51"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Rumeurs vers Altdorf au choix ou aléatoires, reformulables et répétables.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 14 l.55"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Paroles prêtées au répurgateur Heinzdork, modifiables à volonté.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 14 l.58"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Raison du séjour du Prince héritier au château Reikguard à choisir ; chaque informateur donne une maladie différente.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 14 l.66",
+        "MSR 14 l.70"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Dangers et rencontres sur le canal à la discrétion du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 15 l.7"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Titre du bateau : Ordonnance de Sauvetage à 5 CO, ou renvoi à la Cour du Capitaine de port (deux ou trois jours de retard), selon l'ennui que le MJ veut causer.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Pendant l'incarcération, le MJ peut retirer un ou deux équipements.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Représailles de Hollzauber (hommes de main, démon ou autre) si les enquêtes lui parviennent ; son nom peut n'être jamais appris.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    },
+    {
+      "id": "mj26",
+      "texte": "Choix de l'aventurier qui aperçoit Heidlemann, et effet dramatique du nuage facultatif.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 15 l.63",
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "mj27",
+      "texte": "Compétences de couverture et autres possessions des adeptes à la discrétion du MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 17 l.118",
+        "MSR 17 l.122"
+      ]
+    },
+    {
+      "id": "mj28",
+      "texte": "Entraînement à Altdorf géré de la manière qui convient le mieux au style de jeu du groupe.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 15 l.59"
+      ]
+    },
+    {
+      "id": "mj29",
+      "texte": "PX supplémentaires que le MJ peut donner en fin de session pour un bon jeu de rôle et des idées intelligentes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 16 l.7"
+      ]
+    },
+    {
+      "id": "mj30",
+      "texte": "Renate peut faire office d'aventurière de remplacement si besoin est.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "mj31",
+      "texte": "Moment des adieux à Josef : tout de suite après la prise du bateau, ou lorsque les deux bateaux arrivent à Weissbruck.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 10 l.61"
+      ]
+    },
+    {
+      "id": "mj32",
+      "texte": "Relance de la poursuite des voyous si les aventuriers sont en difficulté : un passant leur indique la bonne direction.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 14 l.77"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Lettre d'Etelka Herzen parmi les documents de Teugen, avec son adresse dans les Crêtes Noires près de Grissenwald.",
+      "ref": [
+        "MSR 08 l.17"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Documents de Kuftsos désignant Nuln ; il était actif à Altdorf et Weissbruck.",
+      "ref": [
+        "MSR 08 l.27"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Renate identifie les trois morts humains (Fritz, Albrecht et Heidi Segel) et pense que la cargaison leur appartenait.",
+      "ref": [
+        "MSR 10 l.53"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Signe secret échangé par les faux colporteurs et paume teintée de violet après la poignée de main.",
+      "ref": [
+        "MSR 11 l.13"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Vêtements pourpres et petit tatouage violet en forme de main ouverte sur tous les adeptes.",
+      "ref": [
+        "MSR 17 l.111"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Fenêtre d'Elvyra cassée de l'extérieur, avec des fils accrochés au verre, et traces de lutte à l'intérieur.",
+      "ref": [
+        "MSR 12 l.5"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Aucun médicament, herbe ni ingrédient dans la maison d'une pharmacologue.",
+      "ref": [
+        "MSR 12 l.9"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Traces de sang sur des éclats de verre, ne menant nulle part.",
+      "ref": [
+        "MSR 12 l.13"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Note manuscrite (Document 2) : dernier avertissement, livrer les marchandises à la Grange rouge avant le coucher du soleil.",
+      "ref": [
+        "MSR 12 l.13",
+        "MSR 12 l.15"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Liza : des hommes sont venus deux jours plus tôt et ont crié ; Elvyra lui a ensuite interdit d'approcher du Joyeux Drille.",
+      "ref": [
+        "MSR 12 l.35"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Liza a entendu Elvyra crier et un homme parler de l'emmener à la grange rouge.",
+      "ref": [
+        "MSR 12 l.37"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "L'aubergiste : trois étrangers partis la nuit dernière, attendant un ami batelier pour Altdorf qui n'arrive que demain matin.",
+      "ref": [
+        "MSR 13 l.19"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Otto : trois inconnus partis la veille au soir avec un grand coffre dans une brouette, vers le nord et le canal ; grange rouge sur la rive opposée.",
+      "ref": [
+        "MSR 13 l.25"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "La sentinelle qui joue le paysan furieux est un imposteur.",
+      "ref": [
+        "MSR 14 l.15"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Les voyous décrivent confusément leur employeur et disent avoir reçu 5 CO, avec 20 CO promis à la livraison.",
+      "ref": [
+        "MSR 14 l.29",
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Flacons et bouteilles dérobés chez Elvyra trouvés dans la grange et sur les malfrats.",
+      "ref": [
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Elvyra dit que ses ravisseurs travaillaient pour quelqu'un à Altdorf qui voulait la forcer à faire quelque chose.",
+      "ref": [
+        "MSR 14 l.33"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Hommes de Kuftsos : le patron payait en espèces et pourrait venir d'Altdorf ; des aubergistes des quais se souviennent de Kuftsos.",
+      "ref": [
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Un patrouilleur fluvial fixe avec méfiance les aventuriers, surtout « Lieberung ».",
+      "ref": [
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Note (Document 3) sur les adeptes capturés ou tués : à Loorbeer et Kuhn, la paume pourpre est transmise, signée l'Arch Lumen.",
+      "ref": [
+        "MSR 15 l.43",
+        "MSR 15 l.47"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Heidlemann aperçu montant en diligence, qui s'éclipse en croisant un regard.",
+      "ref": [
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Cadavre criblé de carreaux d'arbalète dans la rivière ; par la route, le mourant désigne la rivière et sa trace de sang y ramène facilement.",
+      "ref": [
+        "MSR 10 l.9",
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Cri de hibou entendu à une heure où les hiboux ne sont pas de sortie : c'est le signal du guetteur mutant.",
+      "ref": [
+        "MSR 10 l.19"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Léger courant d'air derrière le placard de la cuisine et faible bruit venant de la cave, plus fort près du placard : une porte y est cachée.",
+      "ref": [
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Liza ne sait pas qui étaient les hommes, seulement qu'ils étaient grands, brutaux et sentaient mauvais.",
+      "ref": [
+        "MSR 12 l.39"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "À Altdorf, quelqu'un dévisage les aventuriers dans la rue puis s'éloigne précipitamment : il va les dénoncer.",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Les mercenaires lancés contre les aventuriers sont payés en espèces par des intermédiaires ; on sait seulement que quelqu'un de riche et puissant a déboursé une belle somme.",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le démon Gideon a piégé les aventuriers en les accusant du meurtre de Friedrich Magirius.",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Personne hormis Teugen ne savait qu'il existait un lien avec les Puissances de la Ruine ; l'Ordo Septenarius était pour la plupart un club de marchands.",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "La Main Pourpre croit qu'un aventurier est Kastor Lieberung, membre de l'organisation qui lui doit quelque chose.",
+      "ref": [
+        "MSR 08 l.23"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "La paume pourpre signifie « remettez l'héritage », suivi d'une menace.",
+      "ref": [
+        "MSR 11 l.13"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Alberich Hollzauber, démonologue d'Altdorf, fait chanter Elvyra, recherchée à Altdorf sous un autre nom, pour obtenir des ingrédients rares destinés à un sort puissant.",
+      "ref": [
+        "MSR 13 l.5"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Les sbires ont enlevé Elvyra, qui refusait, pour la conduire à leur maître à Altdorf ; ils la retiennent dans une grange abandonnée près du canal.",
+      "ref": [
+        "MSR 13 l.7"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Elvyra produit des médicaments frauduleux et est mal vue, notamment du commandant de la Garde.",
+      "ref": [
+        "MSR 13 l.11",
+        "MSR 17 l.95"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Liza, orpheline de dix ans, pense qu'Elvyra est la sœur de sa mère sans en être certaine.",
+      "ref": [
+        "MSR 12 l.35"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "L'armoire pharmaceutique d'Elvyra est dissimulée à la cave derrière un faux pan de mur.",
+      "ref": [
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Les véritables coupables du meurtre du jeune noble d'Altdorf ont déjà été arrêtés et pendus.",
+      "ref": [
+        "MSR 15 l.27"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Un membre de la patrouille fluviale est un agent de la Main Pourpre qui signale les aventuriers à ses supérieurs.",
+      "ref": [
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "La Main Pourpre attendait les aventuriers à Altdorf, avertie de leur départ de Weissbruck ; elle cherche ce que fait le Magister Impedimentae Lieberung.",
+      "ref": [
+        "MSR 15 l.35",
+        "MSR 15 l.37"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Heidlemann est membre de la Couronne Rouge, envoyé à Grissenwald aider la sorcière Etelka Herzen à organiser une expédition dans les Collines Stériles.",
+      "ref": [
+        "MSR 15 l.67"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Elvyra est originaire d'Altdorf et n'habite Weissbruck que depuis deux ans ; elle a déménagé peu après avoir jugé plus rentable d'escroquer les gens que de vendre de véritables médicaments.",
+      "ref": [
+        "MSR 17 l.95"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un agent de la Main Pourpre reconnaît les aventuriers.",
+      "condition": "S'ils sont déterminés à emprunter un autre chemin, tôt ou tard",
+      "ref": [
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le mutant ailé guetteur prévient ses compagnons d'un cri de hibou.",
+      "condition": "Aucune condition ni aucun délai écrit : le mutant ailé fait le guet depuis un arbre et « préviendra ses compagnons sur le bateau en imitant un cri de hibou »",
+      "ref": [
+        "MSR 10 l.19"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le mutant ailé plonge sur les aventuriers et les deux mutants de la cabine attaquent.",
+      "condition": "Alors que les aventuriers tentent de monter à bord ; quiconque essaie d'entrer dans la cabine",
+      "ref": [
+        "MSR 10 l.21"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Le mutant à tentacules sort de l'eau et cherche à saisir quelqu'un.",
+      "condition": "Après un Round de combat",
+      "ref": [
+        "MSR 10 l.23"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Un bateau pirate avec 4 à 8 pirates surgit au détour de la rivière.",
+      "condition": "Variante pirates : au quatrième Round de combat, après une corne soufflée avant la bataille",
+      "ref": [
+        "MSR 10 l.35"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Renate encourage les aventuriers à prendre le bateau et sa cargaison.",
+      "condition": "Si les aventuriers ne savent pas quoi faire après avoir gagné le combat",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Josef enseigne les rudiments du maniement d'un bateau pendant une journée.",
+      "condition": "Si aucun des aventuriers ne possède de Compétence de Navigation (Ramer ou Voile)",
+      "ref": [
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Deux adeptes déguisés en colporteurs abordent le groupe.",
+      "condition": "Lorsque les aventuriers arrivent en ville",
+      "ref": [
+        "MSR 11 l.11"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les adeptes abandonnent et disparaissent.",
+      "condition": "Si les aventuriers ne répondent pas, à la vue d'une patrouille de la Garde",
+      "ref": [
+        "MSR 11 l.15"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les adeptes réitèrent leur tentative sous d'autres déguisements.",
+      "condition": "Jusqu'à ce que l'avertissement de la « paume pourpre » soit correctement délivré",
+      "ref": [
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Les adeptes partent pour Altdorf faire leur rapport.",
+      "condition": "Si les adeptes ne sont pas parvenus à transmettre la paume pourpre au bout de deux jours",
+      "ref": [
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Le batelier censé emmener les trois étrangers à Altdorf arrive.",
+      "condition": "Il ne devait pas arriver avant demain matin",
+      "ref": [
+        "MSR 13 l.19"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "La sentinelle crie l'alerte et fuit vers le fond de la grange.",
+      "condition": "Lorsqu'elle se rend compte que les aventuriers ne partent pas",
+      "ref": [
+        "MSR 14 l.17"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les deux malfrats du grenier réagissent, puis hissent Elvyra de sa chaise.",
+      "condition": "Deux Rounds après l'alerte ou les bruits de combat ; au troisième Round",
+      "ref": [
+        "MSR 14 l.19",
+        "MSR 14 l.19"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Elvyra est emmenée à Altdorf et disparaît pour de bon.",
+      "condition": "Si les aventuriers échouent",
+      "ref": [
+        "MSR 14 l.23",
+        "MSR 15 l.51"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Elvyra et Liza déménagent sous de nouveaux noms.",
+      "condition": "Si les aventuriers reviennent un jour à Weissbruck",
+      "ref": [
+        "MSR 14 l.35"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Bengt, Gurt et Willi apprennent les enquêtes et disparaissent.",
+      "condition": "Trois ou quatre Tests ratés",
+      "ref": [
+        "MSR 14 l.49"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Une patrouille fluviale intercepte le bateau.",
+      "condition": "Alors qu'ils approchent d'Altdorf",
+      "ref": [
+        "MSR 15 l.15"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "L'agent de la Main Pourpre de la patrouille signale les aventuriers à son culte.",
+      "condition": "Dès que le bateau de patrouille atteint les quais",
+      "ref": [
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Herr Hohenzoll aborde les aventuriers pour acheter la laine.",
+      "condition": "S'ils n'ont pas encore trouvé d'acheteur, peu après l'amarrage",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Quelqu'un dénonce les aventuriers, puis une patrouille de six hommes de la Garde vient les arrêter.",
+      "condition": "Tant qu'ils sont en ville, 20 % de chances par jour ; la patrouille arrive plus tard",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Les aventuriers emprisonnés sont libérés.",
+      "condition": "Après trois jours de cellule, lorsque leurs ravisseurs apprennent que l'affaire a déjà été résolue",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Deux adeptes filent le groupe et louent un petit bateau pour le suivre.",
+      "condition": "Nuit et jour à Altdorf ; lorsque les aventuriers quittent Altdorf",
+      "ref": [
+        "MSR 15 l.37"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Les adeptes tués sont remplacés et la filature continue.",
+      "condition": "Jusqu'à ce que les aventuriers soient confrontés, à Kemperbad",
+      "ref": [
+        "MSR 15 l.45"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Hollzauber prend des mesures pour réduire les aventuriers au silence.",
+      "condition": "Si les nouvelles de leurs enquêtes arrivent jusqu'à lui (cas d'Elvyra non secourue)",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Un aventurier aperçoit Heidlemann montant dans une diligence, qui s'éloigne.",
+      "condition": "Alors que les aventuriers quittent la ville pour la deuxième fois",
+      "ref": [
+        "MSR 15 l.63",
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Un homme en haillons, mortellement blessé, s'avance en titubant depuis la rivière, crie « Des mutants ! » et meurt.",
+      "condition": "Si les aventuriers ont quitté Bögenhafen par la route",
+      "ref": [
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Le mutant ailé s'enfuit.",
+      "condition": "Si les deux autres sont tués ou s'il tombe à 3 Points de Blessure ou moins",
+      "ref": [
+        "MSR 10 l.21"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Le mutant à tentacules tire sa victime par-dessus bord.",
+      "condition": "Au début de son Round, s'il a Empêtré une victime",
+      "ref": [
+        "MSR 10 l.27"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Un bruit de mouvement se fait entendre dans la cale.",
+      "condition": "Alors que les aventuriers fouillent le bateau",
+      "ref": [
+        "MSR 10 l.49"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Une petite forme floue (Liza) dévale l'escalier de la cave et disparaît dans l'obscurité.",
+      "condition": "Alors que les aventuriers ouvrent la porte",
+      "ref": [
+        "MSR 12 l.25"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Liza tente d'esquiver les aventuriers et de s'échapper, et mord ceux qui la tiennent.",
+      "condition": "Si le Test de Sociabilité échoue",
+      "ref": [
+        "MSR 12 l.31"
+      ]
+    },
+    {
+      "id": "d33",
+      "evenement": "La sentinelle prépare son arme et se place derrière la porte de la grange.",
+      "condition": "Si elle entend arriver les aventuriers ; le bruit d'un échec à forcer la porte la réveille toujours",
+      "ref": [
+        "MSR 14 l.13"
+      ]
+    },
+    {
+      "id": "d34",
+      "evenement": "Les coupe-jarrets se rendent, espérant s'enfuir lorsqu'ils seront conduits hors de la grange.",
+      "condition": "S'il devient évident qu'ils ne peuvent pas gagner dans un face-à-face ou un combat",
+      "ref": [
+        "MSR 14 l.21"
+      ]
+    },
+    {
+      "id": "d35",
+      "evenement": "Un passant indique aux aventuriers la direction prise par Bengt, Gurt et Willi.",
+      "condition": "Si les aventuriers ont l'air de passer un mauvais quart d'heure",
+      "ref": [
+        "MSR 14 l.77"
+      ]
+    },
+    {
+      "id": "d36",
+      "evenement": "Les agents de la Main Pourpre avertissent Altdorf de l'arrivée des aventuriers.",
+      "condition": "Lorsque le bateau des aventuriers a quitté Weissbruck",
+      "ref": [
+        "MSR 15 l.35"
+      ]
+    },
+    {
+      "id": "d37",
+      "evenement": "Les adeptes qui filent le groupe font de leur mieux pour éviter le combat.",
+      "condition": "S'ils se rendent compte qu'ils ont été repérés (Test réussi) ; si le Test est raté, ils vont droit dans l'embuscade des Personnages",
+      "ref": [
+        "MSR 15 l.41"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Agent de la Main Pourpre (voyage hors des routes prévues)",
+      "role": "Reconnaît tôt ou tard les aventuriers s'ils s'obstinent à prendre un autre chemin.",
+      "motivation": "Le livre en fait un moyen de relancer les questions sur Kastor Lieberung, le Culte et Bögenhafen ; aucune motivation propre n'est donnée.",
+      "ref": [
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gideon",
+      "role": "Démon à l'origine du complot de Bögenhafen, cause du départ (mentionné).",
+      "motivation": "A piégé les aventuriers en les accusant du meurtre de Friedrich Magirius.",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Etelka Herzen",
+      "role": "Autrice de la lettre trouvée chez Teugen, piste vers Grissenwald ; sorcière adepte que Heidlemann doit aider.",
+      "motivation": "Correspond avec Teugen ; organise une expédition dans les Collines Stériles.",
+      "ref": [
+        "MSR 08 l.17",
+        "MSR 15 l.67"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Adolphus Kuftsos (mort)",
+      "role": "Chasseur de primes dont la trace peut être enquêtée à Weissbruck.",
+      "motivation": "Poursuivait le groupe parce qu'il croyait que l'un des Personnages était Kastor Lieberung ; n'a jamais dit aux habitants de Weissbruck ce qui l'amenait.",
+      "ref": [
+        "MSR 08 l.27",
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Josef Quartjin",
+      "role": "Batelier ami, patron du Bérébéli ; ramène le groupe à Weissbruck, explique le sauvetage, enseigne la navigation puis se sépare du groupe.",
+      "motivation": "Gérer sa vie et ses affaires, satisfaire ses clients et honorer ses contrats ; propose 2 pistoles par jour à quatre Personnages au plus.",
+      "ref": [
+        "MSR 08 l.35",
+        "MSR 10 l.5",
+        "MSR 10 l.59",
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Homme en haillons mourant (variante du départ par la route)",
+      "role": "Surgit de la rivière, alerte et meurt.",
+      "motivation": "Désigne la rivière et avertit des mutants avant de mourir ; rien d'autre n'est donné.",
+      "ref": [
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Mutant ailé",
+      "role": "Guetteur dans un arbre, plonge sur les abordeurs.",
+      "motivation": "Prévient ses compagnons par un cri de hibou ; fuit si les deux autres sont tués ou à 3 Points de Blessure ou moins.",
+      "ref": [
+        "MSR 10 l.19",
+        "MSR 10 l.21",
+        "MSR 17 l.27"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Deux mutants de la cabine (doté d'un bec, à fourrure)",
+      "role": "Saccagent la cabine et attaquent quiconque tente d'entrer.",
+      "motivation": "Se battent jusqu'à la mort ; les mutants se tournent vers la violence pour survivre ou pour punir la société qui les a abandonnés.",
+      "ref": [
+        "MSR 10 l.21",
+        "MSR 17 l.7",
+        "MSR 17 l.33",
+        "MSR 17 l.37"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Mutant à tentacules (aussi appelé homme-bête dans le texte)",
+      "role": "Caché dans l'eau, saisit les Personnages au bastingage et les noie.",
+      "motivation": "Emporter son prochain repas ; fuit à 3 Points de Blessure ou moins.",
+      "ref": [
+        "MSR 10 l.23",
+        "MSR 10 l.39",
+        "MSR 17 l.9"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Pirates des rivières (ennemis de remplacement)",
+      "role": "Variante sans mutants : trois pirates à bord, renfort de 4 à 8 au quatrième Round.",
+      "motivation": "Vendre le bateau et sa cargaison, ou garder le navire pour en faire un bateau pirate.",
+      "ref": [
+        "MSR 10 l.33",
+        "MSR 10 l.35"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Renate Hausier",
+      "role": "Colporteuse de Grünburg, seule survivante cachée dans une caisse ; identifie les morts, pousse à prendre le bateau, peut rejoindre le groupe.",
+      "motivation": "Rejoindre Weissbruck ; prudente, aversion pour le danger, aime voyager ; aide les héros qui l'ont sauvée et se sait plus en sécurité avec eux que seule.",
+      "ref": [
+        "MSR 10 l.53",
+        "MSR 10 l.59",
+        "MSR 10 l.65",
+        "MSR 17 l.43"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Fritz, Albrecht et Heidi Segel (morts)",
+      "role": "Propriétaire du bateau, son fils et sa belle-fille, cadavres à identifier ; un parent proche peut offrir récompense.",
+      "motivation": "Aucune donnée (victimes).",
+      "ref": [
+        "MSR 10 l.43",
+        "MSR 10 l.53",
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Deux adeptes de la Main Pourpre déguisés en colporteurs",
+      "role": "Abordent « Lieberung » à Weissbruck pour délivrer la paume pourpre ; reviennent sous d'autres déguisements.",
+      "motivation": "Transmettre l'avertissement de remettre l'héritage ; préfèrent se battre jusqu'à la mort plutôt qu'être capturés ; partent faire rapport à Altdorf après deux jours d'échec.",
+      "ref": [
+        "MSR 11 l.11",
+        "MSR 11 l.13",
+        "MSR 11 l.17",
+        "MSR 11 l.19",
+        "MSR 17 l.111"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Fermier au tromblon et chiens de garde (variante)",
+      "role": "Occupent la Grange rouge si les joueurs court-circuitent l'enquête.",
+      "motivation": "Aucune donnée ; le fermier n'hésite pas à se servir de son tromblon.",
+      "ref": [
+        "MSR 11 l.23"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Elvyra Kleinestun",
+      "role": "Pharmacologue-herboriste enlevée, à secourir ; forme ensuite Charlatan ou Apothicaire et vend ses remèdes.",
+      "motivation": "Passionnée de remèdes, extravertie ; escroque pour le profit mais fournit de vrais produits à ceux qu'elle apprécie ; refuse de céder au chantage et d'en dire plus.",
+      "ref": [
+        "MSR 08 l.31",
+        "MSR 12 l.43",
+        "MSR 13 l.7",
+        "MSR 14 l.33",
+        "MSR 14 l.39",
+        "MSR 17 l.91",
+        "MSR 17 l.95"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Liza Sauber",
+      "role": "Fillette de dix ans cachée dans la cave ; témoin de l'enlèvement. Variante : complice des ravisseurs tendant une embuscade.",
+      "motivation": "Aime beaucoup Elvyra et fera tout pour l'aider ; terrifiée. Variante : rancune contre Elvyra.",
+      "ref": [
+        "MSR 12 l.29",
+        "MSR 12 l.35",
+        "MSR 12 l.37",
+        "MSR 17 l.61",
+        "MSR 11 l.25"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Alberich Hollzauber",
+      "role": "Démonologue d'Altdorf, commanditaire de l'enlèvement ; peut riposter contre les aventuriers sans que son nom soit connu. Variante : répurgateur.",
+      "motivation": "Faire chanter Elvyra pour obtenir des ingrédients rares d'un sort puissant ; se protège de tout désagrément. Variante : se sert de l'enlèvement comme appât pour les complices.",
+      "ref": [
+        "MSR 13 l.5",
+        "MSR 15 l.53",
+        "MSR 11 l.27"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Commandant de la Garde de Weissbruck",
+      "role": "Raison de l'inaction de la Garde.",
+      "motivation": "A une piètre opinion d'Elvyra à cause de sa production frauduleuse de médicaments.",
+      "ref": [
+        "MSR 13 l.11",
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Membre de la Garde volontaire (et sa femme)",
+      "role": "Propose de garder Liza jusqu'au retour d'Elvyra.",
+      "motivation": "Aider, faute de pouvoir enquêter.",
+      "ref": [
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Aubergiste du Joyeux Drille",
+      "role": "Informe sur les trois étrangers et leur ami batelier.",
+      "motivation": "« Les gens font bien ce qu'ils veulent » : peu curieux.",
+      "ref": [
+        "MSR 13 l.19",
+        "MSR 13 l.21"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Otto, vieil employé de la taverne",
+      "role": "Source clef : trois inconnus avec un coffre en brouette, partis vers le canal.",
+      "motivation": "Voit tout ; sa mémoire revient contre un verre ou quelques pièces.",
+      "ref": [
+        "MSR 13 l.23",
+        "MSR 13 l.25"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Ravisseur sentinelle (coupe-jarret)",
+      "role": "Garde somnolente à la porte de la Grange rouge ; joue le paysan furieux puis donne l'alerte.",
+      "motivation": "Faire partir les intrus, puis protéger sa retraite ; engagé contre 5 CO et 20 CO à la livraison.",
+      "ref": [
+        "MSR 14 l.9",
+        "MSR 14 l.15",
+        "MSR 14 l.17",
+        "MSR 14 l.31",
+        "MSR 17 l.74"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Deux ravisseurs du grenier à foin",
+      "role": "Endormis, puis prennent Elvyra en otage, dague sous la gorge.",
+      "motivation": "Ne veulent pas la tuer (valeur pour leur maître) ; menacer pour fuir avec elle, se rendre s'ils ne peuvent gagner.",
+      "ref": [
+        "MSR 14 l.19",
+        "MSR 14 l.19",
+        "MSR 14 l.21",
+        "MSR 13 l.7"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Médecin de la ville de Weissbruck",
+      "role": "Contact auquel Elvyra peut présenter un aventurier qualifié.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "MSR 14 l.39"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Bengt, Gurt et Willi",
+      "role": "Trois voyous de Kuftsos, travailleurs des quais, à retrouver et poursuivre.",
+      "motivation": "Ont accompli un travail payé en espèces et se sont amusés ; disparaissent s'ils apprennent qu'on enquête sur eux.",
+      "ref": [
+        "MSR 14 l.45",
+        "MSR 14 l.49",
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Agent de la Main Pourpre dans la patrouille fluviale",
+      "role": "Fixe « Lieberung » puis signale le groupe au culte.",
+      "motivation": "Informer ses supérieurs sans entrer en contact.",
+      "ref": [
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Capitaine de la patrouille fluviale",
+      "role": "Contrôle à l'approche d'Altdorf, interroge sur la propriété du bateau, peut délivrer une Ordonnance de Sauvetage (5 CO).",
+      "motivation": "Prend ses devoirs à cœur et traite les Riverains avec impartialité.",
+      "ref": [
+        "MSR 15 l.19",
+        "MSR 17 l.126",
+        "MSR 17 l.128"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Équipage de la patrouille fluviale (d10+2)",
+      "role": "Effectue le contrôle.",
+      "motivation": "Aimable, peu rigoureux ; individus sérieux dans le profil général.",
+      "ref": [
+        "MSR 15 l.15",
+        "MSR 17 l.126",
+        "MSR 17 l.142"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Herr Hohenzoll",
+      "role": "Marchand qui aborde le groupe à l'amarrage pour la laine.",
+      "motivation": "Faire des affaires, pas la charité : dur en affaire.",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Dénonciateur et patrouille de six hommes de la Garde d'Altdorf",
+      "role": "Arrestation possible à cause des avis de recherche (20 % par jour).",
+      "motivation": "Réclamer la récompense ; la Garde arrête, puis relâche quand elle apprend l'affaire résolue.",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Deux adeptes de rang inférieur (filature)",
+      "role": "Surveillent les quais d'Altdorf, suivent le groupe jour et nuit, remplacés s'ils meurent jusqu'à Kemperbad.",
+      "motivation": "Découvrir ce que fait le Magister Impedimentae Lieberung ; éviter le combat.",
+      "ref": [
+        "MSR 15 l.35",
+        "MSR 15 l.37",
+        "MSR 15 l.41",
+        "MSR 15 l.45"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Loorbeer et Kuhn ; l'Arch Lumen",
+      "role": "Destinataires et signataire de la note Document 3.",
+      "motivation": "Ne plus perdre la trace du magot du culte.",
+      "ref": [
+        "MSR 15 l.47"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Ernst Heidlemann",
+      "role": "Étudiant en médecine entrevu montant en diligence au départ d'Altdorf ; à recroiser.",
+      "motivation": "Membre de la Couronne Rouge, envoyé à Grissenwald aider Etelka Herzen ; s'éclipse précipitamment.",
+      "ref": [
+        "MSR 15 l.65",
+        "MSR 15 l.67"
+      ]
+    },
+    {
+      "id": "pnj34",
+      "nom": "Kastor Lieberung (mentionné)",
+      "role": "Magister Impedimentae de la Main Pourpre pour qui l'on prend l'un des aventuriers ; cible du culte et du chasseur de primes Kuftsos.",
+      "motivation": "Aucune donnée dans ce chapitre ; le culte est convaincu qu'il est des siens et lui doit quelque chose.",
+      "ref": [
+        "MSR 08 l.23",
+        "MSR 08 l.27",
+        "MSR 15 l.37"
+      ]
+    },
+    {
+      "id": "pnj35",
+      "nom": "Teugen (mentionné)",
+      "role": "Seul membre de l'Ordo Septenarius à connaître le lien avec les Puissances de la Ruine ; correspondant d'Etelka Herzen, dont la lettre était dans ses documents.",
+      "motivation": "Aucune donnée dans ce chapitre, sinon des plans qu'Etelka connaît sûrement mieux que les aventuriers.",
+      "ref": [
+        "MSR 08 l.9",
+        "MSR 08 l.17"
+      ]
+    },
+    {
+      "id": "pnj36",
+      "nom": "Friedrich Magirius (mort, mentionné)",
+      "role": "Vénérable marchand de Bögenhafen dont le meurtre est imputé aux aventuriers.",
+      "motivation": "Aucune donnée (victime).",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "pnj37",
+      "nom": "Habitants et clients du Joyeux Drille",
+      "role": "Donnent une information par Test de Charme réussi et renvoient vers le « bon vieil Otto ».",
+      "motivation": "Se laissent gagner par des boissons, un divertissement ou du charme.",
+      "ref": [
+        "MSR 13 l.17",
+        "MSR 13 l.23"
+      ]
+    },
+    {
+      "id": "pnj38",
+      "nom": "Passant de Weissbruck",
+      "role": "Indique la bonne direction pendant la poursuite de Bengt, Gurt et Willi.",
+      "motivation": "Les voyous ont rarement beaucoup d'amis : personne ne sera contrarié s'ils prennent une raclée.",
+      "ref": [
+        "MSR 14 l.77"
+      ]
+    },
+    {
+      "id": "pnj39",
+      "nom": "Aubergistes et patrons de bar des quais de Weissbruck",
+      "role": "Se souviennent de Kuftsos, qui ne passait pas inaperçu, sans savoir ce qui l'amenait.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "pnj40",
+      "nom": "Hommes de main engagés par Hollzauber",
+      "role": "Exécutent ses représailles possibles contre les aventuriers.",
+      "motivation": "Payés en espèces par des intermédiaires.",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Bögenhafen au moment du départ (recherche par les autorités, ou ville assaillie par le Chaos)",
+      "ref": [
+        "MSR 08 l.9",
+        "MSR 08 l.13"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Rivière Bögen de Bögenhafen à Weissbruck, à bord du Bérébéli (ou par la route)",
+      "ref": [
+        "MSR 07 l.5",
+        "MSR 09 l.5",
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Auberges du bord de la rivière et berges, rencontres avec voyageurs et riverains",
+      "ref": [
+        "MSR 09 l.7",
+        "MSR 09 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Détours hors scénario : montagnes en amont (château Drachenfels), route d'Übersreik ou d'Altdorf",
+      "ref": [
+        "MSR 07 l.7"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Berge où l'on trouve la trace de sang et la barque amarrée près du bateau à la dérive",
+      "ref": [
+        "MSR 10 l.11",
+        "MSR 10 l.15"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Pont du bateau à la dérive, bastingage, eau autour et arbre du guetteur",
+      "ref": [
+        "MSR 10 l.15",
+        "MSR 10 l.19",
+        "MSR 10 l.23"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Cabine du bateau saccagée",
+      "ref": [
+        "MSR 10 l.19",
+        "MSR 10 l.21"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Cale du bateau : sacs de laine, caisses, cachette de Renate",
+      "ref": [
+        "MSR 10 l.49",
+        "MSR 10 l.51",
+        "MSR 10 l.55"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Ville de Weissbruck : rues, foule, ruelles (rencontres de la paume pourpre)",
+      "ref": [
+        "MSR 11 l.5",
+        "MSR 11 l.11",
+        "MSR 11 l.13"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Maison d'Elvyra près du Joyeux Drille : façade, fenêtre brisée, porte verrouillée",
+      "ref": [
+        "MSR 12 l.5",
+        "MSR 12 l.7"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Maison d'Elvyra, A : petit salon détruit",
+      "ref": [
+        "MSR 12 l.11",
+        "MSR 12 l.13"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Maison d'Elvyra, B : cuisine/débarras, placard cachant la porte de la cave",
+      "ref": [
+        "MSR 12 l.17",
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Maison d'Elvyra, C : escalier à marche manquante, cave, armoire pharmaceutique secrète",
+      "ref": [
+        "MSR 12 l.25",
+        "MSR 12 l.27",
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Maison d'Elvyra, D et E : deux chambres retournées",
+      "ref": [
+        "MSR 12 l.45",
+        "MSR 12 l.47"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Poste de la Garde de Weissbruck, où l'on signale le crime (lieu implicite)",
+      "ref": [
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Auberge du Joyeux Drille (salle, aubergiste, Otto)",
+      "ref": [
+        "MSR 13 l.17",
+        "MSR 13 l.19",
+        "MSR 13 l.23"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Canal à la sortie nord de Weissbruck, bâtiments divers sur l'autre rive",
+      "ref": [
+        "MSR 13 l.25",
+        "MSR 14 l.5"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Grange rouge, extérieur : ruine presque envahie par les feuillages, portes rouges délavées et écaillées, tas de paille moisie sous le grenier à foin",
+      "ref": [
+        "MSR 14 l.5",
+        "MSR 14 l.21"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Grange rouge, rez-de-chaussée : porte coincée, charrette, stalles, fond de la grange",
+      "ref": [
+        "MSR 14 l.13",
+        "MSR 14 l.17"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Grange rouge, grenier à foin avec balustrade et échelle",
+      "ref": [
+        "MSR 14 l.7",
+        "MSR 14 l.19",
+        "MSR 14 l.19"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Lieu de formation auprès d'Elvyra à Weissbruck",
+      "ref": [
+        "MSR 14 l.39"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Quais, entrepôts et auberges de Weissbruck (recherche et poursuite des voyous de Kuftsos)",
+      "ref": [
+        "MSR 14 l.45",
+        "MSR 14 l.51",
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Canal de Weissbruck jusqu'à Altdorf (trois jours, péage), ou détour par Carroburg et le Reik",
+      "ref": [
+        "MSR 15 l.5",
+        "MSR 15 l.7"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Approche d'Altdorf : contrôle de la patrouille fluviale sur l'eau",
+      "ref": [
+        "MSR 15 l.15"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Cour du Capitaine de port, sur le quai d'Altdorf",
+      "ref": [
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Quais et marché d'Altdorf (vente de la laine, avis de recherche, surveillance)",
+      "ref": [
+        "MSR 15 l.23",
+        "MSR 15 l.27",
+        "MSR 15 l.37"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Cellule humide et grouillant de poux à Altdorf",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Haltes de nuit du voyage, où l'on peut repérer et piéger les suiveurs",
+      "ref": [
+        "MSR 15 l.39",
+        "MSR 15 l.41"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Relais des Quatre Saisons près des quais d'Altdorf, vu depuis le bateau",
+      "ref": [
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Rues d'Altdorf, où un passant dévisage les aventuriers avant de les dénoncer",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "Hébergement des deux adeptes de la Main Pourpre à Weissbruck, au bout d'une filature réussie",
+      "ref": [
+        "MSR 11 l.19"
+      ]
+    },
+    {
+      "id": "lieu32",
+      "texte": "Variante : l'autre endroit, non précisé, où les ravisseurs retiennent Elvyra quand la Grange rouge est une simple ferme",
+      "ref": [
+        "MSR 11 l.23"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Narration d'ouverture du chapitre : destinations, descente de la Bögen, périls des autres routes, questions qui rongent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 07 l.5",
+        "MSR 07 l.7",
+        "MSR 07 l.9"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Raison de partir : accusation de meurtre et d'incendie, autorités à leurs trousses.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Raison de partir : portail du Chaos ouvert, horde à fuir.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 08 l.13"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Lettre d'Etelka Herzen (adresse dans les Crêtes Noires près de Grissenwald) : le livre n'en donne que le contenu résumé ici.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 08 l.17",
+        "MSR 08 l.19"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Rappel des pistes : Main Pourpre et chasseur de primes Kuftsos.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 08 l.23",
+        "MSR 08 l.27"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Invitation d'Elvyra à venir la voir à Weissbruck.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 08 l.31"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Offre de Josef : ramener le groupe à Weissbruck, 2 pistoles par jour pour quatre équipiers au plus.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 08 l.35"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Ambiance du voyage : réfugiés et soldats si Bögenhafen est tombée, trafic normal sinon.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 09 l.5"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Rumeur : bandits et mutants sur la route d'Altdorf, diligences bloquées.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.13"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Rumeur : Teufelfeuer incendié par le répurgateur Fabergus Heinzdork.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.14"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Rumeur : hommes-bêtes hardis et Morrslieb.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.15"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Rumeur : maladie de l'Empereur Karl Franz, héritier imbécile.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.16"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Rumeur : Prince Wolfgang retenu prisonnier, avec ses variantes d'explication.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.17",
+        "MSR 09 l.18",
+        "MSR 09 l.19",
+        "MSR 09 l.20"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Rumeur : édit impérial déclarant qu'il n'y a aucun mutant.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.22"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Document 1 (édit de l'Empereur sur les mutants) à montrer aux joueurs : annoncé « page de droite » et repris en annexe sous le titre « Aide de jeux 1 » (folio 148), mais son texte n'est retranscrit à aucun des deux endroits dans Source/ ; à reprendre du PDF.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.22"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Rumeur : le Prince héritier ne se laisse voir que pour être nourri, avec ses variantes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.23",
+        "MSR 09 l.24",
+        "MSR 09 l.25",
+        "MSR 09 l.26"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Rumeur : patrouilleurs fluviaux et collecteurs escrocs.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.27"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Rumeur : mort du Prince Hergard von Tasseninck dans les Montagnes Grises.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.28"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Rumeur : émeutes dans le Middenland.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 09 l.29"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Découverte du cadavre flottant percé de carreaux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.9"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Cri du mourant : « Des mutants ! » (variante par la route), avec sa mise en scène.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Vue du bateau à la dérive, cadavres, silence, barque ; sensation d'être observé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.15",
+        "MSR 10 l.17"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Indice du guetteur : cri de hibou à une heure inhabituelle.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.19"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Surgissement du mutant à tentacules, saisie et noyade.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.23",
+        "MSR 10 l.27",
+        "MSR 10 l.37",
+        "MSR 10 l.39"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Inventaire des cinq cadavres et du butin des mutants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.43",
+        "MSR 10 l.45"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Bruit dans la cale, caisse qui bouge, femme au couteau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 10 l.49",
+        "MSR 10 l.51"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Récit de Renate : « J'ai regardé dehors et j'ai vu cette immonde créature à tête de mort... ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 10 l.53"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Renate identifie les morts et parle de la cargaison.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 10 l.53"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Renate ou Josef exposent le sauvetage d'un bateau et poussent à en prendre le contrôle.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Adieux à Josef, leçon de navigation, offre d'aide de Renate, échange de la cargaison.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 10 l.61",
+        "MSR 10 l.63",
+        "MSR 10 l.65",
+        "MSR 10 l.69"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Argumentaire de vente des colporteurs et gestes des signes secrets (nez, oreille, paume).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 11 l.11",
+        "MSR 11 l.13",
+        "MSR 11 l.15"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Poignée de main à l'encre violette, sens « remettez l'héritage », « ou sinon ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 11 l.13"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Impression que ces gesticulateurs sont familiers et bizarres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Description de la maison d'Elvyra vue de dehors, fenêtre brisée, traces de lutte, absence d'ingrédients.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 12 l.5",
+        "MSR 12 l.7",
+        "MSR 12 l.9"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Document 2, note manuscrite de menace : « C'est notre dernier avertissement ! Livrez les marchandises à la Grange Rouge avant Le coucher du soleil ce soir ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 12 l.15",
+        "MSR 12 l.13"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Description du petit salon, de la cuisine, des chambres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 12 l.13",
+        "MSR 12 l.19",
+        "MSR 12 l.47"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Forme floue dans l'escalier de la cave, frottement, silence.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 12 l.25"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Témoignage de Liza : prénom, travail chez Elvyra, visite des hommes, interdit du Joyeux Drille.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 12 l.35"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Témoignage de Liza : punition à la cave, cris, « l'emmener à la grange rouge », description des hommes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 12 l.37",
+        "MSR 12 l.39"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Elvyra vend ses remèdes à moitié prix, ou se fâche si on s'est servi.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 12 l.43"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Réponse de la Garde et promesse d'enquête ; offre de garder Liza.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Aubergiste : trois étrangers, ami batelier pour Altdorf, « Les gens font bien ce qu'ils veulent ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 13 l.19",
+        "MSR 13 l.21"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Propos des clients sur les granges rouges et sur le « bon vieil Otto ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 13 l.23"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Otto : trois inconnus, grand coffre en brouette, direction du canal.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 13 l.25"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Arrivée à la Grange rouge : ruine, sentinelle somnolente, Elvyra bâillonnée au grenier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 14 l.5",
+        "MSR 14 l.7",
+        "MSR 14 l.9"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Cri du faux paysan : « Dégagez de mes terres ! » avec accent, et ses reproches sur la porte.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.15"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Menace des ravisseurs, dague sous la gorge d'Elvyra, et reddition.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 14 l.19",
+        "MSR 14 l.21"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Aveux des voyous : « On a été engagés par un homme grand... ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.29"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Fouille de la grange et paiement 5 CO plus 20 CO promis.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Réponse et remerciements d'Elvyra ; refus d'en dire plus.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 14 l.33"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Épilogue : Elvyra et Liza installées ailleurs sous de nouveaux noms au retour.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 14 l.35"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Proposition de formation Charlatan ou Apothicaire par Elvyra.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 14 l.39"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Rumeur Weissbruck-Altdorf : deux diligences en embuscade (le livre autorise à reformuler les rumeurs de cette liste).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.57",
+        "MSR 14 l.55"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Rumeur : Heinzdork chez le Grand Théogoniste, avec ses variantes sur Teufelfeuer.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.58",
+        "MSR 14 l.59",
+        "MSR 14 l.60",
+        "MSR 14 l.61",
+        "MSR 14 l.62"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Rumeur : l'Empereur absent et malade.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.63"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Rumeur : édit sur les mutants impopulaire.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.64"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Rumeur : le Prince héritier au château Reikguard, avec variantes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.66",
+        "MSR 14 l.67",
+        "MSR 14 l.68",
+        "MSR 14 l.69",
+        "MSR 14 l.70"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Rumeur : corruption des patrouilleurs et collecteurs.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.71"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Rumeur : mort de Hergard von Tasseninck, hommes-bêtes à armes à feu.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.72"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Rumeur : le Grand Prince d'Ostland accuse Gustav von Krieglitz.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.73"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Rumeur : persécutés du Middenland, Loup Blanc et Chevaliers Panthères.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.74"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Rumeur : eau-de-vie bretonnienne requalifiée « Produit du Sudenland ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.75"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Passant qui indique la direction des voyous.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 14 l.77"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Aveux des hommes de Kuftsos : « On a juste rempli notre mission... On s'est amusés et on a bien rigolé ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 14 l.79"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Arrivée à Altdorf : capitale vaste et pleine de promesses, visite courte et non tranquille.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.11"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Contrôle fluvial : fouille approximative, regard de l'agent sur « Lieberung ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.15",
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Interrogatoire du capitaine sur le bateau, Ordonnance de Sauvetage ou renvoi à la Cour du Capitaine de port.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "txt68",
+      "texte": "Offre de Herr Hohenzoll : 10 pistoles par sac, marchandable jusqu'à 2 CO.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "txt69",
+      "texte": "Avis de recherche décrivant deux aventuriers, récompense de 10 CO (le livre n'en donne pas le texte).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.27"
+      ]
+    },
+    {
+      "id": "txt70",
+      "texte": "Dénonciation, arrestation, trois jours de cellule, objets disparus.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "txt71",
+      "texte": "Description brève des adeptes repérés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.41",
+        "MSR 17 l.111"
+      ]
+    },
+    {
+      "id": "txt72",
+      "texte": "Document 3, note à Loorbeer et Kuhn signée l'Arch Lumen (« N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 15 l.47",
+        "MSR 15 l.43"
+      ]
+    },
+    {
+      "id": "txt73",
+      "texte": "Poursuite vaine des ravisseurs à Altdorf si Elvyra n'a pas été sauvée ; représailles anonymes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.51",
+        "MSR 15 l.53"
+      ]
+    },
+    {
+      "id": "txt74",
+      "texte": "Visage familier : Heidlemann à la fenêtre de la diligence, nuage devant le soleil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "txt75",
+      "texte": "Récompenses en PX de fin de chapitre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 16 l.9",
+        "MSR 16 l.10",
+        "MSR 16 l.11",
+        "MSR 16 l.12"
+      ]
+    },
+    {
+      "id": "txt76",
+      "texte": "Portraits de Renate, Liza, Elvyra et des adeptes pour leur présentation à l'écran.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 17 l.43",
+        "MSR 17 l.61",
+        "MSR 17 l.91",
+        "MSR 17 l.93",
+        "MSR 17 l.111"
+      ]
+    },
+    {
+      "id": "txt77",
+      "texte": "Arrivée à Weissbruck : achats et provisions, entraînement, cargaison à échanger, visite à Elvyra, renseignements sur Kuftsos.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 11 l.5"
+      ]
+    },
+    {
+      "id": "txt78",
+      "texte": "Fillette terrifiée cachée au milieu d'un amas de chiffons et de boîtes dans un coin de la cave.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 12 l.29"
+      ]
+    },
+    {
+      "id": "txt79",
+      "texte": "Découverte de l'armoire pharmaceutique derrière un faux pan de mur, à la serrure très complexe.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "txt80",
+      "texte": "Poursuite des trois voyous autour et à travers des entrepôts et des auberges, en terrain connu pour eux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 14 l.51"
+      ]
+    },
+    {
+      "id": "txt81",
+      "texte": "Trajet de Weissbruck à Altdorf : péage du canal de 18/- (2 CO pour les barges de plus de 3,5 m de large) ou détour par Carroburg et le Reik ; canal paisible, patrouilles régulières.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 15 l.5",
+        "MSR 15 l.7"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "À l'approche du bateau à la dérive, les aventuriers ayant Sixième sens testent ; aucune information n'est donnée, quel que soit le résultat.",
+      "competence": "Intuition (Talent Sixième sens)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 10 l.17"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Repérer le mutant ailé qui fait le guet dans un arbre.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 10 l.19"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Les Personnages Itinérants comprennent que le cri de hibou est anormal à cette heure.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 10 l.19"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Au surgissement du mutant à tentacules, les Personnages près du bastingage testent, sinon État Surpris. Réussite automatique s'ils sont avertis par quelqu'un qui le voit émerger.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 10 l.23"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "La créature saisit la jambe d'une cible au bastingage si elle gagne un Test opposé ; la cible subit DR États Empêtré.",
+      "competence": "Corps à corps (Bagarre)",
+      "difficulte": "Test opposé, sans niveau écrit",
+      "ref": [
+        "MSR 10 l.23"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Se dégager de l'État Empêtré (renvoi WFJDR p. 168). Les tentacules peuvent aussi être tranchées (5 Dégâts).",
+      "competence": "Force",
+      "difficulte": "Test opposé, sans niveau écrit",
+      "ref": [
+        "MSR 10 l.25"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "La victime tirée par-dessus bord peut s'accrocher au bastingage. Les conséquences de la noyade sont imprimées dans l'encart des pirates (texte déplacé à l'extraction).",
+      "competence": "Force",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 10 l.27",
+        "MSR 10 l.37",
+        "MSR 10 l.39"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Dans la cale, remarquer que le couvercle d'une caisse bouge.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 10 l.49"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Si le premier Test de la cale est raté, un second permet d'entendre un bruit dans la caisse.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 10 l.49"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Penser au droit de sauvetage du bateau (sinon Renate ou Josef l'expliquent).",
+      "competence": "Savoir (Voies Fluviales)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Après une journée d'enseignement de Josef, chaque élève teste ; réussite : +10 aux Tests impliquant des bateaux jusqu'à acquérir Ramer ou Voile.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 10 l.63",
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Suivre les deux adeptes jusqu'à leur hébergement ou jusqu'à Altdorf ; le niveau est à la discrétion du MJ.",
+      "competence": "Tests pertinents de poursuite ou de filature (compétence non précisée)",
+      "difficulte": "Difficile (-20) ou Très Difficile (-30)",
+      "ref": [
+        "MSR 11 l.19"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Voir que la fenêtre d'Elvyra a été cassée de l'extérieur et que des fils sont accrochés au verre.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 12 l.5"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Crocheter la serrure de la porte d'entrée (Test étendu, DR 2).",
+      "competence": "Crochetage",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 12 l.7"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "En fouillant la maison, remarquer l'absence de tout médicament, herbe ou ingrédient.",
+      "competence": "Perception ou Intelligence",
+      "difficulte": "Perception Difficile (-20) ou Intelligence Très Difficile (-30)",
+      "ref": [
+        "MSR 12 l.9"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Petit salon : traces de sang sur des éclats de verre.",
+      "competence": "Perception",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "MSR 12 l.13"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Petit salon : trouver la note manuscrite (Document 2).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 12 l.13"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Derrière le placard de la cuisine, sentir le courant d'air de la porte cachée.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Si la porte dérobée n'est pas découverte, entendre un faible bruit venant de la cave.",
+      "competence": "Perception",
+      "difficulte": "Très Facile (+60)",
+      "ref": [
+        "MSR 12 l.21"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "À l'ouverture de la cave, éviter l'État Surpris face à la petite forme qui dévale l'escalier.",
+      "competence": "Initiative",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 12 l.25"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Repérer la marche manquante (automatique avec Vision nocturne ou une lampe).",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 12 l.27"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Marche non repérée : ne pas tomber. La chute tord la cheville (Mouvement et Initiative réduits de moitié 1d10 heures).",
+      "competence": "Agilité",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "MSR 12 l.27",
+        "MSR 12 l.27"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Convaincre Liza qu'on ne lui veut aucun mal : Personnage humain.",
+      "competence": "Sociabilité",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 12 l.29"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Convaincre Liza : Test d'un Personnage non humain ; c'est aussi le Test que tous les aventuriers, humains compris, peuvent répéter à chaque Round après un échec, jusqu'à la calmer.",
+      "competence": "Sociabilité",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 12 l.29",
+        "MSR 12 l.33"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Attraper Liza qui tente de s'échapper.",
+      "competence": "Initiative / Esquive",
+      "difficulte": "Test opposé (+0)",
+      "ref": [
+        "MSR 12 l.31"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "La personne mordue par Liza teste pour maintenir sa prise (la morsure cause 1 Blessure au bras).",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 12 l.31",
+        "MSR 12 l.33"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Cave : repérer l'emplacement de l'armoire pharmaceutique derrière un faux pan de mur.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Ouvrir la serrure complexe de l'armoire (Test étendu, DR 5).",
+      "competence": "Crochetage",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 12 l.41"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Au Joyeux Drille, gagner la confiance des habitants ; une information par Test réussi.",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 13 l.17"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "La sentinelle assoupie entend les aventuriers arriver (crier ou être bruyant l'alerte toujours).",
+      "competence": "Perception (sentinelle)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 14 l.11"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Même Test de la sentinelle quand les aventuriers sont très proches de la grange.",
+      "competence": "Perception (sentinelle)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 14 l.11"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Forcer la porte coincée de la grange (trois Personnages au plus, un seul doit réussir ; un échec réveille la sentinelle).",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 14 l.13"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Percer l'imposture de la sentinelle en faux paysan (+10 optionnel avec connaissances locales ou Carrière de Classe Ruraux). En cas d'échec, les deux autres préparent leur riposte.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 14 l.15"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "La sentinelle qui recule se met à couvert à chaque Round ; les projectiles contre elle subissent -20 si elle réussit.",
+      "competence": "Initiative (sentinelle)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 14 l.17"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Retrouver Bengt, Gurt et Willi sur les quais, avec quelques pots-de-vin.",
+      "competence": "Sociabilité",
+      "difficulte": "Accessible (+20) ; Intermédiaire (+0) ou plus difficile si les aventuriers sont insistants ou hostiles",
+      "ref": [
+        "MSR 14 l.47"
+      ]
+    },
+    {
+      "id": "test36",
+      "texte": "Poursuite du trio à travers entrepôts et auberges (règles de Poursuite, WFJDR p. 166).",
+      "competence": "Série de Tests de Poursuite (compétence non précisée)",
+      "difficulte": "Non écrite",
+      "ref": [
+        "MSR 14 l.51"
+      ]
+    },
+    {
+      "id": "test37",
+      "texte": "Vendre la laine à Herr Hohenzoll au-dessus de 10 pistoles le sac, jusqu'à 2 CO.",
+      "competence": "Charme ou Marchandage",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "test38",
+      "texte": "Deux fois par jour, Test secret pour repérer la filature, avec la meilleure Initiative du groupe (+10 avec Sixième sens).",
+      "competence": "Initiative",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 15 l.39",
+        "MSR 15 l.39"
+      ]
+    },
+    {
+      "id": "test39",
+      "texte": "Les adeptes repérés testent pour s'en rendre compte ; en cas d'échec ils tombent dans une embuscade.",
+      "competence": "Intelligence (adeptes)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 15 l.41"
+      ]
+    },
+    {
+      "id": "test40",
+      "texte": "Après trois ou quatre rencontres avec des adeptes, Tests secrets pour repérer les vêtements pourpres.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 17 l.111"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Attaque du bateau à la dérive : 1 mutant ailé (guetteur, fuit si les deux autres sont tués ou à 3 Blessures ou moins), 2 mutants dans la cabine (jusqu'à la mort), 1 mutant à tentacules caché dans l'eau qui intervient après un Round (fuit à 3 Blessures ou moins).",
+      "ref": [
+        "MSR 10 l.19",
+        "MSR 10 l.21",
+        "MSR 10 l.23"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Profils des attaquants : mutant à tentacules (B 16, Armure 1, 2 Tentacules +7) ; mutants (B 14, Arme +8), dont l'ailé (arbalète, Vol 60), celui à bec (5 Blessures restantes) et celui à fourrure (Armure 1, 6 Blessures restantes).",
+      "ref": [
+        "MSR 17 l.13",
+        "MSR 17 l.15",
+        "MSR 17 l.21",
+        "MSR 17 l.31",
+        "MSR 17 l.35",
+        "MSR 17 l.39"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Variante sans mutants : 3 pirates humains à bord (Carrière de Classe Guerrier) ; s'ils voient arriver les aventuriers, l'un d'eux souffle dans une corne juste avant la bataille. Au quatrième Round, un bateau pirate amène 4 à 8 pirates de plus, selon la force du groupe : trois restent sur le bateau, les autres attaquent à l'arc et à l'arbalète. Le combat dure trois Rounds supplémentaires, au cours desquels les deux navires se retrouvent côte à côte et le corps à corps devient possible.",
+      "ref": [
+        "MSR 10 l.33",
+        "MSR 10 l.35"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Deux adeptes de la Main Pourpre déguisés en colporteurs abordent « Lieberung » à Weissbruck ; acculés, ils se battent jusqu'à la mort.",
+      "ref": [
+        "MSR 11 l.11",
+        "MSR 11 l.19"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Profil de l'adepte de la Main Pourpre : CC 30, B 12, Arme +7, Signes secrets (Main Pourpre) 40.",
+      "ref": [
+        "MSR 17 l.116",
+        "MSR 17 l.118",
+        "MSR 17 l.120"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Variante pour les joueurs qui courent à la Grange rouge sans enquêter : simple ferme avec un à trois chiens de garde et un fermier au tromblon.",
+      "ref": [
+        "MSR 11 l.23"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Variantes des ravisseurs : Liza complice menant à une embuscade ; ravisseurs plus nombreux et mieux organisés, avec Hollzauber ou un répurgateur tendant un piège.",
+      "ref": [
+        "MSR 11 l.25",
+        "MSR 11 l.27"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Liza dans la cave : la fillette tente de s'échapper et mord qui la tient (1 Blessure au bras). B 7, Trait Petit.",
+      "ref": [
+        "MSR 12 l.31",
+        "MSR 17 l.66",
+        "MSR 17 l.70"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Grange rouge : 3 coupe-jarrets détiennent Elvyra ; une sentinelle somnolente aux portes, deux endormis au grenier à foin qui réagissent en deux Rounds, puis menacent Elvyra d'une dague au troisième ; ils se rendent s'ils ne peuvent gagner.",
+      "ref": [
+        "MSR 14 l.7",
+        "MSR 14 l.9",
+        "MSR 14 l.19",
+        "MSR 14 l.19",
+        "MSR 14 l.21"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Profil des 3 ravisseurs : CC 40, B 13, Arme (Gourdin) +8, Arme (Dague) +6, veste de cuir (Armure 1), Talents Criminel et Menaçant.",
+      "ref": [
+        "MSR 17 l.74",
+        "MSR 17 l.77",
+        "MSR 17 l.81",
+        "MSR 17 l.83"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Bengt, Gurt et Willi, les trois voyous engagés par Kuftsos : recherche et poursuite sur les quais, possible raclée.",
+      "ref": [
+        "MSR 14 l.45",
+        "MSR 14 l.51",
+        "MSR 14 l.77"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Contrôle d'une patrouille fluviale à l'approche d'Altdorf, dont l'un des membres est un agent de la Main Pourpre.",
+      "ref": [
+        "MSR 15 l.15",
+        "MSR 15 l.17"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Profils de la patrouille fluviale : équipage de d10+2 dont un capitaine (B 14, pistolet, épée, Armure 2) ; recrues (B 13, épée +8, Armure 1).",
+      "ref": [
+        "MSR 17 l.126",
+        "MSR 17 l.132",
+        "MSR 17 l.136",
+        "MSR 17 l.146",
+        "MSR 17 l.152"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Avis de recherche : une patrouille de six hommes de la Garde vient arrêter les aventuriers (pot-de-vin ou bluff, sinon trois jours de cellule).",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Filature : deux adeptes de rang inférieur suivent les aventuriers nuit et jour ; les adeptes repérés évitent le combat ; tout adepte tué est remplacé.",
+      "ref": [
+        "MSR 15 l.37",
+        "MSR 15 l.41",
+        "MSR 15 l.45"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Représailles possibles d'Alberich Hollzauber si les aventuriers enquêtent à Altdorf : hommes de main, démon ou autres moyens (effectifs non écrits).",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "40 PX pour avoir sécurisé le bateau fluvial abandonné.",
+      "ref": [
+        "MSR 16 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "50 PX pour avoir sauvé Elvyra.",
+      "ref": [
+        "MSR 16 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "15 PX pour avoir calmé Liza.",
+      "ref": [
+        "MSR 16 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "15 PX pour avoir poursuivi les coupe-jarrets de Kuftsos.",
+      "ref": [
+        "MSR 16 l.12"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "PX au choix du MJ pour le bon jeu de rôle et les idées intelligentes.",
+      "ref": [
+        "MSR 16 l.7"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Engagement chez Josef : 2 pistoles par jour pour quatre Personnages au plus ; le reste voyage gratuitement.",
+      "ref": [
+        "MSR 08 l.35"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Butin sur les corps du bateau : 2 cottes de mailles, 2 coiffes de mailles, 3 épées (dont une brisée), 1 arbalète et 13 carreaux, 4 dagues, 2 gourdins, 30 pistoles.",
+      "ref": [
+        "MSR 10 l.45"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Cargaison : 10 caisses et 75 sacs de laine (3 Points d'Encombrement chacun).",
+      "ref": [
+        "MSR 10 l.49",
+        "MSR 10 l.55"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Droit de sauvetage : le bateau et les bénéfices restent aux aventuriers ; un parent proche du propriétaire offre souvent une récompense.",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "+10 aux Tests impliquant des bateaux pour les élèves de Josef qui réussissent.",
+      "ref": [
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Armoire d'Elvyra : 1d6 doses du remède ou de l'herbe cherché ; après son sauvetage, elle vend jusqu'à la moitié de ses réserves à 50 %.",
+      "ref": [
+        "MSR 12 l.41",
+        "MSR 12 l.43"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Butin de la grange et des ravisseurs : flacons et bouteilles volés chez Elvyra, trois dagues, deux paires de coups-de-poing, 10 pistoles.",
+      "ref": [
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Elvyra sauvée forme au métier de Charlatan ou d'Apothicaire pour 100 PX de moins, présente au Médecin de la ville et peut procurer d'autres entraîneurs.",
+      "ref": [
+        "MSR 14 l.39"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Vente de la laine à Herr Hohenzoll : 10 pistoles le sac, jusqu'à 2 CO avec des Tests réussis.",
+      "ref": [
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Relation : Renate Hausier propose son aide et rejoint le groupe si on l'invite.",
+      "ref": [
+        "MSR 10 l.65",
+        "MSR 17 l.43"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Ordonnance de Sauvetage (coût 5 CO) : titre de propriété du bateau et de la cargaison.",
+      "ref": [
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Entraînement à Altdorf : avec les bonnes recommandations, presque toutes les Compétences, et des instructeurs pour tout changement de Carrière.",
+      "ref": [
+        "MSR 15 l.57"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les aventuriers sont accusés du meurtre de Friedrich Magirius et probablement d'incendie ; les autorités de Bögenhafen les recherchent.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 08 l.9"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Issue du rituel de Bögenhafen (portail ouvert ou ville épargnée) : réfugiés et soldats ou circulation normale ; cargaison du Bérébéli en vin ou en réfugiés.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 08 l.13",
+        "MSR 09 l.5",
+        "MSR 08 l.35"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Lettre d'Etelka Herzen éventuellement trouvée parmi les documents de Teugen (piste vers Grissenwald).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 08 l.17",
+        "MSR 08 l.19"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Un aventurier est pris pour Kastor Lieberung par la Main Pourpre, qui suit le groupe.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 08 l.23"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "« Lieberung » est mort : les cultistes sondent alors la loyauté des autres aventuriers.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 11 l.11"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Adolphus Kuftsos est mort ; les aventuriers connaissent son activité à Altdorf et Weissbruck et ont des documents désignant Nuln.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 08 l.27"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Elvyra Kleinestun rencontrée à la Schaffenfest a invité les aventuriers à Weissbruck.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 08 l.31",
+        "MSR 11 l.5"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Josef Quartjin et son Bérébéli : des aventuriers sont engagés comme équipage.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 08 l.35",
+        "MSR 10 l.5"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Départ de Bögenhafen par la rivière ou par la route : la rencontre du bateau commence différemment.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 10 l.11"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Bengt, Gurt et Willi ont attaqué l'embarcation des aventuriers lors de la précédente visite.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 14 l.45"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Meurtre du jeune noble à Altdorf : avis de recherche décrivant deux aventuriers (10 CO), coupables déjà pendus à leur insu.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.27",
+        "MSR 08 l.23"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Ernst Heidlemann, rencontré à l'auberge la Diligence dans L'Ennemi dans l'Ombre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.65"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Les aventuriers prennent possession du bateau et de sa cargaison.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 10 l.59"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Bateau légalisé ou non : Ordonnance de Sauvetage délivrée, ou renvoi à la Cour du Capitaine de port.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.19"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Renate Hausier survit et peut rejoindre le groupe (personnage de remplacement possible).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 10 l.59",
+        "MSR 17 l.43"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Séparation d'avec Josef et adieux, à la rencontre ou à l'arrivée à Weissbruck.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 10 l.5",
+        "MSR 10 l.61"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Laine vendue à Weissbruck ou encore à bord à l'arrivée à Altdorf.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 11 l.5",
+        "MSR 15 l.23"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Paume pourpre transmise ou non à Weissbruck (la note des adeptes la dit transmise).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 11 l.17",
+        "MSR 15 l.43",
+        "MSR 15 l.47"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Liza calmée ou non ; l'un des membres de la Garde propose de la recueillir jusqu'au retour d'Elvyra.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 16 l.11",
+        "MSR 13 l.13"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Elvyra sauvée, ou emmenée à Altdorf et perdue à jamais.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 14 l.23",
+        "MSR 15 l.51"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Elvyra en colère tant que les marchandises prises dans son armoire ne sont pas payées.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 12 l.43"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Au retour à Weissbruck, Elvyra et Liza sont parties sous de nouveaux noms.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 14 l.35"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Ravisseurs échappés, tués ou interrogés : un interrogatoire oriente vers un commanditaire à Altdorf.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 14 l.25",
+        "MSR 14 l.31"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Trois ou quatre Tests ratés : Bengt, Gurt et Willi apprennent l'enquête et disparaissent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 14 l.49"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "La Main Pourpre est avertie du départ de Weissbruck et de l'arrivée à Altdorf.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.17",
+        "MSR 15 l.35"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Filature par la Main Pourpre après Altdorf, repérée ou non, poursuivie jusqu'à la confrontation de Kemperbad.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.37",
+        "MSR 15 l.45"
+      ]
+    },
+    {
+      "id": "etat27",
+      "texte": "Arrestation à Altdorf avec perte possible d'équipement ; à la visite suivante les avis de recherche ont disparu.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.29",
+        "MSR 15 l.31"
+      ]
+    },
+    {
+      "id": "etat28",
+      "texte": "Hollzauber a vent de l'enquête et agit contre les aventuriers.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.53"
+      ]
+    },
+    {
+      "id": "etat29",
+      "texte": "Heidlemann aperçu montant en diligence, en route vers Grissenwald pour aider Etelka Herzen ; il sera recroisé.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 15 l.65",
+        "MSR 15 l.67"
+      ]
+    },
+    {
+      "id": "etat30",
+      "texte": "Elvyra sauvée : Alberich Hollzauber devient un ennemi des aventuriers, relu au chapitre 8.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 14 l.23",
+        "MSR 80 l.85"
+      ]
+    },
+    {
+      "id": "etat31",
+      "texte": "Élèves de Josef ayant réussi leur Test : +10 aux Tests impliquant des bateaux jusqu'à l'acquisition de Ramer ou de Voile.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 10 l.63",
+        "MSR 10 l.63"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Le voyage de Bögenhafen à Weissbruck peut être paisible ou mouvementé, au choix du MJ.",
+      "ref": [
+        "MSR 09 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Josef passe une journée à enseigner les rudiments de la navigation si aucun aventurier n'a Ramer ou Voile.",
+      "ref": [
+        "MSR 10 l.63"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Variante pirates : renfort au quatrième Round, puis trois Rounds de combat supplémentaires.",
+      "ref": [
+        "MSR 10 l.35"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Les adeptes partent pour Altdorf s'ils n'ont pas transmis la paume pourpre au bout de deux jours.",
+      "ref": [
+        "MSR 11 l.17"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Les sbires d'Hollzauber sont arrivés deux jours plus tôt ; le batelier qui doit les emmener à Altdorf n'arrive que le lendemain matin.",
+      "ref": [
+        "MSR 13 l.5",
+        "MSR 13 l.19"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Le sauvetage d'Elvyra ne devrait pas être très difficile ; en cas d'échec, elle est emmenée à Altdorf et disparaît.",
+      "ref": [
+        "MSR 14 l.23"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "La durée d'entraînement est au choix du MJ : par exemple une semaine, ou une disponibilité à la prochaine session de jeu.",
+      "ref": [
+        "MSR 14 l.41"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Weissbruck à Altdorf : trois jours par le canal, attaque quasi nulle ; le détour par Carroburg est environ trois fois plus long.",
+      "ref": [
+        "MSR 15 l.5",
+        "MSR 15 l.7"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Les aventuriers sont pressés par le temps à Altdorf : visite courte mais non tranquille ; s'attarder émousse l'urgence.",
+      "ref": [
+        "MSR 15 l.11",
+        "MSR 15 l.59"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Passer par la Cour du Capitaine de port coûte deux ou trois jours de retard ; une arrestation coûte trois jours de cellule.",
+      "ref": [
+        "MSR 15 l.19",
+        "MSR 15 l.29"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "Rejoindre Altdorf par la route est plus long et plus dangereux que par la rivière.",
+      "ref": [
+        "MSR 07 l.7"
+      ]
+    },
+    {
+      "id": "dur12",
+      "texte": "À Altdorf, chaque jour passé en ville comporte 20 % de chances d'être dénoncé.",
+      "ref": [
+        "MSR 15 l.29"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

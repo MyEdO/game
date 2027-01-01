@@ -3,11 +3,11 @@ import { campOf, type Camp } from '../../engine/relations';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Scene } from '../monde/scene';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isEngagedWith } from '../../engine/engagement';
-import { outnumberMod } from '../../engine/combat';
+import { outnumberMod } from '../../engine/modificateursDAttaque';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
@@ -142,7 +142,7 @@ export function surnombreSubi(combattants: readonly Combatant[], cible: Combatan
   return surnombre;
 }
 
-/** Les combattants posés et au contact de la cible. ZI 44 l.55 ; arbitrage #4202. */
+/** Les combattants posés et au contact de la cible. ZI 44 l.53 ; arbitrage #4202. */
 export function auContactParmi(scene: Scene | null, combattants: readonly Combatant[], cible: Combatant, camp: Camp, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   return combattants.filter((c) => campOf(c) === camp && !c.riderId && compteDansLeCombat(c, cat) && c.pos && auContact(scene, c, cible, cat));
 }
@@ -157,7 +157,7 @@ export function effectifAuContactParmi(scene: Scene | null, combattants: readonl
   return auContactParmi(scene, combattants, cible, camp, cat).length;
 }
 
-/** Le bouclier du binôme de `c` et son porteur (ZI 44 l.55) : celui que tient un allié au contact (`auContactParmi`)
+/** Le bouclier du binôme de `c` et son porteur (ZI 44 l.53) : celui que tient un allié au contact (`auContactParmi`)
  *  quand `c` tient une arme dont c'est le `bouclierDEquipe`, ou celui que `c` tient au contact d'un allié qui tient une
  *  telle arme. `undefined` hors binôme. */
 function binomeAuBouclier(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, cat: Catalogue): { arme: Weapon; porteur: Combatant } | undefined {

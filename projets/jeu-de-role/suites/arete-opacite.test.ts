@@ -1,8 +1,10 @@
 /** L'opacité des arêtes sur la carte livrée de La Diligence (`src/scenes/arete-opacite.test.ts` pour les contrats). */
 import { describe, it, expect } from 'vitest';
-import { wallBetween, wallOnSight, type Scene } from '../../../src/noyau/monde/scene';
+import { wallBetween, type Scene } from '../../../src/noyau/monde/scene';
+import { wallOnSight } from '../../../src/noyau/monde/vueDesAretes';
 import { couvertDuTir } from '../../../src/noyau/monde/lineOfSight';
-import { findStructureById } from '../../../src/data';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { paquetDuJeu } from '../../../src/noyau/index';
 import { diligenceCampaign } from '../campagnes';
 
@@ -23,7 +25,7 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
 
   it('les six arêtes portent le clayonnage, et son profil AA est bien celui d’AA 76 l.32', () => {
     expect(BOX.map((b) => segDe(b)?.structure)).toEqual(new Array(6).fill('cloture-en-clayonnage'));
-    const clay = findStructureById('cloture-en-clayonnage')!;
+    const clay = entreeDe('structures', 'cloture-en-clayonnage', catalogueDuProcessus())!;
     expect({ char: clay.char, couvertPenalty: clay.couvertPenalty, encLimit: clay.encLimit, occulte: clay.occulte })
       .toEqual({ char: { BE: 2, B: 10 }, couvertPenalty: 'intermediaire', encLimit: undefined, occulte: false });
   });
@@ -49,7 +51,7 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
     expect(couvertDuTir(avant, 'none', { pos: from }, { pos: to })).toBe('imparfaite');
     expect(wallOnSight(avant, from, to, 0)).toBe(true);
     // AA 76 l.32, AA 76 l.35
-    const mur = findStructureById('mur-a-ossature-en-bois')!;
+    const mur = entreeDe('structures', 'mur-a-ossature-en-bois', catalogueDuProcessus())!;
     expect({ char: mur.char, encLimit: mur.encLimit }).toEqual({ char: { BE: 4, B: 20 }, encLimit: 30 });
   });
 

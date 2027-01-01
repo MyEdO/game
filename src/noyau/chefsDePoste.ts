@@ -8,7 +8,7 @@ import type { Get, Set } from './flowTypes';
 import type { IdDeHerosPlace, IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { paysDuLieu } from './paysDuLieu';
 import { peutRecruter } from './regieDesLieux';
@@ -177,7 +177,7 @@ export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
 /** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
  *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, réduite à celle des habitants que la guerre y a laissés (`paysDuLieu`), un au moins, au plus ceux qui lui manquent, et
  *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner, en recrues (`recrueDe`) ; fait `releve` au journal du tour. Un lieu
- *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne, ni qui n'a pas de quoi les payer (`peutRecruter`). Valeur maison. MSRC 40 l.269 ; MyEdO/game#7672 */
+ *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne, ni qui n'a pas de quoi les payer (`peutRecruter`). Valeur maison. MSRC 40 l.267 ; MyEdO/game#7672 */
 export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const part = regle('remplacement-des-morts-pct', cat);

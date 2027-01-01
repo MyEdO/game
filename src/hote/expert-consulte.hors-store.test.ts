@@ -36,13 +36,14 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteRedige } from './journal.testkit';
-import { projeter, PROJECTION_SANS_BORNE } from './projection';
+import { projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
 import { cascadeDuTest, idDuTest, testAvec, testOuvert } from '../noyau/testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 const EDITIONS = [
-  { coeur: '4e', consulter: 'consulter-un-expert', chercher: 'chercher-un-autre-expert', engager: 'engager-votre-expert', libre: 0, faveurs: 0 },
-  { coeur: '5e', consulter: 'consulter-un-expert-5e', chercher: 'chercher-un-autre-expert-5e', engager: 'engager-votre-expert-5e', libre: 1, faveurs: 1 },
+  { coeur: '4e', consulter: 'consulter-un-expert', chercher: 'chercher-un-autre-expert', engager: 'engager-votre-expert', libre: 0, faveurs: 0, etapes: 4 },
+  { coeur: '5e', consulter: 'consulter-un-expert-5e', chercher: 'chercher-un-autre-expert-5e', engager: 'engager-votre-expert-5e', libre: 1, faveurs: 1, etapes: 3 },
 ] as const satisfies readonly { coeur: Coeur; [k: string]: unknown }[];
 const VILLAGE = lieuDeTest('village');
 const VILLE = lieuDeTest('ville');
@@ -74,11 +75,11 @@ const bourse = (banc: Banc) => banc.getState().party.filter((h) => !h.gages).red
 const textes = (banc: Banc) => banc.getState().journal.map((e) => texteRedige(e));
 
 describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.116-120)', () => {
-  it.each(EDITIONS)('cœur $coeur : l’herboriste au village, l’apothicaire ou l’érudit en grande ville, de troisième Niveau, sous un nom et un sexe', ({ coeur, consulter }) => {
+  it.each(EDITIONS)('cœur $coeur : l’herboriste au village, l’apothicaire ou l’érudit en grande ville, de troisième Niveau, sous un nom et un sexe', ({ coeur, consulter, etapes: attendues }) => {
     const trouves = ([[VILLAGE, 1], [VILLAGE, 2], [VILLAGE, 3], [VILLE, 1], [VILLE, 2], [VILLE, 3], [VILLE, 4]] as const).map(([ici, de]) => {
       const banc = monter(coeur, { ici });
       const etapes = chercherUnExpert(banc, HERTA, consulter, true, de);
-      expect(etapes, 'le dé de la table, puis les deux du nom').toHaveLength(3);
+      expect(etapes, 'le dé de la table, les deux du nom, et en 4e le Test qui le convainc').toHaveLength(attendues);
       const e = connu(banc)!;
       expect(e).toMatchObject({ profil: { id: 'humain' }, niveau: 3, sex: 'M' });
       expect(e.nom.length).toBeGreaterThan(0);
@@ -107,7 +108,7 @@ describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.116-120)', ()
 });
 
 describe('consulter, puis en chercher un autre (LDB 23 l.124 ; CRB 048 l.90)', () => {
-  it.each(EDITIONS)('cœur $coeur : connu, il se consulte sans Test ni dé ; un autre se cherche au prix d’une recherche et le remplace', ({ coeur, consulter, chercher, libre, faveurs }) => {
+  it.each(EDITIONS)('cœur $coeur : connu, il se consulte sans Test ni dé ; un autre se cherche au prix d’une recherche et le remplace', ({ coeur, consulter, chercher, libre, faveurs, etapes }) => {
     const banc = monter(coeur);
     const { catalogue } = banc.getState();
     expect(refus(banc.getState(), chercher), 'sans expert, aucun autre à chercher').not.toBeNull();
@@ -119,9 +120,18 @@ describe('consulter, puis en chercher un autre (LDB 23 l.124 ; CRB 048 l.90)', (
     expect([connu(banc), avant - reste(banc), (banc.getState().favors ?? []).length]).toEqual([premier, libre, 2 * faveurs]);
     if (coeur === '5e') banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [HERTA]: { ...s.interlude!.perHero[HERTA], left: 2 } } } }));
     const ensuite = reste(banc);
-    expect(chercherUnExpert(banc, HERTA, chercher, false, 3)).toHaveLength(3);
+    expect(chercherUnExpert(banc, HERTA, chercher, false, 3)).toHaveLength(etapes);
     expect([connu(banc)?.carriere.id, connu(banc)?.nom === premier.nom, ensuite - reste(banc), (banc.getState().favors ?? []).length]).toEqual(['apothicaire', false, 1, 3 * faveurs]);
     expect(textes(banc).some((x) => x.includes(connu(banc)!.nom) && x.includes(metierDeLaPersonne(connu(banc)!, 'M', catalogue))), 'le journal dit son nom et son métier').toBe(true);
+  });
+});
+
+describe('le convaincre de nous recevoir (LDB 23 l.118)', () => {
+  it.each([[true, []], [false, ['mineure']]])('convaincu %s : les Faveurs dues sont %j, l’expert consulté dans les deux cas', (convaincu, dues) => {
+    const banc = monter('4e');
+    chercherUnExpert(banc, HERTA, 'consulter-un-expert', true, 1, convaincu);
+    expect((banc.getState().favors ?? []).map((f) => f.niveau)).toEqual(dues);
+    expect(connu(banc)?.carriere.id).toBe('herboriste');
   });
 });
 

@@ -4,9 +4,8 @@
  * dans ce repère, isotrope ; les calques que l'hôte garde, relus seulement du format courant.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene } from '../monde/scene';
 import { addLayer } from '../sceneEdit/terrain';
-import { CADRE, UNITES_DU_PLAN_DE_CARTE } from '../worldMap';
+import { CADRE, UNITES_DU_PLAN_DE_CARTE } from '../routesDuPlan';
 import type { CalibProgress } from './calage';
 import {
   caler,
@@ -20,6 +19,7 @@ import {
   type CalqueDeReference,
   type EmplacementDuCalque,
 } from './calque';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Le calque neuf d'une image de `largeur` × `hauteur` pixels à l'emplacement `e` d'un projet aux scènes `scenes`. */
 const neuf = (e: EmplacementDuCalque, largeur: number, hauteur: number, scenes = [emptyScene('calque', 10, 4)]) => {

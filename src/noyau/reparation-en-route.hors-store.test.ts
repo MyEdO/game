@@ -1,5 +1,8 @@
 /** Réparer un appareil, en route (EER 014 l.115 ; DPG 28 l.25) et au chantier d'une ville (EDOC 047 l.42-46), joué par le geste du groupe,
  *  dés posés à la fenêtre. */
+import { etatsEnPuces } from '../hote/etatsEnPuces';
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
+import { programmerUnDocument } from './documentProgramme.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -12,23 +15,22 @@ import { avarieDeLaPropulsion, plafondEnVigueur } from '../engine/shipCritical';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { stacks } from '../engine/conditions';
-import { etatsEnPuces } from '../hote/etatsEnPuces';
+import { stacks } from '../engine/pionsDEtat';
 import { garanti } from '../lib/garanti';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
-import { programmerUnDocument } from './documentProgramme.testkit';
-import { franchirLesEtapesSansSiege } from './cascade';
 import type { CampaignVessel } from './etat';
 import { lieuEnVue } from './lieuEnVue';
 import { buildScene } from './mapSpec';
 import { navireVise } from './navireOps';
 import { devisDAvitaillement } from './portFlow';
 import { refusDeReparerEnRoute } from './reparationEnRoute';
-import { creditBourse, totalDesBourses } from './bourseFlow';
+import { totalDesBourses } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
+import { poserLInventaire } from '../engine/items/pose';
 
 const [A, B] = ['A', 'B'].map(lieuDeTest);
 const LOT = 'lot-de-materiaux-d-aeronef' as Id<'trapping'>;
@@ -49,7 +51,7 @@ function heros(i: number, outils: boolean): Combatant {
   const apprend = (id: string, spec: string) => h.skills.push({ id, spec, characteristic: skillCharacteristicById(id), advances: 60 } as SkillInstance);
   if (i < 2) { apprend('voile', 'aeronef'); apprend('savoir', 'ingenierie'); }
   if (i === 0) apprend('metier', 'ingenieur');
-  if (outils && i === 0) h.items = [...(h.items ?? []), garanti(itemFromTrappingById(OUTILS, idsDeTest), OUTILS, 'outils')];
+  if (outils && i === 0) poserLInventaire(h, [...(h.items ?? []), garanti(itemFromTrappingById(OUTILS, idsDeTest), OUTILS, 'outils')]);
   return h;
 }
 
@@ -237,7 +239,7 @@ describe('le chantier d’une ville répare pour de bon (EDOC 047 l.42-46)', () 
   const blesser = (perdues: number, blessuresRafistolees?: number) =>
     banc.setState({ vessel: { ...get().vessel!, wounds: { current: max() - perdues, max: max() }, blessuresRafistolees } });
   const services = () => { get().ouvrirLeLieu(); return garanti(lieuEnVue(get()), 'lieu', 'écran').services; };
-  const riche = () => creditBourse(get, banc.setState, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
+  const riche = () => verserEnBourse(get, banc.setState, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
   /** Joue le Test au dé `de`, puis le dé des Blessures à `face` ; rend le modificateur de ce dé. */
   function ouvrage(verbe: typeof VERBES[number], de: number, face = 4): number {
     get()[verbe]();

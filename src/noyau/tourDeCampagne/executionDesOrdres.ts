@@ -1,8 +1,10 @@
+import { prendreLePassage } from '../billetFlow';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { amarrerLeBateau } from '../bateauDuVoyage';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
+import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { valeurAuPoste } from '../besoinsDeCompagnie';
@@ -23,14 +25,13 @@ import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
 import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
-import { prendreLePassage } from '../billetFlow';
 import { payerLesPeages } from '../travelFlow';
-import type { DevisDeTrajet } from '../travelFlow';
+import type { DevisDeTrajet } from '../devisDeTrajet';
 import { etatInitialDEtape, maladiesAuDepart } from '../voyageursDuTrajet';
 import { travelModeLabels } from '../../engine/travel';
 import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
-import { jouerPourLIA } from '../cascade';
+import { jouerPourLIA } from '../piloteDeCascade';
 import { acheteurDesPrises, debouchesDesPrises } from '../merchantFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { negocier } from '../negoceDesCompagnies';
@@ -41,14 +42,14 @@ import { preparatifsDuTrajet } from '../preparatifs';
 import type { Preparatif } from '../preparatifs';
 import { lieuDeRecrutement } from '../recrutement';
 import { besoinsDuConvoi, cargaisonDe } from '../convoi';
-import { laisserPartirLeHeros } from '../partyFlow';
+import { laisserPartirLeHeros } from '../compositionDuGroupe';
 import { visiterLeSite } from '../sites';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { eclaireurDeLIA } from '../eclaireurs';
-import { sEquiperDeSaBourse } from '../delegationDuPlan';
-import { tientSaBourse } from '../lieutenants';
+import { prendreUneMonture, sEquiperDeSaBourse } from '../delegationDuPlan';
+import { chefDeBande, tientSaBourse } from '../lieutenants';
 import { mettreLeSiege } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
 import { butsDe } from '../profilsDeCompagnie';
@@ -70,6 +71,7 @@ import { rencontreAuxDesDuMonde } from './rencontre';
  *  au lieu où mène `ordre` (`entrerAuLieu`), l'ordre qu'elle avait reçu retiré ; l'ordre se dit au journal avec le motif
  *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024, MyEdO/game#7402 */
 export function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: MarcheOrdonnee): void {
+
   vendreSesPrises(get, id);
   sEquiper(get, id, true);
   quitterLeTravail(get, set, id);
@@ -207,7 +209,7 @@ export function materielDeLaRoute(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagni
 }
 
 /** Chaque membre de la compagnie `id` qui tient sa bourse (`tientSaBourse`) s'équipe de sa solde, par le pilote qui joue pour lui (`sEquiperDeSaBourse`) ; un fait du
- *  tour les groupe. MyEdO/game#7875 */
+ *  tour les groupe ; le chef d'une bande que mène l'ordinateur prend une monture (`prendreUneMonture`). MyEdO/game#7875 */
 function equiperLesHommes(get: Get, id: IdDeCompagnie): void {
   const s = get();
   if (compagnieParId(s, id)?.position == null) return;
@@ -215,6 +217,8 @@ function equiperLesHommes(get: Get, id: IdDeCompagnie): void {
     jouerPourLIA(get, h.id, (actions) => sEquiperDeSaBourse(actions, get, h.id));
     return Math.max(0, bourseBrass(h) - bourseBrass(membreParId(get(), h.id)!)) || [];
   });
+  const chef = compagnieParId(s, id)?.pilotage && regle('solde-des-hommes-de-main', s.catalogue) ? chefDeBande(get(), id) : undefined;
+  if (chef) jouerPourLIA(get, chef.id, (actions) => prendreUneMonture(actions, get, chef.id));
   if (depenses.length) journaliser(get, { genre: 'hommes-equipes', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), hommes: depenses.length, depense: depenses.reduce((n, x) => n + x, 0) });
 }
 

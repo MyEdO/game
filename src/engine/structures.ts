@@ -84,7 +84,7 @@ export const toucheeDOffice = (cible: Combatant, emplacement: object | undefined
 /** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
  *  LDB 85 l.170 ; MCLB 38 l.11 ; CRB 115 l.96, l.198 */
 export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, cat: Catalogue): boolean {
-  return !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
+  return !isInanimate(c) && !traitCapability(c, 'undead', cat);
 }
 
 /** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique

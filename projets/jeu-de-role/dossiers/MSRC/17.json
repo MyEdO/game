@@ -1,0 +1,417 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le Seigneur des tombes ne se montre jamais et ne se fait pas prendre.",
+      "ref": [
+        "MSRC 68 l.27",
+        "MSRC 71 l.43",
+        "MSRC 71 l.61"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Au moins l'un des trois moines meurt avant Altdorf.",
+      "ref": [
+        "MSRC 71 l.13-15"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Trois moines courent sur le quai",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet évènement peut se dérouler à n'importe quel moment de Mort sur le Reik après la chute du château Wittgenstein. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 69 l.5-11"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Parler avec le père Marcus",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 69 l.15",
+        "MSRC 69 l.57-59"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La mort venue du ciel",
+      "statut": "optionnel",
+      "preuveDuStatut": "En tant que « sous-intrigue optionnelle ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 70 l.5-15"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La mort du père Marcus",
+      "statut": "optionnel",
+      "preuveDuStatut": "En tant que « sous-intrigue optionnelle ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 70 l.31-37"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Une déclaration",
+      "statut": "optionnel",
+      "preuveDuStatut": "En tant que « sous-intrigue optionnelle ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 70 l.39-41"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le cadavre parle",
+      "statut": "optionnel",
+      "preuveDuStatut": "En tant que « sous-intrigue optionnelle ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 71 l.19-31"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Porter le corps au temple de Sigmar",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S'ils le souhaitent, les Personnages peuvent les aider dans leur triste devoir »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 71 l.7",
+        "MSRC 71 l.47-55"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Moment de l'embarquement.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSRC 69 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Qui dort où : les couchettes manquent.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 69 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "L'éclat de la pierre, souvenir d'une version ancienne.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 69 l.61-69"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Si tous les moines survivent, l'un meurt de ses blessures.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 71 l.9-15"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Les silhouettes louches du trajet.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 71 l.49-51"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Un Point de Péché en moins pour qui porte le corps.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 71 l.7"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le ruban : « Ainsi périssent ceux qui contrarient le Seigneur des tombes ».",
+      "ref": [
+        "MSRC 70 l.41"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Des traces de Dhar et de Shyish sur le corps.",
+      "ref": [
+        "MSRC 71 l.39"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Hans Gräber, novice chassé du monastère par le père Marcus, se venge.",
+      "ref": [
+        "MSRC 68 l.9",
+        "MSRC 68 l.17-27"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Gräber a trouvé et réanimé les charognards dans les Montagnes Grises.",
+      "ref": [
+        "MSRC 70 l.45-53"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Le spectacle tient en trois sorts : Réanimation, Murmures, Vortex d'âmes.",
+      "ref": [
+        "MSRC 71 l.35"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Le père Marcus va parler au Grand Théogoniste de l'Hérésie sigmarite.",
+      "ref": [
+        "MSRC 68 l.7",
+        "MSRC 69 l.57"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Trois charognards piquent sur les moines.",
+      "condition": "par une belle journée, à une journée et demie de toute ville",
+      "ref": [
+        "MSRC 70 l.5-15"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Une pierre et son ruban tombent sur le pont.",
+      "condition": "environ une heure après la mort du père Marcus",
+      "ref": [
+        "MSRC 70 l.41"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le corps se lève et parle.",
+      "condition": "quand les moines quittent les quais d'Altdorf",
+      "ref": [
+        "MSRC 71 l.23-27"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Père Marcus",
+      "role": "érudit de l'Ordre de l'Enclume",
+      "motivation": "l'unité du culte",
+      "ref": [
+        "MSRC 69 l.15-29"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Frère Martin et frère Rolf",
+      "role": "novices et gardes",
+      "motivation": "servir leur maître",
+      "ref": [
+        "MSRC 69 l.37-53"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hans Gräber, le Seigneur des tombes",
+      "role": "nécromancien qui reste caché",
+      "motivation": "que son nom fasse peur",
+      "ref": [
+        "MSRC 68 l.17-27"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Le novice du temple et le secrétaire",
+      "role": "ceux qui reçoivent et qui notent",
+      "motivation": "l'enquête du Grand Théogoniste",
+      "ref": [
+        "MSRC 71 l.53"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Un coin calme du Reik.",
+      "ref": [
+        "MSRC 70 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le temple de Sigmar d'Altdorf.",
+      "ref": [
+        "MSRC 71 l.47-55"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Le message du ruban.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSRC 70 l.41"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Le discours du mort.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSRC 71 l.27"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Savoir qui est le père Marcus.",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSRC 69 l.35"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Identifier les charognards.",
+      "competence": "Savoir (Nécromancie)",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "MSRC 70 l.11"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Ne pas tomber par-dessus bord.",
+      "competence": "Agilité",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSRC 70 l.13"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Mener la barge à la rive.",
+      "competence": "Navigation",
+      "difficulte": "Complexe (–10), six Rounds",
+      "ref": [
+        "MSRC 70 l.35"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Attraper la pierre au vol.",
+      "competence": "Dextérité",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSRC 70 l.41"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Résister au spectacle.",
+      "competence": "Peur 2",
+      "difficulte": "non dite",
+      "ref": [
+        "MSRC 71 l.25"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Trois charognards.",
+      "ref": [
+        "MSRC 70 l.13-29"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "25 PX pour qui coupe court au spectacle, 15 par charognard détruit, 10 pour avoir parlé au père Marcus et de l'hérésie, 10 pour avoir porté le corps.",
+      "ref": [
+        "MSRC 72 l.7-10"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le groupe connaît le nom du Seigneur des tombes.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSRC 71 l.39",
+        "MSRC 71 l.43"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

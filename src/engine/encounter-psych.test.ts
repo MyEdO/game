@@ -6,6 +6,7 @@ import { ciblePsy } from './psych/ciblage';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /** Un état psy de fixture qui accorde l'Immunité à la Psychologie (`psychImmune`), comme la Frénésie (LDB 21 l.33). */
 const cat = catalogueDeTest({
@@ -14,9 +15,9 @@ const cat = catalogueDeTest({
 });
 
 const hero = (opts: Partial<Combatant>): Combatant =>
-  ({ id: 'h', name: 'H', camp: 'groupe', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts } as unknown as Combatant);
+  (combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts }));
 const npc = (id: string, opts: Partial<Combatant>): Combatant =>
-  ({ id, name: id, camp: 'neutre', size: 'moyenne', groups: [], ...opts } as unknown as Combatant);
+  (combattantDeTest({ id, label: id, camp: 'neutre', size: 'moyenne', groups: [], ...opts }));
 
 describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (Peur/Terreur = combat seulement)', () => {
   it('rencontrer un PNJ ÉNORME (Terreur de Taille) → AUCUN Test hors combat', () => {

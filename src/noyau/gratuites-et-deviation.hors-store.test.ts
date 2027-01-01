@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { avanceEtapeCascade, type ChoisitCle, tirerLesLocalisations } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
@@ -17,6 +17,8 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -38,8 +40,8 @@ function monte() {
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
   H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
-  H.wounds = blessuresDeBase(60, 60, H);
-  H.items = [harnois()];
+  poserLesBlessures(H, blessuresDeBase(60, 60, H));
+  poserLInventaire(H, [harnois()]);
   H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
   projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
   E.pos = { x: 11, y: 10 }; E.size = 'enorme';

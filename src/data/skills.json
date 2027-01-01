@@ -3,6 +3,7 @@
     "id": "art",
     "type": "skills",
     "label": "Art",
+    "icon": "objet/pinceau",
     "characteristic": "dexterite",
     "acces": "base",
     "specs": [
@@ -166,6 +167,7 @@
     "type": "skills",
     "sollicitation": "appuis",
     "label": "Athlétisme",
+    "icon": "voyage/a-pied",
     "characteristic": "agilite",
     "acces": "base",
     "specs": [],
@@ -193,6 +195,7 @@
     "id": "calme",
     "type": "skills",
     "label": "Calme",
+    "icon": "ressource/determination",
     "characteristic": "force-mentale",
     "acces": "base",
     "specs": [],
@@ -220,6 +223,7 @@
     "type": "skills",
     "sollicitation": "attrait",
     "label": "Charme",
+    "icon": "objet/joyau",
     "characteristic": "sociabilite",
     "acces": "base",
     "combatSubstitute": {
@@ -288,6 +292,7 @@
     "id": "chevaucher",
     "type": "skills",
     "label": "Chevaucher",
+    "icon": "voyage/en-selle",
     "characteristic": "agilite",
     "acces": "base",
     "senses": [
@@ -486,6 +491,7 @@
     "id": "commandement",
     "type": "skills",
     "label": "Commandement",
+    "icon": "action/commander",
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
@@ -512,6 +518,7 @@
     "id": "conduite-d-attelage",
     "type": "skills",
     "label": "Conduite d'attelage",
+    "icon": "voyage/diligence",
     "characteristic": "agilite",
     "acces": "base",
     "specs": [],
@@ -533,6 +540,7 @@
     "id": "corps-a-corps",
     "type": "skills",
     "label": "Corps à corps",
+    "icon": "objet/arme",
     "characteristic": "capacite-de-combat",
     "acces": "base",
     "senses": [
@@ -566,6 +574,7 @@
     "id": "crochetage",
     "type": "skills",
     "label": "Crochetage",
+    "icon": "objet/crochetage",
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
@@ -596,6 +605,7 @@
     "id": "discretion",
     "type": "skills",
     "label": "Discrétion",
+    "icon": "scenario/embuscade",
     "characteristic": "agilite",
     "acces": "base",
     "specs": [
@@ -651,6 +661,7 @@
     "id": "divertissement",
     "type": "skills",
     "label": "Divertissement",
+    "icon": "scenario/opera",
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [
@@ -858,6 +869,7 @@
     "id": "dressage",
     "type": "skills",
     "label": "Dressage",
+    "icon": "voyage/dresse",
     "characteristic": "intelligence",
     "acces": "avancee",
     "combatSubstitute": {
@@ -1077,6 +1089,7 @@
     "id": "emprise-sur-les-animaux",
     "type": "skills",
     "label": "Emprise sur les animaux",
+    "icon": "objet/sifflet",
     "characteristic": "force-mentale",
     "acces": "base",
     "specs": [],
@@ -1104,6 +1117,7 @@
     "type": "skills",
     "sollicitation": "priseDouble",
     "label": "Escalade",
+    "icon": "objet/grappin",
     "characteristic": "force",
     "acces": "base",
     "specs": [],
@@ -1131,6 +1145,7 @@
     "id": "escamotage",
     "type": "skills",
     "label": "Escamotage",
+    "icon": "objet/main",
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
@@ -1158,6 +1173,7 @@
     "type": "skills",
     "sollicitation": "appuisIndispensables",
     "label": "Esquive",
+    "icon": "action/roulade",
     "characteristic": "agilite",
     "acces": "base",
     "senses": [
@@ -1192,6 +1208,7 @@
     "id": "evaluation",
     "type": "skills",
     "label": "Évaluation",
+    "icon": "interface/balance",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
@@ -1218,6 +1235,7 @@
     "id": "focalisation",
     "type": "skills",
     "label": "Focalisation",
+    "icon": "drapeau/focalisation",
     "characteristic": "force-mentale",
     "acces": "avancee",
     "specsSource": "winds",
@@ -1245,6 +1263,7 @@
     "id": "hypnotisme",
     "type": "skills",
     "label": "Hypnotisme",
+    "icon": "objet/pendule",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
@@ -1271,6 +1290,7 @@
     "id": "guerison",
     "type": "skills",
     "label": "Guérison",
+    "icon": "journal/soin",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
@@ -1298,6 +1318,7 @@
     "type": "skills",
     "sollicitation": "menace",
     "label": "Intimidation",
+    "icon": "drapeau/hostilite",
     "characteristic": "force",
     "acces": "base",
     "altChar": {
@@ -1380,6 +1401,7 @@
     "id": "intuition",
     "type": "skills",
     "label": "Intuition",
+    "icon": "interface/oeil",
     "characteristic": "initiative",
     "acces": "base",
     "combatAdvantage": {
@@ -1437,6 +1459,7 @@
     "type": "skills",
     "sollicitation": "parole",
     "label": "Langue",
+    "icon": "journal/dialogue",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [
@@ -1626,7 +1649,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 81,
-          "note": "ADE3 70 l.41"
+          "note": "ADE3 70 l.39"
         },
         "pool": false
       },
@@ -1636,7 +1659,7 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 81,
-          "note": "ADE3 70 l.41"
+          "note": "ADE3 70 l.39"
         },
         "pool": false
       },
@@ -1725,6 +1748,16 @@
           "note": "EDOC 076 l.27"
         },
         "pool": false
+      },
+      {
+        "id": "strigany",
+        "label": "Strigany",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 49,
+          "note": "MSRC 36 l.402"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -1788,6 +1821,7 @@
     "id": "marchandage",
     "type": "skills",
     "label": "Marchandage",
+    "icon": "marchand/marche-conclu",
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
@@ -1814,6 +1848,7 @@
     "id": "metier",
     "type": "skills",
     "label": "Métier",
+    "icon": "objet/marteau",
     "characteristic": "dexterite",
     "acces": "avancee",
     "altChar": {
@@ -2329,6 +2364,16 @@
           "page": 32,
           "note": "ADE I 15 l.238"
         }
+      },
+      {
+        "id": "taxidermiste",
+        "label": "Taxidermiste",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 110,
+          "note": "MSR 69 l.75"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2355,6 +2400,7 @@
     "id": "musicien",
     "type": "skills",
     "label": "Musicien",
+    "icon": "objet/luth",
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [
@@ -2511,6 +2557,7 @@
     "id": "natation",
     "type": "skills",
     "label": "Natation",
+    "icon": "nautique/natation",
     "characteristic": "force",
     "acces": "avancee",
     "specs": [],
@@ -2538,6 +2585,7 @@
     "id": "orientation",
     "type": "skills",
     "label": "Orientation",
+    "icon": "voyage/boussole",
     "characteristic": "initiative",
     "acces": "base",
     "specs": [],
@@ -2564,6 +2612,7 @@
     "id": "pari",
     "type": "skills",
     "label": "Pari",
+    "icon": "navigation/des",
     "characteristic": "intelligence",
     "acces": "base",
     "specs": [],
@@ -2590,6 +2639,7 @@
     "id": "perception",
     "type": "skills",
     "label": "Perception",
+    "icon": "objet/longue-vue",
     "characteristic": "initiative",
     "acces": "base",
     "senses": [
@@ -2621,6 +2671,7 @@
     "id": "piegeage",
     "type": "skills",
     "label": "Piégeage",
+    "icon": "objet/piege",
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],
@@ -2647,6 +2698,7 @@
     "id": "pistage",
     "type": "skills",
     "label": "Pistage",
+    "icon": "objet/bottes",
     "characteristic": "initiative",
     "acces": "avancee",
     "senses": [
@@ -2676,6 +2728,7 @@
     "id": "priere",
     "type": "skills",
     "label": "Prière",
+    "icon": "objet/reliquaire",
     "characteristic": "sociabilite",
     "acces": "avancee",
     "combatAdvantage": {
@@ -2732,6 +2785,7 @@
     "id": "projectiles",
     "type": "skills",
     "label": "Projectiles",
+    "icon": "objet/arbalete",
     "characteristic": "capacite-de-tir",
     "acces": "avancee",
     "senses": [
@@ -2765,6 +2819,7 @@
     "id": "ragot",
     "type": "skills",
     "label": "Ragot",
+    "icon": "repos/chope",
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
@@ -2791,6 +2846,7 @@
     "id": "ramer",
     "type": "skills",
     "label": "Ramer",
+    "icon": "nautique/equipage",
     "characteristic": "force",
     "acces": "base",
     "specs": [],
@@ -2817,6 +2873,7 @@
     "id": "recherche",
     "type": "skills",
     "label": "Recherche",
+    "icon": "interface/rechercher",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
@@ -2843,6 +2900,7 @@
     "id": "representation",
     "type": "skills",
     "label": "Représentation",
+    "icon": "objet/masque",
     "characteristic": "agilite",
     "acces": "avancee",
     "specs": [
@@ -2979,6 +3037,7 @@
     "id": "resistance",
     "type": "skills",
     "label": "Résistance",
+    "icon": "melee/poing",
     "characteristic": "endurance",
     "acces": "base",
     "specs": [],
@@ -3009,6 +3068,7 @@
     "id": "resistance-a-l-alcool",
     "type": "skills",
     "label": "Résistance à l'alcool",
+    "icon": "objet/tonneau",
     "characteristic": "endurance",
     "acces": "base",
     "specs": [],
@@ -3035,6 +3095,7 @@
     "id": "savoir",
     "type": "skills",
     "label": "Savoir",
+    "icon": "navigation/compendium",
     "characteristic": "intelligence",
     "acces": "avancee",
     "combatAdvantage": {
@@ -3456,15 +3517,6 @@
         }
       },
       {
-        "id": "region",
-        "label": "Région",
-        "source": {
-          "book": "livre-de-base",
-          "page": 52,
-          "note": "LDB 08 l.140"
-        }
-      },
-      {
         "id": "reikland",
         "label": "Reikland",
         "source": {
@@ -3582,16 +3634,6 @@
         }
       },
       {
-        "id": "local",
-        "label": "Local",
-        "source": {
-          "book": "middenheim",
-          "page": 72,
-          "note": "MCLB 20 l.107"
-        },
-        "pool": false
-      },
-      {
         "id": "tzeentch",
         "label": "Tzeentch",
         "source": {
@@ -3624,7 +3666,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 70,
-          "note": "ZI 33 l.51"
+          "note": "ZI 33 l.49"
         },
         "pool": false
       },
@@ -4033,6 +4075,33 @@
         "pool": false
       },
       {
+        "id": "altdorf",
+        "label": "Altdorf",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
+      },
+      {
+        "id": "ubersreik",
+        "label": "Ubersreik",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.206"
+        }
+      },
+      {
+        "id": "vorbergland",
+        "label": "Vorbergland",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.206"
+        }
+      },
+      {
         "id": "poignarder",
         "label": "Poignarder",
         "source": {
@@ -4061,6 +4130,63 @@
           "note": "EDSH 06 l.83"
         },
         "pool": false
+      },
+      {
+        "id": "musique",
+        "label": "Musique",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 104,
+          "note": "MSR 66 l.65"
+        },
+        "pool": false
+      }
+    ],
+    "groupesDeSpecs": [
+      {
+        "id": "region",
+        "label": "Région",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        },
+        "alsoIn": [
+          {
+            "book": "middenheim",
+            "page": 72,
+            "note": "MCLB 20 l.107",
+            "quote": "Savoir (Local)"
+          }
+        ],
+        "membres": [
+          "altdorf",
+          "bylorak",
+          "cote-des-vampires",
+          "drakenhof",
+          "drakwald",
+          "empire",
+          "le-moot",
+          "lustrie",
+          "middenheim",
+          "middenland",
+          "montagnes-du-bord-du-monde",
+          "nehekhara",
+          "nordland",
+          "norsca",
+          "ostermark",
+          "ostland",
+          "principautes-frontalieres",
+          "reikland",
+          "skeggi",
+          "stirland",
+          "sylvanie",
+          "tilee",
+          "ubersreik",
+          "voies-fluviales",
+          "vorbergland",
+          "wasteland"
+        ]
       }
     ],
     "descRef": {
@@ -4114,6 +4240,7 @@
     "id": "signes-secrets",
     "type": "skills",
     "label": "Signes secrets",
+    "icon": "objet/craie",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [
@@ -4206,23 +4333,6 @@
           "page": 130,
           "note": "LDB 09 l.502"
         }
-      },
-      {
-        "id": "guilde",
-        "label": "Guilde",
-        "source": {
-          "book": "livre-de-base",
-          "page": 54,
-          "note": "LDB 08 l.252"
-        },
-        "alsoIn": [
-          {
-            "book": "livre-de-base",
-            "page": 130,
-            "note": "LDB 09 l.502",
-            "quote": "Guildes (au choix)"
-          }
-        ]
       },
       {
         "id": "rodeur",
@@ -4368,6 +4478,197 @@
           "page": 60,
           "note": "DPG 20 l.247"
         }
+      },
+      {
+        "id": "guilde-des-alchimistes-ordinaires",
+        "label": "Guilde des Alchimistes ordinaires",
+        "source": {
+          "book": "altdorf-couronne-de-l-empire",
+          "page": 156,
+          "note": "ACE 55 l.105"
+        }
+      },
+      {
+        "id": "guilde-des-apothicaires",
+        "label": "Guilde des Apothicaires",
+        "source": {
+          "book": "middenheim",
+          "page": 83,
+          "note": "MCLB 24 l.37"
+        }
+      },
+      {
+        "id": "guilde-des-bateliers",
+        "label": "Guilde des Bateliers",
+        "source": {
+          "book": "aventures-a-ubersreik-2",
+          "page": 101,
+          "note": "AU2 59 l.7"
+        }
+      },
+      {
+        "id": "guilde-des-cartographes-imperiaux",
+        "label": "Guilde des Cartographes impériaux",
+        "source": {
+          "book": "altdorf-couronne-de-l-empire",
+          "page": 170,
+          "note": "ACE 59 l.7"
+        }
+      },
+      {
+        "id": "guilde-des-charpentiers",
+        "label": "Guilde des Charpentiers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.148"
+        }
+      },
+      {
+        "id": "guilde-des-charretiers",
+        "label": "Guilde des Charretiers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 123,
+          "note": "EDO 75 l.99"
+        }
+      },
+      {
+        "id": "guilde-des-conducteurs",
+        "label": "Guilde des Conducteurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.133"
+        }
+      },
+      {
+        "id": "guilde-des-debardeurs",
+        "label": "Guilde des Débardeurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 124,
+          "note": "EDO 75 l.122"
+        }
+      },
+      {
+        "id": "guilde-des-ferronniers",
+        "label": "Guilde des Ferronniers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.157"
+        }
+      },
+      {
+        "id": "guilde-des-ingenieurs-nains",
+        "label": "Guilde des Ingénieurs nains",
+        "source": {
+          "book": "middenheim",
+          "page": 103,
+          "note": "MCLB 30 l.19"
+        }
+      },
+      {
+        "id": "guilde-des-joaillers",
+        "label": "Guilde des Joaillers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 135,
+          "note": "EDO 75 l.408"
+        }
+      },
+      {
+        "id": "guilde-des-legislateurs",
+        "label": "Guilde des Législateurs",
+        "source": {
+          "book": "middenheim",
+          "page": 37,
+          "note": "MCLB 09 l.106"
+        }
+      },
+      {
+        "id": "guilde-des-macons",
+        "label": "Guilde des Maçons",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 126,
+          "note": "EDO 75 l.166"
+        }
+      },
+      {
+        "id": "guilde-des-marchands",
+        "label": "Guilde des Marchands",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 128,
+          "note": "EDO 75 l.244"
+        }
+      },
+      {
+        "id": "guilde-des-medecins",
+        "label": "Guilde des Médecins",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 135,
+          "note": "EDO 75 l.428"
+        }
+      },
+      {
+        "id": "guilde-des-restaurateurs",
+        "label": "Guilde des Restaurateurs",
+        "source": {
+          "book": "middenheim",
+          "page": 61,
+          "note": "MCLB 17 l.25"
+        }
+      },
+      {
+        "id": "guilde-des-tisserands-et-des-tailleurs",
+        "label": "Guilde des Tisserands et des Tailleurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 136,
+          "note": "EDO 75 l.437"
+        }
+      }
+    ],
+    "groupesDeSpecs": [
+      {
+        "id": "guilde",
+        "label": "Guilde",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        },
+        "alsoIn": [
+          {
+            "book": "livre-de-base",
+            "page": 54,
+            "note": "LDB 08 l.252"
+          }
+        ],
+        "membres": [
+          "guilde-des-alchimistes-ordinaires",
+          "guilde-des-apothicaires",
+          "guilde-des-bateliers",
+          "guilde-des-cartographes-imperiaux",
+          "guilde-des-charpentiers",
+          "guilde-des-charretiers",
+          "guilde-des-conducteurs",
+          "guilde-des-debardeurs",
+          "guilde-des-ferronniers",
+          "guilde-des-ingenieurs-nains",
+          "guilde-des-joaillers",
+          "guilde-des-legislateurs",
+          "guilde-des-macons",
+          "guilde-des-marchands",
+          "guilde-des-medecins",
+          "guilde-des-restaurateurs",
+          "guilde-des-tisserands-et-des-tailleurs",
+          "mineur"
+        ]
       }
     ],
     "descRef": {
@@ -4394,6 +4695,7 @@
     "id": "soin-aux-animaux",
     "type": "skills",
     "label": "Soin aux animaux",
+    "icon": "voyage/fer-a-cheval",
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
@@ -4420,6 +4722,7 @@
     "id": "subornation",
     "type": "skills",
     "label": "Subornation",
+    "icon": "ressource/bourse",
     "characteristic": "sociabilite",
     "acces": "base",
     "specs": [],
@@ -4454,6 +4757,7 @@
     "id": "survie-en-exterieur",
     "type": "skills",
     "label": "Survie en extérieur",
+    "icon": "repos/campement",
     "characteristic": "intelligence",
     "acces": "base",
     "combatAdvantage": {
@@ -4510,6 +4814,7 @@
     "id": "voile",
     "type": "skills",
     "label": "Voile",
+    "icon": "voyage/navire-a-voile",
     "characteristic": "agilite",
     "acces": "avancee",
     "specs": [
@@ -4857,6 +5162,7 @@
     "id": "augure",
     "type": "skills",
     "label": "Augure",
+    "icon": "objet/cristal",
     "characteristic": "intelligence",
     "acces": "avancee",
     "descRef": {
@@ -4889,6 +5195,7 @@
     "id": "psychometrie",
     "type": "skills",
     "label": "Psychométrie",
+    "icon": "objet/anneau",
     "characteristic": "intelligence",
     "acces": "avancee",
     "descRef": {
@@ -4936,6 +5243,7 @@
     "id": "forgeage-de-runes",
     "type": "skills",
     "label": "Forgeage de runes",
+    "icon": "magie/rune",
     "characteristic": "dexterite",
     "acces": "avancee",
     "specs": [],

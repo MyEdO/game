@@ -12,15 +12,16 @@ import {
   dissiperLesPrieres,
   sortsQueDissipe,
 } from '../../engine/dispel';
-import { ouvrirAuSlotLibre, pushStep } from '../cascade';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
+import { pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import { crochetDuProjectile } from './sortSurCible';
 import { perdreDesBlessures, subirUneBlessureCritique } from './critiquesDuCoup';
 import { porterUneTouche } from './toucheSansJet';
 import { instantaneAvantLeCoup } from './critique';
 import { leverLeSort } from './etapes';
+import { etapeDeDissipation } from './etapesDuMage';
 import { renvoyerLInvoque } from '../summonFlow';
-import { etapeDeDissipation } from './incantation';
 import { forcerLaRemontee } from '../plongee';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';
@@ -30,7 +31,7 @@ import { quitterSonAppui } from '../combatPlacement';
 import { revealPurpose } from '../effets/journal';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
-import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
+import { jouerLesFinsDEffet, routeTriggeredTest } from './testsSubis';
 
 /** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle, ou avant le coup qui l'inflige (`coupDeLaPerte`) ; celle d'une touche, `porterUneTouche` ;
  *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 45 l.15 */

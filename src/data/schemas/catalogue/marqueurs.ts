@@ -6,8 +6,11 @@ import { entreeDe, type Catalogue, type CleDeListe } from './catalogue';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { IdsParEspace } from '../_ids.generated';
 import { porteLeChampMarqueur } from '../grammaire/cle-d-espace';
-import { sourceDeLieux } from '../grammaire/sourcesDeSpecs';
+import { competenceDeLaSource, sourceDeLieux } from '../grammaire/sourcesDeSpecs';
 import { espaceDe, type TYPES, type TypeEntite } from '../grammaire/ref';
+import type { RefASpecialisation } from '../grammaire/ref';
+import { garanti } from '../../../lib/garanti';
+import type { GroupeDeSpecs } from '../grammaire/valeurs/specs';
 
 /** Un marqueur que le def de `T` déclare : une clé `<espace>?<marqueur>` de l'index généré (`IdsParEspace`). */
 export type MarqueurDe<T extends TypeEntite> = keyof IdsParEspace extends infer K
@@ -47,6 +50,21 @@ export const admiseSansSpecialisation = (type: TypeEntite, id: string, cat: Cata
 /** L'entrée `id` de `type` sous `cat` tire-t-elle sa spécialisation d'une source de lieux de la carte du monde, que le jeu
  *  pose à la naissance de l'objet (`SourceDeLieux`, `grammaire/sourcesDeSpecs.ts`) ? EDOC 053 l.35 ; MDG 80 l.27 */
 export const specPoseeEnJeu = (type: TypeEntite, id: string, cat: Catalogue): boolean => sourceDeLieux(entreeDuType(type, id, cat)?.specsSource);
+
+/** Les groupes de spécialisations que l'entrée `id` de `type` sous `cat` laisse à choisir : les siens, ou ceux de la
+ *  Compétence dont sa `specsSource` tire la liste. LDB 08 l.140 ; LDB 09 l.502 ; LDB 10 l.739 */
+export function groupesDeSpecsDe(type: TypeEntite, id: string, cat: Catalogue): readonly GroupeDeSpecs[] {
+  const source = type === 'talent' ? entreeDe('talents', id, cat)?.specsSource : undefined;
+  const competence = type === 'skill' ? id : source && competenceDeLaSource(source);
+  return (competence === undefined ? undefined : entreeDe('skills', competence, cat)?.groupesDeSpecs) ?? [];
+}
+
+/** Le groupe `groupe` des spécialisations de l'entrée `id` (`groupesDeSpecsDe`). LDB 08 l.140 ; LDB 09 l.502 */
+export const groupeDeSpecs = (dataset: 'skills' | 'talents', id: string, groupe: string, cat: Catalogue): GroupeDeSpecs =>
+  garanti(groupesDeSpecsDe(dataset === 'skills' ? 'skill' : 'talent', id, cat).find((g) => g.id === groupe), groupe, `groupe de spécialisations de ${id}`);
+
+/** Le groupe où choisit l'emplacement `ref`, s'il en nomme un. LDB 08 l.140 */
+export const groupeDuChoix = ({ choix }: Pick<RefASpecialisation, 'choix'>): string | undefined => (typeof choix === 'object' && 'groupe' in choix ? choix.groupe : undefined);
 
 /**
  * Ce que la valeur d'un champ que la def d'une entrée DÉCLARE par un marqueur a pour FORME : un Indice s'écrit en

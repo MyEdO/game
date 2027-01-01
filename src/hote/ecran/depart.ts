@@ -2,7 +2,7 @@ import { jourImperial, argentEnMots, toBrass, humanizeRefus } from '../../noyau/
 import type { Catalogue, DepartEnVue, PreparatifEnVue } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { compteEnLettres, deElide, t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { ligne, puce, boutonDeGeste, entite } from '../elements';
 import type { Element, Entite } from '../elements';
 import { libelleDuMode } from './carte';

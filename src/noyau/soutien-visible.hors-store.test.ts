@@ -4,13 +4,13 @@ import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { refLabel } from '../data';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -23,13 +23,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * valeur soutenue, et l'allègement de Difficulté (`FlowTest.easierIf`) POSE la raison qui l'a permis.
  * Sans ces champs, la modale n'a rien à afficher : c'est ici que le trou d'affichage se ferme.
  */
-const skilled = (id: string, pos: { x: number; y: number } | undefined, skillId = 'perception', advances = 1, chars: Partial<Record<string, number>> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp: 'groupe', pos,
+const skilled = (id: string, pos: { x: number; y: number } | undefined, skillId = 'perception', advances = 1, chars: Partial<Record<string, number>> = {}): Combatant => (combattantDeTest({
+  id, label: id, camp: 'groupe', pos,
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: skillId, characteristic: 'agilite', advances }], talents: [], weapons: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-}) as unknown as Combatant);
+}));
 
 const battleOf = (combatants: Combatant[], turn = 0) => ({ combatants, order: combatants.map((c) => c.id), turn, round: 1, log: [], acted: false, action: null, movementUsed: 0, over: null } as never);
 

@@ -4,10 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
-import { stacks } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -18,18 +19,19 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
-import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const FAROUCHE = {
   id: 'farouche-de-test', type: 'traits', label: 'Farouche', source: sourceDuCoeur('4e'),
   effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } } }],
 };
 const LAME = { uid: 'lame', id: 'lame', label: 'Lame', type: 'melee', damage: 0, qualities: [] } as unknown as Weapon;
-const coup = (woundsLost: number): AttackResult => ({
-  hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost ? woundsLost + 5 : 1, woundsLost,
+const coup = (woundsLost: number): AttackResult => (naitreLaTouche({
+  attackerRoll: 21, netSL: 1, location: 'corps', damage: woundsLost ? woundsLost + 5 : 1, woundsLost,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   function duel() {

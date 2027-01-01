@@ -6,7 +6,8 @@
  * - `tete` : la tête d'une race de rendu, dont l'`id` est celui de cette race (`raceAppearance.json`, #3113) ;
  *   aucune autre ligne ne porte un id de race ; son dessin `svg`, au repère de la tête, et le `sommet`, ordonnée du haut
  *   de son dessin, entre le haut du repère et le centre du visage (#6432) ; `svgFeminin`, son dessin sur une femme ; `visages` et `visagesFeminins`, d'autres dessins de l'un et de l'autre ; `visagesDeFace`, son
- *   dessin vu de face, pour une tête dessinée de profil.
+ *   dessin vu de face, pour une tête dessinée de profil ; un dessin vu de face marque son visage tracé par tracé, `data-visage` à
+ *   `oeil`, `pupille`, `sourcil` ou `bouche`, que joue le studio d'animation (`hotes/kit/animation/`, #7981).
  * - `corps` (#6433) : le corps d'une espèce sans base humanoïde, que nomme `planDeBestiaire.corps` ; son dessin `svg`,
  *   au repère `-50 -130 100 150` de la figurine qu'il ne déborde pas, le `pointDeTete` où se tient sa tête dans ce
  *   repère, et le `sommet`, ordonnée du haut de son dessin, entre le haut du repère et le point de tête.
@@ -17,7 +18,8 @@
  *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`) ;
  *   une seule tenue au plus est `parDefaut`, celle du pion d'un humanoïde sans tenue (#6455) ; son `masque` nomme les pièces
  *   que ne porte pas qui a cette tenue, quoi qui les apporte, sa tenue ou un objet (#6455).
- * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
+ * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef, et la partie du corps où
+ *   s'y dessine une arme rangée (`armeRangee`, #6063).
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456). Son pion (#6455) : ses `dessins`, un par partie
@@ -56,8 +58,10 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { nommerChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
+import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
+import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
@@ -108,8 +112,9 @@ const LIBELLES_DE_CATEGORIE = {
   accessoire: 'Accessoire',
 } as const;
 
-/** Catégorie d'une pièce de garde-robe. */
-export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
+/** La nature d'une ligne, et la catégorie d'une pièce, avec leurs libellés. */
+export const natureDeGardeRobeSchema = enumNomme(LIBELLES_DE_KIND);
+export const categorieDePieceSchema = enumNomme(LIBELLES_DE_CATEGORIE);
 
 /**
  * Clés de CHARGE par `kind` (`espace.chargeParDiscriminant`) — la déclaration dont `refusDeCharge`
@@ -120,7 +125,7 @@ const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
-  emplacement: ['couvreChef'],
+  emplacement: ['couvreChef', 'armeRangee'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'carquois', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
@@ -236,10 +241,11 @@ const doc = document(
   'garde-robe',
   famille,
   {
-    kind: enumNomme(LIBELLES_DE_KIND),
-    categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
+    kind: natureDeGardeRobeSchema,
+    categorie: categorieDePieceSchema.optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
     couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
+    armeRangee: enumNomme({ dos: 'Au dos', gauche: 'À la ceinture, à gauche', droite: 'À la ceinture, à droite' }).optional(),
     piece: ref('gardeRobe', undefined, 'piece').optional(),
     localisations: z.array(hitLocationSchema).min(1).optional(),
     carrieres: refs('career', { min: 1 }).optional(),
@@ -275,7 +281,7 @@ const doc = document(
     carquois: z.literal(true).optional(),
     cacheDuCorps: cacheDuCorpsSchema.optional(),
     facultative: z.literal(true).optional(),
-    manches: z.union([slotSchema, ref('material', undefined, 'couleur')]).optional(),
+    manches: z.union([slotSchema, nommerNoeud(ref('material', undefined, 'couleur'), { label: 'Couleur du nuancier' })]).optional(),
     coupeDesManches: coupeDesManchesSchema.optional(),
     mains: slotSchema.optional(),
     points: pointsSchema.optional(),
@@ -303,6 +309,7 @@ const doc = document(
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
     emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
     couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
+    armeRangee: { label: 'Arme rangée', hint: 'Où se dessine sur un pion l’arme rangée à cet emplacement ; absent, elle ne se voit pas' },
     piece: { label: 'Pièce', hint: 'La pièce dont la variante est une autre apparence' },
     localisations: { label: 'Localisations', hint: 'Localisations que couvre une pièce d’armure, revêtue par l’armure portée qui les couvre' },
     carrieres: { label: 'Carrières', hint: 'Carrières dont c’est la tenue' },
@@ -374,14 +381,8 @@ const doc = document(
     empoigne: { label: 'Empoigné', hint: 'La main tient le bouclier et ne tient rien d’autre ; absent, il est sanglé à l’avant-bras' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'vocabulaire-app-interne',
-        raison:
-          'garde-robe des éléments 3D, clés des têtes, coiffures, tenues, pièces portées et emblèmes (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : elle s’édite au fichier `src/data/garde-robe.json`',
-      },
-    },
-    edit: { none: 'vocabulaire d’art (têtes, coiffures, tenues, pièces portées, emblèmes), édité au fichier `src/data/garde-robe.json` — aucun écran ne l’écrit', dataset: 'gardeRobe' },
+    codex: { keys: ['gardeRobe'] },
+    edit: { dataset: 'gardeRobe' },
   },
   {
     espace: { discriminant: 'kind', chargeParDiscriminant, requisesParDiscriminant },
@@ -451,6 +452,8 @@ const doc = document(
               const refus = refusDeSvg(svg, REPERE_DE_LA_NATURE[nature]);
               if (refus) ctx.addIssue({ code: 'custom', path: [...chemin], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
             }
+            for (const [[champ, ...suite], svg] of dessinees) if (e.kind === 'tete' && e.sommet !== 0 && typeof svg === 'string' && (champ === 'visagesDeFace' || !e.visagesDeFace) && !/data-visage="(oeil|pupille)"/.test(svg))
+              ctx.addIssue({ code: 'custom', path: [champ, ...suite], message: `garde-robe : la tête « ${e.id} » ne marque pas ses yeux (\`data-visage="oeil"\` ou \`"pupille"\`), que joue le studio d’animation.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.tete !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.epaules !== undefined)

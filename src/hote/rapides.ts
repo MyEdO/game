@@ -38,7 +38,7 @@ export function listesDeGarnitures(etat: Jeu & Partial<CatalogueDeLaPartie>, her
     const groupe = groupes.get(cle) ?? choix(`${id}/${cle}`, libelle, [], 'liste');
     const autre = rangs.indexOf(g.id);
     groupe.valeurs.push({
-      ...garnir(heros, k, `${id}/${g.id}`, g.label, g.id, autre === k), refus: humanizeRefus(g.refus, cat), icone: g.def.icon,
+      ...garnir(heros, k, `${id}/${g.id}`, g.label, g.id, autre === k), refus: humanizeRefus(g.refus, cat), icone: g.icon,
       ...(g.sort ? { dessin: dessinDuSort(garanti(findSpellById(g.sort), g.sort, 'sort à ranger'), heros, cat) } : {}),
       detail: autre < 0 || autre === k ? null : t(surLaFiche ? 'ecran.rapide.deja' : 'ecran.rapide.echange', { n: autre + 1 }),
     });

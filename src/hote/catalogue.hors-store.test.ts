@@ -19,7 +19,7 @@ import {
 } from './catalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { jugementsDuPartage, partageDuDossier } from './partageSurDisque.testkit';
-import { jugementsPartages, partagerLesJugements } from './jugementsPartages';
+import { jugementsPartages, partagerLesJugements } from '../lib/jugementsPartages';
 
 afterEach(remettreLaBibliotheque);
 

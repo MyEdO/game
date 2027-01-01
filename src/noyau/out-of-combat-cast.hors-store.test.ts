@@ -10,6 +10,7 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationCourante, incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 import type { CascadeStep } from './pendings/cascade';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
@@ -51,7 +52,7 @@ describe('Incantation hors combat (couture D)', () => {
 
   it('Prêtre lance « Bénédiction de Guérison » sur un allié blessé hors combat → +1 PB, journalisé, sans combat', () => {
     const { priest, ally, party } = casterParty();
-    ally.wounds.current = ally.wounds.max - 3;
+    poserLesBlessures(ally, { ...ally.wounds, current: ally.wounds.max - 3 });
     banc.setState({ party });
 
     banc.getState().incanterLeSort(priest.id, 'benediction-de-guerison', ally.id);
@@ -115,7 +116,7 @@ describe('Incantation hors combat (couture D)', () => {
       const h = herosDeScenario(idsDeTest, qui);
       for (const id of ['priere', 'langue']) for (const s of h.skills.filter((x) => x.id === id)) s.advances = 60;
       h.spells = [...new Set([...(h.spells ?? []), sort])];
-      h.wounds.current = h.wounds.max - 3;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 3 });
       applyOps(h, [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
       banc.setState({ party: [h], battle: null });
       banc.getState().incanterLeSort(h.id, sort, h.id);

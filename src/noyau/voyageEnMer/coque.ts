@@ -1,10 +1,10 @@
+import { shipboardSouls } from '../registresDuBord';
 import { chargeDuNavireDeCampagne, nomDuNavire } from '../carriers';
 import { estLeNavireDeCampagne, garderLaCoque, lierLaCoqueDeCampagne, reserveDeLaCoque } from '../monde/coqueDeCampagne';
 import type { CombattantDeRencontreOuTrajet } from '../monde/coqueDeCampagne';
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import { porteursABord } from '../shipCrew';
-import { shipboardSouls } from '../registresDuBord';
+import { porteursABord } from '../conseilDeBord';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -13,8 +13,9 @@ import { vehicleCombatant } from '../../engine/vehicle';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { damageHull, healHull } from '../monde/shipDamage';
 import type { LotDeCoque } from '../monde/shipDamage';
-import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
-import { blessuresPosees } from '../../engine/characteristics';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
 import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../../engine/jauges';
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
@@ -76,10 +77,10 @@ export function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeD
  *  `finalizeBattle` sur `vessel.wounds` doit se propager à la coque de trajet, sinon le prochain
  *  `persistHullWounds` l'écraserait avec sa valeur PRÉ-combat périmée — c'est le bug caché du #296). */
 export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds'>, cat: Catalogue): void {
-  if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
+  if (vessel.wounds) poserLesBlessures(hull, blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat));
 }
 
-/** MDG 69 l.15, MDG 70 l.41, l.58-66 ; MSRC 30 l.13 ; DPG 30 l.117 ; SYL 09 l.137 */
+/** MDG 69 l.15, MDG 70 l.41, l.58-66 ; MSRC 30 l.13 ; DPG 30 l.117 ; SYL 09 l.135 */
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions' | 'jauges' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;

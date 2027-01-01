@@ -19,7 +19,7 @@
 // module de la clôture (#2073). Une étape passe par le contexte (`contexteDe`), qui porte des
 // QUESTIONS (`questionsDuTrain`) et des gestes NOMMÉS aux arguments validés — `commitDe` (des
 // FICHIERS, sous `--literal-pathspecs`),
-// `fusionner`, `abandonnerFusion`, `pousser`, `fetchOrigin` sous `tronc` (`gitPorte.mjs`), `npm` (un
+// `fusionner`, `abandonnerFusion`, `pousser`, `fetchOrigin` sous `tronc` (`git/ecriture.mjs`), `npm` (un
 // nom de script), `genCode` (les cibles de code), `coursesCi` (un sha), `coursesDeFile`, `parentsDe` (un
 // sha), `jobsEnEchec` (un id de course et son essai), `lirePr`, `ouvrirPr`, `demanderFusion` (un numéro et un sha), `lireTicket` et `commenter`
 // (un numéro de ticket) —, jamais la poignée du dépôt ni un argv libre. Ce fichier ne porte aucun
@@ -58,11 +58,13 @@ import { spawnSync } from 'node:child_process'
 import { appendFileSync, closeSync, existsSync, mkdirSync, readFileSync, writeSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  GitIndisponible, TRONC, abandonnerFusion, attributsDe, baseCommune, brancheDe, ceQuiChange, cheminsEnConflit, combienDe, commitDe, refusDeGit,
-  conclureFusionSansChemins, depotDe, TIMEOUT_DU_DISTANT_MS, TIMEOUT_READ_TREE_MS,
-  estAncetre, estShaComplet, etatDeLArbre, fetchOrigin, fusionner, indisponible, lireEnLot, origineDe, pousser, racineDe, rebaseEntame, reussi, shaDe,
-} from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, refusDeGit, indisponible, reussi } from '../guards/lib/git/verdict.mjs'
+import { TRONC, estShaComplet } from '../guards/lib/git/reperes.mjs'
+import { abandonnerFusion, commitDe, conclureFusionSansChemins, TIMEOUT_READ_TREE_MS, fetchOrigin, fusionner, pousser } from '../guards/lib/git/ecriture.mjs'
+import { attributsDe, cheminsEnConflit, etatDeLArbre, lireEnLot } from '../guards/lib/git/images.mjs'
+import { baseCommune, combienDe, estAncetre, shaDe } from '../guards/lib/git/histoire.mjs'
+import { brancheDe, depotDe, TIMEOUT_DU_DISTANT_MS, origineDe, racineDe, rebaseEntame } from '../guards/lib/gitPorte.mjs'
+import { ceQuiChange } from '../guards/lib/git/changements.mjs'
 import { BORNE_RAISON, DEPOT, lireTicket, poserCommentaire } from '../guards/lib/ticketsGh.mjs'
 import { coursesCi, jobsEnEchecDe } from '../guards/lib/coursesCi.mjs'
 import { filtresDePushDe } from '../gates/workflowsDuDepot.mjs'
@@ -656,7 +658,7 @@ export function contexteDe({ racine, branche, options, journaliser, fdLog, publi
     /**
      * Le TRONC distant, fetché puis relu — la seule porte d'`origin/main` des étapes qui doivent le
      * mesurer À CHAUD (`push`), donc le seul point d'injection en test.
-     * @returns {{disponible:true, sha:string|null}|import('../guards/lib/gitPorte.mjs').EchecGit}
+     * @returns {{disponible:true, sha:string|null}|import('../guards/lib/git/verdict.mjs').EchecGit}
      */
     tronc() {
       const vu = fetchOrigin(depot)

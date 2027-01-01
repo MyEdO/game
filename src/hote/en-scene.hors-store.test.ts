@@ -10,7 +10,7 @@ import { draineCascade } from '../noyau/cascade.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { registerScene, resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
+import { type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { applyEffects, relireLesConditionsDEtat } from '../noyau/effets/effets';
 import { originesDuGroupe } from '../noyau/origines';
@@ -27,7 +27,8 @@ import { joursParSemaine } from '../engine/clock';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { plateauEnVue, projeter } from './projection';
+import { plateauEnVue } from './figurinesEnVue';
+import { projeter } from './projection';
 import { composerLeJeu } from './catalogue';
 import { mondeEnVue } from '../noyau/carteEnVue';
 import { carteEnScene, lieuxVoisins } from './carteEnScene';
@@ -45,6 +46,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import type { Jeu } from '../noyau/index';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
 const [CITE, BOURG] = [regionDeTest('cite-en-scene'), regionDeTest('bourg-en-scene')];
@@ -272,7 +274,7 @@ describe('où mène l’objectif', () => {
     expect(preparatifsEnScene(banc.getState())!.besoins.filter((b) => b.id === 'gages')).toEqual([]);
   });
 
-  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 58 l.36 (MyEdO/game#7875)', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
     const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, groupeEnScene(s).bourse]; };

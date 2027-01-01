@@ -1,10 +1,13 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie, recoveredStacks } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { testStatePenalty, combatTestPenalty } from './porteeDUnTest';
+import { endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie } from './conditions';
+import { recoveredStacks } from './pionsDEtat';
 import { applyOps } from './ops';
 import type { Combatant } from './types';
-import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
@@ -15,7 +18,7 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
 }
 
 const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', name: 'C', camp: 'groupe', conditions: [], skills: [], characteristics: profilDeTest({ endurance: 90 }), wounds: blessuresDeBase(20), advantage: elanFixe(3), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+  (combattantDeTest({ id: 'c', label: 'C', camp: 'groupe', conditions: [], skills: [], characteristics: profilDeTest({ endurance: 90 }), wounds: blessuresDeBase(20), advantage: elanFixe(3), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }));
 
 describe('Finitions d\'États (LDB 16)', () => {
   it('subir un État quel qu\'il soit → perte de TOUT Avantage (l.15)', () => {

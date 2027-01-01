@@ -2,7 +2,7 @@
 
 ### <span id="page-113-0" data-folio="114"></span>**LA TOUR DE SORCELLERIE**
 
-C'est dans cette tour que dame Margritte mène toutes ses expériences dépravées. L'édifice est soutenu par des arcsboutants, et non seulement il ne possède pas de rez-de-chaussée, mais son étage le plus bas surplombe la haute lice.
+C'est dans cette tour que dame Margritte mène toutes ses expériences dépravées. L'édifice est soutenu par des arcs-boutants, et non seulement il ne possède pas de rez-de-chaussée, mais son étage le plus bas surplombe la haute lice.
 
 #### **60. La sall e des lentilles**
 

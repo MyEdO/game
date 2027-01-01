@@ -15,9 +15,14 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { mergeCreatureProfile } from './monde/resolveursDuNarratif';
-import { findCreatureById } from '../data';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /**
  * Trait Gardien éternel (Prédateur sanglant — Bestiaire de Middenheim, #19) : « si l'élémentaire incarné
@@ -32,13 +37,13 @@ import { sourceDeLaGraine } from './rollSeam';
 const GUARD_CREATURE = 'predateur-sanglant';
 const CANCEL_FLAG = 'ghur-source-securisee';
 
-const guardian = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const guardian = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id: 'gardien', label: 'Prédateur sanglant', camp: 'ennemis', creatureId: GUARD_CREATURE, porteurDeFiche: { ref: GUARD_CREATURE },
   characteristics: { 'capacite-de-combat': 56, 'capacite-de-tir': 0, force: 75, endurance: 62, initiative: 45, agilite: 49, dexterite: 15, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   wounds: blessuresDeBase(104, 0), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
-  traits: [{ id: 'gardien-eternel' }], weapons: [], armour: { corps: 0 }, pos: { x: 6, y: 6 }, dead: true,
+  traits: [{ id: 'gardien-eternel' }], weapons: [], pos: { x: 6, y: 6 }, dead: true,
   ...over,
-})) as unknown as Combatant;
+});
 
 const scene = (): Scene => ({ id: 's', name: 's', dimensions: { w: 16, h: 16 }, ambiance: 'exterieur', layers: [{ z: 0, tiles: new Array(16 * 16).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] } as unknown as Scene);
 const battle = (cs: Combatant[]): any => ({ combatants: cs, order: cs.map((c) => c.id), baseOrder: cs.map((c) => c.id), turn: 0, round: 1, log: [], zones: [], over: false });
@@ -197,7 +202,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
   };
 
   it('un preset de PNJ nommé revient avec SA fiche : son libellé et sa CC surchargée, pas la base', () => {
-    const preset = mergeCreatureProfile(findCreatureById(GUARD_CREATURE)!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
+    const preset = mergeCreatureProfile(entreeDe('creatures', GUARD_CREATURE, catalogueDuProcessus())!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
     const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 }, sourceDeLaGraine);
     expect(defunt.characteristics['capacite-de-combat']).toBe(99);
     const revenu = reconstitue(defunt);

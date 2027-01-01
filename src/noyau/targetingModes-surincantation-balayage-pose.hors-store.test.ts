@@ -8,11 +8,11 @@ import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.test
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode } from './targetingModes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { catalogueDeTest, REGLES_DE_MAGIE } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
@@ -25,7 +25,7 @@ const CAT = catalogueDeTest({
   'etats.json': ETATS_DU_COMBAT,
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: { book: 'livre-de-base', page: 1 } }],
   'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', famille: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
+    cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: { book: 'livre-de-base', page: 1 } }],
 });
 

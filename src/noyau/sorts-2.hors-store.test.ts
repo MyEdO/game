@@ -1,8 +1,11 @@
 /**
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Ghyran, Azyr, Ulgu, Shyish. VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 09 ; #6255
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { describe, expect, it } from 'vitest';
-import { absentDuMonde, COND, conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, stacks, tenuSansDefense } from '../engine/conditions';
+import { absentDuMonde } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, tenuSansDefense } from '../engine/porteeDUnTest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { engage } from '../engine/engagement';
@@ -31,13 +34,14 @@ import { optionsAdmises } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { invoque } from './sortJoue.testkit';
-import { emptyScene, leFeuBrule, type Scene } from './monde/scene';
+import { leFeuBrule, type Scene } from './monde/scene';
 import { tileFromKey, tileKey } from './monde/path';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 type Combat = ReturnType<typeof auCombat>;
 const RATE = 96;
@@ -96,14 +100,14 @@ describe('Ghyran, le Domaine de la Vie', () => {
   it.each([['l’ennemi qui résiste', E('c', 3), REUSSIT, false], ['l’ennemi qui rate', E('c', 3), RATE, true], ['l’allié, sans Test', E('c', 3, {}, 'groupe'), REUSSIT, true]] as const)('Transformation en arbre : %s (VDM 39 l.243)', (_, c, de, arbre) => {
     const { qui } = lancer(auCombat(c), 'transformation-en-arbre', { cible: 'c', de });
     const x = qui('c'), g = conditionGating(x, CAT);
-    expect([effectiveChar(x, 'endurance', CAT) === 70, !!g.noAction, g.movement === 'none', !!sansVoix(x, CAT), hasTrait(x.traits, 'inflammable', CAT)]).toEqual(Array(5).fill(arbre));
+    expect([effectiveChar(x, 'endurance', CAT) === 70, !!g.noAction, g.movement === 'none', !!sansVoix(x, CAT), hasTrait(x, 'inflammable', CAT)]).toEqual(Array(5).fill(arbre));
   });
 
   it('Transmutation fantasmagorique : le feu s’éteint, et nul n’y prend feu tant qu’il y reste (VDM 39 l.251)', () => {
     const combat = auCombat(E('c', 4, { conditions: [{ id: 'en-flammes', stacks: 2 }] } as never), E('loin', 20));
     scene(combat, { entities: [{ id: 'brasero', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 5, y: 4 } }] as never });
     lancer(combat, 'transmutation-fantasmagorique-de-colchis', { en: { x: 4, y: 4 } });
-    const immunise = (id: string) => hasTrait(combat.qui(id).traits, 'immunite', CAT);
+    const immunise = (id: string) => hasTrait(combat.qui(id), 'immunite', CAT);
     expect([stacks(combat.qui('c'), COND.enFlammes, CAT), immunise('c'), immunise('loin'), leFeuBrule(combat.banc.getState().scene!, 'brasero')]).toEqual([0, true, false, false]);
     mener(combat, 'c', 20);
     combat.banc.getState().terminerLeTour();
@@ -207,7 +211,7 @@ describe('Azyr, le Domaine des Cieux', () => {
   it('Projection astrale : le corps dort, l’esprit va, invisible et muet ; il revient dans son corps (VDM 45 l.218)', () => {
     const c = lancer(auCombat(E('e', 9)), 'projection-astrale');
     const [esprit] = invoques(c);
-    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(esprit, CAT), apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'sans-parole', CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, effectiveMovement(c.qui('e'), CAT), false, true, true]);
+    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(esprit, CAT), apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit, 'sans-parole', CAT), hasTrait(esprit, 'ethere', CAT)]).toEqual([true, effectiveMovement(c.qui('e'), CAT), false, true, true]);
     jouerLeGeste(c, 'projection-astrale', esprit.id);
     passerLeRound(c);
     expect([tenuSansDefense(c.qui('l'), CAT), invoques(c).filter((x) => !x.exitReason && !x.dead).length]).toEqual([false, 0]);
@@ -376,7 +380,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
     const combat = auCombat(E('c', 3, {}, 'groupe'), E('e', 12));
     combat.banc.setState({ lightLevel: 0.2 });
     lancer(combat, 'substance-de-l-ombre', { cible: 'c', choix: 'cible' });
-    const lu = () => [hasTrait(combat.qui('c').traits, 'ethere', CAT), apercoit(combat.qui('e'), combat.qui('c'), CAT)];
+    const lu = () => [hasTrait(combat.qui('c'), 'ethere', CAT), apercoit(combat.qui('e'), combat.qui('c'), CAT)];
     expect(lu()).toEqual([true, false]);
     combat.banc.setState({ lightLevel: 1 });
     mener(combat, 'c', 5);
@@ -412,7 +416,7 @@ describe('Shyish, le Domaine de la Mort', () => {
 
   it('Aperçu de la mort : la cible Inconsciente, les ennemis vivants d’alentour Sonnés, nul autre ; l’Attribut Mort ajoute son Exténué (VDM 57 l.41-43)', () => {
     const c = lancer(auCombat(E('c', 6), E('v', 7), E('m', 5, MORT_VIVANT), E('loin', 9), E('a', 4, {}, 'groupe')), 'apercu-de-la-mort', { cible: 'c', de: RATE });
-    const lu = (id: string) => { const x = c.qui(id); return [stacks(x, COND.inconscient, CAT), stacks(x, COND.sonne, CAT), stacks(x, COND.extenue, CAT), hasTrait(x.traits, 'desespoir', CAT)]; };
+    const lu = (id: string) => { const x = c.qui(id); return [stacks(x, COND.inconscient, CAT), stacks(x, COND.sonne, CAT), stacks(x, COND.extenue, CAT), hasTrait(x, 'desespoir', CAT)]; };
     expect(['c', 'v', 'm', 'loin', 'a'].map(lu)).toEqual([[1, 0, 2, true], [0, 1, 2, true], [0, 0, 0, false], [0, 0, 0, false], [0, 0, 0, false]]);
   });
 
@@ -435,12 +439,12 @@ describe('Shyish, le Domaine de la Mort', () => {
     donnerUnTourNeuf(combat.banc, 'l');
     lancer(combat, 'traitre-de-tarn', { cible: 'a', de: RATE });
     donnerUnTourNeuf(combat.banc, 'l');
-    expect(hasTrait(combat.qui('a').traits, 'desespoir', CAT)).toBe(true);
+    expect(hasTrait(combat.qui('a'), 'desespoir', CAT)).toBe(true);
     const c = lancer(combat, 'embrasser-son-destin');
     const immunise = (de: string, canal: string) => psychImmuneToFrom(c.qui('a'), { genre: 'combattant', c: c.qui(de) } as never, canal as never, CAT);
-    expect([immunise('p', 'peur'), immunise('t', 'terreur'), immunise('t', 'peur'), hasTrait(c.qui('a').traits, 'desespoir', CAT)]).toEqual([true, false, false, false]);
+    expect([immunise('p', 'peur'), immunise('t', 'terreur'), immunise('t', 'peur'), hasTrait(c.qui('a'), 'desespoir', CAT)]).toEqual([true, false, false, false]);
     lever(c, 'embrasser-son-destin');
-    expect([immunise('p', 'peur'), hasTrait(c.qui('a').traits, 'desespoir', CAT)]).toEqual([false, false]);
+    expect([immunise('p', 'peur'), hasTrait(c.qui('a'), 'desespoir', CAT)]).toEqual([false, false]);
   });
 
   it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 57 l.125)', () => {

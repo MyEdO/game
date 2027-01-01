@@ -17,14 +17,14 @@ import { deuxBandes } from './bandes.testkit';
 /** Le tablier rompu de l'Horloge, la case au pied de son échelle, et le palier où elle mène. */
 const TABLIER = [10, 11, 12, 13, 14].map((x) => ({ x, y: 5, z: 1 })), PIED_DE_L_ECHELLE = { x: 11, y: 6, z: 0 }, PALIER = TABLIER[1]!;
 
-/** La bataille de l'Horloge à la graine `graine`, `effectif` membres par bande, ceux du groupe posés sur `cases`. */
+/** La bataille de l'Horloge à la graine `graine`, `effectif` membres par bande, les premiers du groupe posés sur `cases`. */
 function batailleDeLHorloge(graine: number, effectif: number, cases: readonly Required<Pt>[]) {
   const { o, adversaire } = deuxBandes(graine, [effectif, effectif]);
   onTestFinished(() => o.partie.fermer());
   const entree = o.partie.entrer({ scene: sceneDuPaquet('quartier-horloge'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [[adversaire]] } } });
   const { battle, scene, catalogue } = o.partie.etat();
   const siens = battle!.combatants.filter((c) => c.camp === 'groupe');
-  siens.forEach((c, i) => placeCombatant(c, scene!, cases[i]!, catalogue));
+  cases.forEach((ou, i) => placeCombatant(siens[i]!, scene!, ou, catalogue));
   return { o, entree, siens: siens.map((c) => c.id) };
 }
 

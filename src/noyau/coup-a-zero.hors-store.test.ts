@@ -2,25 +2,28 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { TestResult } from '../engine/tests';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { rederivePassiveAttack } from '../engine/combat';
-import { isOutOfAction, hasCondition } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { hasCondition } from '../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { nomDe } from '../engine/nom';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +39,7 @@ const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDoubl
 
 const coque = (vehicule: string, id: string, current: number): Combatant => {
   const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 }, sourceDeLaGraine);
-  c.wounds = { ...c.wounds, current };
+  poserLesBlessures(c, { ...c.wounds, current });
   return c;
 };
 const tireur = (): Combatant => {
@@ -44,10 +47,10 @@ const tireur = (): Combatant => {
   h.pos = { x: 5, y: 5 };
   return h;
 };
-const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: woundsLost, woundsLost,
+const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackResult => coupDeTest(true, {
+  attackerRoll: 41, netSL: 2, location: 'corps', damage: woundsLost, woundsLost,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
-}) as AttackResult;
+});
 
 const poser = (combatants: Combatant[]): void => {
   banc.setState({
@@ -129,8 +132,8 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
   const figurant = (current: number): Combatant => {
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
     f.id = 'fig'; f.camp = 'ennemis'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
-    f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
-    f.wounds = { ...f.wounds, current };
+    poserLInventaire(f, []); f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
+    poserLesBlessures(f, { ...f.wounds, current });
     return f;
   };
 

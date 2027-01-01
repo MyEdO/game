@@ -37,13 +37,13 @@ import { fromBrass } from '../engine/money';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { selectionDuLieu } from './merchantFlow';
-import { emptyScene } from './monde/scene';
 import { fireTurnEndTriggers } from './combat/turnHooks';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
 import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -375,7 +375,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().armerLAttaque('poste');
   }
 
-  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.35)', () => {
+  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.33)', () => {
     auMortier();
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);

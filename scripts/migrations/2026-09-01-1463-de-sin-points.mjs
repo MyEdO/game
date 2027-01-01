@@ -2,7 +2,7 @@
  * Migration L4 #1463 (vague `de`) — le terme « (Points de Péché) » a seulement UNE graphie.
  *
  * Trois graphies disaient le MÊME terme du livre. Toutes passent à la composition GÉNÉRALE
- * (`sum` + `sinPoints`, `src/data/schemas/grammaire/valeurs.ts`) :
+ * (`sum` + `sinPoints`, `src/data/schemas/grammaire/`) :
  *
  *   `{ dice: { n, sides, sinPlus: true } }` → `{ sum: [ { dice: { n, sides } }, { sinPoints: true } ] }`
  *   `{ sinPlus1: true }`                    → `{ sum: [ 1, { sinPoints: true } ] }`

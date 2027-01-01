@@ -1,5 +1,5 @@
 // ESSAI À BLANC DES PORTES (#5573) : `npm run porte:essai -- [--message <fichier>] [--index]`.
-// Rend, porte par porte et au fil de l'eau, la liste COMPLÈTE des refus à venir du commit, du push et de
+// Rend, porte par porte et au fil de l'eau, tous les refus à venir des juges ci-dessous, au commit, au push et à
 // la publication du diff de l'arbre (indexé ET non indexé ; l'index seul sous `--index`) ; sort en 1 s'il en
 // existe un, en 0 sinon. Aucune règle n'est écrite ici : chaque porte est son JUGE, appelé.
 //   pre-commit      `jugerLIndex` (`pre-commit.mjs`) : intégrité, et les formes que la CI refuse ;
@@ -7,7 +7,8 @@
 //                   message synthétisé ferme (`corrige #N`) chaque solde `.claude/soldes/<N>.md` de l'image ;
 //                   un `--message` fourni n'est pas complété, ses soldes non fermés sont une NOTE ;
 //   pre-push        `jugerPush` (`pre-push.mjs`) sur un commit SANS REF (`commitSansRef`) ;
-//   publication     `refusDeLEtatLocal` (`scripts/ops/etapesDuTrain.mjs`, le préflight du train) et
+//   publication     `refusDeLEtatLocal` (`scripts/ops/etapesDuTrain.mjs`, l'état local du préflight du train ; ses
+//                   refus qui lisent origin, et le ticket de son commit de miroirs, restent au train) et
 //                   `verdictDePublication` (`livraison.mjs`) sur `origin/main..<ce commit>` ;
 //   couverture      `verdictDeLaTable` (`scripts/gates/toutes.mjs`) sur `ci.yml` ;
 //   écrivains       le banc `scripts/corpus/gates/ecrivainsAtteints.test.mjs`, joué tel quel (son registre
@@ -29,10 +30,12 @@ import { join, resolve } from 'node:path'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { dateLocale } from '../guards/lib/dateLocale.mjs'
 import { numerosFermes } from '../guards/lib/fermetures.mjs'
-import {
-  INDEX, TRAVAIL, TRONC, brancheDe, cheminGit, commitSansRef, depotDe, ecartsDuTravail, ecrireArbre, fusionnesEnCours,
-  listerImage, racineDe, rebaseEntame, refusDeGit, reussi, shaDe, stagerDuTravail,
-} from '../guards/lib/gitPorte.mjs'
+import { INDEX, TRAVAIL, TRONC } from '../guards/lib/git/reperes.mjs'
+import { brancheDe, cheminGit, depotDe, fusionnesEnCours, racineDe, rebaseEntame } from '../guards/lib/gitPorte.mjs'
+import { commitSansRef, ecrireArbre, stagerDuTravail } from '../guards/lib/git/ecriture.mjs'
+import { ecartsDuTravail, listerImage } from '../guards/lib/git/images.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { verdictDePublication } from '../guards/lib/livraison.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { gatesDeCi } from '../gates/gatesDeCi.mjs'
@@ -180,7 +183,7 @@ export async function essayer({
 
       await juger('publication', () => {
         refuser('publication', refusDeLEtatLocal({
-          entame: rebaseEntame(depot), detachee: branche === null, publication: false, branche: branche ?? 'HEAD',
+          racine, entame: rebaseEntame(depot), detachee: branche === null, publication: false, branche: branche ?? 'HEAD',
           lireFiltres: () => filtresDePushDe(racine),
         }))
         const { ok, texte: verdict } = verdictDePublication(depotDe(racine), { base: TRONC.suivi, tete: sha })

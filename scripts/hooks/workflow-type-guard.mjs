@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
 import { entreeDOutil } from '../guards/lib/contratGarde.mjs'
-import { versCheminNatif } from '../guards/lib/commandeShell.mjs'
+import { versCheminNatif } from '../guards/lib/cibleDeCommande.mjs'
 import { defautsDesSitesDAgent } from '../guards/lib/formeDeWorkflow.mjs'
 import { OUTILS_DE_DELEGATION, fichesDAgent, typesDeclares } from '../guards/lib/typesDAgent.mjs'
 

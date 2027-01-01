@@ -7,7 +7,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { fragmentBlocs, parseChapitre, type ChapitreParse, type FragmentBlocs } from './decoupe';
+import { fragmentBlocs, parseChapitre } from './decoupe/chapitre';
+import { type ChapitreParse, type FragmentBlocs } from './decoupe/bloc';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { texteServi } from '../../../../scripts/source/prose-source-plugin.mjs';
 

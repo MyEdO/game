@@ -1,7 +1,7 @@
 /** La séquelle d'un Incident de monte. EDOC 043 l.22-39 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
 

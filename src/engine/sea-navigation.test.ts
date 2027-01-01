@@ -17,7 +17,7 @@ import {
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation, prixDeLaReparation } from './shipBuild';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { skillDRBonus } from './drDuPorteur.testkit';
 
 const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
@@ -67,11 +67,11 @@ const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => c
 });
 const cat = catalogueDeNavigation();
 
-const hull = (E: number): Combatant => (blessuresSurLeProfil({
-  id: 'coque', name: 'Coque', camp: 'ennemis',
+const hull = (E: number): Combatant => (combattantDeTest({
+  id: 'coque', label: 'Coque', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
   movement: 0, wounds: blessuresDeBase(50), weapons: [], skills: [], talents: [],
-}) as unknown as Combatant);
+}));
 
 describe('Forcer le rythme & Épuisement (MDG 61 l.58-72)', () => {
   it('+1 M : Voile Très Difficile (−30) / Ramer Difficile (−20) ; +2 M : Ramer Très Difficile seulement', () => {
@@ -186,11 +186,11 @@ describe('Phares & clochers (MDG 64 l.29-47)', () => {
   });
 
   it('bonus d’Orientation : phare = premier chiffre de Savoir (Océans) (MDG 64 l.31) ; clocher = +2 DR forfaitaires (MDG 64 l.47)', () => {
-    const nav = {
+    const nav = combattantDeTest({
       ...hull(30), id: 'nav',
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 30, 'force-mentale': 0, sociabilite: 0 },
       skills: [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 6 }],
-    } as unknown as Combatant;
+    });
     expect(savoirOceansBonus(nav, cat)).toBe(3); // Int 30 + 6 avances = 36 → +3
     expect(lighthouseOrientationDR(nav, false, cat)).toBe(3);
     expect(lighthouseOrientationDR(nav, true, cat)).toBe(2);
@@ -200,13 +200,13 @@ describe('Phares & clochers (MDG 64 l.29-47)', () => {
 
 describe('Boussole — +1 DR aux Tests d’Orientation (MDG 76 l.41, passif d’objet)', () => {
   it('un héros qui possède une boussole gagne +1 DR d’Orientation (skillDRBonus, NON gaté sur le port)', () => {
-    const c = {
+    const c = combattantDeTest({
       ...hull(30), id: 'nav2',
       items: [{ ...itemFromTrappingById('boussole', idsDeTest, undefined, undefined, cat)!, uid: 'u1' }],
-    } as unknown as Combatant;
+    });
     expect(skillDRBonus(c, { id: 'orientation' }, undefined, cat)).toBe(1);
     expect(skillDRBonus(c, { id: 'perception' }, undefined, cat)).toBe(0);
-    expect(skillDRBonus({ ...c, items: [] } as unknown as Combatant, { id: 'orientation' }, undefined, cat)).toBe(0);
+    expect(skillDRBonus(combattantDeTest({ ...c, items: [] }), { id: 'orientation' }, undefined, cat)).toBe(0);
   });
 });
 

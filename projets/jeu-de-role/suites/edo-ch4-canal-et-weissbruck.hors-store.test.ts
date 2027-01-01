@@ -3,7 +3,6 @@
  * canal et sa patrouille, l’homme trapu, l’attaque du Bérébéli dans ses issues. Aucune donnée de fixture. #688
  */
 import { describe, expect, it } from 'vitest';
-import { offresDeLActif } from '../../../src/noyau/actionRegistry';
 import { documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
@@ -15,6 +14,7 @@ import {
   naviguer, objectifs, offertes, parler, passerLaNuit, px, repondre, suivre, tomber,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { offresDeLActif } from '../../../src/noyau/verbesDeLaBarre';
 
 jouerLaCampagne(diligenceCampaign);
 /** Ce qu’est devenu Adolphus Kuftsos. */
@@ -42,7 +42,7 @@ describe('d’Altdorf au canal (EDO 29 et EDO 30)', () => {
     repondre('fin');
   };
 
-  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (EDO 29 l.11-15 ; EDO 30 l.5-15)', () => {
+  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (EDO 29 l.11-15 ; EDO 30 l.5-13)', () => {
     lever();
     expect([dialogue(), get().dialogue?.nodeId, get().partyPos.y >= 22]).toEqual(['edo-ch4-meurtre', 'n', true]);
     suivre('laquelle', 'nous', 'juge');

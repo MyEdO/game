@@ -5,7 +5,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { groupeVitrineDeScenario, HEROS_DE_SCENARIO } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { applyOps } from '../engine/ops';
@@ -16,6 +16,7 @@ import { lacherLaTenue } from '../engine/items/lacher';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { crochetDuSol } from './objetsAuSol';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -31,7 +32,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const ael = b.combatants.find((c) => c.id === idDuHerosDeScenario('chasseur'))!; // chasseur (fronde + arme simple)
+    const ael = b.combatants.find((c) => c.id === HEROS_DE_SCENARIO['chasseur'].id)!; // chasseur (fronde + arme simple)
     // Héros AUTO (cf. en-tête) : `runEnemyAI` ne joue QUE des combattants `aiDriven` — pour un héros,
     // c'est le drapeau `aiControlled` (ou l'Auto-combat). Sans lui, la fixture ferait jouer par l'IA un
     // héros piloté à la main, situation qu'aucun chemin réel ne produit (`maybeRunEnemyTurn`).
@@ -134,7 +135,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const id = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
     const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
-    ael.items = [...(ael.items ?? []), arbalete];
+    poserLInventaire(ael, [...(ael.items ?? []), arbalete]);
     const setDeTir = ael.loadouts!.find((lo) => lo.id !== ael.activeLoadoutId)!;
     loadoutSetSlot(ael, setDeTir.id, 'main', arbalete.uid, CAT);
     applyOps(ael, [{ op: 'maxWeaponHands', hands: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Bras blessé' });
@@ -174,7 +175,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const decharge = setup();
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === decharge)!;
     const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
-    porteur.items = [...(porteur.items ?? []), arbalete, itemFromTrappingById('carreau', idsDeTest, undefined, undefined, CAT)!];
+    poserLInventaire(porteur, [...(porteur.items ?? []), arbalete, itemFromTrappingById('carreau', idsDeTest, undefined, undefined, CAT)!]);
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }];
     loadoutSetSlot(porteur, porteur.loadouts!.find((lo) => lo.id !== porteur.activeLoadoutId)!.id, 'main', arbalete.uid, CAT);
     runEnemyAI(banc.getState, banc.setState, decharge);
@@ -185,7 +186,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
   const auxSets = (...sets: string[]): { id: string; tenue: () => (string | undefined)[] } => {
     const id = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;
-    ael.items = sets.map((ref) => ({ ...itemFromTrappingById(ref, idsDeTest, undefined, undefined, CAT)!, uid: ref }));
+    poserLInventaire(ael, sets.map((ref) => ({ ...itemFromTrappingById(ref, idsDeTest, undefined, undefined, CAT)!, uid: ref })));
     ael.loadouts = sets.map((ref) => ({ id: ref, main: ref }));
     ael.activeLoadoutId = sets[0];
     recomputeLoadout(ael, CAT);

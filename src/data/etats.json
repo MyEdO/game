@@ -685,7 +685,10 @@
     "icon": "etat/brise",
     "gravite": 70,
     "marqueCouleur": "#c060c0",
-    "marqueVisuel": "effroi",
+    "marqueVisuel": "deroute",
+    "rendu": {
+      "id": "deroute"
+    },
     "variants": [
       {
         "when": {
@@ -3156,7 +3159,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.137"
+      "note": "SYL 09 l.135"
     },
     "descRef": {
       "book": "sylvania",

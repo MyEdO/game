@@ -19,12 +19,13 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { touchActors } from './combatOrParty';
 import { idDuTest } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -236,7 +237,7 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     const banc = ouvrirLeBanc({ catalogue: CAT });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.skills = heros().skills;
-    H.items = [antidoteDe(POISON)];
+    poserLInventaire(H, [antidoteDe(POISON)]);
     applyOps(H, [MALUS], { idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
     const soigne = () => banc.getState().battle!.combatants.find((x) => x.id === H.id)!;

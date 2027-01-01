@@ -24,11 +24,12 @@ import { altitudeDe, aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { actorStatus } from './social';
 import { ECHELONS_DE_STATUT } from './money';
-import { immunityTypes } from './traits/dispatch';
+import { immunityTypes, traitCapability } from './traits/dispatch';
 import { afflictionsDe, isPsychImmune, PSY, sousPeur } from './psychology';
 import { isProfane } from './corruption';
-import type { ActorView, ConditionCtx } from './flowCore';
+import type { ActorView, ConditionCtx } from './conditionsDuFlux';
 import { effectiveTalents } from './talentEffects';
+import { natureSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { estNavire, excesDeProfondeur, matsDuNavire, METRES_PAR_PIED } from './coque';
 import { estAVoiles } from './shipBuild';
@@ -65,7 +66,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
-    groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
+    groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c, cat),
     armes: c.weapons.map(weaponIdentity),
     ...(c.items ? { objets: c.items } : {}),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
@@ -111,6 +112,9 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  champParesseux(vue, 'armesADistance', () => c.weapons.filter((w) => w.type === 'distance').length);
+  champParesseux(vue, 'sortsConnus', () => vue.sorts?.length ?? 0);
+  champParesseux(vue, 'natures', () => natureSchema.options.filter((nature) => traitCapability(c, nature, cat)));
   champParesseux(vue, 'piecesEnEtat', () => (c.postes ?? []).filter((p) => !p.horsService && !p.item.destroyed).length);
   champParesseux(vue, 'allonge', () => meleeReachRank(c.weapons.find((w) => w.type === 'melee')) ?? 0);
   champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));

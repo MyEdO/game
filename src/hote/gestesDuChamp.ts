@@ -6,7 +6,8 @@ import {
   catalogueDu, gestesDesPortes, gestesDuMobileDuTour, humanizeRefus, reperesDuReleve,
   type GesteDExploration, type GesteDuNoyau, type Pt,
 } from '../noyau/index';
-import { laCarteAttend, type EtatPourLaProjection } from './projection';
+import { laCarteAttend } from './projection';
+import { type EtatPourLaProjection } from './formesDeLaProjection';
 
 /** Une porte du bâti que le mobile touche : son geste (`gestesDuChampOfferts`), le milieu de sa baie au repère de la
  *  scène, sa largeur, et l'angle de son mur au plan (radians). */

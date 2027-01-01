@@ -2,6 +2,7 @@
  * LA CRÉATION COMPOSÉE PAR L'HÔTE (#4574) : le noyau publie chaque rubrique en données (`rubriquesDeLaPage`), l'hôte
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
+import { tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import { avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testkit';
@@ -9,8 +10,10 @@ import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
 import { zonesDeLEcran } from './ecran/ensemble';
+import { cielDuSigne } from './presentation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 import {
   acquisDuBrouillon,
   apresLeGeste,
@@ -21,34 +24,36 @@ import {
   type PageDeCreation,
 } from '../noyau/index';
 import { compteEnLettres, enTete, t } from '../i18n';
+import { apercuDuHeros } from '../noyau/creation/choixDuBrouillon';
 import {
-  apercuDuHeros,
   draftLevel,
   draftSpecies,
-  desDesDotations,
-  draftWealth,
   especesOffertes,
   languesDEspece,
   newDraft,
-  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
+  quotasDEspece,
+  avecLeSecondLancer,
+  withCareer,
+  withSpecies,
+  withVariante,
+  type CreatorDraft,
+} from '../noyau/creation/tiragesDuBrouillon';
+import {
+  desDesDotations,
+  draftWealth,
+  choixDeSortsDuBrouillon,
   avecLeJetDuSigne,
   speciesSkillRefs,
-  quotasDEspece,
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
   tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
   withSortChoisi,
-  avecLeSecondLancer,
-  withCareer,
   withCareerTalent,
   withCharMode,
-  withSpecies,
-  withVariante,
   xpTotal,
-  type CreatorDraft,
   caracteristiquesARelancer,
 } from '../noyau/creation/brouillon';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from './elements';
@@ -63,7 +68,7 @@ import {
   XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
-import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur, documentDeRace } from '../data/schemas/catalogue/creation';
+import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur, documentDeRace, starDie } from '../data/schemas/catalogue/creation';
 import { formatDice } from '../engine/dice';
 import { facesDuDe, fourchette } from '../engine/tables';
 import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
@@ -72,26 +77,15 @@ import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
 import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { qualitesALaNaissance } from '../data/schemas/catalogue/objets';
+import { qualitesALaNaissance, fabricationAtouts } from '../data/schemas/catalogue/objets';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecSigne } from '../lib/avecSigne';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { displayLabelForSex } from '../data/schemas/catalogue/libelles';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { displayLabelForSex, charAbr, qualityRefLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuCombattant } from '../noyau/ficheDuPorteur';
-import {
-  advancementLabel,
-  careerLabelFor,
-  charAbr,
-  fabricationAtouts,
-  qualityRefLabel,
-  refLabel,
-  starDie,
-  tableDeCarrieres,
-  tableDeTalents,
-  trappingRefLabel,
-  varianteDe,
-} from '../data';
+import { advancementLabel, careerLabelFor, refLabel, tableDeTalents } from '../data';
 import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/dotations.fixture';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 
@@ -111,7 +105,7 @@ const soldat = (graine = 7) => withCareer(humain(graine), 'soldat');
 /** Le dé de la Table des races du brouillon `d`, écrit. */
 const deDEspece = (d: CreatorDraft) => formatDice(randomSpeciesTable(especesOffertes(d)).die);
 /** Le dé de la Table de carrières aléatoires du brouillon `d`, écrit. */
-const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer?.id, d.coastalSwap).die);
+const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer?.id, d.coastalSwap, catalogueDuProcessus()).die);
 
 describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
@@ -126,7 +120,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le tirage du signe dit son dé et ses PX', () => {
-    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie())} (+${XP_STAR_ROLLED} PX)`);
+    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie(catalogueDuProcessus()))} (+${XP_STAR_ROLLED} PX)`);
   });
 
   it('la page du signe : la table du d10 du signe qui en porte une, refusée hors de lui ; l’option gardée et ses PX ; le signe ouvert', () => {
@@ -148,9 +142,9 @@ describe('l’hôte compose la création depuis ses données', () => {
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
     const parId = (id: string) => page.elements.find((e) => e.id === id);
-    expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'fond', id: 'ciel', fond: simple.id }]);
-    expect((parId('attributs') as Entite).elements.map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
-      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic), avecSigne(op.mod as number)]] : [])));
+    expect([page.nom, (parId('sous') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'paysage', id: 'ciel', paysage: cielDuSigne(simple.id, cat) }]);
+    expect(page.elements.filter((e) => e.id.startsWith('attribut/')).map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
+      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic, catalogueDuProcessus()), avecSigne(op.mod as number)]] : [])));
   });
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {
@@ -165,7 +159,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('le résultat d’un jet de carrière dit son second lancer', () => {
     const d = avecLeJetDeCarriere(humain(), 31);
     const [{ id }] = d.careerRolls;
-    expect(varianteDe(id, draftSpecies(d)!), 'Soldat a sa variante (AA 10 l.13)').toBeDefined();
+    expect(varianteDe(id, draftSpecies(d)!, catalogueDuProcessus()), 'Soldat a sa variante (AA 10 l.13)').toBeDefined();
     expect(de<Bouton>(d, 'career', 'variante/0').libelle).toBe(`Second lancer : ${careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } })}`);
     const second = avecLeSecondLancer(d, 0, 47);
     expect(de<Jet>(second, 'career', 'tirage').resultat).toBe('31 → 47');
@@ -213,27 +207,15 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(heros.elements.map((e) => e.id)).not.toContain('bourse');
   });
 
-  it('les possessions : chaque dotation sous le nom de sa source, chaque objet à sa page ; le bagage, chaque possession à son nombre et son icône (LDB 06 l.236)', () => {
+  it('les possessions : le bagage, chaque possession à son nombre, son dessin et sa page (LDB 06 l.236 ; MyEdO/game#6587)', () => {
     const d = { ...withCareer(humain(), 'artiste'), facesDeLaBourse: [7] };
-    const niveau = draftLevel(d, 1)!;
-    const classe = entreeDe('classes', entreeDe('careers', 'artiste', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!;
-    const dotations = corps(d, 'trappings').filter((e): e is Puce => e.id.startsWith('dotations/'));
-    expect(dotations.map((p) => [p.id, p.libelle])).toEqual([
-      ['dotations/0', `Dotation : ${dataLabel(classe.label)}`],
-      ['dotations/1', `Dotation : ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`],
-    ]);
-    const objets = (p: Puce) => p.page!.elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).valeur, (e as Puce & { page: Entite }).page.nom]);
-    expect(objets(dotations[0])).toEqual(classe.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), null, trappingRefLabel(r)]));
     const { possessions } = ficheDuCombattant(apercuDuHeros(d), () => undefined);
     const bagage = de<Puce>(d, 'trappings', 'bagage');
     expect([bagage.libelle, bagage.page!.nom]).toEqual(['Le bagage', 'Le bagage']);
     expect(possessions.some((p) => p.nombre > 1), 'un objet en nombre en est').toBe(true);
-    expect(objets(bagage)).toEqual(possessions.map((p, k) => [`objet/${k}`, p.libelle, p.nombre > 1 ? `×${p.nombre}` : null, p.libelle]));
-    expect(bagage.page!.elements.map((e) => (e as Puce & { page: Entite }).page.elements)).toEqual(possessions.map((p) => [{ type: 'icone', id: 'icone', icone: p.icone }]));
-    const iconesDotees = dotations.flatMap((p) => p.page!.elements.map((e) => [(e as Puce).libelle, (e as Puce & { page: Entite }).page.elements]));
-    const iconesDuBagage = possessions.filter((p) => iconesDotees.some(([libelle]) => libelle === p.libelle)).map((p) => [p.libelle, [{ type: 'icone', id: 'icone', icone: p.icone }]]);
-    expect(iconesDuBagage.some(([, [i]]) => (i as { icone: string }).icone !== 'objet/divers'), 'témoin : un objet doté a une icône propre').toBe(true);
-    expect(iconesDotees.filter(([libelle]) => iconesDuBagage.some(([l]) => l === libelle))).toEqual(iconesDuBagage);
+    const objets = bagage.page!.elements as (Puce & { page: Entite })[];
+    expect(objets.map((e) => [e.id, e.libelle, e.valeur, e.icone, e.page.nom])).toEqual(possessions.map((p, k) => [`objet/${k}`, p.libelle, p.nombre > 1 ? `×${p.nombre}` : null, p.icone, p.libelle]));
+    expect(objets.some((e) => e.icone !== 'objet/divers'), 'témoin : un objet doté a un dessin propre').toBe(true);
   });
 
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {
@@ -256,8 +238,9 @@ describe('l’hôte compose la création depuis ses données', () => {
     const parId = <T extends Element>(id: string) => page.elements.find((e) => e.id === id) as T;
     const h = apercuDuHeros(d);
     const carac = skillCharKeyById(ref.id)!;
-    expect([parId<Puce>('carac').libelle, parId<Puce>('carac').valeur, parId<Puce>('test').valeur]).toEqual([charAbr(carac), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
-    expect(parId<Ligne>('note').texte).toBe(dataLabel(draftSpecies(d)!.label));
+    const partie = (id: string) => parId<Entite>('calcul').elements.find((e) => e.id === id) as Puce;
+    expect([partie('carac').libelle, partie('carac').valeur, parId<Puce>('valeur').valeur]).toEqual([charAbr(carac, catalogueDuProcessus()), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
+    expect(parId<Ligne>('sous').texte).toBe(dataLabel(draftSpecies(d)!.label));
     const { plus5, plus3 } = quotasDEspece(d);
     expect(page.elements.filter((e): e is Jauge => e.type === 'jauge').map((j) => [j.id, j.libelle, j.courant, j.max])).toEqual([['palier/5', '+5', 1, plus5], ['palier/3', '+3', 0, plus3]]);
     expect(de<Choix>(d, 'skills.race', 'palier/0').valeurs.map((b) => [b.page!.id, b.presse])).toEqual([['palier/0', false], ['palier/3', false], ['palier/5', true]]);
@@ -270,18 +253,17 @@ describe('l’hôte compose la création depuis ses données', () => {
     const parId = <T extends Element>(p: Entite, id: string) => p.elements.find((e) => e.id === id) as T;
     const reste = parId<Jauge>(page, 'reste');
     expect([reste.libelle, reste.max]).toEqual([t('crea.vue.aRepartir'), 40]);
-    expect(parId<Ligne>(page, 'plafond').texte).toBe(t('crea.vue.plafondParCompetence', { n: Number(competences[0].valeurs[competences[0].valeurs.length - 1].libelle) }));
-    expect(parId<Puce>(page, 'horsDuPlafond').libelle).toBe('+5');
-    expect(parId<Ligne>(page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+    expect(parId<Puce>(page, 'plafond')).toMatchObject({ libelle: t('crea.vue.plafondParCompetence'), valeur: competences[0].valeurs[competences[0].valeurs.length - 1].libelle });
+    expect(parId<Ligne>(page, 'sous').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
     const n = competences[0].valeurs.findIndex((b) => b.presse);
-    expect(parId<Ligne>(page, 'sous').texte).toMatch(new RegExp(`, ${n} Augmentation`));
+    expect(parId<Entite>(page, 'calcul').elements.map((e) => [e.id, (e as Puce).valeur]).slice(1)).toEqual([['augmentations', `+${n}`]]);
     const avecSpecs = competences.find((c) => c.page!.elements.some((e) => e.id === 'specialisations'))!.page!;
     expect(parId<Choix>(avecSpecs, 'specialisations').libelle).toMatch(/^Spécialisation (d’|de )/);
     const desc = competences.map((c) => c.page!).find((p) => p.elements.some((e) => e.id === 'texte/1'))!;
     expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
   });
 
-  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 06 l.168 ; LDB 10 l.18)', () => {
+  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, ses faits du Compendium, sa description (LDB 06 l.168 ; LDB 10 l.18)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
@@ -290,17 +272,17 @@ describe('l’hôte compose la création depuis ses données', () => {
     const page = option.page!;
     const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
     const talent = entreeDe('talents', (option.jeu as { creation: Extract<GesteDuBrouillon, { geste: 'talentDeCarriere' }> }).creation.args[0].id, catalogueDuProcessus());
-    expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
-    expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
-    expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+    expect(puceDe('fait/0')).toMatchObject({ libelle: t('codex.fiche.max'), valeur: talentMaxLabel(talent?.max ?? null) });
+    expect(puceDe('fait/1')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
+    expect(page.elements.find((e): e is Ligne => e.id === 'sous')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 20 l.18)', () => {
+  it('l’échange d’un Talent tiré s’intitule du tirage, le Talent tiré pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 20 l.18)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const echange = de<Choix>(d, 'skills.talents', `echange/${x.adresse}`);
-    expect(echange.libelle).toBe('Abandonner ce Talent');
-    expect(echange.valeurs.map((v) => [v.libelle, v.presse])).toEqual([['Le garder', true], ['Psychométrie (+5)', false]]);
+    expect(echange.libelle).toBe('Tirés au dé');
+    expect(echange.valeurs.map((v) => [v.libelle, v.presse])).toEqual([[dataLabel(entreeDe('talents', x.ref.id, catalogueDuProcessus())!.label), true], ['Psychométrie (+5)', false]]);
     const cede = apresLeGeste(d, (echange.valeurs[1].jeu as { creation: GesteDuBrouillon }).creation);
     expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
   });
@@ -317,7 +299,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {
     avecDotations(CARRIERE_FIXTURE, DOTATIONS_FIXTURE, () => {
       const d = withCareer(humain(7), CARRIERE_FIXTURE);
-      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts().map((id) => qualityRefLabel(qualitesALaNaissance([id], catalogueDuProcessus())[0])));
+      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts(catalogueDuProcessus()).map((id) => qualityRefLabel(qualitesALaNaissance([id], catalogueDuProcessus())[0], catalogueDuProcessus())));
     });
   });
 
@@ -326,21 +308,21 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(soldat());
     const force = de<Puce>(d, 'chars', 'carac/force');
     expect(force.page).toMatchObject({ id: 'carac/force', nom: CHAR_LABELS.force });
-    expect(parId<Puce>(force.page, 'valeur')).toMatchObject({ libelle: charAbr('force'), valeur: force.valeur });
-    expect(parId<Puce>(force.page, 'de').valeur).toMatch(/^\d+$/);
-    expect(parId<Ligne>(force.page, 'sous').texte).toContain(parId<Puce>(force.page, 'de').libelle);
+    expect(parId<Puce>(force.page, 'valeur')).toMatchObject({ libelle: charAbr('force', catalogueDuProcessus()), valeur: force.valeur });
+    const part = (page: Entite | undefined, id: string) => parId<Entite>(page, 'calcul').elements.find((e) => e.id === id) as Puce;
+    expect(part(force.page, 'de').valeur).toMatch(/^\d+$/);
     const methodes = de<Choix>(d, 'chars', 'methode').valeurs;
     expect(methodes.map((b) => parId<Puce>(b.page, 'gain/px')?.valeur)).toEqual([`+${XP_CHARS_KEPT} PX`, `+${XP_CHARS_REASSIGNED} PX`, undefined]);
 
     const reassigne = de<Choix>(withCharMode(d, 'reassigne'), 'chars', 'carac/force');
     expect(reassigne.page!.nom).toBe(CHAR_LABELS.force);
     expect(reassigne.valeurs.map((b) => [b.page!.nom, parId<Puce>(b.page, 'carac').libelle])).toEqual(reassigne.valeurs.map((b) => [b.libelle, expect.any(String)]));
-    expect(parId<Puce>(reassigne.valeurs.find((b) => b.presse)!.page, 'carac').libelle).toBe(charAbr('force'));
+    expect(parId<Puce>(reassigne.valeurs.find((b) => b.presse)!.page, 'carac').libelle).toBe(charAbr('force', catalogueDuProcessus()));
 
     const points = de<Choix>(withCharMode(d, 'repartition'), 'chars', 'carac/force');
     expect(parId<Jauge>(points.page, 'reste')).toMatchObject({ courant: expect.any(Number), max: 100 });
     expect(parId<Ligne>(points.page, 'bornes').texte).toMatch(/^De \d+ à \d+ points/);
-    expect(parId<Puce>(points.page, 'points').valeur).toBe(points.valeurs.find((b) => b.presse)!.libelle);
+    expect(part(points.page, 'points').valeur).toBe(points.valeurs.find((b) => b.presse)!.libelle);
   });
 
   it('la page d’une Caractéristique porte sa description ; le Mouvement et les Blessures ont leur case ; la répartition sa note ; la relance son gain', () => {
@@ -357,10 +339,10 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(race, 'le nom de la race, sans celui de la lignée').not.toBe(dataLabel(sp.label));
     const m = de<Puce>(d, 'chars', 'carac/mouvement');
     expect([m.libelle, m.valeur]).toEqual(['M', String(sp.movement)]);
-    expect(parId<Puce>(m.page, 'origine').libelle).toBe(race);
+    expect(parId<Ligne>(m.page, 'sous').texte).toBe(race);
     const b = de<Puce>(d, 'chars', 'carac/blessure');
     expect([b.libelle, b.valeur]).toEqual(['B', String(effectiveMaxWounds(apercuDuHeros(d)))]);
-    expect(parId<Puce>(b.page, 'origine').libelle).toBe('calculé');
+    expect(parId<Ligne>(b.page, 'sous').texte).toBe(t('crea.vue.calcule'));
 
     const augmentation = corps(d, 'chars').find((e): e is Choix => e.id.startsWith('augmentation/'))!;
     expect(parId<Ligne>(augmentation.page, 'note').texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d)!.label, draftLevel(d)!.labelF));
@@ -372,14 +354,12 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Bouton>(humain(), 'species', 'tirage').page!.nom).toBe(`Race au ${deDEspece(humain())}`);
   });
 
-  it('chaque colonne du profil porte la formule des Blessures à la Taille du héros et les réserves de départ', () => {
+  it('la colonne des Blessures porte leur formule des Blessures à la Taille du héros et les réserves de départ', () => {
     const parId = (page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as Puce;
     const d = avecLesFaces(soldat());
-    for (const id of ['carac/mouvement', 'carac/force', 'carac/blessure']) {
-      const page = de<Puce>(d, 'chars', id).page;
-      expect([parId(page, 'fait/blessures').libelle, parId(page, 'fait/blessures').valeur]).toEqual(['Blessures', 'BF + (2 × BE) + BFM']);
-      expect([parId(page, 'fait/reserves').libelle, parId(page, 'fait/reserves').valeur]).toEqual(['Chance, Détermination', 'Destin, Résilience']);
-    }
+    const { page } = de<Puce>(d, 'chars', 'carac/blessure');
+    expect([parId(page, 'fait/blessures').libelle, parId(page, 'fait/blessures').valeur]).toEqual(['Blessures', 'BF + (2 × BE) + BFM']);
+    expect([parId(page, 'fait/reserves').libelle, parId(page, 'fait/reserves').valeur]).toEqual(['Chance, Détermination', 'Destin, Résilience']);
   });
 
   it('la frise : une étape par page, l’ouverte pressée, celles au-delà de la bloquante fermées de sa raison', () => {
@@ -407,12 +387,12 @@ describe('l’hôte compose la création depuis ses données', () => {
     const niveau = draftLevel(d, 1)!;
     const civil = ['espece', 'carriere', 'classe', 'signe', 'statut', 'bourse', 'age', 'taille', 'yeux', 'cheveux'];
     expect(heros.elements.flatMap((e) => (e.type === 'puce' && civil.includes(e.id) ? [[e.id, e.libelle, e.valeur]] : []))).toEqual([
-      ['espece', dataLabel(draftSpecies(d)!.label), null], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF), null],
-      ['classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label), null],
+      ['espece', 'Race', dataLabel(draftSpecies(d)!.label)], ['carriere', 'Carrière', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)],
+      ['classe', 'Classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label)],
       ['statut', 'Statut', libelleDuStatut(niveau.statut)], ['bourse', 'Bourse', formatMoney(draftWealth(d)!.montant)],
       ['age', 'Âge', `${d.age} ans`], ['taille', 'Taille', `${d.height} cm`], ['yeux', 'Yeux', expect.any(String)], ['cheveux', 'Cheveux', expect.any(String)],
     ]);
-    expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['px', 'espece']);
+    expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['gravure', 'px', 'espece']);
   });
 
   it('le héros en création porte son profil, sa carrière choisie : Blessures, réserves, profil, Compétences par nom, Talents (LDB 06 l.110, l.219)', () => {
@@ -446,7 +426,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(soldat());
     expect(de<Puce>(d, 'chars', 'px').valeur).toMatch(/^\+\d+ PX$/);
     expect(de<Puce>(d, 'presentation', 'px')).toMatchObject({ libelle: 'PX de création', valeur: String(xpTotal(d)) });
-    expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force'), detail: CHAR_LABELS.force });
+    expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force', catalogueDuProcessus()), detail: CHAR_LABELS.force });
   });
 
   it('un PNJ (LDB 17 l.9) : ses tirages et la relance se nomment sans gain, sa race sans réserves, aucun total de PX, son importance en bascule', () => {
@@ -519,21 +499,14 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.slice(1, 5).map((e) => [(e as Puce).libelle, (e as Puce).valeur])).toEqual([
       ['Mouvement', String(sp.movement)], ['Points supplémentaires', String(sp.fate.extra)], ['Destin', String(sp.fate.fate)], ['Résilience', String(sp.fate.resilience)],
     ]);
-    expect((page.elements[6] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(sp.talents.map((a) => advancementLabel('talents', a)));
+    expect((page.elements[6] as Entite).elements.map((e) => (e.type === 'entite' ? e.nom : (e as Puce).libelle))).toEqual(sp.talents.map((a) => advancementLabel('talents', a)));
   });
 
-  it('les Caractéristiques d’une race : toutes d’une puce, « 2d10 + 20 », quand elles varient de même ; sinon chacune, celles de la variation la plus partagée ensemble en dernier, à leur seule part fixe signée (LDB 06 l.21)', () => {
+  it('les Caractéristiques d’une race : les dix, chacune à sa part fixe et à son dessin, sous le titre qui dit leurs dés (LDB 06 l.21)', () => {
     for (const sp of especesOffertes(newDraft(1))) {
-      const profil = (de<Puce>(withSpecies(newDraft(1), sp.id), 'species', 'espece').page!.elements.find((e) => e.id === 'profil') as Entite).elements as Puce[];
-      const [autres] = profil.filter((p) => p.id === 'autres' || p.id === 'toutes');
-      const seules = profil.filter((p) => p !== autres);
-      if (autres?.id === 'toutes') expect(seules).toEqual([]);
-      else {
-        expect(seules.map((p) => p.id), sp.id).toEqual(CHAR_KEYS.filter((k) => seules.some((p) => p.id === k)));
-        if (autres) expect(seules.every((p) => p.valeur !== autres.valeur), sp.id).toBe(true);
-        expect(seules.length, sp.id).toBeLessThan(CHAR_KEYS.length - 1);
-      }
-      expect(profil.every((p) => (p.id === 'toutes' ? /^\d+d10( [+−] \d+)?$/ : /^[+−]\d+$/).test(p.valeur ?? '')), sp.id).toBe(true);
+      const profil = de<Puce>(withSpecies(newDraft(1), sp.id), 'species', 'espece').page!.elements.find((e) => e.id === 'profil') as Entite, puces = profil.elements as Puce[];
+      expect([profil.nom, puces.map((p) => p.id)], sp.id).toEqual(['Caractéristiques, avant les 2d10', CHAR_KEYS]);
+      expect(puces.every((p) => /^\d+$/.test(p.valeur ?? '') && p.icone), sp.id).toBe(true);
     }
   });
 
@@ -542,13 +515,13 @@ describe('l’hôte compose la création depuis ses données', () => {
     const niveau = draftLevel(d, 1)!;
     const carriere = entreeDe('careers', 'soldat', catalogueDuProcessus())!;
     const page = de<Puce>(d, 'career', 'carriereChoisie').page!;
-    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/statut', 'dotation', 'profil', 'competences', 'talents',
+    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/0', 'dotation', 'profil', 'competences', 'talents',
       ...(carriere.desc ?? '').split('\n\n').filter(Boolean).map((_x, k) => `texte/${k}`)]);
     const classe = dataLabel(entreeDe('classes', carriere.class.id, catalogueDuProcessus())!.label);
     expect((page.elements[0] as Ligne).texte).toBe(`${classe} · ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`);
-    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.statut) });
+    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: `${libelleDuStatut(niveau.statut)} → ${libelleDuStatut(levelsForCareer('soldat', catalogueDuProcessus()).slice(-1)[0].statut)}` });
     expect((page.elements[4] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(niveau.skills.map((a) => advancementLabel('skills', a)));
-    expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), 'id' in r ? trappingRefLabel(r) : undefined]));
+    expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r, catalogueDuProcessus()), 'id' in r ? trappingRefLabel(r, catalogueDuProcessus()) : undefined]));
   });
 
   it('la variante : son tirage dit son verbe ; la choisie ouvre sa page, le Trait facultatif de l’espèce et sa description (LDB 76 l.45)', () => {
@@ -566,7 +539,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('le héros en création porte ses PX de création à chaque page, et ce que chaque page retient en mots', () => {
     const d = brouillonAuxJets(newDraft(1), 'presentation');
     const heros = (page: PageDeCreation) => zonesDeLaCreation(creant(d), { page })['groupe.gestes'][0].page!;
-    for (const page of ['species', 'chars', 'trappings'] as const) expect(heros(page).elements[0]).toMatchObject({ id: 'px', libelle: 'PX de création', valeur: String(xpTotal(d)) });
+    for (const page of ['species', 'chars', 'trappings'] as const) expect(heros(page).elements.find((e) => e.id === 'px')).toMatchObject({ libelle: 'PX de création', valeur: String(xpTotal(d)) });
     const valeur = (page: PageDeCreation) => ((heros('presentation').elements.find((e) => e.id === `acquis/${page}`) as Entite).elements.find((e) => e.id === 'valeur') as Puce).libelle;
     const acquis = (page: PageDeCreation) => acquisDuBrouillon(d, 'presentation').find((a) => a.page === page)!.retenu as { n: number };
     expect(valeur('skills.race')).toBe(`${enTete(compteEnLettres(acquis('skills.race').n, 'f'))} augmentées`);

@@ -13,6 +13,7 @@ import type { WeaponSpec } from './items/arme';
 import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './items/armesDuPorteur';
 import { gabaritDObjet } from './items/gabarit';
 import { newLoadoutId } from './items/lots';
+import { poserLInventaire } from './items/pose';
 import { isUnarmed, isShieldItem } from './items/arme';
 import { champsDeLaMatiere } from './items/usure';
 import { weaponPassiveOps } from './qualities/dispatch';
@@ -80,8 +81,7 @@ export function equipConjuredWeapon(
   c: Combatant, item: ItemInstance, cat: Catalogue = catalogueDuProcessus(),
 ): ConjuredSet {
   ensureDefaultLoadout(c, cat); // sets réels, composés AVANT l'arrivée de l'objet invoqué → restoreLoadoutId pointe un vrai set
-  c.items = c.items ?? [];
-  c.items.push(item);
+  poserLInventaire(c, [...(c.items ?? []), item]);
   const restoreLoadoutId = c.activeLoadoutId;
   const loadoutId = newLoadoutId(c);
   c.loadouts = [...(c.loadouts ?? []), { id: loadoutId, main: item.uid }];
@@ -100,7 +100,7 @@ export function dropExpiredGrantedWeapons(
 ): void {
   const sets = expired.map((e) => e.conjuredSet).filter((s): s is ConjuredSet => !!s);
   for (const s of sets) {
-    c.items = (c.items ?? []).filter((it) => it.uid !== s.itemUid);
+    poserLInventaire(c, (c.items ?? []).filter((it) => it.uid !== s.itemUid));
     c.loadouts = (c.loadouts ?? []).filter((lo) => lo.id !== s.loadoutId);
     if (c.activeLoadoutId === s.loadoutId) c.activeLoadoutId = s.restoreLoadoutId ?? c.loadouts?.[0]?.id;
   }

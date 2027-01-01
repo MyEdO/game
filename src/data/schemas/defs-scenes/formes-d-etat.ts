@@ -8,7 +8,7 @@
  *
  * FEUILLE sans dépendance : le schéma, la porte et l'UI la lisent sans tirer le parseur.
  *
- * EDO 16 l.17 ; EDO 09 l.163 ; EDO 14 l.17.
+ * EDO 16 l.17 ; EDO 09 l.161 ; EDO 14 l.17.
  */
 
 /** Forme d'un état : `membre` (référence à un héros du groupe), `enum` (issue exclusive nommée). */
@@ -40,10 +40,6 @@ export interface EtatDeclare {
   readonly politiqueDe?: { readonly id: string };
   readonly forme: { readonly kind: FormeDEtatKind; readonly valeurs?: readonly { readonly id: string; readonly label: string }[] };
 }
-
-/** Les états de `etats` dont la forme admet l'usage `usage`. */
-export const etatsAdmettant = <E extends EtatDeclare>(etats: readonly E[] | undefined, usage: UsageDEtat): E[] =>
-  (etats ?? []).filter((e) => FORMES_D_ETAT[e.forme.kind].usages.includes(usage));
 
 /** Les valeurs DÉCLARÉES d'un état (aucune si sa forme n'en déclare pas). */
 export const valeursDeclarees = (etat: EtatDeclare | undefined): readonly { readonly id: string; readonly label: string }[] =>

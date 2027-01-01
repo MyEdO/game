@@ -30,10 +30,6 @@ export interface TraceTransform {
   rotateDeg: number;
 }
 
-export function identityTransform(): TraceTransform {
-  return { tx: 0, ty: 0, scale: 1, rotateDeg: 0 };
-}
-
 /** Le point d'arrivée du point image (`px`, `py`) par la transformation `t`. */
 export function pointDeLImage(t: TraceTransform, px: number, py: number): CalibPoint {
   const a = (t.rotateDeg * Math.PI) / 180;

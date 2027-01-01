@@ -1,7 +1,7 @@
 /**
  * #1882 — UNE dérivation entité → adversaire (`noyau/monde/sceneNpc.ts`), lue par le combat (`ficheDEntite`,
  * `combat/ouverture.ts` › spawn de rencontre) et par les lecteurs hors combat (`sceneNpc` : taverne,
- * marchandage `BargainModal.tsx`, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
+ * marchandage, infirmerie `effets/appliquer.ts` › `openMedicalAidEffect`).
  *  · UN nom : celui que l'entité donne, sur les deux chemins.
  *  · Une réf. de personnage MORTE (scène vivante de l'éditeur, que la porte `parseProject` n'a pas vue)
  *    ne donne AUCUNE fiche : aucun lecteur ne reçoit un mannequin, chacun DIT le refus.
@@ -10,23 +10,24 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
 import { ficheDEntite, FicheAbsente, sceneNpc } from './monde/sceneNpc';
 import { jouerALaTaverne, tavernNpcOffers } from './tavernFlow';
 import { activeSequence } from './sequenceCore';
 import { applyEffects } from './effets/effets';
 import type { Combatant } from '../engine/types';
 import { EFFECT_HANDLERS } from './effets/effets';
-import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/effets';
+import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { validateScene } from './validateScene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDeRefus } from '../engine/journal';
-import { usesSuddenDeath } from '../engine/conditions';
+import { usesSuddenDeath } from '../engine/poseDesEtats';
 import { gainDeLaVictoire } from '../engine/elan';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -1,9 +1,12 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
-import type { BattleState, NetState } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { NetState } from './etat';
 import { type AttaqueDue } from './pendings/attaque';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { firedWeapon } from './combat/arme';
@@ -19,21 +22,21 @@ import { defenseSurfaced, aiDriven, intentAllowedFor, ownsLocal } from './netOwn
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
 import { evaluateTest, maxForcedRoll, reverseRoll, cibleDuTest } from '../engine/tests';
-import { hitLocation } from '../engine/combat';
 import { fermerLeSiege } from './sieges';
 import { seedBattleRng } from './battleRng';
 import { setDesFixes } from '../engine/fixedDie';
 import { setCadence } from '../engine/cadence';
-import type { AttackResult } from '../engine/combat';
-import { testScene } from '../scenes/test-fixture';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { TravelPlan } from './travelFlow';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import type { TravelPlan } from './devisDeTrajet';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 import { fixtureText } from '../i18n/fixtureText';
 
 /**
@@ -45,9 +48,9 @@ import { fixtureText } from '../i18n/fixtureText';
  */
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 const bow: Weapon = { name: 'Arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [], uid: 'bw' } as unknown as Weapon;
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 
@@ -365,7 +368,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
   /** Joue une attaque pilotée jusqu'au bout ; `wounds` = Blessures du héros AVANT le coup. */
   function playToFumble(seed: number, wounds: number) {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
-    hero.wounds.current = wounds;
+    poserLesBlessures(hero, { ...hero.wounds, current: wounds });
     const g = banc.getState;
     seedBattleRng(seed);
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
@@ -563,7 +566,7 @@ describe('#1000 — les deux camps forcent le MÊME Test opposé : les garanties
       .toBe(evaluateTest(defDie!, cibleDuTest(target)).sl);
     expect(pd.result!.hit, 'l’opposition se tranche aux dés posés').toBe(true);
     expect(pd.result!.critical, 'le double du dé posé donne toujours son Coup Critique').toBe(true);
-    expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocation(reverseRoll(11)));
+    expect(pd.result!.location, 'la localisation dérive du dé posé (LDB 13 l.142)').toBe(hitLocationByShape(reverseRoll(11), 'humanoide', catalogueDuProcessus()));
   });
 });
 

@@ -6,9 +6,7 @@
 
 **Primary Orders:** The Hunt, the Truthseekers
 
-**Major Festivals:** The Summer and Winter Solstices, the Spring
-
-and Autumn Equinoxes **Popular Holy Books:** None
+**Major Festivals:** The Summer and Winter Solstices, the Spring and Autumn Equinoxes **Popular Holy Books:** None
 
 **Common Holy Symbols:** Sigils of the Old Gods, Circles,
 

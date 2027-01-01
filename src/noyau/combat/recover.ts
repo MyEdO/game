@@ -15,14 +15,9 @@ import {
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
-import {
-  isOutOfAction,
-  projeterLesEtats,
-  recoveredStacks,
-  sourceDeLEtat,
-  stacks,
-  mettreEnTete,
-} from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat, mettreEnTete } from '../../engine/poseDesEtats';
+import { projeterLesEtats } from '../../engine/conditions';
+import { recoveredStacks, stacks } from '../../engine/pionsDEtat';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -34,7 +29,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { entiteDAction } from '../combatLog';
-import { oppositionDeLEtape } from '../cascade';
+import { oppositionDeLEtape } from '../jetDeLEtape';
 import { applyLeafOps } from '../effets/ops';
 import { MAIN_RENDUE } from '../effets/marche';
 import type { Get, Set } from '../flowTypes';
@@ -44,12 +39,9 @@ import { progresDeLEtape } from '../progresEtendu';
 import { porteUneLame } from '../../engine/items/arme';
 import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
-import type { RaisonDuRefus } from '../../engine/journal';
-import {
-  type BandeAnnulable,
-  buildBand,
-  monoStep,
-} from '../rollSeam';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import { type BandeAnnulable, buildBand } from '../bandes';
+import { monoStep } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -280,7 +272,7 @@ export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, ca
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 13 l.51 */
 export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
-  const etat = String(step.meta?.etat);
+  const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue, step.meta?.autrement);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);

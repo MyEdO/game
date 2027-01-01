@@ -130,8 +130,8 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | Passage | Ce qu'il fonde |
 |---|---|
 | `EDO 21 l.17-30` | l'arrivée à Altdorf, et ce que la ville fait aux nouveaux venus et à leur Sixième Sens |
-| `EDO 24 l.5-25`, `EDO 26 l.5-121` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
-| `EDO 29 l.5`, `EDO 30 l.5-15`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
+| `EDO 24 l.5-25`, `EDO 26 l.5-119` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
+| `EDO 29 l.5`, `EDO 30 l.5-13`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
 | `EDO 32 l.5-105` | Weissbruck, et l'attaque du Bérébéli : fumée de la cabine, pots d'huile enflammée, amarre |
 | `EDO 33 l.5-20`, `EDO 34 l.5-13` | ce que la lettre de « Q.F. » laisse déduire, le sort d'Adolphus, et la Bögen à remonter |
 | `EDO 36 l.9-35` | Adolphus Kuftsos et ses hommes de main, que sa blessure et un Commandement raté laissent Brisés |
@@ -145,6 +145,36 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | `EDO 44 l.89-122` | la Zoocopée, l'évasion du gobelin et sa poursuite jusqu'aux égouts |
 | `EDO 45 l.3-12`, `EDO 46 l.5-160` | les récompenses et les profils du chapitre 6 |
 | `EDO 75 l.200-232` | l'appontement Haagen, la Dreieckeplatz et le Palais de Justice |
+
+### Mort sur le Reik
+
+Ce que joue la campagne « diligence » au deuxième tome (dossiers `MSR` du projet du jeu de rôle), hors des règles de voyage de
+[déplacement](4e/deplacement.md).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `MSR 15 l.5-7` | le péage du canal de Weissbruck et ses trois jours jusqu'à Altdorf |
+| `MSR 15 l.15-67` | Altdorf : contrôle du fleuve, avis de recherche (20 % par jour), filature de la Main Pourpre, entraînement |
+| `MSR 76 l.5-33` | l'aval ou l'amont au départ de Wittgendorf, et ce qui arrive à qui refuse les Blucher |
+| `MSR 77 l.5-35` | l'achat de la cargaison à 15 % au-dessus du prix, et le contrat des Blucher |
+| `MSR 78 l.5-48` | l'auberge Le Col du Cygne et ses clients |
+| `MSR 83 l.7-19` | Klaus le contremaître |
+| `MSR 83 l.23-47` | les quatre façons de perdre le bateau à Altdorf, ou de l'y laisser à quai |
+
+### Le Pouvoir derrière le Trône et son Compagnon
+
+Ce que joue la campagne « diligence » au troisième tome (dossiers `PDT` et `PDTC` du projet du jeu de rôle).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `PDT 24 l.46` | la Main Pourpre, spécialité du Talent Savoir-vivre |
+| `PDT 34 l.474` | le médaillon du champion de Middenheim |
+| `PDT 47 l.44` | l'or et les parures de la voleuse |
+| `PDT 50 l.25`, `PDT 50 l.124` | le sceau de Middenheim, les bijoux et l'amulette du sorcier |
+| `PDT 14 l.5`, `ADE I 06 l.19` | la route d'Altdorf à Middenheim et le pays qu'elle traverse |
+| `PDTC 11 l.114`, `PDTC 11 l.166` | l'invitation et le menu de la réception du Graf |
+| `PDTC 62 l.15`, `PDTC 62 l.23` | la tapisserie et le portrait de la maison Dralst |
+| `PDTC 75 l.38` | la bande de toile que le maître chanteur jette au village |
 
 ## EXCLU des règles
 

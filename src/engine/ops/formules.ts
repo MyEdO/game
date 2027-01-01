@@ -37,7 +37,7 @@ export type TermeDeJet =
 export type TermeDeDR = { dr: true | 'incantation' };
 
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
- *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/tiragesDeFlow.ts`) avant
+ *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/marcheDuFlux.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
  *  (`noyau/effets/ops.lierLaSuite`). MDG 79 l.164. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
@@ -106,7 +106,7 @@ export type FormuleDe<J> =
    *  chaque tranche de 5 Blessures subies » (`LDB 85 l.324`) s'écrit
    *  `{minimum:1, of:{parTranche:5, of:{woundsDealt:true}}}`. Récursif. */
   | { parTranche: number; of: FormuleDe<J> }
-  /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.205 */
+  /** CORRUPTION du référent, ses points (`Combatant.corruption`). ISS 09 l.49 ; AU2 05 l.203 */
   | { corruption: true }
   /** Le nombre de mutations (`mutationsComptees`). HEPG 47 l.212 */
   | { mutations: true }
@@ -157,7 +157,7 @@ export type Formula = FormuleDe<TermeDeJet>;
 export type FormuleSansTirage = FormuleDe<never>;
 
 /** Quantité lue une fois le Test joué, sans aucun dé : la durée d'un Sort. Elle lit le DR (`{dr}`), son évaluation
- *  (`valeurAuDR`) ne tire rien. LRCC 23 l.459-467 */
+ *  (`valeurAuDR`) ne tire rien. LRCC 23 l.457-465 */
 export type FormuleAuDR = FormuleDe<TermeDeDR>;
 
 /** Le prix d'un nœud `choix` : sans tirage, hormis la valeur liée qu'il définit, liée au départ du Flow
@@ -207,7 +207,7 @@ export function isValidFormula(f: unknown): f is Formula {
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
 /** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */
-export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
+export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, cat: Catalogue = catalogueDuProcessus()): Extract<Duration, { scale: 'rounds' | 'clock' }> | undefined {
   if (w === undefined) return { scale: 'rounds', left: 1 };
   if (w === 'none') return undefined;
   if (w.echelle === 'rounds') return { scale: 'rounds', left: valeurSansTirage(w.left, ref, cat) };

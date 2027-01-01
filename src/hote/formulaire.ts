@@ -17,6 +17,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, elementsDesGestes, ligne, SANS_BORNE, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne } from './elements';
 import { renduDe, type ArgumentDuGeste, type GesteDeLaFenetre } from './gestes';
+import { enTexte } from '../lib/enTexte';
 
 /** Un geste d'un formulaire tiré du schéma sur le porteur `P` : écrire `valeur` au chemin `chemin` (absente : le champ
  *  se retire, l'élément d'une liste en part), monter l'élément de liste au chemin `chemin` avant le précédent, ou
@@ -44,7 +45,7 @@ export const dessine = (branches: readonly string[] | undefined, id: string): bo
  *  sinon. */
 function identiteDeLElement(ecrivain: EcrivainDuFormulaire, f: FieldDesc, e: unknown, la: Segment[]): Formulaire[] {
   const [cle] = identiteTenue(f.noeud, e);
-  return cle === undefined || !ecrivain.identifie || identiteFigee(f.noeud, e, catalogueDu(f.contexte ?? {})) ? [] : [ecrivain.identifie(la, String((e as Record<string, unknown>)[cle] ?? ''))].filter((i) => dessine(ecrivain.branches, i.id));
+  return cle === undefined || !ecrivain.identifie || identiteFigee(f.noeud, e, catalogueDu(f.contexte ?? {})) ? [] : [ecrivain.identifie(la, enTexte((e as Record<string, unknown>)[cle]))].filter((i) => dessine(ecrivain.branches, i.id));
 }
 
 /** Le jeu qui écrit `valeur` au chemin `chemin` du porteur de `ecrivain` (absente : le champ se retire). */

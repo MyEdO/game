@@ -8,6 +8,8 @@
  *  - Mécénat : dépôt ≥ 5 CO, retrait par Test d'Évaluation (Effet `rendreLeMecenat`) ;
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,11 +17,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero, speciesSkillDefaults } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { hasCondition } from '../engine/conditions';
-import { chaosSpellsOf, findSpeciesById, findSpellById, spells } from '../data';
+import { findSpellById, spells } from '../data';
 import { prixDuSort } from './depenseDePx';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
@@ -30,19 +33,20 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', () => {
   beforeEach(() => {
-    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', speciesSkillAdvances: speciesSkillDefaults(findSpeciesById('humains-reiklander')!), label: 'A', seed: 1 });
+    const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', speciesSkillAdvances: speciesSkillDefaults(entreeDe('species', 'humains-reiklander', catalogueDuProcessus())!), label: 'A', seed: 1 });
     // Prière et Recherche sont avancées : le héros les a apprises pour tenter Pénitence et l'étude (LDB 09 l.30).
     a.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 }, { id: 'recherche', characteristic: 'intelligence', advances: 5 });
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
     banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }));
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
@@ -126,7 +130,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   // ── Tester des objets magiques (voie ACE — coexiste avec l'identification ADE II) ────────────────
   function armArtefact() {
     const h = hero();
-    h.items = [...(h.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
+    poserLInventaire(h, [...(h.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never]);
     banc.setState({ party: [...banc.getState().party] });
   }
   const artefact = () => hero().items!.find((i) => i.uid === 'art1')!;
@@ -144,10 +148,10 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   // ── Entraînement avec une arme inhabituelle ────────────────────────────────────────────────────
   function armUnusualWeapon() {
     const h = hero();
-    h.items = [...(h.items ?? []), {
+    poserLInventaire(h, [...(h.items ?? []), {
       uid: 'wm1', trappingId: 'couteau-de-harald', name: 'Couteau de Harald', kind: 'melee',
       qualities: [], enc: 0, equipped: false, requiresMastery: true,
-    } as never];
+    } as never]);
     banc.setState({ party: [...banc.getState().party] });
   }
 
@@ -222,7 +226,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   it('Recherche universitaire : chaque +DR = −100 PX sur la mémorisation d’UN sort (plancher 100), achat immédiat', () => {
     const h = hero();
     h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);
-    const feu = spells.filter((s) => s.famille === 'arcane' && s.subType === 'Feu').map((s) => s.id);
+    const feu = spells.filter((s) => s.domain?.id === 'feu').map((s) => s.id);
     // BInt de A (Int ~30) = 3 → avec 4 sorts d'Arcane connus, le prochain coûte 100 × ⌈4/3⌉ = 200 PX.
     h.spells = feu.slice(0, 4);
     h.xp = 500;
@@ -240,7 +244,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   it('Recherche universitaire d’un sort du Chaos : le coût remisé débité, une prise de plus et 1 seul Point de Corruption (ACE 93 l.55 ; LDB 10 l.701-705)', () => {
     const h = hero();
     h.talents.push({ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 });
-    const tzeentch = chaosSpellsOf('tzeentch');
+    const tzeentch = (entreeDe('gods', 'tzeentch', catalogueDuProcessus())?.chaosSpells ?? []);
     h.spells = [tzeentch[0]];
     h.xp = 500;
     h.corruption = 0;

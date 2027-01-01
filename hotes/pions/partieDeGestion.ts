@@ -14,7 +14,8 @@ import type { Bouton, Element, Jeu, PanneauDeLHote } from '../../src/hote/elemen
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
-import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { PROJECTION_SANS_BORNE } from '../../src/hote/formesDeLaProjection';
+import { projeter } from '../../src/hote/projection';
 import { rosterAMontrer } from '../../src/hote/roster';
 import type { VueDuDepart } from '../kit/departDeScene';
 import { dansLaCarte, elementDe } from '../kit/elements';

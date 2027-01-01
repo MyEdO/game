@@ -18,6 +18,7 @@
 .gs-combat #round { flex: none; font-size: 26px; line-height: 44px; }
 .gs-combat .gs-ordre { display: flex; gap: 8px; min-width: 0; padding: 3px; margin: -3px; overflow: auto hidden; scrollbar-width: none; scroll-snap-type: x proximity; pointer-events: auto; }
 .gs-combat .gs-ordre > .rang { position: relative; display: block; flex: none; width: 38px; scroll-snap-align: start; cursor: pointer; }
+.gs-combat .gs-ordre > .rang > .gs-chevrons { left: auto; right: -2px; top: 46px; bottom: auto; width: 14px; transform: translateY(-100%); }
 .gs-combat .gs-ordre .portrait { width: 38px; height: 44px; box-sizing: border-box; padding: 2px; }
 .gs-combat .gs-ordre > .actif > .portrait { box-shadow: 0 0 0 2px var(--gs-or-vif); }
 .gs-combat .gs-ordre .gs-jauge { height: 4px; margin-top: 3px; }
@@ -61,6 +62,9 @@
 .gs-combat > :is(.gs-liste, .gs-chronique) .gs-corps :is(h3, p) { margin: 8px 18px 2px; font-size: 16px; line-height: 21px; }
 .gs-combat > .gs-liste .gs-corps > p { white-space: pre-line; }
 .gs-combat > .gs-chronique { right: 16px; top: 66px; bottom: 120px; width: 400px; }
+.gs-combat > .gs-chronique p > small { display: block; font-size: 14px; line-height: 18px; white-space: pre-line; color: var(--gs-os-2); }
+.gs-combat > .gs-chronique .gs-corps { display: flex; overflow: hidden; }
+.gs-combat > .gs-chronique .defile { flex: 1; overflow: hidden auto; scrollbar-width: thin; }
 .gs-combat > .gs-liste { left: 50%; bottom: 158px; width: 400px; max-height: calc(100% - 220px); transform: translateX(-50%); }
 .gs-combat .gs-liste .gs-ligne { align-items: center; text-align: left; min-height: 44px; padding: 6px 18px; font-size: 17px; }
 .gs-combat .gs-liste .gs-ligne > svg { margin-right: 12px; }
@@ -81,10 +85,21 @@
 .gs-combat :is(.gs-geste, #fin > button):not([aria-disabled="true"]):hover > .gs-medaillon, .gs-combat button.gs-medaillon:hover { transform: translateY(-2px); }
 .gs-combat :is(.gs-medaillon.tenu, .gs-geste.tenu > .gs-medaillon, #fin.pleine .gs-medaillon) { filter: drop-shadow(0 0 2px var(--gs-lueur)) drop-shadow(0 0 7px var(--gs-lueur)); }
 .gs-combat .gs-medaillon.vide.tenu { border-color: var(--gs-lueur); filter: none; }
+/* ce qu'un geste prend au tour, sous son nom */
+.gs-combat .gs-geste > small { margin-top: -3px; font: 500 11px/12px "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-combat .gs-geste.tenu { color: var(--gs-or-vif); }
 .gs-combat :is(.gs-geste, .gs-medaillon)[aria-disabled="true"], .gs-combat #fin > [aria-disabled="true"] { filter: grayscale(.85); opacity: .5; }
 .gs-attaque .gs-medaillon, .gs-combat #fin .gs-medaillon { width: var(--g); height: var(--g); }
-.gs-attaque .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
+.gs-attaque { display: flex; align-items: flex-start; gap: 6px; }
+/* ses jeux d'armes : des onglets plats, contre l'attaque */
+.gs-jeux { display: grid; gap: 3px; height: var(--g); grid-auto-rows: minmax(0, 1fr); }
+.gs-jeux > button { position: relative; box-sizing: border-box; display: grid; place-items: center; width: 34px; min-height: 0; padding: 2px; border: 0; border-left: 3px solid transparent; background: rgba(var(--gs-fond), .72); color: var(--gs-os-2); opacity: .6; }
+.gs-jeux > button::after { content: ""; position: absolute; inset: -2px -6px -2px -2px; }
+.gs-jeux > button.tenu { border-left-color: var(--gs-or-vif); background: rgba(var(--gs-fond), .95); opacity: 1; }
+.gs-jeux > button:not([aria-disabled="true"], .tenu):hover { opacity: 1; }
+.gs-jeux > button[aria-disabled="true"] { opacity: .35; }
+.gs-jeux .objet-peint { width: 100%; height: 100%; }
+.gs-attaque > .gs-geste:first-child .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
 .gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 62px); align-items: start; gap: 4px; }
 .gs-rapides > .case-r { display: grid; justify-items: center; }
 .gs-combat .gs-rapides .gs-geste { gap: 4px; font: 500 12.5px/13px "Alegreya Sans", sans-serif; hyphens: auto; }
@@ -96,8 +111,8 @@
 .gs-combat > #fin { --g: 60px; position: absolute; right: 20px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 .gs-combat #fin > button { display: grid; justify-items: center; gap: 5px; font: 600 14px/16px "Alegreya Sans", sans-serif; white-space: nowrap; }
 .gs-combat #fin.pleine > button { color: var(--gs-or-vif); }
-.gs-combat #fin > .bulle-refus { top: auto; bottom: calc(100% + 11px); text-shadow: none; }
-.gs-combat #fin > .bulle-refus::before { top: auto; bottom: -5px; }
+.gs-combat #fin > .bulle-refus { left: auto; right: 0; top: auto; bottom: calc(100% + 11px); transform: none; text-shadow: none; }
+.gs-combat #fin > .bulle-refus::before { left: auto; right: calc(var(--g) / 2 - 5px); top: auto; bottom: -5px; }
 /* les autres gestes, tous en vue */
 .gs-combat > .gs-liste:has(.gs-autres) { width: 540px; }
 .gs-combat .gs-autres { --m: 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); align-items: start; gap: 16px 6px; padding: 14px 14px 18px; }
@@ -110,8 +125,9 @@
 .gs-console.adverse > #fin:has(> [aria-disabled="true"]) { display: none; }
 
 /* ce qui attend un geste, ou le refuse : au-dessus de la console */
-.gs-combat > :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
-.gs-combat:has(> .gs-liste) > :is(.gs-dit, .gs-refus) { display: none; }
+.gs-combat :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
+.gs-console > :is(.gs-dit, .gs-refus) { bottom: calc(100% - 28px); }
+.gs-combat:has(> .gs-liste) :is(.gs-dit, .gs-refus) { display: none; }
 /* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
 .gs-combat > #apercu-cible { position: absolute; z-index: 4; left: 16px; top: 104px; text-shadow: none; width: 270px; }
 .gs-combat > #apercu-cible, .gs-combat > #apercu-cible * { pointer-events: none; }
@@ -134,20 +150,25 @@
   .gs-combat .gs-journal { width: auto; }
   .gs-combat .gs-journal > p { display: none; }
   .gs-combat > .gs-chronique { inset: 66px 12px auto; width: auto; max-height: calc(100% - 350px); }
-  .gs-console { --m: clamp(30px, 9vw, 40px); --g: clamp(50px, 14.4vw, 62px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 10px; padding: 40px 14px max(14px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console { --m: clamp(30px, 9vw, 40px); --g: clamp(50px, 14.4vw, 62px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 6px; padding: 40px 12px max(14px, env(safe-area-inset-bottom, 0px)); }
   .gs-console > .gs-actif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
   .gs-actif > h2 { font-size: 23px; overflow: hidden; text-overflow: ellipsis; }
   .gs-console > .gs-gestes-du-tour { flex-direction: column; align-items: center; gap: 8px; }
   .gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: 0; }
   .gs-combat .gs-gestes-du-tour > .gs-geste { width: 58px; gap: 5px; font-size: 13px; line-height: 14px; }
   .gs-combat .gs-gestes-du-tour > .gs-geste:nth-child(n+2) { font-size: 11px; line-height: 12px; }
-  .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; }
+  .gs-attaque { flex-direction: column; align-items: center; gap: 8px; }
+  .gs-jeux { display: flex; flex-wrap: wrap; justify-content: center; width: 84px; height: auto; gap: 4px; }
+  .gs-jeux > button { width: 40px; height: 40px; border-left: 0; border-bottom: 3px solid transparent; }
+  .gs-jeux > button.tenu { border-bottom-color: var(--gs-or-vif); }
+  .gs-combat .gs-geste > small { white-space: nowrap; }
+  .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 2px; }
   .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
   .gs-combat .gs-rapides .gs-geste > span { -webkit-line-clamp: 3; }
+  .gs-combat .gs-rapides .gs-geste > small { font-size: 10px; }
   .gs-combat .gs-medaillon > .gs-touche { display: none; }
   .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
   .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }
-  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 204px; }
   .gs-combat > #apercu-cible { top: 142px; }
   .gs-combat:has(> .gs-liste) > #apercu-cible { display: none; }
 }
@@ -166,7 +187,6 @@
   .gs-combat .gs-objectif { top: 80px; }
   .gs-combat > .gs-liste:has(.gs-autres) { left: 12px; width: calc(100% - 88px); transform: none; }
   .gs-combat > .gs-liste { bottom: 92px; max-height: calc(100% - 110px); }
-  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 92px; }
 }
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */

@@ -3,7 +3,7 @@
  * « par identité » qui n'altèrent pas une caractéristique mais ouvrent un droit :
  *  - `freeReroll` : une relance gratuite, d'un Test des seules `competencesDeRelance` s'il y en a, après un échec
  *    seulement si `relanceSurEchecSeulement` (LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101), consommée au point de
- *    relance des flux de jet (`noyau/fluxDeJet`) sauf `regimeDeRelance.cadence` (HEPG 09 l.158) ;
+ *    relance des flux de jet (`noyau/fluxDeJet`) sauf `regimeDeRelance.cadence` (HEPG 09 l.156) ;
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
@@ -15,7 +15,12 @@
 import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
 import { effetsAgissants } from './suspension';
+import { passiveMods } from './trauma';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
+/** Un drapeau qu'un effet actif pose sur son porteur, lu par `hasActiveFlag`. */
 export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal' | 'deuxJetsUneFois';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
@@ -41,17 +46,33 @@ export const relanceDeTable = (c: Combatant, tableId: string): ActiveEffect | un
 
 /** Ce qu'une relance gratuite lit du jet, hors de sa Compétence : l'attaque qu'il porte, manquée ou non, s'il est déjà
  *  relancé, le Trait Psychologique (id) auquel il résiste, le Domaine (id) du Sort dont il sert le lancer, et son contexte. PDTC 35 l.13 ; EDOC 104 l.90 ;
- *  LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 */
+ *  LDB 12 l.40 ; HEPG 09 l.156 ; HEPG 40 */
 export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean; readonly contexte?: ContexteDeTest }
 
-/** L'effet de relance gratuite de `c` qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
+/** Ce que l'op `o` met à l'effet qui porte sa relance, hors de sa durée et de ce qu'elle compte. PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.156 ; HEPG 40 */
+export const effetDeLaRelance = (o: Extract<GameOp, { op: 'freeReroll' }>, restantes?: number): Partial<ActiveEffect> => ({
+  ...(o.tables && !o.enVoyage ? {} : { freeReroll: true }), ...(o.effet ? { effectId: o.effet } : {}),
+  ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),
+  ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
+  ...(o.psychTypes ? { psychologiesDeRelance: [...o.psychTypes] } : {}),
+  ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
+  ...(o.attaque || o.cadence || o.cout || o.enVoyage || o.tables || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes, ...(o.tables ? { tables: o.tables } : {}) } } : {}),
+  ...(o.contreLui ? { relanceContreLui: o.contreLui } : {}),
+  ...(o.domains ? { domainesDeRelance: [...o.domains] } : {}),
+});
+
+/** Les relances gratuites que `c` tient de ses passifs (`passiveMods`), en effets sans échéance. MyEdO/game#5215 */
+const relancesPassives = (c: Combatant, cat: Catalogue): ActiveEffect[] => passiveMods(c, cat).flatMap(({ op, label }) =>
+  (op.op === 'freeReroll' ? [{ label: label ?? '', bonus: 0, duration: { scale: 'permanent' as const }, ...effetDeLaRelance(op) }] : []));
+
+/** L'effet de relance gratuite de `c`, posé ou passif (`relancesPassives`), qui vaut pour un Test de la Compétence `competence` (id), raté si `echec`, le jet
  *  `jet` : un effet sans restriction vaut pour tout Test, un effet sans
  *  `relanceSurEchecSeulement` pour un Test réussi comme raté ; borné aux attaques, il lit celle qui manque comme un échec ;
  *  à cadence, il ne relance pas un Test déjà relancé ni deux fois au même Round ; à `cout`, il ne relance pas le Test qui le paie. D'abord celui qui se rouvre à chaque Test
  *  sans rien coûter, puis le plus étroit, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle pas une
- *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.158 ; HEPG 40 ; EDOC 104 l.90 */
-export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}): ActiveEffect | undefined {
-  const valent = effetsAgissants(c).filter((e) => {
+ *  plus large. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; PDTC 35 l.13 ; LDB 12 l.40 ; HEPG 09 l.156 ; HEPG 40 ; EDOC 104 l.90 */
+export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, jet: JetARelancer = {}, cat: Catalogue = catalogueDuProcessus()): ActiveEffect | undefined {
+  const valent = [...effetsAgissants(c), ...relancesPassives(c, cat)].filter((e) => {
     const regime = e.regimeDeRelance;
     if (!e.freeReroll || e.relanceContreLui || regime?.jouee || (regime?.cadence && jet.relance) || (regime?.cout && jet.contexte === 'coutDeRelance') || (regime?.attaque && !jet.attaque) || (regime?.enVoyage ? !jet.enVoyage : jet.dAutrui)) return false;
     return (echec || !e.relanceSurEchecSeulement || (!!regime?.attaque && !!jet.attaque?.manquee))
@@ -70,12 +91,6 @@ export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean):
 /** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
 export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>
   effetsAgissants(cible).some((e) => e.relanceContreLui === portee);
-
-/** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
- *  null-safe, pour les modales. */
-export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, echec: boolean, jet?: JetARelancer): boolean {
-  return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
-}
 
 /** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; celle d'une table, sans réserve, laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
  *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 104 l.90 */

@@ -1,4 +1,6 @@
 
+import { daterLesIngredients } from '../brassage';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ApplicationDOps, JoueursDOps, OpDe } from './application';
 import { objetTenu, weaponItem } from '../items/gabarit';
 import { bourseBrass, reunirLesBourses, setBourseBrass } from '../bourse';
@@ -18,12 +20,19 @@ import {
 import type { Duration } from '../duration';
 import { garanti } from '../../lib/garanti';
 import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retirerLePoste } from '../items/lacher';
-import type { Id } from '../../data/schemas/grammaire/ref';
 import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
-import { type Applique, type ObjetTenu, faitDArgent, faitDuPret, faitDObjet, faitDePossession, nomDeSource, objetPossede, sourceDuLot } from '../faits';
+import {
+  type Applique,
+  type ObjetTenu,
+  faitDArgent,
+  faitDObjet,
+  nomDeSource,
+  sourceDuLot,
+  faitDuPret,
+} from '../faits';
 import { tableTotale } from '../../lib/tableTotale';
 import {
   isolerDuLot,
@@ -33,7 +42,9 @@ import {
   objetsAPerdre,
   objetsAPrix,
   poserLEtatDeLObjet,
+  prisesDUnAchat,
   prisesEntieres,
+  changerLesUnites,
   retirerLesUnites,
   unitesDUnAchat,
   unitesDeLObjet,
@@ -41,15 +52,13 @@ import {
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
-import { aRetenir, bourseARetenir, EFFET_DU_DEPOT } from '../items/saisie';
-import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
+import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLesObjets } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import {
   armureAUser,
   armuresAUser,
   damageArmour,
-  consumerLObjet,
   detruireLObjetVise,
   detruireLesPieces,
   reduireDeMoitie,
@@ -59,21 +68,24 @@ import {
   objetsDissous,
   userLArmure,
   viderLesContenants,
+  consumerLObjet,
 } from '../items/usure';
 import { armeADetruire, ciblesTombees, desDeclaresDe, munitionDesQualites } from '../faitsDOp';
 import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { armeTenueDe, casesDeMain } from '../items/lots';
-import { isWearable, seMetEnUsage } from '../items/port';
+import { casesDeMain, armeTenueDe } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
-import { daterLesIngredients } from '../brassage';
-import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
+import {
+  itemFromGive,
+  leverDeLExemplaire,
+  itemLabel,
+} from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
 import { formatMoney, fromBrass } from '../money';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { EFFET_DU_PRET, type Pret, effetsAuPret, pretDe } from '../dettes';
-import { partsAuChoix, qualitesAuChoix } from '../qualities/craftEconomy';
+import { qualitesAuChoix, partsAuChoix } from '../qualities/craftEconomy';
 import { qualityRefLabel, refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
 import { MINUTES_PER_DAY } from '../clock';
@@ -84,7 +96,6 @@ import { effectiveSize } from '../size';
 import { objetsAuMonde } from '../capabilities';
 import { refusDOter } from '../items/mecanisme';
 import { applyActiveEffect } from '../effetsActifs';
-import { removeActiveEffects } from '../conditions';
 import { postesDeLaFamille } from '../coque';
 import { slBonus } from '../formule';
 import { type ChampDuGrimoire, ecrireLeGrimoire } from '../grimoire';
@@ -97,6 +108,9 @@ import { armeAuProfilDeLaForme, equipConjuredWeapon, specDArmeInvoquee } from '.
 import { sauvegardeImperdable, solideSaveThreshold } from '../weaponDamage';
 import { D10_AU_MOINS, seuilAtteint } from '../traits/dispatch';
 import { poseeSurLInconnu } from '../items/connaissance';
+import { EFFET_DU_DEPOT, aRetenir, bourseARetenir } from '../items/saisie';
+import { isWearable, seMetEnUsage } from '../items/port';
+import { removeActiveEffects } from '../conditions';
 
 type OpDeMarque = OpDe<'prixFeint' | 'horsDuMonde'>;
 const marquerLObjetEnJeu = (o: OpDeMarque, { target, ctx, cat, sujets, appliquer, objetsEnJeu }: ApplicationDOps) => {
@@ -159,8 +173,7 @@ export const OPS_DES_OBJETS = {
       else {
         retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
         const voleur = garanti(ctx.caster, o.op, 'auteur qui reçoit l’objet');
-        recevoirLObjet(voleur, { ...pris, inside: undefined }, cat);
-        emettre(voleur, faitDePossession(voleur, objetPossede(pris, cat), unitesDeLObjet(pris)));
+        recevoirLesObjets(voleur, [{ ...pris, inside: undefined }], sortie, sourceDuLot(ctx), cat);
       }
       return;
     }
@@ -176,15 +189,16 @@ export const OPS_DES_OBJETS = {
         const fait = detruireLObjetVise(target, uid, cat);
         if (fait) emettre(target, fait);
       }
-      if (o.cibleObjet) for (const objet of viderLesContenants(target, uids, !!ctx.onLacher && !!target.pos, cat)) ctx.onLacher?.(target, objet);
+      if (o.cibleObjet) for (const objet of viderLesContenants(target, uids, !!ctx.onLacher && !!target.pos, sortie, sourceDuLot(ctx), cat)) ctx.onLacher?.(target, objet);
       return;
     }
     const tires = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
     const abimes = o.enMetal ? tires.filter((i) => enMetal(i, cat)) : [];
     for (const { uid } of abimes) sortie.push(...applyOps(target, [{ op: 'poserDesQualites', qualities: [garanti(o.enMetal, o.op, 'Défaut de l’objet en métal')] }], { ...ctx, objet: [isolerDuLot(target, uid, ctx.idNeuf, cat).uid] }));
     const perdus = tires.filter((i) => !abimes.includes(i));
+    const plusieurs = o.tirage === 'reclames' || o.tirage === 'plusLourds';
     if (o.magiques) for (const { uid } of perdus) consumerLObjet(target, isolerDuLot(target, uid, ctx.idNeuf, cat).uid, sortie, sourceDuLot(ctx), cat);
-    else if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+    else if (perdus.length) retirerLesUnites(target, plusieurs ? prisesEntieres(target, perdus) : prisesDUnAchat(target, perdus[0], cat), sortie, sourceDuLot(ctx), cat);
     if (o.magiques && !perdus.length) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },
   reparerUnObjet: (o, { target, cat, emettre, appliquer, objetsEnJeu }) => {
@@ -222,7 +236,7 @@ export const OPS_DES_OBJETS = {
     for (const uid of uidsRetenus(o)) {
       const pris = isolerDuLot(de, uid, ctx.idNeuf, cat);
       if (de !== target) retirerLesUnites(de, { [pris.uid]: unitesDeLObjet(pris) }, sortie, sourceDuLot(ctx), cat);
-      const objet = de === target ? pris : recevoirLObjet(target, { ...pris, equipped: false }, cat);
+      const objet = de === target ? pris : recevoirLesObjets(target, [{ ...pris, equipped: false }], sortie, sourceDuLot(ctx), cat)[0];
       objet.inside = undefined;
       const arme = objet.kind === 'melee' || objet.kind === 'distance';
       prendreEnMain(target, objet, arme ? mainLibrePour(target, objet, cat) ?? (casesDeMain(target, cat).main ? 'main' : undefined) : undefined, cat);
@@ -231,7 +245,7 @@ export const OPS_DES_OBJETS = {
       appliquer({ op: o.op, ...(o.de ? { de: o.de } : {}) }, undefined, objetTenu(objet));
     }
   },
-  transformerLObjet: (o, { target, ctx, cat, sujets, source, emettre, appliquer, uidsEnJeu, mettreEnJeu, uidsRetenus }) => {
+  transformerLObjet: (o, { target, ctx, cat, sujets, source, sortie, emettre, appliquer, uidsEnJeu, mettreEnJeu, uidsRetenus }) => {
     const { en } = o;
     const quantite = o.count === undefined ? undefined : Math.max(1, Math.round(formuleDuCtx(o.count, sujets, ctx)));
     for (const uid of uidsRetenus(o)) {
@@ -263,14 +277,16 @@ export const OPS_DES_OBJETS = {
       const neuf = itemFromGive({ trappingId: 'objet' in en ? en.objet.id : en.matierePremiere.id, qty: quantite }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat);
       neuf.uid = change.uid;
       if ('matierePremiere' in en) Object.assign(neuf, { enc: change.enc, valeurDeMarche: fromBrass(valeurDeLObjet(change, cat)) });
-      retirerLesUnites(target, { [change.uid]: unitesDeLObjet(change) }, [], undefined, cat);
-      if ('matierePremiere' in en && ctx.onLacher && target.pos) ctx.onLacher(target, neuf);
-      else recevoirLObjet(target, neuf, cat);
+      const prises = { [change.uid]: unitesDeLObjet(change) };
+      if ('matierePremiere' in en && ctx.onLacher && target.pos) {
+        retirerLesUnites(target, prises, sortie, sourceDuLot(ctx), cat);
+        ctx.onLacher(target, neuf);
+      } else changerLesUnites(target, prises, neuf, cat);
       mettreEnJeu([...(uidsEnJeu() ?? []).filter((u) => u !== uid), neuf.uid]);
       appliquer({ op: o.op, en, ...(quantite === undefined ? {} : { count: quantite }) }, undefined, objetTenu(change));
     }
   },
-  poserDesQualites: (o, { target, ctx, cat, sujets, source, sortie, emettre, appliquer, uidsEnJeu, lecteurDe, auMoinsUnObjetEnJeu, applyOps }, rang) => {
+  poserDesQualites: (o, { target, ctx, cat, sujets, source, sortie, appliquer, uidsEnJeu, lecteurDe, auMoinsUnObjetEnJeu, applyOps }, rang) => {
     if (uidsEnJeu()?.length === 0) return;
     const enJeu = auMoinsUnObjetEnJeu(o.op);
     if (o.remove) {
@@ -309,8 +325,7 @@ export const OPS_DES_OBJETS = {
       });
       if (!posees.length) continue;
       if (munitions) {
-        recevoirLObjet(target, munitions, cat);
-        emettre(target, faitDePossession(target, objetPossede(munitions), unitesDeLObjet(munitions)));
+        recevoirLesObjets(target, [munitions], sortie, sourceDuLot(ctx), cat);
       } else recomputeLoadout(target, cat);
       appliquer({ op: o.op, qualities: objet.identified === false ? [] : posees }, undefined, objetTenu(objet)); // ADE II 21 l.154
     }
@@ -331,11 +346,13 @@ export const OPS_DES_OBJETS = {
   },
   confisquer: (o, { target, ctx, cat, source, sortie, emettre }) => {
     const objets = o.tout ? objetsAuMonde(target).filter((i) => i.money === undefined && !refusDOter(i, cat)) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
-    const magiques = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map(aRetenir) : [];
-    const depot = o.enDepot ? [...objets.map(aRetenir), ...bourseARetenir(target)] : [];
+    const prises = o.tout || !objets.length ? prisesEntieres(target, objets) : prisesDUnAchat(target, objets[0], cat);
+    const retenir = (i: ItemInstance): ItemInstance => aRetenir(i.qty === undefined ? i : { ...i, qty: prises[i.uid] });
+    const magiques = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map(retenir) : [];
+    const depot = o.enDepot ? [...objets.map(retenir), ...bourseARetenir(target)] : [];
     const bourse = bourseBrass(target);
     if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
-    retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
+    retirerLesUnites(target, prises, sortie, sourceDuLot(ctx), cat);
     // LDB 40 l.78
     if (magiques.length) {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: magiques.length }, objetsRetenus: magiques, ...(source ? { source } : {}) }, sortie, cat);
@@ -490,13 +507,12 @@ export const OPS_DES_OBJETS = {
     const cuvee = donne.cuvee ? a.ctx.cuvee : undefined;
     if (donne.cuvee && !cuvee) return;
     const o = cuvee ? { ...donne, objet: { id: cuvee.potion }, aLUnite: true as const } : donne;
-    const { target, ctx, cat, sujets, source, emettre, mettreEnJeu, lecteurDe } = a;
+    const { target, ctx, cat, sujets, source, sortie, mettreEnJeu, lecteurDe } = a;
     const n = Math.max(1, Math.floor(((o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.parDR)) / (o.parTranche ?? 1)));
     const price = o.montant && fromBrass(Math.round(formuleDuCtx(o.montant.brass, sujets, ctx)));
     const tombe = (champ: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
     const spec = o.sortTire ? tirerLeSort(o.sortTire, tombe, cat) : o.target ? cibleTiree(o.target.id, tombe('cible'), cat) : o.objet?.spec;
-    let unites = 0;
-    for (let i = 0; i < (o.aLUnite ? 1 : n); i++) {
+    const donnes = Array.from({ length: o.aLUnite ? 1 : n }, () => {
       const objet = ecrireLeGrimoire(itemFromGive(
         { ...o, trappingId: o.objet?.id, spec, price, identified: ctx.nonIdentifie ? false : o.identified }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
       ), tombe, cat);
@@ -510,15 +526,12 @@ export const OPS_DES_OBJETS = {
       if (o.etat) objet.etat = { id: o.etat.id };
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 104 l.102
-      const recu = recevoirLObjet(target, objet, cat).uid;
-      if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: recu }, ctx);
-      a.lot = [...a.lot, recu];
-      mettreEnJeu(a.lot);
-      unites += unitesDeLObjet(objet);
-    }
-    const inconnu = ctx.nonIdentifie || o.identified === false;
-    const nom = dataLabel(giveTrappingLabel(inconnu ? { ...o, identified: false } : o, ctx.resolveTrapping, cat));
-    emettre(target, faitDePossession(target, o.objet && !(inconnu && entreeDe('trappings', o.objet.id, cat)?.artefact) ? { trapping: o.objet.id, nom } : { custom: nom }, unites));
+      return objet;
+    });
+    const recus = recevoirLesObjets(target, donnes, sortie, sourceDuLot(ctx), cat).map((i) => i.uid);
+    if (o.jusquAuTerme) for (const objet of recus) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet }, ctx);
+    a.lot = [...a.lot, ...recus];
+    mettreEnJeu(a.lot);
   },
   money: (o, { target, ctx, cat, sujets, emettre }) => {
     if (o.groupe) return;
@@ -568,7 +581,7 @@ export const OPS_DES_OBJETS = {
       appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
     }
   },
-  // ZI 46 l.142
+  // ZI 46 l.140
   piecesMaintenues: (o, { target, ctx, cat, appliquer }) => {
     const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
     if (enc) appliquer({ ...o, enc });
@@ -632,7 +645,7 @@ export const OPS_DES_OBJETS = {
     } else {
       const saisisseur = o.saisie ? garanti(ctx.caster, 'disarm', 'auteur qui saisit l’arme') : undefined;
       const recoit = saisisseur
-        ? (_c: Combatant, objet: ItemInstance) => { recevoirEnMainLibre(saisisseur, objet, cat); emettre(saisisseur, faitDePossession(saisisseur, objetPossede(objet, cat), unitesDeLObjet(objet))); }
+        ? (_c: Combatant, objet: ItemInstance) => recevoirEnMainLibre(saisisseur, objet, sortie, sourceDuLot(ctx), cat)
         : ctx.onLacher;
       if (!ganteletRetient(target, tenue, sortie, cat)) {
         const chute: Applique = [];

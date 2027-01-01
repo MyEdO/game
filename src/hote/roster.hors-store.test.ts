@@ -17,7 +17,8 @@ import { panneauApres } from './jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
-import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
+import { especesOffertes, withSpecies } from '../noyau/creation/tiragesDuBrouillon';
+import { refusDuBrouillon } from '../noyau/creation/choixDuBrouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
 import {
@@ -28,16 +29,20 @@ import {
 } from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
-import { newDraft } from '../noyau/creation/brouillon';
+import { newDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { createHero } from '../engine/character';
-import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } from '../noyau/index';
-import { rosterExport, rosterImport } from '../noyau/persistance/roster';
+import {
+  ecrireLeRoster,
+  type RosterEntry,
+} from '../noyau/index';
+import { rosterExport, rosterImport, type HerosDuRoster } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import type { Stockage } from '../lib/stockage';
 import { t } from '../i18n';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Le jeu dont les suites lisent le roster, et le catalogue sous lequel elles le lisent, celui du banc. */
 const JEU = { id: 'jeu-du-roster' };
@@ -75,7 +80,7 @@ describe('la procédure du roster sur un stockage', () => {
   it('mettre à jour porte le héros présent, et n’ajoute pas un héros absent', () => {
     const s = stockageEnMemoire();
     ajouterAuRoster(r(s), CAT, entry('h1'));
-    const edite = { ...hero('h1'), motivation: 'sigmar' } as unknown as Combatant;
+    const edite = combattantDeTest({ ...hero('h1'), motivation: 'sigmar' });
     mettreAJourLeRoster(r(s), CAT, edite);
     mettreAJourLeRoster(r(s), CAT, hero('absent'));
     expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'sigmar' } }]);
@@ -159,7 +164,7 @@ describe('importer un fichier malformé (#7426)', () => {
   it.each<[string, object, string]>([
     ['un brouillon sans ses champs', { draft: { procedure: '4e' } }, invalide],
     ['un brouillon en tableau', { draft: [] }, invalide],
-    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences d’espèce à +5 et 3 à +3.'],
+    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences de race à +5 et 3 à +3.'],
     ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.'],
     ['une réassignation à trou', { draft: { ...brouillonComplet(), assignment: {} } }, invalide],
     ['un ascendant inconnu', { draft: { ...brouillonComplet(), ascendant: 'inconnu' } }, invalide],

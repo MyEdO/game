@@ -9,7 +9,6 @@ import { estAuDR } from '../../../engine/formule';
 import { formatDice } from '../../../engine/dice';
 import { libelleDElan } from '../../../engine/elan';
 import { refLabel } from '../../../data/schemas/catalogue/libelles';
-import { SIZE_LABEL } from '../../../engine/size';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { posteDeRecompenseSchema } from '../../../data/schemas/grammaire/valeurs/formules';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -17,6 +16,7 @@ import type { DimensionAuDR, FormuleParDR } from '../../../data/schemas/grammair
 import { avecSigne } from '../../../lib/avecSigne';
 import { formatMoney, fromBrass } from '../../../engine/money';
 import { jaugeDuCatalogue, palierDeLaJauge } from '../../../engine/jauges';
+import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
 
 export function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -84,7 +84,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('paPortes' in f) return t('codex.f.paPortes');
   if ('paDuBouclier' in f) return t('codex.f.paDuBouclier');
   if ('movement' in f) return t('codex.f.mouvement');
-  if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: SIZE_LABEL[f.cransSousLaTaille] });
+  if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: libelleDeValeur(sizeCategorySchema, f.cransSousLaTaille) });
   if ('skillOf' in f) return t('codex.f.skillOf', { nom: refLabel('skills', f.skillOf, undefined, cat) });
   if ('niveauDuTalent' in f) return t('codex.f.niveauDuTalent', { talent: refLabel('talents', f.niveauDuTalent, undefined, cat) });
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');

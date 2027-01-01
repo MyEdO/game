@@ -3,7 +3,7 @@
  * que vise une Cible. DPG 22 l.53 ; DPG 21 l.47
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { isOutOfAction } from './conditions';
+import { isOutOfAction } from './poseDesEtats';
 import { groupesDe, groupMatch } from './groups';
 import { adverseAuGroupe } from './relations';
 import { selonCible, type CiblePsy } from './psych/ciblage';

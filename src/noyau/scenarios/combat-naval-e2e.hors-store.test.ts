@@ -12,8 +12,9 @@ import { resolveAttack } from '../combat/resolution';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { garanti } from '../../lib/garanti';
 import { resolveShipUnits } from '../../noyau/shipCrew';
-import { isOutOfAction, stacks } from '../../engine/conditions';
-import { cliquerSurLeCombattant } from '../../noyau/combatOrParty';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
+import { cliquerSurLeCombattant } from '../../noyau/combatOrParty.testkit';
 import { pathTo, type Pt } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
 import { distanceDeContact } from '../../noyau/monde/footprint';
@@ -26,10 +27,10 @@ import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import { lesDesA, jeterLeD100 } from '../battleRng.testkit';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { BattleState } from '../../noyau/etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Scene } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
@@ -165,7 +166,7 @@ function aLaBaliste(scene: Scene): Scene {
  */
 describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)', () => {
   const mk = (id: string, patch: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', wounds: blessuresDeBase(10), conditions: [], weapons: [], ...patch })) as unknown as Combatant;
+    combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(10), conditions: [], weapons: [], ...patch });
 
   it('coque à 0 PB sans État naufrage → reste en jeu, l\'équipage aussi (MDG 70 l.5)', () => {
     const hull = mk('h', { bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', wounds: blessuresDeBase(50, 0), crewIds: ['a', 'b'] });

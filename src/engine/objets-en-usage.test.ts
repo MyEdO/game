@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty } from './conditions';
+import { combatTestPenalty } from './porteeDUnTest';
 import { sujetDeContraction } from './disease';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';
@@ -19,6 +19,8 @@ import { incomingAttackLines, incomingTestLines } from './ops/passifs';
 import { eviterLePremier } from './premierEvite';
 import { testValue } from './skills';
 import { montantDe, type Combatant } from './types';
+import { poserLInventaire } from './items/pose';
+import { MALADIES_DE_TEST } from './maladie.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -26,6 +28,7 @@ const objet = (id: string, champs: Partial<Pick<Objet, 'passive' | 'effects'>>):
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
 });
 const cat = catalogueAvec({
+  'maladies.json': MALADIES_DE_TEST,
   'trappings.json': [
     objet('manteau', { passive: [
       { op: 'incomingAttackMod', mode: 'distance', amount: -20, environments: ['rural', 'sauvage'] },
@@ -42,7 +45,7 @@ const cat = catalogueAvec({
 const recevoir = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
 function porteur(...ids: string[]): Combatant {
   const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', skills: [{ id: 'musicien', spec: 'luth', characteristic: 'dexterite', advances: 10 }, { id: 'musicien', spec: 'harpe', characteristic: 'dexterite', advances: 10 }] });
-  c.items = ids.map((id) => ({ ...recevoir(id), uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...recevoir(id), uid: id, equipped: true })));
   recomputeLoadout(c, cat);
   return c;
 }
@@ -77,7 +80,7 @@ it('le bonus de Compétence ne vaut que pour la spécialisation nommée (ADE II 
 
 it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 21 l.492)', () => {
   const c = porteur('faience');
-  const { contexte } = sujetDeContraction('infection-mineure', cat);
+  const { contexte } = sujetDeContraction('infection-de-test', cat);
   expect([combatTestPenalty(c, { skill: { id: 'resistance' }, contexte }, cat), combatTestPenalty(c, { skill: { id: 'resistance' } }, cat)]).toEqual([10, 0]);
 });
 

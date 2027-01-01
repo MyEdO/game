@@ -1,14 +1,15 @@
 /** Réparer une Structure, dans le feu du combat et au calme : le geste offert, ses Tests, son temps et ce qui en reste. AA 77 l.38-41 */
+import { finalizeBattle } from './combat/victoire';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { describe, expect, it } from 'vitest';
+import { poserLesBlessures } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDeLaStructure } from '../engine/structures';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
-import { offresDeLActif } from './actionRegistry';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { collapseStructure } from './combat/critiqueDeStructure';
 import { ouvrirLeCombat } from './combatDeTest.testkit';
@@ -111,7 +112,7 @@ describe('dans le feu du combat (AA 77 l.41)', () => {
   it('les Blessures d’avant et d’après le combat se suivent', () => {
     const banc = auCombat({ blessuresPerdues: 12 });
     expect(porte(banc).wounds).toMatchObject({ current: 18, max: 30 });
-    porte(banc).wounds.current = 9;
+    poserLesBlessures(porte(banc), { ...porte(banc).wounds, current: 9 });
     finalizeBattle(banc.getState, banc.setState);
     expect(usure(banc)).toBe(21);
   });
@@ -131,7 +132,7 @@ describe('dans le feu du combat (AA 77 l.41)', () => {
     reparer(banc, 90, { blessures: 6 });
     expect(h(banc).battle!.acted).toBe(true);
     expect(offres(banc)[0].refus).not.toBeNull();
-    porte(banc).wounds.current = 30;
+    poserLesBlessures(porte(banc), { ...porte(banc).wounds, current: 30 });
     expect(offres(banc)).toEqual([]);
   });
 

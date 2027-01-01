@@ -1,7 +1,8 @@
 /** Les atouts d'armure et de bouclier magiques du catalogue, joués sur l'objet porté. ADE II 21 l.341-394 */
 import { describe, expect, it } from 'vitest';
 import { bypassedAP } from './armourBypass';
-import { critiqueIgnore, finishMelee } from './combat';
+import { critiqueIgnore } from './toucheResolue';
+import { finishMelee } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { bonus, effectiveChar } from './characteristics';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -15,7 +16,7 @@ import { bonusDOpposition, encDeLObjet, protectriceQuiCompte } from './qualities
 import { applyOps } from './ops';
 import { degatsAttenues } from './typesDeDegats';
 import { hasCondition } from './conditions';
-import { castTestDRModsInconditionnels, evaluateMissile } from './magic';
+import { castTestDRModsInconditionnels, evaluateMissile } from './testDeMagie';
 import { woundsFromHit } from './woundsCalc';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { findSpellById } from '../data';

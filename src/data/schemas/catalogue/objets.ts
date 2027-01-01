@@ -51,11 +51,11 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
     .filter((q) => estQualiteMagique(q) && !q.rune && !q.malediction && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 48 l.11-21, l.55-65 */
+/** Les matières d'ouvrage du catalogue. ZI 48 l.11-19, l.53-63 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.11-21 ; DPG 33 l.31, DPG 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 48 l.11-19 ; DPG 33 l.31, DPG 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -77,7 +77,7 @@ export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Ca
   return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
 }
 
-/** Les matières que peut recevoir l'objet `t`. ZI 48 l.11-21, l.55-65 */
+/** Les matières que peut recevoir l'objet `t`. ZI 48 l.11-19, l.53-63 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
@@ -133,7 +133,7 @@ export function groupeLuSous(id: string, cat: Catalogue): string {
 /** Une référence de Groupe : l'id d'un objet du moteur, ou la référence `{ id }` d'une entrée de catalogue. */
 type RefDeGroupe = string | { readonly id: string };
 
-/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 78 l.44-59 */
+/** Le Groupe d'une arme sous `cat` (`groupeLuSous`) : celui qui la régit (`weaponGroup`), sinon son `subType`. AA 78 l.42-57 */
 export function groupeDeLArme(arme: { readonly weaponGroup?: RefDeGroupe | null; readonly subType?: RefDeGroupe | null }, cat: Catalogue): string | undefined {
   const ref = arme.weaponGroup ?? arme.subType;
   return ref == null ? undefined : groupeLuSous(typeof ref === 'string' ? ref : ref.id, cat);

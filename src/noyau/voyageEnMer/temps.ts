@@ -3,9 +3,9 @@ import { bandeDeLaMinuterie } from '../bandesDeJoueurs';
 import { etapesDuBilan, preparerLEntretienQuotidien } from '../horloge';
 import { jouerLEntretienDesRoundsEcoules } from '../outOfCombatUpkeep';
 import type { GroupeExpose } from '../expositionAMaladie';
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import type { porteursABord } from '../shipCrew';
+import type { porteursABord } from '../conseilDeBord';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
@@ -21,7 +21,7 @@ import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import { openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import { runCascadeImmediate } from '../cascade';
+import { runCascadeImmediate } from '../piloteDeCascade';
 import { checkPartyWiped } from '../partyWipe';
 import { t } from '../../i18n';
 import { JOURS_DU_MOIS, buildScurvySteps, joursSansFraisABord } from './vivres';
@@ -45,7 +45,7 @@ export function prochaineEcheance(s: Jeu, maximum: number): number {
   return s.scheduledEffects.filter((effet) => bandeDeLaMinuterie(s, effet)).reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
 }
 
-/** LDB 20 l.12-13 ; EDOC 052 l.75 */
+/** LDB 20 l.12-13 ; EDOC 052 l.73 */
 export function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>, debut: number, maximum: number, catalogue: Catalogue): number {
   const equipage = porteurs.find(({ id }) => id === WORLD_STEP_OWNER)?.porteur;
   for (const maladie of equipage?.diseases ?? []) {

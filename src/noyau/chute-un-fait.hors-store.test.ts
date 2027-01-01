@@ -10,10 +10,10 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
-import { COND } from '../engine/conditions';
 import { SOURCE_DE_CHUTE } from '../engine/movement';
 import { dePoseDe } from '../engine/journal.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { COND } from '../engine/etatsNommes';
 
 const source = { book: 'livre-de-base', page: 166 };
 const catalogue = catalogueDeTest({
@@ -32,7 +32,7 @@ describe('l’Effet `fall` dit la chute par son fait (LDB 15 l.80, l.84)', () =>
     });
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], party: [h] });
     const entrees = capterLesEntrees(banc);
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } } as unknown as Flow);
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } } as unknown as Flow);
     expect(entrees, 'l’ouverture des dés ne dit rien').toEqual([]);
     const avant = banc.getState().party[0].wounds.current;
     banc.getState().jetImposerLeResultat('cascadeTirage', 5, banc.getState().pendingCascade!.participants[0].id);

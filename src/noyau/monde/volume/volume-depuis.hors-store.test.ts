@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { volumeDepuis, volumeDuMonde, type EtatDuVolume, type VolumeDuMonde } from './volume';
-import { canonEdge, casesDeLArete, collapsedTileKey, emptyScene, setTileCollapsed, structureDownKey, type Scene, type SceneEntity } from '../scene';
+import { canonEdge, casesDeLArete, collapsedTileKey, setTileCollapsed, structureDownKey, type Scene, type SceneEntity } from '../scene';
 import { buildScene } from '../../mapSpec';
 import { poserLesNavires, provenanceDesNavires } from '../../planDeNavire';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,6 +16,7 @@ import { addArchitectureBody, addFacadeSection, patchFacadeSection } from '../..
 import { addLayer, paintTiles, removeLayer, resizeGrid } from '../../sceneEdit/terrain';
 import { moveEntityTo } from '../../sceneEdit/entites';
 import { paintHeight, setEdgeWall } from '../../sceneEdit/murs';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 const W = 16;

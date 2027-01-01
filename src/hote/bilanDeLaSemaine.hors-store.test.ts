@@ -107,6 +107,20 @@ describe('le bilan de la semaine', () => {
     expect([...meneurs, ...hommes].map((c) => c.lignes)).toEqual([[`Événement : ${rangee.label}`, 'Occupations en moins : 1']]);
   });
 
+  it('l’occupation qui demande un Test dit si elle a réussi, d’après son dernier jet ; les jets venus après ses suites ne la jugent pas', () => {
+    const offre = (qui: string, de: string) => ({ sorte: 'geste', acteur: { id: qui, nom: de }, geste: { verbe: 'accepterLOffre', offre: 'Escorter un marchand' } }) as unknown as EntreeDuJournal;
+    const jet = (de: string, reussi: boolean) => ({ sorte: 'jet', camp: { nom: de }, reussi }) as unknown as EntreeDuJournal;
+    const reserve = fait({ genre: 'reserve', cible: 'mira', camp: 'groupe', champ: 'fortune', valeur: -1, reste: 1 } as never);
+    const paie = fait({ genre: 'argent', cible: 'mira', camp: 'groupe', valeur: 60 });
+    const lignes = (...suite: EntreeDuJournal[]) => {
+      const { meneurs, hommes } = bilan([offre('mira', nom), ...suite]);
+      return [...meneurs, ...hommes].flatMap((c) => c.lignes);
+    };
+    expect(lignes(jet(nom, false), reserve, jet(nom, true), paie, jet(nom, false))).toEqual(['Escorter un marchand : réussite']);
+    expect(lignes(jet(nom, false), offre('un-autre', 'Un autre'), jet('Un autre', true))).toEqual(['Escorter un marchand : échec']);
+    expect(lignes(jet('Un autre', true))).toEqual(['Escorter un marchand']);
+  });
+
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
     const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
     const { bande, ailleurs } = bilan([], (nous) => [
@@ -128,6 +142,14 @@ describe('le bilan de la semaine', () => {
       ...[x, y].map((compagnie) => ({ genre: 'fouille' as const, compagnie, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } })),
     ]);
     expect(ailleurs).toEqual([x, y].map(({ nom }) => ({ icone: 'creature/cornes', nom: 'Fouille : La tour de l’Horloge', dit: expect.stringContaining(nom) })));
+  });
+
+  it('une Exposition se lit au quartier d’où elle vient, jamais à celui qui rapporte avant elle', () => {
+    const exposition = (origine: string) => ({ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: MIRA.id, nom }, test: 'exposition', niveau: 'mineure', origine } }) as unknown as EntreeDuJournal;
+    const { quartiers } = semaine((s) => bilanDeLaSemaine(s, {
+      entrees: [{ sorte: 'tour', fait: { numero: 1, genre: 'rapport', compagnie: { id: s.compagnieDuGroupe, nom: 'Le groupe' }, lieu: TOUR } } as unknown as EntreeDuJournal, exposition(TOUR.nom), exposition('Malepierre (brute)')], depart: 0,
+    }), []);
+    expect(quartiers).toEqual([{ nom: TOUR.nom, lignes: [t('ecran.bilan.expose', { nom })] }]);
   });
 
   it('des rivaux levés pour prendre un lieu de la bande sont une menace, pour prendre celui d’une autre une nouvelle (Lustria 86 l.100)', () => {

@@ -24,7 +24,7 @@ const emplacementDe = (pieces: ItemInstance[]): EmplacementPorte =>
 /** L'emplacement d'armure de la couche `couche` sur les localisations `locs` : les armures de `items`
  *  qui couvrent l'une d'elles dans cette couche. LDB 63 l.58, l.72 */
 export function emplacementDArmure(
-  items: ItemInstance[],
+  items: readonly ItemInstance[],
   locs: readonly HitLocation[],
   couche: CoucheDArmure,
   cat: Catalogue = catalogueDuProcessus(),
@@ -33,7 +33,7 @@ export function emplacementDArmure(
 }
 
 /** L'emplacement Cape : une seule cape portée à la fois (`isCapeItem`). */
-export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
+export function emplacementDeCape(items: readonly ItemInstance[]): EmplacementPorte {
   return emplacementDe(items.filter(isCapeItem));
 }
 

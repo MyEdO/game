@@ -2,10 +2,10 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import { EnemyTurnInput } from './ai/contrat';
-import { emptyScene } from './scene';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
@@ -41,7 +41,7 @@ describe('IA — auto-récupération d’État (LDB 16 l.66/l.84)', () => {
   it('l’acide sur l’armure s’enlève faute de mieux, jamais au lieu d’une attaque, ni si la porte le refuse (VDM 33 l.165)', () => {
     const e = mk('e', 'ennemis', { x: 5, y: 5 }, { activeEffects: [acide] });
     const loin = mk('h', 'groupe', { x: 9, y: 9 }), contact = mk('h', 'groupe', { x: 5, y: 6 });
-    const joue = (h: Combatant, plus: Partial<EnemyTurnInput> = {}) => chooseEnemyAction(input(e, [h], { movement: 0, gestesOfferts: [{ gesteId: 'spells/inscription' }], ...plus }));
+    const joue = (h: Combatant, plus: Partial<EnemyTurnInput> = {}) => chooseEnemyAction(input(e, [h], { movement: 0, gestesOfferts: [{ gesteId: 'spells/inscription', geste: { flow: EMPTY_FLOW } }], ...plus }));
     expect(joue(loin)).toEqual({ kind: 'gesteOffert', gesteId: 'spells/inscription' });
     expect(joue(contact).kind).toBe('melee');
     expect([joue(loin, { sansAction: true }).kind, joue(loin, { gestesOfferts: [] }).kind]).toEqual(['fin', 'fin']);

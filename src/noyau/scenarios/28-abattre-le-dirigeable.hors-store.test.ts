@@ -1,15 +1,16 @@
+import { HEROS_DE_SCENARIO } from '../../scenes/test-scenarios/_heros';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { hasCondition, isOutOfAction } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { critiquesDeNavireDe } from '../../engine/journal.testkit';
 import type { Combatant } from '../../engine/types';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
-import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { scenario } from '../../scenes/test-scenarios/28-abattre-le-dirigeable';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { draineCascade, type PoseDe } from '../cascade.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
@@ -17,7 +18,7 @@ import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 /** « Abattre le dirigeable », du premier tir à la victoire. EER 014 l.49-66, l.109-111 ; DPG 29 l.21 */
 const COQUE = 'enemy-dirigeable-0', PILOTE = 'enemy-dirigeable-1';
 const TIREURS = ['enemy-dirigeable-2', 'enemy-dirigeable-3'];
-const [SOLDAT, CHASSEUR, REPURGATEUR] = (['soldat', 'chasseur', 'repurgateur'] as const).map(idDuHerosDeScenario);
+const [SOLDAT, CHASSEUR, REPURGATEUR] = (['soldat', 'chasseur', 'repurgateur'] as const).map((cle) => HEROS_DE_SCENARIO[cle].id);
 
 let banc: Banc;
 const g = () => banc.getState();

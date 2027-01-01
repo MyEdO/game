@@ -510,9 +510,7 @@ test('#1825 : les deux listes de la ventilation sont DÉRIVÉES du registre et l
 })
 
 // --- ARTEFACT jugé sur le CONTENU, pas sur le titre de fichier (#1279 S4-a) ---
-// Cas FONDATEUR, à faire rougir s'il se réintroduit : `NADJ 17 - _GoBack.md` porte la SUITE du
-// chapitre 16 (quatre jeux de taverne, chacun avec son bloc « Jeu : ») et sortait du registre sur le
-// seul motif que Marker l'avait nommé d'après une ancre HTML. Un `_` en tête de nom de fichier n'est
+// Un chapitre réel que Marker nomme d'après une ancre HTML (`_GoBack`) reste au registre. Un `_` en tête de nom de fichier n'est
 // PAS un verdict ; seul un stub de découpe (note de page partagée, aucune ligne de source) en est un.
 test('markerSplitStub : un chapitre RÉEL nommé d\'après une ancre Marker n\'est PAS un artefact', () => {
   const reel = [

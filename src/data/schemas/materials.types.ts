@@ -21,7 +21,7 @@ import type * as materialsDef from './defs/scene/materials';
  * Recette de DÉTAIL de surface, DONNÉE PURE portée par les defs d'apparence (`StructureAppearanceDef`,
  * `TerrainDef`) via leur champ optionnel `detail`. Lecteurs : `tintVarFactor` (`src/noyau/monde/volume/matieres.ts`)
  * pour `tintVar` ; `wallPartColor` (`src/noyau/monde/volume/structures.ts`) pour la teinte du joint ; le plateau 2D
- * (`AppareilEnVue`, `src/hote/projection.ts`) pour les assises de ses flancs de pierre ; les kits d'arête
+ * (`AppareilEnVue`, `src/hote/formesDeLaProjection.ts`) pour les assises de ses flancs de pierre ; les kits d'arête
  * Python pour les cotes de `courses` et de `timber` (`scripts/personnage-3d/arete/apparences.py`,
  * `cloture/donnees.py`, `colombage/donnees.py`, `moellons/donnees.py`).
  *

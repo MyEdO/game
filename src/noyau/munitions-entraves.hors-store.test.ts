@@ -8,21 +8,21 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { loadRegister, weaponLoaded } from '../engine/weaponLoad';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { firedAttackBlock } from './combat/environnement';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import type { BattleState } from './etatDeBataille';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LIEN = 'lien-de-banc';
 const PROPULSEUR = 'propulseur-de-banc';
@@ -110,7 +110,7 @@ describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 12 l.85 ; ZI 
   });
 });
 
-describe('Arme qui nomme un projectile (ADE II 12 l.41-42, l.75)', () => {
+describe('Arme qui nomme un projectile (ADE II 12 l.43-44, l.75)', () => {
   it('PNJ allié dont la fiche ne note aucune munition : il tire (LDB 85 l.9 ; MyEdO/game#7417)', () => {
     const { banc, arme, cible, tireur } = ouvrirLeCombat(PROPULSEUR, undefined, { ancienneSauvegarde: false });
     tireur().porteurDeFiche = FICHE_DE_TEST;

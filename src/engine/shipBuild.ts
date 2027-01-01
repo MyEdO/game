@@ -33,14 +33,14 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, NavalTraitRef, VehicleData } from './types';
-import type { DerivationDeTouche, ShipRig } from './combat';
+import type { DerivationDeTouche } from './modeDeCombat';
+import type { ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
 import { isVehicle, premiereVoie, type CoqueEnVoie } from './coque';
 import { dureeEnJours } from './clock';
 
-export { hullShipSize, shipSizeOfLength } from './coque';
+export { hullShipSize } from './coque';
 
-type ShipSize = Catalogue['ship-construction.json']['standard'][number]['size'];
 type NavalInstall = NonNullable<EntreeDuDataset<'navalTraits'>['install']>;
 type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
@@ -136,79 +136,6 @@ export function propulsionsDuNavire(
     return [{ propulsion, m: Object.entries(apport.m ?? {}).find(([id]) => id === voie)?.[1] ?? conception[0].m, competence: { ...propulsion.skill }, rig, crew: conception[0].crew }];
   });
   return [...apportees, ...conception];
-}
-
-export interface ShipBuildSpec {
-  size: ShipSize;
-  /** Id de la propulsion PRINCIPALE (MDG 55 l.28) ; les autres sont réduites de 2, min 3. */
-  primary: string;
-  /** Garder les propulsions secondaires ? */
-  secondary?: boolean;
-  /** Modificateur de Manœuvre choisi (−2/−1/0/+1 DR, MDG 55 l.32-36). */
-  manDR?: number;
-  /** Trait de vitesse (MDG 55 l.42-57), défaut « moyen ». */
-  speedTraitId?: string;
-  /** Traits de construction (MDG 55 l.60-85) : id (catalogue `naval-traits.json`) → niveau. */
-  traits?: { id: string; level: number }[];
-}
-
-export interface ShipBuildResult {
-  size: ShipSize;
-  /** La principale en tête. */
-  propulsions: EntreeDuDataset<'shipHullSizes'>['propulsions'];
-  manDR: number;
-  e: number;
-  b: number;
-  capacity: number;
-  crew: number;
-  /** Coût FINAL en couronnes d'or (base × Σ des modificateurs de %). */
-  costGold: number;
-  traits: { id: string; level: number }[];
-}
-
-/** Construit un navire par les 4 étapes RAW (MDG 55 l.3-57) + Traits de construction (MDG 55 l.60-85).
- *  Les % de coût s'appliquent tous AU COÛT DE BASE (« ajoutez 10 % au coût de base ») → additifs. PUR. */
-export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProcessus()): ShipBuildResult {
-  const shipConstruction = garanti(cat['ship-construction.json'], spec.size, 'document ship-construction.json');
-  const std = garanti(shipConstruction.standard.find((r) => r.size === spec.size), spec.size, 'Taille de bateau');
-  const speed = shipConstruction.speedTraits.find((s) => s.id === (spec.speedTraitId ?? 'moyen')) ?? shipConstruction.speedTraits[3];
-  const manChoice = shipConstruction.manoeuvrability.find((m) => m.manDR === (spec.manDR ?? 0)) ?? { manDR: 0, costPct: 0 };
-
-  // Étapes 2 et 4 — MDG 55 l.26-28, l.42.
-  const { secondaryMinM, secondaryMalus } = shipConstruction.propulsion;
-  const principale = garanti(std.propulsions.find((p) => p.propulsion.id === spec.primary), spec.primary, 'propulsion de cette Taille de bateau');
-  const propulsions = [
-    { ...principale, m: principale.m + speed.mMod },
-    ...(spec.secondary ? std.propulsions.filter((p) => p !== principale).map((p) => ({ ...p, m: Math.max(secondaryMinM, p.m - secondaryMalus) })) : []),
-  ];
-
-  let capacityPct = speed.capacityPct;
-  let costPct = manChoice.costPct + speed.costPct;
-  let e = std.e;
-  let bPct = 0;
-
-  const traits = (spec.traits ?? []).filter((t) => t.level > 0);
-  for (const t of traits) {
-    const rule = shipConstruction.constructionTraits.find((r) => r.id === t.id);
-    if (!rule) continue;
-    const level = Math.min(t.level, rule.maxLevel);
-    costPct += rule.costPctPerLevel * level;
-    if (rule.ePerLevel) e += rule.ePerLevel * level;
-    if (rule.bPctPerLevel) bPct += rule.bPctPerLevel * level;
-    if (rule.capacityPctPerLevel) capacityPct += rule.capacityPctPerLevel * level;
-  }
-
-  return {
-    size: spec.size,
-    propulsions,
-    manDR: manChoice.manDR + speed.manDR,
-    e,
-    b: Math.round(std.b * (1 + bPct / 100)),
-    capacity: Math.max(0, Math.round(std.capacity * (1 + capacityPct / 100))),
-    crew: std.crew,
-    costGold: Math.round(std.costGold * (1 + costPct / 100)),
-    traits: traits.map((t) => ({ id: t.id, level: Math.min(t.level, shipConstruction.constructionTraits.find((r) => r.id === t.id)?.maxLevel ?? t.level) })),
-  };
 }
 
 // ── Installation d'Améliorations (MDG 56 l.3-170, `NavalInstall`) ───────────────────────────

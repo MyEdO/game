@@ -63,7 +63,7 @@ Sotturm est une petite ville marchande aux grandes ambitions. Elle a longtemps f
 
 #### **Malstedt**
 
-Finalement, la forêt oppressante s'ouvre sur une route qui s'élève à travers des collines ondoyantes. La Couronne Impériale de Malstedt est une grande auberge accueillante, bien que son enseigne ait été abîmée récemment : la couronne d'or a été repeinte et la tête d'un loup blanc a été ajoutée à la vavite. De même, l'emblème des Diligences des Quatre Saisons qui trônait près de la porte a été recouvert de peinture et le personnel ne refuse plus aucune diligence. Si on les questionne sur ces changements, les employés expliquent que certains dans le Middenland parlent ouvertement de faire sécession de l'Empire, afin de créer un état ulricain dans le nord. Si on les presse davantage, ils prétendent qu'ils ne savent rien de plus et s'empressent de s'atteler à une tâche plus urgente.
+Finalement, la forêt oppressante s'ouvre sur une route qui s'élève à travers des collines ondoyantes. La Couronne Impériale de Malstedt est une grande auberge accueillante, bien que son enseigne ait été abîmée récemment : la couronne d'or a été repeinte et la tête d'un loup blanc a été ajoutée à la va-vite. De même, l'emblème des Diligences des Quatre Saisons qui trônait près de la porte a été recouvert de peinture et le personnel ne refuse plus aucune diligence. Si on les questionne sur ces changements, les employés expliquent que certains dans le Middenland parlent ouvertement de faire sécession de l'Empire, afin de créer un état ulricain dans le nord. Si on les presse davantage, ils prétendent qu'ils ne savent rien de plus et s'empressent de s'atteler à une tâche plus urgente.
 
 #### **Grubentreich**
 
@@ -140,7 +140,7 @@ Les hommes-bêtes peuvent abattre un arbre ou recourir à un subterfuge similair
 Vous trouverez plus d'informations sur les combats impliquant des diligences dans **L'Ennemi dans l'Ombre - Compagnon**.
 
 
-#### SITE DE L'ILLUSTRE PIERRE
+#### <span id="page-18-0" data-folio="16"></span>SITE DE L'ILLUSTRE PIERRE
 
 Les Joueurs qui connaissent déjà *Charogne sur le Reik* de l'édition Hogshead du **Pouvoir derrière le Trône** s'attendent peut-être à visiter ce temple légendaire pour aider à sauver le Grand Théogoniste lui-même d'une tentative d'assassinat par les Fils d'Ulric. Si tel est le cas, ils risquent fort d'être déçus.
 
@@ -158,7 +158,7 @@ Pour les novices, le site de l'Illustre pierre est aussi sacré pour le culte de
 
 Selon les traditions de ces deux religions, le dieu (Ulric ou Sigmar, en fonction des récits) s'est reposé sur ce site après une bataille contre les forces du Chaos. Désarmé (Sigmar n'avait pas encore reçu son marteau Ghal-Maraz et Ulric avait perdu son épée lors de la bataille précédente) il est tombé dans une embuscade et a ramassé un étrange rocher pour parer les coups de ses assaillants. Un coup l'a brisé et a laissé un éclat long et extrêmement tranchant dans la main du dieu : il lui a permis de tuer cinq cents ennemis avant qu'ils ne parviennent à s'enfuir. Un sanctuaire a été construit autour de ce rocher et est devenu un lieu de pèlerinage pour les deux religions, ainsi que le théâtre de disputes régulières pour savoir qui a le plus de droits sur ce rocher.
 
-<span id="page-18-0" data-folio="16"></span>### **Répurgateurs**
+### **Répurgateurs**
 
 Les rapports de violence anti-sigmarite étant en hausse dans le Middenland, les répurgateurs des différents ordres sigmarites sont particulièrement actifs sur la route, interrogeant les réfugiés et chassant les Fils d'Ulric et autres mécréants. Comme les Personnages l'apprennent en cours de route, un groupe de répurgateurs était récemment actif à Middenheim : ils ont brûlé 17 cultistes.
 

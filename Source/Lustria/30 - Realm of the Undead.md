@@ -4,9 +4,7 @@
 
 *'It has been five years since I escaped the Vampire Coast and returned to my beloved Reikland. Though I thank Morr every night for his mercy in showing me a way out, I curse him for the dreams that come to torture my sleep. I am back in the jungles, a fool lusting for gold, only to discover horrors far worse than crocodiles. I am on the streets of New Bechafen, a beggar in a city where the Restless Dead walk freely, and the living are their cattle. And I am at the court of Luthor Harkon, 'Emperor' of that realm, on my knees in chains as my crew is slaughtered before my eyes as a feast for him and his courtiers. He looks at me and says I am of use.*
 
-*'And every night I awake screaming, knowing it isn't just a dream — Luthor Harkon still has me in chains, and I am still his captive. There is no escape, and I welcome the flames.'* — Final statement of Balthasar Ringer,
-
-executed at Ubersreik in 2506 IC. Sealed under order of the Temple of Morr
+*'And every night I awake screaming, knowing it isn't just a dream — Luthor Harkon still has me in chains, and I am still his captive. There is no escape, and I welcome the flames.'* — Final statement of Balthasar Ringer, executed at Ubersreik in 2506 IC. Sealed under order of the Temple of Morr
 
 #### **An Imperial Mockery**
 

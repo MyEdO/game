@@ -16,9 +16,11 @@ import { seedBattleRng } from './battleRng';
 import { trajetsDepuis } from './carteEnVue';
 import { auCourant } from './courantDeRiviere';
 import { buildScene } from './mapSpec';
-import { buildRiverDayCascade, buildRiverPlan, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { baseHoursPerDay, devisDeTrajet, vitesseDuTrajet } from './travelFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
 import type { MapRoute, WorldMap } from './worldMap';
+import { buildRiverPlan } from './etatDeLaDescente';
+import { baseHoursPerDay, devisDeTrajet } from './devisDeTrajet';
+import { vitesseDuTrajet } from './meteoDuTrajet';
 
 const [AMONT, AVAL] = [lieuDeTest('amont'), lieuDeTest('aval')];
 const REGLE = {

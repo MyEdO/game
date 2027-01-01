@@ -1,5 +1,5 @@
 /**
- * Voile de mouches (LRCC 23 l.401-411) : aura mobile du lanceur (op `aura`) et malus aux tirs qui le visent (op
+ * Voile de mouches (LRCC 23 l.399-409) : aura mobile du lanceur (op `aura`) et malus aux tirs qui le visent (op
  * `incomingAttackMod`), lancés par le flux d'incantation réel (`castSpell`, `forcerLaReussite`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -8,11 +8,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { combatTestPenalty, pendingPlusExtensions } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
+import { pendingPlusExtensions } from '../engine/conditions';
 import { advanceTurn } from './combat/passageDuTour';
 import { seedBattleRng } from './battleRng';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { dissipateSpell } from '../engine/dispel';
 import { actorIn } from './monde/combatants';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -69,7 +70,7 @@ function jusquAuGel(W: string) {
 
 const etapesDuSort = (kind: string, W: string) => banc.getState().pendingCascade!.participants.filter((s) => s.kind === kind && s.actorId === W);
 
-describe('Voile de mouches — aura mobile du lanceur (LRCC 23 l.411)', () => {
+describe('Voile de mouches — aura mobile du lanceur (LRCC 23 l.409)', () => {
   it('dès le lancer : allié et ennemi au contact de la nuée à −20 aux Tests, le lanceur épargné, hors de portée rien', () => {
     const { W, A, E, F } = terrain();
     expect(malus(A)).toBe(-20);

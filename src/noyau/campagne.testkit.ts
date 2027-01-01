@@ -1,11 +1,15 @@
+import type { EtatDeJeu } from './etat';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
-import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
-import type { CampagneLancee } from './persistance/bibliotheque';
+import { type BuiltinCampaign } from './campagneLivree';
 import type { Get } from './flowTypes';
 import { lancementDuProjet, poserLeLancement } from './lancementDeScenario';
-import { refusDeLancer } from './partyFlow';
+import { refusDeLancer } from './compositionDuGroupe';
 import { humanizeRefus } from './codex/refus';
+import { campagneDuJeu } from './campagneLivree.testkit';
+
+/** La campagne LANCÉE (`setPendingCampaign`). */
+export type CampagneLancee = NonNullable<EtatDeJeu['pendingCampaign']>;
 
 /** POSE la campagne lancée `lancee` (`campagneDuJeu`) par le groupe en place, sur les primitives que joue le pont d'un
  *  hôte (`lancer`) : le refus du groupe (`refusDeLancer`), puis le lancement du projet (`lancementDuProjet`) posé sans

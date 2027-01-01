@@ -1,0 +1,19 @@
+/* La page des cinématiques (`../cinematiques.ts`) : l'image au format large, entière dans la fenêtre ; ses commandes au pied,
+   sur l'image, qui s'effacent tant qu'elle joue, ou dessous sur un écran en hauteur. */
+body { margin: 0; background: #000; }
+.projection { inset: 0; display: grid; place-content: center; grid-template-columns: 100%; background: #000; }
+.projection .scene-animee { justify-self: center; width: min(100vw, 177.78dvh); height: min(100dvh, 56.25vw); cursor: pointer; }
+.projection [data-appel] { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(420 * var(--u)); }
+.projection .commandes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: calc(34 * var(--u)); padding: calc(60 * var(--u)) calc(40 * var(--u)) calc(calc(20 * var(--u)) + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(var(--gs-noir), .86)); transition: opacity .35s; }
+.projection .gs-curseur { flex: 0 1 calc(900 * var(--u)); }
+.projection .gs-curseur .reglette { flex: 1; width: auto; }
+.projection.seule { cursor: none; }
+.projection.seule .commandes { opacity: 0; }
+@media (pointer: coarse) { .projection .gs-touche { display: none; } }
+@media (max-aspect-ratio: 1/1) {
+  .projection .scene-animee { width: 100vw; height: min(100dvh - 300px, 125vw); }
+  .projection .mots:not(.sur) { padding-bottom: calc(30 * var(--u)); font-size: calc(60 * var(--u)); }
+  .projection .commandes { flex-wrap: wrap; justify-content: space-between; background: none; bottom: 4dvh; }
+  .projection .gs-curseur { flex: 1 0 100%; order: -1; }
+  .projection.seule .commandes { opacity: 1; }
+}

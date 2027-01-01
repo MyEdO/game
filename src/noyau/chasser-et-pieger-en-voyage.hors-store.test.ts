@@ -4,12 +4,13 @@
  * CRB 030 l.25-27 ; DSLF 121 l.13-15 ; DSLF 124 l.7-22, l.30-39 ; les bêtes de chasse qui y aident, DSLF 126 l.61
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { campaignStart } from '../engine/clock';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -20,7 +21,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { lireSave, snapshotSave } from './persistance/save';
 import { marcheursEnVue } from './rolesDeMarche';
@@ -29,6 +30,7 @@ import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '
 import type { BatchParticipant, CascadeRoll } from './pendings/cascade';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-du-fourrage', page: 1 };
 const ARC = 'arc-de-fixture';
@@ -43,16 +45,17 @@ afterEach(() => resetDesFixes());
 const get = () => banc.getState();
 
 const survie = { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' } as const;
+const tenue = (test: Parameters<typeof resolution>[0]) => resolution(test, [], [[EXTENUE]]);
 const activite = (id: string, extra: Partial<ActiviteDeTest>): ActiviteDeTest => ({
-  id, type: 'activities', label: `Activité ${id}`, icon: 'navigation/activite', contexts: ['voyage'], failExtenue: true, source: SOURCE, test: survie, ...extra,
+  id, type: 'activities', label: `Activité ${id}`, icon: 'navigation/activite', contexts: ['voyage'], source: SOURCE, resolution: tenue(survie), ...extra,
 } as ActiviteDeTest);
 /** Les Activités de voyage du banc : chasse et piégeage sous leur équipement, la recherche ouverte à tous. */
 const ACTIVITES: ActiviteDeTest[] = [
   activite('chasse', {
     fourrage: 'chasse', when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS.chasse },
-    variants: [{ when: { coeur: '5e', rule: 'fourrage-outils' }, test: { ...survie, difficulty: 'accessible' } }],
+    variants: [{ when: { coeur: '5e', rule: 'fourrage-outils' }, resolution: tenue({ ...survie, difficulty: 'accessible' }) }],
   }),
-  activite('piegeage', { fourrage: 'piegeage', test: { skill: { id: 'piegeage' }, difficulty: 'intermediaire' }, when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
+  activite('piegeage', { fourrage: 'piegeage', resolution: tenue({ skill: { id: 'piegeage' }, difficulty: 'intermediaire' }), when: { kind: 'hasItem', objet: { id: PIEGE } }, refus: { texte: REFUS.piegeage } }),
   activite('recherche', { fourrage: 'recherche' }),
 ];
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];

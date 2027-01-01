@@ -18,7 +18,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { RepriseDeCasse } from './pendings/suiteDuCoup';
 import { openAttackCascade } from './combat/attaque';
 import { applyAttackResult } from './combat/toucheDuCoup';
@@ -27,13 +27,14 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { idDeLaDefense, defensePosee, jouerLaDefense } from './defenseReactive.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { resolveMelee, freeAttackWeapon, type AttackResult } from '../engine/combat';
+import { testScene } from '../scenes/scene.testkit';
+import { resolveMelee } from '../engine/toucheResolue';
+import { freeAttackWeapon } from '../engine/combat';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, jouerLaMaladresse } from './cascade.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -43,6 +44,7 @@ import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { reglerLAttaque } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,9 +57,9 @@ const CH = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, enduran
 const arme = (uid: string, label: string, qualities: { id: string; value?: number }[] = []): Weapon =>
   ({ uid, name: label, label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities }) as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...CH }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...CH }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
      weapons, items: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), criticalWounds: 0, traumas: [],
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, fate: 0 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, fate: 0 }));
 
 type Suspension = 'sauvegarde' | 'deviation' | 'casseAttaquant' | 'casseDefenseur';
 type Charge = 'maladresseHeros' | 'maladresseEnnemiMJ' | 'balayage' | 'reaction' | 'repriseIA';
@@ -232,11 +234,11 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
     const { h, e } = duel();
     openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeManeuverId: 'morsure' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
-    reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  defenseEnv: { parade: [], esquive: [] }, result: {
-      hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,
-      defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { roll: 33, success: false, sl: -2 },
-      defenderRoll: 65, defenderDetail: { roll: 65, success: false, sl: -3, mode: 'parade' },
-    } as unknown as AttackResult });
+    reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  defenseEnv: { parade: [], esquive: [] }, result: naitreLaTouche({
+      attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,
+      defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { roll: 33, success: false, sl: -2 } as never,
+      defenderRoll: 65, defenderDetail: { roll: 65, success: false, sl: -3, mode: 'parade' } as never,
+    }, 'gardee') });
     g().jetValider('cascade');
     const maladresses = () => (g().pendingCascade?.participants ?? []).filter((st) => st.kind === 'jetDeMaladresse' && st.actorId === h.id);
     expect(maladresses(), 'une seule étape de Maladresse pour l’attaquant').toHaveLength(1);
@@ -253,8 +255,8 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
   it('la suite d’une frappe gratuite rend l’Action après la mort-auto', () => {
     const { h, e } = duel();
     (h as { fate?: number }).fate = 0;
-    const res = { hit: true, autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
-      advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
+      advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'morsure' }, enchainement: { mode: 'aucun' } } });
     expect(g().battle!.combatants.find((c) => c.id === 'h')!.wounds.current, 'la cible est mise hors de combat').toBe(0);
     expect(g().battle!.acted, 'frappe GRATUITE : la suite rend l’Action consommée par la mort-auto').toBe(false);
@@ -265,8 +267,8 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
     (h as { fate?: number }).fate = fate;
     const pb = h.wounds.current;
     const noms = { attaquant: nomDe(e), cible: nomDe(h) };
-    const res = { hit: true, autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
-      advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
+      advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { passe: PASSE } });
     const sur = { cible: 'h', camp: 'groupe' } as const;
     expect(g().battle!.log.slice(0, fate ? 2 : 3).map((l) => l.entree)).toEqual([
@@ -422,10 +424,10 @@ describe('deux Maladresses du même porteur dans une séquence', () => {
     } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null,
       suspendedCascades: [], pendingLogQueue: [], journal: [], net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } } as never);
-    const res = {
-      hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      attackerDetail: { roll: 30, success: true, sl: 1 }, defenderDetail: { roll: 44, success: false, sl: -3, mode: 'parade' }, parryWeapon: e.weapons[0],
-    } as unknown as AttackResult;
+    const res = naitreLaTouche({
+      attackerRoll: 30, netSL: 1, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      attackerDetail: { roll: 30, success: true, sl: 1 } as never, defenderDetail: { roll: 44, success: false, sl: -3, mode: 'parade' } as never, parryWeapon: e.weapons[0],
+    }, 'gardee');
     const coup = { attackerId: 'h', targetId: 'e', weapon: h.weapons[0], res, depuis: 'oupsDefenseur' as const, suite: { passe: PASSE, enchainement: { mode: 'aucun' as const } } };
     jouerLApresCoup(g, banc.setState, coup);
     jouerLApresCoup(g, banc.setState, coup);

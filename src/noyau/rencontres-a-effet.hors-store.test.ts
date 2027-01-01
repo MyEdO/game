@@ -4,6 +4,7 @@
  * fixture ; puis chaque rangée de rencontre livrée, jouée jusqu'à l'arrivée.
  * EDOC 054 l.3-54 ; EDOC 055 l.11-15 ; LDB 51 l.208-221 ; CRB 076 l.158-213.
  */
+import { verserEnBourse } from './bourse.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,17 +17,19 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeSansObjet } from '../engine/journal';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bourseBrass } from '../engine/bourse';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
 import { nomDe } from '../engine/nom';
 import { avecLArrivee, avecLesProfils, avecLesTablesDEtape, rangeeDeFixture, TABLES_D_ETAPE, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
 import { avanceEtapeCascade, renonceApres } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const [DEPART, ARRIVEE, REGION] = [lieuDeTest('depart'), lieuDeTest('arrivee'), regionDeTest('pays')];
 const BOURSE = 5000;
@@ -90,7 +93,7 @@ function voyager({ catalogue, puis, groupe = [heros('anna'), heros('bert')], km 
   banc.setState({ party: groupe, travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
   get().chargerLeProjet({ scenes: [scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null } as never);
   banc.setState({ gameTime: campaignStart() });
-  for (const h of groupe) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: BOURSE });
+  for (const h of groupe) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: BOURSE });
   const choix: string[] = [];
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
   for (let i = 0; i < 300 && (get().travelPlan || get().pendingCascade); i++) {
@@ -150,8 +153,8 @@ describe('la Phase d’arrivée (MyEdO/game#4155)', () => {
   });
 
   it('la maladie prise en route s’y déclare, celle du départ non ; EDOC 055 l.13', () => {
-    const verole = () => contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!;
-    voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'contractDisease', disease: { id: 'verole-urticante' } })), groupe: [heros('anna'), heros('bert', { diseases: [verole()] })] });
+    const verole = () => contractDisease('verole-de-test', { incubation: enJours(300), duration: enJours(5) })!;
+    voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'contractDisease', disease: { id: idDeMaladie('verole-de-test') } })), groupe: [heros('anna'), heros('bert', { diseases: [verole()] })] });
     expect(get().party.map((h) => h.diseases?.map((d) => d.phase))).toEqual([['active'], ['incubation']]);
   });
 });

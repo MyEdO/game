@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -13,7 +13,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveAttack, resolveDualSecond } from './combat/resolution';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -91,8 +91,8 @@ describe('Options de Surincantation', () => {
   it.each([[5, 1, 0], [97, 0, 1]])('hors combat aux Vapeurs, le Calme de l’option au dé %i : son Test réussi vaut ou non (VDM 75 l.211)', (calme, sonne, aveugle) => {
     const { banc } = combat();
     const jeu = banc.getState;
-    const h = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
-      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] } as unknown as Combatant;
+    const h: Combatant = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
+      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] };
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     jeu().incanterLeSort(h.id, SOUS_COMPETENCE.id, h.id);
     jeterLIncantation(jeu());
@@ -301,7 +301,7 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
     const { banc, acteur } = lice(maudit);
     banc.setState((e) => ({ net: { ...e.net, gmSeat: undefined } }));
     imposerLesD100(5);
-    expect(resolveDualSecond(banc.getState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
+    expect(resolveDualSecond(banc.getState, banc.setState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
   });
 
   it.each([[22, false], [23, true]])('hors magie, un double manque : dé %i', (de, touche) => {

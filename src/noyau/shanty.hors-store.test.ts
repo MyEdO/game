@@ -6,7 +6,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import { charDRBonusOf } from '../engine/ops/passifs';
-import { drDesEffets, testStatePenalty, poserLEtat } from '../engine/conditions';
+import { drDesEffets, testStatePenalty } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { testValue, testValueParts } from '../engine/skills';
 import { contexteDeBord } from './monde/shipPostes';
 import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
@@ -14,19 +15,20 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { fenetreDeLaChanson } from './combat/chansonDeMarin';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { endShanty } from './finDuChant';
-import { applyShantyToCrew, etapeDeLaChanson, quartIndex, QUART_MINUTES } from './shipCrew';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
+import { etapeDeLaChanson } from './conseilDeBord';
+import { jouerLIssueDuTest } from './declenchement';
 import { resolveFlowTest } from './combat/triggeredTest';
 import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
-import { rollBatchParticipant } from './cascade';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { ECHEC_SANS_JET, evaluateTest, cibleDuTest } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
@@ -45,10 +47,10 @@ const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', cat
  */
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'groupe', characteristics: { ...chars },
+  combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { ...chars },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], items: [], skills: [], talents: [], weapons: [],
     fortune: 2, resilience: 2,
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over });
 
 describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
   it('crewTestMod +10 (« Naviguons tous ensemble », MDG 41 l.77) → crewRoleValue du marin +10', () => {

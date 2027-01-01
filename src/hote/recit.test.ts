@@ -7,16 +7,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
-import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant, Trauma } from '../engine/types';
 import { datasetArray, setDataset } from '../data/overrides';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
 import { recitDeLaFenetre, recitEnScene, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
 const CRITIQUE = 'critique-de-test';
@@ -152,6 +153,14 @@ describe('recitEnScene (MyEdO/game#7875)', () => {
     expect(butin.map((l) => [l.nom, l.nombre, l.laisses])).toEqual([['Corde', 3, 0], ['Hache', 1, 1]]);
     const berta = butin[0].preneurs.find((p) => p.id === 'berta')!;
     expect([berta.nombre, berta.charge.apres - berta.charge.avant]).toEqual([3, 3]);
+  });
+  it('un homme de main, qui s’équipe de sa solde, n’est pas proposé (CRB 101 l.17)', () => {
+    const banc = victoire({ destinataires: {} });
+    const noms = () => recitEnScene(banc.getState())!.butin[0].preneurs.map((p) => p.id);
+    expect(noms()).toContain('berta');
+    banc.recomposer(catalogueAvec({}, { regles: { 'solde-des-hommes-de-main': true } }));
+    banc.setState((s) => ({ party: [...s.party.map((h) => ({ ...h, ...(h.id === 'berta' ? { gages: { payeeJusqua: 0 } } : {}) })), membre('chef')] }));
+    expect(noms()).not.toContain('berta');
   });
   it('donner un lot en change toutes les lignes ; le partager les répartit', () => {
     const banc = victoire({ destinataires: {} });

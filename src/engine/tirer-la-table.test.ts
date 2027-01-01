@@ -76,21 +76,21 @@ describe('rollTable — la rangée que donnent les dés tombés', () => {
 
 describe('exposerALaMaladie — fusion d’une exposition', () => {
   it('maladie neuve : entrée ajoutée, crans et incubation de l’op', () => {
-    expect(exposerALaMaladie([{ disease: 'toux' }], { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }))
-      .toEqual([{ disease: 'toux' }, { disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
+    expect(exposerALaMaladie([{ disease: 'toux' }], { op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -2, incubation: 'instant' }))
+      .toEqual([{ disease: 'toux' }, { disease: 'fievre-de-test', difficultyShift: -2, instant: true }]);
   });
 
   it('même maladie : garde la plus dure (cran le plus bas, `instant` si l’une l’impose)', () => {
-    const avant = [{ disease: 'toux' }, { disease: 'fievre-du-rongeur', instant: true }];
-    expect(exposerALaMaladie(avant, { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2 }))
-      .toEqual([{ disease: 'toux' }, { disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
-    expect(exposerALaMaladie([{ disease: 'fievre-du-rongeur', difficultyShift: -2 }], { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -1 }))
-      .toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2 }]);
+    const avant = [{ disease: 'toux' }, { disease: 'fievre-de-test', instant: true }];
+    expect(exposerALaMaladie(avant, { op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -2 }))
+      .toEqual([{ disease: 'toux' }, { disease: 'fievre-de-test', difficultyShift: -2, instant: true }]);
+    expect(exposerALaMaladie([{ disease: 'fievre-de-test', difficultyShift: -2 }], { op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -1 }))
+      .toEqual([{ disease: 'fievre-de-test', difficultyShift: -2 }]);
   });
 
   it('`applyOps` pose sur `diseaseExposure` la fusion de la primitive', () => {
-    const c = combattantDeTest({ diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -1 }] });
-    const op = { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' } as const;
+    const c = combattantDeTest({ diseaseExposure: [{ disease: 'fievre-de-test', difficultyShift: -1 }] });
+    const op = { op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -2, incubation: 'instant' } as const;
     const attendu = exposerALaMaladie(c.diseaseExposure, op);
     applyOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseaseExposure).toEqual(attendu);

@@ -32,7 +32,7 @@ const sizeTable = nommerChamps(z.strictObject({
 });
 
 /** Les champs qu'une variante de cœur republie. MyEdO/game#6741 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'blessures', 'degatsDeTaille'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'blessures', 'degatsDeTaille'] as const;
 
 const doc = document(
   'sizes',
@@ -85,6 +85,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

@@ -1,7 +1,7 @@
 /** LES ARMES ET LES BOUCLIERS D'UN PION : ce qu'un hôte peint d'une chose portée (MyEdO/game#6442). */
-import { dessinDeLArme, dessinDuBouclier } from '../noyau/index';
+import { armeRangeeAu, dessinDeLArme, dessinDuBouclier } from '../noyau/index';
 import type { DessinDeLArme, DessinDuBouclier, PorteeDeComposition } from '../noyau/index';
-import type { TeteDessinee } from './projection';
+import type { TeteDessinee } from './figurinesEnVue';
 
 /** Une chose portée d'une portée. */
 type ChosePortee = PorteeDeComposition['portees'][number];
@@ -17,3 +17,6 @@ export type BouclierDessine = DessinDuBouclier;
 /** Le bouclier que dessine la chose portée `portee` ; `undefined` si elle n'en dessine pas. MyEdO/game#6442 */
 export const bouclierDessinePorte = (portee: Pick<ChosePortee, 'cle'> | undefined): BouclierDessine | undefined =>
   portee?.cle.champ === 'apparence' ? dessinDuBouclier(portee.cle) : undefined;
+
+/** Où se dessine l'arme que la chose portée `portee` range ; `undefined`, nulle part. MyEdO/game#6063 */
+export const rangementDeLArme = ({ point }: Pick<ChosePortee, 'point'>): ReturnType<typeof armeRangeeAu> => (point === undefined ? undefined : armeRangeeAu(point));

@@ -11,7 +11,7 @@ import type { Combatant } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT } from '../bus';
-import { poserLaCourante } from '../cascade';
+import { poserLaCourante } from '../jetDeLEtape';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { entiteDAction } from '../combatLog';
 import type { Jeu } from '../etat';
@@ -21,17 +21,8 @@ import type { CascadeRoll, CascadeStep } from '../pendings/cascade';
 import { gesteDuReglage, type ChoixNomme } from '../reglages';
 import { libelleDuReglage } from '../libelles';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from '../rollSeam';
-import {
-  CHANSON_KIND,
-  TEST_DE_CHANSON,
-  applyShantyToCrew,
-  chansonsConnues,
-  chansonsDuChanteur,
-  chanteurDuNavire,
-  etapeDeLaChanson,
-  quartChante,
-  quartIndex,
-} from '../shipCrew';
+import { CHANSON_KIND, chansonsConnues, chansonsDuChanteur, etapeDeLaChanson } from '../conseilDeBord';
+import { TEST_DE_CHANSON, applyShantyToCrew, chanteurDuNavire, quartChante, quartIndex } from '../shipCrew';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { gacherLaVisee } from '../visee';
 
@@ -63,7 +54,7 @@ export function ouvrirLaChanson(get: Get, set: SetFn, ship: Combatant, chanson?:
 export function poserLaChanson(get: Get, set: SetFn, chanson: string): void {
   const etape = etapeDeLaChanson(get());
   const chanteur = inBattleId(get().battle, etape?.actorId ?? '');
-  const refaite = etape && chanteur ? etapeDeChanson(get, String(etape.meta?.navire), chanteur, chanson, etape.id) : undefined;
+  const refaite = etape && chanteur ? etapeDeChanson(get, garanti(etape.meta?.navire, etape.id, 'navire de la chanson'), chanteur, chanson, etape.id) : undefined;
   if (refaite) poserLaCourante(get, set, refaite);
 }
 
@@ -73,9 +64,10 @@ export function fenetreDeLaChanson(s: Jeu & Partial<CatalogueDeLaPartie>): { cha
   const chansons = chansonsDuChanteur(s);
   if (chansons.length < 2) return null;
   const cat = catalogueDu(s);
+  const etape = garanti(etapeDeLaChanson(s), CHANSON_KIND, 'étape de la chanson');
   return {
     chanson: {
-      geste: gesteDuReglage('cascade', 'chanson'), libelle: libelleDuReglage('cascade', 'chanson', cat), choisie: String(etapeDeLaChanson(s)?.meta?.chanson),
+      geste: gesteDuReglage('cascade', 'chanson'), libelle: libelleDuReglage('cascade', 'chanson', cat), choisie: garanti(etape.meta?.chanson, etape.id, 'chanson choisie'),
       options: chansons.map((id) => ({ valeur: id, libelle: dataLabel(garanti(entreeDe('seaShanties', id, cat), id, 'chanson de marin').label) })),
     },
   };
@@ -85,10 +77,10 @@ export function fenetreDeLaChanson(s: Jeu & Partial<CatalogueDeLaPartie>): { cha
  *  MDG 39 l.36-40 ; CRB 036 l.175 */
 export function appliquerLaChanson(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la chanson');
-  const ship = garanti(inBattleId(battle, String(step.meta?.navire)), step.id, 'navire de la chanson');
+  const ship = garanti(inBattleId(battle, step.meta?.navire), step.id, 'navire de la chanson');
   const chanteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'chanteur');
   gacherLaVisee(battle, chanteur, 'autre', get().catalogue);
-  const lignes = step.result.success ? applyShantyToCrew(get, ship, chanteur, String(step.meta?.chanson), step.result.sl) : [];
+  const lignes = step.result.success ? applyShantyToCrew(get, ship, chanteur, garanti(step.meta?.chanson, step.id, 'chanson choisie'), step.result.sl) : [];
   ship.lastShantyQuart = quartIndex(get().gameTime);
   set({ battle: { ...get().battle! } });
   bus.emit(EVT.SCENE_DIRTY);

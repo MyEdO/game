@@ -1,3 +1,5 @@
+import { seNavigue } from '../bateauDuVoyage';
+import { etapesDuJour } from '../etapesDuJour';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
@@ -13,22 +15,14 @@ import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { joueSesRencontresDuJour, rencontresDuJour } from '../rencontresDeVoyage';
-import {
-  designeLaRoute,
-  designeLeLieu,
-  enVille,
-  routeEnMer,
-  type MapRoute,
-} from '../worldMap';
-import { seNavigue } from '../bateauDuVoyage';
-import { baseHoursPerDay } from '../travelFlow';
-import { etapesDuJour } from '../etapesDuJour';
+import { designeLaRoute, designeLeLieu, enVille, type MapRoute, routeEnMer } from '../worldMap';
+import { baseHoursPerDay } from '../devisDeTrajet';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
 import { idDansLaSequence, openSequence } from '../rollSeam';
-import { etapeDeMarcheForcee } from '../restFlow';
+import { etapeDeMarcheForcee } from '../camp';
 import { nightBands } from '../nightBands';
 import { touchActors } from '../combatOrParty';
 import { sequenceEnAttente } from '../effets/suites';
@@ -272,6 +266,7 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
+
 
 
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un

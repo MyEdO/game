@@ -5,7 +5,7 @@
  * Scènes FABRIQUÉES (doctrine : jamais une scène de campagne utilisée comme fixture).
  */
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { offresDExploration, porteDOffre } from './interactionsDExploration';
 import { tableTotale } from '../lib/tableTotale';
 import { t } from '../i18n';
@@ -14,6 +14,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { initialNet } from './etat';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TABLE = 'table-ronde-4-tabourets';
 

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { COND, estTue, isOutOfAction, loseWounds, poserLEtat } from './conditions';
+import { loseWounds} from './conditions';
+import { COND } from './etatsNommes';
+import { estTue, isOutOfAction, poserLEtat } from './poseDesEtats';
 
 const source = { book: 'livre-de-base', page: 1 };
 const livre = {

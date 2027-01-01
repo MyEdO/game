@@ -24,13 +24,18 @@ import { etapeProfilee } from '../etape-profilee.mjs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { ECRIT_LU } from '../gates/toutes.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import { codeEnfant } from '../guards/lib/codesDeSortie.mjs'
-import { GitIndisponible, TIMEOUT_DU_HOOK_MS, TRONC, ajouterWorktree, arbrePrincipal, depotDe, fetchOrigin, reussi, shaDe } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, reussi } from '../guards/lib/git/verdict.mjs'
+import { TIMEOUT_DU_HOOK_MS, ajouterWorktree, fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { natureDuChemin } from '../guards/lib/natureDuChemin.mjs'
 import { portDev, urlDev } from '../port-dev.mjs'
 import { brancheDe, cibleDe } from './nomsDeChantier.mjs'
-import { annonceEspacee, synchroniserPrincipal, verrouDuConsommateur } from './synchroniser.mjs'
+import { annonceEspacee, synchroniserPrincipal } from './synchroniser.mjs'
+import { verrouDuConsommateur } from './consommateurs-dus.mjs'
 import { attendreLibre } from '../test/verrou.mjs'
 import { GENERATORS, NON_GENERATOR_CHECKS, SOURCES_LUES, ciblesPures, ciblesSurDisque, estCiblePure, generateurDe } from '../docs/build-all.mjs'
 import { copierDocsFrais } from '../docs/lib/fraicheur-docs.mjs'
@@ -150,7 +155,7 @@ export function equipementsDesPrerequis(ecritLu) {
 /**
  * ÉQUIPEMENT d'un chantier neuf, dans l'ordre : la racine, PUIS ce que les gates exigent, PUIS les docs dérivés.
  * Trois termes, une frontière — dite ICI et nulle part ailleurs : un PRÉREQUIS est ce qu'une gate
- * déclare devoir trouver sous la racine (`prerequis` de `ECRIT_LU`, scripts/gates/toutes.mjs) ; un
+ * déclare devoir trouver sous la racine (`prerequis` de `ECRIT_LU`, scripts/gates/ecrit-lu.mjs) ; un
  * ÉQUIPEMENT est le geste qui le pose ; l'OUTILLAGE LOCAL est ce que `resoudreOutilLocal`
  * (scripts/lancer-local.mjs) mesure à la racine, hors de cette table.
  * La liste est DÉRIVÉE d'`ECRIT_LU` : un prérequis ajouté là est posé ici sans second geste — sans
@@ -192,7 +197,7 @@ export function resumeDeChantier({ cible, branche, base, port, url }) {
   ].join('\n')
 }
 
-/** Les GESTES au dépôt de l'ouverture — ses questions et deux écrivains —, ceux de l'hôte (`gitPorte.mjs`) : injectables (mesure). */
+/** Les GESTES au dépôt de l'ouverture — ses questions et deux écrivains —, ceux de l'hôte (`gitPorte.mjs` et `git/`) : injectables (mesure). */
 export const GESTES_DU_CHANTIER = Object.freeze({ arbrePrincipal, shaDe, fetchOrigin, ajouterWorktree })
 
 /**

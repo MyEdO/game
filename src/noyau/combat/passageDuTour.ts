@@ -7,7 +7,8 @@ import { reprendreLesTirsRapides, runPreemptShots } from './tirsPreventifs';
 import { activeCombatant } from './arme';
 import { armerLaSuite, redeciderLeTour, reprendreLaSuite, runEnemyAI, servirLaFrappePilotee } from './tourDeLIA';
 import { beatHold } from '../combatDirector';
-import { COND, causeDeLaMortLente, inDeathCondition, isOutOfAction, sourceDeLEtat } from '../../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition } from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat } from '../../engine/poseDesEtats';
 import { drainerLesGratuites } from './attaque';
 import { inBattleId } from '../monde/combatants';
 import { donneUneActionImmediate, ecoulerLeTour, effacerLesTelegraphes, etatDeTourNeuf, ordreDuRound, sauterLeTour, suspendreLaLimiteDuRound } from './tour';
@@ -34,7 +35,7 @@ import { avancerLesCoquesLancees } from '../conduiteDeCoque';
 import { TIME_COST } from '../../engine/timeCost';
 import { entreeDeJalon } from '../../engine/journal';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
-import { bornerLaSequenceOuverte, confierLaBorne } from '../cascade';
+import { bornerLaSequenceOuverte, confierLaBorne } from '../sequenceOuverte';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import type { PendingCascade } from '../pendings/cascade';
 import { combatOrder } from '../combatSetup';
@@ -46,7 +47,7 @@ import { t as tr } from '../../i18n';
 import { ouvrirLaFenetreDuDestin } from './hitModifiers';
 import type { Combatant } from '../../engine/types';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
+import { direLElan, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { passerLeRoundDesInfluences } from '../../engine/influence';
 import { decayEngagement, isEngagedWith } from '../../engine/engagement';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -54,7 +55,8 @@ import { decayZones, zonesEnJeu } from '../monde/zones';
 import { changerLesZones } from '../effets/echeances';
 import { passerLeTourEnPriere } from '../effets/soins';
 import { accorderLesSols } from './coup';
-import { type Jeu, tourEnCoursDe } from '../etat';
+import { type Jeu } from '../etat';
+import { tourEnCoursDe } from '../etatDeBataille';
 import { cadenceAutoCombat } from '../../engine/cadence';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
 import { programmer } from '../plateforme';
@@ -66,6 +68,7 @@ import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
 import { refermer } from '../stateFields';
+import { COND } from '../../engine/etatsNommes';
 
 
 /** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget
@@ -339,13 +342,17 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (3) Avantage : LDB 14 l.217 ; AA 84 l.43 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
   if (groupAdvantage(catalogue)) {
     const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
-    vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle), 'detail'));
+    vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle, catalogue), 'detail'));
   }
   for (const c of battle.combatants) {
     if (porteLaReserve(c)) {
       const corps = [c, partenaireDElan(c)].filter((x) => x !== undefined);
-      if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !corps.some((x) => x.gainedAdvThisRound)) perdreLElan(c, 1, 'finDeRound', catalogue);
-      if (!corps.some((x) => x.meleeThisRound?.length)) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
+      const dits = [
+        ...(!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && !corps.some((x) => x.gainedAdvThisRound) ? direLElan(c, perdreLElan(c, 1, 'finDeRound', catalogue)) : []),
+        ...(corps.some((x) => x.meleeThisRound?.length) ? [] : direLElan(c, perdreLElan(c, 'tout', 'pauseDuCombat', catalogue))),
+      ];
+      const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
+      vivante.log = prolonger(get(), vivante.log, evLines(dits, 'detail', c.id));
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.partDeSort = undefined;

@@ -12,8 +12,9 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { findSpellById } from '../data';
 import { spellSupportOf } from '../engine/spellspec';
 import { woundsFromHit } from '../engine/combat';
-import { effectiveArmourAt } from '../engine/characteristics';
-import type { CastResult, MissileResult } from '../engine/magic';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
+import type { CastResult } from '../engine/magic';
+import type { MissileResult } from '../engine/testDeMagie';
 import type { Combatant, Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -33,8 +34,8 @@ describe('désambiguïsation et classification', () => {
     const arcane = findSpellById('enchevetrement')!;
     const taal = findSpellById('enchevetrement-2')!;
     expect(arcane.label).toBe(taal.label);
-    expect(arcane.ecole).toBe('Magie des Arcanes');
-    expect(taal.ecole).toBe('Invocation');
+    expect(arcane.famille).toBe('arcane');
+    expect(taal.famille).toBe('invocation');
   });
 
   it('spellSupportOf : classification mécanique / partiel / narratif', () => {
@@ -67,7 +68,7 @@ describe('Armure Aethyrique — PA temporisés', () => {
 describe('ops de spec sur la branche Projectile (curées seulement)', () => {
   it('Drain : le LANCEUR regagne 1 PB après la touche', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.wounds.current = w.wounds.max - 3;
+    poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 3 });
     banc.setState({ party: [w, cible] as Combatant[] });
     const drain = findSpellById('drain')!; // Magie mineure
     const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 5, woundsLost: 2, defenderDefeated: false, issue: TOUCHE_DE_TEST };

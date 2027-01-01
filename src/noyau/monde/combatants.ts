@@ -10,10 +10,11 @@
  * consomme ce module, jamais l'inverse.
  */
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import type { Combatant } from '../../engine/types';
 import type { Possession, PossessionVivante } from '../../engine/possession';
-import type { BattleState, EtatDeJeu, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
@@ -99,7 +100,7 @@ const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
 });
 
 /** Hors combat, les bêtes et serviteurs possédés parmi les acteurs, chacun par sa projection : les bêtes nées en Personnage
- *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 12 l.149 */
+ *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-15 ; VDM 12 l.149 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
   const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], catalogue } = s;
   if (!possessions?.length) return [];
@@ -299,7 +300,7 @@ export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], vo
 
 /** Les vivants que la propriété lie à `c`, où qu'ils soient, en combat comme hors combat : le propriétaire de la bête `c`, ou
  *  les bêtes du héros `c`, restreints aux bêtes que `lie` retient ; jamais les autres bêtes d'un même propriétaire.
- *  Lecture UNIQUE de l'autre bout du lien d'un familier. ADE3 70 l.47-49 */
+ *  Lecture UNIQUE de l'autre bout du lien d'un familier. ADE3 70 l.45-47 */
 export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Combatant, 'id'>, lie: (p: Possession & { nature: 'bete' }) => boolean = () => true): Combatant[] {
   const possession = possessionEnJeu(s, c.id);
   const ids = s.possessions.flatMap((p) =>
@@ -328,7 +329,7 @@ export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & P
 }
 
 /** Les bêtes et serviteurs que l'entretien suit (`betesEntretenues`), puis, où qu'ils soient, les bêtes qu'un lien expose avec leur propriétaire
- *  (`partageLaCorruption`, ADE3 70 l.47, distance maison), les morts que le balayage doit constater
+ *  (`partageLaCorruption`, ADE3 70 l.45, distance maison), les morts que le balayage doit constater
  *  (`constaterLesMisesHorsDeCombat`) et, après le report, ceux de la file : ceux qu'un porteur résout (`porteurParId`) et dont
  *  `touchActors` écrit le corps. MyEdO/game#7127 */
 export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): Combatant[] {
@@ -409,7 +410,7 @@ export function coqueParId(state: Jeu, id: string): Combatant | undefined {
 
 /**
  * DEBOUT : le héros tient encore sur ses jambes. Composé du canonique du moteur `isOutOfAction`
- * (`engine/conditions.ts`, qui attrape mort, `outOfRencontre` et l'État Inconscient) et des Blessures
+ * (`engine/poseDesEtats.ts`, qui attrape mort, `outOfRencontre` et l'État Inconscient) et des Blessures
  * restantes — un héros à 0 Blessure reste EN JEU (À Terre, LDB 18 l.15) mais ne marche plus. Une
  * seconde définition de « hors d'action » ferait mener, pivoter et grimper un Inconscient. Prédicat
  * CANONIQUE de l'ÉLECTION DU MENEUR. Garde : `src/hero-debout-guard.test.ts`.

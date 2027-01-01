@@ -5,7 +5,7 @@
 import { combatStakeRef } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { navigationAerienne } from '../engine/airNavigation';
-import { isOutOfAction, poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import type { Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -15,13 +15,14 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { pushStep } from './cascade';
-import { ancreDuDeclencheur } from './combat/triggeredTest';
+import { ancreDuDeclencheur } from './combat/jetDuTestDeclenche';
 import type { Get, Set } from './flowTypes';
 import { jouerSurChacun, offrirLeDestin, payerLeDestin, peutPayerDuDestin, presents } from './integrite';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { footprintN, footprintsOverlap } from './monde/footprint';
-import { perdreLeNavireDeCampagne } from './possessionsFlow';
-import { buildBand, dieStep } from './rollSeam';
+import { lacherLesTraitsDuNavire, perdreLeNavireDeCampagne } from './possessionsFlow';
+import { buildBand } from './bandes';
+import { dieStep } from './etapesSansTest';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { conditionsTenues } from './soldeDuJet';
 import { evacuerLesVehicules } from './stationABord';
@@ -51,6 +52,7 @@ export function ecraser(get: Get, set: Set, coque: Combatant): Applique {
   if (vessel && estLeNavireDeCampagne(coque, vessel)) {
     if (duTrajet && duTrajet !== coque) poserLEtat(duTrajet, ECRASE.id, 1, catalogue, { auteur: null, source });
     applique.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
+    lacherLesTraitsDuNavire(get, set);
   }
   if (battle && scene) applique.push(...evacuerLesVehicules(battle, scene, { idNeuf: forgerUnId, catalogue }));
   jouerSurChacun(get, set, dessous, effet({ op: 'wounds', amount: sousLEpave, ignoreTB: true, ignoreAP: true }), ECRASE);

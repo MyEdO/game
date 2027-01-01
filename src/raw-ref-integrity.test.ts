@@ -9,7 +9,7 @@ import {
 } from '../scripts/guards/lib/rawRefIntegrity.mjs';
 import { cleDeSite, type Site } from '../scripts/guards/lib/stock.mjs';
 import { ecartDeRegeneration, texteEnPlace } from '../scripts/guards/lib/stockDeSites.mjs';
-import { fichierDuChapitre } from './data/schemas/source/decoupe';
+import { fichierDuChapitre } from './data/schemas/source/decoupe/chapitre';
 import { violationsDesLivres } from '../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreDuSigle } from '../scripts/raw/_lib.mjs';

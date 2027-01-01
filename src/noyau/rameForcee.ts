@@ -5,9 +5,11 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Get } from './flowTypes';
 import { mouvementForceALaRame, rameAForcer } from './propulsionDeRiviere';
-import { composeRollLabel, monoStep, type GroupeDuTest } from './rollSeam';
+import { monoStep} from './rollSeam';
 import { conditionsTenues } from './soldeDuJet';
 import type { BuiltCascadeStep } from './stepBrand';
+import { composeRollLabel } from './libellesDeJet';
+import type { GroupeDuTest } from './jetDeGroupe';
 
 export const RAME_FORCEE = 'fleuve-forcer-la-rame';
 

@@ -14,11 +14,11 @@ Tous les assassins du clan sont élevés à cette position en accomplissant une 
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 47 | 51 | 32 | 43 | 45 | 55 | 31  | 37  | 32 | 24  | 14 |
 
-**Compétences :** Athlétisme 65, Corps à corps (Base) 57, Discrétion (Urbaine 65, Souterrains 65) (+5 DR en raison de son Trait Furtif ), Esquive 70, Langue (Reikspiel) 25, Projectiles (Arbalète) 66, Projectiles (Poudre noire) 71
+**Compétences :** Athlétisme 65, Corps à corps (Base) 57, Discrétion (Urbaine 65, Souterrains 65) (+5 DR en raison de son Trait Furtif), Esquive 70, Langue (Reikspiel) 25, Projectiles (Arbalète) 66, Projectiles (Poudre noire) 71
 
 **Talents :** Combat instinctif, Maîtrise du combat, Pas de côté, Rat d'égout, Tir précis 2, Tir sûr 2
 
-**Traits :** À distance (Arbalète de poing) +9 (10), À distance ( Jezaïl à malepierre) +12 (100), Arme (Épée) +7, Armure 1, Attaque caudale +5, Furtif, Vision nocturne
+**Traits :** À distance (Arbalète de poing) +9 (10), À distance (Jezaïl à malepierre) +12 (100), Arme (Épée) +7, Armure 1, Attaque caudale +5, Furtif, Vision nocturne
 
 **Possessions :** 2 arbalètes de poing, collection hallucinante de substances létales, orgueil profondément blessé
 

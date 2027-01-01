@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { varierLaJaugeDuNavire, drPlatsDEquipage, shipCrewAssignments, shipMoraleScore, shipDefaultRoles, crewTestContributors } from './shipCrew';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { traumaById } from '../engine/trauma';
+import { traumaById } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Get } from './flowTypes';
 import { propulsionsDuNavire } from '../engine/shipBuild';
@@ -12,21 +13,22 @@ import {
 } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 // Marin minimal (carac d'instance = Dex → valeur prévisible = Dex + avances), calqué sur crew-roles.test.ts.
 const mk = (id: string, dex: number, skills: { id: string; advances: number; spec?: string }[] = [], shipRole?: string): Combatant =>
-  ({
-    id, name: id, camp: 'groupe',
+  combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: dex, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
-    conditions: [], talents: [], wounds: { current: 10, max: 10 }, shipRole,
-  }) as unknown as Combatant;
+    conditions: [], talents: [], wounds: blessuresDeBase(10), shipRole,
+  });
 
 const hull = (crewIds: string[], creatureId = 'cogue'): Combatant =>
-  ({ id: 'ship', name: 'Navire', camp: 'neutre', bodyShape: 'vehicule', creatureId, crewIds, conditions: [], wounds: { current: 50, max: 50 } }) as unknown as Combatant;
+  combattantDeTest({ id: 'ship', label: 'Navire', camp: 'neutre', bodyShape: 'vehicule', creatureId, crewIds, conditions: [], wounds: blessuresDeBase(50) });
 
 const getWith = (vessel: unknown): Get => (() => ({ vessel, catalogue: catalogueDuProcessus() })) as unknown as Get;
 
@@ -72,7 +74,7 @@ describe('shipDefaultRoles — défaut GLOBAL : essentiel rempli en 1er + PJ ét
   it('un Mousse Inconscient ne compte pas : il ne peut pas tenter le Test (LDB 16 l.113)', () => {
     const cap = mk('cap', 50, [{ id: 'commandement', advances: 30 }]);
     const helm = mk('helm', 30, [{ id: 'voile', advances: 10, spec: 'cogue' }]);
-    const ko = { ...mk('ko', 40, [{ id: 'ramer', advances: 0 }]), conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Combatant;
+    const ko = combattantDeTest({ ...mk('ko', 40, [{ id: 'ramer', advances: 0 }]), conditions: [{ id: 'inconscient', value: 1 }] });
     const roles = shipDefaultRoles([cap, helm, ko], 'manoeuvre', NAVIGATION);
     expect(roles.get('helm')).toBe('timonier');
     expect(roles.has('ko'), 'l’Inconscient n’est pas posté Mousse').toBe(false);
@@ -135,7 +137,7 @@ describe('la Compétence d’un rôle sous la propulsion en vigueur (MDG 60 l.7-
 describe('crewTestContributors — sens transmis au RANKING du marin représentant (#158)', () => {
   it('Test VISUEL (phare, sense "vue") : ne pénalise pas un marin sourd dans le choix du représentant', () => {
     // Deux marins « vigie », aucun PJ → UN représentant choisi par crewRoleValue (MDG 72 l.34/36).
-    const deaf = { ...mk('deaf', 40, [{ id: 'perception', advances: 0 }], 'vigie'), traumas: [traumaById('surdite', 'tete')] } as Combatant;
+    const deaf = { ...mk('deaf', 40, [{ id: 'perception', advances: 0 }], 'vigie'), traumas: avecSequelles([], [traumaById('surdite', 'tete')]) };
     const hearing = mk('hearing', 30, [{ id: 'perception', advances: 0 }], 'vigie');
     const ship = hull([deaf.id, hearing.id]);
     const crew = [deaf, hearing];

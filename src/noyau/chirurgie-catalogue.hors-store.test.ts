@@ -11,7 +11,8 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ouvrirLeMedecin } from './medicFlow';
 
 const tarif = 5;
@@ -37,7 +38,7 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
       conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }],
     });
     banc.setState({ mode: 'exploration', party: [patient] });
-    creditBourse(banc.getState, banc.setState, patient.id, fromBrass(100));
+    verserEnBourse(banc.getState, banc.setState, patient.id, fromBrass(100));
     ouvrirLeMedecin(banc.getState, banc.setState, patient.id, medecin);
     reglerLeSoin(banc, 'acte', 'chirurgie');
     expect(banc.getState().medic?.patientId).toBe(patient.id);

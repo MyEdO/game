@@ -3,10 +3,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { jouerPurifierLaChair } from './purifierLaChair.testkit';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { effectRef } from '../../engine/types';
 import { codexLookupById } from '../codex/registry';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ describe('Contrecoup — la pastille de l’effet porte SA rangée (LDB 40 l.72)
     banc.abandonner();
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H };
   }

@@ -17,10 +17,9 @@ import { avecLaPosition } from './compagnies';
 import { faitsDuLieu } from './faitsDuLieu';
 import { entiteConnue } from './visionDuGroupe';
 import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
-import { emptyScene } from './monde/scene';
 import { casesDeLaZdE } from './monde/zones';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { ouvrirLeRepos } from './restFlow';
+import { ouvrirLeRepos } from './ouvertureDuRepos';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { carteEcrite } from './worldMap';
 import { purgeClockEffects } from './entretien/horloge';
@@ -36,7 +35,9 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { trappingDuCatalogue } from '../engine/items/naissance';
 import { prendreEnMain } from '../engine/items/reception';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { fixtureText } from '../i18n/fixtureText';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { apercoit } from '../engine/perception';
@@ -47,6 +48,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
@@ -72,7 +75,7 @@ const lu = (banc: Banc, id: string): Combatant => {
   const s = banc.getState();
   return (s.battle?.combatants ?? s.party).find((c) => c.id === id)!;
 };
-const biens = (banc: Banc, id: string): ItemInstance[] => lu(banc, id).items ?? [];
+const biens = (banc: Banc, id: string): readonly ItemInstance[] => lu(banc, id).items ?? [];
 /** Le Sort `id` du mage, son effet au choix `option` retenu. */
 const sort = (banc: Banc, id: string, option?: string) => effectiveSpellOf({ spellId: id, effetAuChoix: option } as Parameters<typeof effectiveSpellOf>[0], lu(banc, 'mage'), banc.getState().catalogue)!;
 /** `id` lancé par le mage sur `cible`, son effet `option`, l'objet `vise` ; l'étape de choix ouverte prend `choix`. */
@@ -379,7 +382,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [], adroit), pion('pres', 'ennemis', 3, [objet('miroir-a-main'), objet('hallebarde')], distrait), pion('loin', 'ennemis', 12, [objet('dague')], distrait)], true);
     lancer(banc, 'mage', 'longue-allonge');
     banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
-    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage');
+    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.ref.category !== 'regles');
     expect(offres().map((o) => o.geste.args[2])).toEqual(['pres']);
     banc.actions.jouerLeGesteOffert('mage', offres()[0].id, 'pres');
     draineCascade(banc.getState);
@@ -394,7 +397,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
       emitCombatEvent('onHit', { get: banc.getState, set: banc.setState, battle: s.battle!, self: mage, sink: (l) => s.ecrireAuJournal(l), triggerCtx: { victim: lu(banc, 'a'), weapon: mage.weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     };
     expect([refus('a'), refus('b')]).toEqual(['conditionDeLancement', 'conditionDeLancement']);
-    expect(offresDesGestesOfferts(banc.getState(), 'mage').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
+    expect(offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.ref.category !== 'regles').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
     toucher(); toucher();
     expect(biens(banc, 'mage').map((i) => [i.trappingId, i.provenance])).toEqual([['meche-de-cheveux', 'a']]);
     expect([refus('a'), refus('b')]).toEqual([null, 'conditionDeLancement']);
@@ -496,8 +499,9 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
       const banc = ouvrir([pion('mage', 'groupe', 0, [objet('ration')]), pion('ami', 'groupe', 20), pion('e', 'ennemis', 9), pion('loup', 'ennemis', 5, [], { traits: [{ id: 'bestial' }] })], true);
       lancer(banc, 'mage', 'appat', { vise: 'ration' });
       if (passe) {
-        const [ration] = lu(banc, 'mage').items!.splice(0, 1);
-        lu(banc, 'ami').items = [ration];
+        const [ration, ...reste] = lu(banc, 'mage').items!;
+        poserLInventaire(lu(banc, 'mage'), reste);
+        poserLInventaire(lu(banc, 'ami'), [ration]);
       }
       deDeCombat(de);
       franchirLeRound(banc, ['e', 'mage', 'ami', 'loup']);

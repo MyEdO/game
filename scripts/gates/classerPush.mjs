@@ -2,7 +2,7 @@
 //
 // La CI l'exécute AVANT `npm ci`, dans le prologue de chaque job (`ACTION_PROLOGUE`) : la fermeture
 // de ses imports n'atteint que `node:*` et des fichiers du dépôt, jamais un paquet (garde :
-// `classerPush.test.mjs`). Elle compte l'hôte git (`gitPorte.mjs`, `TRONC`) ; `gatesSautables`
+// `classerPush.test.mjs`). Elle compte l'hôte git (`gitPorte.mjs` et `git/`, dont `TRONC`) ; `gatesSautables`
 // reçoit `ECRIT_LU`/`gatesDeCi()` en PARAMÈTRE au lieu de les importer.
 //
 // Ce qu'un push déclenche se décide par ce que les gates LISENT (`ECRIT_LU[gate].lit`,
@@ -15,7 +15,12 @@
 // documentaire, ou est dans un dossier de zone que ses `zones` déclarées excluent.
 import { basename, join } from 'node:path'
 import { env, exit, stderr, stdout } from 'node:process'
-import { GitIndisponible, TRONC, baseCommune, ceQuiChange, depotDe, fetchOrigin, refusDeGit, reussi, shaDe } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { baseCommune, shaDe } from '../guards/lib/git/histoire.mjs'
+import { ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { fetchOrigin } from '../guards/lib/git/ecriture.mjs'
 import { COUCHES, couvre, dossierDe, estProjet } from '../guards/lib/couches.mjs'
 import { SKILLS, racinesDeMods, racinesDeModsParmi } from '../mods/racines.mjs'
 import {

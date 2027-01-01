@@ -11,7 +11,8 @@ import { createHero } from '../engine/character';
 import { applyOps } from '../engine/ops';
 import { type Applique, faitsDe } from '../engine/faits';
 import { entreeDeNarration } from '../engine/journal';
-import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
+import { startCascade, type CascadeApplier } from './cascade';
+import { advanceCascade } from './piloteDeCascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings/cascade';
 

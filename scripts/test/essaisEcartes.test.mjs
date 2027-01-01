@@ -7,7 +7,7 @@ import { TETE_DE_LA_SUITE } from './partition.mjs'
 import { essaisEcartes, SUJETS, TEMOINS } from './essaisEcartes.mjs'
 
 const TETE = {
-  'src/data/structures-contrat.test.ts': 1, 'src/compendium-field-editability-guard.test.ts': 1, 'projets/malepierre/suites/page.test.ts': 1,
+  'src/data/slots-registre.test.ts': 1, 'src/compendium-field-editability-guard.test.ts': 1, 'projets/malepierre/suites/page.test.ts': 1,
   'projets/malepierre/suites/campagne.test.ts': 1, 'projets/ubersreik/suites/visite.test.ts': 1, 'projets/ubersreik/suites/duche.test.ts': 1,
 }
 

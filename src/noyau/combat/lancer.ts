@@ -1,50 +1,46 @@
+import { minutesParSemaine } from '../../engine/clock';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CoupDeTouche, ToucheSansJet, RebondDeChaine } from '../pendings/critique';
 import type { PendingMiscastStep } from '../pendings/incident';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
 import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
-import { toucheAuJetPose } from '../../engine/combat';
-import type { AttackResult } from '../../engine/combat';
+import { toucheAuJetPose, lieuDeLaTouche } from '../../engine/toucheResolue';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { campAdvantageHooks } from './advantagePool';
 import { encDeLObjet } from '../../engine/qualities/dispatch';
-import { riderDesAttributs } from '../triggeredEffects';
+import { riderDesAttributs } from '../declenchement';
 import { enfreint, faitsDuSort } from '../infraction';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import {
   toucheParLIncantation,
-  prayerBannedOn,
-  evaluateMissile,
-  spellDRModFor,
-  spellSLFor,
-  sousLeNi,
   spellRangeTiles,
   durationClockMinutes,
-  castInfo,
-  castTestOf,
   zdeDiameterMeters,
   formeDeLaZdE,
   facteurDesSorts,
-  castInfoIsPrayer,
   formeDeLigne,
-  incantationCritique,
   niSansFocalisation,
 } from '../../engine/magic';
-import type { CastResult, MissileResult } from '../../engine/magic';
+import { prayerBannedOn, castInfo, castInfoIsPrayer } from '../../engine/canauxDeMagie';
+import { evaluateMissile, spellDRModFor, spellSLFor, sousLeNi, castTestOf, incantationCritique } from '../../engine/testDeMagie';
+import type { CastResult } from '../../engine/magic';
+import type { MissileResult } from '../../engine/testDeMagie';
 import { overcastSourceOf, overcastDurationParts, jetsSurLeTableauPermis, valeurSurincantee } from '../../engine/overcast';
 import { cleDeDe } from '../../engine/faitsDOp';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { caseOuSeTient } from '../visionState';
 import { valeurSansTirage, valeurAuDR, valeurAuxDes } from '../../engine/formule';
-import { certainFlowOps, spellFlowFor, spellOps } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/tiragesDeFlow';
+import { certainFlowOps } from '../../engine/marcheDuFlux';
+import { spellFlowFor, spellOps } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -66,7 +62,7 @@ import { garanti } from '../../lib/garanti';
 import { objetTenu } from '../../engine/items/gabarit';
 import { retirerLesUnites } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, solPose, zoneCovers, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
 import { decorDeLaScene, plusGrandeDimensionM } from '../monde/decorVise';
@@ -74,7 +70,6 @@ import { relanceLaLocalisation } from '../../engine/critical';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { TIME_COST } from '../../engine/timeCost';
-import { minutesParSemaine } from '../../engine/clock';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -92,10 +87,12 @@ import { bodyFootCellsByZ } from '../sceneEdit/toitures';
 import { invoquerLesVortex, obstaclesNus } from './vortex';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { drainPendingLog, revealPurpose } from '../effets/journal';
-import { runCombatFlow, reactionsALaPerte } from './triggeredTest';
+import { runCombatFlow } from './triggeredTest';
+import { reactionsALaPerte } from './testsSubis';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { causeDuProjectile } from './compteDuCoupSuspendu';
-import { pushMono, pushDie } from '../rollSeam';
+import { pushMono } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue, SpellData } from './arme';
@@ -104,6 +101,7 @@ import { sourceDuLancer } from './critique';
 import { collapseStructure } from './critiqueDeStructure';
 import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 /** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
  *  coup est renvoyé. MDG 68 l.20 ; VDM 69 l.50 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b). */
@@ -133,7 +131,7 @@ function minutesDeLaSemaineDActivite({ interlude, catalogue }: ReturnType<Get>, 
 
 /** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
  *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`, `mult` sur la durée imprimée quand
- *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.459-467. */
+ *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.457-465. */
 export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
   const { catalogue: cat, gameTime } = get();
   const facteur = facteurDesSorts(caster, spell, 'duree', cat);
@@ -326,11 +324,19 @@ export interface ToucheAppliquee {
   blessures: number;
 }
 
+/** La touche `ch`, sa Localisation de Coup Critique une fois tirée portée au DR que le Sort garde contre `cible` (`lieuDeLaTouche`).
+ *  PDTC 78 l.222 */
+export function aSaLocalisation(ch: ToucheDeProjectile, caster: Combatant, cible: Combatant, cat: Catalogue): ToucheDeProjectile {
+  if (!ch.critLocation || ch.critLocation === 'aTirer') return ch;
+  const sl = spellSLFor(ch.mres.sl, cible, ch.zoneTalentMod, cat, auDomaineDuLancement(caster, ch.spell, cat));
+  return { ...ch, critLocation: lieuDeLaTouche(cible, ch.critLocation, sl, cat) };
+}
+
 /** La touche d'un Projectile magique dans le vocabulaire partagé des touches (`AttackResult`), décisions de ses fenêtres
  *  comprises : l'attaque est MAGIQUE, elle n'a pas d'arme. */
 export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absorption, amorti, report }: ToucheDeProjectile, issue: NonNullable<MissileResult['issue']>): AttackResult {
-  return {
-    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
+  return naitreLaTouche({
+    attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
     advantageTo: null, defenderDefeated: false, issue,
     ...(mres.location ? { location: mres.location } : {}),
     ...(mres.emplacement ? { emplacement: mres.emplacement } : {}),
@@ -338,13 +344,12 @@ export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absor
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
     ...(mres.incidents ? { incidents: mres.incidents } : {}),
     ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
-    ...(critLocation ? { critLocation } : {}),
     ...(sauvegarde ? { sauvegarde } : {}),
     ...(destin ? { destin } : {}),
     ...(absorption !== undefined ? { absorption } : {}),
     ...(amorti !== undefined ? { amorti } : {}),
     ...(report !== undefined ? { report } : {}),
-  };
+  }, critLocation ?? 'gardee');
 }
 
 /** Les effets de la touche d'un Projectile, ses Blessures critiques jouées : ceux du Sort sur la cible, le drain du lanceur, les
@@ -405,7 +410,7 @@ export function atteinteDuSort(
   if (p.contactManque) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'contactManque', sort: spell.id })]);
   if (p.resiste) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'sortResiste', sort: spell.id })]);
   if (prayerBannedOn(cible, caster, spell, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'priereInterdite', sort: spell.id })]);
-  if (immuniseAuSort(cible.traits, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
+  if (immuniseAuSort(cible, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const drMod = spellDRModFor(cible, p.zoneTalentMod, cat, subi);
   const lignes = drMod === 0 ? [] : [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -drMod })];

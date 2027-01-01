@@ -5,8 +5,9 @@
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { combatValue } from '../../engine/combat';
-import { canTakeAction, isOutOfAction } from '../../engine/conditions';
+import { combatValue } from '../../engine/modeDeCombat';
+import { canTakeAction } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { chargeAdvantage, setEngaged } from '../../engine/engagement';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { casesDansLaPortee } from '../../engine/grid';
@@ -30,8 +31,8 @@ import { attackPlan } from './resolution';
 import { budgetDeCharge } from './deplacement';
 import { declarerLaCharge } from './gratuites';
 import { markActed, noteApproachMove, porteursDuDeplacement, scellerLeDeplacement } from './tourPilote';
-import type { AttackOption } from '../combatManeuvers';
-import { tourEnCoursDe, type BattleState } from '../etat';
+import type { AttackOption } from '../effetsDeManoeuvre';
+import { tourEnCoursDe, type BattleState } from '../etatDeBataille';
 import type { Get, Set } from '../flowTypes';
 import { aAgiCeRound, inBattleId } from '../monde/combatants';
 import { enPas, moveEnv, premierHeurt } from '../monde/combatGeometry';
@@ -39,7 +40,7 @@ import { distanceAuSol } from '../monde/footprint';
 import { enCourant, reachable, tileKey, type Pt } from '../monde/path';
 import { meleeWeaponInRange, prendreToutLeMouvement, mountOf, mouvementDeMarche } from '../mount';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
-import { jouerLAgression } from '../triggeredEffects';
+import { jouerLAgression } from '../declenchement';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ChargeDeChoc } from '../pendings/fuite';
 import type { AttaqueDue } from '../pendings/attaque';
@@ -49,7 +50,8 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { frapperAuBout, menerAuBout } from './approche';
 import { emettreLeDeplacement } from '../combatPlacement';
 import { memeCase } from '../monde/seating';
-import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
+import { runCombatFlow } from './triggeredTest';
 
 const FICHE = 'cavalerie-de-choc';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };
@@ -70,7 +72,7 @@ export function ouvrirLaChargeDeChoc(
 ): boolean {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, chargeur);
-  if (!battle || !scene || !chargeur.pos || !monture || !traitCapability(monture.traits, 'chargeDeChoc', cat)) return false;
+  if (!battle || !scene || !chargeur.pos || !monture || !traitCapability(monture, 'chargeDeChoc', cat)) return false;
   const pas = enPas(scene, chemin);
   const heurt = premierHeurt(scene, monture, pas, renversables(battle, chargeur, monture, [cible.id], cat), cat);
   if (!heurt) return false;
@@ -230,7 +232,7 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
     && attackPlan(get, chargeur, x, c.offre).kind === 'attaque');
   const cibles = c.chemin.length === 1 ? aLAllonge.filter((x) => x === visee) : aLAllonge;
   const preferee = cibles.find((x) => x === visee) ?? cibles[0];
-  for (const x of aLAllonge) setEngaged(chargeur, x);
+  journaliser(get, set, aLAllonge.flatMap((x) => setEngaged(chargeur, x)), 'detail', { actorId: chargeur.id });
   if (cibles.length < 2 || !preferee || !tenuParUnHumain(get(), chargeur.id)) return frapper(get, set, c, chargeur, preferee);
   pushChoice(set, (index) => ({
     id: `cibleDeLaCharge-${chargeur.id}-${index}`, kind: 'cibleDeLaCharge', actorId: chargeur.id, icon: 'action/attaquer', label: t('step.cibleDeLaCharge'),

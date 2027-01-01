@@ -1,5 +1,5 @@
 import { meteoDuLieu } from '../meteoDuLieu';
-import { porteursABord } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
@@ -11,7 +11,7 @@ import { expositionDue } from '../../engine/expositionDeMaladie';
 import type { Difficulty } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
-import { buildBand, pousseSi } from '../rollSeam';
+import { buildBand, pousseSi } from '../bandes';
 import { ligneDeContraction } from '../contraction';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
@@ -115,8 +115,8 @@ export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string,
     stake: stakeRef('voyage', 'mer-scorbut', { entryId: 'scorbut', values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
-      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
-      return { ...contraction('scorbut'), ...(soup ? { difficulty: 'facile' as Difficulty } : {}), meta: { soup } };
+      const soupe = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
+      return { ...contraction('scorbut'), ...(soupe ? { difficulty: 'facile' as Difficulty } : {}) };
     }),
   });
   return bande ? [bande] : [];

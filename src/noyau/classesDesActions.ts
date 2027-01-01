@@ -79,7 +79,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : GROUPE — composition (chaque siège SES emplacements, tranchée par `ROUTES`), carnet d'enquête (#670,
   // `TOUJOURS` : épingle de groupe, nouveauté vue par siège), et le geste d'un héros du groupe hors combat, au siège de ce
   // héros (1ᵉʳ argument) : son Activité de marche (EDOC 053), sa mise à la table de jeu. ═══
-  recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité', epinglerLObjectif: 'invité',
+  recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', changerLaMutation: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité', epinglerLObjectif: 'invité',
   affecterAuRang: 'invité', marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
   engagerLeHeros: 'invité', mettreEnReserve: 'invité',
   // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde (`netOwnership.ROUTES`).
@@ -87,7 +87,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
   // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
-  poserLeCombattant: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
+  poserLeCombattant: 'invité', poserUnPiege: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité', verserUnePrime: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
   // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).
@@ -120,11 +120,10 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   deciderDuCaptif: 'invité', echangerDesCaptifs: 'invité', deciderDeLaCaptivite: 'invité', vendreDuCoffre: 'invité', utiliserLeCoffre: 'invité', racheterLeSien: 'invité', tenterLEvasion: 'invité', traiterAvecLeChef: 'invité', traiterAvecUneFranche: 'invité', proposerUnAccord: 'invité', traiterAvecUneFaction: 'invité', sommerLaPlace: 'invité', rendreLaPlace: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
-  // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.
+  // (LDB 12 l.137), et le meneur commun.
   ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', releverLeGroupe: 'monde', prendreLaSuite: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
-  tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
-  designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
+  tenterLeTest: 'monde', designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
   entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
@@ -133,7 +132,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
   ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde', armerLeNavire: 'monde', desarmerLeNavire: 'monde', monterLaPiece: 'monde',
-  reparerParLeGroupe: 'monde', reparerEnRoute: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
+  reparerParLeGroupe: 'monde', reparerAvecLEquipage: 'monde', reparerEnRoute: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',
   // Les rôles du groupe à bord et aux stations.
   affecterAuRoleABord: 'monde', affecterALaStation: 'monde',

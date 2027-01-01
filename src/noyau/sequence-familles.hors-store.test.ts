@@ -14,7 +14,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { combatStakeRef } from '../data';
 import { monoStep } from './rollSeam';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { setRule } from '../engine/policy';
 import { startSequence, sequenceTableRow, sequencePhaseOf, sequenceRoundOps } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
@@ -22,6 +22,7 @@ import { type SequenceParams, type SequenceRound, type SequenceVerdict } from '.
 import { avecLesTables, sequenceDeFixture, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 // Une manche `immediate` n'a aucune surface à montrer (`SequenceRound`) : la cadence Auto.

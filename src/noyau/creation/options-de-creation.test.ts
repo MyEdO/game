@@ -20,12 +20,38 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, gestesOfferts, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { gestesOfferts, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 import {
-  avecLaMutationDOption, avecLeJetDAcces, avecLeJetDeCarriereVecue, avecLeJetDuPhysique, buildHero, competencesVecues, desDuPhysique, newDraft,
-  optionsDuBrouillon, physiqueATirer, prisesDuBrouillon, rangeesVecuesDuBrouillon, repartition, stepIds, validateStep, withAge, withCareer,
-  withCarriereVecue, withCompteur, withGrantedTalentSpec, withOption, withSpecies, utilisationsOctroyees, type CreatorDraft,
+  avecLaMutationDOption,
+  avecLeJetDAcces,
+  newDraft,
+  optionsDuBrouillon,
+  prisesDuBrouillon,
+  withCareer,
+  withSpecies,
+  type CreatorDraft,
+} from './tiragesDuBrouillon';
+import {
+  avecLeJetDeCarriereVecue,
+  competencesVecues,
+  rangeesVecuesDuBrouillon,
+  withCarriereVecue,
+  withGrantedTalentSpec,
+  utilisationsOctroyees,
 } from './brouillon';
+import {
+  avecLeJetDuPhysique,
+  buildHero,
+  desDuPhysique,
+  physiqueATirer,
+  repartition,
+  stepIds,
+  validateStep,
+  withAge,
+  withCompteur,
+  withOption,
+} from './choixDuBrouillon';
 
 const cat = catalogueAOptions();
 const donLibre = catalogueAOptions(true, true);

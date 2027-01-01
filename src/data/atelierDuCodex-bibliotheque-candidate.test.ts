@@ -4,9 +4,9 @@
  * rien poser ; la bibliothèque reçue garde son identité et son contenu, la base vivante reste intacte ; un id mort est
  * refusé.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
 import { enregistrerEntree, supprimerEntree } from './atelierDuCodex';
-import { datasetArray } from './overrides';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { composerSansJuger } from './schemas/catalogue/composition';
@@ -38,8 +38,8 @@ describe('Compendium — la bibliothèque candidate juge la mutation', () => {
     expect(bibliothequeDe(cat0)).toBe(bib0);
     expect(bib0['groups.json']).toBe(groupesAvant);
     expect(entreeDe('groups', GROUPE, cat0)).toBeUndefined();
-    expect(datasetArray('groups').some((g) => (g.id as string) === GROUPE)).toBe(false);
-    expect(datasetArray('gods').some((g) => (g.id as string) === DIEU)).toBe(false);
+    expect(collectionDuCatalogue('groups', catalogueDuProcessus()).some((g) => (g.id as string) === GROUPE)).toBe(false);
+    expect(collectionDuCatalogue('gods', catalogueDuProcessus()).some((g) => (g.id as string) === DIEU)).toBe(false);
   });
 
   it('une entrée qui désigne l’id que sa propre écriture introduit se juge sous le catalogue de la candidate', () => {

@@ -2,11 +2,11 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { isOutOfAction } from './conditions';
 import { isVehicle } from './coque';
 import { requiredTerrains } from './ops/passifs';
 import { augmentationsDe } from './skills';
 import type { Combatant } from './types';
+import { isOutOfAction } from './poseDesEtats';
 
 /** La règle de nage du cœur de `cat`. LDB 15 l.80-82 ; CRB 032 l.45-49 */
 export const regleDeNage = (cat: Catalogue) => entreeDe('regles', 'nage', cat)?.nage;

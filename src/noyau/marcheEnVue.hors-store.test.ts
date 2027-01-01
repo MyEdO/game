@@ -7,7 +7,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { acheterAuMarche, aLaHalleDeTest, CONVOI_DE_TEST, marchander } from './cargaison.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { marcheEnVue, marcheSousLaSequence, partsDuGroupe } from './marcheEnVue';
 
 afterEach(() => effacerLesSurcharges());
@@ -39,7 +39,7 @@ it('le compte de l’achat : la base et ses variations font le total, que les pa
 
 it('une dépense que nulle bourse ne couvre seule se partage entre les héros', () => {
   const { getState, setState, heros } = halle();
-  creditBourse(getState, setState, heros[1].id, fromBrass(500));
+  verserEnBourse(getState, setState, heros[1].id, fromBrass(500));
   const avoirs = partsDuGroupe(getState(), fromBrass(0)).map((p) => toBrass(p.bourse));
   const parts = partsDuGroupe(getState(), fromBrass(avoirs[0] + 100));
   expect(parts.map((p) => p.heros)).toEqual(heros.map((h) => h.id));

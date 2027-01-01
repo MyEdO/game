@@ -1,15 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { porteEnJeu, porteMasquee, porteTentee, setDoorRevealed, setDoorTentee, type Scene, type WallSeg } from './monde/scene';
+import { porteEnJeu, porteMasquee, type Scene, type WallSeg } from './monde/scene';
+import { porteTentee, setDoorRevealed, setDoorTentee } from './monde/gestesDePorte';
 import { buildScene, type WallSpec } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
-import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
+import { testScene } from '../scenes/scene.testkit';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeTriggerDePorte, triggersDePortesSecretes } from './monde/decouvertePorteSecrete';
 import { t } from '../i18n';
@@ -22,7 +23,7 @@ import { testAvec, testOuvert } from './testDeScene.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// DÉCOUVRIR une porte secrète à l'APPROCHE (#700) — `EDO 58 l.241`, `EDO 51 l.106`, `LDB 09 l.397`,
+// DÉCOUVRIR une porte secrète à l'APPROCHE (#700) — `EDO 58 l.239`, `EDO 51 l.106`, `LDB 09 l.397`,
 // `LDB 12 l.189` : zone de la face découvrable, en vue du groupe, une tentative par porte, hors combat.
 
 /** 10×5 de plain-pied, cloison E de x=5 ; porte secrète E de (5,2), découvrable côté porteur (ouest). */

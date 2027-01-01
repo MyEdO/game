@@ -7,7 +7,7 @@ import type { OpsCtx } from './ops/contexte';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
 import { itemFromTrappingById } from './items/gabarit';
 import { objetsAPrix } from './items/inventaire';
-import { deitySkills } from './magic';
+import { deitySkills } from './canauxDeMagie';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { DiceSpec } from './dice';

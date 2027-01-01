@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;

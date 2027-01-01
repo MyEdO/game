@@ -1,4 +1,5 @@
 /** LE TOUR IMPOSÉ : ce que les effets portés ou projetés, un adversaire désigné et la Frénésie imposent au tour d'un combattant. */
+import { isOutOfAction } from './poseDesEtats';
 import type { Combatant } from './types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -10,7 +11,6 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isFrenzied } from './psychology';
 import { lancerDe } from './dispel';
 import { isInanimate } from './structures';
-import { isOutOfAction } from './conditions';
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
  *  l'impose. AA 40 l.69 ; PDTC 27 l.15 ; VDM 51 l.107-108 */

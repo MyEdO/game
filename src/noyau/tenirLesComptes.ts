@@ -4,7 +4,7 @@ import { applyActiveEffect } from '../engine/effetsActifs';
 import { effetActif } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { statusBudgetBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { easeDifficulty } from '../engine/tests';

@@ -1,7 +1,10 @@
 /** L'État Paniqué, joué depuis le catalogue réel. EER 084 l.77-85 */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, poserLEtat, stacks, testStatePenalty } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { testStatePenalty } from '../engine/porteeDUnTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';

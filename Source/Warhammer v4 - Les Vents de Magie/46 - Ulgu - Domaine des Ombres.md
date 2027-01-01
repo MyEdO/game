@@ -10,7 +10,7 @@
 
 *D'autre part, Ulgu peut être un signal d'alerte. La présence du Vent Gris est le signe d'un mystère ou d'un mensonge, de secrets cachés ou d'intentions frauduleuses. Soyez méfiants lorsque vous verrez ce vent ; comprenez également qu'il peut indiquer à tort des hâbleries et des supercheries alors qu'en réalité la seule imposture provient du vent lui-même qui vous joue un mauvais tour. Ulgu est fait de couches de mensonges sur d'autres couches de mensonges : il peut tromper l'esprit simplement en laissant entendre qu'il trompe l'esprit.*
 
-*Alors mentez et bernez pour atteindre vos objectifs, mais faitesle avec modération. Soyez méfiants, mais n'ayez pas confiance en votre méfiance. Ulgu est un outil à utiliser avec parcimonie, ce n'est pas un jouet avec lequel on peut s'amuser à l'envi. »*
+*Alors mentez et bernez pour atteindre vos objectifs, mais faites-le avec modération. Soyez méfiants, mais n'ayez pas confiance en votre méfiance. Ulgu est un outil à utiliser avec parcimonie, ce n'est pas un jouet avec lequel on peut s'amuser à l'envi. »*
 
 – discours du patriarche Reiner Starke adressé à des apprentis sorciers Gris, le jour de la remise des licences
 

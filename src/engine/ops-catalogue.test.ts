@@ -7,7 +7,7 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresPosees, effectiveChar } from './characteristics';
+import { blessuresPosees, effectiveChar, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
 import { CHUTE_DE_TEST } from './chute.testkit';
@@ -86,7 +86,7 @@ function porteurDuProfil(cat: Catalogue, points?: number) {
   const porteur = combattantDeTest();
   porteur.traits = [profil];
   porteur.liveTraits = [profil];
-  porteur.wounds = blessuresPosees(porteur, points, points, cat);
+  poserLesBlessures(porteur, blessuresPosees(porteur, points, points, cat));
   return porteur;
 }
 

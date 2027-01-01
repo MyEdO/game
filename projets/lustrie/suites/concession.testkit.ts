@@ -4,6 +4,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { bourseDeLaCompagnie, idDeLieuSchema, toBrass } from '../../../src/noyau';
 import { partie } from '../skeggi';
 import { avec, conteur, type JoueurDeSkeggi } from './conteur.testkit';
+import { poserLesBlessures } from '../../../src/engine/characteristics';
 
 export const ICI = idDeLieuSchema.parse('la-concession'), TEMPLE = 'temple-du-fleuve';
 export const PLACE = 'la-concession-place', RUINES = 'la-concession-rasee-place', PRIX = 9600, SEMAINE = 8 * 24 * 60;
@@ -32,7 +33,7 @@ export const reponses = ({ s }: Raconte) => enScene(s())!.conversation!.reponses
 
 /** Le groupe soigné et reposé, dix jours de vivres au sac. */
 export function nourrir({ s, ops }: Raconte): void {
-  for (const h of s().party) h.wounds = { ...h.wounds, current: h.wounds.max };
+  for (const h of s().party) poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
   ops({ op: 'cureDisease', count: 9 }, { op: 'removeCondition', id: { id: 'extenue' as never }, all: true }, ...Array.from({ length: 10 }, () => ({ op: 'giveTrapping' as const, objet: { id: 'ration' as never } })));
 }
 

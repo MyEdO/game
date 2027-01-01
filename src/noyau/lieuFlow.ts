@@ -9,7 +9,8 @@
 import { offresParCible, type EtatDesCibles } from './cibleDesignee';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
+import { memeCleDObjectif } from './etatDeBataille';
+import { type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { poserLeGroupe } from './marcheDuGroupe';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -33,8 +34,8 @@ import {
 import { refusDesEvites } from './accueil';
 import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { laisserLesBateauxAQuai } from './bateauDuVoyage';
-import type { RaisonDuRefus } from '../engine/journal';
 import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
@@ -42,7 +43,7 @@ import { emettreLeDeplacement } from './combatPlacement';
 import { meneurDuMonde } from './monde/combatants';
 import { campDe } from './camps';
 import { quitterLeTravail } from './travailDesCompagnies';
-import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
+import { jouerLaCompagnie, refusDEntretienDu } from './compositionDuGroupe';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
 import { aLInterieur, entreeDansLaScene } from './sortiesDeLaScene';
 import {
@@ -56,6 +57,7 @@ import {
   type PlacePoi,
   type ResolvedPlaceService,
   type ServiceDHebergement,
+  estHebergement,
   type WorldMap,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
@@ -68,7 +70,8 @@ import { fenetreDuJeu } from './combatAuto';
 import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
+import { poserEnjeu, refusDAcces, walkFlow } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique/conditions';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -105,7 +108,7 @@ import {
   marchandeurDuGroupe,
 } from './negoceDeCargaison';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant } from '../engine/types';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -216,7 +219,7 @@ export function refusDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: Resol
   const ici = lieuDuGroupe(s, compagnie);
   const c = compagnieParId(s, compagnie ?? s.compagnieDuGroupe);
   if (c?.assiege !== undefined) return { motif: 'devantLaPlace', compagnie: dataLabel(c.label) };
-  if (ici && svc.category === 'auberge' && lieuAffame(s, ici.id)) return { motif: 'placeAffamee' };
+  if (ici && estHebergement(svc) && lieuAffame(s, ici.id)) return { motif: 'placeAffamee' };
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
   if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return { motif: 'etablissementVacant', qui: dataLabel(svc.label) };
   const noeud = ici && etablissement && { lieu: ici.id, etablissement: etablissement.id };
@@ -263,7 +266,7 @@ export function echoppesDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): E
 /** Les établissements d'hébergement du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
  *  `informations`) se jouent. */
 export function hebergementsDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): ServiceDHebergement[] {
-  return servicesDuLieu(s, compagnie).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
+  return servicesDuLieu(s, compagnie).filter(estHebergement);
 }
 
 /** Une entrée du lieu qui mène à une scène, nommée. */
@@ -547,8 +550,8 @@ const GENRE_DU_MARCHANDAGE = { achat: OFFRE_ACHAT_MARCHANDAGE, vente: OFFRE_VENT
 
 /** L'identité de la prise que porte le `meta` d'une étape de choix ou de Marchandage. */
 const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise => ({
-  etablissement: String(meta?.etablissement ?? ''), offre: String(meta?.offre ?? ''),
-  ...(meta?.compagnie === undefined ? {} : { compagnie: String(meta.compagnie) as IdDeCompagnie }),
+  etablissement: meta?.etablissement ?? '', offre: meta?.offre ?? '',
+  ...(meta?.compagnie === undefined ? {} : { compagnie: meta.compagnie }),
 });
 
 /** Le montant que le Marchandage de la prise `prise` module, en sous de cuivre : le prix de l'achat, ou la somme des

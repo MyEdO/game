@@ -6,6 +6,7 @@
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`), « Visiter en 3D » à la ville à pied (`explorer`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+import { poserLaCadenceDuJeu } from '../../src/hote/preferences';
 import { nomsDesLieux } from '../../src/hote/carnetDeVisite';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
@@ -18,6 +19,7 @@ import { campagneAReprendre } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
 import { oublierLeTutoriel } from './guide';
+import { projeterLeFilm } from './film';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
@@ -45,7 +47,7 @@ import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, type ReponseDuFond } from '../../src/hote/bataillesEnFond';
 import { redigerLEntree } from '../../src/hote/journal';
-import { quandDuMonde } from '../../src/hote/projection';
+import { quandDuMonde } from '../../src/hote/formesDeLaProjection';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel, type EntreeDeLAccueil, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
@@ -231,6 +233,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
+  poserLaCadenceDuJeu(partie.contenu.cadence);
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: RenduDeLaPartie['modele'];
@@ -340,11 +343,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
   const voile = monterLeVoile(page);
-  /** La partie du groupe depuis l'écran titre, neuve ou de sa `reprise`, à qui sa sortie rend la main, ou à la place d'une autre, une fois
-   *  celle-ci quittée (`quitter`) ; le voile dit l'attente. */
+  /** La partie du groupe depuis l'écran titre, neuve, après son film, ou de sa `reprise`, à qui sa sortie rend la main, ou à la place d'une
+   *  autre, une fois celle-ci quittée (`quitter`) ; le voile dit l'attente. */
   const mener = (reprise: Sauvegarde | null, quitter = () => {}) => {
     if (voile.tenu()) return;
-    voile.passer(() => {
+    projeterLeFilm(page, reprise ? undefined : partie.films?.ouverture, vie, () => voile.passer(() => {
       quitter();
       const { section, fermer } = sectionDuGroupe(seuil);
       quitterLeTitre();
@@ -353,7 +356,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         fermer();
         titrer();
       });
-    }, { titre, sous: 'Ouverture de la campagne…' });
+    }, { titre, sous: 'Ouverture de la campagne…' }));
   };
   /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section, le monde `reprise` rouvert s'il
    *  l'héberge. MyEdO/game#5325 */

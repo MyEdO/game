@@ -6,63 +6,42 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource, type Weapon } from '../../engine/types';
 import { forceDuPorteur } from '../../engine/characteristics';
+import { attackTestOf, combatValue, combatBaseValue, defaultParryWeapon, defenseBaseValue, defenseValue, ESQUIVE } from '../../engine/modeDeCombat';
+import { jetDAttaque, woundsFromHit, partDeTailleDuCoup} from '../../engine/combat';
 import {
-  attaqueDuTest,
-  porteeDuTir,
-  type PorteeDuCoup,
-  attackTestOf,
-  jetDAttaque,
   circonstancesDe,
-  combatValue,
   attackModifiers,
   combineMods,
-  woundsFromHit,
   type AttackModOpts,
-  partDeTailleDuCoup,
-  combatBaseValue,
-  defaultParryWeapon,
-  defenseBaseValue,
   defenseTargetMods,
-  defenseValue,
-  ESQUIVE,
-  esquiveSeule,
   isHelplessTarget,
-  armeALaBandeDuTir,
-  belowMinRangeBand,
-} from '../../engine/combat';
-import { psychDRAdjust } from '../../engine/psych/drDuCoup';
+} from '../../engine/modificateursDAttaque';
+import { esquiveSeule, armeALaBandeDuTir, belowMinRangeBand, porteeDuTir } from '../../engine/toucheResolue';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { loadRegister } from '../../engine/weaponLoad';
 import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
 import { tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { brasDeLaMain } from '../../engine/localisations';
 import { hasActiveFlag } from '../../engine/activeFlags';
-import { reglesIgnorees, talentDamageBonus } from '../../engine/combatFeatures/dispatch';
+import { talentDamageBonus, reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { vientDeMagie } from '../../engine/ops/passifs';
-import {
-  avecDR,
-  avecSource,
-  issueModulee,
-  resolveOpposed,
-  probabiliteDeReussite,
-  cibleDuJetDeCombat,
-  type Cible,
-  type ModulationDuJet,
-  cibleDuTest,
-  bumpSL,
-  type TestResult,
-} from '../../engine/tests';
+import { avecDR, avecSource, cibleDuJetDeCombat, type Cible, cibleDuTest, bumpSL, type TestResult } from '../../engine/tests';
+import { issueModulee, probabiliteDeReussite, type ModulationDuJet } from '../../engine/probabilitesDeTest';
+import { resolveOpposed } from '../../engine/testOppose';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { sansEsquive } from '../../engine/jambes';
 import { sourceDuCoup } from '../../engine/typesDeDegats';
 import { incomingDamageNullified, traitsContre } from '../../engine/mitigation';
-import { attackDRAdjust, lignesDuTestRateALObjet, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust } from '../../engine/qualities/dispatch';
+import { attackDRAdjust, parryDRAdjust, qualityDamageStep, vsDefenseDRAdjust, lignesDuTestRateALObjet } from '../../engine/qualities/dispatch';
 import { wardSaves } from '../../engine/traits/dispatch';
 import { toucheeDOffice } from '../../engine/structures';
 import { mesureDesFiches } from '../../engine/fichesFigees';
+import { attaqueDuTest, type PorteeDuCoup } from '../../engine/attaqueSansOpposition';
+import { psychDRAdjust } from '../../engine/psych/drDuCoup';
+import { traitsAgissants } from '../../engine/suspension';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 export const AVG_DR = 1;
@@ -115,7 +94,7 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
 export function chanceDePasserLesSauvegardes(attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue): number {
   const source = { ...sourceDuCoup(weapon, attacker, cat), magique: vientDeMagie(target, { weapon, caster: attacker }, cat) };
   return incomingDamageNullified(target, source, cat) ? 0
-    : wardSaves([...(target.traits ?? []), ...traitsContre(target, source, cat)], cat, source.magique).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
+    : wardSaves({ traits: [...traitsAgissants(target), ...traitsContre(target, source, cat)] }, cat, source.magique).reduce((n, seuil) => n * Math.max(0, Math.min(1, (seuil - 1) / 10)), 1);
 }
 
 /** Une issue d'un jet, et la part des dés qui la donnent. */

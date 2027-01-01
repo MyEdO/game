@@ -10,7 +10,7 @@ import { lireLeFichier, rejouer } from './partieTexte';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { brouillonComplet, engage } from '../../src/noyau/creation/engagement.testkit';
 import { effectifDeLaCompagnie, herosPlaces } from '../../src/noyau/compagnies';
-import { refusDeChangerDeCompagnie } from '../../src/noyau/partyFlow';
+import { refusDeChangerDeCompagnie } from '../../src/noyau/compositionDuGroupe';
 import type { Jeu } from '../../src/noyau/etat';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../../src/noyau/persistance/save';
 

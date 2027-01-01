@@ -3,7 +3,6 @@ import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { touchActors } from './combatOrParty';
 import { peutTenter, testValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
 import { type Applique } from '../engine/faits';
 import { applyOps } from '../engine/ops';
 import { activityById } from '../engine/activities';
@@ -12,7 +11,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { mettreALAbri, abritesParLaTente, abritesDeLExposition, type ExposureSeverity, sansMaterielDeCamp } from '../engine/exposure';
 import { type CascadeApplier } from './cascade';
 import { campeursVivants, exposureWaveBand, nightBands } from './nightBands';
-import { idDansLaSequence, monoStep, pousseSi } from './rollSeam';
+import { idDansLaSequence, monoStep} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { aCourtDeVivres, donnerLesRations, nourrirParLeFourrage, vivresAssuresParmi } from '../engine/provisions';
 import { severiteDExposition } from '../engine/ciel';
@@ -27,6 +26,9 @@ import { milieuxDuTest } from './milieuxDeLaCarte';
 import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { pousseSi } from './bandes';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 export const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
@@ -73,7 +75,7 @@ function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogu
       : { id: `campement-${id}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement', stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat) }),
     difficulty: difficulties[chaine.rudesse] ?? regle('campement-difficulte', cat),
     groupe: { membres: candidats, ...(cueillette || !materielCompense ? { sansSoutien: true } : {}) }, test: SURVIE,
-    cadreDuTest: { activite: { id: cueillette ? 'approvisionnement' : 'monter-camp', milieux: chaine.milieux } }, meta: { ...chaine } }, cat);
+    cadreDuTest: { activite: { id: cueillette ? 'approvisionnement' : 'monter-camp', milieux: chaine.milieux } }, meta: { chaineDuCamp: chaine } }, cat);
 }
 
 /** La suite de la chaîne du camp `chaine` : l'étape du campeur suivant qui reste à pourvoir et n'a pas tenté (`etapeDuCamp`) ; sans lui,
@@ -170,7 +172,7 @@ export function expositionDuCamp(get: Get, ids: readonly string[], pourvus: read
 export const pourvoirAuCamp: CascadeApplier = (get, set, step, hero) => {
   if (!step.result || !hero || attendSonDestin(get(), hero)) return;
   const { catalogue } = get();
-  const chaine = step.meta as unknown as ChaineDuCamp;
+  const chaine = garanti(step.meta?.chaineDuCamp, step.id, 'chaîne du camp');
   const cueillette = chaine.abrites !== undefined;
   const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
   const campeurs = campeursVivants(get, chaine.campeurs);
@@ -186,7 +188,7 @@ export const pourvoirAuCamp: CascadeApplier = (get, set, step, hero) => {
     }
   } else if (!auCoucher && !cueillette && !hero.dead) pousseSi(insert, etapeDeResistanceDuCamp(hero, chaine.day, catalogue));
   const suite = { ...chaine, pourvus, testes: [...chaine.testes, hero.id] };
-  step.meta = { ...suite };
+  step.meta = { chaineDuCamp: suite };
   insert.push(...suiteDuCamp(get, suite));
   set(touchActors(get(), chaine.campeurs));
   return { applique, insert: nightBands(insert, get) };
@@ -198,7 +200,7 @@ export const pourvoirAuCamp: CascadeApplier = (get, set, step, hero) => {
 export const trouverLeLieuDuCamp: CascadeApplier = (get, set, step, hero) => {
   if (!step.result || !hero || attendSonDestin(get(), hero)) return;
   const { catalogue, gameTime, forgerUnId: idNeuf } = get();
-  const chaine = step.meta as unknown as ChaineDuCamp;
+  const chaine = garanti(step.meta?.chaineDuCamp, step.id, 'chaîne du camp');
   const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
   const campeurs = campeursVivants(get, chaine.campeurs);
   const { result } = step;
@@ -211,7 +213,7 @@ export const trouverLeLieuDuCamp: CascadeApplier = (get, set, step, hero) => {
   else applique.push(...extenues.flatMap((h) => poserLEtat(h, COND.extenue, 1, catalogue)));
   const abrites = result.success ? chaine.campeurs : [];
   const suite = versLaCueillette(campeurs, { ...chaine, abrites, extenues: extenues.map((h) => h.id) }, catalogue);
-  step.meta = { ...suite };
+  step.meta = { chaineDuCamp: suite };
   const insert = suiteDuCamp(get, suite);
   set(touchActors(get(), chaine.campeurs));
   return { applique, insert: nightBands(insert, get) };

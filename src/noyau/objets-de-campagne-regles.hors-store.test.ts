@@ -10,26 +10,27 @@ import { skillBaseValue, testValue } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './effets/effets';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { etatInitialDuJeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testFlow } from './monde/flow';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sceneLightSources } from './visionState';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { composerLeJeu } from '../hote/catalogue';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 
@@ -188,11 +189,11 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     banc.setState(patch);
     const armeDeParade = defenseur.weapons.find((arme) => arme.uid === uid);
     expect(armeDeParade?.qualities).toContainEqual({ id: 'protectrice', value: 2 });
-    applyAttackResult(banc.getState, banc.setState, attaquant, defenseur, MELEE, {
-      hit: perdue, attackerRoll: 20, defenderRoll: perdue ? 75 : 15, netSL: perdue ? 2 : -2,
+    applyAttackResult(banc.getState, banc.setState, attaquant, defenseur, MELEE, coupDeTest(perdue, {
+      attackerRoll: 20, defenderRoll: perdue ? 75 : 15, netSL: perdue ? 2 : -2,
       location: 'corps', damage: 5, woundsLost: perdue ? 3 : 0, critical: false,
       advantageTo: perdue ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(perdue), parryWeapon: armeDeParade,
-    }, { suite: { passe: PASSE } });
+    }), { suite: { passe: PASSE } });
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)?.advantage).toBe(avantage);
   });
 });

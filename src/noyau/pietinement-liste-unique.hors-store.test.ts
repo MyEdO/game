@@ -10,21 +10,23 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
-import { availableAttacks } from './combatManeuvers';
-import { ACTION_GATES } from './actionRegistry';
+import { availableAttacks } from './effetsDeManoeuvre';
+import { ACTION_GATES } from './gestesOfferts';
 import { createHero } from '../engine/character';
-import { findManeuverById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import type { TraitList } from '../engine/statEntry';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const g = () => banc.getState();
-const PIETINEMENT = findManeuverById('pietinement')!;
+const PIETINEMENT = entreeDe('maneuvers', 'pietinement', catalogueDuProcessus())!;
 
 /** Héros au contact d'un ennemi ; le tour est donné à `tourDe`. */
 function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; tailleH: SizeCategory; traitsE?: TraitList; traitsH?: TraitList; movementUsed?: number; advantageE?: number }): { H: Combatant; E: Combatant } {
@@ -44,7 +46,7 @@ function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; taille
   H.size = o.tailleH; H.traits = o.traitsH ?? [];
   E.characteristics['capacite-de-combat'] = 85; poserLElan(E, o.advantageE ?? 6);
   poserLElan(H, 6);
-  H.wounds = blessuresDeBase(200, 200, H);
+  poserLesBlessures(H, blessuresDeBase(200, 200, H));
   projeterLesEtats(H, [{ id: 'surpris', value: 1 }] as never);
   const porteur = tourDe === 'heros' ? H : E;
   banc.setState({ battle: { ...b, turn: b.order.indexOf(porteur.id), action: null, movementUsed: o.movementUsed ?? 0, acted: false } });

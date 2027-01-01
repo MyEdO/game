@@ -6,6 +6,7 @@ import { blocageDeLivraison } from '../../grammaire/valeurs/enums';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { ref } from '../../grammaire/ref';
+import { rangeDAvanceSchema } from '../../grammaire/rangeDAvance';
 import { etatAuChoixSchema } from '../../grammaire/etatAuChoix';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
 
@@ -36,10 +37,10 @@ const surfaceSchema = z.enum([
   'bandeau-de-phase', 'interlude', 'pastille-etat', 'pastille-entite', 'frise', 'geste-secondaire',
 ]);
 
-/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/actionRegistry.ts`). */
+/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/gestesOfferts.ts`). */
 export const GATES_D_ACTION = [
   'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-a-acheter', 'avantage-de-groupe', 'avantage-suffisant', 'adversaire-au-contact', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
-  'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
+  'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'cible-a-charger', 'mouvement-restant', 'desengagement',
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'geste-offert-ouvert', 'secours-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'magie-du-tour-ouverte', 'incantation-libre-ouverte', 'mains-pour-le-grimoire', 'consommable-prenable', 'ramassable-par-l-actif', 'coop', 'equipage-suffisant',
@@ -57,7 +58,7 @@ export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'cibles-noyees', 'inconscients-a-achever', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'competences-de-defense', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'runes-a-reveiller', 'munitions-compatibles', 'manoeuvres-sur-soi',
-  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
+  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-a-encourager', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 
@@ -100,13 +101,13 @@ export const DESSINS_DES_PARTS = {
 
 const champs = {
   surface: surfaceSchema,
-  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/actionRegistry.ts`), ou LISTE d'ids :
+  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/gestesOfferts.ts`), ou LISTE d'ids :
    *  ils se composent alors par l'ET séquentiel d'`actionGate` (toutes passent, sinon la première
    *  raison refusée est rendue). Une condition de plus sur une action = un id de plus ici. */
   gate: z.union([z.enum(GATES_D_ACTION), z.array(z.enum(GATES_D_ACTION)).min(2)]),
   /** Id de SÉLECTEUR impur enregistré dans `ACTION_CANDIDATES` (liste des cibles/objets offerts). */
   candidates: z.enum(SELECTEURS_D_ACTION).optional(),
-  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/actionRegistry.ts`) : le verbe qui joue l'offre et ses arguments,
+  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/verbesDeLaBarre.ts`) : le verbe qui joue l'offre et ses arguments,
    *  résolu au chargement du registre. Absent = `blocked`. */
   run: z.enum(RUNS_D_ACTION).optional(),
   /** Id de `TargetingMode` (`src/noyau/targetingModes.ts`) armé par cette action. */
@@ -123,6 +124,8 @@ const champs = {
   /** Le mode de touche basculé par cette action (`Combatant.modeDeTouche`), exigé par le verbe `basculerLeModeDeTouche`. */
   modeDeTouche: modeDeToucheSchema.optional(),
   coutAction: coutActionSchema,
+  /** L'acte se range d'avance dans la barre de son porteur (`gestesHabituels`). */
+  rangeDAvance: rangeDAvanceSchema.optional(),
   /** Ce que l'acte consomme quand l'acteur est monté ; absent = `coutAction`. CRB 036 l.239 */
   coutDuCavalier: coutActionSchema.optional(),
   /** Ce que l'acte coûte à la réserve d'Avantage du camp. AA 84 l.31-37 */
@@ -187,6 +190,7 @@ const doc = document(
     },
     modeDeTouche: { label: 'Mode de touche', hint: 'Mode que l’action arme : la prochaine Melee Attack le consomme' },
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
+    rangeDAvance: { label: 'Rangée d’avance', hint: 'L’acte prend d’avance une place dans la barre de combat de son porteur' },
     coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     coutEnAvantage: { label: 'Coût en Avantage', hint: 'Ce que l’acte prend à la réserve d’Avantage du camp' },
     etatsAuChoix: { label: 'États au choix', hint: 'Ce que l’acte gagné peut infliger, un seul, avec un de ses objets porté ; sans objet nommé, toujours' },
@@ -268,6 +272,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

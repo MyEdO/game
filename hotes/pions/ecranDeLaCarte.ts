@@ -13,13 +13,13 @@
  * son plan, `data-jeu`, MyEdO/game#4277) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
-import { piedsDesPions } from '../../src/hote/pionsDeLaCarte';
-import type { DessinsDeLHote } from '../kit/elements';
 import { bornerLaVue, VUE_D_ENSEMBLE } from './carte';
 import { brancherLaCarte, choisir } from './ecranDeLaCarte/gestes';
 import { poserLeHud } from './ecranDeLaCarte/hud';
 import type { CarteOuverte, Choix, EcranDeLaCarte } from './ecranDeLaCarte/modele';
 import { fairePasserLesPions, poserLaCarte, rapprocherDeLaMarche } from './ecranDeLaCarte/vue';
+import type { DessinsDeLHote } from '../kit/elements';
+import { piedsDesPions } from '../../src/hote/pionsDeLaCarte';
 
 export type { EcranDeLaCarte } from './ecranDeLaCarte/modele';
 

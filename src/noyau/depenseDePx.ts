@@ -1,5 +1,5 @@
 /**
- * Verdicts de la DÉPENSE DE PX, en module FEUILLE : la couture `depenserPx` (`noyau/partyFlow.ts`) et la
+ * Verdicts de la DÉPENSE DE PX, en module FEUILLE : la couture `depenserPx` (`noyau/progressionDuHeros.ts`) et la
  * vue d'avancement (`noyau/monde/advancement.ts`) les lisent toutes deux, sans que l'une importe l'autre.
  */
 import {
@@ -37,14 +37,14 @@ import {
 } from '../engine/grimoire';
 import { competencesDeBase } from '../engine/skills';
 import { modeleDe } from '../engine/modeleDeProgression';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
 import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
-import { penaliteDeMainSecondaire } from '../engine/combat';
+import { penaliteDeMainSecondaire } from '../engine/modeDeCombat';
 import { nomDe } from '../engine/nom';
 import { buildActorView } from '../engine/actorView';
 import { conditionsManquantes } from '../engine/flowCore';
@@ -131,7 +131,9 @@ export function refusDAugmentation(
 
 /** La clé d'achat du sort `spellId` retenu sous `domaine` (`SortApprenable`), et son inverse : un sort sans Domaine s'achète
  *  sous le premier que le héros peut lui donner (`retenirLeSort`). HEPG 35 l.27 */
-export const cleDuSortAApprendre = ({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string => refKey(spell.id, domaine);
+export function cleDuSortAApprendre({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string {
+  return refKey(spell.id, domaine);
+}
 export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<'spells'> | undefined; id: string; domaine?: string } {
   const { id, spec } = parseRefKey(cle);
   return { sp: entreeDe('spells', id, cat), id, ...(spec ? { domaine: spec } : {}) };

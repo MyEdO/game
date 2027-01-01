@@ -8,7 +8,8 @@ import { etapeDuSoinDe, forcerLeSoin, imposerAuSoin, lancerLeSoin, poserLIssue, 
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { bus, EVT, type ChargesDuBus } from './bus';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { jetsEnVue, libelleDeTest } from './jetsEnVue';
@@ -28,6 +29,11 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+/** Ceux sur qui flotte un échec. */
+let echecs: (string | undefined)[] = [];
+const noter = ({ kind, to }: ChargesDuBus[typeof EVT.ANIM_FLOAT]) => { if (kind === 'rate') echecs.push(to); };
+beforeEach(() => { echecs = []; bus.on(EVT.ANIM_FLOAT, noter); });
+afterEach(() => bus.off(EVT.ANIM_FLOAT, noter));
 
 const bandage = (uid: string): ItemInstance => ({ ...garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages'), uid });
 const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as never;
@@ -123,6 +129,9 @@ describe('Hémorragie et Bandage en régime CRB (CRB 038 l.23 et CRB 042 l.57, C
     if (engage) reglerLeSoin(banc, 'fourniture', 'b1');
     jete(succes ? 10 : 80, succes, succes ? 1 : -1);
     validerLeSoin(banc);
+    /** Le geste nomme le blessé ; manqué, il se voit sur le soigneur. #7981 */
+    expect(banc.getState().battle!.log.some((e) => e.actorId === 'doc' && e.targetId === 'al' && e.entite?.id === 'soins')).toBe(true);
+    expect(echecs).toEqual(succes ? [] : ['doc']);
     expect(hemorragie('al')).toBe(reste);
     expect(enCombat('al').wounds.current).toBe(pb);
     expect(enCombat('doc').items).toHaveLength(engage ? 0 : 1);
@@ -139,11 +148,13 @@ describe('Hémorragie et Bandage en régime CRB (CRB 038 l.23 et CRB 042 l.57, C
       banc.getState().ouvrirLeMedecin('al');
     }
     const g = banc.getState;
-    expect(soinTenu(g())).toMatchObject({ mode: 'hemorragique', fourniture: null });
-    expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id)).toMatchObject({ lancer: 'nonOffert', valider: 'choixDu', forcerLaReussite: 'nonOffert' });
-    validerLeSoin(banc);
-    expect(soinTenu(g())?.fourniture).toBeNull();
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'hemorragique', fourniture: contexte === 'combat' ? 'b1' : null });
+    expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id)).toMatchObject({ lancer: 'nonOffert', valider: contexte === 'combat' ? null : 'choixDu', forcerLaReussite: 'nonOffert' });
+    if (contexte === 'infirmerie') {
+      validerLeSoin(banc);
+      expect(soinTenu(g())?.fourniture).toBeNull();
+      reglerLeSoin(banc, 'fourniture', 'b1');
+    }
     expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id).valider).toBeNull();
     lancerLeSoin(banc);
     imposerAuSoin(banc, 5);
@@ -299,8 +310,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.309
     combat([hero({ id: 'doc', wounds: blessuresDeBase(12), items: [bandage('b1')], ...(id === 'doc' ? blesse : {}) }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12), pos: { x: 2, y: 1 }, ...(id === 'al' ? blesse : {}) })]);
     const g = banc.getState;
     g().ouvrirLaGuerison(id);
-    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: 'b1' });
     validerLeSoin(banc);
     expect([enCombat(id).traumas![0].awaitingMedicalAid, enCombat('doc').items, g().battle!.acted]).toEqual([false, [], true]);
   });

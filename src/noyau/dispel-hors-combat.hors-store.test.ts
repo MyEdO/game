@@ -3,10 +3,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, draineEtapes, soutienDe } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -19,14 +21,14 @@ const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garan
 /** Dissipation HORS COMBAT (#461, LDB 46 l.163-165) : l'étape de groupe de la cascade, sans géométrie ni Round. */
 describe('Dissipation permanente — hors combat (#461)', () => {
   const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
-  const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-    id, name: id, camp: 'groupe',
+  const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [langue], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }],
     ...extra,
-  }) as unknown as Combatant);
+  }));
   const malediction = (ni: number, casterId: string) => [{ label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 },
     spell: { spellId: 'malefice', ni, casterId, label: 'Maléfice' } }] as unknown as Combatant['activeEffects'];
 
@@ -51,6 +53,25 @@ describe('Dissipation permanente — hors combat (#461)', () => {
     expect((membre('cible').activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false);
     expect(membre('mage').dispel).toBeUndefined();
     expect(banc.getState().pendingCascade).toBeNull();
+  });
+
+  it('à Altdorf, un DR de plus ; au 9 du dé, 1d10 à la place et une Imparfaite Majeure (EDO 21 l.25)', () => {
+    const jouer = (de: number, phenomena: { id: string }[]) => {
+      banc = ouvrirLeBanc();
+      banc.setState({ battle: null, enSceneDepuis: 0, party: [mk('mage'), mk('cible', { talents: [], activeEffects: malediction(30, 'ennemi') })], scene: { ...emptyScene('s'), magie: { phenomena } } as never });
+      banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
+      avanceEtapeCascade(banc.getState, () => de);
+      if (de === 19 && phenomena.length) {
+        lesDesA(7, 50, () => avanceEtapeCascade(banc.getState));
+        avanceEtapeCascade(banc.getState); // le Test, revenu de son dé
+      }
+      return { total: membre('mage').dispel?.total ?? 0, imparfaite: (banc.getState().pendingCascade?.participants ?? []).some((e) => e.table?.tableId.includes('majeure')) };
+    };
+    const ALTDORF = [{ id: 'influence-d-altdorf' }];
+    expect(jouer(18, ALTDORF)).toEqual({ total: jouer(18, []).total + 1, imparfaite: false });
+    const [nu, neuf] = [jouer(19, []), jouer(19, ALTDORF)];
+    expect([nu.imparfaite, neuf.imparfaite]).toEqual([false, true]);
+    expect(neuf.total).toBe(nu.total + 7);
   });
 
   // Dissiper son PROPRE Sort (`VDM 10 l.186`), hors combat, mesuré OFF puis ON sur un jet de même DR.

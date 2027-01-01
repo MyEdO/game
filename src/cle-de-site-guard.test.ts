@@ -20,10 +20,8 @@
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/ast';
 import { ast } from '../scripts/guards/lib/dialecte.mjs';
-import {
-  cleEnLigne, COMPARATEUR_D_ANCRE_EN_LIGNE, constructionsReserveesDuCorpus, EXEMPTION_PAR_LIGNE,
-  recopieDeCanon, scanConstructionsReservees,
-} from '../scripts/guards/lib/canonUnique.mjs';
+import { cleEnLigne, COMPARATEUR_D_ANCRE_EN_LIGNE, EXEMPTION_PAR_LIGNE } from '../scripts/guards/lib/adressesParLigne.mjs';
+import { constructionsReserveesDuCorpus, recopieDeCanon, scanConstructionsReservees } from '../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
 import {
   CHAMPS_D_ECHEANCE, CHAMPS_DE_GROUPE, CHAMPS_DE_SITE_OBSERVE, CHAMPS_REQUIS,

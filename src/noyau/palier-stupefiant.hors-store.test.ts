@@ -8,7 +8,6 @@ import { creerPartie, etatInitialDuJeu, jetsEnVue, type EntreesDeLaPartie, type 
 import { campDuJet } from '../engine/journal';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { flowFromEffects } from './monde/flow';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
@@ -19,6 +18,7 @@ import { projeter } from '../hote/projection';
 import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DOUBLES = [11, 22, 33, 44, 55, 66, 77, 88];
 

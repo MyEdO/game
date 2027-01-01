@@ -1,4 +1,5 @@
 /** LES PORTEURS DES CANDIDATS : qui porte chaque candidat d'une action, et les arguments de son geste (`ACTION_PORTEURS`). */
+import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -12,15 +13,15 @@ import { SANS_TEST } from '../engine/sortsDuPnj';
 import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { ContexteDOffre } from './actionRegistry';
 import type { SecoursALaCoque } from './combat/secoursALaCoque';
-import type { AttackOption } from './combatManeuvers';
 import { offreDeDefense } from './combat/choixDeDefense';
 import type { runesDormantesDe } from './defautsDeRune';
 import type { IdDeCompetence, IdDeCondition } from './designations';
 import { nomDuCritique } from './reparationEnRoute';
 import type { StationAPrendre } from './stationABord';
 import { libelleDeLUsage } from './verdictDeConsommation';
+import type { ContexteDOffre } from './gestesOfferts';
+import type { AttackOption } from './effetsDeManoeuvre';
 
 /** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
 export type ManoeuvreSurSoi = EntreeDuDataset<'maneuvers'> & { trace?: string };
@@ -40,6 +41,8 @@ export interface ActionPorteur {
   /** Nom du CANDIDAT (pas de l'action), quand ce n'est pas une entité du champ : ce qui le distingue des autres
    *  candidats de la même entrée. */
   label?: string;
+  /** Son dessin, quand ce n'est pas celui de l'action. */
+  icon?: IconId;
 }
 
 /** Un PORTEUR déclaré : la fonction qui traduit un candidat en identité + arguments, et les CLÉS de case que ces
@@ -84,10 +87,10 @@ const porteurDePiece = declarerPorteur(['posteUid'], (c) => {
 
 /** Le porteur d'un geste offert (`jouerLeGesteOffert`) : la source de l'effet, et la cible au choix. */
 const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) => {
-  const { offert: { id, effet }, cible } = c as GesteAuChoix;
+  const { offert: { id, effet, icon }, cible } = c as GesteAuChoix, dessin = icon ? { icon } : {};
   return cible
-    ? { porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
-    : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
+    ? { ...dessin, porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
+    : { ...dessin, porteurId: id, args: { gesteOffertId: id }, label: effet.label };
 });
 
 /** Un combattant du champ, par son id. */
@@ -163,8 +166,9 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'cibles-noyees': porteurDeCombattant,
   /** Un Inconscient à tuer (`achever`). */
   'inconscients-a-achever': porteurDeCombattant,
-  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
+  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`), ou à encourager (`encourager`). CRB 037 l.27-29 */
   'allies-a-portee-de-voix': porteurDeCombattant,
+  'allies-a-encourager': porteurDeCombattant,
   /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
   'allies-sans-bouclier-adjacents': porteurDeCombattant,
   /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 67 l.33-38 */

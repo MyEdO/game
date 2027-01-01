@@ -18,7 +18,6 @@ import type { CampaignVessel, EtatDeJeu, EtatObserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
-import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { z } from 'zod';
 import type {
   landMarketProfileSchema,
@@ -39,26 +38,23 @@ import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
 import { constructionsDebout } from '../engine/constructions';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import { parId } from '../lib/memoParIdentite';
 import { noeudDe } from '../engine/factions';
 import { compagnieDeLaPlace, compagnieParId, employeurDuGroupe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
-import { normalizeScene, reposDeLaScene } from './monde/scene';
+import { reposDeLaScene } from './monde/sceneDeLaPartie';
 import type { PortProfile } from '../engine/seaVoyage';
-import { findCargoEntryById, isEchangeable } from '../engine/cargo';
 import { type LandMarketProfile } from '../engine/landCargo';
-import { isTradeHubEntry } from '../engine/cargo';
-import type { RestPlaces } from './restFlow';
-import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
+import type { RestPlaces } from './chambresDuRepos';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
 import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -66,7 +62,6 @@ import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
   apportsActifs,
   croissanceDuLieu,
-  estDesert,
   estUneAgglomeration,
   niveauEnVue,
   richesseEcrite,
@@ -75,11 +70,18 @@ import {
   marqueDeLaSorte,
   marquesActives,
   tenuALOeuvre,
+  estDesert,
 } from '../engine/croissances';
 import { settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parId } from '../lib/memoParIdentite';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -94,7 +96,7 @@ export interface InstallationsDuLieu {
 }
 
 type PortSansReference = PortProfile & { navalPort?: undefined };
-type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema>, 'navalPort'> & { navalPort: { id: string } });
+export type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema>, 'navalPort'> & { navalPort: { id: string } });
 
 /** Lieu posé sur la carte. On y arrive par un trajet (`arriverAuLieu`) ; « Explorer » entre dans sa `scene`. */
 export interface MapPlace extends ChampsDAmarrage {
@@ -117,13 +119,13 @@ export interface MapPlace extends ChampsDAmarrage {
    *  par `resolvePortRef`, `parseProject`) ; le type reste NON-partiel car tout consommateur aval lit
    *  `place.port` APRÈS résolution (jamais la forme sparse brute). */
   port?: PortSansReference | (PortProfile & { navalPort: { id: string } });
-  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.43-49 ; absente : le lieu n'est pas une agglomération. */
+  /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.41-47 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
-  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.51-59. */
+  /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.49-57. */
   richesse?: number;
-  /** Ceux que l'impôt du lieu frappe (`recettes`, `noyau/villes.ts`). MSRC 40 l.178-263 */
+  /** Ceux que l'impôt du lieu frappe (`recettes`, `noyau/villes.ts`). MSRC 40 l.176-261 */
   habitants?: number;
-  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 40 l.178-271) — présent = ce Lieu
+  /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 40 l.176-269) — présent = ce Lieu
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
@@ -180,7 +182,7 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
   guet?: z.output<typeof mapPlaceSchema>['guet'];
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
-   *  MSRC 40 l.269-274 ; MyEdO/game#7672 */
+   *  MSRC 40 l.267-272 ; MyEdO/game#7672 */
   effectif?: EffectifDuLieu;
   /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
    *  MyEdO/game#7672 */
@@ -246,12 +248,12 @@ export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): 
 /** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
 export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
 
-/** Billet d'auteur d'un passage payant (EDO 09 l.67) : un forfait par place, payé une fois, d'avance,
+/** Billet d'auteur d'un passage payant (EDO 09 l.65) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
 
 /** Clé d'un billet : sa première route, son véhicule et son lieu de départ — un billet se marchande
- *  UNE fois (EDO 09 l.67). */
+ *  UNE fois (EDO 09 l.65). */
 export function cleDeBillet(routeId: string, vehicule: string, depuis: string): string {
   return `${routeId}|${vehicule}|${depuis}`;
 }
@@ -468,7 +470,7 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
   return !commerce || evalCondition(commerce, { ...ctx, monde: { ...monde, lieuEvalue: place.id } }, monde.cat);
 }
 
-/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 40 l.43-49 : sa Taille écrite (`tailleEcrite`) relevée par les
+/** La Taille EN JEU du lieu `place` sous `ctx`, MSRC 40 l.41-47 : sa Taille écrite (`tailleEcrite`) relevée par les
  *  paliers atteints de sa croissance ; `undefined` hors agglomération. SEUL lecteur de la Taille jouée d'un lieu. */
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
@@ -483,7 +485,7 @@ export function atteintLaColonne(place: MapPlace, ctx: ConditionCtx, seuil: Sett
 export const villeQuiCommerce = (place: MapPlace, ctx: ConditionCtx, cat: Catalogue): boolean =>
   commerceDuLieu(place, ctx) && atteintLaColonne(place, ctx, 'ville', cat);
 
-/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 40 l.51-59 : sa Richesse écrite (`richesseEcrite`) relevée par les
+/** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 40 l.49-57 : sa Richesse écrite (`richesseEcrite`) relevée par les
  *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
 export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
   const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
@@ -553,7 +555,7 @@ export type PartDeRoute = readonly [number, number];
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
@@ -602,7 +604,7 @@ export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...n
 
 /** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
  *  l.566 */
-export const savoirsDuLieu = (s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
+export const savoirsDuLieu = (s: Parameters<typeof ouSeTient>[0] & Partial<Pick<EtatDeJeu, 'worldMap'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
   savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s, compagnie))));
 
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
@@ -727,7 +729,7 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
 }
 
 /** Le lieu `lieu` de la carte `carte` est-il habité : une agglomération (`estUneAgglomeration`), ou un quartier de ville
- *  (`enVille`). LDB 57 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
+ *  (`enVille`). LDB 58 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
 export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
   estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
@@ -753,18 +755,14 @@ export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel,
   return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
-/** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
- *  panneau dédié ; `autre` = service de catalogue générique (temple/forgeron/guilde…). */
-export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
-
 /** Une offre d'un service résolu, que le seul héros `preneur` prend quand il est dit. */
 export type OffreOfferte = OffreDEtablissement & { preneur?: string };
 
 /** Le tronc d'un service résolu (`ResolvedPlaceService`). `port` et `market` pointent la donnée d'auteur du nœud ; le
  *  profil que le moteur en reçoit se compose en jeu (`portDuLieu`, `marcheDuLieu`). */
 interface ServiceResolu {
-  /** id de routage : `'port'`, `'marche'`, l'`id` d'un établissement déclaré, ou `'auberge'` (dérivée de la scène). */
-  id: IdDEtablissement | (typeof SERVICE_CITE)[keyof typeof SERVICE_CITE];
+  /** id de routage : celui d'un établissement déclaré, ou celui de la sorte d'un profil du lieu (`sorteDuProfil`). */
+  id: IdDEtablissement | IdsParEspace['lieux-services.json'];
   /** L'entrée du catalogue `lieux-services.json` dont le service est une instance. */
   kind: string;
   label: string;
@@ -793,8 +791,8 @@ interface ServiceResolu {
 /** Un couchage d'auberge de la nuit : celui d'un établissement, ou celui de son type au catalogue (`couchagesDuType`). */
 export type CouchageDuRepos = Omit<CouchageDAuberge, 'source'>;
 
-/** Les couchages d'une auberge de scène, hors de tout établissement déclaré : ceux du type `auberge` au catalogue. */
-export const couchagesDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] => couchagesDuType(SERVICE_CITE.auberge, cat);
+/** Les couchages d'une auberge de scène, hors de tout établissement déclaré : ceux de la sorte de ce profil. */
+export const couchagesDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] => sorteDuProfil('auberge', cat).couchages ?? [];
 
 /** Le repos d'un établissement d'hébergement, résolu une fois (`placeServices`) : ses lieux de repos, sa qualité et ses
  *  couchages d'auberge, RÉFÉRENCÉS depuis leur porteur. */
@@ -806,11 +804,14 @@ export interface ReposDeLEtablissement {
 
 /** Un établissement d'hébergement résolu : il porte TOUJOURS son repos (celui de l'établissement déclaré, ou celui de la
  *  scène pour l'auberge dérivée). */
-export type ServiceDHebergement = ServiceResolu & { category: 'auberge'; rest: ReposDeLEtablissement };
+export type ServiceDHebergement = ServiceResolu & { rest: ReposDeLEtablissement };
 
 /** Un service RÉSOLU d'un lieu (sortie de `placeServices`) — vocabulaire UNIQUE consommé par le hub de lieu (#343) et
  *  l'auberge : un établissement d'hébergement, ou un service sans repos. */
-export type ResolvedPlaceService = ServiceDHebergement | (ServiceResolu & { category: Exclude<PlaceServiceCategory, 'auberge'>; rest?: never });
+export type ResolvedPlaceService = ServiceDHebergement | (ServiceResolu & { rest?: never });
+
+/** Ce service héberge-t-il ? */
+export const estHebergement = <T extends ResolvedPlaceService>(svc: T): svc is T & ServiceDHebergement => svc.rest !== undefined;
 
 /** Icône (id du registre `src/data/schemas/icons`) d'un service résolu : le catalogue (`lieux-services.json`) fournit
  *  la sienne via `placeServices`, sinon un défaut générique. PUR (id → id), source unique partagée par le
@@ -843,9 +844,12 @@ export function sceneAubergeOffer(scene?: Scene): ReturnType<typeof reposDeLaSce
   return zone && reposDeLaScene(scene, zone);
 }
 
-/** Les services de lieu que le CODE cite par id (`placeServices`), typés par l'espace
- *  `lieux-services.json` de `IdsParEspace`. */
-export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge' } as const satisfies Record<string, IdsParEspace['lieux-services.json']>;
+/** Une sorte de service du catalogue `lieux-services.json`. */
+type SorteDeService = NonNullable<Catalogue['lieux-services.json']>[number];
+
+/** La sorte de service qui montre le `profil` d'un lieu ou de sa scène. */
+export const sorteDuProfil = (profil: NonNullable<SorteDeService['profil']>, cat: Catalogue): SorteDeService =>
+  garanti((cat['lieux-services.json'] ?? []).find((sorte) => sorte.profil === profil), profil, 'sorte du profil de lieu');
 
 /** Les offres que décline une offre `parCible` (`offresParCible`, `noyau/cibleDesignee.ts`). */
 type DeclinaisonParCible = (offre: OffreDEtablissement) => OffreOfferte[];
@@ -913,18 +917,18 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
-    const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
+    const def = sorteDuProfil('port', cat);
+    out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {
-    const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: marche, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    const def = sorteDuProfil('marche', cat);
+    out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, market: marche, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   for (const s of place.services ?? []) {
     const entree = entreeDeLaCollection(defs, s.kind.id, cat);
     // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
-    const def = entree && s.kind.id === SERVICE_CITE.marche && !marche ? { ...entree, hostLine: undefined, offres: undefined } : entree;
+    const def = entree && entree.profil === 'marche' && !marche ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
@@ -941,357 +945,20 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     };
     const repos = apportsActifs(def?.niveaux, niveauEnVue(vue, place.id, s), s, cat).flatMap(({ apporte }) => apporte.rest ?? []).slice(-1)[0];
     const qualite = repos?.qualiteDuRepos ?? s.rest?.qualiteDuRepos ?? 'normale';
-    out.push(def?.hebergement ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
-      : repos ? { ...service, category: 'auberge', rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
-        : { ...service, category: 'autre' });
+    out.push(def?.hebergement ? { ...service, rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
+      : repos ? { ...service, rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
+        : service);
   }
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre
   // le couchage en auberge — source unique = la scène.
-  if (!out.some((sv) => sv.category === 'auberge' && sv.rest.places.auberge)) {
+  if (!out.some((sv) => sv.rest?.places.auberge)) {
     const repos = sceneAubergeOffer(scene);
     if (repos) {
-      const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');
+      const def = sorteDuProfil('auberge', cat);
       const rest: ReposDeLEtablissement = { ...repos, couchages: repos.couchages ?? def.couchages ?? [] };
-      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+      out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
     }
   }
   return out;
 }
 
-/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 40 ; MDG 81 l.15) :
- *  la plaque tournante (entrée marqueur `tradeHub`) et les seules MARCHANDISES, en libellés. PUR. */
-export function produitsDuProfil(
-  production: readonly string[] | undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { plaque: string | null; marchandises: string[] } {
-  const produits = (production ?? []).map((id) => ({ id, entree: findCargoEntryById(id, cat) }));
-  return {
-    plaque: produits.find(({ entree }) => isTradeHubEntry(entree))?.entree?.label ?? null,
-    marchandises: produits.filter(({ entree }) => !entree || isEchangeable(entree))
-      .map(({ id, entree }) => entree?.label ?? id),
-  };
-}
-
-/** Routes EMPRUNTABLES depuis un lieu : reliées à `placeId`, — si à sens unique (`from`) — initiables
- *  depuis lui, et PRATICABLES (`MapRoute.when`). Une route `from` reliant les deux mêmes ports que sa
- *  jumelle n'est offerte QUE dans son sens. `ctx` (fabriqué chez l'appelant — `condCtx`, `bourseFlow.ts`)
- *  absent : aucune évaluation, toutes les routes reliées sont rendues.
- *
- *  Lecteur du VOYAGE : le moteur ne propose jamais un trajet fermé, et n'en démarre jamais un —
- *  `partirEnVoyage` (`travelFlow.ts`) réévalue `when` au départ, au même niveau que le sens unique `from`.
- *  La VUE lit `routesEtat`, qui rend aussi les trajets fermés — le joueur doit VOIR qu'il ne peut plus
- *  y aller (et pourquoi). */
-export function routesFrom(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): MapRoute[] {
-  return map.routes.filter(
-    (r) =>
-      (r.a.id === placeId || r.b.id === placeId) &&
-      (r.from == null || r.from.id === placeId) &&
-      (ctx == null || refusDAcces(r, ctx) === null),
-  );
-}
-
-/** ÉTAT des routes d'un lieu pour la VUE : les MÊMES routes reliées/initiables que `routesFrom`, mais
- *  TOUTES rendues, chacune avec son verdict de praticabilité (`ouverte`). Un trajet fermé reste à
- *  l'écran en affordance refusée (`MapRoute.refus`, `GatedAction`) ; c'est le seul lecteur qui expose
- *  les routes fermées — le VOYAGE consomme `routesFrom`. `ctx` absent : tout est ouvert. */
-export function routesEtat(
-  map: WorldMap,
-  placeId: IdDeLieu,
-  ctx?: ConditionCtx,
-): { route: MapRoute; ouverte: boolean }[] {
-  return map.routes
-    .filter((r) => (r.a.id === placeId || r.b.id === placeId) && (r.from == null || r.from.id === placeId))
-    .map((r) => ({ route: r, ouverte: ctx == null || refusDAcces(r, ctx) === null }));
-}
-
-/** Les routes de la carte `map` dont le lieu `placeId` est un bout, dans un sens ou dans l'autre. PUR. */
-export const routesDuLieu = (map: Pick<WorldMap, 'routes'>, placeId: IdDeLieu): MapRoute[] => map.routes.filter((r) => r.a.id === placeId || r.b.id === placeId);
-
-/** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
- *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
- *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
- *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée ; ou qu'une rumeur le lui fait
- *  connaître (`ConditionCtx.compagnie.lieuxDits`). `ctx` absent : aucune évaluation, tous les lieux sont rendus.
- *  EDOC 053 l.37 ; MyEdO/game#7023 ; MyEdO/game#7128 */
-export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
-  const porteurs = ctx?.compagnie?.porteurs ?? [];
-  const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
-    routes: routesDuLieu(map, p.id).map((r) => r.id),
-    regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
-  }).some(({ items }) => items.length > 0);
-  return map.places.filter((p) =>
-    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p) || ctx.compagnie?.lieuxDits.includes(p.id),
-  );
-}
-
-/** Le prédicat des routes du lieu `lieu` CONNUES de l'acteur du contexte `ctx` : leur autre bout (`otherEnd`) est dans
- *  son brouillard (`visiblePlaces`) ; le lieu où il se tient lui est connu par sa présence. Seule règle de
- *  `routesConnues` et de `routesCliquables`. MyEdO/game#7023 */
-function autreBoutConnu(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx | undefined): (r: MapRoute) => boolean {
-  const visibles = new Set(visiblePlaces(map, ctx).map((p) => p.id));
-  return (r) => visibles.has(otherEnd(r, lieu));
-}
-
-/** Routes que l'acteur du contexte `ctx` emprunte depuis `lieu` (`routesFrom`) et qu'il connaît (`autreBoutConnu`).
- *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), et le départ
- *  du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
-export function routesConnues(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx): MapRoute[] {
-  return routesFrom(map, lieu, ctx).filter(autreBoutConnu(map, lieu, ctx));
-}
-
-/** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` : offertes par
- *  `routesEtat` (ouvertes ou fermées-consultables) et connues (`autreBoutConnu`), la règle de `routesConnues`.
- *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`) et par le refus d'ordonner une marche
- *  (`refusDOrdonner`, `tourDeCampagne/ordres.ts`). */
-export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
-  const connue = autreBoutConnu(map, placeId, ctx);
-  return routesEtat(map, placeId, ctx).filter((e) => connue(e.route));
-}
-
-/** L'autre extrémité d'une route. */
-export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
-  return route.a.id === placeId ? route.b.id : route.a.id;
-}
-
-/** Les distances depuis le nœud `depart` (Dijkstra sur les arcs `voisins(noeud)`, chacun vers son nœud à son coût,
- *  nœuds égaux à distance pris par id), l'arc d'entrée de chaque nœud atteint (`precedent`) et l'arc du premier pas vers
- *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites`. PUR. */
-export function distancesDepuis<N extends string, A>(
-  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(),
-): { distance: Map<N, number>; precedent: Map<N, A>; premierPas: Map<N, A> } {
-  const distance = new Map<N, number>([[depart, 0]]);
-  const precedent = new Map<N, A>();
-  const premierPas = new Map<N, A>();
-  const atteints = new Set<N>();
-  for (;;) {
-    let ici: N | undefined;
-    for (const [noeud, d] of distance) {
-      if (atteints.has(noeud)) continue;
-      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && noeud < ici)) ici = noeud;
-    }
-    if (ici === undefined) return { distance, precedent, premierPas };
-    atteints.add(ici);
-    for (const { noeud: la, cout, arc } of voisins(ici)) {
-      const d = distance.get(ici)! + cout;
-      if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
-      distance.set(la, d);
-      precedent.set(la, arc);
-      premierPas.set(la, premierPas.get(ici) ?? arc);
-    }
-  }
-}
-
-/** Les arcs des routes `routes` qui partent du lieu `lieu`, chacune vers son autre bout (`otherEnd`) au coût
- *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
-export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
-  routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
-
-// ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
-/** Le cadre de la carte, en unités du viewBox. */
-export const CADRE = { w: 100, h: 64 } as const;
-
-/** Les unités de la position d'un lieu (`MapPlace.pos`, en % du cadre) que vaut le côté du cadre de l'élément `Plan`
- *  (0..1 sur chaque axe) : le point `(u, v)` de ce cadre est la position `(u, v) × UNITES_DU_PLAN_DE_CARTE`. */
-export const UNITES_DU_PLAN_DE_CARTE = 100;
-
-/** Le point `p` en unités de la position d'un lieu, porté au cadre de la carte (`CADRE`), où les distances se mesurent. */
-export const auCadre = (p: { x: number; y: number }): { x: number; y: number } => ({ x: (p.x * CADRE.w) / UNITES_DU_PLAN_DE_CARTE, y: (p.y * CADRE.h) / UNITES_DU_PLAN_DE_CARTE });
-
-/** Le point `q` du cadre de la carte (`CADRE`), en unités de la position d'un lieu : l'inverse d'`auCadre`. */
-export const enPosition = (q: { x: number; y: number }): { x: number; y: number } => ({ x: (q.x * UNITES_DU_PLAN_DE_CARTE) / CADRE.w, y: (q.y * UNITES_DU_PLAN_DE_CARTE) / CADRE.h });
-
-/** La largeur du symbole d'un lieu (`PlanDeLaCarte.symbole`), en fraction de la largeur du plan. */
-export const LARGEUR_DU_SYMBOLE = 0.042;
-
-/** Le rayon, en unités du cadre de la carte (`CADRE`), sous lequel un point touche un lieu, une pose, un sommet ou un
- *  point du décor : la demi-largeur du symbole d'un lieu (`LARGEUR_DU_SYMBOLE`, fraction de la largeur du plan, que vaut
- *  `CADRE.w`). */
-export const RAYON_DU_LIEU = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
-
-// ── Format de PROJET (export/import éditeur) ────────────────────────────────────────────────
-// `{ type: 'projet', id, label, versionContenu, scenes, worldMap?, narratif }` (paquet de campagne
-// auto-suffisant, #765 ; enveloppe PLATE depuis #1467 L1b, posée par la fabrique `document()` depuis
-// #1552). Aucun numéro de forme : `projetSchema` est le contrôle de format (#2404).
-import { validerFormeVivante, rapportDeFautes, lieuDe, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
-import { projetSchema } from '../data/schemas/defs-scenes/projet';
-import { sceneSchema } from '../data/schemas/defs-scenes/scene';
-import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
-import { versDisque } from '../data/schemas/grammaire/prose';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-
-/** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467
- *  L1b, posée par l'enveloppe de `document()` depuis #1552. Le trio `id`/`label`/`versionContenu`
- *  est REQUIS (#1552, commentaire 5481625275 du 2026-08-31 : « Un projet se NOMME avant d'être
- *  enregistré (Recommandé) ») ; la PROVENANCE l'est aussi, sous la forme `source` OU `maison`. */
-export interface ProjectIdentite {
-  /** Type du document — l'enveloppe l'écrit dans le JSON et le schéma le vérifie au parse. */
-  type: 'projet';
-  id: string;
-  label: string;
-  icon?: IconId;
-  /** Numéro de CONTENU de l'auteur, jamais un numéro de forme. */
-  versionContenu: number;
-  desc?: string;
-  auteur?: string;
-  /** Folio du livre dont la campagne est tirée — exclusif de `maison`, jamais des deux absents. */
-  source?: SourceRef;
-  /** Raison, en clair, d'une campagne qu'aucun livre ne publie. */
-  maison?: string;
-}
-
-export interface ProjectDoc extends ProjectIdentite {
-  scenes: Scene[];
-  worldMap?: WorldMap;
-  /** Axes de forces et faiblesses déclarés par le projet (#409, ids de `src/data/axes.json`).
-   *  La lecture de projets existants garde le champ facultatif. */
-  activeAxes?: string[];
-  /** Bloc NARRATIF embarqué (#765) : affaires, indices, presets de PNJ, objets de la campagne —
-   *  référence la règle globale PAR ID, jamais réinjecté dans `src/data` (`data/schemas/defs-scenes/narratif.ts`). */
-  narratif: NarratifBlock;
-}
-
-/**
- * LE constructeur du document de projet — l'unique enveloppe que l'application ÉCRIT, quelle que
- * soit la sortie : « Enregistrer » et « Exporter JSON » de l'éditeur, import d'un fichier à la
- * bibliothèque, export d'une entrée. Il vit ICI, avec `ProjectDoc` et la porte `parseProject` : ce
- * qu'on écrit et ce qu'on relit ont un seul propriétaire.
- *
- * Les générateurs de campagne des projets y DÉLÈGUENT aussi (`projectDoc`) : une
- * seule fabrique de la forme (credo.md:3-4).
- *
- * ORDRE D'ÉCRITURE : `id`, `type`, `label`, le reste de l'identité, `narratif`, `scenes`,
- * puis `worldMap` et `activeAxes` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
- * la suite des générateurs de chaque projet (#1601). Les clés optionnelles ne s'écrivent que FOURNIES :
- * un `worldMap: undefined` posé se lirait « carte effacée » au diff du document, là où son absence
- * dit « aucune carte ».
- */
-export function documentDeProjet(
-  identite: ProjectIdentite,
-  scenes: Scene[],
-  { worldMap, activeAxes, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'activeAxes' | 'narratif'>,
-): ProjectDoc {
-  const { id, type, label, ...resteDeLIdentite } = identite;
-  return {
-    id,
-    type,
-    label,
-    ...resteDeLIdentite,
-    narratif,
-    scenes,
-    ...(worldMap ? { worldMap } : {}),
-    ...(activeAxes ? { activeAxes } : {}),
-  };
-}
-
-/** Vue TS du document PROUVÉ par `projetSchema`. Le type se dérive par `DatasetDe`/`EntreeDe`
- *  (`data/schemas/datasets.ts`) ; la vue `ProjectDoc` reste parce qu'aucun sens d'assignation ne tient entre
- *  elle et le dérivé (`layers` optionnel au schéma, requis dans `Scene` ; `effectZones` divergent). */
-type CarteDuDocument = Omit<WorldMap, 'places'> & {
-  places: (Omit<MapPlace, 'port'> & { port?: PortDuDocument })[];
-};
-
-type ProjetProuve = Omit<ProjectDoc, 'worldMap'> & { worldMap?: CarteDuDocument };
-
-/** Étape de la porte qui a refusé : document d'un autre format ou mal formé (`projetSchema`), prose
- *  adressée non matérialisée (la FORME DISQUE d'un projet livré, `proseNonMaterialisee`), ou entrée de
- *  bibliothèque (`campagneDeLEntree`, #1627). */
-export type CauseDeRefus = 'schema' | 'prose-non-materialisee' | 'entree';
-
-/** LE terme d'un projet, puis d'une scène, que la porte refuse : sans numéro de version, un document
- *  d'un autre format et un document fautif se refusent par le MÊME schéma (#2404). Sujet du rapport de
- *  la porte, et dit par chaque écran qui montre un refus. */
-export const PROJET_AUTRE_FORMAT = 'Projet d’un autre format, ou mal formé';
-export const SCENE_AUTRE_FORMAT = 'Scène d’un autre format, ou mal formée';
-
-/** Refus de la porte `parseProject`, MESURÉ : la cause et les fautes (chemin + message), à charge de
- *  l'appelant de les dire à sa surface. Le `message` reste le rapport TECHNIQUE de la porte. Patron :
- *  `EntreeEnSceneNonAtteinte` (`entreeEnScene.ts`). */
-export class ProjetRefuse extends Error {
-  readonly cause: CauseDeRefus;
-  readonly fautes: readonly Faute[];
-
-  constructor(cause: CauseDeRefus, fautes: readonly Faute[], message: string) {
-    super(message);
-    this.name = 'ProjetRefuse';
-    this.cause = cause;
-    this.fautes = fautes;
-  }
-}
-
-/** Toute erreur qui n'est pas un refus de la porte remonte telle quelle : SOURCE UNIQUE du
- *  traducteur de `ProjetRefuse` (`refusDeLaPorteDuProjet`). */
-export function exigerUnRefus(err: unknown): asserts err is ProjetRefuse {
-  if (!(err instanceof ProjetRefuse)) throw err;
-}
-
-/** Refus hors schéma : une seule faute, rapportée `Projet invalide : <faute>.` */
-export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | number)[], faute: string, cat: Catalogue = catalogueDuProcessus()): ProjetRefuse {
-  return new ProjetRefuse(cause, [{ chemin, lieu: lieuDe(projetSchema, undefined, chemin, cat), message: faute, code: cause }], `Projet invalide : ${faute}.`);
-}
-
-/** Une scène persistée HORS de son projet (filet de crash de l'éditeur, `editorAutosave.ts`), PROUVÉE
- *  par la porte de `parseProject` (`validerFormeVivante`, sur `sceneSchema`), puis `normalizeScene`. Les
- *  FK intra-document de `projetSchema` (`entity.presetId` → `narratif.presetsPnj`, références narratives
- *  des Effects) restent à la porte du projet : une scène seule n'a pas de narratif. Ce qui suit la porte
- *  est une faute du jeu, et se propage. */
-export function parseSceneDeProjet(scene: unknown, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const refus = validerFormeVivante(sceneSchema, scene, cat);
-  if (refus) throw refusDeFormeVivante('Scène', refus);
-  return normalizeScene(scene as Scene, cat);
-}
-
-function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: RefusDeFormeVivante): ProjetRefuse {
-  if (cause === 'schema') return new ProjetRefuse(cause, fautes, rapportDeFautes(sujet === 'Projet' ? PROJET_AUTRE_FORMAT : SCENE_AUTRE_FORMAT, fautes));
-  return new ProjetRefuse(cause, fautes, `${sujet} invalide : ${fautes.map((f) => cheminLisible(f.lieu)).join(', ')} — ${fautes[0].message}`);
-}
-
-/** Parse un document de projet. `validerFormeVivante` (`projetSchema` sur la forme disque, puis la
- *  complétude de la prose sur le reçu, #2001) est le SEUL contrôle de forme (#2404) : un document d'un
- *  autre format, ou fautif, est REFUSÉ (`ProjetRefuse`, cause `schema`, rapport zod), jamais migré ; une
- *  prose adressée sans son texte (la forme disque d'un projet livré : un lecteur Node passe par
- *  `lireProjetLivre`) l'est sous la cause `prose-non-materialisee`. `projetSchema` porte la FORME et les
- *  sémantiques du seam — FK `activeAxes` → `axes.json`, FK `worldMap.places[].port.navalPort` →
- *  `naval-ports.json`, invariants du bloc narratif, FK intra-document `entity.presetId` →
- *  `narratif.presetsPnj`, invariant d'identité —, validé AVANT `resolvePortRef` et `normalizeScene`.
- *  Chaque scène ressort passée par `normalizeScene` (`scene.ts`), au SEUL point d'entrée. La porte
- *  juge chaque id sous `cat`. Elle n'altère JAMAIS ce qu'on lui passe. Ce qui suit la porte travaille sur un document PROUVÉ : une
- *  exception y est une faute du jeu, pas de l'auteur, et se propage. Inverse : `projetVersDepot`. */
-export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessus()): ProjectDoc {
-  const refus = validerFormeVivante(projetSchema, data, cat);
-  if (refus) throw refusDeFormeVivante('Projet', refus);
-  // La porte VIENT de prouver la forme : le document se relit donc sous sa VUE TS, en une conversion
-  // (`ProjetProuve`, ci-dessus) plutôt que par un aller-retour `unknown`. Les champs d'identité sortent
-  // du RESTE, typés : rien de ce que le document porte en plus ne peut s'y glisser muet.
-  const doc = data as ProjetProuve;
-
-  // Carte et lieux NEUFS : les ports se résolvent sur la copie, jamais sur le document reçu.
-  const { scenes, worldMap: carteRecue, activeAxes, narratif, ...identite } = doc;
-  const worldMap = carteRecue && {
-    ...carteRecue,
-    places: carteRecue.places.map((p) => {
-      const { port, ...lieu } = p;
-      return port ? { ...p, port: resolvePortRef(port, cat) } : lieu;
-    }),
-  };
-  return { ...identite, scenes: scenes.map((scene) => normalizeScene(scene, cat)), worldMap, activeAxes, narratif };
-}
-
-/**
- * FORME DÉPÔT d'un document de projet — le fichier que l'on commite sous `src/scenes/` : inverse de
- * TOUTES les matérialisations du chargement, la prose adressée (`versDisque`) et les ports par
- * référence (`portVersDepot`). Fonction PURE, elle rend une copie.
- */
-export function projetVersDepot<T extends { worldMap?: WorldMap }>(doc: T, cat: Catalogue = catalogueDuProcessus()): Omit<T, 'worldMap'> & { worldMap?: CarteDuDocument } {
-  const disque = versDisque(doc);
-  const carte = disque.worldMap;
-  if (!carte) return disque;
-  return { ...disque, worldMap: { ...carte, places: carte.places.map((p) => (p.port ? { ...p, port: portVersDepot(p.port, cat) } : p)) } };
-}
-
-/** Le TEXTE du fichier commité d'un document de projet : sa forme dépôt (`projetVersDepot`), au format du dépôt. */
-export function texteDuDepot<T extends { worldMap?: WorldMap }>(doc: T, cat: Catalogue = catalogueDuProcessus()): string {
-  return `${JSON.stringify(projetVersDepot(doc, cat), null, 1)}\n`;
-}

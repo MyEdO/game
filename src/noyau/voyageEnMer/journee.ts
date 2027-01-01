@@ -29,6 +29,8 @@
  * l'effectif minimal → Manque de bras (MDG 72 l.50). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { shipboardSouls } from '../registresDuBord';
+import { embarquer } from './bord';
 import { cielSubiPar, meteoDuLieu } from '../meteoDuLieu';
 import { pasDeLaReserve, reserveEpuisee } from '../clockHooks';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -39,12 +41,12 @@ import { arriverAuLieu, quitterLeLieu } from '../lieuFlow';
 import { designeLeLieu, placeById, portDuLieu } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
-import type { TravelPlan, TravelRecapDay } from '../travelFlow';
+import type { TravelPlan, TravelRecapDay } from '../devisDeTrajet';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { arriverAuTerme, soignerALArrivee } from '../arriveeDuVoyage';
 import { rangerLesEvenements } from '../evenementDuJour';
-import { equipageImplique, shipMoraleScore, constatDeLaRelache, noterLeConstat, desDeLaDesertion, porteursABord, propulsionEnJeu } from '../shipCrew';
-import { shipboardSouls } from '../registresDuBord';
+import { equipageImplique, shipMoraleScore, desDeLaDesertion } from '../shipCrew';
+import { constatDeLaRelache, noterLeConstat, porteursABord, propulsionEnJeu } from '../conseilDeBord';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
@@ -73,13 +75,21 @@ import { cloturer, confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { walkConditionLeaves } from '../../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Cloture } from '../pendings/cloture';
-import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
-import { ouvrirLEtape, coutureStep, tableStep, displayStep, buildBand, choiceStep, pousseSi, dieStep, participantsDuJet } from '../rollSeam';
+import {
+  ouvrirLEtape,
+  choiceStep,
+} from '../rollSeam';
+import { coutureStep, displayStep, dieStep } from '../etapesSansTest';
+import { tableStep } from '../etapesATable';
+import { buildBand, pousseSi } from '../bandes';
+import { participantsDuJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
-import { startCascade, jouerLaJournee } from '../cascade';
+import { startCascade } from '../cascade';
+import { jouerLaJournee } from '../piloteDeCascade';
 import { checkPartyWiped } from '../partyWipe';
 import { exposureWaveBand } from '../nightBands';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -115,7 +125,6 @@ import {
 import { mDeCroisiere, vogueDeNuit } from './croisiere';
 import { beginShipwreck } from '../shipwreck';
 import { navireDeLaCoque, consumeCrewProvisions, aCoule } from './coque';
-import { embarquer } from './bord';
 import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './meteo';
 import {
   PALIER_RAPIDE,
@@ -261,6 +270,7 @@ export function startFastVoyage(
 export function ouvrirLaTraverseeRapide(get: Get, set: Set): void {
   const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
+
   startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? calculDeLHumeur(get, PALIER_RAPIDE)] });
 }
 
@@ -421,7 +431,7 @@ export function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUME
 /** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 78 l.28, MDG 79 l.11, l.50 */
 export const TIRAGES_SOUS_HUMEUR = {
   [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
-  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
+  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, meta.crewDR ?? 0),
   [EVENEMENT_DE_PORT]: (get, meta) => tirageDeLEvenementDePort(get, meta.relache === true),
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
@@ -477,7 +487,7 @@ function reprendreLaJourneeDeMer(get: Get, set: Set): BuiltCascadeStep[] {
   return etapesApresLesPerils(get, set, []);
 }
 
-/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.410 ; HEPG 46 l.83 */
+/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.408 ; HEPG 46 l.83 */
 export function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
   const faveur = reglerLesFacteursDuBord(get, set);
   return faveur ? [faveur] : buildSeaDayCascade(get, set);

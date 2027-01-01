@@ -24,7 +24,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { fromDate, MINUTES_PER_DAY, rangDuMois } from '../engine/clock';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { trappingDuCatalogue } from '../engine/items/naissance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -83,7 +84,7 @@ const CATALOGUE = catalogueAvec({
   'trappings.json': [objet('objet-a', 500), objet('objet-b', 200)] as never,
 }, { coeur: '4e', regles: {} }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
-const MARS = fromDate({ annee: 2512, mois: 2, jour: 1, heure: 8, minute: 0 }, CATALOGUE);
+const MARS = fromDate({ annee: 2512, mois: 'pflugzeit', jour: 1, heure: 8, minute: 0 }, CATALOGUE);
 const CE_MOIS = rangDuMois(MARS, CATALOGUE);
 const contact = (sorte: string, plus: Partial<Contact> = {}): Contact => ({ sorte, lieu: TAUDIS, service: 'correct', relation: 'moyenne', suiviJusqua: MARS, ...plus });
 

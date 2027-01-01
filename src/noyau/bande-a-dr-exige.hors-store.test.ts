@@ -1,13 +1,13 @@
 /** Une rangée de bande forcée par la Résilience rend au moins le DR que son Test exige. LDB 17 l.68 ; LDB 12 l.92-94 ; #6821 */
+import { bandeTriggeredTest } from './combat/testsSubis';
+import { stacks } from '../engine/pionsDEtat';
 import { expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { startCascade } from './cascade';
 import { draineEtapes } from './cascade.testkit';
-import { bandeTriggeredTest } from './combat/triggeredTest';
 
 it.each([1, 2, 3])('bande au DR exigé %i : la Résilience réussit, même à une cible trop basse', (drRequis) => {
   const banc = ouvrirLeBanc();

@@ -14,12 +14,12 @@ import { FLOW_VERBS, fluxAccepte, type FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 const sort: SpellData = {
-  id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
+  id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', 
   famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
 };
 const role: CrewRoleData = {
@@ -59,15 +59,15 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'X', name: 'X', camp: 'groupe',
+  combattantDeTest({
+    id: 'X', label: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 35, agilite: 35, dexterite: 35, intelligence: 35, 'force-mentale': 35, sociabilite: 35 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], traumas: [],
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 /** Héros « A » avec 1 Point de Chance (l'observable) ; l'ennemi « B » adjacent. */
 const hero = (over: Partial<Combatant> = {}): Combatant => C({ id: 'A', label: 'A', camp: 'groupe', fortune: 1, resilience: 1, ...over });

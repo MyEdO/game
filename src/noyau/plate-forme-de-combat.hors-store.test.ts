@@ -7,9 +7,9 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as schemaDesStations } from '../data/schemas/defs/voyage/stations';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { fearSourceFor } from '../engine/psychology';
 import type { SizeCategory } from '../engine/size';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
@@ -20,7 +20,7 @@ import { draineCascade } from './cascade.testkit';
 import { codexLookupById } from './codex/registry';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { apaiser, bete, corpsDuBanc, lancerLEngin, tourDe, type Mise } from './enginQuiEperonne.testkit';
@@ -30,6 +30,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
@@ -90,7 +91,7 @@ describe('+2 DR contre plus petit que la plate-forme (SWC 05 l.157)', () => {
   it('le jet le compte, et la fenêtre d’attaque le nomme ; un véhicule sans plate-forme n’en donne pas', () => {
     const jouer = (type: string, station: 'plate-forme' | 'passager') => {
       const banc = surLeChar({ type, heros: ['conduite', station] });
-      corpsDuBanc(banc, 'adversaire').wounds = blessuresDeBase(90);
+      poserLesBlessures(corpsDuBanc(banc, 'adversaire'), blessuresDeBase(90));
       const dr = attaquer(banc, 'h1', 'adversaire', 12)!.netSL;
       return { dr, dite: JSON.stringify(zonesDeLEtat(banc.getState())).includes('Plate-forme de combat') };
     };
@@ -120,7 +121,7 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     for (const id of ['h1', 'b1']) corpsDuBanc(banc, id).skills.push({ id: 'calme', characteristic: 'force-mentale', advances: 200 }); // rien à intimider
     for (const id of ['h1', 'b1']) corpsDuBanc(banc, id).weapons = [];
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
-    corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
+    poserLesBlessures(corpsDuBanc(banc, 'h1'), { ...corpsDuBanc(banc, 'h1').wounds, current: 1 }); // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
     expect(corpsDuBanc(banc, 'adversaire').station, 'du char ouvert, il atteint à pied tout ce qu’il atteindrait à bord').toBeUndefined();
     const defense = defenseEnCours(banc.getState());

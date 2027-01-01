@@ -9,13 +9,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import {
-  idDe,
-  ref,
-  refs,
-  specRef,
-  affinerAvecCatalogues,
-} from '../../grammaire/ref';
+import { idDe, ref, refs, specRef } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { levelsForCareer, premierNiveau } from '../../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../../grammaire/avancement';
@@ -23,7 +18,7 @@ import { couvertureDeCarriereSchema, statutSousConditionSchema } from '../../gra
 import { coeurSchema } from '../../grammaire/valeurs/enums';
 import { seuilsDesDomainesSchema } from '../../grammaire/valeurs/incantation';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -34,6 +29,8 @@ const doc = document(
   'careers',
   famille,
   {
+    /** Son nom sous sa tête, à l'écran où un joueur la choisit ; absent : son libellé y tient. MyEdO/game#6587 */
+    nomCourt: z.string().min(1).optional(),
     /** Classe (`ClassData.id`). */
     class: ref('classe'),
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
@@ -87,6 +84,7 @@ const doc = document(
     enGeole: z.literal(true).optional(),
   },
   {
+    nomCourt: { label: 'Nom sous sa tête', texte: { regime: 'designation' }, hint: 'Présent : le nom plus court qu’elle prend sous sa tête, à l’écran où un joueur la choisit' },
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
     races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte. Une espèce du plan de bestiaire la réserve aux animaux de cette espèce nés en Personnage' },
@@ -158,7 +156,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -5,15 +5,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { catalogueDuDestin } from './destin.testkit';
+import { catalogueDuDestin, DESTIN_GARDE } from './destin.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { activeCombatant } from './combat/arme';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { imposerLesD100 } from './battleRng.testkit';
 import { frapper } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { elanDe } from '../engine/elan';
-import { coupAApplique, toucheNonIgnoree, type AttackResult } from '../engine/combat';
+import { coupAApplique, toucheNonIgnoree } from '../engine/toucheResolue';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -22,12 +23,13 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Le héros à 12 Blessures et 1 Destin face à E, au cœur `coeur`. */
 function duel(coeur: Coeur) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuDestin(coeur) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  H.wounds.current = 12;
+  poserLesBlessures(H, { ...H.wounds, current: 12 });
   H.fate = 1;
   return { banc, H, E };
 }
@@ -71,6 +73,16 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(res.woundsLost, 'chemin : un coup qui ne tue pas').toBeLessThan(12);
     expect([h.wounds.current, h.fate]).toEqual([12 - res.woundsLost!, 1]);
     expect(elanDe(vivant(banc, E.id)), 'l’attaquant gagne au titre de la touche').toBeGreaterThan(elan);
+  });
+
+  it('cœur 5e, le seul Destin que le jeu garde au chef n’évite aucun coup, et lui revient quand il le sauve de la mort', () => {
+    const { banc, H, E } = duel('5e');
+    banc.setState({ reglageDuTour: DESTIN_GARDE });
+    const res = frapper(banc, E, H, TOUCHE, MELEE);
+    expect([banc.getState().pendingFateSave, vivant(banc, H.id).wounds.current], 'le coup porte, sans question').toEqual([null, 12 - res.woundsLost!]);
+    vivant(banc, H.id).fate = 0;
+    banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => ({ ...c })) } }));
+    expect(vivant(banc, H.id).fate).toBe(1);
   });
 
   it('cœur 4e : aucune fenêtre avant les Dégâts', () => {
@@ -118,7 +130,7 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
       const { banc, H, E } = duel('5e');
       setCadence('auto');
       try {
-        H.wounds.current = pb;
+        poserLesBlessures(H, { ...H.wounds, current: pb });
         const res = frapper(banc, E, H, TOUCHE, MELEE);
         expect(banc.getState().pendingFateSave, 'chemin : la fenêtre ouverte').toMatchObject({ source: 'avantLesDegats' });
         banc.getState().reprendreLaCadence();
@@ -131,10 +143,10 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
 });
 
 describe('une touche sans prise n’empoigne pas : LDB 14 l.157 ; LDB 85 l.98 ; CRB 025 l.25', () => {
-  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => ({
-    hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
+  const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => (naitreLaTouche({
+    attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
     issue: MANQUE_DE_TEST,
-  });
+  }, 'gardee'));
   it.each(['sauvegarde', 'destin'] as const)('l’Empoignade déclarée garde la touche %s ignorée', (sansPrise) => {
     const res = coupAApplique(TOUCHE_SANS_PRISE(sansPrise), true, { bodyShape: undefined, inert: undefined });
     expect([res.sansPrise, toucheNonIgnoree(res)]).toEqual([sansPrise, false]);

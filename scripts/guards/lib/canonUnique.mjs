@@ -27,118 +27,11 @@
 // Le parse est `ast` (`dialecte.mjs`). Ce scan est l'hôte des constructions réservées que ses
 // appelants déclarent ; les verrous de lint du même concept sont #2019.
 import * as ts from 'typescript/ast';
-import { resolve, relative } from 'node:path';
 import { analyserCorpus, avecAnalyse } from './dialecte.mjs';
 import { sAppliqueA } from './sourceCorpus.mjs';
-import { RACINE } from './bindingsVivants.mjs';
-import { resolveImport, sitesDeModule, liaisonsDe } from './importGraph.mjs';
-// Clôture statique chargeable sous un Node refusé : scripts/node-requis.mjs (#1801).
-const { echapperRegex } = await import('../../../src/lib/regex.ts');
-
-/** @param {ts.SourceFile} sf @param {ts.Node} n @returns {number} ligne 1-based */
-const lineOf = (sf, n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
-
-/** @param {ts.SourceFile} sf @returns {import('./canonUnique.mjs').ContexteImports} */
-export function contexteImports(sf, verificateur) {
-  let sites;
-  let liaisons;
-  let index;
-  const absent = [];
-  const modules = new Map();
-  const declarations = new Map();
-  const origines = new Map();
-  const lireLiaisons = () => liaisons ??= liaisonsDe(sf.fileName, sf);
-  const contexte = {
-    get source() { return sf; },
-    sites: () => sites ??= sitesDeModule(sf.fileName, sf),
-    liaisons: lireLiaisons,
-    liaisonsDuNom: (nom) => {
-      if (!index) {
-        index = new Map();
-        for (const l of lireLiaisons()) {
-          if (l.genre !== 'import' || !l.niveauModule || l.spec === null || !['nommee', 'defaut', 'espace'].includes(l.forme)) continue;
-          const nomLocal = l.local.nom;
-          if (!index.has(nomLocal)) index.set(nomLocal, []);
-          index.get(nomLocal).push(l);
-        }
-      }
-      return index.get(nom) ?? absent;
-    },
-    declarationsDuScope: (scope) => {
-      if (!declarations.has(scope)) declarations.set(scope, declarationsDe(scope));
-      return declarations.get(scope);
-    },
-    origine: (identifiant) => {
-      if (!origines.has(identifiant)) origines.set(identifiant, origineCalculee(identifiant, sf, contexte));
-      return origines.get(identifiant);
-    },
-    checker: () => {
-      if (!verificateur) throw new TypeError('Vérificateur natif emprunté absent du contexte d’import');
-      return verificateur;
-    },
-    module: (spec) => {
-      if (!modules.has(spec)) {
-        let module = moduleDe(spec, sf);
-        if (!module && verificateur && spec.startsWith('.')) {
-          const declaration = sf.statements.find(n => ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && n.moduleSpecifier.text === spec);
-          const proprietaire = declaration && verificateur.getSymbolAtLocation(declaration.moduleSpecifier)?.declarations?.map(d => d.resolve()).find(d => ts.isSourceFile(d));
-          if (proprietaire) module = relative(RACINE, proprietaire.fileName).split('\\').join('/');
-        }
-        modules.set(spec, module);
-      }
-      return modules.get(spec);
-    },
-  };
-  return contexte;
-}
-
-/** Les déclarations et affectations de chaque nom d'une portée, en pré-ordre, sans descendre dans une
- *  portée imbriquée ; une fonction ou classe nommée `N` tait `N` dans son corps.
- * @param {ts.Node} scope @returns {Map<string, import('./canonUnique.mjs').EvenementDeNom[]>} */
-function declarationsDe(scope) {
-  const parNom = new Map();
-  const noter = (nom, evenement, exclus) => {
-    if (exclus.has(nom)) return;
-    if (!parNom.has(nom)) parNom.set(nom, []);
-    parNom.get(nom).push(evenement);
-  };
-  const marcher = (n, exclus) => {
-    if ((ts.isFunctionDeclaration(n) || ts.isClassDeclaration(n)) && n.name) {
-      noter(n.name.text, { genre: 'declaration', noeud: n }, exclus);
-      if (n !== scope && ts.isFunctionLikeDeclaration(n)) return;
-      exclus = new Set(exclus).add(n.name.text);
-    } else if (n !== scope && (ts.isFunctionLikeDeclaration(n) || ts.isBlock(n))) return;
-    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left)) noter(n.left.text, { genre: 'affectation', fin: n.end, droite: n.right }, exclus);
-    if (ts.isVariableDeclaration(n)) {
-      if (ts.isIdentifier(n.name)) noter(n.name.text, { genre: 'declaration', noeud: n }, exclus);
-      else if (ts.isObjectBindingPattern(n.name)) {
-        const vus = new Set();
-        for (const element of n.name.elements) {
-          if (!ts.isIdentifier(element.name) || vus.has(element.name.text)) continue;
-          vus.add(element.name.text);
-          noter(element.name.text, { genre: 'declaration', noeud: n, membre: (element.propertyName ?? element.name).text }, exclus);
-        }
-      }
-    }
-    n.forEachChild(m => marcher(m, exclus));
-  };
-  marcher(scope, new Set());
-  return parNom;
-}
-
-/** @param {ts.SourceFile} sf @param {import('./canonUnique.mjs').ContexteImports} contexte */
-function exigerContexte(sf, contexte) {
-  if (!contexte || contexte.source !== sf) throw new TypeError('contexte d’import absent ou lié à un autre SourceFile');
-}
-
-/** Nom d'une clé de propriété (identifiant, chaîne, clé calculée littérale). `null` si dynamique.
- * @param {ts.PropertyName | undefined} name @returns {string | null} */
-function keyName(name) {
-  if (!name) return null;
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name)) return name.text;
-  if (ts.isComputedPropertyName(name) && ts.isStringLiteralLikeNode(name.expression)) return name.expression.text;
-  return null;
-}
+import { contexteImports, estAppelDeclare, liaisonImportee, lineOf, origineConstruction, sansEnveloppe } from './liaisonsDuProgramme.mjs';
+import { appelDeMethode, echapperRegex, EGALITES_SEULES, keyName, maillonDeChaine, operandesOu } from './adressesParLigne.mjs';
+import { englobanteDe } from './sondeDeVie.mjs';
 
 /** Texte d'un type littéral de chaîne (`'a'` dans une union) ; `null` sinon.
  * @param {ts.TypeNode} t @returns {string | null} */
@@ -163,7 +56,7 @@ export const SCHEMAS_DU_CANON = Object.freeze({
  *  HORS DE PORTÉE (vus comme recopie) : le schéma lu dans son module déclarant, par un espace de noms
  *  (`v.availabilitySchema`) ou par un alias de valeur local.
  * @param {ts.ArrayLiteralExpression} n @param {ts.SourceFile} sf
- * @param {import('./canonUnique.mjs').ContexteImports} contexte @returns {boolean} */
+ * @param {import('./liaisonsDuProgramme.mjs').ContexteImports} contexte @returns {boolean} */
 function estSelectionDerivee(n, sf, contexte) {
   const p = n.parent;
   if (!p || !ts.isCallExpression(p) || p.arguments[0] !== n) return false;
@@ -257,7 +150,7 @@ function litterauxDeChaine(n) {
  *  n'en sont pas : la sélection zod `.extract` sur un schéma du canon (`estSelectionDerivee`) et la
  *  table totale déclarée (`estTableTotale`).
  * @param {ts.Node} n @param {ts.SourceFile} sf
- * @param {import('./canonUnique.mjs').ContexteImports} contexte @returns {{ forme: string, membres: (string | null)[] } | null} */
+ * @param {import('./liaisonsDuProgramme.mjs').ContexteImports} contexte @returns {{ forme: string, membres: (string | null)[] } | null} */
 function formeDeRecopie(n, sf, contexte) {
   if (ts.isArrayLiteralExpression(n)) {
     return estSelectionDerivee(n, sf, contexte) ? null : { forme: 'tableau', membres: n.elements.filter(ts.isStringLiteralLikeNode).map((e) => e.text) };
@@ -286,7 +179,7 @@ export const FORMES_DE_RECOPIE = Object.freeze(['tableau', 'union de types', 'cl
  * la duplication qui est la faute. La déclaration y joint son foyer.
  * @param {{ nom: string, membres: readonly string[], complet?: boolean, formes?: readonly string[] }} p
  *   `nom` celui du canon ; `formes` un sous-ensemble de `FORMES_DE_RECOPIE` (une forme inconnue lève).
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
+ * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
 export function recopieDeCanon({ nom, membres, complet = false, formes = FORMES_DE_RECOPIE }) {
   const inconnues = formes.filter((f) => !FORMES_DE_RECOPIE.includes(f));
@@ -376,14 +269,6 @@ export const FORMULE_DE_CHEBYSHEV = Object.freeze({
   },
 });
 
-/** L'appel `<récepteur>.<méthode>(…)` : son récepteur et ses arguments, ou `null` si `n` n'est pas un
- *  appel de cette méthode. @param {ts.Node} n @param {string} methode
- * @returns {{ recepteur: ts.Expression, args: ts.NodeArray<ts.Expression> } | null} */
-function appelDeMethode(n, methode) {
-  if (!ts.isCallExpression(n) || !ts.isPropertyAccessExpression(n.expression) || n.expression.name.text !== methode) return null;
-  return { recepteur: n.expression.expression, args: n.arguments };
-}
-
 /** L'ÉCHAPPEUR du guillemet simple d'un littéral JS écrit à la main : un appel `.replace(/'/g, "\\'")`
  *  (#2007). `JSON.stringify` d'une chaîne n'en est pas un : son échappement est celui de la plateforme. */
 export const ECHAPPEUR_DE_LITTERAL = Object.freeze({
@@ -425,8 +310,6 @@ function testeLePlein(e) {
 /** `X` nommé `spec` (identifiant ou propriété), sinon `null`. @param {ts.Expression | null} x
  *  @returns {ts.Expression | null} */
 const specNomme = (x) => (x && ((ts.isIdentifier(x) && x.text === 'spec') || (ts.isPropertyAccessExpression(x) && x.name.text === 'spec')) ? x : null);
-
-const EGALITES_SEULES = [ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken];
 const INEGALITES = [ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken];
 
 /** `e` est-elle une comparaison `operateurs` (égalité par défaut) dont un opérande est `x` (même
@@ -438,21 +321,6 @@ function egaliteAvec(e, x, sf, operateurs = EGALITES_SEULES) {
   const texte = x.getText(sf);
   const memeX = (o) => sansEnveloppe(o).getText(sf) === texte;
   return memeX(egalite.left) || memeX(egalite.right);
-}
-
-/** Les opérandes d'une chaîne `a <op> b <op> …` (`||` par défaut), à plat. @param {ts.Expression} e
- *  @param {ts.SyntaxKind} [op] @returns {ts.Expression[]} */
-function operandesOu(e, op = ts.SyntaxKind.BarBarToken) {
-  const x = sansEnveloppe(e);
-  return ts.isBinaryExpression(x) && x.operatorToken.kind === op ? [...operandesOu(x.left, op), ...operandesOu(x.right, op)] : [x];
-}
-
-/** `n` est-il un MAILLON d'une chaîne `op` englobante (parenthèses traversées) ? La chaîne se juge à sa
- *  racine, une fois. @param {ts.Node} n @param {ts.SyntaxKind} op @returns {boolean} */
-function maillonDeChaine(n, op) {
-  let p = n.parent;
-  while (p && ts.isParenthesizedExpression(p)) p = p.parent;
-  return !!p && ts.isBinaryExpression(p) && p.operatorToken.kind === op;
 }
 
 /** La COUVERTURE de Spécialisation recopiée, où `X` se nomme `spec` — la convention qu'écrit `refCouvre`
@@ -513,46 +381,6 @@ export const IDENTITE_D_INSTANCE = Object.freeze({
 });
 
 const FABRIQUE_DE_PROGRAMME = /^create(\w*Program|LanguageService)$/;
-
-function origineConstruction(expression, sf, contexte, vus = new Set()) {
-  const e = sansEnveloppe(expression);
-  if (vus.has(e)) return null;
-  vus.add(e);
-  if (ts.isAwaitExpression(e)) return origineConstruction(e.expression, sf, contexte, vus);
-  if (ts.isCallExpression(e) && e.arguments[0] && ts.isStringLiteral(e.arguments[0])) {
-    const appele = e.expression;
-    if ((ts.isIdentifier(appele) && appele.text === 'require') || appele.kind === ts.SyntaxKind.ImportKeyword)
-      return { spec: e.arguments[0].text, nom: '*' };
-  }
-  if (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e)) {
-    const base = origineConstruction(e.expression, sf, contexte, vus);
-    const nom = ts.isPropertyAccessExpression(e) ? e.name.text : e.argumentExpression && ts.isStringLiteral(e.argumentExpression) ? e.argumentExpression.text : null;
-    return base && ['*', 'default'].includes(base.nom) && nom ? { spec: base.spec, nom } : null;
-  }
-  if (!ts.isIdentifier(e)) return null;
-  for (let scope = e.parent; scope; scope = scope.parent) {
-    if (!(ts.isBlock(scope) || ts.isSourceFile(scope) || ts.isFunctionLikeDeclaration(scope))) continue;
-    if (scope.parameters?.some(p => ts.isIdentifier(p.name) && p.name.text === e.text)) return null;
-    if (ts.isFunctionLikeDeclaration(scope) && scope.name?.text === e.text) return null;
-    let declaration;
-    let membre;
-    let affectation;
-    for (const evenement of contexte.declarationsDuScope(scope).get(e.text) ?? []) {
-      if (evenement.genre === 'affectation') {
-        if (evenement.fin <= e.pos) affectation = evenement.droite;
-        continue;
-      }
-      declaration = evenement.noeud;
-      if (evenement.membre !== undefined) membre = evenement.membre;
-    }
-    if (declaration) {
-      const valeur = affectation ?? declaration.initializer;
-      const origine = valeur && origineConstruction(valeur, sf, contexte, vus);
-      return origine && membre ? { spec: origine.spec, nom: membre } : origine ?? null;
-    }
-  }
-  return liaisonImportee(e, sf, contexte);
-}
 
 export const CONSTRUCTION_DE_PROGRAMME = Object.freeze({
   nom: 'CONSTRUCTION_DE_PROGRAMME',
@@ -689,204 +517,6 @@ export const LECTURE_AU_CHEMIN = Object.freeze({
   },
 });
 
-const MODULE_DE_LA_SONDE = 'scripts/guards/lib/pid.mjs';
-const NOM_DE_LA_SONDE = 'estPidVivant';
-
-/** @typedef {{ nom: string | null, injectee: boolean }} OrigineDeSonde */
-const VALEUR_SANS_SONDE = Object.freeze({ nom: null, injectee: false });
-
-/** La racine et le chemin d'un accès statiquement nommé. @param {ts.Expression} valeur */
-function accesNomme(valeur) {
-  let racine = sansEnveloppe(valeur);
-  const membres = [];
-  while (ts.isPropertyAccessExpression(racine) || ts.isElementAccessExpression(racine)) {
-    const nom = ts.isPropertyAccessExpression(racine) ? racine.name.text
-      : ts.isStringLiteralLikeNode(racine.argumentExpression) ? racine.argumentExpression.text : null;
-    if (nom === null) return null;
-    membres.unshift(nom);
-    racine = sansEnveloppe(racine.expression);
-  }
-  return { racine, membres };
-}
-
-const estPorteeDExecution = (n) => ts.isSourceFile(n) || ts.isFunctionLikeDeclaration(n)
-  || ts.isClassDeclaration(n) || ts.isClassExpression(n);
-
-/** @typedef {{ noeud: ts.BinaryExpression, portee: ts.Node, membres: string[] }} AffectationDeSonde */
-/** @type {WeakMap<import('./canonUnique.mjs').ContexteImports, Map<object, AffectationDeSonde[]>>} */
-const AFFECTATIONS_DE_SONDE = new WeakMap();
-
-/** Indexe une fois les `=` locaux et les écritures dans un membre nommé, par symbole de leur racine. */
-function affectationsDeSonde(sf, contexte, checker) {
-  const indexe = AFFECTATIONS_DE_SONDE.get(contexte);
-  if (indexe) return indexe;
-  const parSymbole = new Map();
-  const marcher = (n, portee) => {
-    const ici = estPorteeDExecution(n) ? n : portee;
-    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-      const acces = accesNomme(n.left);
-      const symbole = acces && ts.isIdentifier(acces.racine) ? checker.getSymbolAtLocation(acces.racine) : null;
-      if (symbole) {
-        if (!parSymbole.has(symbole)) parSymbole.set(symbole, []);
-        parSymbole.get(symbole).push({ noeud: n, portee: ici, membres: acces.membres });
-      }
-    }
-    n.forEachChild((m) => marcher(m, ici));
-  };
-  marcher(sf, sf);
-  for (const sites of parSymbole.values()) sites.sort((a, b) => b.noeud.end - a.noeud.end);
-  AFFECTATIONS_DE_SONDE.set(contexte, parSymbole);
-  return parSymbole;
-}
-
-/** Un bloc de suite ne rend pas l'écriture éventuelle. Une écriture sous un autre contrôle ou dans
- *  une portée d'exécution englobante laisse aussi la valeur précédente possible.
- *  @param {AffectationDeSonde} ecriture @param {ts.Node} portee @param {number} position */
-function ecritureCertaine(ecriture, portee, position) {
-  if (ecriture.portee !== portee) return false;
-  for (let n = ecriture.noeud.parent; n; n = n.parent) {
-    if (ts.isBlock(n) || ts.isSourceFile(n)) {
-      if (n.pos <= position && position <= n.end) return true;
-    } else if (!ts.isExpressionStatement(n) && !ts.isParenthesizedExpression(n)) return false;
-  }
-  return false;
-}
-
-/** Un chemin possible suffit à conserver la provenance. Sans sonde, la valeur doit être connue sur
- *  tous les chemins pour exclure le défaut d'une déstructuration.
- *  @param {OrigineDeSonde | null} a @param {OrigineDeSonde | null} b */
-function reunirOrigines(a, b) {
-  if (a?.nom === NOM_DE_LA_SONDE && !a.injectee) return a;
-  if (b?.nom === NOM_DE_LA_SONDE && !b.injectee) return b;
-  if (a?.nom === NOM_DE_LA_SONDE || a?.nom === '*') return a;
-  if (b?.nom === NOM_DE_LA_SONDE || b?.nom === '*') return b;
-  return a && b ? VALEUR_SANS_SONDE : null;
-}
-
-/** Remonte une valeur jusqu'à la sonde importée ou à son espace de noms. Une valeur présente et
- *  sûre diffère d'une valeur absente ou inconnue, pour laquelle un défaut déstructuré est possible.
- *  @param {ts.Expression} expression @param {ts.SourceFile} sf
- *  @param {import('./canonUnique.mjs').ContexteImports} contexte @param {number} [position] */
-function origineDeSonde(expression, sf, contexte, position) {
-  const checker = contexte.checker();
-  const vus = new Set();
-  /** @param {ts.Expression} valeur @param {string[]} membres @param {boolean} injectee
-   *  @param {number} [avant] @returns {OrigineDeSonde | null} */
-  function suivre(valeur, membres, injectee, avant) {
-    if (vus.has(valeur)) return null;
-    vus.add(valeur);
-    try { return lire(valeur, membres, injectee, avant ?? valeur.getStart(sf)); }
-    finally { vus.delete(valeur); }
-  }
-
-  /** @param {ts.Expression} valeur @param {string[]} chemin @param {boolean} injectee
-   *  @param {number} avant @returns {OrigineDeSonde | null} */
-  function lire(valeur, chemin, injectee, avant) {
-    const acces = accesNomme(valeur);
-    if (!acces) return null;
-    const { racine: e } = acces;
-    const membres = [...acces.membres, ...chemin];
-    if (ts.isObjectLiteralExpression(e) && membres.length) {
-      const [champ, ...suivants] = membres;
-      const p = e.properties.findLast((p) => keyName(p.name) === champ);
-      if (p && ts.isPropertyAssignment(p)) return suivre(p.initializer, suivants, injectee);
-      if (p && ts.isShorthandPropertyAssignment(p)) return suivre(p.name, suivants, injectee);
-      return p && ts.isMethodDeclaration(p) && !suivants.length ? VALEUR_SANS_SONDE : null;
-    }
-    if (!ts.isIdentifier(e)) return !membres.length && (ts.isArrowFunction(e) || ts.isFunctionExpression(e)
-      || ts.isObjectLiteralExpression(e) || ts.isArrayLiteralExpression(e) || ts.isLiteralExpression(e)
-      || [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(e.kind))
-      ? VALEUR_SANS_SONDE : null;
-    const symbole = ts.isExportSpecifier(e.parent) ? checker.getExportSpecifierLocalTargetSymbol(e.parent)
-      : ts.isShorthandPropertyAssignment(e.parent) ? checker.getShorthandAssignmentValueSymbol(e.parent)
-      : checker.getSymbolAtLocation(e);
-    if (!symbole) return null;
-    const liaison = liaisonDuSymbole(contexte.liaisonsDuNom(e.text), checker, symbole, true);
-    if (liaison) {
-      if (contexte.module(liaison.spec) !== MODULE_DE_LA_SONDE) return null;
-      const nom = membres.length === 0 ? liaison.nom
-        : membres.length === 1 && liaison.nom === '*' ? membres[0] : null;
-      if (nom === NOM_DE_LA_SONDE || nom === '*') return { nom, injectee };
-      return nom === 'estPidVivantDepuis' ? VALEUR_SANS_SONDE : null;
-    }
-    const d = symbole.declarations?.map((d) => d.resolve()).find((d) =>
-      ts.isVariableDeclaration(d) || ts.isParameterDeclaration(d) || ts.isBindingElement(d));
-    if (!d) return null;
-    const portees = [];
-    for (let p = e.parent; p; p = p.parent) if (estPorteeDExecution(p)) portees.push(p);
-    let possible;
-    const reunir = (origine) => possible === undefined ? origine : reunirOrigines(possible, origine);
-    for (const ecriture of affectationsDeSonde(sf, contexte, checker).get(symbole) ?? []) {
-      if (ecriture.noeud.end > avant || !portees.includes(ecriture.portee)
-        || !ecriture.membres.every((membre, i) => membre === membres[i])) continue;
-      const origine = suivre(ecriture.noeud.right, membres.slice(ecriture.membres.length), injectee);
-      if (ecritureCertaine(ecriture, portees[0], avant)) return reunir(origine);
-      possible = reunir(origine);
-    }
-    const liee = ts.isBindingElement(d) ? d.parent.parent : d;
-    const parInjection = injectee || ts.isParameterDeclaration(liee);
-    if (ts.isBindingElement(d) && ts.isObjectBindingPattern(d.parent)
-      && (ts.isVariableDeclaration(liee) || ts.isParameterDeclaration(liee)) && liee.initializer) {
-      const nom = keyName(d.propertyName ?? (ts.isIdentifier(d.name) ? d.name : undefined));
-      const champ = nom !== null && !d.dotDotDotToken
-        ? suivre(liee.initializer, [nom, ...membres], parInjection, d.getStart(sf)) : null;
-      if (champ !== null) return reunir(champ);
-    }
-    return reunir(d.initializer ? suivre(d.initializer, membres, parInjection) : null);
-  }
-  return suivre(expression, [], false, position);
-}
-
-/** Nom réexporté de la sonde ou de l'espace qui la contient.
- *  @param {ts.Node} n @param {ts.SourceFile} sf @param {import('./canonUnique.mjs').ContexteImports} contexte */
-function reexportDeSonde(n, sf, contexte) {
-  /** @param {ts.Expression} expression @param {number} [position] */
-  const contientLaSonde = (expression, position) => {
-    const origine = origineDeSonde(expression, sf, contexte, position);
-    return origine?.nom === NOM_DE_LA_SONDE || origine?.nom === '*';
-  };
-  if (ts.isExportDeclaration(n)) {
-    for (const l of contexte.liaisons()) {
-      if (l.noeud !== n || l.typeSeul) continue;
-      if (l.spec !== null && contexte.module(l.spec) === MODULE_DE_LA_SONDE
-        && (l.importe?.nom === NOM_DE_LA_SONDE || l.importe?.nom === '*')) return l.exporte?.nom;
-      const local = l.local?.position?.noeud;
-      if (local && ts.isIdentifier(local) && contientLaSonde(local, sf.end)) return l.exporte?.nom;
-    }
-  } else if (ts.isExportAssignment(n) && !n.isExportEquals && contientLaSonde(n.expression)) {
-    return 'default';
-  } else if (ts.isVariableStatement(n) && n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
-    for (const d of n.declarationList.declarations)
-      if (ts.isIdentifier(d.name) && d.initializer && contientLaSonde(d.initializer)) return d.name.text;
-  }
-  return null;
-}
-
-/** La sonde d'existence seule est réservée à `pid.mjs`. La garde suit sa liaison dans les appels, les
- *  rappels et les exports. Un paramètre injecté peut transiter vers le jugement avec naissance (#2603 #2586). */
-export const VIE_SUR_PID_LU = Object.freeze({
-  nom: 'VIE_SUR_PID_LU',
-  indice: (texte) => texte.includes(NOM_DE_LA_SONDE) || /\bpid(?:\.mjs)?['"?#]/.test(texte),
-  /** @param {ts.Node} n @param {ts.SourceFile} sf @param {import('./canonUnique.mjs').ContexteImports} contexte @returns {string | null} */
-  reconnait: (n, sf, contexte) => {
-    const reexport = reexportDeSonde(n, sf, contexte);
-    if (reexport) return `sonde d’existence du pid réexportée sous \`${reexport}\` (\`estPidVivantDepuis\`)`;
-    if (!ts.isCallExpression(n)) return null;
-    const juge = origineDeSonde(n.expression, sf, contexte);
-    const coupee = juge?.nom === NOM_DE_LA_SONDE ? n.expression : n.arguments.find((a) => {
-      const origine = origineDeSonde(a, sf, contexte);
-      return origine?.nom === NOM_DE_LA_SONDE && !origine.injectee;
-    });
-    return coupee ? `vie jugée sur un pid sans sa naissance : \`${coupee.getText(sf)}\` dans \`${englobanteDe(n)}\` (\`estPidVivantDepuis\`)` : null;
-  },
-});
-
-/** Expression privée de ses parenthèses, casts et `satisfies`. @param {ts.Expression} e @returns {ts.Expression} */
-function sansEnveloppe(e) {
-  while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isTypeAssertion(e) || ts.isNonNullExpression(e)) e = e.expression;
-  return e;
-}
-
 /** Les expressions que rend une fonction : son corps expression, ou les `return` de son corps (hors
  *  fonctions imbriquées). @param {ts.ArrowFunction | ts.FunctionExpression} f @returns {ts.Expression[]} */
 function rendusDe(f) {
@@ -977,7 +607,7 @@ const proprieteDe = (o, nom) =>
  * La déclaration y joint son foyer.
  * @param {{ nom: string, natures: readonly string[], designation: readonly string[],
  *   designationLiee?: readonly string[], constructeurs: Readonly<Record<string, readonly string[]>> }} p
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
+ * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
 export function constructionDeFragment({ nom, natures, designation, designationLiee = [], constructeurs }) {
   const lesNatures = new Set(natures);
@@ -988,7 +618,7 @@ export function constructionDeFragment({ nom, natures, designation, designationL
     && site.spec !== null && modules.has(contexte.module(site.spec) ?? ''));
   /** L'objet est-il l'argument direct d'un appel à l'un des `constructeurs` ?
    * @param {ts.Node} o @param {ts.SourceFile} sf
-   * @param {import('./canonUnique.mjs').ContexteImports} contexte */
+   * @param {import('./liaisonsDuProgramme.mjs').ContexteImports} contexte */
   const argumentDeConstructeur = (o, sf, contexte) => {
     let p = o.parent;
     while (p && (ts.isParenthesizedExpression(p) || ts.isAsExpression(p) || ts.isSatisfiesExpression(p))) p = p.parent;
@@ -1013,409 +643,6 @@ export function constructionDeFragment({ nom, natures, designation, designationL
   };
 }
 
-/** L'import de tête de `sf` qui lie le nom LOCAL `identifiant` : son spécificateur, non résolu, et le
- *  nom qu'il importe (`'default'`, `'*'`, ou le nom exporté).
- * @param {string} identifiant @param {ts.SourceFile} sf
- * @param {import('./canonUnique.mjs').ContexteImports} contexte @returns {{ spec: string, nom: string } | null} */
-function liaisonDe(identifiant, sf, contexte) {
-  exigerContexte(sf, contexte);
-  const l = contexte.liaisonsDuNom(identifiant)[0];
-  return l ? { spec: l.spec, nom: l.importe.nom } : null;
-}
-
-/** @param {ts.Identifier} occurrence @param {ts.SourceFile} sf
- * @param {import('./canonUnique.mjs').ContexteImports} contexte
- * @returns {{ spec: string, nom: string } | null} */
-export function liaisonImportee(occurrence, sf, contexte) {
-  exigerContexte(sf, contexte);
-  const candidats = contexte.liaisonsDuNom(occurrence.text);
-  if (!candidats.length) return null;
-  const checker = contexte.checker();
-  const symbole = checker.getSymbolAtLocation(occurrence);
-  if (!symbole) return null;
-  return liaisonDuSymbole(candidats, checker, symbole);
-}
-
-/** @param {ReturnType<typeof liaisonsDe>} candidats
- *  @param {ReturnType<import('./canonUnique.mjs').ContexteImports['checker']>} checker
- *  @param {NonNullable<ReturnType<typeof checker.getSymbolAtLocation>>} symbole */
-function liaisonDuSymbole(candidats, checker, symbole, typesEffaces = false) {
-  const l = candidats.find((l) => (!typesEffaces || !l.typeSeul)
-    && checker.getSymbolAtLocation(l.local.position.noeud) === symbole);
-  return l ? { spec: l.spec, nom: l.importe.nom } : null;
-}
-
-/** La liaison d'import d'un APPELÉ (`liaisonImportee`) : un identifiant, ou `x.f` sur un `x` dont
- *  l'import est l'un des `espaces` (`'*'`, `'default'`) — `nom` est alors le membre `f`.
- * @param {ts.Expression} e @param {ts.SourceFile} sf @param {readonly string[]} espaces
- * @param {import('./canonUnique.mjs').ContexteImports} contexte
- * @returns {{ spec: string, nom: string } | null} */
-function liaisonDAppele(e, sf, espaces, contexte) {
-  if (ts.isIdentifier(e)) return liaisonImportee(e, sf, contexte);
-  if (!ts.isPropertyAccessExpression(e) || !ts.isIdentifier(e.expression)) return null;
-  const l = liaisonImportee(e.expression, sf, contexte);
-  return l && espaces.includes(l.nom) ? { spec: l.spec, nom: e.name.text } : null;
-}
-
-/** Le module, relatif à la racine, qu'un spécificateur de `sf` désigne (`resolveImport`), ou `null`.
- * @param {string} spec @param {ts.SourceFile} sf @returns {string | null} */
-function moduleDe(spec, sf) {
-  const abs = resolveImport(resolve(RACINE, sf.fileName), spec);
-  return abs ? relative(RACINE, abs).split('\\').join('/') : null;
-}
-
-/**
- * LIAISON d'un nom local à son origine importée : parmi les `import` de tête du fichier, celui qui lie
- * `identifiant` — spécificateur nommé renommé ou non (`nom` : le nom EXPORTÉ), `import type` et
- * spécificateur `type` compris, espace de noms (`nom` : `'*'`) ou import par défaut (`nom` :
- * `'default'`) —, son spécificateur résolu par `resolveImport` depuis la RACINE du dépôt (le chemin
- * relatif que porte `sf.fileName`), jamais depuis le répertoire courant.
- * @param {string} identifiant @param {ts.SourceFile} sf
- * @param {import('./canonUnique.mjs').ContexteImports} contexte
- * @returns {{ module: string, nom: string } | null} `module` relatif à la racine, séparateurs `/`,
- *   extension comprise ; `null` pour un nom qu'aucun import de tête ne lie, ou dont le spécificateur
- *   ne se résout pas (paquet, alias `@/`, fichier absent).
- */
-export function origineImportee(identifiant, sf, contexte) {
-  exigerContexte(sf, contexte);
-  return contexte.origine(identifiant);
-}
-
-/** `origineImportee`, calculée hors du mémo du contexte. */
-function origineCalculee(identifiant, sf, contexte) {
-  const l = typeof identifiant === 'string' ? liaisonDe(identifiant, sf, contexte) : origineConstruction(identifiant, sf, contexte);
-  const module = l && (contexte.module(l.spec) ?? (/^typescript\//.test(l.spec) ? l.spec : null));
-  return module ? { module, nom: l.nom } : null;
-}
-
-const nomsParTable = new WeakMap();
-/** Les noms exportés que liste la table `fonctions`, tous modules réunis.
- * @param {Readonly<Record<string, readonly string[]>>} fonctions @returns {ReadonlySet<string>} */
-const nomsDeLaTable = (fonctions) =>
-  nomsParTable.get(fonctions) ?? nomsParTable.set(fonctions, new Set(Object.values(fonctions).flat())).get(fonctions);
-
-/**
- * APPEL à une fonction DÉCLARÉE par son module : un callee `f` lié par un import nommé (renommé ou
- * non ; le nom exporté fait foi) ou `ns.f` sur un `import * as ns`, dont l'origine est une clé de
- * `fonctions` qui liste ce nom exporté. Un homonyme local, une fonction d'un autre module ou une
- * liaison non importée ne comptent pas.
- * @param {ts.CallExpression} appel @param {ts.SourceFile} sf
- * @param {Readonly<Record<string, readonly string[]>>} fonctions `{ '<module relatif à la racine>': ['<nom exporté>', …] }`
- * @param {import('./canonUnique.mjs').ContexteImports} contexte
- * @returns {string | null} le nom exporté que l'appel lie, `null` s'il n'en lie aucun de la table.
- */
-export function estAppelDeclare(appel, sf, fonctions, contexte) {
-  exigerContexte(sf, contexte);
-  const e = appel.expression;
-  const attendus = nomsDeLaTable(fonctions);
-  // Le symbole, un aller-retour au vérificateur, ne se demande qu'à un appel qui peut lier un nom de la table.
-  if (!(ts.isIdentifier(e) ? contexte.liaisonsDuNom(e.text).some((l) => attendus.has(l.importe.nom))
-    : ts.isPropertyAccessExpression(e) && attendus.has(e.name.text))) return null;
-  const liaison = liaisonDAppele(e, sf, ['*'], contexte);
-  const nom = liaison?.nom;
-  if (!nom || !attendus.has(nom)) return null;
-  const module = contexte.module(liaison.spec);
-  return module && (fonctions[module] ?? []).includes(nom) ? nom : null;
-}
-
-export function sansDeclarationsDeMetadonnees(fichier, sourceFile, checker) {
-  if (!/\bnommer(?:Champs|Noeud)\b/.test(fichier.text)) return fichier.text;
-  return avecAnalyse(fichier, sourceFile, checker, (sf, checker) => {
-    const contexte = contexteImports(sf, checker);
-    const fonctions = { 'src/data/schemas/grammaire/meta.ts': ['nommerChamps', 'nommerNoeud'] };
-    const plages = [];
-    const declaratif = (n) => {
-      if (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n)) return declaratif(n.expression);
-      if (ts.isArrayLiteralExpression(n)) { for (const element of n.elements) declaratif(element); return; }
-      if (!ts.isObjectLiteralExpression(n)) return;
-      plages.push([n.getStart(sf), n.getStart(sf) + 1], [n.end - 1, n.end]);
-      for (const propriete of n.properties) {
-        if (!ts.isPropertyAssignment(propriete) || ts.isComputedPropertyName(propriete.name)) continue;
-        plages.push([propriete.name.getStart(sf), propriete.name.end]);
-        declaratif(propriete.initializer);
-      }
-    };
-    const walk = (n) => {
-      if (ts.isCallExpression(n)) {
-        const nom = estAppelDeclare(n, sf, fonctions, contexte);
-        if (nom) for (const argument of n.arguments.slice(1, nom === 'nommerChamps' ? 3 : 2)) declaratif(argument);
-      }
-      n.forEachChild(walk);
-    };
-    walk(sf);
-    const morceaux = [];
-    let lu = 0;
-    for (const [debut, fin] of plages.sort((a, b) => a[0] - b[0])) {
-      morceaux.push(fichier.text.slice(lu, debut), fichier.text.slice(debut, fin).replace(/[^\r\n]/g, ' '));
-      lu = fin;
-    }
-    return morceaux.join('') + fichier.text.slice(lu);
-  });
-}
-
-/**
- * TABLE DES EXPORTS de fichiers lus : `{ '<rel>': ['<nom exporté>', …] }`, les exports déclarés
- * (`export function f`, `export const f = (…) => …`) ou réexportés (`export { a, b as c } from '…'`,
- * sous le nom qu'ils exportent) dont le nom d'origine est dans `noms` ; un fichier sans tel export n'a
- * pas de clé. L'autre côté de la liaison d'`origineImportee` : aucun import n'y est lu.
- * Angle mort : une réexportation `export * from` n'y entre pas.
- * @param {readonly Pick<import('./sourceCorpus.mjs').CorpusFile, 'rel' | 'text'>[]} fichiers
- * @param {Iterable<string>} noms lu une fois
- * @returns {Record<string, string[]>}
- */
-export function tableDesExports(fichiers, noms) {
-  const retenus = new Set(noms);
-  /** @type {Record<string, string[]>} */
-  const table = {};
-  const exporte = (n) => n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-  for (const { fichier, sourceFile: sf } of analyserCorpus(fichiers)) {
-    const liaisons = liaisonsDe(sf.fileName, sf);
-    const exportes = [];
-    for (const st of sf.statements) {
-      if (ts.isFunctionDeclaration(st) && st.name && exporte(st) && retenus.has(st.name.text)) exportes.push(st.name.text);
-      if (ts.isVariableStatement(st) && exporte(st)) {
-        for (const d of st.declarationList.declarations) {
-          if (ts.isIdentifier(d.name) && d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer)) && retenus.has(d.name.text)) exportes.push(d.name.text);
-        }
-      }
-      for (const l of liaisons) if (l.noeud === st && l.genre === 'export' && l.forme === 'nommee'
-        && retenus.has((l.importe ?? l.local).nom)) exportes.push(l.exporte.nom);
-    }
-    if (exportes.length) table[fichier.rel] = exportes;
-  }
-  return table;
-}
-
-/** Le NOM d'une substitution : accès de propriété (`x.c`, `x!.c`), identifiant (`c`), ou partie
- *  gauche d'un `??`. @param {ts.Expression} e @returns {string | null} */
-function nomDe(e) {
-  while (ts.isNonNullExpression(e) || ts.isParenthesizedExpression(e) || ts.isAsExpression(e)) e = e.expression;
-  if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) return nomDe(e.left);
-  if (ts.isPropertyAccessExpression(e)) return e.name.text;
-  if (ts.isIdentifier(e)) return e.text;
-  return null;
-}
-
-/**
- * Mécanique de la CLÉ D'UN SITE DE STOCK ÉCRITE EN LIGNE, construction réservée. Le prédicat APLATIT
- * chaque littéral de chaîne, gabarit sans substitution et gabarit (une substitution devient `⟨nom⟩`,
- * le nom du champ qui la nomme — `x.c`, `x!.c`, `c`, `c ?? …` —, sinon `⟨?⟩`), et chaque tableau
- * littéral suivi de `.join(<separateur>)` (éléments aplatis joints par le séparateur). Un texte aplati
- * est un site s'il contient :
- *  - une « clé à occurrence » : `separateur`, puis plus loin `separateur` suivi d'un entier ou de
- *    `⟨occurrence⟩`, lui-même suivi de la fin du texte ou de `separateurDeRemede` ;
- *  - un « champ puis occurrence » : `⟨champ⟩` `separateur` `⟨occurrence⟩` ;
- *  - une « clé de groupe » : les champs de `champsDeGroupe`, nommés, dans leur ordre, joints par
- *    `separateur` ;
- *  - une « clé tronquée » avant l'occurrence : `separateur`, puis plus loin `separateur` en fin de
- *    texte.
- * Hors de l'aplatissement, une « clé calculée suivie de son remède » : dans un gabarit, une
- * substitution qui appelle l'une des `fonctionsDeCle` (`estAppelDeclare`), suivie d'un morceau
- * littéral qui commence par `separateurDeRemede`. L'indice est le séparateur, ou, pour cette dernière
- * règle, le séparateur de remède avec le nom d'une fonction de clé (le nom exporté est écrit dans
- * l'import, même renommé).
- * @param {{ nom: string, champsDeGroupe: readonly string[], occurrence: string, separateur: string,
- *   separateurDeRemede: string, fonctionsDeCle: Readonly<Record<string, readonly string[]>> }} p
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
- */
-export function cleEnLigne({ nom, champsDeGroupe, occurrence, separateur, separateurDeRemede, fonctionsDeCle }) {
-  const ph = (n) => `⟨${n}⟩`;
-  const S = echapperRegex(separateur);
-  const champs = [...champsDeGroupe, occurrence];
-  /** @type {[string, RegExp][]} */
-  const regles = [
-    ['clé à occurrence', new RegExp(`${S}[^]*?${S}(\\d+|${echapperRegex(ph(occurrence))})(?=$|${echapperRegex(separateurDeRemede)})`)],
-    ['champ puis occurrence', new RegExp(`(${champs.map((c) => echapperRegex(ph(c))).join('|')})${S}${echapperRegex(ph(occurrence))}`)],
-    ['clé de groupe', new RegExp(champsDeGroupe.map((c) => echapperRegex(ph(c))).join(S))],
-    ['clé tronquée', new RegExp(`${S}[^]*?${S}$`)],
-  ];
-  const nomsDeCle = Object.values(fonctionsDeCle).flat();
-  /** @param {ts.Node} n @returns {string | null} */
-  const aplati = (n) => {
-    if (ts.isTemplateExpression(n)) return n.head.text + n.templateSpans.map((s) => ph(nomDe(s.expression) ?? '?') + s.literal.text).join('');
-    if (ts.isStringLiteralLikeNode(n)) {
-      return n.parent && (ts.isImportDeclaration(n.parent) || ts.isExportDeclaration(n.parent)) ? null : n.text;
-    }
-    const jointure = appelDeMethode(n, 'join');
-    if (!jointure || !ts.isArrayLiteralExpression(jointure.recepteur)) return null;
-    const sep = jointure.args[0];
-    if (!sep || !ts.isStringLiteralLikeNode(sep) || sep.text !== separateur) return null;
-    return jointure.recepteur.elements.map((e) => (ts.isStringLiteralLikeNode(e) ? e.text : ph(nomDe(e) ?? '?'))).join(separateur);
-  };
-  return {
-    nom,
-    indice: (texte) => texte.includes(separateur) || (texte.includes(separateurDeRemede) && nomsDeCle.some((f) => texte.includes(f))),
-    reconnait: (n, sf, contexte) => {
-      if (ts.isTemplateExpression(n)) {
-        for (const span of n.templateSpans) {
-          if (span.literal.text.startsWith(separateurDeRemede) && ts.isCallExpression(span.expression) && estAppelDeclare(span.expression, sf, fonctionsDeCle, contexte)) {
-            return `${nom} : clé calculée suivie de son remède`;
-          }
-        }
-      }
-      const texte = aplati(n);
-      if (texte == null) return null;
-      const lues = regles.filter(([, rx]) => rx.test(texte)).map(([regle]) => regle);
-      return lues.length ? `${nom} : ${lues.join(', ')} ${JSON.stringify(texte)}` : null;
-    },
-  };
-}
-
-const ADRESSE_PAR_LIGNE = /^(?:file:\/\/)?[^:\r\n]+\.[\p{L}0-9]+:\d+$/u;
-const NOMS_DU_FICHIER = new Set(['fichier', 'file', 'chemin', 'path', 'rel', 'url']);
-const NOMS_DE_POSITION = new Set(['ligne', 'line', 'row']);
-const NOMS_DE_RAISON = new Set(['raison', 'reason', 'justification']);
-const NOM_DE_POLITIQUE = /exempt|except|allowlist|allowed_?sites|whitelist|ratchet|(?:^|_)admis|stock/i;
-/** Les textes sans lesquels `EXEMPTION_PAR_LIGNE` ne reconnaît rien : un littéral `….ext:N`, un gabarit
- *  qui finit par `:${position}` ou `:${N}`, une clé de position à valeur numérique, un nom de champ de
- *  fichier, un champ de raison ou un nom de politique. */
-const mots = (noms) => `\\b(?:${[...noms].join('|')})\\b`;
-const ADRESSE_LITTERALE = /\.[\p{L}0-9]+:\d+['"`]/u;
-const ADRESSE_GABARIT = new RegExp(`:\\$\\{[^\`]*?${mots(NOMS_DE_POSITION)}[^\`]*?\\}\`|:\\$\\{[^\`}]*?\\d[^\`}]*\\}\``);
-const POSITION_NUMERIQUE = new RegExp(`${mots(NOMS_DE_POSITION)}['"\\]]?\\s*:[\\s(]*(?:<[^>]*>[\\s(]*)*\\d`);
-const MOT_DU_FICHIER = new RegExp(mots(NOMS_DU_FICHIER));
-const CONTEXTE_D_EXEMPTION = new RegExp(`${mots(NOMS_DE_RAISON)}|${NOM_DE_POLITIQUE.source}`, 'i');
-
-/** @param {ts.Node} n */
-function estDansUnePolitiqueDeSites(n) {
-  for (let p = n.parent; p && !ts.isFunctionLikeDeclaration(p); p = p.parent) {
-    if (ts.isVariableDeclaration(p)) return ts.isIdentifier(p.name) && NOM_DE_POLITIQUE.test(p.name.text);
-    if (ts.isPropertyAssignment(p) && NOM_DE_POLITIQUE.test(keyName(p.name) ?? '')) return true;
-  }
-  return false;
-}
-
-/** @param {ts.Expression} n */
-function adresseParLigne(n) {
-  const e = sansEnveloppe(n);
-  if (ts.isStringLiteralLikeNode(e)) return ADRESSE_PAR_LIGNE.test(e.text);
-  if (!ts.isTemplateExpression(e)) return false;
-  const dernier = e.templateSpans[e.templateSpans.length - 1];
-  const prefixe = e.templateSpans.length === 1 ? e.head.text : e.templateSpans[e.templateSpans.length - 2].literal.text;
-  if (!dernier || dernier.literal.text !== '' || !prefixe.endsWith(':')) return false;
-  if (!NOMS_DE_POSITION.has(nomDe(dernier.expression) ?? '') && !ts.isNumericLiteral(sansEnveloppe(dernier.expression))) return false;
-  const avant = e.templateSpans[e.templateSpans.length - 2]?.expression;
-  return ADRESSE_PAR_LIGNE.test(prefixe + '1') || (avant !== undefined && NOMS_DU_FICHIER.has(nomDe(avant) ?? ''));
-}
-
-/** Clé de site dans un dictionnaire, une liste d'exemptions ou un littéral d'entrées de Map.
- * @param {ts.Node} n @returns {ts.Node | undefined} */
-function cleNumeriqueDeclaree(n) {
-  if (ts.isPropertyAssignment(n) && (ADRESSE_PAR_LIGNE.test(keyName(n.name) ?? '')
-    || (ts.isComputedPropertyName(n.name) && estDansUnePolitiqueDeSites(n) && adresseParLigne(n.name.expression)))) return n.name;
-  if (ts.isArrayLiteralExpression(n) && estDansUnePolitiqueDeSites(n)) return n.elements.find(adresseParLigne);
-  if (!ts.isNewExpression(n) || nomDe(n.expression) !== 'Map' || !n.arguments?.[0]) return undefined;
-  const entrees = sansEnveloppe(n.arguments[0]);
-  if (!ts.isArrayLiteralExpression(entrees)) return undefined;
-  for (const entree of entrees.elements) {
-    const paire = sansEnveloppe(entree);
-    if (ts.isArrayLiteralExpression(paire) && paire.elements[0] && adresseParLigne(paire.elements[0])) return paire.elements[0];
-  }
-}
-
-/** Un attendu littéral d'assertion, à travers ses conteneurs. L'appel au code testé coupe la montée.
- * @param {ts.Node} n */
-function estAttenduLitteral(n) {
-  for (let enfant = n, p = n.parent; p; enfant = p, p = p.parent) {
-    if (ts.isCallExpression(p)) {
-      const appel = p.expression;
-      const nom = nomDe(appel);
-      if (nom === 'deepEqual' || nom === 'deepStrictEqual' || nom === 'assertDeepEqual') return p.arguments[1] === enfant;
-      if (!ts.isPropertyAccessExpression(appel) || (nom !== 'toEqual' && nom !== 'toStrictEqual')) return false;
-      const recepteur = appel.expression;
-      const expect = ts.isPropertyAccessExpression(recepteur) && recepteur.name.text === 'not' ? recepteur.expression : recepteur;
-      return ts.isCallExpression(expect) && nomDe(expect.expression) === 'expect' && p.arguments[0] === enfant;
-    }
-    if (!ts.isArrayLiteralExpression(p) && !ts.isObjectLiteralExpression(p) && !ts.isPropertyAssignment(p)
-      && !ts.isParenthesizedExpression(p) && !ts.isAsExpression(p) && !ts.isSatisfiesExpression(p)
-      && !(ts.isNewExpression(p) && (nomDe(p.expression) === 'Map' || nomDe(p.expression) === 'Set'))) return false;
-  }
-  return false;
-}
-
-/**
- * Une exemption ou une couture ne se déclare pas par position : la clé d'un dictionnaire, l'entrée
- * d'une collection de politique, ou un objet porteur de fichier et de raison fait foi. La position
- * reste libre dans une sortie diagnostique ou l'attendu littéral d'une assertion de test.
- * Le prédicat ne remonte pas le flot d'une valeur calculée avant son inscription dans la table.
- */
-export const EXEMPTION_PAR_LIGNE = Object.freeze({
-  nom: 'exemption par numéro de ligne',
-  indice: (texte) => ADRESSE_LITTERALE.test(texte)
-    || (ADRESSE_GABARIT.test(texte) && (CONTEXTE_D_EXEMPTION.test(texte) || /\bMap\b/.test(texte)))
-    || (POSITION_NUMERIQUE.test(texte) && MOT_DU_FICHIER.test(texte) && CONTEXTE_D_EXEMPTION.test(texte)),
-  /** @param {ts.Node} n @param {ts.SourceFile} sf */
-  reconnait: (n, sf) => {
-    const cle = cleNumeriqueDeclaree(n);
-    if (cle && !estAttenduLitteral(n)) return `clé de site \`${cle.getText(sf)}\` : employer une ancre de contenu ou de déclaration`;
-    if (!ts.isObjectLiteralExpression(n) || estAttenduLitteral(n)) return null;
-    const champs = new Map(n.properties.flatMap((p) => ts.isPropertyAssignment(p) ? [[keyName(p.name), p.initializer]] : []));
-    if (![...champs.keys()].some((k) => NOMS_DE_RAISON.has(k)) && !estDansUnePolitiqueDeSites(n)) return null;
-    const site = champs.get('site');
-    if (site && adresseParLigne(site)) return `clé de site \`${site.getText(sf)}\` : employer une ancre de contenu ou de déclaration`;
-    if (![...champs.keys()].some((k) => NOMS_DU_FICHIER.has(k))) return null;
-    const position = [...champs].find(([k, v]) => NOMS_DE_POSITION.has(k) && ts.isNumericLiteral(sansEnveloppe(v)));
-    return position ? `champ \`${position[0]}\` numérique dans une exemption : employer une ancre de contenu ou de déclaration` : null;
-  },
-});
-
-const NOMS_D_ANCRE = new Set(['ancre', 'anchor', 'motif', 'pattern']);
-/** L'accès `.nom` ou `['nom']` à l'un des `noms` : le texte que lit `porteurDuChamp`. @param {Iterable<string>} noms */
-const accesAuChamp = (noms) => new RegExp(`\\.\\s*${mots(noms)}|\\[\\s*['"\`]${mots(noms)}['"\`]\\s*\\]`);
-const ACCES_A_L_ANCRE = accesAuChamp(NOMS_D_ANCRE);
-const ACCES_AU_FICHIER = accesAuChamp(NOMS_DU_FICHIER);
-
-/** Porteur d'un champ d'entrée, à travers une éventuelle projection unaire.
- * @param {ts.Expression} e @param {ReadonlySet<string>} noms @param {ts.SourceFile} sf */
-function porteurDuChamp(e, noms, sf) {
-  const x = sansEnveloppe(e);
-  if (ts.isCallExpression(x) && x.arguments.length === 1) return porteurDuChamp(x.arguments[0], noms, sf);
-  if (ts.isPropertyAccessExpression(x) && noms.has(x.name.text)) return x.expression.getText(sf);
-  if (ts.isElementAccessExpression(x) && ts.isStringLiteralLikeNode(x.argumentExpression) && noms.has(x.argumentExpression.text))
-    return x.expression.getText(sf);
-  return null;
-}
-
-/**
- * Recopie d'un comparateur d'exemption : la même entrée porte le fichier comparé et le motif testé.
- * Le prédicat suit les deux termes d'une conjonction et leurs projections unaires sur place.
- */
-export const COMPARATEUR_D_ANCRE_EN_LIGNE = Object.freeze({
-  nom: 'comparateur d’ancre recopié',
-  indice: (texte) => texte.includes('&&') && texte.includes('==') && ACCES_A_L_ANCRE.test(texte) && ACCES_AU_FICHIER.test(texte),
-  /** @param {ts.Node} n @param {ts.SourceFile} sf */
-  reconnait: (n, sf) => {
-    const et = ts.SyntaxKind.AmpersandAmpersandToken;
-    if (!ts.isBinaryExpression(n) || n.operatorToken.kind !== et || maillonDeChaine(n, et)) return null;
-    const termes = operandesOu(n, et);
-    const egalites = termes.filter((t) => ts.isBinaryExpression(t) && EGALITES_SEULES.includes(t.operatorToken.kind));
-    const porteurs = new Set(egalites.flatMap((t) => [t.left, t.right])
-      .map((e) => porteurDuChamp(e, NOMS_DU_FICHIER, sf)).filter((p) => p !== null));
-    if (!porteurs.size) return null;
-    const appartient = (e) => porteurs.has(porteurDuChamp(e, NOMS_D_ANCRE, sf));
-    const ancre = termes.some((t) => {
-      const test = appelDeMethode(t, 'test');
-      if (test && appartient(test.recepteur)) return true;
-      const inclusion = appelDeMethode(t, 'includes');
-      return inclusion?.args[0] && appartient(inclusion.args[0]);
-    }) || egalites.some((t) => appartient(t.left) || appartient(t.right));
-    return ancre ? 'fichier et ancre comparés en ligne : employer la primitive de stock' : null;
-  },
-});
-
-/** La chaîne des déclarations NOMMÉES qui englobent `n` (fonction, méthode, variable liée à une
- *  fonction), de la plus externe à la plus interne, jointe par ` › ` ; `(module)` au niveau du fichier.
- *  @param {ts.Node} n @returns {string} */
-export function englobanteDe(n) {
-  const noms = [];
-  for (let p = n.parent; p; p = p.parent) {
-    if ((ts.isFunctionDeclaration(p) || ts.isMethodDeclaration(p)) && p.name) noms.unshift(p.name.getText());
-    else if (ts.isVariableDeclaration(p) && ts.isIdentifier(p.name) && p.initializer && (ts.isArrowFunction(sansEnveloppe(p.initializer)) || ts.isFunctionExpression(sansEnveloppe(p.initializer))))
-      noms.unshift(p.name.text);
-  }
-  return noms.length ? noms.join(' › ') : '(module)';
-}
-
 /**
  * L'APPEL RÉSERVÉ d'une fonction déclarée, construction réservée : hors du foyer que la déclaration
  * y joint, tout appel à l'une des `fonctions` (`estAppelDeclare`).
@@ -1423,7 +650,7 @@ export function englobanteDe(n) {
  * l'appel à travers un RÉEXPORT (`export { f } from '<foyer>'` dans un autre module, appelé depuis
  * un troisième) — `estAppelDeclare` ne lit que les modules clés de `fonctions`.
  * @param {{ nom: string, fonctions: Readonly<Record<string, readonly string[]>> }} p
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
+ * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
 export function appelReserve({ nom, fonctions }) {
   const noms = Object.values(fonctions).flat();
@@ -1445,22 +672,18 @@ export function appelReserve({ nom, fonctions }) {
  *  - une LIAISON à l'un des exports `liaisons` (`{ module, exporte }`, module relatif à la racine) :
  *    import nommé (renommé ou non, `import type` compris), `ns.<exporte>` sur un `import * as ns`,
  *    réexportation `export { <exporte> } from` ;
- *  - l'IMPORT d'un fichier dont le nom est `json` ;
- *  - un APPEL à l'une des `fonctions` du `seam` (`estAppelDeclare`) dont le premier argument est le
- *    littéral `dataset`, ou n'est pas un littéral de chaîne.
+ *  - l'IMPORT d'un fichier dont le nom est `json`.
  * HORS DE PORTÉE : l'accès calculé (`ns['<exporte>']`), la
  * déstructuration d'un espace de noms, `import()` dynamique, `export * from`.
- * @param {{ nom: string, liaisons: readonly { module: string, exporte: string }[], json: string,
- *   seam: { module: string, fonctions: readonly string[] }, dataset: string }} p
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
+ * @param {{ nom: string, liaisons: readonly { module: string, exporte: string }[], json: string }} p
+ * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
-export function lectureBruteDeCollection({ nom, liaisons, json, seam, dataset }) {
+export function lectureBruteDeCollection({ nom, liaisons, json }) {
   const exportes = new Set(liaisons.map((l) => l.exporte));
   const lie = (module, exporte) => liaisons.some((l) => l.module === module && l.exporte === exporte);
-  const fonctions = { [seam.module]: seam.fonctions };
   return {
     nom,
-    indice: (texte) => [...exportes, json, ...seam.fonctions].some((m) => texte.includes(m)),
+    indice: (texte) => [...exportes, json].some((m) => texte.includes(m)),
     reconnait: (n, sf, contexte) => {
       const sites = contexte.sites();
       if (sites.some((s) => s.noeud === n && s.genre === 'import' && s.spec?.split('/').pop() === json))
@@ -1483,14 +706,7 @@ export function lectureBruteDeCollection({ nom, liaisons, json, seam, dataset })
         const exporte = l?.importe.nom;
         return module && lie(module, exporte) ? `\`${exporte}\` réexporté de \`${module}\`` : null;
       }
-      if (!ts.isCallExpression(n)) return null;
-      const appele = estAppelDeclare(n, sf, fonctions, contexte);
-      if (!appele) return null;
-      const arg = n.arguments[0] && sansEnveloppe(n.arguments[0]);
-      const litteral = arg && ts.isStringLiteralLikeNode(arg);
-      if (litteral && arg.text !== dataset) return null;
-      const englobante = englobanteDe(n);
-      return litteral ? `\`${appele}('${dataset}')\` dans \`${englobante}\`` : `\`${appele}\` à argument non littéral dans \`${englobante}\``;
+      return null;
     },
   };
 }
@@ -1507,12 +723,12 @@ const METHODES_DE_COMPARAISON = new Set(['includes', 'startsWith', 'endsWith', '
  * Angle mort : le rendu lié à un nom avant la comparaison (`const a = f(x); a === b`), et tout rendu
  * reçu par une liaison locale ou un paramètre — la reconnaissance ne suit aucun flot.
  * @param {{ nom: string, fonctions: Readonly<Record<string, readonly string[]>> }} p
- * @returns {import('./canonUnique.mjs').Construction & { indice: (texte: string) => boolean }}
+ * @returns {import('./sondeDeVie.mjs').Construction & { indice: (texte: string) => boolean }}
  */
 export function comparaisonDAppel({ nom, fonctions }) {
   const noms = Object.values(fonctions).flat();
   /** @param {ts.Expression | undefined} e @param {ts.SourceFile} sf
-   * @param {import('./canonUnique.mjs').ContexteImports} contexte @returns {string | null} */
+   * @param {import('./liaisonsDuProgramme.mjs').ContexteImports} contexte @returns {string | null} */
   const appele = (e, sf, contexte) => {
     const x = e && sansEnveloppe(e);
     return x && ts.isCallExpression(x) ? estAppelDeclare(x, sf, fonctions, contexte) : null;

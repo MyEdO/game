@@ -1,8 +1,9 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { buildScene } from './mapSpec';
 import { scenario as zonesPiecesScenario } from '../scenes/test-scenarios/zones-pieces';
-import { reachableCells, unreachableDescriptiveZones, reachedFloors } from './mapQC';
+import { reachableCells, unreachableDescriptiveZones } from './mapQC';
 import { walkNeighbors, type Pt } from './monde/path';
 import { startOf, type Scene } from './monde/scene';
 import { GALERIE_DU_RELAIS, POTAGER_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
@@ -38,7 +39,7 @@ describe('mapQC — harnais QC de cartes (#778)', () => {
     });
     const start = startOf(scene);
     expect(start).toEqual({ x: 0, y: 1 });
-    const floors = reachedFloors(scene, start!);
+    const floors = new Set([...reachableCells(scene, start!, catalogueDuProcessus())].map((k) => Number(k.split(',')[2])));
     expect(floors.has(0)).toBe(true);
     expect(floors.has(1)).toBe(true);
     expect(unreachableDescriptiveZones(scene, start!)).toEqual([]);

@@ -13,16 +13,18 @@ import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { openAttackCascade } from '../../noyau/combat/attaque';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDeDefense } from '../../noyau/fenetreDeDefense';
 import { fenetreDuSoin } from '../../noyau/soin';
-import { etatInitialDuJeu, initialNet, type BattleState, type Jeu, type NetState } from '../../noyau/etat';
+import { initialNet, type Jeu, type NetState } from '../../noyau/etat';
+import { type BattleState } from '../../noyau/etatDeBataille';
 import type { Combatant, Weapon } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
 import { fixtureText } from '../../i18n/fixtureText';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -31,9 +33,9 @@ const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
      weapons: [rapiere], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }));
 const rapiere: Weapon = { name: 'Rapière', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ra', qualities: [{ id: 'rapide' }] } as unknown as Weapon;
 
 /** La fenêtre sans ce qui juge le siège qui la lit : les refus. */

@@ -12,8 +12,8 @@ import {
 import { combatConditionCtx } from './flowEval';
 import { inexplique } from '../cascade.testkit';
 import { EMPTY_FLOW } from '../../engine/flowCore';
-import { rollStep } from '../rollSeam';
-import { combatTestPenalty } from '../../engine/conditions';
+import { rollStep } from '../jetMonte';
+import { combatTestPenalty } from '../../engine/porteeDUnTest';
 import { testValue, rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { clampTarget, evaluateTest, rollTest, cibleDuTest, DIFFICULTY_LADDER, poserLaLectureDuPorteur } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
@@ -23,11 +23,11 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * LIGNE des étapes produites par le canal `testDeclenche` (#1153 L3) — les quatre producteurs de ce
- * module montent leur ligne par le MONTEUR CANONIQUE (`rollSeam.rollStep`). Deux grandeurs jugées
+ * module montent leur ligne par le MONTEUR CANONIQUE (`jetMonte.rollStep`). Deux grandeurs jugées
  * ensemble, aucune relue du site :
  *  1. la CIBLE, RECALCULÉE ICI depuis les jumelles du moteur — canal COMBAT pour les Tests SIMPLES
  *     (`rawCombatTestBase` + `combatTestPenalty`), convention HORS COMBAT pour les Tests OPPOSÉS
@@ -65,13 +65,13 @@ const CHARS = {
 };
 
 function actor(p: Partial<Combatant> & { id: string }): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     label: p.id, camp: 'groupe', characteristics: { ...CHARS },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
     talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
-  }) as unknown as Combatant;
+  });
 }
 
 /** Les postures d'État de la sonde : sain, États généraux (Sonné, Exténué, Brisé), État restreint à

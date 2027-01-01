@@ -1,7 +1,7 @@
 /**
  * Migration #1897 — `creatures.json › [].spells` passe de `{ id }` à l'id NU.
  *
- * POURQUOI : le champ adopte `refs('spell')` (`src/data/schemas/defs/creatures.ts`), la graphie de
+ * POURQUOI : le champ adopte `refs('spell')` (`src/data/schemas/defs/creatures/creatures.ts`), la graphie de
  * « liste de références » de la grammaire (`src/data/schemas/grammaire/ref.ts › refs`). L'id y est
  * refiné AU PARSE contre `spells.json`. Les ids eux-mêmes ne bougent pas : seule l'ENVELOPPE `{ id }`
  * tombe.

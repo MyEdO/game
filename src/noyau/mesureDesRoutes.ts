@@ -2,10 +2,11 @@
  * LA MESURE DES ROUTES : la longueur du tracé d'une route, à l'échelle de sa carte, et la distance que son trajet en tire.
  * LDB 51 l.178 ; MyEdO/game#5629
  */
+import { arcsDesRoutes, auCadre, distancesDepuis, routesFrom } from './routesDuPlan';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { garanti } from '../lib/garanti';
 import { memoByRef } from './monde/sceneMemo';
-import { arcsDesRoutes, auCadre, cadreDe, distancesDepuis, noeudsDuCadre, routesFrom, type MapRoute, type WorldMap } from './worldMap';
+import { cadreDe, noeudsDuCadre, type MapRoute, type WorldMap } from './worldMap';
 
 /** Les points où passe la route `route` au cadre `cadre` de la carte `carte` (`MapRoute.points`) ; aucun hors du sien (`cadreDe`). PUR. MyEdO/game#5629 */
 export const pointsPosesDeLaRoute = (carte: WorldMap, route: MapRoute, cadre: IdDeRegion | null): NonNullable<MapRoute['points']> =>

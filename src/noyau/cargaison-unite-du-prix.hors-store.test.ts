@@ -1,17 +1,16 @@
 /**
  * Unité du prix de base d'une cargaison, par voie (#3646) : l'offre de l'étal, générée par le geste qui ouvre la
- * halle ou le port, se devise en CO par point d'Enc. MSRC 40 l.89 ; MDG 81 l.128.
+ * halle ou le port, se devise en CO par point d'Enc. MSRC 40 l.87 ; MDG 81 l.128.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import type { CampaignVessel } from './etat';
 import type { WorldMap } from './worldMap';
 import { findCargoById, type CargoDef } from '../engine/cargo';
 import { currentSeason } from '../engine/saisons';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { devisDAchatEnPort } from './portFlow';
 import { composerLeJeu } from '../hote/catalogue';
 import { withBourseMoney } from '../engine/bourse';
@@ -27,6 +26,7 @@ import { marcheEnVue } from './marcheEnVue';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
@@ -84,7 +84,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
 }
 
 describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
-  it('terre : un lot complet de 10 Enc d’un bien à P CO au livre coûte P CO avant Marchandage (MSRC 40 l.89)', () => {
+  it('terre : un lot complet de 10 Enc d’un bien à P CO au livre coûte P CO avant Marchandage (MSRC 40 l.87)', () => {
     const p = partie({
       id: 'm', label: 'Reikland', routes: [],
       places: [{ id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, richesse: 4, market: { produits: ['metal', 'vivres', 'laine-terre'] } }],

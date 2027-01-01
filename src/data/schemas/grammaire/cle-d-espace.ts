@@ -187,12 +187,6 @@ export function cleFiltree(base: string, filtre: FiltreDEspace): string {
   return `${base}?${filtresSimples(filtre).map(graphieDuFiltre).join(JOINT_DES_FILTRES)}`;
 }
 
-/** La clé d'une lecture : l'inverse de `lireCleDEspace`. */
-export function cleDeLaLecture(lue: CleLue): string {
-  const cle = lue.filtre ? cleFiltree(baseDe(lue), lue.filtre) : baseDe(lue);
-  return lue.libelles ? cleDesLibelles(cle, lue.libelles) : cle;
-}
-
 /** Les marqueurs d'un filtre de sous-liste (après `?!`) ou d'union, séparés par `separateur` : chacun non vide, sans `=`. */
 function lireLesMarqueurs(cle: string, liste: string, separateur: string): readonly string[] {
   const marqueurs = liste.split(separateur);
@@ -302,8 +296,7 @@ export function libellesDeCollection(marque: MarqueDeCollection, valeur: unknown
   return [...libelles];
 }
 
-/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. Lue par
- *  `idsDeCollection` et le scan des strates (`scripts/docs/lib/structures-scan.mts`). */
+/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. */
 export function carteDuRecord(marque: Extract<MarqueDeCollection, { forme: 'record' }>, valeur: unknown): unknown {
   return marque.sous === undefined ? valeur : estObjet(valeur) ? valeur[marque.sous] : undefined;
 }

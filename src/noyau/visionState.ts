@@ -5,7 +5,8 @@
  * rendu comme le noyau. L'EXPLORÉ par scène (`explored[sceneId]`, persistant) en est l'union, que la
  * transition du jeu accumule (`transitionDuJeu.ts`, `exploreAvec`).
  */
-import type { Scene, SceneDeLaPartie } from './monde/scene';
+import type { Scene } from './monde/scene';
+import type { SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
 import { Pt } from './monde/path';
@@ -27,14 +28,13 @@ import {
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { lancerDe } from '../engine/dispel';
 import { passiveMods } from '../engine/trauma';
-import { cleDuRegard, type CleDuRegard } from './monde/cleDuRegard';
-import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
-import { capDuGroupe, corpsDuCouple, meneurDuMonde } from './monde/combatants';
+import { corpsDuCouple, meneurDuMonde, capDuGroupe } from './monde/combatants';
 import { losClear, pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { campOf } from '../engine/relations';
 import { blocDuGroupe, campDuGroupe } from './blocs';
 import { opsDuPorteur } from '../engine/trauma';
@@ -44,10 +44,12 @@ import { pointsDuCorps } from './monde/footprint';
 import { zonesEnJeu, type BattleZone, type PartDeZone } from './monde/zones';
 import { tenebresAPercer } from '../engine/perception';
 import type { Combatant } from '../engine/types';
-import type { BattleState, EtatDeJeu, EtatObserve } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { EtatDeJeu, EtatObserve } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
+import { cleDuRegard, type CleDuRegard } from './monde/cleDuRegard';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vuesDeLaScene`. */
@@ -144,12 +146,7 @@ export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   };
 }
 
-/** Triche de recette (`__wfrp.fog`) : révèle TOUTE la carte (brouillard OFF) pour diagnostiquer le RENDU
- *  sans la vision. Drapeau de module (hors state) basculé par le devtool, qui force un re-render. */
-let REVEAL_ALL = false;
-export const setRevealAll = (v: boolean): void => { REVEAL_ALL = v; };
-
-/** Champ de lumière PLAT (plein jour) : le repli pour REVEAL_ALL / `!scene`, où aucune occlusion iso n'a
+/** Champ de lumière PLAT (plein jour) : le repli sans scène, où aucune occlusion iso n'a
  *  de sens mais un consommateur attend un `LightField` valide. */
 const FLAT_LIGHT = Object.freeze({ at: () => 1, ambient: 1 }); // #2097
 
@@ -192,7 +189,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: PointVu, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
-  const seesInDark = porteurs.some((c) => traitSeesInDark(c.traits, cat));
+  const seesInDark = porteurs.some((c) => traitSeesInDark(c, cat));
   let porteeM = 0;
   let extensionM = 0;
   for (const c of porteurs) {
@@ -309,18 +306,6 @@ function vueDesRegards(scene: Scene, entrees: EntreesDeLaVue, regards: readonly 
   return reunirLesVues(vues, siens);
 }
 
-/** Toutes les cases construites (tous les étages) — repli REVEAL_ALL (recette : brouillard OFF).
- *  Mémoïsé par IDENTITÉ de `scene` (`memoByRef`, patron unique) : ne lit que `dimensions`/`layers`,
- *  dont toute mutation renvoie une NOUVELLE réf de scène. L'identité STABLE du Set compte autant que
- *  son contenu — c'est elle que les memos du rendu (`buildFloors`/`buildWalls`… via `visible`)
- *  observent : réallouer un Set identique à chaque pas leur fait reprojeter toute la carte. */
-const allTiles = memoByRef((scene: Scene): Set<string> => {
-  const all = new Set<string>();
-  const { w, h } = scene.dimensions;
-  for (const lvl of scene.layers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) all.add(`${x},${y},${lvl.z}`);
-  return all;
-});
-
 /** Ensemble des cases (`"x,y,z"`) où le groupe voit actuellement un corps à `altitude`, le sol d'office : union des alliés vivants en
  *  combat, sinon depuis la position du groupe en exploration. PUR (dérivé de l'état). */
 export function computeStateVisible(s: VisionInput, altitude?: number): Set<string> {
@@ -329,7 +314,7 @@ export function computeStateVisible(s: VisionInput, altitude?: number): Set<stri
 
 type VueEtLumiere = { visible: Set<string>; light: LightField };
 
-/** Les vues d'une scène, une par altitude des corps cherchés, mémoïsées sur les entrées de `VisionInput` et le drapeau `REVEAL_ALL` : la transition du
+/** Les vues d'une scène, une par altitude des corps cherchés, mémoïsées sur les entrées de `VisionInput` : la transition du
  *  jeu et le rendu lisent le MÊME calcul. */
 const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
@@ -339,14 +324,13 @@ const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 const vuesDesEntrees = memoByRefDeps<CleDuRegard, Map<number, VueEtLumiere>>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
- *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
- *  `!scene` retournent un champ PLAT (plein jour) valide pour ne jamais casser le consommateur. */
+ *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols) ; sans scène,
+ *  un champ PLAT (plein jour). */
 export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEtLumiere {
   const scene = s.scene;
   if (!scene) return { visible: new Set(), light: FLAT_LIGHT };
   const cat = s.catalogue ?? catalogueDuProcessus();
   const calculer = (): VueEtLumiere => {
-    if (REVEAL_ALL) return { visible: allTiles(scene), light: FLAT_LIGHT };
     const entrees = entreesDeLaVue(s, cat);
     const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
@@ -358,7 +342,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     vues.set(vise, vue);
     return vue;
   };
-  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, s.facing, cat, REVEAL_ALL], () => new Map());
+  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, s.facing, cat], () => new Map());
   const vue = vues.get(altitude) ?? calculer();
   vues.set(altitude, vue);
   return vue;

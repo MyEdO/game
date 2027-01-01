@@ -13,6 +13,7 @@ import {
   repondre, sous, suivre, tomber,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(resetDesFixes);
@@ -28,12 +29,12 @@ const tient = (objet: string) => get().party.some((h) => h.items?.some((i) => i.
 /** Le groupe sous la plaque, une bourse en poche. */
 function enBas(flags: Record<string, true> = {}): void {
   lancer(duo(), EGOUTS, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 /** Le groupe devant l’auberge, la nuit finie sous terre. */
 function dehors(flags: Record<string, true> = {}): void {
   lancer(duo(), RUE, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-sorti': true, [marqueDuDeclencheur('edo-ch5-arrivee')]: true, ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 /** Pose le groupe en (x, y), chaque dé du meneur à la valeur que `des` donne à son nom, à 1 sans elle. */
 function pasTire(x: number, y: number, des: Record<string, number>): void {

@@ -9,6 +9,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { resolution, si } from '../engine/resolution.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { faitsDe } from '../engine/faits';
@@ -32,23 +33,21 @@ const forme = (id: string, objet: string) => ({ id, type: 'artefacts', label: id
 const rune = (id: string, artefact: string, champs: object, repetable = false) => ({
   id, type: 'qualities', label: id, desc: id, polarite: 'atout', subType: 'arme', source, capabilities: { objetMagique: true, ...(repetable ? { repetable: true } : {}) }, artefacts: [artefact], rune: champs,
 });
+/** Une rune sans défaut, qu'un défaut caché avancerait. */
+const SANS_DEFAUT = si({ kind: 'ouvrageSansDefaut' }, {
+  kind: 'choix', invite: 'Garder la rune sans défaut ?', options: [
+    { id: 'oui', label: 'Oui' },
+    { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } } },
+  ],
+});
 const DE_LA_SUITE = catalogueAvec({
   'trappings.json': [LAME, PLASTRON, CAILLOU].map(possession),
   'artefacts.json': [forme('forme-de-lame', LAME), forme('forme-de-plates', PLASTRON)],
   'qualities.json': [rune(SIMPLE, 'forme-de-lame', { dr: 10 }, true), rune(REINE, 'forme-de-lame', { dr: 20, majeure: true }), rune(DE_PLATES, 'forme-de-plates', { dr: 12 }), rune(INCONNUE, 'forme-de-lame', { dr: 8 })],
   'activities.json': [{
     id: GRAVER, type: 'activities', label: 'Graver', icon: 'objet/divers', contexts: ['interlude'], source, desc: 'Activité de fixture.',
-    test: { skill: { id: GRAVURE }, difficulty: 'intermediaire' },
     ouvrage: { cote: 'rune', difficulties: { ordinaire: 'intermediaire', majeure: 'difficile' }, outilsDe: { id: 'metier', spec: 'forgeron' } },
-    issues: [{ consequence: {
-      kind: 'si', condition: { kind: 'ouvrageSansDefaut' },
-      alors: {
-        kind: 'choix', invite: 'Garder la rune sans défaut ?', options: [
-          { id: 'oui', label: 'Oui' },
-          { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } } },
-        ],
-      },
-    } }],
+    resolution: resolution({ skill: { id: GRAVURE }, difficulty: 'intermediaire' }, [SANS_DEFAUT], [SANS_DEFAUT]),
   }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 /** Le catalogue de la suite, son Activité avant celles de la base. */

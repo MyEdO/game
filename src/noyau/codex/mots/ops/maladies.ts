@@ -15,7 +15,7 @@ export const MOTS_DES_MALADIES = {
   cureDisease: (o) => t('codex.op.guerisonDeMaladie', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's'), parDR: o.countParDR ? ` (${humanizePerSL(o.countParDR)})` : '' }) + (o.saufMagiques ? t('codex.op.guerisonDeMaladie.saufMagiques') : ''),
   reduceDiseaseDays: (o, cat) => t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.jours ?? 1), s: plural(o.dice ?? o.jours ?? 1, '', 's') }),
   preventInfection: () => t('codex.op.preventionDInfection'),
-  convalescenceAbregee: (o) => t('codex.op.convalescenceAbregee', { lesion: o.lesions.map((l) => libelleDeValeur(lesionEnConvalescenceSchema, l)).join(t('codex.ou')), n: o.jours }),
+  convalescenceAbregee: (o) => t('codex.op.convalescenceAbregee', { s: plural(o.jours, '', 's'), lesion: o.lesions.map((l) => libelleDeValeur(lesionEnConvalescenceSchema, l)).join(t('codex.ou')), n: o.jours }),
   guerisonDuJour: (o, cat) => [
     ...(o.difficulty ? [t('codex.op.guerisonDuJour.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })] : []),
     ...(o.repos ? [t('codex.op.guerisonDuJour.repos')] : []),

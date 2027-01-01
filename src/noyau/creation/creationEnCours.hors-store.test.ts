@@ -14,8 +14,8 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDuChoix } from '../choixDeFenetre';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
+import { apresLeGeste, type GesteDuBrouillon } from './pagesDeLaCreation';
 import {
-  apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
   gestesOfferts,
@@ -23,38 +23,23 @@ import {
   porteurDuBrouillon,
   refusDeLaPage,
   rubriquesDeLaPage,
-  type GesteDuBrouillon,
 } from './vueDeLaCreation';
 import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
 import { brouillonComplet, engage } from './engagement.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
 import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { avecLeNom, brouillonAuxJets } from './remplir.testkit';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { tableTotale } from '../../lib/tableTotale';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
-import {
-  buildHero,
-  carrieresOffertes,
-  charRollPairs,
-  desDesDotations,
-  draftStatus,
-  draftWealth,
-  especesOffertes,
-  ilManqueUnDe,
-  refusDesJets,
-  speciesTalentRandomDrawn,
-  tiragesDeTalentAFaire,
-  withCareer,
-  withSexe,
-  withSpecies,
-  type CreatorDraft,
-} from './brouillon';
+import { buildHero, refusDesJets, withSexe } from './choixDuBrouillon';
+import { carrieresOffertes, especesOffertes, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
+import { charRollPairs, desDesDotations, draftStatus, draftWealth, ilManqueUnDe, speciesTalentRandomDrawn, tiragesDeTalentAFaire } from './brouillon';
 import { engagement } from './engagement';
 import { rosterExport, rosterImport } from '../persistance/roster';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -395,22 +380,23 @@ describe('la création en cours, slot de la partie (#6048)', () => {
   for (const [espece, race, sexe, cas] of [
     ['humains-reiklander', 'humain', 'F', 'prénom et nom'],
     ['nains', 'nain', 'F', 'prénom, parent, suffixe et nom de clan'],
-    ['hauts-elfes', 'haut-elfe', 'M', 'prénom et épithète'],
+    ['hauts-elfes', 'haut-elfe', 'M', 'trois composantes de prénom et épithète'],
     ['gnomes', 'gnome', 'M', 'prénom et clan'],
     ['ogres', 'ogre', 'F', 'racine et terminaison'],
   ] as const) {
-    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 06 l.305-329 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281)`, () => {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 06 l.305-363 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281)`, () => {
       setDesFixes(true);
       try {
         const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
-        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
+        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameMiddles, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
         const prenoms = sexe === 'F' ? f : m;
         const parents = [...m, ...f].filter((p) => !p.includes(' '));
         const suffixes = lastNameSuffixes?.[sexe];
-        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
+        const medianes = firstNameMiddles && [...firstNameMiddles, ...firstNameMiddles.map(() => '')];
+        const reservoirs = medianes ? [firstNamePrefixes!, medianes, firstNameSuffixes!, lastNames] : firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
         const nomDe = (rangs: readonly number[]) => {
           const [a, b, c = '', clan] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
-          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
+          return medianes ? `${a}${b}${c} ${clan}` : firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
         };
         for (const rangs of [reservoirs.map(({ length }) => length), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
           const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));
@@ -653,8 +639,9 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     const cat = banc.getState().catalogue;
     const pages = pagesDeCreation(brouillon, cat);
     const bloquante = pages.findIndex((p) => refusDeLaPage(brouillon, p, cat) !== null);
+    const atteignables = new Set(gestesOfferts(brouillon, cat).map((g) => g.cle));
     const [au_dela] = pages.slice(bloquante + 1).filter((p) => p !== 'presentation').flatMap((p) => rubriquesDeLaPage(brouillon, p, undefined, cat))
-      .flatMap((r): { geste: GesteDuBrouillon; refus: RaisonDuRefus | null }[] => (r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [])).filter((o) => o.refus === null);
+      .flatMap((r): { geste: GesteDuBrouillon; refus: RaisonDuRefus | null }[] => (r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [])).filter((o) => o.refus === null && !atteignables.has(cleDuGesteDeCreation(o.geste)));
     expect(au_dela, 'témoin : un geste ouvert à l’écran d’une page au-delà').toBeDefined();
     const cle = cleDuGesteDeCreation(au_dela.geste);
     const refus = refusDuChoix(banc.getState(), 'creation', 'jouer', cle);

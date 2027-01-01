@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { empreinteDeForme, remplacerLaFormeDAvant } from './lib/formeDAvant.mjs';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
-import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TABLES = join(ROOT, 'src/data/tables.json');

@@ -15,20 +15,21 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castCommitZone } from './combat/lancement';
 import { applyCast } from './combat/resolutionDuSort';
 import { zoneCovers } from './monde/zones';
-import { emptyScene } from './monde/scene';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -40,7 +41,7 @@ const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe
 function caster(x: number, y: number, z: number, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');
   h.id = id; h.label = id; h.pos = { x, y, z };
-  h.wounds = blessuresDeBase(99, 99, h);
+  poserLesBlessures(h, blessuresDeBase(99, 99, h));
   const sk = h.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 40);
   else h.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never);
@@ -49,9 +50,9 @@ function caster(x: number, y: number, z: number, id = 'caster'): Combatant {
 }
 
 const foe = (id: string, x: number, y: number, z: number, wounds = 40): Combatant =>
-  (blessuresSurLeProfil({ id, label: id, name: id, camp: 'ennemis', pos: { x, y, z }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y, z }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
 describe('Placement de zone — z-blindness (#798)', () => {
   beforeEach(() => { banc.getState().ensemencerLeTirage(17); });

@@ -11,7 +11,7 @@ import { scenario as operaPlan } from '../test-scenarios/opera-plan';
 import { tileAt, heightAt, isWalkable, wallBetween, type Scene } from '../../noyau/monde/scene';
 import { reachable, walkComponentAt, type Pt } from '../../noyau/monde/path';
 import { effectiveArchitecture } from '../../noyau/sceneEdit/toitures';
-import { unreachableDescriptiveZones, reachedFloors } from '../../noyau/mapQC';
+import { reachableCells, unreachableDescriptiveZones } from '../../noyau/mapQC';
 import { scenePlanDefects } from '../../noyau/planDefects';
 import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
@@ -154,7 +154,7 @@ describe('plan de l’Opéra — géométrie (relief unifié)', () => {
 /**
  * Le théâtre est un CORPS architectural (`MapSpec.architecture`) : sans lui, `buildScene` ne dérive
  * AUCUNE masse (`deriveArchitectureMasses` n'itère que `scene.architecture`) et la loi de dégagement
- * (`clearedSpace`, `noyau/monde/volume/toits.ts`) ne trouve, autour d'un allié posé au rez, ni pièce ni
+ * (`clearedSpace`, `noyau/monde/volume/abris.ts`) ne trouve, autour d'un allié posé au rez, ni pièce ni
  * emprise : elle le déclare à ciel ouvert et ne lève rien — le groupe reste en silhouette sous une
  * couche d'étage qui le coiffe (#1771).
  */
@@ -173,7 +173,8 @@ describe('plan de l’Opéra — corps architectural et loi de dégagement', () 
 
   it('QC de plan : aucune zone descriptive inatteignable, les deux étages habités sont atteints', () => {
     expect(unreachableDescriptiveZones(s, start)).toEqual([]);
-    expect([...reachedFloors(s, start)].sort()).toEqual(expect.arrayContaining([0, 1]));
+    const etages = new Set([...reachableCells(s, start, CAT)].map((k) => Number(k.split(',')[2])));
+    expect([...etages].sort()).toEqual(expect.arrayContaining([0, 1]));
   });
 
   it('TOITURE DÉRIVÉE : les masses coiffent le plancher RÉEL et rien que lui — aucune sur le vide', () => {
@@ -363,7 +364,7 @@ describe('plan de l’Opéra — mobilier posé sur le plan (#1780)', () => {
   it('LUSTRES : chacun est posé dans une pièce NOMMÉE de son niveau, jamais sur un vide de ce niveau', () => {
     // La recette porte la hauteur (patron `applique-murale`) : le lustre se pose au NIVEAU de la pièce
     // qu'il éclaire. Un volume à double hauteur (l'étage `vide` au-dessus) appartient au niveau inférieur.
-    // Sa hauteur contre la dalle ou le toit est tenue par `scenes/decor-sous-plafond.test.ts`.
+    // Sa hauteur contre la dalle ou le toit est tenue par `src/decor-sous-plafond.test.ts`.
     const lustres = scenarioEntities().filter((e) => e.decor?.id === 'lustre-opera');
     expect(lustres.length, 'le plan porte des lustres').toBeGreaterThan(0);
     const malPoses = lustres

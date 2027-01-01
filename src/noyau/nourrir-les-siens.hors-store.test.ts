@@ -24,8 +24,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, avecLaReserve, avecLaRouteFinie } from './compagnies';
 import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
 import { carteEcrite } from './worldMap';
-import { baseHoursPerDay, vivresDuTrajet } from './travelFlow';
-import { creditBourse } from './bourseFlow';
+import { baseHoursPerDay, vivresDuTrajet } from './devisDeTrajet';
+import { verserEnBourse } from './bourse.testkit';
 import { nourrisDuJour } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
 import type { DeferredUpkeepTest } from './entretien/tests';
@@ -36,7 +36,7 @@ import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE } from './tourDeCampagne.testkit';
 import { RANGEES, carteAuSite } from './sites.testkit';
@@ -244,7 +244,7 @@ describe('les vivres du trajet (`vivresDuTrajet`)', () => {
 function voyage(voyageurs: Voyageur[], trajets: string | string[], { depuis = 'camp', mode = 'pied', heures = 6, jours = 1, depart = 8, arrivee = 1 } = {}) {
   const b = banc(voyageurs, { ou: { lieu: depuis }, heures: 0, regles: { 'voyage-heure-de-depart': false } });
   b.setState({ gameTime: MINUTES_PER_DAY + depart * 60, lastUpkeepDay: 1, lastNightDay: 1 });
-  creditBourse(b.getState, b.setState, voyageurs[0].id, { gold: 5, silver: 0, brass: 0 });
+  verserEnBourse(b.getState, b.setState, voyageurs[0].id, { gold: 5, silver: 0, brass: 0 });
   for (const trajet of [trajets].flat()) {
     b.actions.partirEnVoyage(trajet, mode as never, { cadence: 'jourParJour', hoursPerDay: heures } as never);
     for (let i = 0; i < 200 && b.getState().pendingCascade; i++) avanceEtapeCascade(b.getState, (etape, rangee) => (rangee || etape.target != null ? 30 : etape.table || etape.de ? 1 : undefined));

@@ -12,8 +12,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { croissanceDuLieu } from '../engine/croissances';
 import { joursParSemaine } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
-import type { RaisonDuRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 export type TravailDuLieu = EntreeDuDataset<'massBattleTravaux'>;
 

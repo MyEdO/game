@@ -34,7 +34,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 /** Le Miracle de fixture : 1 Blessure Critique guérie, +1 par +2 DR. */
 export const PRIERE: EntreeVivante<SpellData> = {
-  id: 'larmes-de-fixture', type: 'spells', label: 'Larmes de fixture', ecole: 'Invocation', subType: null, cn: null,
+  id: 'larmes-de-fixture', type: 'spells', label: 'Larmes de fixture', cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1, countParDR: { every: 2, amount: 1 } }] } }] },
   source: SOURCE, famille: 'invocation',
@@ -42,7 +42,7 @@ export const PRIERE: EntreeVivante<SpellData> = {
 
 /** Une Bénédiction de fixture : +1 Blessure à la cible touchée. */
 export const BENEDICTION: EntreeVivante<SpellData> = {
-  id: 'benediction-de-fixture', type: 'spells', label: 'Bénédiction de fixture', ecole: 'Béni', subType: null, cn: null,
+  id: 'benediction-de-fixture', type: 'spells', label: 'Bénédiction de fixture', cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
   source: SOURCE, famille: 'beni',

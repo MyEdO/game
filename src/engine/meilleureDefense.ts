@@ -3,20 +3,23 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
 import {
-  defaultParryWeapon,
-  rangedDefenseModes,
   testDuDefenseur,
+} from './combat';
+import { maxBy } from './pick';
+import { rangedOpposeWeapon } from './qualities/dispatch';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import { sommeDesDRComptes } from './tests';
+import type { Combatant, Weapon } from './types';
+import {
+  defaultParryWeapon,
   type ContexteDeDefense,
   type DefenseMode,
   type LignesDeDefense,
   type ModeDeDefenseArmee,
   type SubstitutionJetee,
-} from './combat';
-import { maxBy } from './pick';
-import { rangedOpposeWeapon } from './qualities/dispatch';
-import type { TrappingResolver } from '../data/schemas/trappings.types';
-import { drMoyen, sommeDesDRComptes } from './tests';
-import type { Combatant, Weapon } from './types';
+} from './modeDeCombat';
+import { rangedDefenseModes } from './toucheResolue';
+import { drMoyen } from './probabilitesDeTest';
 
 /** Une défense à juger : son mode, et la Compétence du mode `substituee`. */
 export interface DefenseCandidate<M extends DefenseMode = DefenseMode> { mode: M; sub?: SubstitutionJetee }
@@ -40,7 +43,7 @@ export const armeContreLeTir = (defender: Combatant, cat: Catalogue): Weapon | u
 
 /** Meilleure défense contre un tir, parmi les modes que `rangedDefenseModes` autorise, jugée aux lignes de contexte
  *  `lignes` de l'arme qui s'y oppose (`armeContreLeTir`), rendue l'Esquive fût-elle retenue ; `undefined` : le tir n'est
- *  pas opposé. LDB 13 l.135 ; LDB 62 l.294 ; ZI 44 l.55 */
+ *  pas opposé. LDB 13 l.135 ; LDB 62 l.294 ; ZI 44 l.53 */
 export function bestRangedDefense(
   resolveTrapping: TrappingResolver,
   attacker: Combatant,

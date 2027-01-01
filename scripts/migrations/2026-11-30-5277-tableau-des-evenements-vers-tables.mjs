@@ -1,6 +1,6 @@
 /**
  * Migration #5277 lot L2a — le Tableau des Événements (LDB 22) rejoint la famille canonique des tables d'effets
- * (`src/data/tables.json`, schéma `src/data/schemas/defs/tables.ts`) : `src/data/interludeEvents.json` disparaît.
+ * (`src/data/tables.json`, schéma `src/data/schemas/defs/regles/tables.ts`) : `src/data/interludeEvents.json` disparaît.
  *
  * Chaque rangée garde son `id` stable, sa fourchette et son `label` ; sa prose recopiée (`desc`) cède la place à
  * l'adresse du passage au livre (`descRef`, section de la rangée dans `Source/…/22 - Evenements.md`), et son
@@ -14,7 +14,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
-import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));

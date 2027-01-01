@@ -11,25 +11,25 @@ import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from '../../noyau/monde/ai';
 import type { EnemyTurnInput } from '../../noyau/monde/ai/contrat';
 import { creatureToCombatant } from '../../noyau/monde/spawn';
-import { emptyScene } from '../../noyau/monde/scene';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { scenario } from './17-metamorphose-ulric';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
+import { emptyScene } from '../../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 const scene = emptyScene('scene-test', 16, 16);
-const hero = (): Combatant => (blessuresSurLeProfil({
-  id: 'h', name: 'h', camp: 'groupe', pos: { x: 6, y: 5 },
+const hero = (): Combatant => (combattantDeTest({
+  id: 'h', label: 'h', camp: 'groupe', pos: { x: 6, y: 5 },
   characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 30, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  skills: [], talents: [], movement: 4, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
-}) as unknown as Combatant);
+  skills: [], talents: [], movement: 4, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
+}));
 const inputFor = (e: Combatant, manoeuvresSurSoiOffertes: readonly string[]): EnemyTurnInput =>
   ({ enemy: e, heroes: [hero()], scene, env: { blocked: new Set(['6,5']) }, movement: e.movement ?? 4, manoeuvresSurSoiOffertes, spells: [] });
 

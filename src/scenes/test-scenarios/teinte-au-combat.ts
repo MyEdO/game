@@ -9,6 +9,7 @@ import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /**
  * TEINTE ET ARMURE AU COMBAT (#3456) — le corps d'un combattant porte, posées au combat, la teinte de son arme et les
@@ -46,7 +47,7 @@ function lameAethyrique(idNeuf: FabriqueDId): Combatant {
     it.equipped = true;
     return it;
   };
-  h.items = [{ ...itemFromTrappingById('arme-simple', idNeuf)!, teinte: TEINTE }, porte('brassards')];
+  poserLInventaire(h, [{ ...itemFromTrappingById('arme-simple', idNeuf)!, teinte: TEINTE }, porte('brassards')]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);

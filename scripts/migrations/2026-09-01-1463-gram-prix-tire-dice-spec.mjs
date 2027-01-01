@@ -7,7 +7,7 @@
  * (`Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md` l.429 : « | Vin | 3d10 | 3d10 | 3d10 |
  * 3d10 | », l.436 : « Notez le prix du Vin quand il est acheté. »). La donnée le portait en CHAÎNE, lue
  * par `rollExpr` — le dé du projet est le `DiceSpec` de `src/engine/dice.ts` (`prixTireSchema`,
- * `src/data/schemas/grammaire/valeurs.ts`), jamais une expression.
+ * `src/data/schemas/grammaire/`), jamais une expression.
  *
  * FORME ASSERTÉE SUR LE RÉSULTAT : tout prix tiré au dé du document final est un site nommé, à son dé
  * nommé (`{n:3, sides:10}` pour le Vin) ; tout écart est un ARRÊT (exit 1). L’absence du

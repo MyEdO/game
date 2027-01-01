@@ -8,7 +8,7 @@
  * sont les réglages de la fenêtre (`OUVERTS_DU_CHOIX`). Prix en `Money`, ids de cargaison. Lecteur PUR, lu par la
  * projection des hôtes (`hote/projection.ts`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
@@ -146,10 +146,10 @@ export function marcheSousLaSequence(s: Jeu, cat: Catalogue = catalogueDuProcess
   const cle = s.port ? 'port' as const : s.landMarket ? 'marcheDeTerre' as const : null;
   if (!pc || !cle) return null;
   const { cargoId, offreId = cargoId, want, porteurId, lotId } = pc.participants[pc.cursor]?.meta ?? {};
-  const achat = typeof offreId === 'string' && typeof want === 'number'
-    ? { offre: offreId, porteur: String(porteurId ?? ''), enc: want } : undefined;
+  const achat = offreId !== undefined && want !== undefined
+    ? { offre: offreId, porteur: porteurId ?? '', enc: want } : undefined;
   const compose = !achat ? s : s.port ? { ...s, port: { ...s.port, achat } } : { ...s, landMarket: s.landMarket && { ...s.landMarket, achat } };
-  return { cle, marche: marcheOuvert(compose, cle, cat), objet: typeof lotId === 'string' ? { lot: lotId } : typeof offreId === 'string' ? { offre: offreId } : null };
+  return { cle, marche: marcheOuvert(compose, cle, cat), objet: lotId !== undefined ? { lot: lotId } : offreId !== undefined ? { offre: offreId } : null };
 }
 
 /** Le marché de cargaison ouvert `cle`. PUR. */

@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
 import { porteesDuSaut } from '../engine/movement';
 import { setEngaged } from '../engine/engagement';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;

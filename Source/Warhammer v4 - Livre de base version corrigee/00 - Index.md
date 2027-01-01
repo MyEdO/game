@@ -56,8 +56,8 @@
 - [54 - La politique](<54 - La politique.md>) — p.278-279
 - [55 - Colonies](<55 - Colonies.md>) — p.279-288
 - [56 - Sites anciens et ruines terrifiantes](<56 - Sites anciens et ruines terrifiantes.md>) — p.288-289
-- [57 - La monnaie](<57 - La monnaie.md>) — p.290-291
-- [58 - Guide de l'equipement](<58 - Guide de l'equipement.md>) — p.290
+- [57 - Guide de l'equipement](<57 - Guide de l'equipement.md>) — p.290
+- [58 - La monnaie](<58 - La monnaie.md>) — p.290-291
 - [59 - Faire son marche](<59 - Faire son marche.md>) — p.292-293
 - [60 - Fabrication](<60 - Fabrication.md>) — p.293-294
 - [61 - Encombrement](<61 - Encombrement.md>) — p.295
@@ -79,8 +79,8 @@
 - [77 - Les populations du Reikland](<77 - Les populations du Reikland.md>) — p.313-316
 - [78 - Les Betes du Reikland](<78 - Les Betes du Reikland.md>) — p.316-319
 - [79 - Les betes monstrueuses du Reikland](<79 - Les betes monstrueuses du Reikland.md>) — p.319-326
-- [80 - Les hordes de peaux-vertes](<80 - Les hordes de peaux-vertes.md>) — p.327-328
-- [81 - Vouivre](<81 - Vouivre.md>) — p.327
+- [80 - Vouivre](<80 - Vouivre.md>) — p.327
+- [81 - Les hordes de peaux-vertes](<81 - Les hordes de peaux-vertes.md>) — p.327-328
 - [82 - Les morts sans repos](<82 - Les morts sans repos.md>) — p.329-333
 - [83 - Esclaves des Tenebres](<83 - Esclaves des Tenebres.md>) — p.333-335
 - [84 - Guerrier du Chaos](<84 - Guerrier du Chaos.md>) — p.336-339

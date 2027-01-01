@@ -7,8 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -27,11 +26,13 @@ import { marquesDuCombattant } from './marquesDesEtats';
 import { moveEnv } from './monde/combatGeometry';
 import { lineOfSightCover } from './monde/lineOfSight';
 import { reachable } from './monde/path';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { mountMovement } from './mount';
 import { refusDeCourse } from './refusDuTour';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { testScene } from '../scenes/test-fixture';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { emptyScene } from './monde/sceneNeuve';
+import { testScene } from '../scenes/scene.testkit';
 
 const COEURS = ['4e', '5e'] as const satisfies readonly Coeur[];
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
@@ -59,10 +60,10 @@ const VOL = { traits: [{ id: 'vol-de-fixture', value: 20 }] };
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 20, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
-const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
-}) as unknown as Combatant);
+});
 /** Une plaine de 2 m par case, coupée d'un mur plein en colonne `mur`, ou d'un autre `terrain`. */
 function plaine(mur?: number, terrain: 'mur' | 'eau' = 'mur'): Scene {
   const s = emptyScene('plaine', 40, 21);
@@ -230,7 +231,7 @@ describe.each(COEURS)('Le Vol, au cœur %s (LDB 85 l.433-439 ; CRB 115 l.108-110
   });
   it('l’IA volante joue son tour et reste en l’air face à un archer, se pose sinon', () => {
     for (const [weapons, altitude] of [[[ARC], EN_L_AIR], [[EPEE], undefined]] as const) {
-      const c = champ(coeur, [C('ennemis', 'e', 5, VOL), C('groupe', 'h', 30, { aiControlled: true, weapons })], plaine(8));
+      const c = champ(coeur, [C('ennemis', 'e', 5, VOL), C('groupe', 'h', 30, { aiControlled: true, weapons: [...weapons] })], plaine(8));
       tourDeLIA(c, 'e');
       expect(c.ici('e').pos!.x).toBeGreaterThan(8);
       expect(c.ici('e').altitude).toBe(altitude);

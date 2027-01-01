@@ -10,9 +10,9 @@
  * le clic de sa case (`cliquerLaCase`), comme un saut. En combat, le mobile du tour joue les dénivelés que borde sa case
  * (`gestesDuMobileDuTour`), et les portes qu'il touche.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { positionDuGroupe } from './compagnies';
-import { refusDOuvrirLaCarte } from './travelFlow';
+import { refusDOuvrirLaCarte } from './avanceeDuTrajet';
 import { aretesUtilisables, caseOpposee, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import {
@@ -31,7 +31,7 @@ import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe, solsDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
-import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/scene';
+import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/escalade';
 import { computeStateVisible } from './visionState';
 import { entiteConnue } from './visionDuGroupe';
 import { flowEffects } from '../engine/flowCore';

@@ -1,13 +1,14 @@
 /**
  * Le verdict d'un BRASSAGE de potion en interlude : la voie, le laboratoire, la recette, les ingrédients et le temps. VDM 75 l.234-284
  */
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import { competencesApprises } from '../../engine/apprentissage';
+import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import type { VoieDeBrassage } from '../../data/schemas/grammaire/fabrication';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import type { ActivityDef, VoieDActivite } from '../../engine/activities';
-import { competencesApprises } from '../../engine/activities';
 import {
   activitesDuBrassage,
   brassageDe,
@@ -24,7 +25,6 @@ import { objetsAuMonde } from '../../engine/capabilities';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { concoctionsDe, talentViseLOuvrage } from '../../engine/combatFeatures/dispatch';
 import { enEtatDeServir } from '../../engine/items/etat';
-import type { RaisonDuRefus } from '../../engine/journal';
 import { fromBrass } from '../../engine/money';
 import { nomDe } from '../../engine/nom';
 import type { Combatant, LigneDeDR } from '../../engine/types';

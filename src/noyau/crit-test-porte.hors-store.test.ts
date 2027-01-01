@@ -2,27 +2,31 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCriticalToTarget } from './combat/critique';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { resolveCritique } from '../engine/critical';
 import { testValue } from '../engine/skills';
-import { stacks, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { seedBattleRng } from './battleRng';
-import { resolveStake } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -44,10 +48,10 @@ const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 40, force: 35, endu
 const POINGS = { label: 'Poings', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 
 const mk = (id: string, camp: 'groupe' | 'ennemis'): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], items: [], advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, bodyShape: 'humanoide',
-     traumas: [], critEntriesSuffered: [] }) as unknown as Combatant);
+     traumas: [], critEntriesSuffered: [] }));
 
 /** Combat MINIMAL avec un héros TENU par le siège local — la cadence manuelle est la condition de
  *  surfaçage (`surfaceOf`), rien d'autre. */
@@ -90,7 +94,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     expect(st!.result, 'l’étape est OUVERTE : aucun dé n’est encore tombé').toBeFalsy();
 
     // L'enjeu descend à la RANGÉE tirée (fiche « Nez cassé »), jamais au chapitre des Critiques.
-    const enjeu = resolveStake(st!.stake!);
+    const enjeu = resolveStake(st!.stake!, catalogueDuProcessus());
     expect(enjeu.rule).toEqual({ category: 'criticalsTete', id: 'nez-casse' });
 
     // L'effet IMMÉDIAT de la rangée, lui, est déjà appliqué (LDB 18 l.72 : « Gagnez 2 États Hémorragique »).
@@ -185,7 +189,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     expect(st, 'le déclencheur de séquelle n’a poussé aucune fenêtre').toBeTruthy();
     expect(st!.actorId).toBe('h');
     expect(st!.difficulty).toBe('accessible'); // LDB 18 l.74 : « Test de Résistance Accessible (+20) »
-    expect(resolveStake(st!.stake!).rule).toEqual({ category: 'criticalsTete', id: 'commotion-cerebrale' });
+    expect(resolveStake(st!.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'criticalsTete', id: 'commotion-cerebrale' });
   });
 });
 
@@ -199,7 +203,7 @@ function attendreLeTestDe(entryId: string): CascadeStep {
   for (let i = 0; i < 10; i++) {
     const etape = etapeCourante();
     if (!etape) break;
-    if (etape.kind === 'testDeclenche' && etape.stake && resolveStake(etape.stake).rule?.id === entryId) return etape;
+    if (etape.kind === 'testDeclenche' && etape.stake && resolveStake(etape.stake, catalogueDuProcessus()).rule?.id === entryId) return etape;
     avanceEtapeCascade(banc.getState);
   }
   throw new Error(`Aucun Test de la rangée « ${entryId} » dans la cascade.`);
@@ -277,11 +281,11 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     seedBattleRng(1);
     const hero = mk('h', 'groupe');
     const enemy = mk('e', 'ennemis');
-    enemy.wounds.current = 2;
+    poserLesBlessures(enemy, { ...enemy.wounds, current: 2 });
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { suite: { passe: PASSE }, critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => expect.objectContaining({ localisation: 'brasG', rangee: crit.critique.rangee }).asymmetricMatch(e.text));
@@ -314,13 +318,13 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
-    expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
+    expect(resolveStake(gate.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
     expect(porteur().amputationsDues).toBeUndefined();
     expect(banc.getState().pendingCascade!.combatEndBoundary?.groupe).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);
     expect(draineEtapes(banc.getState).filter((s) => s.kind === 'testDeclenche' && s.stake
-      && resolveStake(s.stake).rule?.id === 'coupure-a-l-orteil')).toEqual([]);
+      && resolveStake(s.stake, catalogueDuProcessus()).rule?.id === 'coupure-a-l-orteil')).toEqual([]);
     expect(orteilsPerdus()).toEqual([]);
     expect(plaies()).toEqual([]);
     expect(stacks(porteur(), 'a-terre')).toBe(0);

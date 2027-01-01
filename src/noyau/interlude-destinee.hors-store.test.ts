@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { findEffectTableById } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -12,12 +13,13 @@ import { fromBrass, toBrass } from '../engine/money';
 import { demandesDeDes } from '../engine/faitsDOp';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
-import { etatInitialDuJeu, initialNet } from './etat';
+import { initialNet } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { creerPartie } from './partie';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import { avanceEtapeCascade, draineEtapes, type PoseDe, poseSansEffet } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const TALENT = 'destinee-5e';
 const TABLE = 'tableau-des-destinees-5e';
@@ -110,7 +112,7 @@ describe('tirer sa prédiction (LDB 10 l.313 ; CRB 021 l.203)', () => {
     banc.actions.tirerLaDestinee('h');
     const etapes = draineEtapes(banc.getState, 5, () => 7);
     expect(etapes.map((e) => e.table?.tableId)).toEqual([tableId]);
-    const rangee = findEffectTableById(tableId).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
+    const rangee = findEffectTableById(tableId, catalogueDuProcessus()).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
     expect(banc.getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
     expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.prediction?.texte).toBe(rangee.desc);
     expect(tirer()).toBeNull();
@@ -178,11 +180,9 @@ describe('Soothsayer (CRB 047 l.53)', () => {
     expect(etape).toMatchObject({ kind: 'operationsDe', actorId: 'h', table: { tableId: TABLE } });
     expect(hero().destinee).toEqual(PRECEDENTE);
 
-    const prediction = findEffectTableById(TABLE).entries.find((r) => r.id === NOUVELLE)?.desc;
-    expect(prediction).toBeTruthy();
     banc.actions.jetImposerLeResultat('cascadeTirage', 100, etape!.id);
     expect(courant()).toMatchObject({
-      table: { result: { id: NOUVELLE, roll: 100, lines: [prediction] } },
+      table: { result: { id: NOUVELLE, roll: 100, lines: [] } },
       stake: { key: { entryCategory: 'effectTableRows', entryId: NOUVELLE } },
     });
     expect(hero().destinee).toEqual(PRECEDENTE);

@@ -1,6 +1,6 @@
 /**
  * Migration #1669 T2 — une table à fourchettes porte ses rangées sous `entries` et son dé de tirage
- * sous `die` (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`).
+ * sous `die` (`deDeTirageSchema`, `src/data/schemas/grammaire/`).
  *
  *   `mutationTables.json`   `[].ranges`           → `[].entries`, `die` posé juste avant
  *   `weather.json`          `.seasons[].ranges`   → `.seasons[].entries`, `die` posé juste avant

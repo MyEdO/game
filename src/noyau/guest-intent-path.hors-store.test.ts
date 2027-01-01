@@ -16,22 +16,22 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { initialNet } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant, Weapon } from '../engine/types';
 import { createHero } from '../engine/character';
 import { draineCascade } from './cascade.testkit';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, estVerbeDeFenetre, type RollVerb } from './flowVerbs';
-import { emptyScene } from './monde/scene';
-import { refusDAjoutAuGroupe } from './partyFlow';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { refusDAjoutAuGroupe } from './compositionDuGroupe';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { cascadeDuTest, idDuTest } from './testDeScene.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,9 +40,9 @@ const NET0 = initialNet();
 const chars = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, talents: { talentId: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents,
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: talents.map((x) => ({ times: 1, ...x })),
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18), resolve: 2, fortune: 2,
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 
 /** Arène coop : `h2` (héros du siège 1, Battement en poche) engagé avec `e1`, et c'est SON tour. */
 function setup(net: Record<string, unknown> = {}) {
@@ -293,7 +293,7 @@ describe('#3311 — chaque verbe de jet, joué par un siège, suit la possession
 
   /** L'étape courante de la séquence. */
   const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
-  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 09 l.153), `h1` à l'hôte, `h2` au siège 1 : falaise de
+  /** Chute volontaire du groupe en exploration (LDB 15 l.82 ; EDO 09 l.151), `h1` à l'hôte, `h2` au siège 1 : falaise de
    *  4 m de (2,0) à (2,1). `h1` déclare « tenter » ; la main est à la déclaration de `h2`. */
   function chuteAuxDeuxSieges(): void {
     setup();

@@ -7,8 +7,10 @@ import { schema as schemaDesTalentsAleatoires } from '../../data/schemas/defs/pe
 import { versDisque } from '../../data/schemas/grammaire/prose';
 import { catalogueDuBanc } from '../banc.testkit';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
-import { avecLeJetDuTalent, newDraft, speciesTalentRandomDrawn, tiragesDeTalentAFaire, withSpecies } from './brouillon';
-import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
+import { avecLeJetDuTalent, speciesTalentRandomDrawn, tiragesDeTalentAFaire } from './brouillon';
+import { newDraft, withSpecies } from './tiragesDuBrouillon';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { rubriquesDeLaPage } from './vueDeLaCreation';
 
 describe('la référence à une table de Talents, de l’atelier à la création', () => {
   it('édite la table d’une option, affiche les dés actifs, tire sur la nouvelle table et refuse une référence morte', () => {

@@ -14,7 +14,7 @@ const meteo = (saisons = saisonsDuCalendrierDeFixture([{ min: 1, max: null, temp
   conditions: [{ id: 'beau', label: 'Beau de fixture', icon: 'meteo/beau' }],
   temperatures: [], precipitations: [], visibilites: [], vents: [],
 }) satisfies NonNullable<LivreDeTest['weather.json']>;
-/** Sous les douze mois de fixture de 30 jours, le jour 31 et le mois d'index 12 sont hors calendrier. */
+/** Sous les douze mois de fixture de 30 jours, le jour 31 et un mois inconnu sont hors calendrier. */
 const cat = catalogueDeTest({ 'calendarMonths.json': MOIS_DE_FIXTURE, 'weather.json': meteo() });
 
 describe('le jour du calendrier se juge au calendrier du catalogue, aux deux portes', () => {
@@ -23,8 +23,8 @@ describe('le jour du calendrier se juge au calendrier du catalogue, aux deux por
   });
 
   for (const [debut, champ, motif] of [
-    [{ mois: 12, jour: 1 }, 'mois', /mois d'index 12 n'est pas au calendrier/],
-    [{ mois: 1, jour: 31 }, 'jour', /jour 31 n'est pas un jour de Mois 1/],
+    [{ mois: 'mois-inconnu', jour: 1 }, 'mois', /mois-inconnu/],
+    [{ mois: 'jahrdrung', jour: 31 }, 'jour', /jour 31 n'est pas un jour de Mois jahrdrung/],
   ] as const) {
     it(`le Compendium refuse le début ${debut.jour}/${debut.mois} : ${champ} hors calendrier`, () => {
       const [printemps] = meteo().saisons;

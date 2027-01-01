@@ -5,27 +5,22 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition, refusDAcces, type Condition } from '../engine/flowCore';
+import { refusDAcces, type Condition } from '../engine/flowCore';
 import {
-  croissanceDuLieu,
   effectifsEnPlace,
   amenagementSert,
-  etablissementsBatis,
   marqueDeLaSorte,
   niveauEnVue,
   ravitaillementDuLieu,
   structuresVacantes,
+  croissanceDuLieu,
+  etablissementsBatis,
 } from '../engine/croissances';
 import { garanti } from '../lib/garanti';
-import { humanizeCondition } from './codex/mots/conditions';
-import { finDeLaPeriode } from './interlude/periode';
-import { recitDeLaRuine } from './recitDeRangee';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
-import { dechueDuSiege } from './pretentions';
-import { ravitaillementApporte } from './recoltes';
 import type { Jeu } from './etat';
 import { gardeEnVue } from './gardeEnVue';
 import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
@@ -37,15 +32,21 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import {
   commerceDuLieu,
   lieuDuGroupe,
-  lieuxDeLaVille,
   placeServices,
   richesseDuLieu,
   serviceIcon,
   tailleDuLieu,
-  visiblePlaces,
-  type MapPlace,
   type PlaceService,
+  lieuxDeLaVille,
+  type MapPlace,
 } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
+import { humanizeCondition } from './codex/mots/conditions';
+import { finDeLaPeriode } from './interlude/periode';
+import { recitDeLaRuine } from './recitDeRangee';
+import { dechueDuSiege } from './pretentions';
+import { ravitaillementApporte } from './recoltes';
+import { evalCondition } from '../engine/conditionsDuFlux';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 

@@ -3,16 +3,8 @@ import { EFFET_D_IVRESSE, boire, retirerLIvresse } from '../drunkenness';
 import { slBonus } from '../formule';
 import { blessDiseaseDuration, cureDiseases, maladieABenir } from '../rest';
 import { nomDeSource, sourceDuLot } from '../faits';
-import {
-  aggravateDiseaseSymptom,
-  attenuateDiseaseSymptom,
-  contractDiseaseOnce,
-  grantDiseaseSymptom,
-  muerLaMaladie,
-  prendreLeRemede,
-  revenirParPalier,
-  suspendSymptom,
-} from '../disease';
+import { aggravateDiseaseSymptom, attenuateDiseaseSymptom, contractDiseaseOnce, grantDiseaseSymptom, revenirParPalier, suspendSymptom } from '../disease';
+import { muerLaMaladie, prendreLeRemede } from '../cycleDesMaladies';
 import { exposeeParSaSource, exposerALaMaladie } from '../expositionDeMaladie';
 import { desDeclaresDe } from '../faitsDOp';
 import { abregerLaConvalescence, lesionAAbreger } from '../trauma';
@@ -76,7 +68,7 @@ export const OPS_DES_MALADIES = {
     target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, exposeeParSaSource(o, ctx.caster, cat), ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
   },
   contractDisease: (o, { target, ctx, cat, sortie, subiDeMagie, malSansPrise, absorber }) => {
-    // LDB 20 l.27 ; EDOC 052 l.45, l.75
+    // LDB 20 l.27 ; EDOC 052 l.43, l.73
     const malade = o.parLAuteur ? ctx.caster : target;
     const maladie = o.disease?.id ?? target.diseases?.find((d) => d.phase !== 'sequelle')?.id;
     if (!malade || maladie === undefined) return;
@@ -109,7 +101,7 @@ export const OPS_DES_MALADIES = {
     appliquer(sansDuree(o), duree);
   },
   aggravateSymptom: (o, { target, ctx, sortie, absorber, imbrique, applyOps }) => {
-    // EDOC 052 l.57-61
+    // EDOC 052 l.55-59
     if (aggravateDiseaseSymptom(target, o, sourceDuLot(ctx), sortie) === 'deja' && o.sinon?.length) absorber(applyOps(target, o.sinon, imbrique()));
   },
   attenuateSymptom: (o, { target, ctx, appliquer, absorber, imbrique, applyOps }) => {

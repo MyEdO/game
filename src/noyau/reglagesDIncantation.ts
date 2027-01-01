@@ -6,7 +6,7 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import type { ReglageDu } from './reglagesDuJet';
 import type { IncantationEnCours } from './pendings/incantation';
 import { incantationCourante } from './etapeDIncantation';
@@ -18,12 +18,9 @@ import { choixDuLancement } from '../engine/spellRange';
 import { optionsAdmises } from './combat/flowEval';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import {
-  castInfoIsPrayer,
-  canauxDeFocalisation,
-  incantationCritique,
-  issueDuJetDIncantation,
-} from '../engine/magic';
+import { castInfoIsPrayer } from '../engine/canauxDeMagie';
+import { canauxDeFocalisation } from '../engine/magic';
+import { incantationCritique, issueDuJetDIncantation } from '../engine/testDeMagie';
 import { domainesDuLancement } from '../engine/grimoire';
 import { garanti } from '../lib/garanti';
 import { objetChargeDe } from '../engine/consumables';
@@ -130,7 +127,7 @@ export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: 
   const pc = incantationCourante(s);
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
   const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
-  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? garanti(etape.meta?.sort, etape.id, 'Sort de l’étape') : undefined), cat);
   if (!lanceur || !sort) return [];
   const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : canauxDeFocalisation(lanceur, sort, cat);
   return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));

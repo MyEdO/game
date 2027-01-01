@@ -19,15 +19,17 @@ import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInter
 const TABLE = 'tableau-des-evenements';
 const evenementDuJet = (jet: number) => evenementDe(TABLE, jet);
 import { fortuneMax } from '../engine/talentEffects';
-import { applierDe, rollTableStep, tableStepDef } from './cascade';
+import { applierDe } from './cascade';
+import { rollTableStep, tableStepDef } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
 import { fromBrass, toBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { createHero } from '../engine/character';
 import { bourseOf } from '../engine/bourse';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -56,8 +58,8 @@ function groupe(): Combatant[] {
   banc.setState({ party: [a, b], battle: null, interlude: null, bank: [], pendingOrders: [], journal: [], pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(testScene());
   banc.abandonner();
-  creditBourse(banc.getState, banc.setState, a.id, fromBrass(2000));
-  creditBourse(banc.getState, banc.setState, b.id, fromBrass(2000));
+  verserEnBourse(banc.getState, banc.setState, a.id, fromBrass(2000));
+  verserEnBourse(banc.getState, banc.setState, b.id, fromBrass(2000));
   return banc.getState().party;
 }
 

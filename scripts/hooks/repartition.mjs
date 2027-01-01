@@ -17,10 +17,10 @@ import { normaliserPatchCodex, resoudreCheminPatchCodex } from '../guards/lib/pa
 import { sousRacineNpm } from '../guards/lib/racineNpm.mjs'
 import { estRepertoire } from '../guards/lib/natureDuChemin.mjs'
 import { canoniser, relatifSousRacine } from '../docs/lib/chemin-mesure.mjs'
-import {
-  NOM_NON_LITTERAL, affectationsDEnvironnement, canauxDesMessages, cibleDeLaCommande, commandeDeLecture, configsGitDeLaCommande, gitSubcommand,
-  nomsDeLaCommande, optionsGitGlobales, segmentsProfonds, versCheminNatif,
-} from '../guards/lib/commandeShell.mjs'
+import { NOM_NON_LITTERAL, affectationsDEnvironnement, segmentsProfonds } from '../guards/lib/commandeShell.mjs'
+import { canauxDesMessages, configsGitDeLaCommande, gitSubcommand, nomsDeLaCommande, optionsGitGlobales } from '../guards/lib/commandeGit.mjs'
+import { cibleDeLaCommande, versCheminNatif } from '../guards/lib/cibleDeCommande.mjs'
+import { commandeDeLecture } from '../guards/lib/commandeDeLecture.mjs'
 
 /** Surface qui lance le hook : Claude Code pose `CLAUDE_PROJECT_DIR` dans l'environnement de ses hooks,
  *  Codex ne le pose jamais. */

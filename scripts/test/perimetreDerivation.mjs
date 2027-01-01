@@ -15,19 +15,18 @@ import {
   liaisonsDe,
   CHEMIN_TSCONFIG,
 } from '../guards/lib/importGraph.mjs'
-import {
-  APPEL_DE_LECTURE,
-  APPEL_D_ACQUISITION,
-  certifierLecture,
-  evaluerLotDuDepot,
-  lectureDeModule,
-  partiesDeRequete,
-  encoderLecture,
-  mesureLecture,
-} from '../guards/lib/racinesBalayees.mjs'
+import { APPEL_DE_LECTURE, lectureDeModule } from '../guards/lib/racines/expressions.mjs'
+import { APPEL_D_ACQUISITION } from '../guards/lib/racinesBalayees.mjs'
+import { certifierLecture, encoderLecture, mesureLecture } from '../guards/lib/racines/encodage.mjs'
+import { evaluerLotDuDepot } from '../guards/lib/racines/lot.mjs'
+import { partiesDeRequete } from '../guards/lib/racines/chemins.mjs'
 import { estDeLaSuiteVitest } from '../guards/lib/racinesDeLaSuite.mjs'
 import { estTestNode } from '../gates/testsParGate.mjs'
-import { baseCommune, ceQuiChange, depotDe, entreesDe, lireEnLot, listerImage, SUIVI, TRAVAIL, TRONC } from '../guards/lib/gitPorte.mjs'
+import { baseCommune } from '../guards/lib/git/histoire.mjs'
+import { ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { entreesDe, lireEnLot, listerImage } from '../guards/lib/git/images.mjs'
+import { SUIVI, TRAVAIL, TRONC } from '../guards/lib/git/reperes.mjs'
 import { ancetresDe, LECTURES_DES_DEPENDANCES } from '../git-hooks/selection-des-derives.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
 import { memosDe, PAQUETS_VERSIONNANTS, texteSiPresent } from '../guards/lib/memosDAnalyse.mjs'

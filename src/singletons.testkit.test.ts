@@ -1,6 +1,8 @@
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
+import { entreeDe } from './data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { rule, setRule, ruleDef } from './engine/policy';
+import { rule, setRule } from './engine/policy';
 import { DES_FIXES_DEFAULT, desFixes, setDesFixes } from './engine/fixedDie';
 import { CADENCE_DEFAULT, cadence, setCadence } from './engine/cadence';
 import { TAVERN_FAST_RULE } from './engine/tavernGame';
@@ -14,11 +16,11 @@ import { remettreLesSingletons } from './singletons.testkit';
  */
 describe('remise à zéro des singletons de module', () => {
   it('rend la règle, la cadence et les Dés fixés à leur départ', () => {
-    setRule(TAVERN_FAST_RULE, !ruleDef(TAVERN_FAST_RULE)!.default);
+    setRule(TAVERN_FAST_RULE, !entreeDe('reglesOptionnelles', TAVERN_FAST_RULE, catalogueDuProcessus())!.default);
     setDesFixes(!DES_FIXES_DEFAULT);
     setCadence('auto');
     remettreLesSingletons();
-    expect(rule(TAVERN_FAST_RULE)).toBe(ruleDef(TAVERN_FAST_RULE)!.default);
+    expect(rule(TAVERN_FAST_RULE)).toBe(entreeDe('reglesOptionnelles', TAVERN_FAST_RULE, catalogueDuProcessus())!.default);
     expect(desFixes()).toBe(DES_FIXES_DEFAULT);
     expect(cadence()).toBe(CADENCE_DEFAULT);
   });

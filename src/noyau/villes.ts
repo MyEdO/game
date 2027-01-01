@@ -3,7 +3,8 @@
  * ses délibérations ouvertes, une affaire du catalogue ou l'élection à un siège, avec la position de chaque voix. SEUL écrivain de
  * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 74 l.9-16 ; EDOC 027 l.5-7
  */
-import type { DeliberationEnCours, EtatDeVille, Jeu } from './etat';
+import type { DeliberationEnCours, EtatDeVille } from './etatDesCompagnies';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';

@@ -6,9 +6,10 @@
  *     (CI `schema-contract`, `validerMutation` du Compendium) ; la météo que tire une saison est une
  *     `ref('weatherCondition')`, qu'une condition supprimée laisse morte au parse.
  *  2. CANAL — éditer le `label` d'une condition au Codex se voit à la PORTE (`weatherCondition`) ET
- *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `lignesDuCiel`, EDOC 052 l.35). Sans ce
+ *     sur un site RÉEL (la `ModLine` « Météo : … » du canal `lignesDuCiel`, EDOC 052 l.33). Sans ce
  *     second bout, une carte FR pourrait renaître ailleurs sans qu'aucun test ne la voie.
  */
+import { findTableEntry } from '../engine/tables';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +28,7 @@ import {
 import { dailyWaterLitres } from '../engine/navigationAuVent';
 import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 import { t } from '../i18n';
-import { deDuCiel, degreDuCiel, degreTire, ligneDAttaqueDuCiel, lignesDuCiel, rangeesDuCiel } from '../engine/ciel';
+import { deDuCiel, degreDuCiel, ligneDAttaqueDuCiel, lignesDuCiel, rangeesDuCiel } from '../engine/ciel';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const DIR = __dirname;
@@ -77,7 +78,7 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
         ),
       );
       expect(degreDuCiel('temps', 'pluie', catalogueDuProcessus()).label).toBe('Bruine de Reikland');
-      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 052 l.35) sous pluie diluvienne, sur une
+      // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 052 l.33) sous pluie diluvienne, sur une
       // carac physique (`force`) — la ligne porte le libellé de la DONNÉE, pas une carte FR.
       const mods = lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'force' }, catalogueDuProcessus());
       expect(mods).toHaveLength(1);
@@ -106,62 +107,62 @@ describe('table de Météo VERBATIM (EDOC 052 l.5-14)', () => {
   // Plages bornes (max inclus) — lit la table telle que transcrite.
   it('printemps : 01-10 sec, 11-30 beau, 31-90 pluie, 91-95 diluvienne, 96-00 neige', () => {
     const cat = catalogueDuProcessus();
-    expect(degreTire(1, 'printemps', 'temps', cat)).toBe('sec');
-    expect(degreTire(10, 'printemps', 'temps', cat)).toBe('sec');
-    expect(degreTire(11, 'printemps', 'temps', cat)).toBe('beau');
-    expect(degreTire(30, 'printemps', 'temps', cat)).toBe('beau');
-    expect(degreTire(31, 'printemps', 'temps', cat)).toBe('pluie');
-    expect(degreTire(90, 'printemps', 'temps', cat)).toBe('pluie');
-    expect(degreTire(91, 'printemps', 'temps', cat)).toBe('pluie-diluvienne');
-    expect(degreTire(95, 'printemps', 'temps', cat)).toBe('pluie-diluvienne');
-    expect(degreTire(96, 'printemps', 'temps', cat)).toBe('neige');
-    expect(degreTire(100, 'printemps', 'temps', cat)).toBe('neige');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 1).id).toBe('sec');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 10).id).toBe('sec');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 11).id).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 30).id).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 31).id).toBe('pluie');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 90).id).toBe('pluie');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 91).id).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 95).id).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 96).id).toBe('neige');
+    expect(findTableEntry(rangeesDuCiel('printemps', 'temps', cat), 100).id).toBe('neige');
   });
   it('été : pas de neige ni blizzard (01-40 sec, 41-70 beau, 71-95 pluie, 96-00 diluvienne)', () => {
     const cat = catalogueDuProcessus();
-    expect(degreTire(40, 'ete', 'temps', cat)).toBe('sec');
-    expect(degreTire(70, 'ete', 'temps', cat)).toBe('beau');
-    expect(degreTire(95, 'ete', 'temps', cat)).toBe('pluie');
-    expect(degreTire(96, 'ete', 'temps', cat)).toBe('pluie-diluvienne');
-    expect(degreTire(100, 'ete', 'temps', cat)).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('ete', 'temps', cat), 40).id).toBe('sec');
+    expect(findTableEntry(rangeesDuCiel('ete', 'temps', cat), 70).id).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel('ete', 'temps', cat), 95).id).toBe('pluie');
+    expect(findTableEntry(rangeesDuCiel('ete', 'temps', cat), 96).id).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('ete', 'temps', cat), 100).id).toBe('pluie-diluvienne');
     const weathers = rangeesDuCiel('ete', 'temps', cat).map((r) => r.id);
     expect(weathers).not.toContain('neige');
     expect(weathers).not.toContain('blizzard');
   });
   it('automne : 01-30 sec, 31-60 beau, 61-90 pluie, 91-98 diluvienne, 99-00 neige', () => {
     const cat = catalogueDuProcessus();
-    expect(degreTire(30, 'automne', 'temps', cat)).toBe('sec');
-    expect(degreTire(60, 'automne', 'temps', cat)).toBe('beau');
-    expect(degreTire(90, 'automne', 'temps', cat)).toBe('pluie');
-    expect(degreTire(98, 'automne', 'temps', cat)).toBe('pluie-diluvienne');
-    expect(degreTire(99, 'automne', 'temps', cat)).toBe('neige');
-    expect(degreTire(100, 'automne', 'temps', cat)).toBe('neige');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 30).id).toBe('sec');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 60).id).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 90).id).toBe('pluie');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 98).id).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 99).id).toBe('neige');
+    expect(findTableEntry(rangeesDuCiel('automne', 'temps', cat), 100).id).toBe('neige');
   });
   it('hiver : pas de temps sec (01-10 beau, 11-60 pluie, 61-65 diluvienne, 66-90 neige, 91-00 blizzard)', () => {
     const cat = catalogueDuProcessus();
-    expect(degreTire(10, 'hiver', 'temps', cat)).toBe('beau');
-    expect(degreTire(60, 'hiver', 'temps', cat)).toBe('pluie');
-    expect(degreTire(65, 'hiver', 'temps', cat)).toBe('pluie-diluvienne');
-    expect(degreTire(90, 'hiver', 'temps', cat)).toBe('neige');
-    expect(degreTire(91, 'hiver', 'temps', cat)).toBe('blizzard');
-    expect(degreTire(100, 'hiver', 'temps', cat)).toBe('blizzard');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 10).id).toBe('beau');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 60).id).toBe('pluie');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 65).id).toBe('pluie-diluvienne');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 90).id).toBe('neige');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 91).id).toBe('blizzard');
+    expect(findTableEntry(rangeesDuCiel('hiver', 'temps', cat), 100).id).toBe('blizzard');
     expect(rangeesDuCiel('hiver', 'temps', cat).map((r) => r.id)).not.toContain('sec');
   });
   it('une édition de la table se relit pour le même id de saison et le même jet', () => {
     const saison = 'printemps';
     const jet = 50;
     const originale = structuredClone(weather);
-    const avant = degreTire(jet, saison, 'temps');
+    const avant = findTableEntry(rangeesDuCiel(saison, 'temps', catalogueDuProcessus()), jet).id;
     expect(avant).toBe('pluie');
     try {
       setDataset('weather', originale.map((s) =>
         s.id === saison ? { ...s, entries: [{ min: 1, max: null, temps: { id: 'blizzard' } }] } : s,
       ));
-      expect(degreTire(jet, saison, 'temps')).toBe('blizzard');
+      expect(findTableEntry(rangeesDuCiel(saison, 'temps', catalogueDuProcessus()), jet).id).toBe('blizzard');
     } finally {
       setDataset('weather', originale);
     }
-    expect(degreTire(jet, saison, 'temps')).toBe(avant);
+    expect(findTableEntry(rangeesDuCiel(saison, 'temps', catalogueDuProcessus()), jet).id).toBe(avant);
   });
   it('chaque saison couvre son dé EXACTEMENT une fois — aucun trou, aucun chevauchement', () => {
     const cat = catalogueDuProcessus();
@@ -178,7 +179,7 @@ describe('table de Météo VERBATIM (EDOC 052 l.5-14)', () => {
   });
 });
 
-describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 053 l.15/EDOC 052 l.23)', () => {
+describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 053 l.15/EDOC 052 l.21)', () => {
   it('Plein Air : -10 par degré de temps éloigné de Beau temps', () => {
     const wm = activityById('plein-air')!.weatherMod!;
     expect(wm.beau).toBe(0);
@@ -211,7 +212,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'force' }, cat).map((l) => l.value)).toEqual([-10]);
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-tir' }, cat).map((l) => l.value)).toEqual([-10]);
-    // La pluie battante en mêlée : LDB 14 l.68, par les Tests physiques d'EDOC 052 l.35.
+    // La pluie battante en mêlée : LDB 14 l.68, par les Tests physiques d'EDOC 052 l.33.
     expect(lignesDuCiel({ temps: 'pluie-diluvienne' }, { ck: 'capacite-de-combat' }, cat).map((l) => l.value)).toEqual([-10]);
     expect(ligneDAttaqueDuCiel({ temps: 'pluie-diluvienne' }, 'melee', cat), 'le malus de mêlée ne se compte qu’une fois').toBeNull();
     // I / FM / Soc ne sont PAS physiques (liste maison) → aucun malus.
@@ -223,7 +224,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherVisibiliteM('neige', cat)).toBe(45);
     expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
     expect(degreDuCiel('temps', 'neige', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(degreDuCiel('temps', 'neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 052 l.39
+    expect(degreDuCiel('temps', 'neige', cat).stake).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 052 l.37
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
@@ -231,7 +232,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 052 « conditions »)', () 
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
     expect(degreDuCiel('temps', 'blizzard', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
-    expect(degreDuCiel('temps', 'blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 052 l.80
+    expect(degreDuCiel('temps', 'blizzard', cat).stake).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 052 l.78
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();

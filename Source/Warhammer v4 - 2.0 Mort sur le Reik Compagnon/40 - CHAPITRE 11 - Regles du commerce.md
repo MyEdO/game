@@ -14,11 +14,9 @@ Toute action commerciale comporte trois étapes de base : acheter un bien à bas
 
 ### **ACHAT**
 
-Dans la plupart des cas, le transporteur achète une cargaison à un endroit et la revend à un autre, au lieu d'être simplement payé pour la transporter. Il s'agit principalement d'une manière de protéger le marchand : après tout, payer un équipage inconnu pour livrer une cargaison risque de faire perdre au marchand
+Dans la plupart des cas, le transporteur achète une cargaison à un endroit et la revend à un autre, au lieu d'être simplement payé pour la transporter. Il s'agit principalement d'une manière de protéger le marchand : après tout, payer un équipage inconnu pour livrer une cargaison risque de faire perdre au marchand à la fois ses honoraires et ses marchandises ! Lorsque les Personnages arrivent à un endroit et sont à la recherche d'une cargaison, ils veulent savoir quatre choses : la disponibilité, la nature, la quantité et le prix.
 
-<span id="page-70-0" data-folio="71"></span>à la fois ses honoraires et ses marchandises ! Lorsque les Personnages arrivent à un endroit et sont à la recherche d'une cargaison, ils veulent savoir quatre choses : la disponibilité, la nature, la quantité et le prix.
-
-### **1. Disponibilité des biens**
+### <span id="page-70-0" data-folio="71"></span>**1. Disponibilité des biens**
 
 Pour savoir si une cargaison doit être transportée, il faut se référer à la colonne Produits de l'Index géographique du Reikland (p. 75). Toute mention autre que Subsistance signifie qu'il existe une cargaison de ce type. La mention Commerce signifie qu'il peut y avoir une variété de biens disponibles. Ces marchandises « volumineuses » sont généralement considérées comme communes (**WFJDR**, Chapitre XI). Pour déterminer si une cargaison est disponible, consultez les colonnes Taille et Richesse pour cet emplacement.
 
@@ -111,7 +109,7 @@ Le vin et l'eau-de-vie sont des cas particuliers, car leur qualité varie consid
 
 **Métal :** cargaison composée de minerai précieux ou de lingots traités de cuivre, de fer, d'acier ou d'autres matériaux utiles purifiés. Généralement, le prix est stable tout au long de l'année, mais un supplément de 10 % est ajouté au prix de vente si l'emplacement mentionne le Travail des métaux dans la colonne Produits.
 
-**Produits de luxe :** cette catégorie est essentiellement un fourretout pour les objets qui ne sont produits que dans des endroits spécifiques (par exemple, les textiles, la poterie, le verre, les briques) et les véritables objets de luxe importés (comme les épices, les soies, etc.) ou des exemples particulièrement raffinés d'autres matériaux, comme le mithril ou la fameuse bière XXXXXX de Bugman.
+**Produits de luxe :** cette catégorie est essentiellement un fourre-tout pour les objets qui ne sont produits que dans des endroits spécifiques (par exemple, les textiles, la poterie, le verre, les briques) et les véritables objets de luxe importés (comme les épices, les soies, etc.) ou des exemples particulièrement raffinés d'autres matériaux, comme le mithril ou la fameuse bière XXXXXX de Bugman.
 
 **Subsistance :** certains petits emplacements ne produisent presque rien de valeur à échanger.
 

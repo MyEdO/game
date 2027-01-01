@@ -2,6 +2,7 @@
  * Fuir un combat (MyEdO/game#7448) : libre de tout Engagement, l'actif sort de la rencontre par une issue du plateau, pour
  * son Mouvement ; le dernier héros sorti, le groupe a fui, ses alliés gardent leur place. LDB 13 l.19 ; LDB 15 l.61 ; CRB 033 l.19
  */
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { engage } from '../creation/engagement.testkit';
@@ -17,9 +18,11 @@ import { actionGate } from '../actionRegistry';
 import { fenetreDuJeu } from '../combatAuto';
 import { checkBattleOver } from './finDeCombat';
 import { inBattleId } from '../monde/combatants';
-import { COND, poserLEtat } from '../../engine/conditions';
-import { testScene } from '../../scenes/test-fixture';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 const BORD = { x: 0, y: 8 };
 const CENTRE = { x: 8, y: 8 };
@@ -159,7 +162,7 @@ describe('quitter le combat', () => {
 
   it('le cavalier emmène sa monture', () => {
     const banc = rencontre(['h1', 'h2']);
-    const monture = { ...structuredClone(ennemis(banc)[0]), id: 'monture', kind: 'allie', mountable: true, riderId: 'h1', pos: { ...BORD } } as unknown as Combatant;
+    const monture = combattantDeTest({ ...structuredClone(ennemis(banc)[0]), id: 'monture', camp: 'groupe', mountable: true, riderId: 'h1', pos: { ...BORD } });
     banc.getState().battle!.combatants.push(monture);
     combattant(banc, 'h1').mountId = 'monture';
     aSonTour(banc, 'h1', BORD);
@@ -170,7 +173,7 @@ describe('quitter le combat', () => {
   it('la fuite d’une Scène de combat de bataille de masse ne soigne personne et ne relève pas les morts', () => {
     const banc = rencontre(['h1', 'h2']);
     combattant(banc, 'h1').dead = true;
-    combattant(banc, 'h2').wounds.current = 1;
+    poserLesBlessures(combattant(banc, 'h2'), { ...combattant(banc, 'h2').wounds, current: 1 });
     sansPoursuivants(banc);
     aSonTour(banc, 'h2', BORD);
     banc.getState().quitterLeCombat();
@@ -179,6 +182,23 @@ describe('quitter le combat', () => {
     expect(fenetreDuJeu(banc.getState())?.cle).toBe('repli');
     banc.getState().fenetreFermer('repli');
     expect(banc.getState().party.map((h) => [h.dead ?? false, h.wounds.current])).toEqual([[true, expect.any(Number)], [false, 1]]);
+  });
+
+  it('la défaite d’une Scène de combat de bataille de masse rend leurs Blessures aux héros, et le dit (MyEdO/game#6884)', () => {
+    const banc = rencontre(['h1', 'h2']);
+    for (const id of ['h1', 'h2']) {
+      poserLesBlessures(combattant(banc, id), { ...combattant(banc, id).wounds, current: 0 });
+      combattant(banc, id).dead = true;
+    }
+    checkBattleOver(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+    banc.setState({ massBattle: { combatScene: { sceneId: 'scene-de-test', hits: 0, hitters: [] } } } as never);
+    const dits = banc.getState().journal.length;
+    banc.getState().fenetreFermer('repli');
+    const { party } = banc.getState();
+    expect(party.map((h) => [h.dead ?? false, h.wounds.current === h.wounds.max])).toEqual([[false, true], [false, true]]);
+    expect(banc.getState().journal.slice(dits).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.fait] : [])))
+      .toEqual(party.map((h) => ({ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: h.wounds.max })));
   });
 
   it('le fuyard jette lui-même ses Tests de fin de rencontre, avant l’écran de fuite', () => {

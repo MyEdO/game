@@ -11,7 +11,7 @@ import { currentSeason } from '../engine/saisons';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { conditionCtxDe, bourseDeLaCotisation } from './bourseFlow';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { suitLaRoute } from './bateauDuVoyage';
 import { bulkCarriers } from './carriers';
 import { vueDeLaCompagnie } from './compagnies';
@@ -19,7 +19,8 @@ import { lotsDe } from './convoi';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
-import { devisDAchatDeCargaison, venteAttendue } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
+import { venteAttendue } from './marcheTerrestre/vente';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { marcheDuLieu, placeById, type MapRoute } from './worldMap';
@@ -46,7 +47,7 @@ const SUR_PLACE: ReturnType<CheminDuNegoce> = { cout: 0, routes: [] };
 
 /** La meilleure vente des lots des porteurs `charges` de la compagnie `id`, tenus au lieu `depuis`, parmi les `lieux` où ils vont (`suivent`) : au plus haut produit
  *  net pesé par la chance d'y trouver acheteur (`venteAttendue`) ; `undefined` : aucun ne couvre `cout`, ce que les lots coûtent encore, et la
- *  route. PUR. MSRC 40 l.142-152 */
+ *  route. PUR. MSRC 40 l.140-150 */
 function meilleureVente(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, charges: readonly Charge[], depuis: IdDeLieu, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce, cout = 0): VenteAuLoin | undefined {
   const vue = vueDeLaCompagnie(s, id), ctx = conditionCtxDe(vue);
   return lieux.flatMap((vers): (VenteAuLoin & { espere: number })[] => {
@@ -64,7 +65,7 @@ function meilleureVente(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, charges
 const lotAchete = (s: Jeu, lieu: IdDeLieu, cargoId: string, enc: number, basePriceGold: number): CargoLot =>
   ({ uid: '', cargoId, enc, basePriceGold, achat: { lieu, jour: dayIndex(s.gameTime), prixGold: basePriceGold } });
 
-/** Le porteur le plus libre de la compagnie `id`, s'il charge le lot minimal (`minCargoEnc`). PUR. MSRC 40 l.128 */
+/** Le porteur le plus libre de la compagnie `id`, s'il charge le lot minimal (`minCargoEnc`). PUR. MSRC 40 l.126 */
 function chargeur(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): CargoCarrier | undefined {
   const [libre] = porteursDe(s, id).sort((a, b) => carrierFreeEnc(b) - carrierFreeEnc(a));
   return libre && carrierFreeEnc(libre) >= minCargoEnc(s.catalogue) ? libre : undefined;
@@ -72,7 +73,7 @@ function chargeur(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): CargoCarrier
 
 /** Les lieux où la compagnie `id` a une affaire de cargaison parmi les `lieux` : chargée, celui de sa `meilleureVente` ;
  *  sinon, avec où charger, ceux où son porteur va (`suivent`) et dont la halle vend, au dé moyen et sans surcoût de lot partiel, un produit du lieu que sa bourse
- *  paie et qu'elle revend ailleurs plus cher, ses deux routes payées ; l'offre tirée sur place dit si l'affaire se fait. PUR. MSRC 40 l.23-41, l.142-152 ; MyEdO/game#7625 */
+ *  paie et qu'elle revend ailleurs plus cher, ses deux routes payées ; l'offre tirée sur place dit si l'affaire se fait. PUR. MSRC 40 l.21-39, l.140-150 ; MyEdO/game#7625 */
 export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): IdDeLieu[] {
   const cat = s.catalogue;
   const charges = porteursDe(s, id).filter((c) => c.cargo.length);
@@ -98,7 +99,7 @@ export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, d
 }
 
 /** L'achat que la compagnie `id` fait à la halle ouverte : l'offre qu'elle revend le mieux au-dessus de son prix, à
- *  l'Encombrement que son porteur et sa bourse admettent ; `undefined` : aucune. PUR. MSRC 40 l.124-128 */
+ *  l'Encombrement que son porteur et sa bourse admettent ; `undefined` : aucune. PUR. MSRC 40 l.122-126 */
 function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): { offre: string; porteur: string; enc: number } | undefined {
   const halle = s.landMarket;
   const porteur = chargeur(s, id);
@@ -116,7 +117,7 @@ function achatALaHalle(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieux: r
 
 /** La compagnie `id` fait ses affaires à la halle de son lieu, par les verbes du joueur : elle y vend ses lots, puis achète ce
  *  qu'elle revendra (`achatALaHalle`). Un geste de l'IA (`jouerPourLIA`) par affaire, qui rend ses Tests avant la
- *  suivante. MSRC 40 l.21-156 ; MyEdO/game#7625 */
+ *  suivante. MSRC 40 l.19-154 ; MyEdO/game#7625 */
 export function negocier(get: Get, id: IdDeCompagnie, lieux: readonly IdDeLieu[], chemin: CheminDuNegoce): void {
   const geste = (affaire: (actions: ActionsDuNoyau) => void) => jouerPourLIA(get, WORLD_STEP_OWNER, affaire);
   geste((actions) => actions.ouvrirLeMarche(id));

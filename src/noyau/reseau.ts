@@ -16,7 +16,7 @@ import {
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
 import { bornerLesNouvellesBandes } from './chapitreRecap';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /**
  * Le sort d'UNE action de l'allowlist chez l'invité, dans cet ordre :
@@ -42,8 +42,7 @@ export function emettreIntentInvite(
   envoyer(name, argsAvecIntentionLocale(get, name, args));
 }
 
-/** Args JSON-sûrs pour un intent : les handlers React passent parfois l'ÉVÉNEMENT en argument
- *  (`onClick={action}`) — circulaire, il ferait échouer la sérialisation et PERDRAIT l'intent
+/** Args JSON-sûrs pour un intent : un hôte passe parfois l'ÉVÉNEMENT du clic en argument — circulaire, il ferait échouer la sérialisation et PERDRAIT l'intent
  *  (bug trouvé à l'audit coop : « Appliquer » d'invité muet). On TRONQUE la queue non
  *  sérialisable (l'événement est toujours en dernier) sans toucher aux vrais arguments. */
 export function sanitizeIntentArgs(args: unknown[]): unknown[] {

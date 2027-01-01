@@ -20,15 +20,8 @@ import { sigleDe } from '../../raw/_lib.mjs';
 import { LECTEUR_DU_DISQUE, prouver } from '../../source/lieux.mjs';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { jsonIndente, remplacerAncre } from '../../source/reecriture-ancree.mjs';
-import {
-  estDeContenu,
-  estErreur,
-  fragmentBlocs,
-  fragmentCellule,
-  ouDeLAdresse,
-  resoudreAdresse,
-  unitesDuTexte,
-} from '../../../src/data/schemas/source/decoupe.ts';
+import { estDeContenu, unitesDuTexte } from '../../../src/data/schemas/source/decoupe/unites.ts';
+import { estErreur, fragmentBlocs, fragmentCellule, ouDeLAdresse, resoudreAdresse } from '../../../src/data/schemas/source/decoupe/chapitre.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 

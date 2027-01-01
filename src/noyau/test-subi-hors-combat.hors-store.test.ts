@@ -24,17 +24,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { runFlow } from './effets/effets';
 import { openSkillTest } from './effets/testDuFlux';
 import { messageCibleHorsScene } from './effets/equipage';
 import { condCtx } from './bourseFlow';
-import { referentDeLEtape } from './pendings/cloture';
 import { flowFromEffects } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { decorHorsCombat, noeudsDeTest, rendreMalade, nuitDuMalade, type NoeudTest } from './noeudsDeTest.testkit';
 import { validateScene } from './validateScene';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -43,6 +42,7 @@ import { findTalentById, spells } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +53,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Décor : 4 héros, le SUJET est `h3`. */
 function decor(seed = 42): Combatant {
   seedBattleRng(seed);
-  banc.setState(decorHorsCombat() as never);
+  banc.setState((s) => decorHorsCombat(s) as never);
   return get().party[2];
 }
 
@@ -161,7 +161,7 @@ function noeudDeSortACaster(): NoeudTest {
 }
 
 /** Une scène JOUET portant la feuille à valider sous un déclencheur — le chemin d'un contenu authoré.
- *  Les 4 projets LIVRÉS sont tenus au même contrat par `scenes/bundled-projects.test.ts` (zéro erreur). */
+ *  Les 4 projets LIVRÉS sont tenus au même contrat par `projets/jeu-de-role/suites/bundled-projects.test.ts` (zéro erreur). */
 function sceneAvecFeuille(effet: Effect): Scene {
   const s = emptyScene('scene-test', 5, 5);
   s.id = 'sonde-1874';
@@ -265,7 +265,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const etape = pc!.participants.find((p) => p.kind === 'testDeclenche');
     expect(etape, 'le second jet passe par l’étape générique `testDeclenche`').toBeTruthy();
     expect(etape!.actorId, 'le second jet reste chez le SUJET').toBe('h3');
-    expect(referentDeLEtape(etape!), 'le lanceur voyage par le meta (ids, sérialisable)').toBe('h4');
+    expect(etape!.meta?.opsDeCtx?.casterId ?? etape!.meta?.casterId, 'le lanceur voyage par le meta (ids, sérialisable)').toBe('h4');
     expect(() => JSON.parse(JSON.stringify(pc)), 'la cascade doit rester sérialisable').not.toThrow();
   });
 

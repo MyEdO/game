@@ -17,10 +17,10 @@ import type { Combatant, Difficulty } from '../../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { t as tr } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { prendreLeMouvementDuPilote } from '../airVoyageFlow';
+import { prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { bus, EVT } from '../bus';
-import { poserLaCourante, reposerLaCourante } from '../cascade';
+import { poserLaCourante, reposerLaCourante } from '../jetDeLEtape';
 import { evDuGeste, journaliser } from '../combatLog';
 import { rompreAuTestManque } from '../critiqueDeNavire';
 import type { Jeu } from '../etat';
@@ -29,10 +29,13 @@ import { libelleDuReglage } from '../libelles';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { inBattleId } from '../monde/combatants';
 import { estAuMonde, type CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
-import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
-import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
+import { buildBand } from '../bandes';
+import { displayStep } from '../etapesSansTest';
+import { idDansLaSequence, monoStep, openSequence } from '../rollSeam';
+import { navigationDuNavire, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
+import { propulsionEnJeu, ventSurLaCoque } from '../conseilDeBord';
 import {
   applyShipManeuver,
   deriveManeuver,
@@ -112,8 +115,8 @@ export function manoeuvreCourante(s: Pick<Jeu, 'pendingCascade' | 'battle'>): { 
   return etape && ship && { etape, ship };
 }
 
-const viragePris = (etape: CascadeStep): number => Number(etape.meta?.turnSteps ?? 0);
-const distancePrise = (etape: CascadeStep): number | undefined => (etape.meta?.distance === undefined ? undefined : Number(etape.meta.distance));
+const viragePris = (etape: CascadeStep): number => etape.meta?.turnSteps ?? 0;
+const distancePrise = (etape: CascadeStep): number | undefined => etape.meta?.distance;
 
 /** La manœuvre courante a-t-elle une distance à choisir ? DPG 28 l.19 */
 export function distanceAChoisir(s: Pick<Jeu, 'pendingCascade' | 'battle'>): boolean {

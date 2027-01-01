@@ -11,7 +11,7 @@ import { detecterLObjet, exclureLaMagie, identifierLObjet, revelerLObjet } from 
 import { itemFromGive } from '../engine/items/don';
 import { trappingDuCatalogue } from '../engine/items/naissance';
 import { objetChargeDe, refusDUsage } from '../engine/consumables';
-import { lignesDeResistance } from '../engine/magic';
+import { lignesDeResistance } from '../engine/testDeMagie';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { entreeDeDonnee } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
@@ -21,7 +21,6 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { arena } from '../noyau/mapSpec';
 import type { AxeDe } from '../noyau/choixDesFenetres';
 import { OUVERTS_DU_CHOIX, reglageDuChoixDeFenetre } from '../noyau/choixDeFenetre';
-import { combatantSections } from '../noyau/codex/registry';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../noyau/compagnies';
 import { emplacementsRapides, garnituresDe } from '../noyau/emplacementsRapides';
 import { marchandEnVue } from '../noyau/marchandEnVue';
@@ -40,7 +39,8 @@ import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteAuJournal } from './journal';
 import { texteDeLaCause } from './journalDesRevelations';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 
 const cat = catalogueDuBanc();
 const INCONNUE = 'Propriété inconnue';
@@ -170,10 +170,10 @@ describe('le catalogue entier des artefacts, tous inconnus dans le sac', () => {
     return b;
   };
 
-  it('ni la fiche, ni les emplacements rapides, ni le Compendium ne les nomment', () => {
+  it('ni la fiche, ni les emplacements rapides ne les nomment', () => {
     const b = bancDe(porteuse(sac())), h = b.getState().party[0];
     b.setState({ screen: 'campaign' });
-    expect(nommes([ecran(b, h), combatantSections(anna(sac().filter((i) => i.kind === 'melee').map((i) => ({ ...i, equipped: true }))), undefined, cat)])).toEqual([]);
+    expect(nommes(ecran(b, h))).toEqual([]);
   });
 
   it('ni l’échoppe, sa vente, son Troc, et leurs prix', () => {

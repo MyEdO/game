@@ -37,7 +37,7 @@ import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
 import type { RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs/poursuite';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
-import { effetsAgissants, passifsPosesSur } from '../suspension';
+import { effetsAgissants, passifsPosesSur, traitsAgissants } from '../suspension';
 import { groupMatch } from '../groups';
 import { toBrass } from '../money';
 import { viseLeTest } from '../talentsPossedes';
@@ -119,6 +119,10 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
   for (const { def } of featuresOf(c, cat)) if (def.attackModes) out.push(...def.attackModes);
   return out;
 }
+
+/** `c` sait-il se battre une arme dans chaque main ? LDB 10 l.763-769 ; CRB 021 l.230-232 */
+export const manieDeuxArmes = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  secondeArmeSansMomentum(c, cat) || attackModesFor(c, cat).includes('dual-wield');
 
 /** Les circonstances d'une attaque que lisent les Dégâts en plus (`degatsEnPlus`) et la Localisation visée
  *  (`localisationVisee`) : la Charge, la visée, et le solde d'Avantage du jet au-dessus de zéro. */
@@ -207,6 +211,12 @@ export function reglesIgnorees(
   return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...(deLArme ?? [])]);
 }
 
+/** À plus de combien de mètres de tout adversaire `c` se place avant la bataille, hors de sa vue (`infiltration`) ; `undefined` : il se place à son bord. MyEdO/game#5215 */
+export const distanceDInfiltration = (c: Combatant, cat: Catalogue): number | undefined => featuresOf(c, cat).find(({ def }) => def.infiltration)?.def.infiltration?.distanceM;
+
+/** Ce que pèse `c` dans l'effectif et les pertes de sa bande (`demiPerte`). MyEdO/game#5215 */
+export const poidsDansLaBande = (c: Combatant, cat: Catalogue): number => (featuresOf(c, cat).some(({ def }) => def.demiPerte) ? 0.5 : 1);
+
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */
 export function sniperRangeAdjust(c: Combatant, band: RangeBandId, mod: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (mod >= 0 || !featuresOf(c, cat).some(({ def }) => def.sniper)) return mod;
@@ -255,6 +265,7 @@ export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: num
 export function runMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.runBonus) ? 1 : 0;
 }
+/** Le bonus de Mouvement à la fuite que donnent les capacités de combat de `c`. */
 export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
@@ -319,7 +330,7 @@ export function contreSurDefenseGagnee(
 ): ContreSurDefense | null {
   const fast = canStrikeFirst(parryWeapon ? [parryWeapon] : [], cat);
   const porteuses: { cap: Pick<CombatFeature, 'counterOnDefenseWin' | 'counterRequiresFastParry' | 'counterDeclaredPerLevel'>; niveau: number }[] = [
-    ...(c.traits ?? []).map((t) => ({ cap: entreeDe('traits', t.id, cat)?.capabilities ?? {}, niveau: 1 })),
+    ...traitsAgissants(c).map((t) => ({ cap: entreeDe('traits', t.id, cat)?.capabilities ?? {}, niveau: 1 })),
     ...featuresOf(c, cat).map(({ def, ctx }) => ({ cap: def, niveau: ctx.level })),
   ];
   let plafond = 0;
@@ -355,8 +366,6 @@ export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalog
 export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeature['outnumberCount']>[number], cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
-
-
 
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 84 l.43) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (AA 86 l.43, « compte comme deux combattants »). */
@@ -439,11 +448,6 @@ export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSu
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
-}
-
-/** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */
-export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
 /** Le porteur entre-t-il en Frénésie sans Test (`frenesieMaitrisee`). CRB 021 l.59 */
@@ -665,7 +669,7 @@ export function maxEncumbranceFactor(capabilities: { encumbranceFactor?: number 
  *  Bonus d'Endurance), porté par le Trait RACIAL (`capabilities.encumbranceFactor`, Ogre) — composé par
  *  `items.maxEncumbrance`. 1 = aucune capacité de ce type (aucun effet sur `maxEncumbrance`). */
 export function traitEncumbranceFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return maxEncumbranceFactor((c.traits ?? []).map((t) => ({
+  return maxEncumbranceFactor(traitsAgissants(c).map((t) => ({
     encumbranceFactor: entreeDe('traits', t.id, cat)?.capabilities?.encumbranceFactor,
   })));
 }

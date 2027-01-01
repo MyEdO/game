@@ -60,12 +60,10 @@ function rendu() {
   }
 
   const PAR_CATEGORIE = new Map()
-  const EXEMPTIONS = new Map()
+  const EXEMPTS = []
   for (const [fichier, expo] of Object.entries(EXPOSITION)) {
     if (expo.codex?.exempt) {
-      const kind = expo.codex.exempt.kind
-      if (!EXEMPTIONS.has(kind)) EXEMPTIONS.set(kind, [])
-      EXEMPTIONS.get(kind).push(fichier)
+      EXEMPTS.push(fichier)
       continue
     }
     for (const cle of expo.codex?.keys ?? []) {
@@ -79,7 +77,6 @@ function rendu() {
   if (!PAR_CATEGORIE.size) abandon("aucune clé de catégorie Codex déclarée par les defs — l'exposition est illisible")
 
   const NB_DEFS = Object.keys(EXPOSITION).length
-  const NB_EXEMPTS = [...EXEMPTIONS.values()].reduce((n, l) => n + l.length, 0)
 
   // ── Catégories, familles et sous-groupes : le registre VIVANT (`CODEX`) ─────────────────────────
 
@@ -213,11 +210,6 @@ function rendu() {
     return `| ${c.groupe} | ${c.total} | ${c.plat} | ${sousGroupes || '—'} |`
   }).join('\n')
 
-  const lignesExemptions = [...EXEMPTIONS.entries()]
-    .sort((a, b) => parUnitesDeCode(a[0], b[0]))
-    .map(([kind, fichiers]) => `- \`${kind}\` — ${fichiers.length} fichier(s)`)
-    .join('\n')
-
   const out = `# Codex — couche relationnelle (références inverses, index, auto-liage)
 
 > ⚠️ Fichier GÉNÉRÉ par \`node scripts/docs/build-codex-relations.mjs\` (\`npm run docs:codex-relations\`) — NE PAS ÉDITER À LA MAIN.
@@ -255,7 +247,7 @@ argument de la fabrique \`document()\` (\`src/data/schemas/grammaire/document.ts
 \`docs/donnees.md\`), au même titre que ses champs :
 
 - \`codex\` — soit \`{ keys: [...] }\`, les clés de catégorie sous lesquelles le joueur trouve le
-  document, soit \`{ exempt: { kind, raison, ticket? } }\` : une exemption MOTIVÉE. La fabrique
+  document, soit \`{ exempt: { raison } }\` : une exemption MOTIVÉE. La fabrique
   refuse un \`codex\` sans clés ni exemption motivée.
 - \`edit\` — ce que l'ÉDITEUR édite : \`{ dataset }\`, \`{ object: 'unique' }\`,
   \`{ niche: { categories } }\` (chaque clé Codex du document routée comme dataset, vers la suite
@@ -277,9 +269,7 @@ ${lignesContrats}
 Une catégorie neuve se pose donc dans le MÊME commit à son def (\`exposition\`), puis, après
 \`npm run gen\`, dans \`CODEX_SPECS\` sous sa clé — le typecheck exige les deux.
 
-Sur ${NB_DEFS} defs, ${NB_EXEMPTS} sont EXEMPTS d'exposition Codex :
-
-${lignesExemptions}
+Sur ${NB_DEFS} defs, ${EXEMPTS.length} sont EXEMPTS d'exposition Codex, vocabulaires internes à l'application.
 
 ### Index INVERSE — catégorie Codex → document qui la déclare
 

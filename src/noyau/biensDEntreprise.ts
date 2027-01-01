@@ -11,9 +11,8 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogEntryOf } from '../engine/articles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsActifs, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait, faitDePossession } from '../engine/faits';
 import { etablissementDe } from '../engine/factions';
-import { avecObjet } from '../engine/items/reception';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromGive } from '../engine/items/don';
 import { prisesEntieres, retirerLesUnites } from '../engine/items/inventaire';
@@ -36,6 +35,7 @@ import {
 } from './entreprises';
 import type { Get, Set } from './flowTypes';
 import { ecrireLesMarques, eloignerUnHomme } from './marques';
+import { lotDeLObjet, patchDeLaRemise, patchDuTransfert } from './monde/carrier';
 import { ecrireActeur } from './monde/combatants';
 import { ajouterLaPossession, apprendreLeTrait, desapprendreLeTrait, detruireLaPossession } from './possessionsFlow';
 
@@ -81,21 +81,21 @@ export function livrerLeBien(get: Get, set: Set, ref: RefDeLieu, bien: BienDeMar
   const { type, id: modele } = bien.modele;
   const marque: BienDEntreprise = { etablissement: cleDuNoeud(ref), ...(niveau === undefined ? {} : { niveau }) };
   const qualities = bien.quality ? [bien.quality.id] : [];
-  return Array.from({ length: bien.count ?? 1 }, () => {
+  return Array.from({ length: bien.count ?? 1 }, (): EntreeDuJournal[] => {
     const hero = garanti(membreParId(get(), heroId), heroId, 'héros qui reçoit le bien');
     const naitre = (trappingId: string) => itemFromGive({ trappingId, qualities }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
     if (type === 'trapping') {
-      const it: ItemInstance = { ...naitre(modele), bien: marque };
-      set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, it, cat)));
-      return entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), 1));
+      const { patch, faits } = patchDeLaRemise(get(), { [heroId]: [{ ...naitre(modele), bien: marque }] }, undefined, cat);
+      set(patch);
+      return faits;
     }
     const neuve = possessionNeuve({ id: modele, type }, {
       ownerId: heroId, location: { kind: 'au-lieu', ref }, items: (bien.porte ?? []).map((x) => ({ ...naitre(x), equipped: true })), bien: marque,
     }, get().gameTime, cat);
     const uid = ajouterLaPossession(get, set, qualities.length && (neuve.nature === 'vehicule' || neuve.nature === 'navire') ? { ...neuve, qualities: qualities.map((id) => ({ id })) } : neuve);
     for (const id of bien.dresse ?? []) apprendreLeTrait(get, set, uid, id);
-    return entreeDeFait(hero, faitDePossession(hero, { possession: { id: uid, nom: nomDuModele(bien.modele, cat) } }, 1));
-  });
+    return [entreeDeFait(hero, faitDePossession(hero, { possession: { id: uid, nom: nomDuModele(bien.modele, cat) } }, 1))];
+  }).flat();
 }
 
 /** Retire la pièce `x`, perdue sous `source` ; rend les entrées du journal qui le disent. */
@@ -127,13 +127,11 @@ function remettreLesSiens(get: Get, set: Set, heroId: string, partants: readonly
     const investi = b && s.entreprises[b.etablissement]?.investi;
     return investi && s.party.find((h) => !partants.includes(h.id) && !h.dead && investi[h.id] !== undefined)?.id;
   };
-  const cat = catalogueDu(s);
-  for (const it of partant?.items ?? []) {
-    const heritier = heritierDe(it.bien);
-    if (!heritier) continue;
-    set((x) => ecrireActeur(x, heroId, (h) => ({ ...h, items: (h.items ?? []).filter((i) => i.uid !== it.uid) })));
-    set((x) => ecrireActeur(x, heritier, (h) => avecObjet(h, { ...it, equipped: false }, cat)));
-  }
+  const objets = partant?.items ?? [];
+  const legs = objets.flatMap((it) => { const vers = heritierDe(it.bien); return vers ? [{ de: heroId, vers, lot: lotDeLObjet(objets, it.uid) }] : []; });
+  const { patch, faits } = patchDuTransfert(s, legs, catalogueDu(s), undefined);
+  set(patch);
+  get().ecrireAuJournal(faits);
   set({ possessions: get().possessions.map((p) => {
     const heritier = p.ownerId === heroId ? heritierDe(p.bien) : undefined;
     return heritier ? { ...p, ownerId: heritier } : p;

@@ -5,7 +5,7 @@ import { fireTurnStartTriggers } from './combat/turnHooks';
 import { openRoundStartPsych } from './combat/psychologie';
 import { isFrenzied } from '../engine/psychology';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;

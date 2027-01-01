@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';

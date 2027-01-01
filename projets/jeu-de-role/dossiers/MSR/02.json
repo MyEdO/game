@@ -1,0 +1,3238 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le MJ doit toujours avoir une idée claire de l'emplacement des adeptes de la Couronne Rouge et de leurs interactions avec les aventuriers, et noter quand et comment elles se passent.",
+      "ref": [
+        "MSR 18 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Quand les aventuriers atteignent les Crêtes Noires, Etelka Herzen doit déjà s'être mise en route pour les Collines Stériles ; les aventuriers doivent ensuite suivre sa trace pour la rattraper.",
+      "ref": [
+        "MSR 19 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Les deux groupes sont engagés dans une course ; la colonne « Jour » mesure la progression des adeptes vers la dernière clef de la bibliothèque secrète, et le MJ garde trace des événements et de la chronologie.",
+      "ref": [
+        "MSR 19 l.66",
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les aventuriers devraient retourner à la tour à signaux après les Collines Stériles : la clef trouvée là-bas sert à ouvrir la bibliothèque secrète sous l'observatoire.",
+      "ref": [
+        "MSR 20 l.21"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Si les aventuriers aident au chantier, noter le temps qu'ils y passent : il affecte la chronologie de leurs déplacements et de ceux des adeptes.",
+      "ref": [
+        "MSR 20 l.83"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Des clefs magiques sont nécessaires pour accéder à l'observatoire ; la clef de la goule ouvre la trappe de la tour et les portes secrètes extérieures, et la trappe ne s'ouvre pas sans elle depuis la tour.",
+      "ref": [
+        "MSR 20 l.69",
+        "MSR 21 l.13",
+        "MSR 21 l.23"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "La clef du troisième type, à récupérer dans les Collines Stériles, est nécessaire avec les cinq clefs des zombies pour ouvrir la trappe de la bibliothèque secrète.",
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.79",
+        "MSR 23 l.12"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "La bibliothèque secrète contient des informations capitales qui conduisent au château Wittgenstein ; la dernière entrée du journal de Dagmar (Document 8) donne le dernier indice dont les aventuriers ont besoin pour s'y rendre.",
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "L'accès du couloir intérieur au hall central ne s'ouvre ou ne se ferme que par deux personnes placées en zone F ; si cet accès est fermé, ceux du hall ne sortent que par la trappe.",
+      "ref": [
+        "MSR 21 l.77"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Les aventuriers ne doivent pas rattraper les adeptes avant que ceux-ci aient atteint les Collines Stériles ; les stratagèmes de ralentissement servent à s'en assurer sur le trajet de Kemperbad à la Cuvette du Diable.",
+      "ref": [
+        "MSR 19 l.46"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "L'observatoire n'a aucune fenêtre : les aventuriers auront besoin d'une source de lumière, sauf Vision nocturne si la trappe est laissée ouverte.",
+      "ref": [
+        "MSR 21 l.33"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les manigances de la Couronne Rouge : la mission d'Ernst Heidlemann auprès d'Etelka Herzen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Exposé de contexte : aucun passage ne le dit obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 18 l.9",
+        "MSR 18 l.11"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Les aventuriers voient Heidlemann quitter Altdorf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La chronologie commence à ce moment ; seule la date est laissée au MJ, aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.5"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Contretemps : avarie, inspection de patrouille, navire échoué, glissement de terrain",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous pouvez vous servir des stratagèmes suivants pour les ralentir »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 19 l.11",
+        "MSR 19 l.12",
+        "MSR 19 l.13",
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Retour à Delberz (campagne originale)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« libres de s'y rendre, mais le scénario ne l'exige pas »",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.22",
+        "MSR 19 l.26"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Affrontement avec la Couronne Rouge au retour à la tour à signaux avec la sixième clef",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« l'endroit idéal pour un affrontement » et « cette rencontre peut avoir lieu à un autre moment » : le lieu est conseillé, sans dire la scène obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 19 l.30",
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Heidlemann et Herzen aperçus à cheval sur la berge entre Kemperbad et Grissenwald (jours 13-15)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si la chronologie est respectée […]. Il est possible qu'un aventurier à l'œil aiguisé reconnaisse Heidlemann »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.34",
+        "MSR 19 l.36"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Des loubards tentent d'incendier le bateau à Kemperbad, puis enquête de la Garde (jour 15 ou 16)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si Heidlemann a remarqué les aventuriers sur le fleuve (voir plus haut), il persuade Etelka que des mesures doivent être prises. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.40",
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Remontée du Stir et de la Narn vers les Collines Stériles (jours 17-23)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ce trajet ; seuls les stratagèmes de ralentissement y sont facultatifs.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.46",
+        "MSR 19 l.48"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Affrontement à la Cuvette du Diable (jours 20-24)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« C'est un endroit approprié pour un affrontement » : ni obligatoire ni optionnel en toutes lettres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.52",
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Affrontement au retour vers Kemperbad, près d'Unterbaum ou de l'Auberge des Chutes grondantes (jours 24-29)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Un affrontement est possible dans cette section »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Affrontement entre Kemperbad et Grissenwald (jours 29-36), ou tour déjà prise et nains otages",
+      "statut": "optionnel",
+      "preuveDuStatut": "« un affrontement peut tout à fait éclater durant cette période »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Passage devant le château Reikguard",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Certains événements importants méritent d'être mentionnés » (MSR 20 l.5), sans dire celui-ci obligatoire ni optionnel ; « Il n'y a plus de rencontre ou d'événement obligatoires pour le reste du voyage jusqu'à Kemperbad » (MSR 22 l.5) sous-entend des événements obligatoires avant ce point, sans les nommer.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 20 l.5",
+        "MSR 20 l.9",
+        "MSR 20 l.11"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La tour en construction et l'appel des nains Thingrim et Belegol",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les aventuriers ne sont pas obligés de s'arrêter à la tour à signaux sur leur chemin jusqu'aux Crêtes Noires. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 20 l.15",
+        "MSR 20 l.21",
+        "MSR 20 l.23",
+        "MSR 20 l.31"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Aynjulls Isembart rattrape ses deux déserteurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "Suit la prise à bord : « Si les aventuriers s'arrêtent pour les prendre »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 20 l.33",
+        "MSR 20 l.41"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Aynjulls raconte les accidents et disparitions et propose d'embaucher le groupe",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers essayent de discuter avec elle, elle peut leur dire »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 20 l.71",
+        "MSR 20 l.76",
+        "MSR 20 l.79"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Aide au chantier de la tour (sept jours)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers décident de l'aider »",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 20 l.79",
+        "MSR 20 l.83"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "À l'extérieur de la tour : murs lisses, portes secrètes, ouverture d'une brèche",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description du lieu ; aucun passage ne la qualifie, seule la brèche est conditionnelle (« Si les aventuriers insistent »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 21 l.5",
+        "MSR 21 l.7"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Nuit dans la tour : la goule surgit de la trappe au petit matin",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers décident de passer la nuit ici »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 21 l.25"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Entrée dans l'observatoire et hall aux motifs géométriques",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les aventuriers peuvent entrer dans l'observatoire » : possibilité d'accès, sans qualification de la visite.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 21 l.31",
+        "MSR 21 l.43"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Le laboratoire de l'alchimiste et son zombie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette zone.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 21 l.47",
+        "MSR 21 l.49"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Le bureau de Dagmar : carnet, cartes, portraits et bâton",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette zone.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 21 l.57",
+        "MSR 21 l.59",
+        "MSR 21 l.61",
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "La bibliothèque et ses trois zombies",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il n'y a rien d'utile pour la quête en cours » : utilité niée, sans dire la scène optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Le couloir intérieur au mur pivotant et le hall central à l'hexagramme",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ces zones ; elles décrivent l'accès à la bibliothèque secrète.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 21 l.73",
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "La bibliothèque secrète et le journal de Dagmar",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Elle donne aux aventuriers le dernier indice dont ils ont besoin pour se rendre au château Wittgenstein »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Voyage jusqu'à Kemperbad",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il n'y a plus de rencontre ou d'événement obligatoires pour le reste du voyage jusqu'à Kemperbad »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 22 l.5"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Collecte des nouvelles et rumeurs à Kemperbad",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les informations suivantes peuvent être recueillies à Kemperbad. »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 22 l.29",
+        "MSR 22 l.45"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "L'arrivée à Kemperbad : quais, monte-charge, commerce",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les aventuriers vont sans doute arriver à Kemperbad » : arrivée probable, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 22 l.53",
+        "MSR 22 l.55"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Entraînement, apprentissage et changement de Carrière à Kemperbad",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les joueurs décident de prendre le temps pour faire ça »",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 22 l.57"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Un adepte de la Main Pourpre arrache une mèche de cheveux dans la foule",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement narré au présent avant le départ pour Grissenwald, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Un ou deux adeptes observent de loin un groupe qui flâne, surveillance croissante",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous pouvez leur faire comprendre qu'ils perdent du temps, en leur faisant remarquer un ou deux adeptes qui observent leur groupe de loin »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Heidlemann arrive le premier à la tour avec la sixième clef : l'empêcher d'atteindre la bibliothèque secrète",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers sont trop lents, n'hésitez pas à faire en sorte que Heidlemann arrive à la tour avant eux, et qu'il soit déjà en possession de la sixième clef. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "La date exacte du départ de Heidlemann est à choisir par le MJ, qui peut aussi modifier les jours selon la progression réelle du groupe.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Stratagèmes au choix pour ralentir les aventuriers s'ils risquent d'arriver avant le départ de Herzen.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 19 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Variante : Herzen et Heidlemann se retrouvent à Kemperbad et partent le jour 9 ; les jours 8 à 15 sont ignorés et le reste avancé de 6 jours.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.15"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Les adeptes peuvent rester à Kemperbad plus longtemps que prévu après leur échec aux Collines Stériles.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.16"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le mentor Hieronymus Blitzen peut être placé où le MJ veut, par exemple comme mentor d'un Personnage magicien.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 19 l.24"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "La rencontre avec les adeptes peut avoir lieu à un autre moment que le retour à la tour.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.30"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Bonus de +10 au Test pour repérer Heidlemann accordé aux Personnages avec Sixième sens si le MJ le désire.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 19 l.34"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "À la Cuvette du Diable, le MJ peut ajouter une troisième faction (skavens) si les Personnages sont bons combattants.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 19 l.52"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Le fantôme de Brunhilde peut se joindre aux aventuriers s'ils ont besoin de renforts, faire fuir les mercenaires et libérer quatre squelettes.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Au retour, lieu du conflit au choix, avec PNJ combattants en aide, ou un ou deux mutants en renfort des adeptes si le groupe est puissant.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Il est préférable d'éviter que les groupes se croisent à Kemperbad et de faire arriver les aventuriers les premiers à la tour ; sinon le MJ peut les retarder et la tour est aux mains des adeptes.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Si les joueurs flânent, le MJ peut montrer des adeptes en surveillance, ou faire arriver Heidlemann à la tour avant eux avec la sixième clef.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Le trajet peut être animé de rencontres ou de complications au gré du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 20 l.5"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Si les aventuriers insistent, Aynjulls accepte avec réticence d'ouvrir une brèche dans le mur en deux heures.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 21 l.5"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Le MJ n'est pas obligé de dire aux joueurs que l'encre qui les asperge en forçant le bureau est inoffensive.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Bonus de +10 possible au Test d'Intelligence sur les cartes (Orientation, ou plusieurs Savoir (Magie)).",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Le MJ peut faire trouver des livres d'histoire ou de théologie pour transmettre des informations sur le monde.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Sorts des grimoires et Domaine des sorts « Arcane » au choix du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.85",
+        "MSR 21 l.87",
+        "MSR 21 l.89"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Encart pour joueurs grognards : variantes des clefs (tête ou corps de la goule, pouces des zombies, sixième clef sur un zombie compagnon de Dagmar à la place des squelettes).",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.97",
+        "MSR 21 l.99"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Encart pour joueurs grognards : clefs cousues dans l'estomac des morts-vivants, avec bonus de +10 possible (Détection d'artefact) pour repérer les cicatrices.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.101",
+        "MSR 21 l.103"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Encart pour joueurs grognards : livres ouverts remplacés par trois autres ouvrages, les livres utiles étant à chercher sur les étagères.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 21 l.105",
+        "MSR 21 l.111"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Le MJ peut animer le trajet vers Kemperbad avec la section Vie fluviale du Compagnon.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 22 l.5"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Rumeurs de Kemperbad à choisir ou tirer au hasard ; toutes ne sont pas vraies.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 22 l.29"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Chaque informateur cite une maladie différente pour le Prince héritier, ou un amant différent pour la princesse.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 22 l.32",
+        "MSR 22 l.40"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "La mèche est arrachée au sosie de Lieberung ou à un autre aventurier, peu avant le départ pour Grissenwald.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 22 l.63"
+      ]
+    },
+    {
+      "id": "mj26",
+      "texte": "Durée du retard causé par l'enquête de la Garde après l'incendie du bateau : au moins quelques heures, jusqu'à une journée entière ; les coupables se font prendre ou non.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "mj27",
+      "texte": "Entre Kemperbad et la Cuvette du Diable, le MJ peut resservir les stratagèmes de ralentissement pour que les aventuriers ne rattrapent pas les adeptes avant les Collines Stériles.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 19 l.46"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Lettre d'Etelka Herzen que les aventuriers devraient avoir trouvée parmi les affaires de Teugen.",
+      "ref": [
+        "MSR 18 l.11"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Heidlemann, sous un chapeau à large bord, repérable sur la berge en compagnie d'une dame (Test de Perception Difficile (-20)).",
+      "ref": [
+        "MSR 19 l.34"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les incendiaires capturés disent qu'« une dame très gentille » les a engagés pour décourager un prétendant trop zélé.",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un ou deux adeptes observent le groupe de loin, surveillance qui s'intensifie quand Heidlemann approche de son but.",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Un chemin au sol mène à une apparente impasse : les portes secrètes de l'observatoire.",
+      "ref": [
+        "MSR 21 l.7"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Détection d'artefact perçoit l'aura magique des clefs, sans en révéler l'usage.",
+      "ref": [
+        "MSR 21 l.11"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Grimoire du laboratoire : recherches sur les morts-vivants et références cryptiques à la malepierre (Recherche Difficile (-20)).",
+      "ref": [
+        "MSR 21 l.51",
+        "MSR 21 l.53"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Carnet du bureau : calculs sur l'orbite de Morrslieb.",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Cartes (Document 5) : lignes en triangle aux Collines Stériles, extrémité sud entourée, retraçant l'orbite de Morrslieb.",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Portraits à la ressemblance marquée de la famille Wittgenstein, reconnaissables seulement après la visite du château.",
+      "ref": [
+        "MSR 21 l.63"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Bâton à l'aura puissante, dont le porteur n'est pas attaqué par les zombies.",
+      "ref": [
+        "MSR 21 l.39",
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Hexagramme à six trous en étoile de l'épaisseur des clefs des zombies, la sixième clef manquant.",
+      "ref": [
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Archives astronomiques et Véritables oracles ouverts aux pages des Documents 6 et 7.",
+      "ref": [
+        "MSR 21 l.91"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Journal de Dagmar, année 2405 : la dernière entrée (Document 8) mène au château Wittgenstein.",
+      "ref": [
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Des cadavres mutants flottent sur le Reik au sud de Kemperbad.",
+      "ref": [
+        "MSR 22 l.36"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Rumeurs sur Wittgendorf et le château Wittgenstein : lieu morbide, réputé mauvais, en ruines.",
+      "ref": [
+        "MSR 22 l.47",
+        "MSR 22 l.48",
+        "MSR 22 l.49"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Odeur âcre couverte de parfum qui s'attarde jusqu'à 15 minutes après le passage d'Etelka.",
+      "ref": [
+        "MSR 24 l.9"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "La malle d'Etelka contient des dizaines de flacons de parfum, surtout lavande et musc.",
+      "ref": [
+        "MSR 24 l.35"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "La malle de Heidlemann contient 8 fioles d'un liquide rouge vif, remède à sa maladie.",
+      "ref": [
+        "MSR 24 l.69",
+        "MSR 24 l.75"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Témoignage d'Aynjulls : accidents, maladies, disparitions depuis cinq jours dont deux nains la nuit même ; des ouvriers parlent d'une ancienne tombe elfe maudite.",
+      "ref": [
+        "MSR 20 l.75",
+        "MSR 20 l.76"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Les nains disparus ont été vus pour la dernière fois dans la pièce du premier étage de la tour, dont le sol est le plafond de l'observatoire.",
+      "ref": [
+        "MSR 21 l.23"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Un homme arborant du pourpre disparaît dans la foule après avoir arraché une mèche de cheveux : signe de la Main Pourpre.",
+      "ref": [
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Paroi intérieure en acier et deux barres à hauteur de nombril dans le couloir : le mur pivote et ouvre sur le hall central.",
+      "ref": [
+        "MSR 21 l.73"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Rumeur de nains sans abri qui ont causé du grabuge à Grissenwald.",
+      "ref": [
+        "MSR 22 l.41"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "La Couronne Rouge, culte de Tzeentch opposé à la Main Pourpre, veut unir mutants et hommes-bêtes en une armée ; Etelka Herzen et Ernst Heidlemann en sont membres.",
+      "ref": [
+        "MSR 18 l.9"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Les adeptes d'Altdorf ont appris que de la malepierre se trouverait dans les Collines Stériles ; Heidlemann va consulter Herzen, qui a donné à Teugen un parchemin capital à Bögenhafen.",
+      "ref": [
+        "MSR 18 l.11"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les aventuriers sont engagés à leur insu dans une course avec les adeptes.",
+      "ref": [
+        "MSR 19 l.66"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Les adeptes découvrent à la Cuvette du Diable que la météorite n'y est plus depuis longtemps.",
+      "ref": [
+        "MSR 19 l.86"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "La ruine sous le chantier est l'observatoire secret du sorcier Dagmar von Wittgenstein.",
+      "ref": [
+        "MSR 20 l.45"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La météorite est un fragment de Morrslieb, tombé vers 2302 près de la source de la Narn.",
+      "ref": [
+        "MSR 20 l.53",
+        "MSR 20 l.61"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Dagmar a assassiné ses compagnons d'expédition et rapporté seul la malepierre dans un coffre doublé de plomb.",
+      "ref": [
+        "MSR 20 l.63"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Hermann a étranglé Dagmar ; dame Margritte, descendante de Dagmar, a découvert ses livres et appris l'existence de la pierre.",
+      "ref": [
+        "MSR 20 l.65"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "La Couronne Rouge et les skavens veulent s'emparer de la pierre.",
+      "ref": [
+        "MSR 20 l.67"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Une goule et cinq zombies défendent l'observatoire et sont responsables de la mort, disparition et paralysie de nains du chantier.",
+      "ref": [
+        "MSR 20 l.69",
+        "MSR 21 l.23"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Les cadavres mutants du Reik sont des « expériences » ratées rejetées depuis le château Wittgenstein.",
+      "ref": [
+        "MSR 22 l.36"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "La Main Pourpre poursuit toujours le personnage qu'elle prend pour son Magister Impedimentae renégat, pour s'emparer de son héritage.",
+      "ref": [
+        "MSR 22 l.61"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Etelka, noble amicale et timide en apparence, est impitoyable, cache son identité de sorcière et porte une corruption évidente.",
+      "ref": [
+        "MSR 24 l.9"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Ombre, le chat d'Etelka, a l'air intelligent mais n'est qu'un chat ordinaire.",
+      "ref": [
+        "MSR 24 l.13"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Heidlemann se fait passer pour un médecin au service de dame Etelka.",
+      "ref": [
+        "MSR 24 l.55"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Heidlemann souffre d'une maladie débilitante et meurt sans ses potions.",
+      "ref": [
+        "MSR 24 l.75"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "La goule, l'une des dernières expériences de Dagmar, liée à la tour et enchantée, a un venin qui paralyse sa victime en la laissant consciente.",
+      "ref": [
+        "MSR 24 l.114",
+        "MSR 24 l.126"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "La « dame très gentille » qui a engagé les loubards de Kemperbad est Etelka Herzen, poussée par Heidlemann.",
+      "ref": [
+        "MSR 19 l.40",
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "Une trappe secrète dans le sol de la tour relie le chantier à l'observatoire ; c'est par elle que la goule a surpris les nains disparus.",
+      "ref": [
+        "MSR 21 l.23"
+      ]
+    },
+    {
+      "id": "sec20",
+      "texte": "Les agents de la Couronne Rouge à Altdorf ont reproduit sans le savoir les recherches de Dagmar von Wittgenstein.",
+      "ref": [
+        "MSR 18 l.11"
+      ]
+    },
+    {
+      "id": "sec21",
+      "texte": "La façon dont ils sont morts et la présence de malepierre ont donné au fantôme de Brunhilde et aux squelettes des pouvoirs étranges et inattendus.",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les adeptes de la Couronne Rouge ont quitté les Crêtes Noires à l'arrivée des aventuriers.",
+      "condition": "Si les aventuriers passent un jour ou plus à la tour à signaux",
+      "ref": [
+        "MSR 19 l.9"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Heidlemann et Herzen partent au galop.",
+      "condition": "Quand Heidlemann se rend compte qu'il a été reconnu",
+      "ref": [
+        "MSR 19 l.36"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Etelka paye deux loubards pour mettre le feu au bateau des aventuriers à la nuit tombée.",
+      "condition": "Si Heidlemann a remarqué les aventuriers sur le fleuve ; à Kemperbad, jour 15 ou 16",
+      "ref": [
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Heidlemann suit son itinéraire : départ d'Altdorf, Grünburg, Kemperbad, Grissenwald puis Crêtes Noires.",
+      "condition": "Jours 1, 3, 4, 7, 8 et 11 de la chronologie",
+      "ref": [
+        "MSR 19 l.74",
+        "MSR 19 l.79"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Herzen et Heidlemann quittent les Crêtes Noires à cheval, passent par Kemperbad et gagnent la Cuvette du Diable.",
+      "condition": "Jours 13, 15, 16, 17, 20 et 23 de la chronologie",
+      "ref": [
+        "MSR 19 l.80",
+        "MSR 19 l.85"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les adeptes repartent frustrés, repassent par Kemperbad et partent vers l'observatoire de Dagmar.",
+      "condition": "Jours 24, 26, 29 et 31 de la chronologie",
+      "ref": [
+        "MSR 19 l.86",
+        "MSR 19 l.89"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Les adeptes arrivent à la tour à signaux.",
+      "condition": "Jour 36, « de préférence peu de temps avant les aventuriers »",
+      "ref": [
+        "MSR 19 l.90"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "La tour est aux mains des adeptes, qui tiennent les nains survivants en otage.",
+      "condition": "Si le MJ retarde les aventuriers : « à leur arrivée »",
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Le fantôme de Brunhilde se joint aux aventuriers et peut libérer quatre squelettes de la grotte des morts.",
+      "condition": "S'ils ont besoin de renforts à la Cuvette du Diable",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Thingrim et Belegol hèlent le bateau, puis rament pour le rejoindre.",
+      "condition": "Quand le bateau passe le coude près de la tour ; la barque si le groupe n'affiche aucune intention de s'arrêter",
+      "ref": [
+        "MSR 20 l.23",
+        "MSR 20 l.27"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Aynjulls accourt sur la rive et renvoie les deux nains au chantier.",
+      "condition": "Après l'embarquement des nains, avant que les aventuriers aient le temps de leur poser plus de questions",
+      "ref": [
+        "MSR 20 l.33",
+        "MSR 20 l.37"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "La goule surgit de la trappe et attaque.",
+      "condition": "Si les aventuriers décident de passer la nuit dans la tour, au petit matin",
+      "ref": [
+        "MSR 21 l.25"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "La goule tente de fuir par la trappe.",
+      "condition": "Si elle tombe à 2 blessures ou moins",
+      "ref": [
+        "MSR 21 l.25"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les zombies viennent en renfort l'un après l'autre jusqu'à ce que les cinq aient rejoint la bataille.",
+      "condition": "Dès le deuxième Round de combat, puis un à chaque Round ; pas contre le porteur du bâton de Dagmar",
+      "ref": [
+        "MSR 21 l.39"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Le zombie du bureau attaque.",
+      "condition": "Toute personne qui ne porte pas le bâton de Dagmar",
+      "ref": [
+        "MSR 21 l.57"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Un homme en pourpre arrache une mèche de cheveux au sosie de Lieberung ou à un autre aventurier.",
+      "condition": "Peu de temps avant que le groupe ne quitte Kemperbad pour Grissenwald",
+      "ref": [
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Etelka commence à lancer des sorts.",
+      "condition": "Quand on l'attaque, en général après un ou deux Rounds",
+      "ref": [
+        "MSR 24 l.9"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Heidlemann perd 1 point d'Endurance et meurt à zéro.",
+      "condition": "S'il ne consomme pas ses potions, toutes les 12 heures",
+      "ref": [
+        "MSR 24 l.75"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Un ou deux adeptes observent le groupe de loin, et cette surveillance s'intensifie à mesure que Heidlemann approche de son but.",
+      "condition": "« Si les joueurs flânent trop, ou s'ils se laissent distraire par des événements secondaires »",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Heidlemann arrive à la tour avant les aventuriers, déjà en possession de la sixième clef.",
+      "condition": "« Si les aventuriers sont trop lents »",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "La Garde de Kemperbad enquête sur l'attaque du bateau et retarde les aventuriers.",
+      "condition": "Après l'attaque du bateau ; pendant au moins quelques heures, et jusqu'à une journée entière",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Un contretemps ralentit le bateau : accident, patrouille qui l'arrête, navire échoué ou glissement de terrain.",
+      "condition": "Si les aventuriers « risquent d'arriver avant que Herzen ait le temps de partir »",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 19 l.11",
+        "MSR 19 l.12",
+        "MSR 19 l.13",
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Le zombie du laboratoire se met en mouvement.",
+      "condition": "Seulement « si quelqu'un entre, ou si un autre zombie est engagé dans un combat quelque part dans l'observatoire »",
+      "ref": [
+        "MSR 21 l.47"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Etelka Herzen",
+      "role": "Maître sorcier de la Couronne Rouge, spécialiste de la malepierre ; part des Crêtes Noires vers les Collines Stériles, fait la course avec les aventuriers pour la sixième clef. Façade de noble amicale mais timide ; odeur âcre couverte de parfums qui persiste après son départ.",
+      "motivation": "Impitoyable et déterminée, ne laisse rien ni personne s'interposer entre elle et ses objectifs ; garde son identité secrète et n'emploie la magie que sans témoin. Vise le fragment de malepierre.",
+      "ref": [
+        "MSR 24 l.9",
+        "MSR 18 l.11",
+        "MSR 21 l.17",
+        "MSR 20 l.67",
+        "MSR 19 l.9"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Ernst Heidlemann",
+      "role": "Agent de la Couronne Rouge envoyé d'Altdorf consulter Herzen ; se fait passer pour le médecin de dame Etelka ; porte un chapeau à large bord ; progresse vers la sixième clef et la tour à signaux.",
+      "motivation": "Mission : consulter Etelka Herzen à Grissenwald. Discret, cruel et calculateur ; recrute des voyous pour les basses besognes et réserve ses pouvoirs. Prudent depuis qu'il a été reconnu à Altdorf. Souffre d'une maladie débilitante combattue par des potions fournies par ses maîtres.",
+      "ref": [
+        "MSR 18 l.11",
+        "MSR 24 l.55",
+        "MSR 24 l.75",
+        "MSR 19 l.34",
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Ombre, le chat d'Etelka",
+      "role": "Chat noir qui accompagne Etelka partout.",
+      "motivation": "Aucune donnée : malgré son air intelligent, c'est un chat ordinaire.",
+      "ref": [
+        "MSR 24 l.13"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Aynjulls Isembart",
+      "role": "Maître artisan naine, contremaître du chantier de la tour à signaux de l'Empereur ; rappelle les fuyards, embauche les aventuriers, montre le diagramme.",
+      "motivation": "A donné sa parole : la tour doit être terminée dans les temps. Démunie face aux disparitions, prête à essayer n'importe quoi ; bourrue, fière de son travail ; s'inquiète de la stabilité de la tour si l'on perce le mur.",
+      "ref": [
+        "MSR 20 l.41",
+        "MSR 20 l.77",
+        "MSR 20 l.79",
+        "MSR 24 l.83",
+        "MSR 21 l.5"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Thingrim",
+      "role": "Ingénieur nain fuyant le chantier, hèle le bateau depuis un ponton ; fait partie des six ingénieurs restants.",
+      "motivation": "Veut rejoindre Altdorf ou Nuln, ou s'en approcher, au plus vite ; paie le passage ; désarçonné et terrifié par la mort des collègues.",
+      "ref": [
+        "MSR 20 l.31",
+        "MSR 20 l.39",
+        "MSR 24 l.97"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Belegol",
+      "role": "Ingénieur nain fuyant le chantier avec Thingrim.",
+      "motivation": "Veut rejoindre Altdorf ou Nuln au plus vite ; terrifié mais, comme ses collègues, tente de ne rien laisser paraître.",
+      "ref": [
+        "MSR 20 l.31",
+        "MSR 24 l.97"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Kardak, Gundrun, Guzul et Minak",
+      "role": "Les quatre autres ingénieurs nains restés au chantier.",
+      "motivation": "Désarçonnés et terrifiés par la mort mystérieuse de leurs collègues, tentent de ne rien laisser paraître ; les ouvriers réclament une prime de risque.",
+      "ref": [
+        "MSR 24 l.97",
+        "MSR 20 l.76"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Champion goule",
+      "role": "Gardien de l'observatoire, porte la clef à cinq branches ; a tué ou enlevé des nains ; attaque au petit matin.",
+      "motivation": "L'une des dernières expériences de Dagmar, garde la demeure vide de son créateur depuis sa mort ; survit grâce à sa sorcellerie ignoble et aux rats qu'elle trouve ; elle a faim.",
+      "ref": [
+        "MSR 24 l.114",
+        "MSR 21 l.23",
+        "MSR 21 l.25"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les cinq zombies de l'observatoire",
+      "role": "Gardiens (bibliothèque, laboratoire, bureau), porteurs chacun d'une clef à six branches.",
+      "motivation": "Enchantés par Dagmar pour agir sans maître ; n'agissent que pour attaquer ou secourir l'un des leurs ; épargnent le porteur du bâton de Dagmar.",
+      "ref": [
+        "MSR 21 l.37",
+        "MSR 21 l.39",
+        "MSR 24 l.136"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Fantôme de Brunhilde",
+      "role": "Renfort possible à la Cuvette du Diable ; peut faire fuir les mercenaires et libérer quatre squelettes.",
+      "motivation": "Reconnaît les adeptes comme serviteurs du Chaos ; avec les squelettes, soif de vengeance et haine des serviteurs du Chaos.",
+      "ref": [
+        "MSR 19 l.54",
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Les quatre squelettes de la grotte des morts",
+      "role": "Se dégagent et combattent sous les ordres du fantôme.",
+      "motivation": "Soif de vengeance, détestent les serviteurs du Chaos.",
+      "ref": [
+        "MSR 19 l.54",
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Les deux loubards des quais de Kemperbad",
+      "role": "Engagés par Herzen pour incendier le bateau des aventuriers à la nuit tombée.",
+      "motivation": "Payés ; croient décourager un prétendant trop zélé pour le compte d'une dame très gentille.",
+      "ref": [
+        "MSR 19 l.40",
+        "MSR 19 l.42",
+        "MSR 19 l.82"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Mercenaires de la Couronne Rouge",
+      "role": "Escorte engagée par les adeptes, présente à la Cuvette du Diable.",
+      "motivation": "Engagés par la Couronne Rouge ; faciles à faire fuir par le fantôme.",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Mutants recrutés dans les collines",
+      "role": "Un ou deux renforts possibles de la Couronne Rouge si le groupe est puissant.",
+      "motivation": "Aucune motivation propre donnée ; recrutés par les adeptes.",
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Skavens (hommes-rats)",
+      "role": "Troisième faction possible à la Cuvette du Diable.",
+      "motivation": "Déterminés à s'emparer de la pierre pour leurs terribles projets.",
+      "ref": [
+        "MSR 19 l.52",
+        "MSR 20 l.67"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Capitaine du bateau de patrouille (sans nom)",
+      "role": "Contretemps : arrête le bateau et interroge les aventuriers.",
+      "motivation": "Voit qu'ils ne sont pas marchands ; ne les lâche qu'une fois satisfait par leurs réponses ou un pot-de-vin.",
+      "ref": [
+        "MSR 19 l.12"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Ouvriers et deux ingénieurs nains du canal (sans nom)",
+      "role": "Contretemps : avec la patrouille du fleuve, dégagent le glissement de terrain.",
+      "motivation": "Rendre le canal navigable ; aucune autre motivation donnée.",
+      "ref": [
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Ingénieurs nains du monte-charge de Kemperbad (sans nom)",
+      "role": "Entretiennent et font marcher le monte-charge entre les quais et la ville.",
+      "motivation": "Aucune motivation donnée.",
+      "ref": [
+        "MSR 22 l.11"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Adepte de la Main Pourpre en pourpre (sans nom)",
+      "role": "Arrache une mèche de cheveux au sosie de Lieberung ou à un autre aventurier dans une rue bondée de Kemperbad.",
+      "motivation": "La Main Pourpre veut appréhender celui qu'elle prend pour son Magister Impedimentae renégat et s'emparer de son héritage.",
+      "ref": [
+        "MSR 22 l.61",
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Conseil des treize de Kemperbad",
+      "role": "Gouverne la ville franche ; élu par les guildes et familles puissantes.",
+      "motivation": "A augmenté ses propres impôts ; dispose de fonds pour maintenir la ville propre.",
+      "ref": [
+        "MSR 22 l.21",
+        "MSR 22 l.25"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Dagmar von Wittgenstein (mort)",
+      "role": "Sorcier astronome, bâtisseur de l'observatoire ; son journal donne l'indice vers le château Wittgenstein.",
+      "motivation": "Voyait dans la météorite la source d'un grand pouvoir ; a tué ses compagnons et caché ses recherches.",
+      "ref": [
+        "MSR 20 l.45",
+        "MSR 20 l.61",
+        "MSR 20 l.63",
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Hermann le Fou (historique)",
+      "role": "Cousin et meurtrier de Dagmar.",
+      "motivation": "A étranglé Dagmar qui refusait de le laisser ouvrir un coffre.",
+      "ref": [
+        "MSR 20 l.65"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Dame Margritte von Wittgenstein",
+      "role": "Arrière-arrière-petite-fille de Dagmar, a découvert ses livres et l'existence de la pierre.",
+      "motivation": "Non donnée dans ce chapitre.",
+      "ref": [
+        "MSR 20 l.65"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Hieronymus Blitzen",
+      "role": "Sorcier mentor, hérité de la campagne originale, à placer où l'on veut.",
+      "motivation": "Aucune motivation donnée ; peut servir de mentor à un personnage magicien.",
+      "ref": [
+        "MSR 19 l.22",
+        "MSR 19 l.24"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "La Garde de Kemperbad (sans nom)",
+      "role": "Enquête sur l'incendie du bateau, ce qui retarde les aventuriers.",
+      "motivation": "Aucune motivation donnée, hors l'enquête sur l'attaque.",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Un ou deux adeptes en surveillance (sans nom)",
+      "role": "Observent le groupe de loin quand les joueurs flânent.",
+      "motivation": "Surveillent pour la Couronne Rouge, de plus en plus à mesure que Heidlemann se rapproche de son but.",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Agents de la Couronne Rouge postés à Altdorf (sans nom)",
+      "role": "Ont appris que de larges fragments de malepierre pouvaient se trouver dans les Collines Stériles ; Heidlemann part ensuite consulter Herzen.",
+      "motivation": "Celle du culte : unir les mutants et les hommes-bêtes afin de créer une armée prête à attaquer de l'intérieur.",
+      "ref": [
+        "MSR 18 l.9",
+        "MSR 18 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Altdorf, point de départ (Heidlemann la quitte en charrette ; poste d'agents de la Couronne Rouge).",
+      "ref": [
+        "MSR 19 l.5",
+        "MSR 18 l.11",
+        "MSR 19 l.74"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le Reik en amont d'Altdorf : trajet fluvial, obstacles possibles (navire échoué, ravins avec glissement de terrain).",
+      "ref": [
+        "MSR 20 l.5",
+        "MSR 19 l.13",
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Auberge sur la rive, pendant la réparation du bateau endommagé.",
+      "ref": [
+        "MSR 19 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Château Reikguard, forteresse au confluent du Teufel et du Reik, interdite aux roturiers.",
+      "ref": [
+        "MSR 20 l.9",
+        "MSR 20 l.11"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Villages alentour du château Reikguard, où l'on peut se renseigner.",
+      "ref": [
+        "MSR 20 l.11"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Petit ponton en bois et rive près du coude de la tour en construction.",
+      "ref": [
+        "MSR 20 l.23",
+        "MSR 20 l.33"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Chantier de la tour à signaux : échafaudages, cordes et poulies, sur un bâtiment ancien en ruines ; affrontement idéal avec les adeptes.",
+      "ref": [
+        "MSR 20 l.15",
+        "MSR 20 l.17",
+        "MSR 19 l.30"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "A. Premier étage de la tour : feu et miroir ; le sol est le plafond de l'observatoire, avec une trappe secrète.",
+      "ref": [
+        "MSR 21 l.21",
+        "MSR 21 l.23"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Extérieur de la tour : mur de pierre noire et portes secrètes au bout d'un chemin en impasse.",
+      "ref": [
+        "MSR 21 l.5",
+        "MSR 21 l.7"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "L'observatoire : sans fenêtre, obscur, poussiéreux, odeur de moisissure.",
+      "ref": [
+        "MSR 21 l.33"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "B. Hall d'entrée : vide, motifs géométriques, courants d'air, voix désincarnée.",
+      "ref": [
+        "MSR 21 l.43"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "C. Laboratoire de l'alchimiste.",
+      "ref": [
+        "MSR 21 l.47",
+        "MSR 21 l.49"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "D. Bureau : secrétaire, armoire à plans, table à dessin, portraits, bâton.",
+      "ref": [
+        "MSR 21 l.57",
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "E. Bibliothèque aux murs couverts de livres (trois zombies).",
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "F. Couloir intérieur au mur d'acier pivotant.",
+      "ref": [
+        "MSR 21 l.73"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "G. Hall central : hexagramme luminescent et trappe vers le bas.",
+      "ref": [
+        "MSR 21 l.79",
+        "MSR 21 l.77"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "H. Bibliothèque secrète souterraine : chambre hexagonale, six couloirs, table aux trois livres.",
+      "ref": [
+        "MSR 21 l.83",
+        "MSR 21 l.91"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Kemperbad, ville franche sur une falaise de 150 mètres ; traitée comme une Cité pour les achats.",
+      "ref": [
+        "MSR 22 l.9",
+        "MSR 22 l.23"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Port et quais de Kemperbad au pied de la falaise, animés le jour (commerce).",
+      "ref": [
+        "MSR 22 l.11",
+        "MSR 22 l.55"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Monte-charge : nacelles et plateformes à contrepoids entre quais et ville.",
+      "ref": [
+        "MSR 22 l.11",
+        "MSR 22 l.13"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Escalier de 1111 marches en zigzag le long de la falaise.",
+      "ref": [
+        "MSR 22 l.15"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Bac sur le Reik accessible depuis les quais.",
+      "ref": [
+        "MSR 22 l.17"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Village voisin de Jungbach : auberge-relais et écurie de la compagnie des Quatre Saisons.",
+      "ref": [
+        "MSR 22 l.17"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Gorge du Stir et pont de cordes.",
+      "ref": [
+        "MSR 22 l.9"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Rue bondée de Kemperbad (mèche arrachée).",
+      "ref": [
+        "MSR 22 l.63"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Bateau des aventuriers à quai à Kemperbad, visé par un incendie de nuit, puis enquête de la Garde.",
+      "ref": [
+        "MSR 19 l.40",
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Berge entre Kemperbad et Grissenwald, d'où l'on aperçoit Heidlemann et Herzen à cheval.",
+      "ref": [
+        "MSR 19 l.34",
+        "MSR 19 l.36"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Grissenwald.",
+      "ref": [
+        "MSR 18 l.11",
+        "MSR 19 l.79"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Crêtes Noires, où Herzen se trouve avant de partir.",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 19 l.79"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Grünburg, étape de Heidlemann.",
+      "ref": [
+        "MSR 19 l.75"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "Le Stir, voie navigable plus étroite que le Reik, et la rivière Narn au courant de plus en plus fort ; les adeptes à cheval les traversent au-dessus des Chutes Jumelles.",
+      "ref": [
+        "MSR 19 l.46",
+        "MSR 19 l.48",
+        "MSR 19 l.84"
+      ]
+    },
+    {
+      "id": "lieu32",
+      "texte": "Collines Stériles, source de la Narn, lieu de chute de la météorite.",
+      "ref": [
+        "MSR 20 l.61",
+        "MSR 19 l.48"
+      ]
+    },
+    {
+      "id": "lieu33",
+      "texte": "La Cuvette du Diable : affrontement approprié.",
+      "ref": [
+        "MSR 19 l.52"
+      ]
+    },
+    {
+      "id": "lieu34",
+      "texte": "La grotte des morts, fermée par un éboulement.",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "lieu35",
+      "texte": "Village d'Unterbaum, lieu possible du conflit au retour.",
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "lieu36",
+      "texte": "Auberge des Chutes grondantes, lieu possible du conflit au retour.",
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "lieu37",
+      "texte": "Delberz, petite ville natale des prétirés de la campagne originale, où les aventuriers qui y sont attachés sont libres de se rendre.",
+      "ref": [
+        "MSR 19 l.20",
+        "MSR 19 l.26"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Cri des nains : « Eh, oh ! Laissez-nous monter avec vous ! On a de quoi payer ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.25"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Cri des nains qui rament : « Hé ! Attendez ! Attendez ! Emmenez-nous avec vous ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.27"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Semonce d'Aynjulls : « À moins que vous vouliez (Hmpf !) être mis sur liste noire (Pfiou !) par tous les nains de l'Empire (Ahem !), vous allez retourner au chantier SUR-LE-CHAMP ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.37"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Récit d'Aynjulls, 1 : l'équipe de douze ingénieurs recrutée à Altdorf pour la tour de l'Empereur.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.73"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Récit d'Aynjulls, 2 : l'endroit avait l'air idéal.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.74"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Récit d'Aynjulls, 3 : accidents, blessés, maladies.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.75"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Récit d'Aynjulls, 4 : disparitions, sept restants, prime de risque, tombe elfe maudite.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.76"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Récit d'Aynjulls, 5 : retard et demande d'aide.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.77"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Excuses d'Aynjulls pour Thingrim et Belegol, simplement « fatigués » ; elle-même peu pressée de retourner travailler.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 20 l.41"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Négociation de la paye par Aynjulls (par jour, solde à l'achèvement, bonus pour percer le mystère).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 20 l.79"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Acceptation réticente d'ouvrir une brèche et inquiétude d'Aynjulls pour la stabilité de la tour.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 21 l.5"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Marchandage du passage avec Thingrim et Belegol (le double du tarif normal).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 20 l.31"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Répliques des ingénieurs restés : désarçonnés et terrifiés, tentant de ne rien laisser paraître.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 24 l.97"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Interrogatoire du capitaine de patrouille : ce qu'ils font, comment ils ont acquis le bateau, où ils vont et pourquoi.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 19 l.12"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Heidlemann persuade Etelka d'agir contre les aventuriers.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Aveu des loubards pris : « qu'une dame très gentille les a engagés pour décourager un prétendant trop zélé ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Façade d'Etelka, noble amicale mais timide, si les aventuriers lui parlent.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 24 l.9"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Heidlemann jouant le médecin, peu bavard, cinglant avec qui lui déplaît, refusant de soigner d'autres que sa dame.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 24 l.55"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Rumeurs improbables et contradictoires des villages autour du château Reikguard (texte non donné ; renvoi à la section des rumeurs).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 20 l.11"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Document 6, page ouverte des Archives astronomiques : passage daté de 2302 (nuits de Hexenstag et de Geheimnistag, étoile filante tombée près de la source de la Narn), en trois paragraphes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.49",
+        "MSR 20 l.51",
+        "MSR 20 l.53"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Document 7, page ouverte des Véritables oracles et présages du prophète Unserfrau : passage du parchemin traduit de l'ancienne langue des démons, « La sagesse est de mise. Le moment viendra où les ennemis du Chaos baisseront la garde […] ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.59"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Document 4 : diagramme du fonctionnement de la tour à signaux (mentionné ; son contenu ne figure pas dans les fichiers Source/ de MSR, recherche « Document 4|diagramme » sur le dossier).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 20 l.81"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Document 5 : carte ancienne avec réseau de lignes et triangle aux Collines Stériles (contenu absent des fichiers Source/ de MSR).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Documents 6 et 7 : pages ouvertes des « Archives astronomiques, ou Compte rendu de mystérieux phénomènes dans le ciel nocturne » et des « Véritables oracles et présages du prophète Unserfrau », de Sternschau. Le livre renvoie à sa p. 28, qui en donne les textes : l'archive de 2302 (MSR 20 l.49, MSR 20 l.51, MSR 20 l.53) et le passage du parchemin (MSR 20 l.59).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 21 l.91"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Titre « Journal du sorcier Dagmar von Wittgenstein, année 2405 » et Document 8, sa dernière entrée menant au château Wittgenstein (texte de l'entrée absent des fichiers Source/ de MSR, recherche « Document 8|Journal du sorcier »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Murmure désincarné du hall d'entrée : « Partez ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 21 l.43"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Titres de la variante de la bibliothèque secrète : Les Herbes communes (Esme Flaquepeton), Les Démons parmi nous, Un voyage en Bretonnie.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 21 l.107",
+        "MSR 21 l.108",
+        "MSR 21 l.109"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Rumeur : habitants nerveux, il serait arrivé malheur à l'Empereur, pas vu en public depuis longtemps.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 22 l.31"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Rumeur : le Prince héritier Wolfgang cloîtré au château Reikguard, malade comme l'Empereur (maladie variable selon l'informateur).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.32"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Rumeur : le Prince Wolfgang complote pour renverser l'Empereur.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.33"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Rumeur : l'édit de l'Empereur sur les mutants est suspect.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.34"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Rumeur : le Grand Prince d'Ostland lève des troupes contre le Talabecland.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.35"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Rumeur : cadavres mutants flottant sur le Reik, avec la citation de la fourrure vert vif (la parenthèse sur le château Wittgenstein est pour le MJ).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.36"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Rumeur : les patrouilles fluviales recrutent, « C'est bien, il était temps ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.37"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Rumeur : les gens d'Altdorf de plus en plus bizarres, persuadés que Kemperbad a changé de rive.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.39"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Rumeur : la princesse Isabella pas vue de l'année à cause d'une liaison (amant variable).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.40"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Rumeur : des nains sans abri ont causé du grabuge à Grissenwald.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.41"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Rumeur sur Wittgendorf : lieu morbide, villageois simples d'esprit.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.47"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Rumeur sur le château Wittgenstein : lieu du mal, « Soyez sages, ou les gens du château viendront vous enlever ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.48"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Rumeur : le château Wittgenstein est en ruines et désert.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 22 l.49"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Passage devant le château Reikguard : confluence, trafic fluvial, remparts, gardes en plates, canons.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 20 l.9",
+        "MSR 20 l.11"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "La tour en construction vue du fleuve : échafaudages, petites silhouettes barbues, chantier chaotique.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 20 l.15",
+        "MSR 20 l.17"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Arrivée en courant de la troisième naine, visage rouge, puis présentation d'Aynjulls aux yeux cernés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 20 l.33",
+        "MSR 20 l.35",
+        "MSR 20 l.41"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Histoire de l'observatoire et de Dagmar (charte de 1979, expédition, meurtre, mort par Hermann, découverte par Margritte).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 20 l.45",
+        "MSR 20 l.47",
+        "MSR 20 l.61",
+        "MSR 20 l.63",
+        "MSR 20 l.65"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Mur de pierre noire, portes secrètes indiscernables et chemin menant à une impasse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.5",
+        "MSR 21 l.7"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Surgissement silencieux de la goule par la trappe au petit matin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.25"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Atmosphère de l'observatoire : obscurité, moisissure, poussière, toiles d'araignées.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.33"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Hall d'entrée : motifs géométriques, effets d'optique, courant d'air glacial.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.43"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Laboratoire : instruments d'alchimie, calculs à la craie, grimoire sur pupitre en gargouille.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.47",
+        "MSR 21 l.49"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Grimoire du laboratoire : recherches sur l'invocation et le contrôle des morts-vivants, références cryptiques à la malepierre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.51",
+        "MSR 21 l.51",
+        "MSR 21 l.53"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Bureau : tiroirs, encre qui asperge, carnet de calculs sur l'orbite de Morrslieb.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Cartes et triangle retraçant l'orbite erratique de Morrslieb.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Portraits de famille Wittgenstein (ressemblance) et bâton sculpté.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.63",
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Bibliothèque : livres en toutes langues.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Couloir d'acier pivotant, hexagramme luminescent, chute par la trappe.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.73",
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Bibliothèque secrète hexagonale et ses découvertes (grimoires, fausses tranches cachant une potion).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.83",
+        "MSR 21 l.87",
+        "MSR 21 l.88",
+        "MSR 21 l.89"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Arrivée à Kemperbad : falaise, gorge du Stir, port, monte-charge, escalier, bac et sa « taxe par jambe ».",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 22 l.9",
+        "MSR 22 l.11",
+        "MSR 22 l.15",
+        "MSR 22 l.17",
+        "MSR 22 l.55"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Gouvernement de Kemperbad : ville franche, Conseil des treize, prix.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 22 l.21",
+        "MSR 22 l.25"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Bousculade et mèche de cheveux arrachée par un homme en pourpre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Aperçu de Heidlemann et d'une dame sur un cheval de bât, puis leur fuite au galop.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.34",
+        "MSR 19 l.36"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Contretemps de voyage : avarie, navire échoué, glissement de terrain.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.11",
+        "MSR 19 l.13",
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Adeptes observant le groupe de loin quand il flâne, surveillance croissante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Prise d'otage des nains survivants si les adeptes atteignent la tour avant les aventuriers.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Parfum persistant et odeur âcre dans un lieu qu'Etelka vient de quitter.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 24 l.9"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Présentation de Thingrim et Belegol à bord, ingénieurs nains « de renom », pressés de gagner Altdorf ou Nuln.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 20 l.31"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Les deux nains, partagés entre culpabilité, embarras et envie de protester, retournent au chantier en traînant les pieds.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 20 l.39"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Portrait d'Etelka Herzen : taille moyenne, cheveux blonds aux épaules, yeux bleus, avec son chat noir Ombre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 24 l.9",
+        "MSR 24 l.13"
+      ]
+    },
+    {
+      "id": "txt68",
+      "texte": "Portrait d'Ernst Heidlemann : sec et dégingandé, visage de fouine, cheveux châtains, teint blafard.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 24 l.55"
+      ]
+    },
+    {
+      "id": "txt69",
+      "texte": "Portrait d'Aynjulls : veste de cuir tachée d'huile, hauts-de-chausses écarlates, grosses bottes à clous, caractère bourru et renfrogné.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 24 l.83"
+      ]
+    },
+    {
+      "id": "txt70",
+      "texte": "Paralysie par la morsure de la goule : la victime reste consciente de ce qui l'entoure et de ce qui lui est infligé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 24 l.126"
+      ]
+    },
+    {
+      "id": "txt71",
+      "texte": "Anecdote du seul accident grave du monte-charge en cinquante ans : de jeunes nobles ivres qui voulaient voir qui arriverait en bas le premier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 22 l.11"
+      ]
+    },
+    {
+      "id": "txt72",
+      "texte": "Le fantôme de Brunhilde dégage l'éboulement de la grotte des morts d'un geste théâtral et libère les squelettes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.54",
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "txt73",
+      "texte": "Incendie du bateau à la nuit tombée et enquête de la Garde.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 19 l.40",
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "txt74",
+      "texte": "Variante de la bibliothèque secrète : un livre au marque-page orné d'un ruban de soie rose attire l'attention sur la page reproduite en aide de jeu.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 21 l.111"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Repérer Heidlemann sur la berge du Reik, sous son chapeau à large bord (jours 13-15). Bonus facultatif de +10 avec le Talent Sixième sens.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 19 l.34"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Hall d'entrée de l'observatoire : sur un échec, l'aventurier entend (ou croit entendre) une voix qui murmure « Partez ! ».",
+      "competence": "Calme",
+      "difficulte": "intermédiaire (+0)",
+      "ref": [
+        "MSR 21 l.43"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Ouvrir une porte du laboratoire sans clef de zombie (Test étendu, DR 2).",
+      "competence": "Crochetage",
+      "difficulte": "Difficile (-20), DR 2",
+      "ref": [
+        "MSR 21 l.37"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Grimoire du laboratoire : déceler les références cryptiques à la malepierre.",
+      "competence": "Recherche",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 21 l.53"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Ouvrir les tiroirs du bureau par crochetage.",
+      "competence": "Crochetage",
+      "difficulte": "accessible (+20), DR 2",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Ouvrir les tiroirs du bureau de force ; l'aventurier est alors aspergé d'encre, sans dommage.",
+      "competence": "Force",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Après lecture du carnet, comprendre que les lignes des cartes retracent l'orbite de Morrslieb. Bonus facultatif de +10 avec Orientation, ou si plusieurs ont Savoir (Magie).",
+      "competence": "Intelligence",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Bibliothèque de l'observatoire : trouver les livres anciens de valeur.",
+      "competence": "Évaluation",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Couloir intérieur : s'apercevoir que la paroi est en acier (tapoter la paroi suffit aussi).",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 21 l.73"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Hall central : repérer les trous en forme d'étoile aux branches de l'hexagramme.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Se trouver sur la trappe quand elle s'ouvre : éviter une chute de trois mètres dans la bibliothèque secrète.",
+      "competence": "Initiative",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Réduire les dégâts de la chute de la trappe.",
+      "competence": "Athlétisme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Variante pour joueurs grognards : remarquer les cicatrices au ventre des morts-vivants, où les clefs sont cousues. Bonus facultatif de +10 avec Détection d'artefact.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 21 l.101",
+        "MSR 21 l.103"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Variante : après lecture des Herbes communes, gagner +10 permanent aux Tests d'Intelligence sur les plantes.",
+      "competence": "Recherche",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 21 l.107"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Variante : après lecture des Démons parmi nous, un échec inflige -10 permanent aux Tests d'Intelligence sur les démons.",
+      "competence": "Recherche",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 21 l.108"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Variante : chercher sur les étagères les livres utiles, un Test par aventurier et par heure.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 21 l.111"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Champion goule (une), à la tour à signaux : si le groupe y passe la nuit, elle surgit de la trappe au petit matin, ne peut être attaquée avant d'en être sortie, et tente de fuir à 2 Blessures ou moins. Son venin paralysant donne l'État Inconscient.",
+      "ref": [
+        "MSR 21 l.25",
+        "MSR 24 l.122",
+        "MSR 24 l.126"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Cinq zombies dans l'observatoire : trois dans la bibliothèque, un au laboratoire, un au bureau. Ils entrent en renfort un par Round dès le deuxième Round, et n'attaquent pas le porteur du bâton de Dagmar. Dans la tour, pas Instables et avec Régénération.",
+      "ref": [
+        "MSR 21 l.37",
+        "MSR 21 l.39",
+        "MSR 24 l.134",
+        "MSR 24 l.136"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Adeptes de la Couronne Rouge à la tour à signaux (lieu d'affrontement recommandé) : le combat se déclenche quand les aventuriers y reviennent avec la sixième clef.",
+      "ref": [
+        "MSR 19 l.30"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Si les aventuriers sont retardés au retour, la tour est déjà aux mains des adeptes, qui tiennent en otage les nains survivants.",
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Etelka Herzen, maître sorcier (B 13), attend en général un ou deux Rounds avant de lancer des sorts. Son chat Ombre (B 5) l'accompagne partout.",
+      "ref": [
+        "MSR 24 l.9",
+        "MSR 24 l.19",
+        "MSR 24 l.13",
+        "MSR 24 l.49"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Ernst Heidlemann, maître sorcier (B 10), qui recrute des voyous et réserve ses pouvoirs ; sans ses potions il perd 1 point d'Endurance toutes les 12 heures.",
+      "ref": [
+        "MSR 24 l.55",
+        "MSR 24 l.61",
+        "MSR 24 l.75"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Incendie du bateau à Kemperbad : deux loubards payés par Herzen y mettent le feu à la nuit tombée, si Heidlemann a remarqué les aventuriers.",
+      "ref": [
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Cuvette du Diable (jours 20-24) : adeptes et mercenaires de la Couronne Rouge, avec des skavens en troisième faction si le groupe combat bien.",
+      "ref": [
+        "MSR 19 l.52",
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Renforts alliés facultatifs à la Cuvette du Diable : le fantôme de Brunhilde fait fuir les mercenaires et peut libérer quatre squelettes qui combattent sous ses ordres.",
+      "ref": [
+        "MSR 19 l.54"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Entre la Cuvette du Diable et Kemperbad : affrontement possible près d'Unterbaum ou de l'Auberge des Chutes grondantes, avec un ou deux mutants en renfort des adeptes si le groupe est puissant.",
+      "ref": [
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Entre Kemperbad et Grissenwald (jours 29-36) : affrontement possible, de moindre tension dramatique.",
+      "ref": [
+        "MSR 19 l.62"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Opposition sans combat : un bateau de patrouille arrête les aventuriers pour inspection ; interrogatoire ou pot-de-vin, une journée perdue.",
+      "ref": [
+        "MSR 19 l.12"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Main Pourpre à Kemperbad : un homme en pourpre arrache une mèche de cheveux au sosie de Lieberung (ou à un autre) dans la foule, sans pouvoir être arrêté ni suivi.",
+      "ref": [
+        "MSR 22 l.63",
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Heidlemann, arrivé à la tour avant les aventuriers et en possession de la sixième clef : le groupe doit tenter de l'empêcher d'atteindre la bibliothèque secrète.",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "10 PX pour avoir aidé à finir la tour à signaux.",
+      "ref": [
+        "MSR 23 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "15 PX pour avoir vaincu la goule.",
+      "ref": [
+        "MSR 23 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "25 PX pour avoir vaincu les zombies et récupéré leur clef.",
+      "ref": [
+        "MSR 23 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "50 PX pour être entrés dans la bibliothèque secrète (exige la sixième clef).",
+      "ref": [
+        "MSR 23 l.12"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "PX de fin de session pour bonne interprétation et bonnes idées, en plus des précédents (montant non donné dans ce passage).",
+      "ref": [
+        "MSR 23 l.7"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Transport de Thingrim et Belegol, en négociant, au double du tarif, soit –/4 par kilomètre (les deux nains sont aussitôt rappelés au chantier).",
+      "ref": [
+        "MSR 20 l.31",
+        "MSR 20 l.39"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Aide au chantier : jusqu'à 6/– par personne et par jour, plus 5 CO à l'achèvement, et un bonus non chiffré pour avoir percé le mystère.",
+      "ref": [
+        "MSR 20 l.79"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Tiroirs du bureau : plumes, encre, parchemin et carnet de calculs sur Morrslieb.",
+      "ref": [
+        "MSR 21 l.59"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Armoire à plans : cartes anciennes, Document 5.",
+      "ref": [
+        "MSR 21 l.61"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Bâton de Dagmar, à l'aura puissante, qui empêche les zombies d'attaquer son porteur.",
+      "ref": [
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "2d10 livres anciens, revendables 1d10 CO chacun.",
+      "ref": [
+        "MSR 21 l.69"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Bibliothèque secrète, 50 % de chance par heure de fouille : un grimoire (Lumière de guérison, Explosion ou Poussée), une potion de soin (1d10+2 Points de Blessure), un grimoire (Armure aethyrique, Perte de mémoire ou Miasme mystifiant).",
+      "ref": [
+        "MSR 21 l.85",
+        "MSR 21 l.87",
+        "MSR 21 l.88",
+        "MSR 21 l.89"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Archives astronomiques, Oracles d'Unserfrau et journal de Dagmar (Documents 6, 7 et 8), dernier indice menant au château Wittgenstein.",
+      "ref": [
+        "MSR 21 l.91",
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Grimoire du laboratoire, étudiable comme un sort : contrôle des squelettes, zombies et goules, avec une pincée de malepierre par mort-vivant.",
+      "ref": [
+        "MSR 21 l.53"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Possessions d'Etelka Herzen : deux anneaux d'or (15 CO chacun), baguette d'onyx, 67 CO, boucles d'oreilles (20 CO la paire), dague, malle aux flacons de parfum, potion d'envol.",
+      "ref": [
+        "MSR 24 l.27",
+        "MSR 24 l.35",
+        "MSR 24 l.39",
+        "MSR 24 l.43"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Possessions d'Ernst Heidlemann : malle avec 8 fioles de remède, épée, 33 CO, 15/3.",
+      "ref": [
+        "MSR 24 l.69"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Clefs magiques portées par la goule (une, à cinq branches) et par les zombies (cinq, à six branches).",
+      "ref": [
+        "MSR 24 l.122",
+        "MSR 24 l.138"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Variante pour joueurs grognards : la lecture des Herbes communes donne, sur un Test de Recherche Intermédiaire (+0) réussi, un bonus permanent de +10 aux Tests d'Intelligence relatifs aux plantes, aux herbes et aux préparations à base de plantes.",
+      "ref": [
+        "MSR 21 l.107"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les aventuriers ont brièvement rencontré Ernst Heidlemann à Altdorf et peuvent le reconnaître.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 18 l.11",
+        "MSR 19 l.34"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "La lettre d'Etelka Herzen trouvée dans les affaires de Johannes Teugen (Bögenhafen).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 18 l.11"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "La Main Pourpre poursuit toujours les aventuriers, prenant l'un d'eux pour son Magister Impedimentae renégat à l'héritage convoité.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 22 l.61",
+        "MSR 22 l.63"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les aventuriers disposent d'un bateau, sur lequel pèsent les contretemps, l'inspection et l'incendie.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.11",
+        "MSR 19 l.12",
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Position des adeptes de la Couronne Rouge et histoire de leurs interactions avec les aventuriers (quand et comment).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 18 l.5"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Temps passé à la tour à signaux : un jour ou plus, et les adeptes ont quitté les Crêtes Noires à l'arrivée du groupe ; la durée du chantier affecte la chronologie.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 20 l.83"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Heidlemann se sait reconnu : il fuit avec Herzen et la persuade d'agir à Kemperbad.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 19 l.36",
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Bateau incendié : enquête de la Garde, de quelques heures à une journée de retard ; coupables pris, ils parlent d'une dame qui les a engagés.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Heidlemann arrive à la tour avant le groupe, déjà en possession de la sixième clef ; il faut l'empêcher d'atteindre la bibliothèque.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "La tour à signaux est achevée avec l'aide du groupe (paie finale et PX).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 20 l.79",
+        "MSR 23 l.9"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Détention de la clef de la goule, qui ouvre l'accès à l'observatoire.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.13"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Détention des clefs des zombies, nécessaires avec la sixième pour la trappe de la bibliothèque secrète.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.79"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Détention de la sixième clef, rapportée des Collines Stériles au retour à la tour.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.79",
+        "MSR 20 l.21"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Port du bâton de Dagmar : les zombies n'attaquent pas.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 21 l.39",
+        "MSR 21 l.65"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Entrée dans la bibliothèque secrète et lecture du journal de Dagmar : l'indice qui conduit au château Wittgenstein.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.17",
+        "MSR 21 l.93",
+        "MSR 23 l.12"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Variante : modificateur permanent de +10 (plantes) ou de -10 (démons) aux Tests d'Intelligence, selon les livres lus.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.107",
+        "MSR 21 l.108"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Mèche de cheveux arrachée par la Main Pourpre, sans conséquence évidente annoncée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 22 l.65"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Goule vaincue ou survivante : au retour à la tour, le chantier a progressé et Aynjulls accueille le groupe, ou bien le site est abandonné et Aynjulls est morte.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 21 l.25",
+        "MSR 23 l.10",
+        "MSR 49 l.9",
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Confrontation décisive avec Herzen et Heidlemann déjà livrée ou non : sinon, elle se joue au retour à la tour à signaux.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.30",
+        "MSR 49 l.17"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Tour aux mains des adeptes et nains survivants pris en otage.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.62",
+        "MSR 49 l.21"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Zombies de l'observatoire vaincus et leurs clefs récupérées.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 23 l.11",
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Brèche ouverte dans le mur de l'observatoire avec l'accord réticent d'Aynjulls.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 21 l.5"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Les adeptes de la Couronne Rouge jouent un rôle important dans quatre chapitres ; les joueurs ont peu d'occasions d'interagir directement avec eux.",
+      "ref": [
+        "MSR 18 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Chronologie en jours à partir du départ d'Heidlemann d'Altdorf (date libre), ajustable à la progression du groupe ; la piste court du jour 1 au jour 36, arrivée des adeptes à la tour à signaux.",
+      "ref": [
+        "MSR 19 l.5",
+        "MSR 19 l.74",
+        "MSR 19 l.90"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Course sans sentiment d'urgence pour les joueurs ; la colonne Jour mesure la progression des adeptes vers la dernière clef. Si les joueurs flânent, des adeptes les observent, et Heidlemann peut arriver le premier à la tour.",
+      "ref": [
+        "MSR 19 l.66",
+        "MSR 19 l.68"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Retards proposés pour que Herzen parte avant l'arrivée aux Crêtes Noires : avarie (un ou deux jours), inspection (une journée), navire échoué (au moins une demi-journée), glissement de terrain (deux jours).",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 19 l.11",
+        "MSR 19 l.12",
+        "MSR 19 l.13",
+        "MSR 19 l.14"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Variante : rendez-vous des adeptes à Kemperbad, départ au jour 9 ; les jours 8 à 15 sont ignorés et la suite avance de 6 jours.",
+      "ref": [
+        "MSR 19 l.15"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Section « Voyage vers Grissenwald » : « Le périple des aventuriers depuis Grissenwald et les Crêtes Noires leur fait parcourir presque 435 km le long du Reik. »",
+      "ref": [
+        "MSR 20 l.5"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "La tour à signaux sera terminée en sept jours ; le temps passé sur le chantier se note.",
+      "ref": [
+        "MSR 20 l.79",
+        "MSR 20 l.83"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Le débit de la rivière Narn accélère à l'approche des Collines Stériles : à contre-courant, le bateau progresse au mieux à la moitié de sa vitesse normale ; les adeptes à cheval sont bien plus rapides.",
+      "ref": [
+        "MSR 19 l.48"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Difficulté modulable selon la force du groupe : skavens en troisième faction pour de bons combattants, renforts alliés ou mutants adverses selon le besoin.",
+      "ref": [
+        "MSR 19 l.52",
+        "MSR 19 l.54",
+        "MSR 19 l.58"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Enquête de la Garde après l'incendie du bateau : retard d'au moins quelques heures, jusqu'à une journée entière.",
+      "ref": [
+        "MSR 19 l.42"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "Durées dans la tour : deux heures pour ouvrir une brèche, quelques heures pour cerner le sujet du grimoire du laboratoire et des jours pour en venir à bout, fouille de la bibliothèque secrète comptée par heure.",
+      "ref": [
+        "MSR 21 l.5",
+        "MSR 21 l.51",
+        "MSR 21 l.51",
+        "MSR 21 l.85"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

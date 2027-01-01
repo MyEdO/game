@@ -1,6 +1,6 @@
 /**
  * Les actions du noyau (#2817 D5, D9) : la composition UNIQUE des fabriques `(get, set) => actions`, que
- * lisent chaque propriétaire de l'état, le store web (`src/state/store.ts`) comme la partie
+ * lisent chaque propriétaire de l'état, le store web comme la partie
  * (`partie.ts`). Une fabrique ajoutée ici sert les deux.
  */
 import type { Get, SetDesClesReservees } from './flowTypes';
@@ -24,11 +24,12 @@ import {
   sortiesDeLaCreation,
   validationsDeLaCreation,
 } from './creation/creationEnCours';
-import { choixDuMarchand, creerActionsDuMarchand, sortiesDuMarchand, validationsDuMarchand } from './merchantFlow';
+import { choixDuMarchand, creerActionsDuMarchand, sortiesDuMarchand, validationsDuMarchand } from './inspectionDeLEtal';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
-import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './restFlow';
+import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './ouvertureDuRepos';
 import { choixDInterlude, validationsDInterlude } from './interlude/choix';
-import { choixDeLaBataille, creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse, validationsDeBatailleDeMasse } from './massBattleFlow';
+import { choixDeLaBataille, validationsDeBatailleDeMasse } from './chocDeBataille';
+import { creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse } from './massBattleFlow';
 import { choixDesMarches } from './cargaison';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesSecours } from './secours';
@@ -37,20 +38,19 @@ import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs,
 import { type SortiesDeFenetre, creerSortieDeFenetre } from './sortieDeFenetre';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
 import { creerActionsDeTaverne, sortiesDeLaTaverne } from './tavernFlow';
-import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
+import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './avanceeDuTrajet';
 import { creerActionsDuPort, sortiesDuPort } from './portFlow';
 import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landMarketFlow';
 import { type ValidationsDeFenetre, creerValidationDeFenetre } from './validationDeFenetre';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { creerChoixDeFenetre } from './choixDeFenetre';
-import { creerVerbesDeLaBarre } from './actionRegistry';
+import { creerVerbesDeLaBarre } from './verbesDeLaBarre';
 import { creerActionsDOrientation } from './orientation';
 import { creerActionsDeManoeuvre } from './shipManeuver';
 import { creerActionsDEntreeEnScene } from './entreeEnScene';
 import { creerActionsDInterlude } from './interlude/cloture';
 import { creerActionsDesFaveurs } from './favorFlow';
-import { creerActionsDuGroupe } from './partyFlow';
 import { creerActionsDeLEchangeDePiece } from './echangeDePiece';
 import { creerActionsDuNavireDeCampagne } from './navireDeCampagne';
 import { creerActionsDesPossessions } from './possessionsFlow';
@@ -60,7 +60,9 @@ import { creerActionsDInteraction } from './interactionsDExploration';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
+import { creerActionsDeLaPrime } from './prime';
 import { creerActionsDuDeploiement } from './deploiement';
+import { creerActionsDesPieges } from './pieges';
 import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
@@ -89,6 +91,8 @@ import { creerActionsDesSites } from './sites';
 import { creerActionsDesPostesDeVoyage } from './rolesDeMarche';
 import { creerActionsDuBillet } from './billetFlow';
 import { creerActionsDeLaPlongee } from './plongee';
+import { creerActionsDuGroupe } from './actionsDuGroupe';
+import { creerActionsDeLOffre } from './offreDeRecrues';
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
@@ -196,6 +200,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeBatailleDeMasse(get, set),
     ...creerActionsDesFaveurs(get, set),
     ...creerActionsDuGroupe(get, set),
+    ...creerActionsDeLOffre(get, set),
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
     ...creerLaLevee(get, set),
@@ -209,7 +214,9 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
     ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDeLaPrime(get, set),
     ...creerActionsDuDeploiement(get, set),
+    ...creerActionsDesPieges(get, set),
     ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),

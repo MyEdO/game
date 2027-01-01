@@ -5,14 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildActorView } from './actorView';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty, prochainesAttaquesConsommees } from './conditions';
+import { combatTestPenalty, prochainesAttaquesConsommees } from './porteeDUnTest';
 import { prochainsConsommes } from './prochainsModificateurs';
-import { avecLeContexteDEtat, evalCondition, type CompareSubject } from './flowCore';
+import { avecLeContexteDEtat } from './flowCore';
+import { evalCondition, type CompareSubject } from './conditionsDuFlux';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { incomingTestLines } from './ops/passifs';
@@ -25,7 +26,7 @@ import type { Combatant, ContexteDeTest } from './types';
 
 const cat = catalogueAvec({});
 const hero = (id = 'h', over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({ id, label: id, characteristics: { sociabilite: 40, initiative: 40 }, ...over });
-const [SORT_A, SORT_B] = garanti(livreDe(cat)['spells.json'], 'spells.json', 'liste').filter((s) => s.ecole === 'Magie des Arcanes').map((s) => s.id);
+const [SORT_A, SORT_B] = garanti(livreDe(cat)['spells.json'], 'spells.json', 'liste').filter((s) => s.famille === 'arcane').map((s) => s.id);
 const poser = (c: Combatant, op: object, id = SORT_A, ctx: Partial<OpsCtx> = {}): Combatant => {
   applyOps(c, [op as GameOp], { auteurId: null, idNeuf: idsDeTest, label: id, source: { kind: 'sort', id }, defaultDurationRounds: 3, now: 0, catalogue: cat, ...ctx } as OpsCtx);
   return c;

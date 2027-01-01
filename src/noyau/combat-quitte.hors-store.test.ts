@@ -21,17 +21,18 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
-import { testScene } from '../scenes/test-fixture';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
+import { testScene } from '../scenes/scene.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { corruptionDue, reniementDu } from './corruptionDue.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le héros du duel, sous les maladies « full », frappé d'un Critique (« Subir ») par l'ennemi, au premier d100 double
  *  réussi ; la séquence du coup jouée, la bataille en cours. */

@@ -5,7 +5,7 @@
  * MOTIF MESURÉ : sur les 441 possessions du catalogue, le champ range l'entrée dans une CATÉGORIE
  * de catalogue — mesuré melee 65 / ranged 79 / ammunition 22 / armor 17 / trapping 258. Il n'a rien
  * à voir avec le `Weapon.type` du moteur (`src/engine/types.ts`, `'melee' | 'distance'`, persisté),
- * ni avec `ItemInstance.kind` : le pont entre les deux est `kindOf()` (`src/engine/items.ts`), une
+ * ni avec `ItemInstance.kind` : le pont entre les deux est `kindOf()` (`src/engine/items/`), une
  * TRADUCTION et jamais une recopie. Ces deux-là ne sont pas touchés.
  * `merchantFamilies.match.trappingType` est un nom de champ RÉFÉRENÇANT le champ qui meurt : il suit.
  *

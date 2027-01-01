@@ -1,0 +1,2625 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le MJ doit noter le nombre de jours passés à Kemperbad et vérifier où en est l'expédition de la Couronne Rouge pendant ce temps.",
+      "ref": [
+        "MSR 39 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "« Il est essentiel de garder un œil sur la progression d'Etelka Herzen et de son acolyte, Ernst Heidlemann » (voir Chronologie).",
+      "ref": [
+        "MSR 39 l.31"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Sans guide, les chances de trouver le cratère sont infimes : les aventuriers ont tout intérêt à accepter l'offre de Corrobreth.",
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Pendant la remontée de la Narn, « l'essentiel est de donner l'impression d'un péril imminent ».",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Ne pas trop affaiblir le groupe pendant le voyage, pour qu'il survive à ce qui l'attend à la fin ; les évènements et rencontres des terres déformées ne doivent pas être mortels.",
+      "ref": [
+        "MSR 43 l.65"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Si les Personnages n'ont pas rencontré de skavens précédemment, leur laisser le temps de discuter de ce qu'ils viennent de voir ; les hommes-rats reviennent plus tard dans Mort sur le Reik et dans les volumes suivants de la campagne.",
+      "ref": [
+        "MSR 43 l.69"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Dans la grotte des morts se trouve la dernière clé de la bibliothèque secrète de Dagmar ; si l'importance de l'observatoire n'a pas été comprise, une carte s'y trouve aussi.",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Les aventuriers ne doivent en aucun cas apercevoir ou capturer le skaven du clan Eshin qui les suit.",
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Le skaven suit les aventuriers jusqu'à Wittgendorf, puis retourne faire son rapport à son maître (contrainte posée pour la suite).",
+      "ref": [
+        "MSR 44 l.13"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Pendant les six jours de ravin, « mieux vaut éviter les rencontres qui pourraient distraire les aventuriers de leur objectif ».",
+      "ref": [
+        "MSR 40 l.11"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Cap sur les Collines Stériles : les indices y mènent, par Kemperbad, le Stir et la Narn",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le dit obligatoire ou optionnel : « Les aventuriers ont au moins une raison de se rendre aux Collines Stériles ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 38 l.5",
+        "MSR 38 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Retour à Kemperbad : commerce et entraînement",
+      "statut": "optionnel",
+      "preuveDuStatut": "« les aventuriers ont la possibilité de commercer et de s'entraîner à Kemperbad »",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 39 l.5"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La Main Pourpre s'exprime : un adepte réclame l'argent à Kastor (ou demande ce qu'on a fait de lui)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la rencontre ; le livre dit seulement quand elle survient et ce qui change si le double de Lieberung est mort.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.11",
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "S'informer sur les Collines Stériles à Kemperbad : habitants, recherche d'un guide, bibliothèque de Verena",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers interrogent les habitants de Kemperbad au sujet des Collines Stériles… »",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 39 l.25",
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Rencontre possible avec l'expédition de la Couronne Rouge",
+      "statut": "optionnel",
+      "preuveDuStatut": "« si tel n'est pas le cas, il se pourrait que ces derniers les rencontrent pendant cette partie de l'aventure »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 39 l.31"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "En remontant le Stir : la grande écluse et le ravin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie le trajet ; seules les rencontres qui le comblent sont laissées au MJ.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 40 l.5",
+        "MSR 40 l.11"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "D'antiques mégalithes à l'entrée du territoire des Baumenvolks",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie : les mégalithes surplombent le ravin quelques kilomètres avant Unterbaum.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Un cheval mort porté par le courant",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet évènement ne peut avoir lieu que si l'expédition de la Couronne Rouge a une longueur d'avance sur les aventuriers. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 40 l.19",
+        "MSR 40 l.21"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Les chutes jumelles : Astrit et son accueil chaleureux au débarcadère",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les aventuriers peuvent décider de passer par le système d'écluses, ou de débarquer sur la rive nord et parler à la femme. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 41 l.7",
+        "MSR 41 l.11",
+        "MSR 41 l.15"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Par la grotte, l'escalier taillé et la charrette jusqu'à Unterbaum",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le groupe décide de raccompagner Astrit au village… »",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 41 l.19"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "L'Auberge des Chutes grondantes : écluses, rumeurs et jeu de cartes",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les aventuriers peuvent décider de passer par le système d'écluses, ou de débarquer sur la rive nord »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 41 l.11",
+        "MSR 41 l.23",
+        "MSR 41 l.27",
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "La traversée à gué de la Narn",
+      "statut": "optionnel",
+      "preuveDuStatut": "« les aventuriers seront peut-être contraints de traverser la Narn »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Unterbaum : hospitalité, Vorster et l'histoire de la météorite contée par Corrobreth",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Astrit présente les aventuriers à Vorster, le doyen, et à Corrobreth ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 42 l.9",
+        "MSR 42 l.11"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Corrobreth propose de guider le groupe vers les Collines",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie ; le livre dit que les aventuriers « ont tout intérêt à accepter l'offre du druide ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Dans l'inconnu : quatre jours de remontée de la Narn en canoës de peau à travers les terres corrompues",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie le trajet ; « Il n'est pas nécessaire de rentrer dans les détails pour ce voyage ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 43 l.5",
+        "MSR 43 l.7",
+        "MSR 43 l.9"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "La Cuvette du Diable : arrivée au cratère et bivouac à l'abri des pierres",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'arrivée au bord du cratère.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 43 l.27",
+        "MSR 43 l.29"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Une voix dans la nuit : le fantôme de Brunhilde Gratten implore de l'aide",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Ils n'auront pas la paix tant qu'ils ne la suivront pas. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 43 l.33",
+        "MSR 43 l.35"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "La grotte : la tombe peu profonde de Brunhilde et sa supplique",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie : « Brunhilde mène les aventuriers à travers le bosquet jusqu'à l'intérieur d'une grotte ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 43 l.45",
+        "MSR 43 l.47"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "L'attaque des skavens de Crap Raüdig",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la dit obligatoire ou optionnelle ; le livre admet seulement de la retarder.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 43 l.51",
+        "MSR 43 l.55",
+        "MSR 43 l.57",
+        "MSR 43 l.101"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Les terres déformées : égarements et exploration hasardeuse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S'il arrive aux aventuriers de se perdre ou d'être distraits, ou s'ils décident tout simplement d'aller explorer les Collines Stériles de façon hasardeuse »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 43 l.63"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La grotte des morts : déblayer l'éboulis et détruire les squelettes de l'expédition",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « L'entrée de la grotte est bloquée par un éboulis. »",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 43 l.107",
+        "MSR 43 l.109"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Fouille de la grotte : le sac de Dagmar, la clé et la carte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la fouille ; le livre prévoit le cas où elle échoue (le fantôme donne des indications).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 43 l.111",
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "La piste de la Couronne Rouge : le campement abandonné",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les aventuriers fouillent minutieusement la zone autour de la Cuvette du Diable… »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 43 l.119",
+        "MSR 43 l.121"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Le cairn de Brunhilde : cérémonie et adieux du fantôme",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle suit la destruction des squelettes et des skavens.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 44 l.5",
+        "MSR 44 l.7"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Retour à Unterbaum sous une surveillance invisible",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie : « Le voyage de retour jusqu'à Unterbaum se déroule sans encombre ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Surprise à Unterbaum (encart) : les villageois accueillants cachent de sombres desseins",
+      "statut": "optionnel",
+      "preuveDuStatut": "L'encart se présente comme une hypothèse : « Et si... les apparences étaient trompeuses ? »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 43 l.19",
+        "MSR 43 l.21"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Sort des aventuriers après la bagarre avec l'adepte : si la patrouille les prend en grippe, amende de la moitié de leur argent et une nuit de prison.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Un guide n'accepte que pour une somme ridiculement élevée (plus de 1000 CO ou tout montant que le MJ juge bien trop important) ; il ne connaît pas les lieux.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La bibliothèque de Verena peut servir à fournir sous une autre forme les indices importants ratés.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Rencontre accidentelle possible avec la Couronne Rouge, si elle n'est pas arrivée à Kemperbad avant les aventuriers.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 39 l.31"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Les six jours dans le ravin peuvent être comblés par des rencontres aléatoires, ou se dérouler sans encombre au choix du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 40 l.11"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Quelques clients peuvent être présents à l'auberge, ou les aventuriers en être les seuls clients.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 41 l.23"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Si le groupe s'éloigne trop de sa route, quelques hommes-bêtes suffisent à le pousser dans la bonne direction.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Le MJ peut faire décrire chaque soir campement et tours de garde, et évoquer bruits étranges et lumières surnaturelles.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "« Surprise à Unterbaum » : les villageois peuvent cacher de sombres desseins (mutants, sacrifice, cannibalisme, accord avec des hommes-bêtes) ; Corrobreth ne peut alors plus réaliser de bénédictions ni de miracles.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 43 l.19",
+        "MSR 43 l.21"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Si le groupe ne semble pas vouloir combattre, le fantôme peut attaquer les skavens en premier, qui sont Surpris au premier Round.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 43 l.59"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Matériel optionnel sur les terres déformées tiré du Feu dans la montagne (notamment le Terrain chaotique), à adapter.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 43 l.63",
+        "MSR 43 l.67"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Si les joueurs s'attendent aux skavens, retarder la rencontre et les attaquer quand ils s'y attendent le moins : à Unterbaum (avec des Baumenvolks partisans des skavens), sous l'Auberge des Chutes grondantes, ou dans la mine des Crêtes Noires.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 43 l.101",
+        "MSR 43 l.103"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Profil des villageois repris des fermiers et ouvriers agricoles ; chaque adulte a 50 % de chance de porter un arc court.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 46 l.7"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "L'approche de l'adepte de la Main Pourpre peut se jouer à l'aller (« en partance pour les Collines Stériles ») ou au retour du périple.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 39 l.9"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Le bluff du joueur face à l'adepte est jugé « convaincant » ou non sans qu'aucun Test ne soit donné.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 39 l.13"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Remontée du Stir : pénalités et Test quotidien de Voile seulement « si vous utilisez les règles de navigation avancées » du Compagnon.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 40 l.9"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Si les aventuriers se rendent à Crap, la torture leur donne « une chance de s'échapper ou de les prendre par surprise » ; le livre ne chiffre ni Test ni issue.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 43 l.57"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Profil de Graulich : Trait facultatif Taille (Très Petit) au lieu de Taille (Minuscule).",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 46 l.60"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les indices de la tour d'Etelka Herzen (Crêtes Noires) et ceux du bureau de l'observatoire de Dagmar désignent les Collines Stériles.",
+      "ref": [
+        "MSR 38 l.5"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Bibliothèque du temple de Verena : le nom « Collines Stériles » date d'environ 200 ans ; rien n'y pousse depuis, et l'endroit est dit marqué par le Chaos.",
+      "ref": [
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les mégalithes portent des mots de pouvoir en langue ancienne et affectent les porteurs de mutation.",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Le bât du cheval mort contient un paquet au cachet de la Couronne Rouge : carte avec les Collines Stériles cerclées et l'observatoire de Dagmar annoté.",
+      "ref": [
+        "MSR 40 l.23"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Astrit : personne ne va aux Collines sauf Corrobreth, le prêtre ; elle renvoie au doyen et au prêtre.",
+      "ref": [
+        "MSR 41 l.17"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Le personnel de l'auberge recommande Corrobreth comme informateur fiable et indique le chemin d'Unterbaum.",
+      "ref": [
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Récit de Corrobreth : la lune du Chaos, le cercle de pierres des druides et la Cuvette du Diable où est tombé le plus gros éclat.",
+      "ref": [
+        "MSR 42 l.11",
+        "MSR 42 l.13"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Vorster (si la Couronne Rouge est déjà passée) : une femme blonde et un homme aux cheveux sombres sont partis des Chutes Jumelles vers la Cuvette du Diable.",
+      "ref": [
+        "MSR 42 l.15"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Variante « Surprise à Unterbaum » : un Test de Savoir (Théologie) Difficile permet aux fidèles de Rhya ou de la Foi antique de suspecter Corrobreth.",
+      "ref": [
+        "MSR 43 l.21"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Brunhilde raconte la trahison de Dagmar et la recherche de la météorite dont il avait calculé le point d'impact.",
+      "ref": [
+        "MSR 43 l.41"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Brunhilde demande de retrouver la météorite, « source d'un grand mal », et indique les dépouilles par le passage de droite.",
+      "ref": [
+        "MSR 43 l.47"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "La grotte des morts livre la dernière clé de la bibliothèque secrète de Dagmar, identique à celles des zombies de l'observatoire, et au besoin une carte.",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Le fantôme désigne le sac de Dagmar, si les squelettes sont détruits et l'enterrement promis.",
+      "ref": [
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Campement abandonné de la Couronne Rouge ; un Test de Pistage (ou Corrobreth) dit quand elle est partie et qu'elle est retournée vers les Chutes Jumelles.",
+      "ref": [
+        "MSR 43 l.119",
+        "MSR 43 l.121"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Le chuchotement de l'adepte à « Kastor » révèle que Lieberung devait livrer un « petit pactole au Cercle intérieur ».",
+      "ref": [
+        "MSR 39 l.11"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "L'état de la carcasse du cheval témoigne du temps écoulé depuis l'incident, donc de l'avance de l'expédition rivale.",
+      "ref": [
+        "MSR 40 l.19"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "L'exigence de Crap, « Pierre, pierre ! Où ça, où ça ? », montre que les skavens cherchent la malepierre et ne la trouvent plus.",
+      "ref": [
+        "MSR 43 l.55"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Grattement presque inaudible derrière l'éboulis, puis squelette qui supplie qu'on le détruise : signes des membres de l'expédition enterrés vivants.",
+      "ref": [
+        "MSR 43 l.107"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "L'impression persistante d'être surveillé au retour, seul signe du skaven qui suit le groupe.",
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Etelka Herzen doit se rendre aux Collines Stériles pour le compte du culte de la Couronne Rouge.",
+      "ref": [
+        "MSR 38 l.5"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Kastor était censé livrer un « petit pactole » au Cercle intérieur de la Main Pourpre, qui prend le double de Lieberung pour lui.",
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.11"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Une douzaine de paires de mégalithes forment autour du territoire des Baumenvolks une barrière magique contre le Chaos.",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Le cheval est mort lorsque Herzen et Heidlemann ont retraversé la Narn.",
+      "ref": [
+        "MSR 40 l.19"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "La Cuvette du Diable est le cratère de la météorite de malepierre tombée il y a environ 200 ans, cerclé par les druides, dont le pouvoir a corrompu la terre à des kilomètres.",
+      "ref": [
+        "MSR 43 l.25"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Il y a cent vingt ans, Dagmar von Wittgenstein, la malepierre trouvée, a tué toute son expédition : Brunhilde poignardée dans son sommeil, les autres enterrés vivants.",
+      "ref": [
+        "MSR 43 l.39",
+        "MSR 46 l.73"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Les skavens, attirés par les résidus de malepierre, sentent que le gros morceau n'est plus là ; ils observent les aventuriers depuis leur arrivée pour les capturer et les interroger.",
+      "ref": [
+        "MSR 43 l.73"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Les squelettes veulent être détruits mais sont contraints d'attaquer par les radiations de malepierre absorbées.",
+      "ref": [
+        "MSR 43 l.109"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "L'expédition de la Couronne Rouge aura probablement quitté les Collines avant l'arrivée des aventuriers.",
+      "ref": [
+        "MSR 43 l.117"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Le groupe est suivi au retour par un skaven du clan Eshin, espion ou assassin.",
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Corrobreth connaît la position du cratère et les monolithes qui l'entourent, mais n'a jamais eu de raison de s'y rendre.",
+      "ref": [
+        "MSR 46 l.29"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Le guide engagé à prix d'or à Kemperbad ne connaît absolument pas les Collines Stériles ; cela devient évident dès qu'on quitte Unterbaum.",
+      "ref": [
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "La météorite est tombée en plusieurs fragments : les druides ont dressé un cercle de pierres autour de chaque point de chute, pas seulement autour de la Cuvette du Diable.",
+      "ref": [
+        "MSR 43 l.25"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Depuis les Collines Stériles, Morrslieb apparaît toujours pleine, indépendamment de son cycle normal.",
+      "ref": [
+        "MSR 43 l.33"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "L'expédition de la Couronne Rouge progresse.",
+      "condition": "pendant les jours que les aventuriers passent à Kemperbad (voir Chronologie)",
+      "ref": [
+        "MSR 39 l.5"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Un adepte de la Main Pourpre aborde le double de Lieberung en privé ; si le double est mort, il aborde un autre Personnage.",
+      "condition": "« Pendant que le groupe est à Kemperbad, en partance pour les Collines Stériles, ou de retour de leur périple »",
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Une femme (Astrit) sourit et fait joyeusement signe de la main.",
+      "condition": "« En voyant le bateau des aventuriers »",
+      "ref": [
+        "MSR 41 l.7"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Corrobreth propose d'accompagner les aventuriers.",
+      "condition": "« Si les aventuriers ne peuvent être dissuadés de leur quête »",
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Des hommes-bêtes poussent le groupe dans la bonne direction.",
+      "condition": "« s'il vous semble que les aventuriers s'éloignent un peu trop de leur route »",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Une lueur bleue éclaire le lac et la silhouette du fantôme s'approche du campement.",
+      "condition": "« À l'approche de minuit », la première nuit au cratère",
+      "ref": [
+        "MSR 43 l.33",
+        "MSR 43 l.33"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Le fantôme insiste pour être suivi.",
+      "condition": "« si les Personnages ne la suivent pas » ; « Ils n'auront pas la paix tant qu'ils ne la suivront pas »",
+      "ref": [
+        "MSR 43 l.35"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Des couinements puis le chef skaven Crap Raüdig surgit à l'entrée, pendant que d'autres prennent le groupe à revers.",
+      "condition": "« Avant que les aventuriers n'aient le temps de s'avancer dans la grotte »",
+      "ref": [
+        "MSR 43 l.51",
+        "MSR 43 l.53"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Crap tente de capturer le groupe.",
+      "condition": "« Une fois les trois autres skavens en position »",
+      "ref": [
+        "MSR 43 l.57"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Le fantôme de Brunhilde se jette sur les skavens.",
+      "condition": "« Si le groupe ne semble pas vouloir combattre »",
+      "ref": [
+        "MSR 43 l.59"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Les skavens attaquent plus tard, en embuscade.",
+      "condition": "variante de retard : après que les joueurs abandonnent leurs recherches, « au moment où ils s'y attendent le moins »",
+      "ref": [
+        "MSR 43 l.103"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Un nouveau squelette sort de l'ouverture.",
+      "condition": "« Pendant chacun des trois prochains Rounds »",
+      "ref": [
+        "MSR 43 l.109"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le fantôme donne des indications sur le sac de Dagmar.",
+      "condition": "« Si les aventuriers ne sont pas déjà en possession de ces deux objets ou ont échoué à fouiller la grotte » ; seulement si les squelettes sont détruits et l'enterrement promis",
+      "ref": [
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Corrobreth dirige une cérémonie de prière sur la tombe.",
+      "condition": "« Si le groupe ne compte pas de Personnage prêtre »",
+      "ref": [
+        "MSR 44 l.5"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Un skaven du clan Eshin suit le groupe, puis retourne auprès de son maître.",
+      "condition": "à partir du voyage de retour, jusqu'à Wittgendorf",
+      "ref": [
+        "MSR 44 l.11",
+        "MSR 44 l.13"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "L'adepte de la Main Pourpre s'enfuit.",
+      "condition": "« au premier signe de violence ou de préparation de sort »",
+      "ref": [
+        "MSR 39 l.9"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "L'adepte, extrêmement soupçonneux, s'en va en grognant une menace.",
+      "condition": "« À moins que le joueur ne parvienne à bluffer de manière convaincante »",
+      "ref": [
+        "MSR 39 l.13",
+        "MSR 39 l.15"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Une foule hostile se forme et l'adepte s'échappe dans la confusion ; une patrouille de la Garde arrive ensuite.",
+      "condition": "« Toute tentative d'arrêter l'adepte » ; la patrouille vient « peu de temps après »",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Le cadavre d'un cheval bâté dérive jusqu'aux aventuriers.",
+      "condition": "« que si l'expédition de la Couronne Rouge a une longueur d'avance sur les aventuriers » ; entre les mégalithes et les Chutes Jumelles",
+      "ref": [
+        "MSR 40 l.19"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Vorster signale le passage d'un autre groupe d'étrangers vers la Cuvette du Diable.",
+      "condition": "« Si l'expédition de la Couronne Rouge est déjà passée dans la région »",
+      "ref": [
+        "MSR 42 l.15"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Les skavens attaquent.",
+      "condition": "« Si les aventuriers font le moindre mouvement hostile »",
+      "ref": [
+        "MSR 43 l.55"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Crap torture un des prisonniers, en commençant par Corrobreth, et les skavens relâchent leur vigilance.",
+      "condition": "« S'ils se rendent »",
+      "ref": [
+        "MSR 43 l.57"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Un premier squelette en cotte de mailles jaillit de l'éboulis et attaque.",
+      "condition": "« Dès que suffisamment de rochers ont été enlevés pour pouvoir laisser passer un homme »",
+      "ref": [
+        "MSR 43 l.107"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "L'expédition de la Couronne Rouge quitte les Collines Stériles.",
+      "condition": "« probablement […] avant que les aventuriers n'arrivent à la Cuvette du Diable » (voir Chronologie)",
+      "ref": [
+        "MSR 43 l.117"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Les squelettes poursuivent les Personnages jusqu'à être détruits ou jusqu'à la mort de ceux-ci.",
+      "condition": "« Si les Personnages fuient »",
+      "ref": [
+        "MSR 46 l.93"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Adepte de la Main Pourpre (personnage à l'air louche)",
+      "role": "À Kemperbad (à l'aller ou au retour), aborde le double de Lieberung. Fuit à la violence ou à la préparation d'un sort. Si on tente de l'arrêter : bagarre, appel à l'aide, fuite dans la foule. Si le double est mort, il interroge un autre Personnage.",
+      "motivation": "Réclame des nouvelles de Kastor et la livraison de l'argent dû au Cercle intérieur ; devient soupçonneux puis menaçant si le bluff échoue ; si le double est mort, veut Kastor ou son héritage.",
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.13",
+        "MSR 39 l.17",
+        "MSR 39 l.19",
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Patrouille de la Garde de Kemperbad",
+      "role": "Arrive après la bagarre avec l'adepte ; peut infliger une amende (la moitié de l'argent porté) et une nuit en prison.",
+      "motivation": "Sanctionne les aventuriers si elle les prend en grippe : étrangers armés, suspects, sans contact commercial en ville pour se porter garant.",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Habitants de Kemperbad",
+      "role": "Sources interrogées sur les Collines Stériles ; aucune information précise, aucun guide.",
+      "motivation": "Effroi et dégoût : mieux vaut éviter les lieux.",
+      "ref": [
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Guide payé à prix d'or (non nommé)",
+      "role": "N'accepte que pour une rémunération démesurée ; passé Unterbaum, il apparaît qu'il ne connaît pas les lieux.",
+      "motivation": "La rémunération ridiculement élevée (plus de 1000 CO ou montant jugé bien trop important).",
+      "ref": [
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Etelka Herzen (la femme blonde)",
+      "role": "Mène l'expédition rivale de la Couronne Rouge vers les Collines Stériles ; rencontre accidentelle possible ; son passage est signalé par Vorster.",
+      "motivation": "Se rend aux Collines Stériles pour le compte du culte de la Couronne Rouge.",
+      "ref": [
+        "MSR 38 l.5",
+        "MSR 39 l.31",
+        "MSR 42 l.15"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Ernst Heidlemann (l'homme aux cheveux sombres)",
+      "role": "Acolyte d'Etelka Herzen dans l'expédition ; a retraversé la Narn avec elle, où un cheval est mort.",
+      "motivation": "Accompagne l'expédition de la Couronne Rouge en acolyte d'Etelka Herzen ; le chapitre ne donne pas de motivation propre.",
+      "ref": [
+        "MSR 39 l.31",
+        "MSR 40 l.19",
+        "MSR 42 l.15"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Astrit (villageoise d'Unterbaum, Bronze 3)",
+      "role": "Répare une embarcation au débarcadère des Chutes Jumelles ; accueille le groupe et le conduit au village, puis le présente à Vorster et Corrobreth.",
+      "motivation": "Offre l'hospitalité à ceux qui en ont besoin, se réjouit de marchandises à acheter ; franche, honnête, quasi incapable de mentir.",
+      "ref": [
+        "MSR 41 l.7",
+        "MSR 41 l.11",
+        "MSR 41 l.15",
+        "MSR 41 l.19",
+        "MSR 42 l.9",
+        "MSR 46 l.62"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Uta Freikrüger",
+      "role": "Aubergiste de l'Auberge des Chutes grondantes et éclusière.",
+      "motivation": "Tient un établissement propre, chaleureux et accueillant ; le chapitre ne donne pas d'autre motivation.",
+      "ref": [
+        "MSR 41 l.15",
+        "MSR 41 l.23"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Théo Luckstein",
+      "role": "Barman à la carrure massive (Domestique), assiste Uta.",
+      "motivation": "Non donnée par le livre au-delà de son emploi à l'auberge.",
+      "ref": [
+        "MSR 41 l.25"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Personnel de l'auberge : un cuisinier, deux palefreniers, deux serveuses/femmes de chambre",
+      "role": "Source de rumeurs ; recommande Corrobreth et indique le chemin d'Unterbaum.",
+      "motivation": "Prie et s'inquiète dès qu'on parle des Collines Stériles.",
+      "ref": [
+        "MSR 41 l.25",
+        "MSR 41 l.27",
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Jake, vieillard de Marienburg (Chef de bord)",
+      "role": "Possède des outils pour les réparations mineures de bateau et pilote le radeau-bac du Stir.",
+      "motivation": "Non donnée par le livre au-delà de son métier.",
+      "ref": [
+        "MSR 41 l.25"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Clients de l'auberge (riverains pour la plupart)",
+      "role": "Présence facultative ; rumeurs et jeu de cartes à petites mises.",
+      "motivation": "Accueillent volontiers les nouveaux joueurs qui ont quelques sous à parier.",
+      "ref": [
+        "MSR 41 l.23",
+        "MSR 41 l.27",
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Vorster le doyen (Argent 2)",
+      "role": "Chef séculier élu d'Unterbaum, doyen depuis 12 ans ; reçoit le groupe et signale le passage de l'autre expédition.",
+      "motivation": "Aime recevoir des invités et veille à leur confort ; demande ce qui amène les étrangers et tente de les dissuader d'aller aux collines.",
+      "ref": [
+        "MSR 42 l.9",
+        "MSR 42 l.15",
+        "MSR 42 l.19",
+        "MSR 42 l.23",
+        "MSR 46 l.9",
+        "MSR 46 l.23"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Corrobreth le prêtre (druide de Rhya, Argent 1)",
+      "role": "Guide spirituel du village et guide vers la Cuvette du Diable ; premier torturé par Crap ; dirige la prière au cairn ; peut fournir les traces de l'expédition rivale. Variante « Surprise à Unterbaum » : il ne peut plus réaliser de bénédictions ni de miracles.",
+      "motivation": "Ne veut pas qu'il arrive malheur aux aventuriers et a des herbes à cueillir ; évite d'ôter la vie, préfère la discrétion et la diplomatie ; connaît la position du cratère sans s'y être jamais rendu (mais le chapitre 4 dit ailleurs qu'il va parfois aux Collines cueillir des herbes).",
+      "ref": [
+        "MSR 41 l.17",
+        "MSR 42 l.9",
+        "MSR 42 l.25",
+        "MSR 43 l.21",
+        "MSR 43 l.57",
+        "MSR 43 l.121",
+        "MSR 44 l.5",
+        "MSR 46 l.27",
+        "MSR 46 l.29"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Graulich le corbeau",
+      "role": "Éclaireur dressé de Corrobreth, perché sur son épaule hors reconnaissance.",
+      "motivation": "Sert d'éclaireur à Corrobreth : vole dans une direction et pique pour signaler personnes ou créatures.",
+      "ref": [
+        "MSR 46 l.49",
+        "MSR 46 l.51"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Villageois Baumenvolks (83 : 33 hommes, 35 femmes, 15 enfants)",
+      "role": "Communauté d'accueil ; échange céréales et racines contre fer et outils, prête des canoës de peau.",
+      "motivation": "Peuple paisible et confiant, dévoué à Rhya, hospitalier, peu curieux du monde extérieur ; prêt à repousser les intrus.",
+      "ref": [
+        "MSR 42 l.5",
+        "MSR 42 l.19",
+        "MSR 42 l.23",
+        "MSR 43 l.5",
+        "MSR 46 l.7"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Brunhilde Gratten, le Fantôme",
+      "role": "Apparaît à minuit à la Cuvette, mène le groupe à sa tombe, raconte la trahison de Dagmar, peut attaquer les skavens, indique le sac de Dagmar, puis disparaît dans le cairn.",
+      "motivation": "Que sa dépouille et celles de ses compagnons soient enfin convenablement enterrées ; veut aussi que la source du mal soit retrouvée et détruite.",
+      "ref": [
+        "MSR 43 l.35",
+        "MSR 43 l.39",
+        "MSR 43 l.41",
+        "MSR 43 l.47",
+        "MSR 43 l.59",
+        "MSR 43 l.113",
+        "MSR 44 l.7",
+        "MSR 46 l.75"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Dagmar von Wittgenstein (absent, évoqué)",
+      "role": "Chef de l'expédition d'il y a cent vingt ans ; a tué tous ses membres ; son sac et la dernière clé de sa bibliothèque secrète sont dans la grotte.",
+      "motivation": "Trouver la météorite de malepierre dont il avait calculé le point d'impact ; son comportement est devenu mystérieux puis meurtrier après la découverte.",
+      "ref": [
+        "MSR 43 l.39",
+        "MSR 43 l.41",
+        "MSR 43 l.111",
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Crap Raüdig, champion skaven",
+      "role": "Chef de la bande qui piège le groupe dans la grotte ; parlemente, capture et torture.",
+      "motivation": "Trouver la malepierre (« Pierre, pierre ! ») ; obtenir des informations et se divertir en torturant. Rusé, sans pitié.",
+      "ref": [
+        "MSR 43 l.51",
+        "MSR 43 l.55",
+        "MSR 43 l.57",
+        "MSR 43 l.73",
+        "MSR 43 l.77"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Guerriers skavens des clans",
+      "role": "Accompagnent Crap : deux à ses côtés, trois par le ruisseau souterrain. L'en-tête du statbloc porte (7).",
+      "motivation": "Attirés avec Crap par les résidus d'énergie de la malepierre ; veulent capturer et interroger les aventuriers.",
+      "ref": [
+        "MSR 43 l.53",
+        "MSR 43 l.73",
+        "MSR 43 l.87"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Squelettes de l'expédition de Dagmar (4)",
+      "role": "Sortent un à un de l'éboulis de la grotte des morts et attaquent ; poursuivent les fuyards ; remercient puis tombent en poussière.",
+      "motivation": "Souhaitent être détruits, mais sont contraints d'attaquer par les radiations de malepierre.",
+      "ref": [
+        "MSR 43 l.107",
+        "MSR 43 l.109",
+        "MSR 46 l.93"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Skaven du clan Eshin (espion ou assassin, non nommé)",
+      "role": "Suit le groupe au retour jusqu'à Wittgendorf ; ne doit être ni aperçu ni capturé.",
+      "motivation": "Faire son rapport à son maître.",
+      "ref": [
+        "MSR 44 l.11",
+        "MSR 44 l.13"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Hommes-bêtes (non nommés)",
+      "role": "Facultatifs pendant la remontée de la Narn pour remettre le groupe sur sa route.",
+      "motivation": "Non donnée par le livre ; ils ne servent qu'à pousser dans la bonne direction un groupe qui s'éloigne trop de sa route. L'impression de péril imminent passe, elle, par les campements, les tours de garde et les détails perturbants.",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Foule hostile de Kemperbad (non nommée)",
+      "role": "Se forme quand on tente d'arrêter l'adepte ; prend part à la bagarre générale et couvre sa fuite.",
+      "motivation": "Réagit aux cris de l'adepte, qui accuse les aventuriers d'essayer de le voler ou de le tuer.",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Kastor Lieberung (absent, évoqué)",
+      "role": "Membre de la Main Pourpre pour qui l'adepte prend le double ; l'argent et l'héritage réclamés sont les siens.",
+      "motivation": "Non donnée par le chapitre ; il était censé livrer un « petit pactole » au Cercle intérieur.",
+      "ref": [
+        "MSR 39 l.11",
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Équipages de patrouille fluviale et leurs éventuels prisonniers (non nommés)",
+      "role": "Peuvent être hébergés à la maison éclusière de la grande écluse du Stir, équipée pour deux bateaux de patrouille.",
+      "motivation": "Non donnée par le livre.",
+      "ref": [
+        "MSR 40 l.5"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Maître du skaven du clan Eshin (absent, non nommé)",
+      "role": "Reçoit le rapport de l'espion après Wittgendorf.",
+      "motivation": "Non donnée par le chapitre.",
+      "ref": [
+        "MSR 44 l.13"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Kemperbad : commerce, entraînement, approche de l'adepte, enquête sur les Collines Stériles.",
+      "ref": [
+        "MSR 39 l.5",
+        "MSR 39 l.9",
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Bibliothèque du temple de Verena à Kemperbad : recherche sur les Collines Stériles, rattrapage d'indices manqués.",
+      "ref": [
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Prison de Kemperbad : une nuit de détention après la bagarre.",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Grande écluse au confluent du Stir et du Reik, avec maison éclusière, quai, maintenance de deux patrouilleurs et hébergement ; péage 2 CO.",
+      "ref": [
+        "MSR 40 l.5"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Ravin du Stir : gorge étroite à falaises, crépuscule perpétuel, courant et remous ; six jours de remontée.",
+      "ref": [
+        "MSR 40 l.7",
+        "MSR 40 l.9",
+        "MSR 40 l.11"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Mégalithes en amont du ravin, quelques kilomètres avant Unterbaum : limite du territoire des Baumenvolks, barrière contre le Chaos.",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Entre les mégalithes et les Chutes Jumelles : cadavre du cheval porté par le courant avec son bât (seulement si l'expédition rivale a de l'avance).",
+      "ref": [
+        "MSR 40 l.19"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Chutes Jumelles : bassin bouillonnant au confluent du Stir et de la Narn, cascades de plus de 120 m.",
+      "ref": [
+        "MSR 41 l.5"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Débarcadère de la rive nord sous l'affleurement rocheux, canot bâché, entrée de grotte où travaille Astrit.",
+      "ref": [
+        "MSR 41 l.7"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Canal et succession de vingt écluses au sud du lac, 120 m de dénivelé, péage 5 CO.",
+      "ref": [
+        "MSR 41 l.9"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Auberge des Chutes grondantes, maison éclusière au sommet des écluses : chambres et repas, jeu de cartes, rumeurs, bac-radeau.",
+      "ref": [
+        "MSR 41 l.9",
+        "MSR 41 l.23",
+        "MSR 41 l.25",
+        "MSR 41 l.27"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Tunnel et escalier en spirale taillé dans la roche (105 m), avec rampe en corde, depuis la grotte du débarcadère.",
+      "ref": [
+        "MSR 41 l.19"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Bande herbeuse au sommet de la falaise, chêne avec cheval et charrette, chemin forestier jusqu'à Unterbaum.",
+      "ref": [
+        "MSR 41 l.19"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Gué de la Narn au-dessus du point 4 de la carte : traversée encordée, courant intense.",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Village d'Unterbaum : clairière, champs, enclos à chèvres, porcheries, palissade, cabanes en rondins face à un grand chêne.",
+      "ref": [
+        "MSR 42 l.7"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Cabane mise à la disposition des aventuriers, repas d'hospitalité ; repos, soins et informations avant ou après les collines.",
+      "ref": [
+        "MSR 42 l.9",
+        "MSR 43 l.17"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Remontée de la Narn en canoës de peau : quatre jours à l'aller, trois au retour ; campements et tours de garde.",
+      "ref": [
+        "MSR 43 l.5",
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Terres sauvages au nord d'Unterbaum : arbres tordus, corbeaux, toiles géantes, bois pétrifié et excroissances fongiques.",
+      "ref": [
+        "MSR 43 l.9"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Rapides et petites cascades de la haute Narn, franchis à pied en portant les canoës.",
+      "ref": [
+        "MSR 43 l.11"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Cœur des collines : terre aride et « prairies » d'un vert acide qui ondulent sans vent.",
+      "ref": [
+        "MSR 43 l.13"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Point A de la carte de la Cuvette : abandon des canoës au quatrième jour vers midi, suite à pied.",
+      "ref": [
+        "MSR 43 l.27"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Cuvette du Diable : cratère de la météorite rempli d'eau, ceint de mégalithes ; bivouac et apparition nocturne sous Morrslieb toujours pleine.",
+      "ref": [
+        "MSR 43 l.25",
+        "MSR 43 l.29",
+        "MSR 43 l.33"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Entrée de la grotte (point 1), masquée par un bosquet d'arbres à forme vaguement humaine ; cavernes d'au moins 2 m, passages de 1,20 m.",
+      "ref": [
+        "MSR 43 l.45"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Première grotte : tombe peu profonde de Brunhilde ; lieu de l'attaque skaven puis du cairn et de la prière.",
+      "ref": [
+        "MSR 43 l.47",
+        "MSR 43 l.51",
+        "MSR 44 l.5"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Ruisseau souterrain, passage vers la première grotte et entrée de la deuxième grotte : voies de l'encerclement skaven.",
+      "ref": [
+        "MSR 43 l.53"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Grotte des morts (passage de droite), bloquée par un éboulis à déblayer en deux heures ; squelettes, sacs moisis, butin et clé.",
+      "ref": [
+        "MSR 43 l.47",
+        "MSR 43 l.107",
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Campement abandonné de l'expédition de la Couronne Rouge près de la Cuvette.",
+      "ref": [
+        "MSR 43 l.119",
+        "MSR 43 l.121"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Zones des Terres déformées, plus affectées par la malepierre, si le groupe s'égare (matière renvoyée à un autre livre).",
+      "ref": [
+        "MSR 43 l.63",
+        "MSR 43 l.65"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Lieux d'embuscade différée proposés si les joueurs attendent les skavens : Unterbaum, tunnels sous l'auberge, mine des Crêtes Noires.",
+      "ref": [
+        "MSR 43 l.103"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Chemin du retour vers Unterbaum, sans encombre mais sous surveillance.",
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture du chapitre : raisons d'aller aux Collines Stériles (indices des Crêtes Noires et de l'observatoire) et itinéraire par Kemperbad, le Stir, la Narn et Unterbaum.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 38 l.5",
+        "MSR 38 l.7"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Demande d'entretien de l'adepte : « ne cherche pas de problème, et veut juste échanger un petit mot, en privé ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 39 l.9"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Message de l'adepte : « À quoi tu joues, Kastor ? Pourquoi tu ne donnes plus de nouvelles ? […] livrer un certain petit pactole au Cercle intérieur ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 39 l.11"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Menace de départ de l'adepte : « Tu nous auras pas, tu sais. Membre un jour, membre toujours ! […] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 39 l.15"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Question de l'adepte si le double est mort : « Qu'avez-vous fait de Kastor, et où est l'argent ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Suite de l'échange avec l'adepte : incrédulité, hostilité, sentiment que le temps est compté sauf à livrer Kastor ou son héritage.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Appel à l'aide de l'adepte qu'on tente d'arrêter : il accuse les aventuriers de vol ou de meurtre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Intervention de la Garde : amende et nuit en prison.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Réponses des habitants de Kemperbad sur les Collines Stériles : effroi, dégoût, refus de guider.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 39 l.25"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Résultat de la recherche à la bibliothèque de Verena : nom vieux d'environ 200 ans, lieu stérile que l'on dit marqué par le Chaos.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Arrivée à la grande écluse du Stir.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 40 l.5"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Traversée du ravin du Stir : falaises, ciel réduit, étoiles, écume et rochers.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 40 l.7"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Passage des mégalithes gravés : menace diffuse, sentiment de ne pas être le bienvenu, nervosité des mutants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Découverte du cheval mort et contenu du bât (rations gâtées, vêtements de femme, paquet scellé au symbole de la Couronne Rouge).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 40 l.19",
+        "MSR 40 l.21",
+        "MSR 40 l.22",
+        "MSR 40 l.23"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Carte de l'Empire du paquet : cercle autour des Collines Stériles, observatoire de Dagmar marqué et annoté. Le livre la décrit sans en donner le texte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 40 l.23",
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Arrivée aux Chutes Jumelles, débarcadère et femme qui salue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 41 l.5",
+        "MSR 41 l.7"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Présentation d'Astrit et invitation au village ; ses propos sur l'Auberge et Uta Freikrüger.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 41 l.11",
+        "MSR 41 l.15"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Réponse d'Astrit sur les Collines : « Personne n'y va jamais, […] sauf Corrobreth, notre prêtre. Il s'y rend parfois pour aller cueillir des herbes et ce genre de choses. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 41 l.17"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Montée par la grotte et l'escalier, vue sur les cascades, trajet en charrette.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 41 l.19"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Prière à mi-voix à l'auberge dès qu'on parle des collines : « Que Sigmar nous garde ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Rumeurs et renseignements de l'auberge : village d'Unterbaum, recommandation de Corrobreth, chemin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 41 l.27",
+        "MSR 41 l.29"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Conseil des gens du cru de s'encorder avant de traverser la Narn.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Description d'Unterbaum, de ses habitants (yeux verts, cheveux bruns, vêtements verts et marron) et de leur accueil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 42 l.5",
+        "MSR 42 l.7",
+        "MSR 42 l.9",
+        "MSR 42 l.21"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Vorster demande ce que viennent faire les étrangers et tente, avec les siens, de les dissuader.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 42 l.9"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Histoire de la météorite par Corrobreth : « Il y a bien des générations, des hordes d'êtres du Chaos […] » jusqu'à « détruiront tout sur leur passage ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 42 l.11",
+        "MSR 42 l.13"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Vorster sur l'autre expédition : « Vous n'êtes pas les seuls à aller vous aventurer dans les collines. […] en direction de la Cuvette du Diable. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 42 l.15"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Corrobreth propose d'accompagner le groupe résolu.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Ambiance du voyage : bruits étranges, lumières surnaturelles, terres désolées et déformées, silence pesant, prairies vert acide.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.7",
+        "MSR 43 l.9",
+        "MSR 43 l.11",
+        "MSR 43 l.13"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Description de la Cuvette du Diable et de la corruption des collines.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.25",
+        "MSR 43 l.29"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Corrobreth au bivouac : « Nous serons plus en sécurité à l'abri des pierres. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 43 l.29"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Apparition nocturne : Morrslieb pleine, lueur bleue, plainte du vent, bourrasque, femme spectrale lacérée (la phrase court de la ligne 33 à la ligne 35).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.33",
+        "MSR 43 l.33"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Appel du fantôme : « Aiiideeez-moiii... S'il vous plaît... Accordez-moi le repos éternel […] Suivez-moi... Et vous verrez. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 43 l.35"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Insistance du fantôme si le groupe ne la suit pas.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.35"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Récit de Brunhilde : la trahison de Dagmar, la recherche de la météorite, son changement de comportement.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.39",
+        "MSR 43 l.41"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Supplique de Brunhilde : restaurer sa sépulture, retrouver la météorite « la source d'un grand mal », passage de droite vers les autres dépouilles.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.47"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Irruption des skavens : couinements, chef à l'entrée épée en main, encerclement.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.51",
+        "MSR 43 l.53"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Sommation de Crap : « Bougez-pas ! Bougez-pas ou mourez ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 43 l.51"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Exigence de Crap : « Pierre, pierre ! Où ça, où ça ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 43 l.55"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Pourparlers, interrogatoire et torture par Crap, en Reikspiel saccadé aux mots répétés ou joints.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.55",
+        "MSR 43 l.57",
+        "MSR 43 l.77"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Hurlement et assaut du fantôme sur les skavens.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.59"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Éboulis, grattement, squelette en cotte de mailles qui jaillit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.107"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Supplique des squelettes pendant le combat, puis remerciements avant de tomber en poussière.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.107",
+        "MSR 43 l.109"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Butin de la grotte : sacs moisis, pièces, flasque d'argent à potion, dernière clé de la bibliothèque secrète, carte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Indication du fantôme : « Ce sac était celui de Dagmar. Il l'a laissé derrière lui, bien sûr, mais peut-être qu'il contient des choses qui pourraient vous être utiles. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Campement abandonné : feu froid, herbe aplatie et jaunie.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.119"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Indications de Corrobreth sur le départ de l'expédition vers les Chutes Jumelles (si le Pistage échoue).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 43 l.121"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Cérémonie au cairn : remerciement du fantôme et prière dirigée par Corrobreth.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 44 l.5"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Adieu de Brunhilde : « Merci. […] À présent, je peux reposer en paix […] que Sigmar vous garde. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 44 l.7"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Disparition du fantôme dans le cairn.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 44 l.9"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Sensation d'être observé pendant le retour et au-delà.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 44 l.11"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Description de l'Auberge des Chutes grondantes et de ses gens : endroit propre, chaleureux et accueillant, barman massif, vieux Jake, clients aux cartes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 41 l.23",
+        "MSR 41 l.25",
+        "MSR 41 l.27"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Traversée à gué de la Narn : ni pont ni bac, rivière peu profonde mais courant intense, risque d'être emporté vers les chutes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Entrée de la grotte sous un bosquet d'arbres tordus à forme vaguement humaine, puis petit monticule de terre d'où dépassent des os blanchis.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.45",
+        "MSR 43 l.47"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Portrait de Crap Raüdig : 1,80 m, fourrure grise sale, queue préhensile.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 43 l.77"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Portrait de Corrobreth : profondes marques verticales sur les joues, parole rare et utile, corbeau perché sur l'épaule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 46 l.27",
+        "MSR 46 l.51"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Remontée du Stir avec les règles de navigation avancées du Compagnon : au début de chaque jour de trajet, Test de Voile même pour les Personnages qui possèdent la Compétence Voile.",
+      "competence": "Voile",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 40 l.9"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Stir, avec les mêmes règles : tous les Personnages subissent -10 % aux Tests de Navigation sur cette partie. Dans le sens du courant, la vitesse peut monter jusqu'à 25 % et la pénalité augmente d'autant.",
+      "competence": "Navigation",
+      "difficulte": "pénalité de -10 %, accrue en aval du pourcentage de vitesse ajouté (aucun niveau de difficulté nommé)",
+      "ref": [
+        "MSR 40 l.9"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Entrée dans le cercle des mégalithes avec une mutation (Personnages ou créatures). En cas d'échec, Trait Nerveux tant qu'on reste dans le cercle.",
+      "competence": "Force Mentale",
+      "difficulte": "Intermédiaire (+0), avec une pénalité de -10 pour chaque Mutation supplémentaire",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Traversée à gué de la Narn : garder l'équilibre.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Chute d'un Personnage non encordé au gué : rejoindre l'autre rive. En cas d'échec, dépenser un point de Destin ou être emporté vers les chutes.",
+      "competence": "Natation",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Chute d'un Personnage encordé : le voisin le retient et le relève. Sur un Échec Impressionnant (DR -4) ou pire, il tombe aussi et le suivant de la cordée teste à son tour.",
+      "competence": "Force",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Variante « Surprise à Unterbaum » : les Personnages dévoués à Rhya ou à la Foi antique peuvent suspecter que quelque chose ne va pas chez Corrobreth.",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 43 l.21"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Campement abandonné de la Couronne Rouge : déterminer quand l'expédition est partie et qu'elle est repartie vers les Chutes Jumelles. En cas d'échec, Corrobreth peut fournir l'information.",
+      "competence": "Pistage",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 43 l.121"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Kemperbad : un adepte de la Main Pourpre aborde le double de Lieberung et fuit à la violence. Tenter de l'arrêter déclenche une bagarre générale avec une foule hostile (effectif non chiffré), puis une patrouille de la Garde arrive. Le profil de l'adepte est renvoyé à la p. 23, hors chapitre.",
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.17",
+        "MSR 39 l.19"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Rencontre possible avec l'expédition de la Couronne Rouge (Etelka Herzen et Ernst Heidlemann) si elle n'a pas devancé les aventuriers. La gestion de la rencontre est renvoyée à la p. 25.",
+      "ref": [
+        "MSR 39 l.31"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Stir : rencontres aléatoires facultatives pendant les six jours (source suggérée : Compagnon, La Maria Borger). Le voyage peut se dérouler sans encombre.",
+      "ref": [
+        "MSR 40 l.11"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Remontée de la Narn : quelques hommes-bêtes (effectif non chiffré) peuvent remettre les aventuriers sur la route s'ils s'en éloignent.",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Variante « Surprise à Unterbaum » (facultative) : villageois mutants, sacrifice, banquet cannibale ou livraison des aventuriers à une puissante tribu d'hommes-bêtes. Aucun effectif chiffré.",
+      "ref": [
+        "MSR 43 l.19",
+        "MSR 43 l.21"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Grotte : Crap Raüdig (champion skaven) avec deux skavens à l'entrée et trois autres par le ruisseau souterrain, soit Crap et cinq guerriers selon le récit. Ils attaquent au moindre geste hostile, sinon parlementent puis tentent de capturer et torturent, en commençant par Corrobreth.",
+      "ref": [
+        "MSR 43 l.51",
+        "MSR 43 l.53",
+        "MSR 43 l.55",
+        "MSR 43 l.57"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Profils skavens : Crap Raüdig (B 13, Armure 4) et « Guerriers des clans (7) » (B 11, Armure 2). L'effectif de 7 du titre du profil diverge des cinq guerriers décrits dans le récit.",
+      "ref": [
+        "MSR 43 l.79",
+        "MSR 43 l.83",
+        "MSR 43 l.85",
+        "MSR 43 l.87",
+        "MSR 43 l.91",
+        "MSR 43 l.93",
+        "MSR 43 l.53"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Le fantôme de Brunhilde peut attaquer les skavens en premier si le groupe ne semble pas vouloir combattre : les skavens sont alors Surpris au premier Round.",
+      "ref": [
+        "MSR 43 l.59",
+        "MSR 46 l.82"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Grotte des morts : un squelette jaillit de l'éboulis, puis un autre à chacun des trois Rounds suivants, soit 4 squelettes (B 14, Armure 2, Peur 2). Ils ne sont pas Instables et poursuivent les fuyards jusqu'à leur destruction ou la mort des Personnages.",
+      "ref": [
+        "MSR 43 l.107",
+        "MSR 43 l.109",
+        "MSR 46 l.84",
+        "MSR 46 l.87",
+        "MSR 46 l.91",
+        "MSR 46 l.93"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Terres déformées (facultatif, en cas d'égarement ou d'exploration) : évènements et rencontres repris d'une campagne de 1re édition, non détaillés ici et qui ne doivent pas être mortels.",
+      "ref": [
+        "MSR 43 l.63",
+        "MSR 43 l.65",
+        "MSR 43 l.67"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Embuscade skaven différée (facultative) : Crap et ses guerriers peuvent attendre à Unterbaum, sous l'Auberge des Chutes grondantes ou dans la mine, et frapper quand les aventuriers s'y attendent le moins.",
+      "ref": [
+        "MSR 43 l.101",
+        "MSR 43 l.103"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Points pour bonne interprétation et bonnes idées en fin de session (montant non chiffré).",
+      "ref": [
+        "MSR 45 l.7"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "30 PX pour avoir atteint la Cuvette du Diable.",
+      "ref": [
+        "MSR 45 l.9"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "20 PX pour avoir vaincu les skavens ou leur avoir échappé.",
+      "ref": [
+        "MSR 45 l.10"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "30 PX pour avoir trouvé la dernière clé de l'observatoire.",
+      "ref": [
+        "MSR 45 l.11"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Grotte des morts : 10 CO et 3/–, et une flasque en argent (1 CO) contenant une potion de guérison améliorée (1d10 + Bonus d'Endurance Points de Blessure, sans dépasser le maximum).",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Grotte des morts : la dernière clé de la bibliothèque secrète de Dagmar et, si l'importance de l'observatoire n'a pas été comprise, une carte identique à celle du cheval mort.",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Bât du cheval mort : deux semaines de rations immangeables, des vêtements de femme (certains portables une fois séchés) et un paquet scellé de la Couronne Rouge renfermant une carte annotée avec l'observatoire de Dagmar.",
+      "ref": [
+        "MSR 40 l.21",
+        "MSR 40 l.22",
+        "MSR 40 l.23"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Relations : hospitalité d'Unterbaum (nourriture, boissons, cabane) et prêt de canoës de peau par les Baumenvolks.",
+      "ref": [
+        "MSR 42 l.9",
+        "MSR 43 l.5"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Relation : Corrobreth propose de servir de guide aux aventuriers qu'on ne peut dissuader.",
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Indices menant aux Collines Stériles : tour d'Etelka Herzen aux Crêtes Noires et, éventuellement, bureau de l'observatoire de Dagmar. Les indices ratés peuvent être rattrapés à la bibliothèque de Verena.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 38 l.5",
+        "MSR 39 l.27"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Avancée de l'expédition de la Couronne Rouge selon la Chronologie : arrivée ou non à Kemperbad avant le groupe, présence du cheval mort, témoignage de Vorster, départ des Collines avant l'arrivée des aventuriers.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 39 l.31",
+        "MSR 40 l.19",
+        "MSR 42 l.15",
+        "MSR 43 l.117"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Nombre de jours passés à Kemperbad, noté par le MJ et confronté à la chronologie de la Couronne Rouge.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 39 l.5"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Double de Lieberung (Kastor) vivant ou mort, et argent ou héritage de Kastor réclamé par la Main Pourpre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 39 l.9",
+        "MSR 39 l.11",
+        "MSR 39 l.21"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Issue de l'échange avec l'adepte de la Main Pourpre : bluff convaincant ou adepte soupçonneux qui annonce des suites.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 39 l.13",
+        "MSR 39 l.15"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Amende de la moitié de l'argent porté et nuit en prison si la Garde prend les aventuriers en grippe après la bagarre.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Mutations des Personnages ou créatures, qui commandent le Test à l'entrée du cercle de mégalithes.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Trait Nerveux après échec, conservé tant qu'on reste dans le cercle.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 40 l.15"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Point de Destin dépensé pour ne pas être emporté au gué de la Narn.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Choix aux Chutes Jumelles : suivre Astrit au village par la grotte, ou passer par les écluses et l'auberge.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 41 l.11",
+        "MSR 41 l.19"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Corrobreth accompagne le groupe comme guide.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 42 l.25",
+        "MSR 46 l.29"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Variante « Surprise à Unterbaum » retenue ou non : villageois aux sombres desseins, Corrobreth privé de bénédictions et de miracles.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 43 l.19",
+        "MSR 43 l.21"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Promesse à Brunhilde d'un enterrement correct et squelettes détruits : conditions pour qu'elle indique le sac de Dagmar.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Sépulture de Brunhilde restaurée en cairn : le fantôme trouve le repos et disparaît.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 44 l.5",
+        "MSR 44 l.9"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Appel de Brunhilde à trouver la source du mal (la météorite de malepierre) et à la détruire ; révélation de la trahison de Dagmar.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.41",
+        "MSR 43 l.47",
+        "MSR 44 l.7"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Possession préalable de la carte et de la clé, ou échec à fouiller la grotte, qui décide de l'intervention de Brunhilde.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 43 l.113"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Dernière clé de la bibliothèque secrète de Dagmar en possession du groupe (usage à la tour à signaux, p. 65).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Rencontre antérieure ou non avec les skavens : sinon, laisser aux Personnages le temps d'en discuter. Les skavens reviennent plus loin dans la campagne.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.69"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Gobelins expulsés des Crêtes Noires : la variante d'embuscade installe les skavens dans la mine, où ils attendent la malepierre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.103"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Un skaven du clan Eshin, jamais aperçu ni capturé, suit le groupe jusqu'à Wittgendorf puis fait son rapport à son maître.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 44 l.11",
+        "MSR 44 l.13"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Carte de la Couronne Rouge (bât du cheval ou grotte des morts) en possession du groupe : position de l'observatoire de Dagmar connue.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 40 l.23",
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Importance de l'observatoire de Dagmar déjà comprise ou non par les aventuriers : décide de la présence de la carte dans la grotte des morts.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.111"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Issue de la rencontre avec les skavens de Crap : vaincus, fuis, ou rencontre retardée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.69",
+        "MSR 43 l.101",
+        "MSR 45 l.10"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Les aventuriers savent ou non que la Couronne Rouge a quitté la Cuvette, quand, et qu'elle est repartie vers les Chutes Jumelles.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 43 l.121"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Remontée du Stir par le ravin : six jours en l'absence d'imprévus. Le courant réduit de 25 % la vitesse d'un bateau qui le remonte.",
+      "ref": [
+        "MSR 40 l.9",
+        "MSR 40 l.11"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Remontée de la Narn jusqu'à la Cuvette du Diable : quatre jours, en canoës de peau. Retour en trois jours.",
+      "ref": [
+        "MSR 43 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Au quatrième jour depuis Unterbaum, vers midi, on continue à pied (point A) ; arrivée au bord du cratère au coucher du soleil.",
+      "ref": [
+        "MSR 43 l.27"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Déblayer l'éboulis de la grotte des morts prend deux heures.",
+      "ref": [
+        "MSR 43 l.107"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Sans guide, les chances de trouver le cratère sont infimes : les aventuriers pourraient errer des mois.",
+      "ref": [
+        "MSR 42 l.25"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Le voyage sur la Narn doit donner l'impression d'un péril imminent, sans qu'il soit nécessaire d'entrer dans les détails.",
+      "ref": [
+        "MSR 43 l.7"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Le MJ est invité à ne pas trop affaiblir le groupe en route, pour qu'il survive à ce qui l'attend à la fin ; les rencontres des terres déformées sont un défi, pas mortelles.",
+      "ref": [
+        "MSR 43 l.65"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Les jours passés à Kemperbad sont comptés et confrontés à l'avancée de l'expédition de la Couronne Rouge.",
+      "ref": [
+        "MSR 39 l.5"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Une nuit en prison à Kemperbad si la Garde prend les aventuriers en grippe.",
+      "ref": [
+        "MSR 39 l.17"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Danger du gué de la Narn : un Personnage non encordé qui tombe et rate sa nage dépense un point de Destin ou est emporté vers les chutes.",
+      "ref": [
+        "MSR 41 l.33"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "Danger des squelettes : si les Personnages fuient, ils les poursuivent jusqu'à être détruits ou jusqu'à la mort des Personnages.",
+      "ref": [
+        "MSR 46 l.93"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

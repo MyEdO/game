@@ -22,7 +22,7 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
     saisons: saisonSchema.options.map((id) => ({
       id,
       label: noms[id],
-      debut: { mois: 1, jour: 1 },
+      debut: { mois: 'jahrdrung', jour: 1 },
       provenanceDuDebut: { maison: 'fixture de test' },
       die: { n: 1, sides: 100 },
       entries: [{ min: 1, max: null, temps: { id: 'sec' as const } }],

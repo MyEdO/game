@@ -1,5 +1,5 @@
 import { garanti } from '../../lib/garanti';
-import type { TableStepDef } from '../cascade';
+import type { TableStepDef } from '../tableDEtape';
 import { evenementDuJet, tableDIntermede, tablesDIntermedeDe } from '../verdictsDInterlude/tirage';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

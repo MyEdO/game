@@ -13,7 +13,8 @@ import { spells, type SpellData } from '../data/index';
 import { setDataset } from '../data/overrides';
 import { findSpellById } from '../data/index';
 import { overcastAxesFor, type OvercastAxis } from '../engine/overcast';
-import { castAfterCrit, castOvercastBudget, type CastResult } from '../engine/magic';
+import { castAfterCrit, castOvercastBudget } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { castOvercastAxes } from './combat/surincantation';
 import { aiOvercastPlan } from './combat/incantation';
 import type { IncantationEnCours } from './pendings/incantation';
@@ -31,7 +32,7 @@ const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return compose
 
 /** Sort d'épreuve : seuls Portée, Cible, Durée, famille et NI comptent ici. */
 const sort = (id: string, champs: Pick<SpellData, 'famille' | 'range' | 'target' | 'duration' | 'cn'>): EntreeVivante<SpellData> => ({
-  id, type: 'spells', label: id, ecole: 'Épreuve', subType: null, desc: '', effects: { kind: 'sequence', etapes: [] },
+  id, type: 'spells', label: id, desc: '', effects: { kind: 'sequence', etapes: [] },
   source: { book: 'livre-de-base', page: 243 }, ...champs,
 });
 

@@ -14,7 +14,7 @@ import { conversationEnVue, libelleDuTestAnnonce, reponsesDuNoeud, testAnnonce, 
 import { conditionCtx, EMPTY_FLOW } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Dialogue, DialogueNode } from './monde/scene';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './monde/dialogueHistory';
 import { BOURSE_TRAPPING_ID, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -25,6 +25,7 @@ import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { CharKey, Combatant } from '../engine/types';
 import { toMoney } from '../engine/money';
+import { etatInitialDuJeu } from './etatInitial';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const catalogue = catalogueDeTest({
@@ -172,7 +173,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
   it('DEUX ouvertures sans tour archivé rendent le même id — sans conséquence atteignable', () => {
     // Une conversation qu'on quitte sans répondre n'archive RIEN : aucun tour ne porte cet id, donc
     // la relecture ne peut pas confondre deux groupes — elle ne voit QUE l'archive
-    // (`groupConversations`, épinglé par `ui/DialogueHistoryScreen.test.tsx`).
+    // (`groupConversations`).
     const a = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
     const b = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
     expect(b.session).toBe(a.session);

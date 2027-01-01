@@ -14,15 +14,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openEncounterPsych } from './encounterPsychFlow';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { refreshDefendedPsych, refreshAllDefendedPsych, fearSourceFor, targetCausedTrigger, psychBranchOps, sourceCombattant } from '../engine/psychology';
 import { applyOps } from '../engine/ops';
 import { createHero } from '../engine/character';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import type { Scene, SceneEntity } from './monde/scene';
 import { opPsy } from '../engine/psych/opsPsy';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sommeDesModificateursDR } from '../engine/types';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -147,7 +148,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
   it('VIGILANCE — une pose AUTHORÉE d’Amour survit à la borne, et le refresh l’éteint hors combat', () => {
     const h = phobique();
     h.psychTraits = [{ type: 'amour', cible: ciblePsy.groupe('humain') }];
-    applyOps(h as unknown as Combatant, [opPsy.pose('amour', { cible: ciblePsy.groupe('humain'), active: true })], { auteurId: null, idNeuf: idsDeTest });
+    applyOps(h, [opPsy.pose('amour', { cible: ciblePsy.groupe('humain'), active: true })], { auteurId: null, idNeuf: idsDeTest });
     expect(h.psychState, 'pose authorée : aucun `fromTest`').toEqual([{ type: 'amour', cible: ciblePsy.groupe('humain'), active: true }]);
 
     banc.setState({ party: [h] });

@@ -18,6 +18,7 @@
  *     `FavorLevel`, `CrewHire`) — identité BIDIRECTIONNELLE, donc une dérive d'un côté comme de
  *     l'autre rend `true` inassignable (TS2322).
  */
+import { feuilleDeBoucleSchema } from '../grammaire/resolutionDActivite';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -29,21 +30,16 @@ import { noeudDuChamp } from '../validate';
 import {
   effectSchema,
   sceneFlowSchema,
-  setFlagSchema,
   setObjectiveSchema,
   delayedEffectSchema,
   petitePriereSchema,
-  startPursuitSchema,
-  livingRefSchema,
-  massBattleSpecSchema,
   type Effect,
   type DelayedEffect,
   type PetitePriere,
   type FlowDeScene,
   type TestDeScene,
 } from './effets';
-import type { crewHireSchema } from './effets-du-navire';
-import { setTimeSchema } from './horloge';
+import { setFlagSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema} from './variantesDEffet';
 import type { testDeSceneSchema } from '../grammaire/mecanique/tests';
 import type { Flow } from '../../../engine/flowCore';
 import type { PursuitSpec } from '../../../noyau/pursuitFlow';
@@ -51,9 +47,11 @@ import type { MassBattleSpec } from '../../../engine/massBattle';
 import type { FavorLevel } from '../../../engine/favor';
 import type { CrewHire } from '../../../engine/crewMorale';
 import { auChemin } from '../../../lib/objet.mjs';
-import { memoParValeur } from '../../../lib/memoParIdentite';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { memoParValeur } from '../../../lib/memoParIdentite';
+import { setTimeSchema } from './horloge';
+import { crewHireSchema } from './effets-du-navire';
 
 const ROOT = join(__dirname, '../../../..');
 
@@ -117,7 +115,7 @@ function cheminsParFiltreDeChemin(): string[] {
 const datasetDe = memoParValeur((nom: string): unknown => JSON.parse(readFileSync(join(ROOT, 'src/data', nom), 'utf8')));
 
 /** Le champ d'une entrée de dataset de `src/data`, ou d'un document qui n'en est pas une liste, qui porte la feuille posée en `chemin`, et le nœud que déclare
- *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/opsRecursives.ts`, `CHAMPS_RESERVES`,
+ *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/declarationsRecursives.ts`, `CHAMPS_RESERVES`,
  *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
  *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
 const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {
@@ -128,10 +126,14 @@ const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } |
   return { noeud, valeur };
 };
 
-/** Un effet posé parse contre `effectSchema` ; une feuille `ops` d'un dataset, avec le champ d'entrée qui la porte. */
+/** Les feuilles que seule la boucle d'une Activité joue, hors de l'union `Effect` : nulle scène ne les porte. */
+const FEUILLES_DE_BOUCLE: ReadonlySet<unknown> = new Set(feuilleDeBoucleSchema.options.map((o) => o.shape.type.value));
+
+/** Un effet posé parse contre `effectSchema` ; une feuille `ops` ou de boucle d'un dataset, avec le champ d'entrée qui la porte. */
 function parseDuPose(p: { chemin: string; noeud: unknown }): z.ZodSafeParseResult<unknown> {
   const r = parserSousCatalogue(effectSchema, p.noeud, catalogueDuProcessus());
-  if (r.success || (p.noeud as { type?: unknown }).type !== 'ops') return r;
+  const { type } = p.noeud as { type?: unknown };
+  if (r.success || (type !== 'ops' && !FEUILLES_DE_BOUCLE.has(type))) return r;
   const champ = champDuDataset(p.chemin);
   return champ ? parserSousCatalogue(champ.noeud, champ.valeur, catalogueDuProcessus()) : r;
 }
@@ -156,7 +158,7 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
     // Chaque `type` posé est un DISCRIMINANT DÉCLARÉ par l'union : un discriminant inconnu fait
     // porter à `effectSchema` une issue sur `type` lui-même, là où un champ manquant la porte ailleurs.
     const parType = new Set(poses.map((p) => (p.noeud as { type: string }).type));
-    const inconnus = [...parType].filter((t) => {
+    const inconnus = [...parType].filter((t) => !FEUILLES_DE_BOUCLE.has(t)).filter((t) => {
       const r = parserSousCatalogue(effectSchema, { type: t }, catalogueDuProcessus());
       return !r.success && r.error.issues.some((i) => i.path.length === 1 && i.path[0] === 'type');
     });

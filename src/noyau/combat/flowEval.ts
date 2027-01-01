@@ -14,18 +14,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { type ContexteDOps, type OpsCtx, durationFromCtx } from '../../engine/ops/contexte';
 import { applyOps } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import {
-  evalCondition,
-  executerFlow,
-  flowHasOpADe,
-  flowHasTest,
-  optionDOffice,
-  leafOpsCtx,
-  repartitionHorsDuLancer,
-  type ActorView,
-  type ConditionCtx,
-  type OptionDeChoix,
-} from '../../engine/flowCore';
+import { evalCondition, type ActorView, type ConditionCtx } from '../../engine/conditionsDuFlux';
+import { executerFlow, flowHasOpADe, flowHasTest, optionDOffice, leafOpsCtx, repartitionHorsDuLancer, type OptionDeChoix } from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
 import { qualitesDeLObjet } from '../../engine/qualities/dispatch';
 import { effectivelyHostile } from '../../engine/relations';

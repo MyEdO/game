@@ -4,15 +4,15 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { voileDuLieu } from './meteoDuLieu';
 import { losClear } from './monde/lineOfSight';
 import { bus, EVT, type ChargeDeZone } from './bus';
-import { resolveRanged, type AttackResult } from '../engine/combat';
+import { resolveRanged } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { weaponWithAmmo } from '../engine/items/munitions';
@@ -20,17 +20,19 @@ import { damageString } from '../engine/items/arme';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { deMin, desDe } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
  * le nuage (rayon 2 m, 1d10 Rounds, masque la vue) naît du jet — sur la victime touchée, au point d'arrivée de la
  * Dispersion sur un raté (LDB 14 l.140). La Bombe (LDB 62 l.79) reste inchangée. Dégâts « – » : Lasso (LDB 62 l.76),
- * Mortier (AA 78 l.58) ; Boulet des fanatiques : +10 (ZI 13 l.47).
+ * Mortier (AA 78 l.56) ; Boulet des fanatiques : +10 (ZI 13 l.47).
  */
 
 const FUMEE = 'fumee-du-test';
@@ -78,15 +80,15 @@ const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 const instance = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat())!;
 const arme = (id: string): Weapon => weaponFromItem(instance(id), undefined, undefined, undefined, cat());
 
-const lanceur = (w: Weapon): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'Lanceur', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
+const lanceur = (w: Weapon): Combatant => (combattantDeTest({
+  id: 'h1', label: 'Lanceur', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 2, y: 7 }, size: 'moyenne', weapons: [w], items: [], fate: 0, armour: ARMURE,
-}) as unknown as Combatant);
+}));
 
-const cible = (): Combatant => (blessuresSurLeProfil({
-  id: 'e1', name: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
+const cible = (): Combatant => (combattantDeTest({
+  id: 'e1', label: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 8, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
-}) as unknown as Combatant);
+}));
 
 function poserLaBataille(cs: Combatant[]): void {
   const battle = {
@@ -184,7 +186,7 @@ describe('Bombe (LDB 62 l.79) — inchangée', () => {
   });
 });
 
-describe('Dégâts « – » (LDB 62 l.76 ; AA 78 l.58) et Boulet (ZI 13 l.47)', () => {
+describe('Dégâts « – » (LDB 62 l.76 ; AA 78 l.56) et Boulet (ZI 13 l.47)', () => {
   it('Lasso : touche sans Dégâts, Empêtré posé', () => {
     const w = arme(LIEN);
     expect(damageString(w.damage)).toBe('–');
@@ -219,7 +221,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
     banc.recomposer(catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), trait] }));
     poserLaBataille([lanceur(arme(LIEN)), { ...cible(), traits: [{ id: trait.id }] }]);
     const [, e] = acteurs();
-    e.wounds.current = 0;
+    poserLesBlessures(e, { ...e.wounds, current: 0 });
     e.dead = true;
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState, 20);

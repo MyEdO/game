@@ -4,7 +4,7 @@
  * celle d'un jeu sur le sien).
  */
 import { expect } from 'vitest';
-import { BORNES, caracteresAuPlus, type Commande } from './vue';
+import { BORNES, type Commande } from './vue';
 import { departagerLInitiative, verbe, type table } from './hote.testkit';
 import type { Reponse } from './serveur';
 
@@ -36,3 +36,6 @@ export function lesBornesDuCombat(t: ReturnType<typeof table>, scenario: string)
   tientSesBornes('fiche', 'fiche', t.lire('fiche', { id: actif }));
   tientSesBornes('terminerLeTour', 'jouer', t.jouer(verbe('terminerLeTour')));
 }
+
+/** Les caractères au plus d'une sortie texte : ses lignes au plus, chacune à la largeur, avec sa fin de ligne. */
+const caracteresAuPlus = (commande: Commande): number => BORNES.lignes[commande] * (BORNES.largeur + 1);

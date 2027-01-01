@@ -13,7 +13,7 @@ import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } fro
 import { mountMovement } from './mount';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;

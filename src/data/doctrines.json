@@ -5,6 +5,12 @@
     "label": "Standard",
     "desc": "Le jeu de poids neutre, celui d’un combattant sans signal tactique franc.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 10,
+      "when": {
+        "kind": "always"
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1,
@@ -18,7 +24,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "meute",
@@ -26,6 +33,49 @@
     "label": "Meute",
     "desc": "Se rue sur la proie isolée ou blessée et la prend à revers.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 50,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "nature",
+            "who": "caster",
+            "est": "bestial"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "characteristic": "intelligence"
+              },
+              "op": ">=",
+              "value": 25
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "sortsConnus"
+            },
+            "op": "==",
+            "value": 0
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "armesADistance"
+            },
+            "op": "==",
+            "value": 0
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1.8,
@@ -39,7 +89,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 2
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "racaille",
@@ -47,6 +98,59 @@
     "label": "Racaille",
     "desc": "Tape le plus faible, achève dès qu’elle peut, se préserve et se replie très entamée.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 20,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "nature",
+              "who": "caster",
+              "est": "bestial"
+            }
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "criminel"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "cultiste"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "peau-verte"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "skaven"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1.5,
@@ -61,6 +165,7 @@
       "cohesion": 1.5,
       "objectif": 3
     },
+    "soutien": 3,
     "retreatBelow": 0.3333333333333333
   },
   {
@@ -69,6 +174,51 @@
     "label": "Soldats",
     "desc": "Tient la ligne : concentre les coups, tient le couvert, cherche le contact et garde la formation.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 30,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "nature",
+              "who": "caster",
+              "est": "bestial"
+            }
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "soldat"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "garde"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "chevalier"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1.4,
       "threat": 1,
@@ -82,7 +232,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 3,
       "objectif": 4
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "tirailleurs",
@@ -90,6 +241,32 @@
     "label": "Tirailleurs",
     "desc": "Garde la distance de tir, fuit le contact et vise les menaces.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 40,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "armesADistance"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "characteristic": "agilite"
+            },
+            "op": ">=",
+            "value": 40
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1.6,
@@ -103,7 +280,8 @@
       "dangerAvoid": 1.2,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "artillerie",
@@ -111,6 +289,32 @@
     "label": "Artillerie",
     "desc": "Reste loin et à couvert pour lancer ses sorts.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 60,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "field": "sortsConnus"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "caster",
+              "characteristic": "intelligence"
+            },
+            "op": ">=",
+            "value": 30
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1,
@@ -124,7 +328,8 @@
       "dangerAvoid": 1.2,
       "cohesion": 1.5,
       "objectif": 2
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "horde",
@@ -132,6 +337,24 @@
     "label": "Horde",
     "desc": "Avance droit, sans éviter le danger ni rester groupée.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 70,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "nature",
+            "who": "caster",
+            "est": "mindless"
+          },
+          {
+            "kind": "nature",
+            "who": "caster",
+            "est": "stupid"
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1,
@@ -153,6 +376,38 @@
     "label": "Embuscade",
     "desc": "Frappe l’isolé de dos pour le tuer d’entrée, sans jamais reculer.",
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "choix": {
+      "priorite": 80,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "etat": "surpris"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "kind": "unAdversaire",
+            "tel": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "etat": "surpris"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ]
+      }
+    },
     "poids": {
       "damageDealt": 1,
       "threat": 1.8,
@@ -166,6 +421,7 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   }
 ]

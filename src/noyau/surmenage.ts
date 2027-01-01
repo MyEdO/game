@@ -2,13 +2,13 @@
  * Le dé de surmenage d'un lancement (`domains.surmenage`) : au-delà de la franchise, chaque DR de Surincantation dépensé
  * donne 1 % de risque ; le d100 se jette après le Sort, et son issue se joue sur le lanceur. HEPG 39 l.13-17
  */
+import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage } from '../engine/surmenage';
 import { relanceTenueDe } from '../engine/relanceTenue';
@@ -23,7 +23,8 @@ import { drainPendingLog, revealPurpose } from './effets/journal';
 import { porteurParId } from './monde/combatants';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStep } from './pendings/cascade';
-import { choiceStep, dieStep, pushDie, type ChoiceSpec, type DieStepSpec } from './rollSeam';
+import { choiceStep, type ChoiceSpec } from './rollSeam';
+import { dieStep, pushDie, type DieStepSpec } from './etapesSansTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -44,7 +45,7 @@ const deDuSurmenage = (lanceur: Combatant, domaine: string, chance: number, id: 
  *  qu'il garde sur ses Imparfaites (`relanceTenueDe`) ; `undefined` sinon. HEPG 40 l.9-13 ; TT 11 l.294 */
 export function choixDeRelance(lanceur: Combatant, domaine: string | undefined, spec: Pick<ChoiceSpec, 'id' | 'kind' | 'meta' | 'incantationImparfaite'> & { tirage: PlayerText }, cat: Catalogue): BuiltCascadeStep | undefined {
   const { tirage, ...etape } = spec;
-  const rune = domaine === undefined ? undefined : relanceGratuite(lanceur, undefined, true, { domaine });
+  const rune = domaine === undefined ? undefined : relanceGratuite(lanceur, undefined, true, { domaine }, cat);
   const relance = (spec.kind === 'imparfaiteARelancer' ? relanceTenueDe(lanceur, 'imparfaite', undefined, cat)?.label : undefined) ?? (rune?.domainesDeRelance && dataLabel(rune.label));
   return relance === undefined ? undefined : choiceStep({
     ...etape, actorId: lanceur.id, icon: 'magie/puissance', label: t('step.tirageARelancer', { tirage, relance }),
@@ -85,7 +86,7 @@ export const TABLES = {
       const lanceur = lanceurDuDe(get, step);
       const domaine = garanti(step.meta?.domaineDuSurmenage, step.id, 'Domaine du surmenage');
       if (step.chosen !== 'relancer') return { applique: surmener(get, set, step, lanceur, garanti(step.meta?.jetDuSurmenage, step.id, 'jet de surmenage')) };
-      const rune = garanti(relanceGratuite(lanceur, undefined, true, { domaine }), step.id, 'relance du surmenage');
+      const rune = garanti(relanceGratuite(lanceur, undefined, true, { domaine }, catalogueDu(get())), step.id, 'relance du surmenage');
       const de = dieStep(deDuSurmenage(lanceur, domaine, garanti(step.meta?.chanceDeSurmenage, step.id, 'chance de surmenage'), `${step.id}-de`));
       return { applique: consommerLaRelance(lanceur, rune) ? [finDEffet(lanceur, rune)] : [], insert: de ? [de] : [] };
     },

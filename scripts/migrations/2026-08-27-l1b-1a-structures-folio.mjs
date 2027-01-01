@@ -2,7 +2,7 @@
  * Migration #1467 L1b V-Src — `structures.json` : la réf de source passe de la granularité CHAPITRE
  * (`{book, chapter}`) au FOLIO IMPRIMÉ (`{book, page}`), forme commune `sourceRefSchema`.
  *
- * MOTIF MESURÉ : `src/data/schemas/defs/structures.ts` déclarait un `z.strictObject({book, chapter})`
+ * MOTIF MESURÉ : `src/data/schemas/defs/combat/structures.ts` déclarait un `z.strictObject({book, chapter})`
  * PROPRE au dataset — seule survivance de cette granularité dans les deux racines de documents
  * (stock de `scripts/guards/lib/structuresStock.mjs` : 24 occurrences « historique »,
  * et la forme du def). Un `chapter` ne se confronte à AUCUN instrument : ni `auditFolio`

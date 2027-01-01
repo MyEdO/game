@@ -30,6 +30,7 @@ type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 /** Les champs d'une pose autres que son type et sa Cible. */
 export type ChampsDePose = Omit<OpDe<'beginPsych'>, 'op' | 'psychType' | 'target'> & { readonly cible?: CiblePsy };
 
+/** Les ops de Psychologie, bâties par leur nom de geste. */
 export const opPsy = {
   /** Pose (ou met à jour) l'état psychologique `type`. */
   pose(type: string, champs: ChampsDePose = {}): OpDe<'beginPsych'> {

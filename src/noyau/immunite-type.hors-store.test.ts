@@ -25,15 +25,17 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyOps } from '../engine/ops';
 import { immuniseAuxCritiques } from '../engine/immunites';
 import type { EntreeDuJournal } from '../engine/journal';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { spawnEnemy, type SpawnExtras } from './monde/spawn';
+import { spawnEnemy } from './monde/spawn';
+import { type SpawnExtras } from './monde/variantesDuProfil';
 import { composerLeJeu } from '../hote/catalogue';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter as projection } from '../hote/projection';
-import { coupSansJet, rederivePassiveAttack, resolveMelee, resolveMeleePassive, type AttackResult } from '../engine/combat';
+import { coupSansJet, resolveMelee } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -50,19 +52,21 @@ import type { Pt } from './monde/path';
 import { draineCascade, avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev, prolonger } from './combatLog';
 import { createHero } from '../engine/character';
-import { hasCondition, COND, isOutOfAction, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
 import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { immunityTypes } from '../engine/traits/dispatch';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { EMPTY_FLOW, spellOps, type FlowTest } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP, type Combatant, type Weapon } from '../engine/types';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -73,7 +77,10 @@ import {
 } from './monde/zones.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
+import { rederivePassiveAttack, resolveMeleePassive } from '../engine/attaqueSansOpposition';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -81,7 +88,7 @@ const SOURCE = { book: 'livre-de-test', page: 1 };
 const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } };
 /** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 35 l.27 */
 const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domain: { id: 'feu' } };
-const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
+const SORT = { type: 'spells', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
 /** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
 const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Projectile du Feu de test', duration: { kind: 'instant' }, missile: true, damage: 4, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] } } as unknown as Sort;
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
@@ -118,7 +125,7 @@ function setup() {
   const E = enemies[0];
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 11, y: 10 };
-  E.wounds = blessuresDeBase(40, 40, E);
+  poserLesBlessures(E, blessuresDeBase(40, 40, E));
   E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
   E.characteristics.agilite = 1;
   E.skills = E.skills.filter((s) => s.id !== 'esquive');
@@ -222,7 +229,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
     const { H } = setup();
     applyCast(banc.getState, banc.setState, PASSE, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
     draineCascade(banc.getState);
-    expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
+    expect(immunityTypes(vivant(H.id), catalogueDuBanc())).toEqual(['froid']);
   });
 
   it('le Souffle (Froid) porte le Type que cette Immunité ignore', () => {
@@ -361,7 +368,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? vache : c)) } });
     const simple = objet('arme-simple', cat, forme);
-    H.items = [simple];
+    poserLInventaire(H, [simple]);
     H.loadouts = [{ id: 'l', main: simple.uid }] as never;
     H.activeLoadoutId = 'l';
     recomputeLoadout(H, cat);
@@ -396,7 +403,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(lignes.join()).not.toContain('sans effet');
   });
 
-  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.59-67)', () => {
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.57-65)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
     const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };
@@ -429,7 +436,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     visee.pos = { x: 14, y: 10 };
     prise.pos = { x: 14, y: 11 };
     E.pos = { x: 15, y: 10 };
-    E.wounds = blessuresDeBase(60, 60, E);
+    poserLesBlessures(E, blessuresDeBase(60, 60, E));
     H.engagedWith = [];
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [H, E, visee, prise], order: [H.id, E.id, 'visee', 'prise'], turn: 0 } });
@@ -454,7 +461,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('les trois carcasses portent les trois Immunités', () => {
     for (const quoi of ['carcasse-de-vache', 'carcasse-de-mouton', 'carcasse-de-porc'])
-      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi).traits, jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
+      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi), jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
   });
 });
 
@@ -491,7 +498,7 @@ const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits,
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi, gabarits }, E.id, { ...E.pos! }, sourceDeLaGraine, undefined, cat);
   v.traits = [...(v.traits ?? []), ...traits] as never;
-  v.wounds = blessuresDeBase(60, pb, v);
+  poserLesBlessures(v, blessuresDeBase(60, pb, v));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   return { cat, H, v };
@@ -510,7 +517,7 @@ function doubleALEpee({ cat, H, v }: ReturnType<typeof ouvrirSur>, jet = DOUBLE)
 }
 const ecartees = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'critiqueEcartee' && e.raison.cause === 'immunite');
 const auJournal = () => banc.getState().battle!.log.map((l) => l.entree);
-const DARD = { id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
+const DARD = { id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
 /** Le Projectile magique `DARD` sur la cible, en Incantation Critique ou non. */
 function dard({ cat, H, v }: ReturnType<typeof ouvrirSur>, critique: boolean) {
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: critique, isFumble: false };

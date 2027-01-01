@@ -7,7 +7,7 @@ import { nommerChamps } from '../../grammaire/meta';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'oups.json';
 export const famille = 'config';
@@ -45,7 +45,7 @@ export const rangee = nommerChamps(z.strictObject({
   kind: enumNomme(KINDS),
   label: z.string(),
   /** LDB 14 l.26 ; CRB 036 l.88, l.91 */
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
   source: sourceRefSchema,
 }), {
   id: { label: 'identifiant' },
@@ -77,7 +77,5 @@ const doc = document(
 export const schema = doc.schema satisfies z.ZodType<PorteurDeDe>;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

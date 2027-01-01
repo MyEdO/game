@@ -1,8 +1,7 @@
 /** La Frappe Mortelle ne s'ouvre que sur un tué. LDB 14 l.9 ; LDB 18 l.30, l.46 ; LDB 17 l.29 ; MyEdO/game#2919 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttackResult } from '../engine/combat';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { COND, isOutOfAction, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -13,6 +12,10 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { autoCleave, resumeCleaveChain } from './combat/suiteDuCoup';
 import { poser } from './combatDeTest.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { COND } from '../engine/etatsNommes';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => {
@@ -26,11 +29,11 @@ const TOUCHE = { hit: true, cleave: false } as AttackResult;
 const RETENU = { hit: true, cleave: false, retenu: true } as AttackResult;
 const PRISE = { x: 11, y: 10 }, DEPART = { x: 10, y: 10 };
 
-const combattant = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, reste: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
+const combattant = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [{ uid: `lame-${id}`, label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, pos, ...reste,
-}) as unknown as Combatant;
+});
 
 type Chute = 'mort' | 'inconscient';
 /** `frappeur` vient de coucher `victime`, dont la voisine reste à portée de la case qu'elle libère. */
@@ -39,7 +42,7 @@ function coucher(camp: 'groupe' | 'ennemis', chute: Chute, victime: Partial<Comb
   poser(banc, [combattant('frappeur', camp, DEPART), combattant('victime', autre, PRISE, victime), combattant('voisine', autre, { x: 12, y: 10 })], 'frappeur');
   banc.setState({ party: g().battle!.combatants.filter((c) => c.camp === 'groupe') });
   const v = vif('victime');
-  v.wounds.current = 0;
+  poserLesBlessures(v, { ...v.wounds, current: 0 });
   if (chute === 'mort') v.dead = true; else poserLEtat(v, COND.inconscient, 1, g().catalogue, { auteur: 'frappeur' });
   projeterLesEtats(vif('voisine'), [{ id: 'surpris', value: 1 }]);
 }

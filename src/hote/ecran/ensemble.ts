@@ -9,6 +9,7 @@
  * Chaque texte vient du catalogue (`t()`) et des lecteurs du noyau ; l'hôte n'écrit aucun libellé, et le joueur ne lit
  * aucun id.
  */
+import { etatsEnPuces } from '../etatsEnPuces';
 import {
   lieuDuGroupe,
   facesDuDe,
@@ -46,13 +47,18 @@ import {
   placeDuHeros,
   humanizeRefus,
   relanceGratuiteDeLaFenetre,
+  chancesEnVue,
+  chancesSous,
+  reglageAChances,
+  VERBE_DE_REGLAGE,
 } from '../../noyau/index';
 import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { proseDe } from '../proseDeRangee';
 import { texteDeLaGeole } from '../geole';
-import { combattantDeLEcran } from '../projection';
-import type { Projection } from '../projection';
+import { combattantDeLEcran } from '../figurinesEnVue';
+import type { Projection } from '../formesDeLaProjection';
 import type { FenetreADessiner } from '../gestes';
 import { deEnBref } from '../desAuJournal';
 import { detailDeLEntree, texteAuJournal, redigerSansRattache } from '../journal';
@@ -61,8 +67,8 @@ import { bord } from '../bord';
 import { zonesDuChapitre } from '../chapitre';
 import { zonesDeLaCreation } from '../creation';
 import { sensDeLaDate } from '../ficheDePnj';
-import { boutonDeFiche, reservesDuPorteur, zonesDeLaFiche } from '../fiche';
-import { etatsEnPuces } from '../etatsEnPuces';
+import { boutonDeFiche, reservesDuPorteur } from '../enTeteDeLaFiche';
+import { zonesDeLaFiche } from '../fiche';
 import type { ContenuDUnJeu } from '../contenu';
 import { zonesDeLaPartie } from '../groupe';
 import type { RosterMontre } from '../roster';
@@ -128,6 +134,19 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 export const visage = (etat: Jeu, id: string): Portrait[] =>
   porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
 
+/** Le choix `e` qui règle un coup ou sa défense : chaque valeur chiffrée dit ses chances de l'emporter quand le jeu les dit, celles de son propre
+ *  jet sinon (`chancesSous`). */
+function valeursAuxChances<E extends Element>(etat: Jeu, e: E): E {
+  if ((e.type !== 'choix' && e.type !== 'liste') || !etat.scene) return e;
+  const reglageDu = (b: Bouton): readonly unknown[] => ('args' in b.jeu && b.jeu.type === VERBE_DE_REGLAGE && reglageAChances(b.jeu.args[1]) ? b.jeu.args : []);
+  if (!e.valeurs.some((b) => b.detail && reglageDu(b).length) || !chancesEnVue(etat)?.jet) return e;
+  return { ...e, valeurs: e.valeurs.map((b) => {
+    const [, reglage, valeur] = b.detail ? reglageDu(b) : [];
+    const chances = reglageAChances(reglage) ? chancesSous(etat, reglage, valeur as string | null) : null;
+    return chances === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances }) };
+  }) };
+}
+
 /** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
 function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
   if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
@@ -143,7 +162,7 @@ function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
 const choixDeLaRangee = (rangees: readonly RangeePosable[]): Choix[] => (rangees.length ? [{
   type: 'liste', id: 'rangees', ton: 'neutre', libelle: t('ecran.jet.choisirLaRangee'), focus: false, refus: null,
   valeurs: rangees.map((r) => ({
-    type: 'bouton', id: `rangees/${r.id}`, libelle: r.libelle, jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
+    type: 'bouton', id: `rangees/${r.id}`, libelle: proseDe(r.dit), jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
   })),
 }] : []);
 
@@ -160,7 +179,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
   const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
-  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat));
+  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat, (rangee) => (etat.scene ? chancesEnVue(etat, rangee) : null))).map((e) => valeursAuxChances(etat, e));
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
   const aBord = semaine || embarque ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];
@@ -261,6 +280,9 @@ function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
   return !qui || (isInanimate(qui) && !isVehicle(qui));
 }
 
+/** L'entrée `e` dit-elle une prose de donnée ou de campagne ? */
+const estUneProse = (e: EntreeDuJournal): boolean => e.sorte === 'narration' || (e.sorte === 'donnee' && e.detail?.nature === 'prose');
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) et les chiffres d'un dé dit en bref (`deEnBref`) ; le début d'un round, à son rang
@@ -286,6 +308,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     return [...lignes, ...date, {
       ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
+      ...(estUneProse(entree) ? { markdown: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

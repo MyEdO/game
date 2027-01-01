@@ -4,20 +4,21 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusDuMouvement } from './mount';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaquePosee } from './attaque.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const HIT: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
+const HIT: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 /**
  * Tir « immobile » (option, comme « Tirer dans le tas ») : puisque le Mouvement est décomposable et qu'on

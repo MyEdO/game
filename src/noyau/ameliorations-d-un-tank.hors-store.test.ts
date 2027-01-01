@@ -4,12 +4,12 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { stacks } from '../engine/conditions';
-import { ligneDeLocalisationVisee } from '../engine/combat';
+import { stacks } from '../engine/pionsDEtat';
+import { ligneDeLocalisationVisee } from '../engine/modificateursDAttaque';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../engine/jauges';
 import { ficheDeLaCoque } from '../engine/navalTraits';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { attackEnv, firedAttackBlock } from './combat/environnement';

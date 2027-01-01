@@ -1,0 +1,394 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "À bord, on porte l'épée et la dague ; toute autre arme et toute armure vont à la chambre forte.",
+      "ref": [
+        "MSRC 63 l.15"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Aucune escale avant trois jours : il faut trouver le meurtrier avant d'accoster.",
+      "ref": [
+        "MSRC 66 l.17"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Voyager sur un bateau de classe impériale",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages qui peuvent se permettre de voyager dans le luxe »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 62 l.5",
+        "MSRC 62 l.13-15"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Une journée à bord",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 63 l.27-31"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Se produire au bar-salon pour un demi-tarif",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il est courant qu'un musicien ou un autre artiste travaille durant son voyage »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 63 l.33-42"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Le crime",
+      "statut": "optionnel",
+      "preuveDuStatut": "Une « sélection d'idées d'aventure qui peuvent être utilisées »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 66 l.7-21"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Au voleur !",
+      "statut": "optionnel",
+      "preuveDuStatut": "Une « sélection d'idées d'aventure qui peuvent être utilisées »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 66 l.23-25"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "La chose dans le vestiaire",
+      "statut": "optionnel",
+      "preuveDuStatut": "Une « sélection d'idées d'aventure qui peuvent être utilisées »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 66 l.27-37"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Qui a tué Handrijk van den Kuyster, et pourquoi.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSRC 66 l.9-21"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les fausses pistes : régisseurs malmenés, cartes, gain au jeu, avances, transaction douteuse, enfant illégitime, chantage.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSRC 66 l.11-13"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "L'un des Personnages est enchaîné en attendant les autorités.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 66 l.17"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Le monstre se montre, ou se cache et tue seul à seul.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSRC 66 l.33-35"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le profil de l'ogre mort-vivant : la goule de crypte, ou une créature unique.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 66 l.37"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "La ligne, les escales et les bateaux jumeaux.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 62 l.13",
+        "MSRC 63 l.5-9"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Une violente dispute au bar-salon, au milieu de l'après-midi.",
+      "ref": [
+        "MSRC 66 l.15"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Des caisses ouvertes violemment, puis un marin mutilé.",
+      "ref": [
+        "MSRC 66 l.35"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Les caisses du professeur contiennent la tombe d'un chef ogre.",
+      "ref": [
+        "MSRC 66 l.31"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un régisseur trouve le corps, une dague entre les omoplates.",
+      "condition": "en allant annoncer le dîner",
+      "ref": [
+        "MSRC 66 l.15"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le chef ogre se relève.",
+      "condition": "au milieu de la traversée",
+      "ref": [
+        "MSRC 66 l.33"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Capitaine Regina Willendorf",
+      "role": "capitaine et hôtesse",
+      "motivation": "un voyage sans problème",
+      "ref": [
+        "MSRC 64 l.9-31"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Ella Vertvallon et Reiner Petersen",
+      "role": "pilotes",
+      "motivation": "éviter les dangers de la rivière",
+      "ref": [
+        "MSRC 64 l.35-79"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hans Sauber",
+      "role": "maître d'équipage",
+      "motivation": "tenir l'équipage et les passagers",
+      "ref": [
+        "MSRC 64 l.83-105"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "L'équipage, les rameurs, la cuisine et les serveurs",
+      "role": "ceux qui font marcher le bateau",
+      "motivation": "leur solde ou leur dette",
+      "ref": [
+        "MSRC 64 l.109-201"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Eberhardt Kleingeld",
+      "role": "commissaire de bord",
+      "motivation": "passagers heureux, argent en sécurité",
+      "ref": [
+        "MSRC 64 l.203-223"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Le marchand odieux",
+      "role": "passager",
+      "motivation": "avidité, besoin d'impressionner",
+      "ref": [
+        "MSRC 65 l.11-33"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Le négociateur et le courtier",
+      "role": "passagers",
+      "motivation": "établir des contacts, tenir son rang",
+      "ref": [
+        "MSRC 65 l.35-77"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "La duchesse âgée",
+      "role": "passagère",
+      "motivation": "terrifier les serviteurs",
+      "ref": [
+        "MSRC 65 l.83-101"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Le jeune noble",
+      "role": "passager",
+      "motivation": "s'amuser aux dépens des autres",
+      "ref": [
+        "MSRC 65 l.103-124"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Le nain joueur",
+      "role": "passager",
+      "motivation": "profit et sécurité personnelle",
+      "ref": [
+        "MSRC 65 l.132-151"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Le commandant frontalier et le général en pantoufles",
+      "role": "passagers",
+      "motivation": "en finir, ou raconter Rogenburg",
+      "ref": [
+        "MSRC 65 l.157-199"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Le professeur Marius von Groninghof",
+      "role": "savant",
+      "motivation": "rapporter ses découvertes à Altdorf",
+      "ref": [
+        "MSRC 66 l.29-31"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le bar-salon des passagers et le pont promenade.",
+      "ref": [
+        "MSRC 62 l.15",
+        "MSRC 63 l.27-31"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le pont des rameurs et ses vestiaires.",
+      "ref": [
+        "MSRC 66 l.29"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Les tarifs des cabines.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSRC 62 l.17-31"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Le règlement de bord.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSRC 63 l.13-25"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Obtenir la réduction d'artiste.",
+      "competence": "Représentation ou Musique",
+      "difficulte": "Complexe (-10), modifiée selon l'activité",
+      "ref": [
+        "MSRC 63 l.33-42"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Le chef ogre mort-vivant.",
+      "ref": [
+        "MSRC 66 l.33-37"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "La moitié du billet pour un artiste.",
+      "ref": [
+        "MSRC 63 l.33"
+      ]
+    }
+  ],
+  "etats": [],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Environ deux semaines de bout en bout, 72 km par jour vers l'aval et 61 en amont.",
+      "ref": [
+        "MSRC 63 l.9"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

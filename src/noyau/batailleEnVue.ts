@@ -6,8 +6,11 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran/`).
  */
-import type { ActivityDef, BattleCond, BattleOutcome } from '../engine/activities';
-import type { EffetDeBataille, RaisonDuRefus } from '../engine/journal';
+import { feuillesDeLaResolution, type BattleOutcome } from '../engine/resolutionDActivite';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
+import type { EffetDeBataille } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,9 +18,18 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, dernierRoundJoue, effetDeLIssue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
-  type ChocDUneArmee, type MassBattleState,
-} from './massBattleFlow';
+  armyMight,
+  armyStartMight,
+  battleSceneById,
+  bonusDuChoc,
+  dernierRoundJoue,
+  effetDeLIssue,
+  heroDuRassemblement,
+  lignesDeMenace,
+  type ChocDUneArmee,
+  type MassBattleState,
+} from './chocDeBataille';
+import { herosLibres, testDuPoste } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
 import { rangeeDeLAlea } from './aleaDeBataille';
@@ -63,7 +75,7 @@ export interface PosteEnVue { id: string; nom: PlayerText; poste: boolean; test:
 export type EffetDeScene =
   | { nature: 'menace'; penalite: number }
   | { nature: 'facteur'; facteur: string; resteALEnnemi: boolean }
-  | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: BattleCond };
+  | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: FaitDeBataille };
 
 /** La position d'une Scène qui se tient : son Point de rupture sur son `seuil`, et si elle a cédé. ADE II 29 l.52 */
 export interface PositionEnVue { pointDeRupture: number; seuil: number; rompue: boolean }
@@ -101,8 +113,8 @@ function effetsDeLaScene(def: ActivityDef, cat: Catalogue): EffetDeScene[] {
   const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
   return [
     ...(leve ? [{ nature: 'facteur' as const, facteur: leve.label, resteALEnnemi: !!leve.fin?.resteALEnnemi }] : []),
-    ...(def.issues ?? []).flatMap(({ battle = [], when }) =>
-      battle.map((o) => ({ nature: 'issue' as const, effet: effetDeLIssue(o, o.amount), echelle: o.echelle, ...(when ? { si: when } : {}) }))),
+    ...feuillesDeLaResolution(def.resolution).flatMap(({ effet: o, fait }) =>
+      (o.type === 'peserSurLaBataille' ? [{ nature: 'issue' as const, effet: effetDeLIssue(o, o.amount), echelle: o.echelle, ...(fait ? { si: fait } : {}) }] : [])),
   ];
 }
 
@@ -142,7 +154,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     round: mb.phase === 'over' ? null : { n: mb.round, total: mb.plannedRounds },
     armees: [armee('allie'), armee('ennemi')],
     terrain: enRound ? mb.terrain ?? null : null,
-    menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
+    menace: enRound ? lignesDeMenace(mb, cat).reduce((n, l) => n + l.value, 0) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: alea ? { libelle: alea.label, desc: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,

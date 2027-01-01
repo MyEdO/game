@@ -1,0 +1,9 @@
+/* Une scène jouée (`scene.ts`), dans un écran en scène (`piecesDeScene.css`), à ses teintes et à son unité `--u` : sa toile
+   remplit l'hôte. Ses mots se lisent là où l'on regarde : un titre en grand au bas de l'image, ou la plaque de qui l'on nomme. */
+.scene-animee { isolation: isolate; position: relative; overflow: hidden; background: var(--gs-nuit); }
+.scene-animee .mots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3001; margin: 0; box-sizing: border-box; padding: calc(110 * var(--u)) 6% calc(54 * var(--u)); background: linear-gradient(transparent, rgba(var(--gs-noir), .82) 46%); font: 500 calc(76 * var(--u))/1.05 "Grenze Gotisch", serif; color: var(--gs-or-vif); text-align: center; text-wrap: balance; text-shadow: 0 2px 10px rgb(var(--gs-noir)); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.scene-animee .mots.dits { opacity: 1; animation: mots-paraissent .9s ease-out; }
+.scene-animee .mots.sur { inset: auto; width: max-content; max-width: 86%; transform: translate(-50%, -100%); padding: calc(12 * var(--u)) calc(30 * var(--u)) calc(16 * var(--u)); background: rgba(var(--gs-fond), .93); border-bottom: calc(4 * var(--u)) solid var(--gs-or); font-size: calc(50 * var(--u)); color: var(--gs-os); }
+.scene-animee .mots.sur::after { content: ""; position: absolute; left: 50%; top: 100%; width: calc(18 * var(--u)); height: calc(18 * var(--u)); background: var(--gs-or); transform: translate(-50%, -50%) rotate(45deg); }
+@keyframes mots-paraissent { from { clip-path: inset(0 50%); } to { clip-path: inset(0 -5% -20%); } }
+@media (prefers-reduced-motion: reduce) { .scene-animee .mots.dits { animation: none; } }

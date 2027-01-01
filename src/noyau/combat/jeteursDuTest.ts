@@ -1,3 +1,4 @@
+import { surfaceDuJet } from '../surfaceDesJets';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { jeteurDuTest } from '../../engine/decisionDuTest';
 import type { FlowTest } from '../../engine/flowCore';
@@ -5,7 +6,6 @@ import type { Combatant } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import { equipageApte } from '../monde/combatants';
-import { surfaceDuJet } from '../rollSeam';
 import { vivantsABord } from '../triggeredEffects';
 
 /** Qui tient le jet du Test `declare` de `cible`, et ceux qui peuvent le jeter à sa place : sa `monture`, ou ceux de son bord en état

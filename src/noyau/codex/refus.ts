@@ -1,10 +1,10 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
 import { DATASET_DU_TENU } from '../../engine/acquisitionTalents';
-import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
+import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
-import { ventDuDomaine } from '../../engine/magic';
+import { ventDuDomaine } from '../../engine/canauxDeMagie';
 import { uniteDElan } from '../../engine/elan';
 import { argentEnMots, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
@@ -39,7 +39,7 @@ type MotifEnClair = { [M in keyof RefusParMotif]:
     : never }[keyof RefusParMotif];
 
 /** Les motifs dont `trousDuRefus` rédige les trous par un `case` : une référence à résoudre, un montant, une raison
- *  emboîtée, un identifiant adressé à l'auteur. */
+ *  emboîtée, un identifiant adressé à l'auteur. @internal */
 export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
 
 /** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */

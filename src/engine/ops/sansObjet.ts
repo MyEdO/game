@@ -15,7 +15,12 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { cibleDeRef, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { type PsychAffliction, effectivePsychTraits, isFrenzyCapable, psychologiesIgnorees } from '../psychology';
 import { type Catalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
-import { effetActif, effetsAPenitence, immuniseALEtat, isConditionLocked, pionsRetirables, porteursDeLEtat, type retirerLesPions } from '../conditions';
+import {
+  effetActif,
+  effetsAPenitence,
+  porteursDeLEtat,
+} from '../conditions';
+import { immuniseALEtat, isConditionLocked, pionsRetirables, type retirerLesPions } from '../poseDesEtats';
 import { type OpsCtx, estUnSoin, limitesDuSoin, sourceDuCtx } from './contexte';
 import type { PerSL } from './formules';
 import { resolveFormula, slBonus } from '../formule';
@@ -48,9 +53,15 @@ import { traitsAccordesPar } from '../grantedTraits';
 import { t } from '../../i18n';
 import { porteurDIvresse } from '../drunkenness';
 import { peutEtreRanime } from '../fortune';
-import { infectionsActives, maladieSansRemede } from '../disease';
+import { infectionsActives, maladieSansRemede } from '../cycleDesMaladies';
 import { occurrenceARegenerer } from '../regeneration';
-import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../trauma';
+import {
+  fractureAAbreger,
+  lesionAAbreger,
+  protheseAPoser,
+  surgeryTraumas,
+} from '../trauma';
+import { guerieParUnSoinDeCritique } from '../evolutionDesTraumas';
 import { ouvrageAAmeliorer } from '../activities';
 import { MINUTES_PER_DAY } from '../clock';
 import { campOf } from '../relations';
@@ -60,7 +71,7 @@ import { blessuresDExposition } from '../passifsDePrivation';
 import { exemplaireSansEffet } from '../items/don';
 import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
-import { deitySkills, focaliseEncore, priestCult } from '../magic';
+import { deitySkills, focaliseEncore, priestCult } from '../canauxDeMagie';
 import { degatsSubis } from '../repair';
 import { acquisAPerdre, acquisDesigne } from '../acquisPerdus';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../jauges';
@@ -74,7 +85,7 @@ import { DIR8_ORDER } from '../../geometry/dir8';
 import { objetsAuMonde } from '../capabilities';
 import { garanti } from '../../lib/garanti';
 import { isObjet } from '../structures';
-import { attendUnArgument } from '../flowCore';
+import { attendUnArgument } from '../marcheDuFlux';
 
 /** Rang dans `c.psychTraits` du Trait que retire `o` : l'instance visée (type et Cible), sinon le premier Trait
  *  du type nommé, sinon le premier porté ; −1 si aucun. */
@@ -303,7 +314,7 @@ export type RaisonSansObjet =
   | { motif: 'bourseIntacte' }
   /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 053 l.50 */
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
-  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.176 */
+  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.174 */
   | { motif: 'sansRumeurNeuve' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
@@ -312,7 +323,7 @@ export type RaisonSansObjet =
   | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
 /** Les armes que l'enchantement `o` prend à `c` : celle d'`armeAEnchanter`, puis, jusqu'à `exemplaires`, les autres que `c` a sur lui, les mêmes
- *  formes et la même matière admises. LRCC 23 l.449 */
+ *  formes et la même matière admises. LRCC 23 l.447 */
 export function armesAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, source: EffectSource | undefined, exemplaires: number, cat: Catalogue): ItemInstance[] {
   const tenue = armeAEnchanter(c, o, source, cat);
   if (o.exemplaires === undefined) return tenue ? [tenue] : [];
@@ -415,7 +426,7 @@ export const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
-  if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
+  if (estUnSoin(o) && traitCapability(c, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
     case 'condition': return !o.perRound && !o.malgreLImmunite && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
@@ -458,7 +469,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id, undefined, cat).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       if (o.sequelle) return (c.traumas ?? []).some((tr) => tr.traumaId === o.sequelle!.id) ? null : { op: 'cureCriticalWound' };
-      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat))) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
+      if (o.prothese && protheseAPoser(c) !== undefined) return null;
+      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat)) || (o.chirurgie && surgeryTraumas(c).length > 0)) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
     case 'ouvrageEnCours': {
       const vise = ouvrageAAmeliorer(c, o, cat);
       return 'cause' in vise ? { op: 'ouvrageEnCours', cause: vise.cause } : null;

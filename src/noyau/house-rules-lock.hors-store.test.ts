@@ -23,8 +23,9 @@ import { loadedAmmo, loadWeapon, weaponWithAmmo } from '../engine/items/munition
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -122,7 +123,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
   });
 });
 
-/** AA 04 l.7, l.11 ; AA 48 l.55, AA 59 l.40, AA 62 l.35 ; LDB 62 l.97, l.114, l.121 */
+/** AA 04 l.7, l.11 ; AA 48 l.53, AA 59 l.40, AA 62 l.35 ; LDB 62 l.97, l.114, l.121 */
 const ARMEMENT_AA = 'combat-aa-armement';
 
 describe('L’armement du groupe suit l’option Aux Armes', () => {
@@ -134,7 +135,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     const poudre = itemFromTrappingById('petites-munitions-et-poudre', idsDeTest)!;
     const fleche = itemFromTrappingById('fleche-elfique', idsDeTest)!;
     const arc = weaponFromItem(itemFromTrappingById('arc', idsDeTest)!);
-    hero.items = [tromblon, poudre, fleche];
+    poserLInventaire(hero, [tromblon, poudre, fleche]);
     hero.loadouts = undefined;
     recomputeLoadout(hero);
     loadWeapon(findTrappingById, hero, hero.weapons[0]);

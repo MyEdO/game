@@ -8,8 +8,8 @@
 import { portesDuVisiteur, preparerVilleDuCommun, reprendreLaVisite, visiteTransportable } from '../../src/hote/partieDuCommun';
 import type { visiteEnFond } from './filDeVisite';
 import { dessinDeVille } from '../../src/hote/dessinDeVille';
-import type { TerrainEnVue } from '../../src/hote/projection';
 import { t } from '../../src/i18n';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import type {
   AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, Ville, VueDeLOeil,
 } from '../immersion/immersion';

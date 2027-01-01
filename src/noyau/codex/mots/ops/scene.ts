@@ -193,6 +193,7 @@ export const MOTS_DE_LA_SCENE = {
   }),
   porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
     : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
+  piegeAlentour: (o) => t(`codex.op.piegeAlentour.${o.geste}`),
   bruit: () => t('codex.op.bruit'),
   feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
   agrandirLeDecor: (o) => t('codex.op.agrandirLeDecor', { n: o.facteur }),

@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { ConditionCtx } from '../engine/flowCore';
+import type { ConditionCtx } from '../engine/conditionsDuFlux';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { regle } from '../data/schemas/catalogue/catalogue';

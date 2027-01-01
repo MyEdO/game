@@ -8,8 +8,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { castingBaseValue, incantationArcane } from '../engine/magic';
+import { testScene } from '../scenes/scene.testkit';
+import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';
 import { effectiveChar } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -22,7 +22,7 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const sort = (id: string, champs: Pick<Sort, 'effects' | 'opposed'>): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id, type: 'spells', label: id, famille: 'arcane', 
   cn: 0, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, ...champs,
 });

@@ -12,12 +12,13 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import { seedBattleRng } from './battleRng';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
-import { resolveVesselWeek } from './shipCrew';
+import { resolveVesselWeek } from './conseilDeBord';
 import { navireVise } from './navireOps';
-import { applierDe, toutResoudre } from './cascade';
+import { applierDe } from './cascade';
+import { toutResoudre } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
@@ -44,6 +45,7 @@ import {
   poserLaRegle,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 
@@ -300,8 +302,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
   /** Entrées du jour clos de la traversée COMMANDÉE ci-dessous, sous la météo posée du plan (#3935). */
   const JOUR_CLOS_RELEVE = [
-    { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine ★', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 1, success: verdictFixe(true), sl: drFixe(3), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
-    { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie ★', icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 53, success: verdictFixe(false), sl: drFixe(-2), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
+    { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', essentiel: true, icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 1, success: verdictFixe(true), sl: drFixe(3), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
+    { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie', essentiel: true, icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 53, success: verdictFixe(false), sl: drFixe(-2), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
     { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 99, success: verdictFixe(false), sl: drFixe(-6), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
   ];
 

@@ -2,18 +2,18 @@
  * `vise` : le seul prédicat de ciblage d'un Trait psy, et la lecture que chaque lecteur en fait (#3045).
  * Ce qui DÉCLENCHE lit ce que l'observateur PERÇOIT ; ce qui S'APPLIQUE à un membre lit son APPARTENANCE.
  */
-import { sommeDesModificateursDR } from './types';
+import { modificateursSociauxPsy } from './skills';
 import { describe, it, expect } from 'vitest';
 import {
   vise, sousPeur, indiceDePeur, isAfflictionActive, targetedTrigger, targetCausedSourcesFor, psychImmuneToFrom,
   refreshDefendedPsych, sansPeurVs, sourceCombattant, type PsychAffliction, sourceInterlocuteur,
 } from './psychology';
-import { psychDRAdjust } from './psych/drDuCoup';
 import { ciblePsy } from './psych/ciblage';
 import { buildActorView } from './actorView';
-import { socialPsychMod } from './skills';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
+import { sommeDesModificateursDR } from './types';
+import { psychDRAdjust } from './psych/drDuCoup';
 
 const mk = (id: string, o: SurchargeDeCombattant = {}) => combattantDeTest({
   id, label: id, camp: 'ennemis', psychState: [], psychTraits: [], groups: [], ...o,
@@ -148,8 +148,8 @@ describe('les lecteurs : déclencher lit le perçu, s’appliquer lit l’appart
 
   it('malus social « contenu » (LDB 21 l.19, l.48) : contre les Groupes que le Test décrit', () => {
     const tester = mk('t', { psychTraits: [{ type: animosite, cible: ciblePsy.groupe(groupeDuTrait) }] });
-    expect(socialPsychMod(tester, sourceInterlocuteur([groupeDuTrait]), cat)).toBe(-20);
-    expect(socialPsychMod(tester, sourceInterlocuteur([]), cat)).toBe(0);
+    expect(modificateursSociauxPsy(tester, sourceInterlocuteur([groupeDuTrait]), cat).mods.reduce((n, l) => n + l.value, 0)).toBe(-20);
+    expect(modificateursSociauxPsy(tester, sourceInterlocuteur([]), cat).mods.reduce((n, l) => n + l.value, 0)).toBe(0);
   });
 });
 

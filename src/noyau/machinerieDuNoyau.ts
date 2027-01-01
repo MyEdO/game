@@ -7,13 +7,14 @@ import type { DocumentRemis } from './campagne';
 import type { SignalDeSuite } from './effets/marche';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { JournalTenu } from './journal';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
-import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
+import type { LignesDesArmees, SuiteDeBataille } from './chocDeBataille';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
 import type { SoinPret } from './pendings/soin';
@@ -24,7 +25,7 @@ import type { CampsDeLaRencontre } from './compagnies';
 import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { PoseDuScenario } from './scenariosDeBataille';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
-import type { OpenRestOpts } from './restFlow';
+import type { OpenRestOpts } from './chambresDuRepos';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
 import type { Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
@@ -32,8 +33,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BrouillonTire } from './creation/creationEnCours';
 import type { JetDeSource } from './rollSeam';
 import type { IdDeCompagnie } from './designations';
-import type { CreatorDraft, StepId } from './creation/brouillon';
-import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
+import type { StepId } from './creation/choixDuBrouillon';
+import type { GesteDuBrouillon } from './creation/pagesDeLaCreation';
 import type { Dir8 } from '../geometry/dir8';
 
 export interface MachinerieDuNoyau {
@@ -105,7 +107,7 @@ export interface MachinerieDuNoyau {
    *  soigne des Blessures (l.380 volet a Résistance +20 → DR+BE, ET volet b +BE/jour) et déclenche les
    *  cauchemars des héros marqués (LDB 16/18/21). `days` par défaut = 1 (une nuit). */
   reposerLeGroupe: (days?: number) => void;
-  /** Ouvre la modale de Repos sur l'offre `opts` que l'appelant nomme (`ouvrirLeRepos`, `restFlow.ts`). */
+  /** Ouvre la modale de Repos sur l'offre `opts` que l'appelant nomme (`ouvrirLeRepos`, `ouvertureDuRepos.ts`). */
   offrirLeRepos: (opts: OpenRestOpts) => void;
   /** Reprise après un changement de Cadence de combat en plein combat (passage en Auto/Rapide) :
    *  ré-entre la boucle (auto-résolution de modale + tour de l'IA). No-op en manuel / hors combat. */
@@ -128,7 +130,7 @@ export interface MachinerieDuNoyau {
   /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis ; `sansRenoncement` : son jeteur ne l'arrête pas. LDB 12 l.170-200 */
   ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound' | 'maladresse'> & Partial<Pick<TestEtendu, 'total'>> & { sansRenoncement?: true }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[] } & Pick<PorteAEnfoncer, 'flag' | 'verrou' | 'reussite' | 'rounds'>) => void;
+  enfoncerLaPorte: (opts: { label: string; BE: number; B: number; heroIds: IdDeHeros[] } & Pick<PorteAEnfoncer, 'flag' | 'verrou' | 'reussite' | 'rounds'>) => void;
   /** Le cap à l'entrée en combat des combattants `ids`, tous sans eux. */
   orienterLesCombattants: (ids?: readonly string[]) => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
@@ -233,6 +235,9 @@ export interface CatalogueDeLaPartie {
 /** L'état, les verbes, la machinerie et le catalogue du noyau : ce que lit le `get` des fabriques et des flux qui
  *  appellent la machinerie. */
 export type JeuDuNoyau = Jeu & MachinerieDuNoyau & CatalogueDeLaPartie;
+
+/** Ce qu'un hôte lit d'une partie (`Partie.etat`) : le noyau sans l'écrivain de son journal. #7077 */
+export type JeuDeLHote = Jeu & Omit<MachinerieDuNoyau, 'ecrireAuJournal'> & CatalogueDeLaPartie;
 
 /** Ce qu'une fabrique du noyau rend : une part des verbes et de la machinerie. */
 export type FabriqueDuNoyau = Partial<ActionsDuNoyau & MachinerieDuNoyau>;

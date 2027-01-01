@@ -11,27 +11,34 @@ import { intoCrowdStanceBlock } from './combat/defense';
 import { previewDefense } from './combat/apercu';
 import { resolveAttack, tirAuHasard } from './combat/resolution';
 import { battleRng, poserBattleRng } from './battleRng';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import type { Scene } from './monde/scene';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, combatReduit, heroDuDuel, ouvrirLeDuel, reluDans } from './combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { codexLookupById } from './codex/registry';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import {
-  attackModifiers, composeAttack, crowdMod, defenseModifiers, defenseTargetMods, frozenDifficulty, hydrateAttackTR, resolveRanged,
-} from '../engine/combat';
+  attackModifiers,
+  composeAttack,
+  crowdMod,
+  defenseModifiers,
+  defenseTargetMods,
+  frozenDifficulty,
+  hydrateAttackTR,
+} from '../engine/modificateursDAttaque';
+import { resolveRanged } from '../engine/toucheResolue';
 import { lectureDeLAttaqueFigee } from './jetsEnVue';
 import { ligneDeRegle, rangeesEnVigueur, refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
-import { COND } from '../engine/conditions';
 import { desEnSuite } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { t } from '../i18n';
@@ -41,11 +48,13 @@ import { estLigneDeDR } from '../engine/types';
 import type { RegleChiffree } from '../engine/ruleRefs';
 import { buildActorView } from '../engine/actorView';
 import { tailleDuHeros } from '../engine/character';
-import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
+import { evalCondition, type ActorView } from '../engine/conditionsDuFlux';
+import { type Condition, type TriggeredEffect } from '../engine/flowCore';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
 import type { CascadeRoll } from './pendings/cascade';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
@@ -58,9 +67,9 @@ const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, f
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;
 
 const mk = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'ennemis', size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, advantage: elanFixe(0),
      characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over })) as unknown as Combatant;
+     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over });
 const scene = (over: Partial<Scene> = {}): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 60, h: 20 }, ambiance: 'exterieur', metresPerTile: 2,
      layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], ...over }) as unknown as Scene;
@@ -160,7 +169,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect([couvert(CAT_5E, 10), couvert(CAT_4E, 10)]).toEqual([[], []]);
   });
 
-  it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 052 l.80)', () => {
+  it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 052 l.78)', () => {
     expect(drDe(attaque(mk('t', 5), mk('c', 16), ARC, { scene: scene({ meteo: { temps: { id: 'pluie' } } }) }), 'tir-sous-la-pluie')).toBe(-2);
     expect(drDe(attaque(mk('t', 5), mk('c', 7), ARC, { scene: scene({ meteo: { temps: { id: 'pluie-diluvienne' } } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ meteo: { temps: { id: 'blizzard' } } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
@@ -168,7 +177,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
-  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 052 l.31, l.35)', () => {
+  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 052 l.29, l.33)', () => {
     const sousBois = scene({ meteo: { temps: { id: 'pluie' } }, layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe').map((t, i) => (i === 5 * 60 + 15 ? 'bois' : t)) }] } as Partial<Scene>);
     const nuit = (sc: Scene, x: number) => (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
     expect(attackEnv(nuit(sousBois, 16), mk('t', 5), mk('c', 16), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([

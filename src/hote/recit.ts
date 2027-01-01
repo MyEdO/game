@@ -7,7 +7,7 @@
 import { texteDeLObjectif } from './chapitre';
 import {
   catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
-  issueEnVue, maxEncumbrance, nomEnVue, objetsDeLaLigne, pertesEnVue, refusDePrendreLaSuite, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu, type PertesDuMembre,
+  issueEnVue, maxEncumbrance, nomEnVue, objetsDeLaLigne, pertesEnVue, refusDeLuiDestinerLeButin, refusDePrendreLaSuite, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu, type PertesDuMembre,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
@@ -193,8 +193,9 @@ const VAINCUS_NOMMES = 4;
 /** Le butin de la victoire `v`, un lot par objets pareils (`lignesPareilles`) ; `offre`, le geste qui en change le destinataire. */
 function lotsDuButin(etat: Jeu & { catalogue?: Catalogue }, v: Victoire, offre: GesteDeLaFenetre | undefined): LotEnScene[] {
   const lignes = v.gear ?? [], cat = catalogueDu(etat), etatEnJeu = { ...etat, catalogue: cat };
-  const offerts = new Set((offre?.arguments.find((a) => a.nom === 'pid')?.valeurs ?? []).filter((p) => p.refus === null).map((p) => p.valeur));
-  const places = herosPlaces(etat).filter((h) => offerts.has(h.id) || lignes.some((g) => v.destinataires[g.uid] === h.id));
+  const siens = herosPlaces(etat), fermes = new Set(siens.filter((h) => refusDeLuiDestinerLeButin(etat, h)).map((h) => h.id));
+  const offerts = new Set((offre?.arguments.find((a) => a.nom === 'pid')?.valeurs ?? []).filter((p) => p.refus === null && !fermes.has(String(p.valeur))).map((p) => p.valeur));
+  const places = siens.filter((h) => offerts.has(h.id) || lignes.some((g) => v.destinataires[g.uid] === h.id));
   const membres = places.map((h) => {
     const avant = totalEncumbrance(h, cat);
     const recus = lignes.filter((g) => v.destinataires[g.uid] === h.id).reduce((n, g) => n + itemsEncumbrance(objetsDeLaLigne(etatEnJeu, g), cat, h), 0);

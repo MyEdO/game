@@ -1,28 +1,18 @@
-/**
- * #1882, #2404 — ce qu'un effet NEUF sème avant tout choix d'auteur (`creatureSemee`, `vehiculeSeme`,
- * `navireSeme`, `objetSeme`, lus par `noyau/effets/semis.ts` et l'atelier) : la PREMIÈRE entrée
- * offerte par son catalogue, et une entrée qui y EXISTE.
- */
+/** Ce qu'un effet NEUF sème avant tout choix d'auteur : la PREMIÈRE entrée offerte par son catalogue, et une entrée qui y EXISTE. #1882 #2404 */
+import { creatureSemee } from '../noyau/effets/semis';
+import { objetSeme } from './schemas/catalogue/semences';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
-import { creatureSemee, vehiculeSeme, navireSeme, objetSeme, creatures, vehicles, findCreatureById, findVehicleById, trappingsInstanciables } from './index';
+import { creatures, trappingsInstanciables } from './index';
 
 describe('semences d’effet — la réf. semée est la PREMIÈRE offerte par le catalogue (#1882)', () => {
   it('créature : la première du catalogue des créatures, qui y existe', () => {
-    expect(creatureSemee()).toBe(creatures[0].id);
-    expect(findCreatureById(creatureSemee())?.id).toBe(creatureSemee());
-  });
-
-  it('véhicule : le premier du catalogue des véhicules, qui y existe', () => {
-    expect(vehiculeSeme()).toBe(vehicles[0].id);
-    expect(findVehicleById(vehiculeSeme())?.id).toBe(vehiculeSeme());
-  });
-
-  it('navire : le premier véhicule `ship` du catalogue, qui y existe et EST un navire', () => {
-    expect(navireSeme()).toBe(vehicles.find((v) => v.ship)!.id);
-    expect(findVehicleById(navireSeme())?.ship).toBeTruthy();
+    expect(creatureSemee(catalogueDuProcessus())).toBe(creatures[0].id);
+    expect(entreeDe('creatures', creatureSemee(catalogueDuProcessus()), catalogueDuProcessus())?.id).toBe(creatureSemee(catalogueDuProcessus()));
   });
 
   it('objet : le premier trapping instanciable par id, qui y existe', () => {
-    expect(objetSeme()).toBe(trappingsInstanciables()[0].id);
+    expect(objetSeme(catalogueDuProcessus())).toBe(trappingsInstanciables()[0].id);
   });
 });

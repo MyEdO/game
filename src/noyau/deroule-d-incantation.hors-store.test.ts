@@ -29,7 +29,8 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
 import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
 import { useSpellComponent } from './combat/gratuites';
 import { applyEffects } from './effets/effets';
@@ -61,7 +62,7 @@ const PP = 'pp-de-test';
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
+  id, type: 'spells', label: id, famille: 'arcane', cn: 2,
   range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
@@ -117,8 +118,8 @@ const CAT = catalogueDeTest({
     projectile(SP, { cn: 4, damage: 8 }),
     sort(SF, { domain: { id: FEU } as never }),
     projectile(SB, { breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } } }),
-    sort(P, { famille: 'invocation', ecole: 'Invocation' }),
-    projectile(PP, { famille: 'invocation', ecole: 'Invocation', damage: 4 }),
+    sort(P, { famille: 'invocation' }),
+    projectile(PP, { famille: 'invocation', damage: 4 }),
   ],
 });
 

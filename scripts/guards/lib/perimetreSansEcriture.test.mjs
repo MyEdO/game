@@ -10,7 +10,8 @@ import { envelopperSpawnSync } from './perimetreSansEcriture.mjs'
 import { environnementDuControle, lancementControle, lancementsControles, ouvrirControleEcritures } from './controleEcritures.mjs'
 import { listerDossier } from './lister.mjs'
 import { profilsDuLancement } from '../../test/memoire.mjs'
-import { basenameExecutable, pipelinesDeJetons } from './commandeShell.mjs'
+import { basenameExecutable } from './enrobeursDeCommande.mjs'
+import { pipelinesDeJetons } from './commandeShell.mjs'
 
 const PRELOAD = new URL('./perimetreSansEcriture.mjs', import.meta.url).href
 const REPORTER = new URL('../../test/dureesNodeTest.mjs', import.meta.url).href

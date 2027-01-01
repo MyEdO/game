@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jeuDeLExpedition, lancer, objets, poserLeBancDeLExpedition } from '../../src/bancDeLExpedition.testkit';
 import { GUILDE, LIGUE } from '../../src/engine/factionsDeTest.testkit';
 import { findTrappingById } from '../../src/data';
-import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { nomDe } from '../../src/engine/nom';
 import type { GameOp } from '../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../src/hote/partie';
@@ -13,8 +12,9 @@ import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
-import { snapshotSave, type SaveGame } from '../../src/noyau/persistance/save';
-import { FOUILLES, GRAVURE, OBJETS, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
+import { snapshotSave } from '../../src/noyau/persistance/save';
+import { type SaveGame } from '../../src/noyau/persistance/formeDeLaSave';
+import { GRAVURE, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTrouvailleQuiCorrompt } from '../../src/noyau/sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from '../../src/noyau/tourDeCampagne.testkit';
 import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
@@ -105,8 +105,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
   }, 120_000);
 
   describe('ce qui corrompt', () => {
-    poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-      ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', reussite: [...a.reussite ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
+    poserLaTrouvailleQuiCorrompt();
 
     it('se demande en une fenêtre ; laissé là, ce que la fouille a donné se lit aussitôt, sans bilan à fermer (MyEdO/game#7875)', () => {
       victorieux(({ $, clic, etat }) => {

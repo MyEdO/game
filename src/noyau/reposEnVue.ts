@@ -5,7 +5,7 @@
  * l'attend cette nuit ; enfin la note de la halte et la bourse qui la paie. Lecteur PUR, lu par la projection des hôtes
  * (`hote/projection.ts`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
@@ -22,23 +22,17 @@ import {
   CHAMBRES,
   COUCHAGES_EN_CHAMBRE,
   couchageDuRepos,
-  couchagesDeLaNuit,
-  foodOptions,
-  lodgingOptions,
-  noteDAubergeCouverte,
-  offresDeLaNuit,
   restCost,
-  risquesDesCouchages,
-  toitDeLaNuit,
-  VOLEURS,
   type CouchageDeLaNuit,
   type CouchageEnChambre,
   type CouchageSansChambre,
   type PendingRest,
   type RestFood,
   type RestLodging,
-  type ToitDeLaNuit,
-} from './restFlow';
+} from './chambresDuRepos';
+import { couchagesDeLaNuit, foodOptions, lodgingOptions, type ToitDeLaNuit } from './restFlow';
+import { noteDAubergeCouverte, offresDeLaNuit, risquesDesCouchages, toitDeLaNuit } from './ouvertureDuRepos';
+import { VOLEURS } from './camp';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';

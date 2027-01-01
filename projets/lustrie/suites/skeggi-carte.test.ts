@@ -5,8 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
-import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { paquetDuJeu, toBrass } from '../../../src/noyau';
+import { devisDeTrajet } from '../../../src/noyau/devisDeTrajet';
+import { ECRAN_DE_LA_CARTE_DU_MONDE } from '../../../src/noyau/miseEnPageDuPlan';
+import { planDepuis } from '../../../src/noyau/carteEnVue';
 import { carnetEnVue } from '../../../src/noyau/campagne';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';

@@ -36,7 +36,8 @@ import { lireDossier } from './check-source-format.mjs'
 import { formeCanonique, lireTitreDeNiveau, lireTitreEnGras } from './lib/titres-de-niveau.mjs'
 import { ecartDeMots, motsDe } from './reparer-mobilier.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
+import { estLigneDeTable, stripSpans } from '../../src/data/schemas/source/decoupe/bloc.ts'
 import { foliosRoulants } from '../../src/data/schemas/source/ancre-vide.ts'
 import {
   EN_TETES_DE_SCHEMA, lireEnTetes, glypheDe, lignesDeSchema, tablesDeSchema,

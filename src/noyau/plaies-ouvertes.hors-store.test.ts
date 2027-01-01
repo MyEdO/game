@@ -10,7 +10,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { loseWounds } from '../engine/conditions';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
-import { infectionsActives, issueDeLInfection, suspendSymptom } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/cycleDesMaladies';
+import { suspendSymptom } from '../engine/disease';
 import { applyHealWounds, resolveSoinDEtat, resolveWoundsHeal } from '../engine/healing';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
@@ -19,6 +20,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit'
 import { applyEffects } from './effets/effets';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { cloreLesPlaiesDuJour } from './entretien/tests';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const cat = catalogueDuJeu5e();
 const heros = () => blesseDeTest(7, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 20 } });
@@ -136,7 +138,7 @@ describe('Plaies ouvertes', () => {
 
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('le remède expire à huit heures après le contrôle de minuit par %s', (verbe) => {
     const h = heros();
-    h.diseases = [{ id: 'blessure-purulente', phase: 'active', symptoms: [{ symptom: 'blesse' }],
+    h.diseases = [{ id: 'purulence-de-test', phase: 'active', symptoms: [{ symptom: 'blesse' }],
       minutesLeft: 5000, durationMinutes: 5000 }];
     suspendSymptom(h, 'blesse', { scale: 'clock', until: 480 + MINUTES_PER_DAY }, 'Remède');
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
@@ -152,7 +154,7 @@ describe('Plaies ouvertes', () => {
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('une perte de Faim à minuit expose seulement au minuit suivant par %s', (verbe) => {
     const h = heros();
     h.hunger = { days: 3, tests: 1, failures: 1 };
-    h.wounds.current = h.wounds.max;
+    poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });
     get()[verbe](2 * MINUTES_PER_DAY);
@@ -204,7 +206,7 @@ describe('Plaies ouvertes', () => {
   it('la 4e conserve son avance en bloc et une avance saine ne crée pas de jet de plaie', () => {
     for (const catalogue of [catalogueDuBanc(), cat]) {
       const h = heros();
-      h.wounds.current = h.wounds.max;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
       h.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
       const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
       set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });

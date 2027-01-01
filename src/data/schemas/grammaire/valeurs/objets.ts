@@ -5,9 +5,9 @@ import { estObjet } from '../../../../lib/objet.mjs';
 import type { TrappingData, TrappingResolver } from '../../trappings.types';
 import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG } from '../../../../lib/formesDeTete';
 import type { FormeDeTete } from '../../../../lib/formesDeTete';
-import { affinerAvecCatalogues, ref, refOuSpec, idDe, recordDIds } from '../ref';
-import type { PorteeLocale } from '../ref';
+import { idDe, type PorteeLocale, recordDIds, ref, refOuSpec } from '../ref';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
+import { affinerAvecCatalogues } from '../raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
@@ -176,6 +176,11 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
  *  déclaration pour `defs/personnages/presets-de-personnage.ts` et `defs/sante/mutations.ts`. */
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
+
+/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
+export const nombreDUnitesSchema = z.number().int();
+/** Au moins une unité d'un objet. */
+export const unitesSchema = nombreDUnitesSchema.min(1);
 
 /** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.56 ; CRB 100 l.60 */
 export const reglageDeLampeSchema = enumNomme({ ouverte: 'Éclairer à la ronde', dirigee: 'Diriger sa lumière', obscurcie: 'L’obscurcir' });

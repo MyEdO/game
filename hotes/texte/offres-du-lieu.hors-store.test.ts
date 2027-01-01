@@ -4,11 +4,11 @@
  */
 import { afterEach, expect, it } from 'vitest';
 import { flowFromEffects } from '../../src/noyau/monde/flow';
-import { emptyScene } from '../../src/noyau/monde/scene';
 import { carteEcrite } from '../../src/noyau/worldMap';
 import { groupeDeScenario } from '../../src/scenes/test-scenarios/_heros';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import { fermerLaTable, table, verbe } from './hote.testkit';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 const BOURG: TestScenario = {
   id: 'bourg-de-fixture', order: 1, category: 'scenarios', icon: 'navigation/campagne', title: 'Bourg', tests: 'Fixture.', partyNote: 'Soldat', money: { gold: 2, silver: 0, brass: 0 },

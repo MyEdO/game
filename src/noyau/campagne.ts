@@ -10,26 +10,18 @@ import { jouerLesClotures } from './effets/suites';
 import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
-import {
-  ambitionsDuPorteur,
-  duPorteur,
-  objectifsDesHeros,
-  objectifsHorsEtape,
-  placeDe,
-  placesExclusives,
-  recoitEnPropre,
-  sorteDe,
-  sorteOuverte,
-} from './partyFlow';
+import { memeCleDObjectif, objectifsDeLaPartie, type Objective, type PorteurDObjectif } from './etatDeBataille';
+import { objectifEnTete, type Jeu } from './etat';
+import { ambitionsDuPorteur, duPorteur, objectifsDesHeros, objectifsHorsEtape, placeDe, placesExclusives, sorteDe, sorteOuverte } from './partyFlow';
+import { recoitEnPropre } from './progressionDuHeros';
 import { objectifsEnVue } from './objectifsSecrets';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { dayIndex } from '../engine/clock';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { jaugesDeCampagneDites } from '../engine/jauges';
-import { conditionGating } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -42,7 +34,8 @@ import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { DocumentDeNaufrage } from './shipwreck';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDeLaCargaison } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
 import { cleDeLaRumeur, rumeursDe } from './rumeurs';
@@ -330,7 +323,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
  * Les jauges de campagne de la compagnie du groupe qui se disent (`jaugesDeCampagneDites`), leur palier et ses effets.
- * MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
+ * MSRC 40 l.174 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);

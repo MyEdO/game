@@ -8,22 +8,22 @@
  *    mesure une référence que le parse normal valide.
  */
 import { describe, expect, it } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { familleDuRepere, idDe, mesureDuParse, recordDIds, reperesDuParse, declarationDeFeuilleDId, type FeuilleDId } from './ref';
 import { idsDe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
 import { famillesConstruites } from './mecanique/familles';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { refDEtatSchema } from './mecanique/valeursDOp';
 import { OBJETS_DU_PROJET } from './valeurs/objets';
 import { ouReserve } from './valeurs/plages';
 import { declarationDEnfants, descendre } from './descente';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { DEFS_DE_DOCUMENT } from '../validate';
-import { conditionIds } from '../../index';
-import { lireDocuments } from '../../../../scripts/docs/lib/structures-scan.mjs';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
+import { lireDocuments } from '../../../../scripts/docs/lib/documents-de-donnee.mjs';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const COMPETENCE = IDS_PAR_ESPACE['skills.json'][0];
@@ -318,12 +318,11 @@ describe('GARDE DU MASQUAGE — aucun nœud ne perd au parse de mesure une réf�
 
   it('G — union dont une branche postérieure OPAQUE avale un nœud d’op atteint', () => {
     const s = z.union([z.array(gameOpSchema), z.array(z.unknown())]);
-    expect(masquagesDuTemoin(s, [{ op: 'condition', id: { id: conditionIds()[0] } }])).toEqual(['témoin AVALEMENT : témoin']);
+    expect(masquagesDuTemoin(s, [{ op: 'condition', id: { id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0] } }])).toEqual(['témoin AVALEMENT : témoin']);
   });
 
   it('les documents des DEUX racines n’en portent aucun (payloads de CHAQUE famille mécanique compris, re-parsés par son `gameOp`)', () => {
-    const racine = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-    const { brutParNom } = lireDocuments(racine);
+    const { brutParNom } = lireDocuments(fileURLToPath(new URL('../../../../', import.meta.url)));
     const documents = DEFS_DE_DOCUMENT.filter((d) => brutParNom.has(d.file));
     expect(documents.length).toBeGreaterThan(100);
     const { sonde, restaurer } = instrumenter([

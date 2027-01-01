@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
-import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
@@ -12,6 +11,7 @@ import type { PsychTrait } from '../engine/psychology';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { malusPsyDe, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;

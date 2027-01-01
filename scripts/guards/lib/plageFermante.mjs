@@ -9,7 +9,9 @@
 //
 // Lecture PURE ou lecture de git : rien ici n'écrit, ni sur le disque, ni sur GitHub.
 import { fileURLToPath } from 'node:url'
-import { depotDe, estAncetre, journalDe, lireEnLot, shaDe } from './gitPorte.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { estAncetre, journalDe, shaDe } from './git/histoire.mjs'
+import { lireEnLot } from './git/images.mjs'
 import { numerosFermes } from './fermetures.mjs'
 
 /** L'arbre lu par défaut : celui où VIT ce module. */

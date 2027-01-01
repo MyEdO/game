@@ -2,11 +2,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts, testValueSplit } from './skills';
-import { COND, poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data';
 import type { Combatant, SkillInstance } from './types';
+import { COND } from './etatsNommes';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * GARDE du décomposeur d'AFFICHAGE (#1178) : `testValueSplit` est la porte unique par laquelle les
@@ -19,13 +21,13 @@ import type { Combatant, SkillInstance } from './types';
  *     (l'écran n'annonce pas une composante que le jet n'a pas subie).
  */
 function hero(over: Partial<Combatant> = {}): Combatant {
-  return {
-    id: 'h', label: 'Cobaye', camp: 'groupe', speciesId: 'humains-reiklander',
+  return combattantDeTest({
+    id: 'h', label: 'Cobaye', camp: 'groupe', 
     characteristics: { sociabilite: 40, intelligence: 40, agilite: 40, dexterite: 40 } as Combatant['characteristics'],
     skills: [{ id: 'marchandage', advances: 15 }] as SkillInstance[],
     talents: [], items: [], conditions: [], advantage: elanFixe(0),
     ...over,
-  } as unknown as Combatant;
+  });
 }
 
 function empoisonne(): Combatant {

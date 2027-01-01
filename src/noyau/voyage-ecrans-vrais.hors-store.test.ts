@@ -1,3 +1,4 @@
+import { restCost } from './chambresDuRepos';
 import { elanFixe } from '../engine/elan.testkit';
 import { regle } from '../data/schemas/catalogue/catalogue';
 /**
@@ -7,7 +8,7 @@ import { regle } from '../data/schemas/catalogue/catalogue';
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -21,12 +22,13 @@ import { expositionDeLaNuit } from './combat/meteo';
 import { modificateursDeVisibiliteDuTir } from './combat/environnement';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { lignesDeVisibilite } from '../engine/ciel';
-import { tableSpec, tableStepDef } from './cascade';
+import { tableSpec, tableStepDef } from './tableDEtape';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
+import { sceneLieu } from './lieuDuRepos';
+import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { positionDuGroupe } from './compagnies';
-import { restCost, sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
 import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
@@ -40,6 +42,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { PERIPETIE_ATTAQUE, avecLesTablesDuJour, rangeeDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {
@@ -119,7 +122,7 @@ beforeEach(() => { seedBattleRng(1); resetDesFixes(); resetCadence(); });
 afterEach(() => { resetDesFixes(); resetCadence(); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
 
 describe('#2533 (6, 7) — sous ordres, un voyage sans incident se joue en un geste', () => {
-  const dormeur = () => creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+  const dormeur = () => verserEnBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
   it('la première nuit réglée vaut pour les suivantes : le voyage va à son arrivée, chaque nuit payée', () => {
     setup(map({ km: 120, inns: true }));
     dormeur();
@@ -322,7 +325,7 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
 describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI, une journée NEUVE part', () => {
   afterEach(() => { retablirLaPartie('voyage-allures'); });
 
-  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 048 l.9, EDOC 052 l.5, l.43 */
+  /** Les premières étapes de la journée ouverte, jusqu'à sa première Météo d'Étape comprise. EDOC 048 l.9, EDOC 052 l.5, l.41 */
   const ouvertureDEtape = (): string[] => {
     const genres = (get().pendingCascade?.participants ?? []).map((st) => st.kind);
     return genres.slice(0, genres.indexOf('etape-meteo') + 1);
@@ -350,7 +353,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   it('transport (diligence), reprise le même jour : ses 6 heures sont faites, la halte clôt le jour : LDB 51 l.195 ; #4827', () => {
     allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
-    creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
     interromptPuisVainc();
     expect(get().travelDayHours.roule).toBeCloseTo(6, 1);
@@ -363,7 +366,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   it('transport (diligence), nuit passée en scène puis reprise : le jour interrompu entre au log, la journée neuve a sa météo', () => {
     allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
-    creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
     interromptPuisVainc();
     const jours = get().travelPlan!.recap!.days;
@@ -390,7 +393,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     reglerLaPartie('voyage-allures', true);
     setup(map({ km: 300, modes: ['diligence', 'pied'], ...embuscadeDeRoute }), undefined,
       [hero({ skills: [{ id: 'conduite-d-attelage', advances: 60 }] } as Partial<Combatant>)]);
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     const premierPas = get().pendingCascade!.participants[0].kind;
     interromptPuisVainc();
@@ -405,7 +408,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
 
 describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 053 l.15)', () => {
   /** Deux Étapes sur 40 km : le premier jour (24 km) passe le seuil de la seconde, et clôt la première avant la halte, chaque
-   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 048 l.9, EDOC 052 l.43 */
+   *  Météo d'Étape posée sur la pluie diluvienne. EDOC 048 l.9, EDOC 052 l.41 */
   function journeeSousLAverse(issue: number): string[] {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
@@ -430,7 +433,7 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).not.toContain('exposition-nocturne');
   });
 
-  it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.326, EDOC 052 l.43)', () => {
+  it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.326, EDOC 052 l.41)', () => {
     const jour = journeeSousLAverse(100);
     expect(jour).toContain('etapeExposition');
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();

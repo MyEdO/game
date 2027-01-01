@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
-import { gloserAvec, installerLesSurvols } from './survols';
+import { gloserAvec, gloserUneFois, installerLesSurvols } from './survols';
 
 /** La bulle et l'aperçu que ce fichier pose, les derniers de la page (`isolate: false` la partage entre fichiers). */
 let bulle: HTMLElement;
@@ -206,4 +206,11 @@ describe('les survols du kit', () => {
     survoler('<span data-bulle="Barge · 12 km, 4 j">Barge</span>');
     expect(bulle.textContent).toBe('Barge · 12\u00a0km, 4\u00a0j');
   });
+});
+
+it('une ligne déjà glosée reprend sa glose, sans la refaire', () => {
+  const faire = vi.fn((ligne: HTMLElement) => { ligne.innerHTML = `<b>${ligne.innerHTML}</b>`; }), gloser = gloserUneFois(faire);
+  const rendues = ['Paré', 'Touché', 'Paré'].map((texte) => { const ligne = document.createElement('p'); ligne.textContent = texte; gloser(ligne); return ligne.innerHTML; });
+  expect(rendues).toEqual(['<b>Paré</b>', '<b>Touché</b>', '<b>Paré</b>']);
+  expect(faire).toHaveBeenCalledTimes(2);
 });

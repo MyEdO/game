@@ -1,4 +1,7 @@
 /** Les trois élémentaires incarnés jouent leur profil. VDM 80 l.18-97, VDM 81 l.3 ; VDM 12 l.299 */
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -15,7 +18,6 @@ import { draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -46,7 +48,7 @@ function poser(...combatants: Combatant[]): void {
 }
 /** Franchit un Round, chaque d10 à `d10`, chaque d100 à `d100`. */
 const round = (d10: number, d100: number) => lesDesA(d10, d100, () => { franchirLeRound(banc, ['e']); draineCascade(g, 60, (e) => (e.target != null ? d100 : undefined)); if (g().pendingRoundStart) g().fenetreValider('debutDuRound'); draineCascade(g, 60, (e) => (e.target != null ? d100 : undefined)); });
-const malEnPoint = (): Combatant => { const e = incarne(MORT, 6, 6, { camp: 'groupe' }); e.wounds.current = 48; return e; };
+const malEnPoint = (): Combatant => { const e = incarne(MORT, 6, 6, { camp: 'groupe' }); poserLesBlessures(e, { ...e.wounds, current: 48 }); return e; };
 const engages = (ref: string, over: Partial<Combatant> = {}, h: object = {}) =>
   poser(incarne(ref, 6, 6, { engagedWith: ['h'], ...over }), heros('h', 5, 6, { engagedWith: ['e'], ...h }));
 
@@ -56,7 +58,7 @@ describe('l’élémentaire incarné de la Bête (VDM 80 l.74-97, VDM 81 l.3)', 
     const programmes = [BETE, 'predateur-sanglant'].map((ref) => {
       poser(incarne(ref, 6, 6), heros('h', 1, 1));
       Object.assign(vif('e'), { dead: true, misHorsDeCombatPar: 'h' });
-      vif('e').wounds.current = 0;
+      poserLesBlessures(vif('e'), { ...vif('e').wounds, current: 0 });
       checkBattleOver(g, banc.setState);
       draineCascade(g);
       const n = g().scheduledEffects.length;
@@ -86,7 +88,7 @@ describe('l’élémentaire incarné du Feu (VDM 80 l.18-28)', () => {
       poser(incarne(FEU, 6, 6), heros('h', 1, 1, sac('torche')));
       round(d10, 50);
       const avant = etat('h', 'en-flammes');
-      if (pose) vif('h').items = [];
+      if (pose) poserLInventaire(vif('h'), []);
       round(1, 50);
       return [avant, etat('h', 'en-flammes') > 0];
     };
@@ -147,7 +149,7 @@ describe('l’élémentaire incarné de la Mort (VDM 80 l.47-70)', () => {
     const jouees = (blessures: number) => {
       const autour = [[5, 6], [5, 5], [6, 5], [5, 7]].map(([x, y], i) => heros(`h${i}`, x!, y!, { engagedWith: ['e'] }));
       const e = incarne(MORT, 6, 6, { engagedWith: autour.map((h) => h.id) });
-      e.wounds.current = blessures;
+      poserLesBlessures(e, { ...e.wounds, current: blessures });
       poser(e, ...autour, ...[0, 1, 2].map((i) => heros(`l${i}`, 12, 4 + i)));
       expect(selfManeuversOf(e, CAT).map((m) => m.id)).toEqual(expect.arrayContaining([BROUILLARD, SABLIER]));
       const verbe = g().manoeuvrerSurSoi, ids: string[] = [];

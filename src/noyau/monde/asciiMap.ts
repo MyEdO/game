@@ -1,7 +1,8 @@
-import type { WallOverlay, WallSeg } from './scene';
+import type { WallOverlay } from './habillageDesMurs';
+import type { WallSeg } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { wallOverlayOf } from './scene';
+import { wallOverlayOf } from './habillageDesMurs';
 import { terrainWalkable, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GRAMMAIRE_ASCII } from '../../data/schemas/grammaire/carte-ascii';
 
@@ -158,9 +159,6 @@ export type ZoneSeed = {
  * `wallLegend` que `buildScene` : il n'y a donc aucun second lecteur de box-drawing à tenir synchrone.
  * L'appelant DOIT lui passer la MÊME `wallLegend` que son `MapSpec` : un char de légende omis ici ne
  * vaudrait pas mur, et le remplissage fuirait à travers la cloison (deux graines pour une case).
- *
- * `sceneToAscii` produit lui aussi un `zoneMap`, d'un amont différent : une Scène DÉJÀ zonée, qu'il
- * re-sérialise ; ici l'amont est la grille + les graines, et le zonage n'existe pas encore.
  *
  * Rendu : calque dense H×W, `.` hors zone, tel que `buildScene` le consomme. Deux chars différents qui
  * atteignent une même case → `throw` (le plan ne tranche pas : il manque un mur ou une `clip`).

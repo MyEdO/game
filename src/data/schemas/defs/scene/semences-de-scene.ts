@@ -1,6 +1,6 @@
 /**
  * Schéma de `semences-de-scene.json` (#1716) — ce qu'une scène NEUVE reçoit à sa création
- * (`emptyScene`, `src/noyau/monde/scene.ts`), en DONNÉE éditable au Codex plutôt qu'en littéraux de code.
+ * (`emptyScene`, `src/noyau/monde/sceneNeuve.ts`), en DONNÉE éditable au Codex plutôt qu'en littéraux de code.
  * Objet RACINE unique (famille `config`), même emballage que `details.json`/`ambiance.json`.
  *
  * Les champs portent EXACTEMENT les noms qu'ils prennent sur la scène (`ambiance`, `metresPerTile`,
@@ -12,20 +12,20 @@
  * `profil` non plus : c'est le libellé d'un statbloc personnalisé neuf d'une fiche sans nom (`emptyStatblock`, `data/valeursNeuves.ts`).
  *
  * Les schémas des champs sont ceux de la SCÈNE, jamais des copies (`ambianceSchema`, `grammaire/valeurs/plan.ts` ;
- * `defs-scenes/scene.ts` : `reliefDefaultsSchema`, `sceneRoofDefaultsSchema` — ce dernier borne déjà
+ * `defs-scenes/architecture.ts` : `reliefDefaultsSchema`, `sceneRoofDefaultsSchema` — ce dernier borne déjà
  * `pitchDeg` à `PENTE_TOIT_DEG`). La PLAGE de pente, elle, n'est PAS de la semence : elle borne le
  * PARSE de toutes les scènes déjà écrites, une plage éditable ferait refuser au chargement des
  * projets utilisateur aujourd'hui valides.
  *
  * `ambientLight` nomme un palier RÉEL de `lightLevels.json`, comme `Scene.ambientLight` qu'il alimente,
  * sans la valeur réservée `auto` de la scène : ABSENT = `auto`, l'éclairage suit l'horloge via
- * `ambiance`, et `emptyScene` (`noyau/monde/scene.ts`) la rend en clair sur la scène produite.
+ * `ambiance`, et `emptyScene` (`noyau/monde/sceneNeuve.ts`) la rend en clair sur la scène produite.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { idDe, ref } from '../../grammaire/ref';
 import { ambianceSchema } from '../../grammaire/valeurs/plan';
-import { reliefDefaultsSchema, sceneRoofDefaultsSchema } from '../../defs-scenes/scene';
+import { reliefDefaultsSchema, sceneRoofDefaultsSchema } from '../../defs-scenes/architecture';
 
 export const file = 'semences-de-scene.json';
 export const famille = 'config';

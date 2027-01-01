@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { categoryByKey } from './registry';
-import { entreesDuDataset } from '../../data/overrides';
 import { estObjet } from '../../lib/objet.mjs';
 import { metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { PORTEURS_DE_CAPACITES } from './porteursDeCapacites.testkit';
@@ -16,7 +17,7 @@ describe('Codex — les libellés de saisie des capacités restent hors de la fi
   });
 
   for (const { categorie: key, dataset, schema } of PORTEURS_DE_CAPACITES) {
-    const entrees = entreesDuDataset(dataset);
+    const entrees = collectionDuCatalogue(dataset, catalogueDuProcessus()) as readonly Record<string, unknown>[];
     it(`${key} : aucune fiche à capacités posées ne porte de libellé de champ du schéma`, () => {
       const champs = metaDesChamps(schema, { exigees: true });
       const porteurs = entrees.filter((e) => Object.values(capacitesDe(e)).some((v) => v === true));

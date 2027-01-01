@@ -10,6 +10,8 @@ import {
   porteurDuProjet,
   porteursDuProjet,
   idDuPorteur,
+  nomDuPorteur,
+  cadreDeLaSession,
   SOUS_ENTREES,
   refusDeRetrait,
   estDeNature,
@@ -44,28 +46,31 @@ import { formulaireDuNom, identifiantsDesElements, elementsDuTirage } from './fo
 import { nomALEcran } from './selection';
 
 /** La zone Logique de la session `s` : pour chaque sorte de porteur qui s'y liste (`FORMULAIRES`, `logique`) et vit dans
- *  le document ouvert (`accesDe`), le compte de ses porteurs, chacun en liste sous son identifiant (`idDuPorteur`), pressé
- *  s'il est sélectionné, qui le sélectionne ; quand sa sorte se crée par la table (`ECRITURES_DES_PORTEURS`, `creer`),
+ *  le document ouvert (`accesDe`), le compte de ses porteurs, chacun en liste sous son nom (`nomDuPorteur`), suivi de
+ *  son identifiant quand un autre le porte aussi, son identifiant sans nom, pressé s'il est sélectionné, qui le sélectionne ; quand sa sorte se crée par la table (`ECRITURES_DES_PORTEURS`, `creer`),
  *  « Ajouter », refusé avec la raison que la table dit (`refusDeCreer`), ou, de la sorte qui se crée avec l'identifiant
  *  qu'offre la sélection (`avecs`), la liste de ses identifiants offerts, d'id `logique/<sorte>/ajouter`, chacun un bouton
  *  `logique/<sorte>/ajouter/<identifiant>`, absente sans eux. #3606 décision 7 */
 export function logique(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   const choisi = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
   const projet = projetEdite(s);
-  const sceneId = idDeLaSceneEditee(s);
+  const sceneId = idDeLaSceneEditee(s), cadre = cadreDeLaSession(s);
   return (Object.keys(FORMULAIRES) as SorteDePorteur[]).filter((sorte) => FORMULAIRES[sorte].logique && accesDe(sorte).document === s.document).flatMap((sorte) => {
     const acces = accesDe(sorte);
-    const ids = porteursDuProjet(acces, projet, sceneId).map((d) => idDuPorteur(acces, d, sceneId));
+    const porteurs = porteursDuProjet(acces, projet, sceneId).map((d) => ({ id: idDuPorteur(acces, d, sceneId), nom: nomDuPorteur(sorte, d, cadre) }));
+    const homonymes = new Set(porteurs.flatMap(({ nom }, k) => (porteurs.findIndex((p) => p.nom === nom) < k ? [nom] : [])));
+    const listes = porteurs.map(({ id, nom }) => ({ id, libelle: nom === undefined ? id : homonymes.has(nom) ? t('ecran.editeur.logique.homonyme', { nom, id }) : nom }));
     const texte = (suffixe: string) => `ecran.editeur.logique.${sorte}${suffixe}` as MsgKey;
-    const { creer, refusDeCreer, avecs } = ECRITURES_DES_PORTEURS[sorte];
+    const { creer, refusDeCreer, avecs, avecsDe } = ECRITURES_DES_PORTEURS[sorte];
+    const nomDe = (avec: string) => (avecsDe && nomDuPorteur(avecsDe, porteurDuProjet(accesDe(avecsDe), projet, sceneId, avec)!.donnee, cadre)) ?? avec;
     const offerts = avecs?.(projet, sceneId, s.sel, s.entreesDeFiche) ?? [];
     const ajouts = !creer ? []
-      : avecs ? (offerts.length ? [choix(`logique/${sorte}/ajouter`, t(texte('.avecs')), offerts.map((avec) => boutonDEdition(`logique/${sorte}/ajouter/${avec}`, t(texte('.avec'), { avec }), { geste: 'ajouter', sorte, avec })), 'liste')] : [])
+      : avecs ? (offerts.length ? [choix(`logique/${sorte}/ajouter`, t(texte('.avecs')), offerts.map((avec) => boutonDEdition(`logique/${sorte}/ajouter/${avec}`, t(texte('.avec'), { avec: nomDe(avec) }), { geste: 'ajouter', sorte, avec })), 'liste')] : [])
         : [boutonDEdition(`logique/${sorte}/ajouter`, t(texte('.ajouter')), { geste: 'ajouter', sorte }, false, refusDeCreer?.(projet, sceneId, s.sel, s.catalogue) ?? null)];
     return [
-      ligne(`logique/${sorte}`, t(texte(''), { n: ids.length })),
-      ...(ids.length ? [choix(`logique/${sorte}/liste`, t(texte('.choisir')), ids.map((id) =>
-        boutonDEdition(`logique/${sorte}/${id}`, id, { geste: 'selectionner', porteur: { sorte, id } }, choisi?.sorte === sorte && choisi.id === id)), 'liste')] : []),
+      ligne(`logique/${sorte}`, t(texte(''), { n: listes.length })),
+      ...(listes.length ? [choix(`logique/${sorte}/liste`, t(texte('.choisir')), listes.map(({ id, libelle }) =>
+        boutonDEdition(`logique/${sorte}/${id}`, libelle, { geste: 'selectionner', porteur: { sorte, id } }, choisi?.sorte === sorte && choisi.id === id)), 'liste')] : []),
       ...ajouts,
     ];
   });

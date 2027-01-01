@@ -1,6 +1,7 @@
 /** Les liens `couvre` / `ecartes` d'un projet et leurs fautes de référence (#2290). */
+import { fautesDeReference } from './couvertures.testkit';
 import { describe, it, expect } from 'vitest';
-import { couverturesDuProjet, fautesDeReference, KINDS_DE_PORTEUR, type ProjetLu } from './couvertures';
+import { couverturesDuProjet, KINDS_DE_PORTEUR, type ProjetLu } from './couvertures';
 
 describe('couverturesDuProjet / fautesDeReference', () => {
   const C = (id: string, couvre: string[]) => ({ id, couvre });

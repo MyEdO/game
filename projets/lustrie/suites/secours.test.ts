@@ -10,6 +10,10 @@ import { finDeCampagneEnScene } from '../../../src/hote/recit';
 import type { Get, Set } from '../../../src/noyau/flowTypes';
 import { sortiesDIssueDeCombat } from '../../../src/noyau/issueDeCombat';
 import { contenu, partie } from '../skeggi';
+import { MALADIES_DE_TEST } from '../../../src/engine/maladie.testkit';
+import { poserLeDataset } from '../../../src/data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
@@ -27,7 +31,7 @@ function aTerre(lieu: string, sansLeSou: boolean, lire: (j: JoueurDeSkeggi) => v
     const s = j.o.partie.etat();
     j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
       ...(sansLeSou ? [{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: -10_000 } }] }] : []),
-      { type: 'ops', on: 'groupe', ops: [{ op: 'contractDisease', disease: { id: 'blessure-purulente' } }, { op: 'wounds', amount: s.party[0].wounds.current }, { op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'contractDisease', disease: { id: 'purulence-de-test' } }, { op: 'wounds', amount: s.party[0].wounds.current }, { op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
     ] as Effect[]) });
     j.sansDecision(null);
     lire(j);

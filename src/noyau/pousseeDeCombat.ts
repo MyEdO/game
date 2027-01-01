@@ -5,7 +5,7 @@ import { mannedPosteWeapon } from '../engine/items/postes';
 import { bus, EVT } from './bus';
 import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Get, Set } from './flowTypes';
 import {
   mountMovement,

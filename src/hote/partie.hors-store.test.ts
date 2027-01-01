@@ -12,7 +12,6 @@ import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { remplacerLaBibliotheque } from './catalogue';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
-import { emptyScene } from '../noyau/monde/scene';
 import { catalogueDuBanc, JEU_DE_TEST } from '../noyau/banc.testkit';
 import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, pagesDeCreation, snapshotSave } from '../noyau/index';
 import { memoireDuGroupe } from '../noyau/partDesCles';
@@ -35,15 +34,17 @@ import type { Bouton, Choix, Jeu, PanneauDeLHote } from './elements';
 import { fenetreADessiner } from './gestes';
 import { DES_FIXES_DEFAULT, setDesFixes } from '../engine/fixedDie';
 import { zonesDeLEcran } from './ecran/ensemble';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { brouillonDeLaPartie, gestesOfferts } from '../noyau/creation/vueDeLaCreation';
 import { battleRng } from '../noyau/battleRng';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
-import type { CreatorDraft } from '../noyau/creation/brouillon';
+import type { CreatorDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -51,7 +52,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 const programme = (...jetons: [Jeton, number][]): ResultatDeLAppel => ({
   issue: 'appliquee',
   journal: [],
-  evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'move_blocked', payload: null }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
+  evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'dice_roll', payload: undefined }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
 });
 
 /** L'erreur que `faire` lève, `null` sans erreur. */

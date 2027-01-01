@@ -6,7 +6,9 @@ import type { SpellData } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { conjureFormOptions } from './conjuredWeapons';
 import { buildActorView } from './actorView';
-import { evalCondition, reecrireFlow, spellEffectOps, type Flow } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
+import { reecrireFlow } from './marcheDuFlux';
+import { spellEffectOps, type Flow } from './flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 

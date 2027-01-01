@@ -9,13 +9,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { valeursDe, libelleDeValeur } from '../grammaire/meta';
-import { equipeSchema } from '../grammaire/valeurs/enums';
+import { equipeSchema, faitDeBatailleSchema } from '../grammaire/valeurs/enums';
 import {
-  outcomeOnSchema,
-  battleCondSchema,
   battleOutcomeTargetSchema,
   battleOutcomeScaleSchema,
-} from '../grammaire/issuesDActivite';
+} from '../grammaire/resolutionDActivite';
 import { sceneKindSchema } from './regles/activities';
 import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from './magie/arcane-phenomena';
 import { drivingMishapOutcomeSchema } from './voyage/driving-mishap';
@@ -30,26 +28,25 @@ import { attackKindSchema } from '../grammaire/valeurs/enums';
 import { trappingCategorieSchema } from '../grammaire/valeurs/recolte';
 import { critTableSchema } from '../grammaire/valeurs/plages';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
-import { roofProfileSchema } from '../defs-scenes/scene';
+import { roofProfileSchema } from '../defs-scenes/architecture';
 import { entityKindSchema } from '../grammaire/entiteDeScene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
-  ['activities.issues[].on', outcomeOnSchema, { reussite: 'Succès', critique: 'Réussite critique', echec: 'Échec', maladresse: 'Maladresse' }],
-  ['activities.issues[].when', battleCondSchema, {
+  ['faitDeBataille.fait', faitDeBatailleSchema, {
     generalDown: 'Général ennemi tombé', intervention: 'Un autre PJ a frappé',
     noIntervention: 'Aucune intervention', combatWon: 'Combat gagné', combatLost: 'Combat perdu',
   }],
-  ['activities.issues[].battle[].target', battleOutcomeTargetSchema, {
+  ['peserSurLaBataille.target', battleOutcomeTargetSchema, {
     might: 'Puissance courante', startMight: 'Puissance de départ',
     allyTestMod: 'Mod. Tests alliés (permanent)', firstRoundBonus: 'Bonus au 1er Round',
     planningBonus: 'Bonus au prochain Test de Planification',
   }],
-  ['activities.issues[].battle[].echelle', battleOutcomeScaleSchema, {
+  ['peserSurLaBataille.echelle', battleOutcomeScaleSchema, {
     fixed: 'Plat', perDR: '× DR', perHit: '× touches', perKill: '× ennemis tués',
   }],
-  ['activities.issues[].battle[].side', equipeSchema, { allie: 'Allié', ennemi: 'Ennemi' }],
+  ['peserSurLaBataille.side', equipeSchema, { allie: 'Allié', ennemi: 'Ennemi' }],
   ['activities.sceneKind', sceneKindSchema, {
     test: 'Test', combat: 'Combat', threat: 'Menace', hold: 'Tenue', rally: 'Rassemblement',
   }],
@@ -59,7 +56,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     corruption: 'Corruption', site: 'Site',
   }],
   ['arcane-phenomena.testMods[].tests[]', phenomenonTestSchema, {
-    incantation: 'Incantation', focalisation: 'Focalisation', dissipation: 'Dissipation',
+    incantation: 'Incantation', focalisation: 'Focalisation', dissipation: 'Dissipation', 'langue-magick': 'Langue (Magick)',
   }],
   ['arcane-phenomena.windSaturationEffects[].effects[].tier', saturationTierSchema, {
     premier: 'Premier signe', courant: 'Signe courant', extreme: 'Signe extrême',

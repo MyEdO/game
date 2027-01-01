@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { resetSceneRegistry } from '../../src/noyau/monde/registreDesScenes';
-import { emptyScene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import { applyEffects, relireLesConditionsDEtat } from '../../src/noyau/effets/effets';
 import { designeLePorteur } from '../../src/noyau/effets/objectifs';
@@ -17,6 +16,7 @@ import { formatMoney, fromBrass } from '../../src/engine/money';
 import { rendreLeCarnet } from './vue';
 import { fermerLaTable, table } from './hote.testkit';
 import type { Ambition } from '../../src/data/schemas/defs-scenes/narratif';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 afterEach(fermerLaTable);
 

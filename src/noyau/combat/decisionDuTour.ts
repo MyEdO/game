@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
-import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etat';
+import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etatDeBataille';
 import { type AiCandTrace, consumeAiRanking } from '../monde/ai/candidats';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { type DecisionDeLIA, type EnemyAction, type EnemyTurnInput, nouveauMemoDeLaDecision } from '../monde/ai/contrat';
@@ -20,7 +20,8 @@ import { empoignerParLeGeste, enJeu, etatDuGeste, jouerLeGesteVoulu, jouerSousLe
 import { combatAdvanceBlocked } from '../combatGate';
 import { gesteVoulu } from '../gestesDeLIA';
 import { armerLaSuite, poursuivreApresLaFrappe } from './tourDeLIA';
-import { canTakeAction, stacks } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
+import { stacks } from '../../engine/pionsDEtat';
 import { areGrappling } from '../../engine/grapple';
 import { executerPoussee } from '../pousseeDeCombat';
 import { posteDeLaBataille, rechargeDuTour } from '../monde/shipPostes';
@@ -32,7 +33,7 @@ import { casesParcourues, ciblesDeLaMonture, mountOf } from '../mount';
 import { buildAiInput } from './vueIA';
 import { eprouveUneBarriere, etapeSansBarriere, incantationLibreVoulue } from './derouleDuTour';
 import { AI_TURN_LOG, describeAiAction } from './journalIA';
-import { frappeDArmeJouable } from '../combatManeuvers';
+import { frappeDArmeJouable } from '../effetsDeManoeuvre';
 import { advanceTurn } from './passageDuTour';
 import { TEMPO } from '../monde/tempo';
 import { aiApproachPlan, budgetDeCharge, budgetDeCourse, cheminDuDeplacement } from './deplacement';
@@ -40,7 +41,8 @@ import { beatHold } from '../combatDirector';
 import { garanti } from '../../lib/garanti';
 import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { ancreDuLanceur } from './lancer';
-import { etapeDeFocalisation, poseAttendue } from './incantation';
+import { etapeDeFocalisation } from './etapesDuMage';
+import { poseAttendue } from './incantation';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { ouvrirLEtape } from '../rollSeam';
 import { t as tr } from '../../i18n';
@@ -353,10 +355,10 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'> |
   const scene = get().scene!;
   const { catalogue } = get();
   const fuite = action.kind === 'deplacement' && action.fuite;
-  if (fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.55
+  if (fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.53
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, acteur, { charge: budgetDeCharge(battle, acteur, null, echelle, catalogue), course: budgetDeCourse(battle, acteur, echelle, catalogue) }, catalogue);
-  const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), catalogue);
+  const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), (h) => budgetDeCharge(battle, h, null, echelle, catalogue), catalogue);
   const marche = plan.kind === 'deplacement' ? plan : action;
   if (marche.kind === 'fin') return passer(d);
   const cible = inBattleId(battle, marche.thenTargetId);

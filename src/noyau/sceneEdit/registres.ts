@@ -9,7 +9,8 @@ import type { RegistreCreable } from '../../data/schemas/defs-scenes/ecritures-d
 import type { CibleNarrative } from '../../data/schemas/defs-scenes/refs-narratives';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { refusDeRenommage, refusDeRetrait as refusDeRetraitNarratif, renommeAuProjet, retireDuProjet } from '../narratifEdit';
-import { DOCUMENTS, accesDe } from '../sceneEditLecture';
+import { DOCUMENTS } from '../sceneEditLecture';
+import { accesDe } from '../porteursDuProjet';
 import type { ProjetDEdition, DonneeDuPorteur, SorteDePorteur } from '../sceneEditLecture';
 import { tableTotale } from '../../lib/tableTotale';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -79,8 +80,7 @@ const ecartsDe = (projet: ProjetDEdition): NonNullable<NarratifBlock['ecartes']>
 const avecLesEcarts = (projet: ProjetDEdition, ecartes: NonNullable<NarratifBlock['ecartes']>): ProjetDEdition =>
   ({ ...projet, narratif: { ...projet.narratif, ecartes: ecartes.length ? ecartes : undefined } });
 
-/** Les entrées `entrees` des fiches de dossier que l'hôte sert, qu'aucun écart du projet `projet` n'écarte encore
- *  (`NarratifEditor.tsx`, `EcartesForm`). */
+/** Les entrées `entrees` des fiches de dossier que l'hôte sert, qu'aucun écart du projet `projet` n'écarte encore. */
 const entreesLibres = (projet: ProjetDEdition, entrees: readonly EntreeNommee[]): readonly string[] =>
   entrees.map((e) => e.id).filter((e) => !ecartsDe(projet).some((x) => x.entree === e));
 
@@ -125,8 +125,8 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
  *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
  *  (`ECRITURE_DE_LA_REGION`) ; de la
- *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; des réglages du projet et du
- *  narratif, leur remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
+ *  carte, son écriture (`majCarte`) et son retrait du projet, qui n'offre plus de voyage ; du
+ *  narratif, son remplacement (`remplace`) ; d'une entrée d'un registre créable du narratif, la sienne
  *  (`ecrituresDesRegistres`) ; d'un écart, la sienne (`ECRITURE_DE_L_ECART`). Les écrivains de la scène y sont relevés
  *  au projet (`deLaScene`). */
 export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureDuPorteur<DonneeDuPorteur[S]> } = {
@@ -163,6 +163,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     ecrire: routeEcrite,
     creer: routeCreee,
     avecs: lieuxAJoindre,
+    avecsDe: 'lieu',
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRoute(carte, id)),
   },
   pose: ecritureDuDecor('poses'),
@@ -176,7 +177,6 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
       return sans;
     },
   },
-  projet: { ecrire: remplace('projet') },
   ...ecrituresDesRegistres,
   ecart: ECRITURE_DE_L_ECART,
   narratif: { ecrire: remplace('narratif') },

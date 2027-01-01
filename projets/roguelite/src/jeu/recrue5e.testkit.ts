@@ -3,11 +3,14 @@
  * du roguelite), posé au roster d'une partie dont la salle d'armes enseigne le niveau 3 ; un héros 4e nu du moteur
  * (`heros4e`) et le jeu de leurs achats en Partie.
  */
+import { libelleDEspece } from '../noyau/etatDuProjet';
+import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
+import { entreeDe } from '../../../../src/data/schemas/catalogue/catalogue';
 import { expect } from 'vitest';
 import { ameliorer, identiteDuProfil, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
-import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type Coeur, type EtapeDuPlan } from '../noyau';
+import { JEU_DU_ROGUELITE, offreDAchat, progression, type CibleDuPas, type Coeur, type EtapeDuPlan } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
+import { fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
 import { ouvrirLeBancDesAchats } from '../noyau.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
@@ -55,7 +58,7 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
     { id: 'evaluation' }, { id: 'intuition' }, { id: 'perception' }, { id: 'marchandage' },
     { id: 'savoir', spec: 'magie' }, { id: 'langue', spec: 'magick' },
   ];
-  c.skills = explicites.map((ref) => ({ ...ref, characteristic: byId('skill', ref.id)!.characteristic, advances: 10 }));
+  c.skills = explicites.map((ref) => ({ ...ref, characteristic: entreeDe('skills', ref.id, catalogueDuProcessus())!.characteristic, advances: 10 }));
   for (const spec of ['forgeron', 'orfevre']) {
     c.skills.push({ id: 'metier', spec, characteristic: 'dexterite', advances: pointsDesMetiers });
   }

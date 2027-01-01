@@ -14,7 +14,8 @@ import { cloturer } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { runFlow } from './effets/effets';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { toBrass } from '../engine/money';
 import { faitsDe } from '../engine/faits';
 import { cleDeDe } from '../engine/faitsDOp';
@@ -33,7 +34,7 @@ const BOURSE = 20 * 240;
 function ouvrir(desFixes = false): void {
   banc = ouvrirLeBanc({ desFixes });
   set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), battle: null, pendingCascade: null, suspendedCascades: [], journal: [], flags: {} });
-  creditBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
+  verserEnBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
 }
 beforeEach(() => ouvrir());
 

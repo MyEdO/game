@@ -8,6 +8,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualityRefLabel } from '../../data/schemas/catalogue/libelles';
 
+/** Une Qualité d'objet telle qu'une fiche l'affiche. */
 export interface QualityInfo {
   /** Clé canonique du registre (ex. 'Solide'). */
   key: string;

@@ -2,6 +2,9 @@
 import { esc } from './kit';
 import { jaugeDeScene, outilDeScene } from './piecesDeScene';
 
+/** La barre d'un film : le geste `passer`. */
+export const barreDuFilm = ({ passer }: { passer: string }): string => outilDeScene({ nom: passer, attrs: 'data-passer data-id="passer-le-film"' });
+
 /** Ce que la barre d'une visite montre : son `retour`, et ce qu'elle dit (`null`, rien) : l'`alerte` d'un échec, la
  *  `part` chargée, ou les commandes. */
 export interface VueDeLaVisite { retour: string; dit: { texte: string; alerte?: true; part?: number } | null }

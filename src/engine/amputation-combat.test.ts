@@ -2,8 +2,9 @@
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { amputationCombatPenalty, avecSequelles, weaponUsesHand, fingersLost, maxFingersLostForWeapon, permanentAmputations } from './trauma';
-import { attackModifiers, defenseModifiers } from './combat';
+import { amputationCombatPenalty, weaponUsesHand, fingersLost, maxFingersLostForWeapon, permanentAmputations } from './evolutionDesTraumas';
+import { avecSequelles } from './trauma';
+import { attackModifiers, defenseModifiers } from './modificateursDAttaque';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';
@@ -15,7 +16,7 @@ const w1main = { name: 'Épée', type: 'melee', hands: 1, hand: 'main', qualitie
 const w1off = { name: 'Dague', type: 'melee', hands: 1, hand: 'secondaire', qualities: [] } as unknown as Weapon;   // 1 main, GAUCHE (secondaire)
 const w2 = { name: 'Espadon', type: 'melee', hands: 2, qualities: [] } as unknown as Weapon;                 // 2 mains
 
-const withTraumas = (traumas: Trauma[]): Combatant => ({ traumas } as unknown as Combatant);
+const withTraumas = (traumas: Trauma[]): Combatant => (combattantDeTest({ traumas }));
 const fingers = (loc: 'brasG' | 'brasD', count: number): Trauma => ({ uid: 't1', label: '', traumaId: 'doigt-ampute', location: loc, count });
 const handLost = (loc: 'brasG' | 'brasD'): Trauma => ({ uid: 't2', label: '', traumaId: 'main-bras-ampute', location: loc });
 
@@ -72,7 +73,7 @@ describe('fingersLost / maxFingersLostForWeapon (#144 — source unique, réutil
 });
 
 describe('câblage : attackModifiers surface la ligne « Amputation » (effet de combat visible)', () => {
-  const attacker = (traumas: Trauma[]): Combatant => ({ advantage: elanFixe(0), conditions: [], skills: [], traumas } as unknown as Combatant);
+  const attacker = (traumas: Trauma[]): Combatant => (combattantDeTest({ advantage: elanFixe(0), conditions: [], skills: [], traumas }));
   it('doigts gauches + arme à 2 mains → ligne Amputation −10', () => {
     const mods = attackModifiers(attacker([fingers('brasG', 2)]), null, w2, { kind: 'melee' }).mods;
     expect(ligneDe(mods, RULE_REF.amputation)?.value).toBe(-10);

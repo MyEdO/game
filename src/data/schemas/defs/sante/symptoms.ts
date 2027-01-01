@@ -5,7 +5,8 @@ import { ref } from '../../grammaire/ref';
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { executeesDe, triggeredEffectSchema, passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
+import { passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
 import { flowDuSymptomeSchema, perteLocaliseeSchema } from '../../grammaire/mecanique/usages';
 import { luSansStore, noeudTestFixe } from '../../grammaire/mecanique/tests';
 import { estOpDuCycleCertain } from '../../../../engine/opsDuCycleCertain';
@@ -14,6 +15,7 @@ import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { organeSchema } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'symptoms.json';
 export const famille = 'entite';
@@ -43,7 +45,7 @@ const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
-    ops: executeesDe().optional(),
+    ops: opsExecutees().optional(),
     /** LDB 20 l.209 */
     difficultyBySeverity: nommerChamps(z
       .strictObject({
@@ -147,8 +149,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

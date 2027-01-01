@@ -1,0 +1,181 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les légendes d’Ulric, racontées au parvis",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le chapitre décrit le culte.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 28 l.23",
+        "PDTC 28 l.25",
+        "PDTC 28 l.37"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Les présages",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Veillez à ne pas en abuser ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 34 l.5",
+        "PDTC 34 l.7",
+        "PDTC 34 l.9"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les autres héros du culte.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 28 l.27",
+        "PDTC 28 l.29",
+        "PDTC 28 l.31",
+        "PDTC 28 l.33",
+        "PDTC 28 l.35",
+        "PDTC 28 l.39",
+        "PDTC 28 l.41",
+        "PDTC 28 l.43",
+        "PDTC 28 l.45",
+        "PDTC 28 l.47",
+        "PDTC 28 l.49",
+        "PDTC 28 l.51"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les ordres, les moines, les adages.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 32 l.9",
+        "PDTC 32 l.17",
+        "PDTC 32 l.37",
+        "PDTC 32 l.59",
+        "PDTC 32 l.71"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "L’hérésie sigmarite et les Fils d’Ulric.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 33 l.5",
+        "PDTC 33 l.11",
+        "PDTC 33 l.13",
+        "PDTC 33 l.25",
+        "PDTC 33 l.31",
+        "PDTC 33 l.33"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Les miracles d’Ulric.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 35 l.3",
+        "PDTC 35 l.7",
+        "PDTC 35 l.15",
+        "PDTC 35 l.25",
+        "PDTC 35 l.35",
+        "PDTC 35 l.43",
+        "PDTC 35 l.51",
+        "PDTC 35 l.59"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le commerce du duché.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 36 l.5",
+        "PDTC 36 l.7"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le vœu de chasteté vient d’un marché avec un graf.",
+      "ref": [
+        "PDTC 31 l.9",
+        "PDTC 31 l.11"
+      ]
+    }
+  ],
+  "declencheurs": [],
+  "pnj": [],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Les temples d’Ulric.",
+      "ref": [
+        "PDTC 29 l.5",
+        "PDTC 29 l.7",
+        "PDTC 29 l.9"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Les Entrailles du Loup.",
+      "ref": [
+        "PDTC 29 l.13",
+        "PDTC 29 l.15"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Le Site de l’illustre pierre.",
+      "ref": [
+        "PDTC 29 l.19",
+        "PDTC 29 l.21",
+        "PDTC 29 l.23"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Le Sanctuaire du Loup, près d’Altdorf.",
+      "ref": [
+        "PDTC 29 l.27",
+        "PDTC 29 l.29",
+        "PDTC 29 l.31"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Le Collège du Loup Sacré.",
+      "ref": [
+        "PDTC 29 l.35",
+        "PDTC 29 l.37",
+        "PDTC 29 l.39"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Les sanctuaires des routes.",
+      "ref": [
+        "PDTC 30 l.5",
+        "PDTC 30 l.7"
+      ]
+    }
+  ],
+  "textes": [],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

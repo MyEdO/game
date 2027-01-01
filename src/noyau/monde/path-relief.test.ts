@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { tileKey, walkNeighbors, type Pt } from './path';
 import { pullToward, pushAway } from './projection';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
+import { emptyScene } from './sceneNeuve';
 
 const libre = { blocked: new Set<string>() };
 const EST = { gx: 1, gy: 0 }, OUEST = { gx: -1, gy: 0 }, SUD_EST = { gx: 1, gy: 1 };

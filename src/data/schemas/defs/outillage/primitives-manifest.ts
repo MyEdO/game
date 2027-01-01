@@ -27,7 +27,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'manifeste TOOLING (#298) des primitives partagées du code — vocabulaire app-interne.',
       },
     },

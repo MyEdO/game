@@ -20,11 +20,13 @@ import { trajetsDepuis } from './carteEnVue';
 import { avanceJusquAuGenre, draineCascade, draineEtapes } from './cascade.testkit';
 import { positionDuGroupe } from './compagnies';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
+import { refusDeDepart } from './travelFlow';
 import type { MapRouteTrace, WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TANK = 'tank-a-vapeur-au-triple-canon';
 const LOCOMOBILE = idDeFixture('vehicle', 'locomobile-de-fixture');

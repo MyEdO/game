@@ -19,7 +19,8 @@ import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
-import { blessuresPosees } from '../../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /** La référence `ref` à une entrée de `def` (`quoi` la nomme), vérifiée sous `cat` : l'id désigne une entrée, la
  *  spécialisation est admise par la porte des spécialisations (`refusDeSpec`). Un scénario s'écrit en ids : une faute de
@@ -83,7 +84,7 @@ export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos
   sorc.id = id;
   sorc.label = name;
   setChars(sorc, { intelligence: 75, 'force-mentale': 70, agilite: 58, dexterite: 52, initiative: 62, endurance: 45 });
-  sorc.wounds = blessuresPosees(sorc, undefined, undefined, cat);
+  poserLesBlessures(sorc, blessuresPosees(sorc, undefined, undefined, cat));
   sorc.fate = 4; sorc.fortune = 4; sorc.resilience = 3; sorc.resolve = 3;
   boostSkill(sorc, { id: 'langue', spec: 'magick' }, 'intelligence', 55, cat);
   for (const dom of ARC_DOMAINS) boostSkill(sorc, { id: 'focalisation', spec: dom }, 'force-mentale', 40, cat);
@@ -108,7 +109,7 @@ export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cu
   boostSkill(f, { id: 'corps-a-corps', spec: 'armes-d-hast' }, 'capacite-de-combat', 45, cat);
   const axe = itemFromTrappingById('hache-d-armes', idNeuf, undefined, contexteDeNaissanceDObjet(f));
   if (axe) {
-    f.items = [...(f.items ?? []), axe] as ItemInstance[];
+    poserLInventaire(f, [...(f.items ?? []), axe] as ItemInstance[]);
     recomputeLoadout(f);
   }
   f.pos = { ...pos };
@@ -122,7 +123,7 @@ export function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine
   Object.assign(h, { spells: [...(h.spells ?? []), ...sorts], fate: 4, resilience: 3, ...(coeurDeLaPartie(cat) === '5e' && { progression: '5e' }) });
   h.xp = 2000;
   setChars(h, { intelligence: 80, 'force-mentale': 80, initiative: 50, endurance: 45 });
-  h.wounds = blessuresPosees(h, undefined, undefined, cat);
+  poserLesBlessures(h, blessuresPosees(h, undefined, undefined, cat));
   boostSkill(h, { id: 'focalisation', spec: domaine }, 'force-mentale', 80, cat);
   boostSkill(h, { id: 'langue', spec: 'magick' }, 'intelligence', 40, cat);
   addTalents(h, [{ id: 'magie-des-arcanes', spec: domaine }], cat);

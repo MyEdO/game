@@ -134,8 +134,38 @@ export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) 
   });
 }
 
-/** La partie du groupe, ouverte au lieu `lieu` de la carte observée, et de l'écran titre à son lieu de départ `depart`. */
-export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: string, depart: string) {
+/** La partie du groupe, de l'écran titre à son lieu de départ `depart`. */
+export function verifierLEcranTitre(jeu: PageDUnJeu, depart: string) {
+  describe('La partie joueur depuis l’écran titre', () => {
+    poserLEcranDeJsdom();
+    it('de l’écran titre, « Jouer » compose le groupe au lieu de départ ; sa sortie rend le titre, où « Continuer » reprend et « Jouer » avertit (#7541)', () => {
+      const page = document.createElement('main');
+      document.body.append(page);
+      const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+      const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
+      jeu.demarrer(page, stockageEnMemoire(), () => 1, undefined, vieDeLEssai());
+      expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
+      clic('[data-id=jouer]');
+      expect($('.gs-fondation .gs-devise')?.textContent).toContain(depart);
+      recruterUnPretire(page);
+      clic('[data-geste=commencer]');
+      expect($(AU_LIEU)?.textContent, 'au lieu de départ').toBe(depart);
+      quitterParLeMenu(clic);
+      expect($('.joueur-de-campagne')).toBeNull();
+      clic('[data-id=continuer]');
+      expect($(AU_LIEU)?.textContent, 'reprise').toBe(depart);
+      quitterParLeMenu(clic);
+      clic('[data-id=jouer]');
+      expect($('.joueur-de-campagne'), 'l’avis avant la partie neuve').toBeNull();
+      clic('[data-remplacer]');
+      expect([$('.gs-fondation .gs-devise')?.textContent, $('.gs-fondation [data-id=commencer]')], 'un groupe neuf à composer').toEqual([expect.stringMatching(/ 0 sur /), null]);
+      page.remove();
+    }, 120000);
+  });
+}
+
+/** La partie du groupe, ouverte au lieu `lieu` de la carte observée. */
+export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: string) {
   describe('La partie joueur de la campagne', () => {
     poserLEcranDeJsdom();
     it('recrute, ouvre la semaine du lieu, revient au même tour et reprend sa partie', () => {
@@ -173,30 +203,6 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       expect($(AU_LIEU)?.textContent, 'reprise à son lieu').toBe(lieu);
       clic(`${EN_SCENE} [data-interlude]`);
       expect(fonder(), 'sa semaine relue de la sauvegarde').toBeTruthy();
-      page.remove();
-    }, 120000);
-
-    it('de l’écran titre, « Jouer » compose le groupe au lieu de départ ; sa sortie rend le titre, où « Continuer » reprend et « Jouer » avertit (#7541)', () => {
-      const page = document.createElement('main');
-      document.body.append(page);
-      const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
-      const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      jeu.demarrer(page, stockageEnMemoire(), () => 1, undefined, vieDeLEssai());
-      expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
-      clic('[data-id=jouer]');
-      expect($('.gs-fondation .gs-devise')?.textContent).toContain(depart);
-      recruterUnPretire(page);
-      clic('[data-geste=commencer]');
-      expect($(AU_LIEU)?.textContent, 'au lieu de départ').toBe(depart);
-      quitterParLeMenu(clic);
-      expect($('.joueur-de-campagne')).toBeNull();
-      clic('[data-id=continuer]');
-      expect($(AU_LIEU)?.textContent, 'reprise').toBe(depart);
-      quitterParLeMenu(clic);
-      clic('[data-id=jouer]');
-      expect($('.joueur-de-campagne'), 'l’avis avant la partie neuve').toBeNull();
-      clic('[data-remplacer]');
-      expect([$('.gs-fondation .gs-devise')?.textContent, $('.gs-fondation [data-id=commencer]')], 'un groupe neuf à composer').toEqual([expect.stringMatching(/ 0 sur /), null]);
       page.remove();
     }, 120000);
 
@@ -281,15 +287,14 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
-    /** Engage des recrues jusqu'à `n` membres de plus, ou `tout` ce que la bourse paie, les moins chères d'abord ou du seul métier `metier`,
+    /** Engage des recrues jusqu'à `n` membres de plus, les moins chères d'abord ou du seul métier `metier`,
      *  celle qui part avec son avance remplacée, sa fuite dite. AA 74 l.201 */
-    engager(n: number | 'tout', metier = '') {
-      const membres = () => Number(/(\d+) sur \d+$/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
-      for (const but = n === 'tout' ? Infinity : membres() + n; membres() < but;) {
+    engager(n: number, metier = '') {
+      const membres = () => Number(/(\d+) sur \d+/.exec($('.joueur-de-campagne .gs-fondation .gs-devise')!.textContent!)![1]);
+      for (const but = membres() + n; membres() < but;) {
         const avant = membres();
         $(`.joueur-de-campagne .gs-fondation [data-regarde^="recrue/${metier}"]`)?.click();
         const geste = $('.joueur-de-campagne [data-id^="engager/"]:not([aria-disabled="true"])');
-        if (!geste && n === 'tout') return;
         geste!.click();
         expect($('.joueur-de-campagne .gs-refus')?.textContent ?? null).toEqual(membres() === avant ? expect.stringMatching(/ a disparu avec l’argent reçu\.$/) : null);
       }

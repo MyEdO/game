@@ -1,8 +1,8 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import {
   shipHasNavalTrait,
-  navalTraitLevel,
   navalTraitsDe,
   hullNavalTraits,
   vesselNavalTraits,
@@ -19,7 +19,7 @@ import {
 } from './navalTraits';
 import { resolveCollision } from './collision';
 import { installCost } from './shipBuild';
-import { findVehicleById, findNavalTrait, findCrewTestTypeById, NAVAL_TRAITS } from '../data';
+import { NAVAL_TRAITS } from '../data';
 import type { Combatant } from './types';
 import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/mer/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -28,6 +28,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 54-58) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -36,25 +37,17 @@ import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noya
  * On ne RÉ-applique pas Renforcé/Solide (déjà bakés dans les colonnes E/B des navires nommés → pas de `passive`).
  * Les Traits/Améliorations sont des RÉFS par id (`NavalTraitRef = { id, value? }`), JAMAIS des libellés.
  */
-describe('shipHasNavalTrait / navalTraitLevel — réfs par id (NavalTraitRef)', () => {
-  it('reconnaît un Trait présent par son id ; l’Indice vient de `value`', () => {
-    const patrouille = findVehicleById('bateau-de-patrouille')!.ship!.traits; // [{belier},{renforce,2},{solide,2}]
+describe('shipHasNavalTrait — réfs par id (NavalTraitRef)', () => {
+  it('reconnaît un Trait présent par son id', () => {
+    const patrouille = entreeDe('vehicles', 'bateau-de-patrouille', catalogueDuProcessus())!.ship!.traits; // [{belier},{renforce,2},{solide,2}]
     expect(shipHasNavalTrait(patrouille, 'belier')).toBe(true);
     expect(shipHasNavalTrait(patrouille, 'renforce')).toBe(true);
     expect(shipHasNavalTrait(patrouille, 'solide')).toBe(true);
-    expect(navalTraitLevel(patrouille, 'renforce')).toBe(2); // value:2
-    expect(navalTraitLevel(patrouille, 'belier')).toBe(1); // value absent → Indice 1
   });
   it('Trait absent / liste vide / undefined → false (pas de faux positif)', () => {
-    expect(shipHasNavalTrait(findVehicleById('cogue')!.ship!.traits, 'belier')).toBe(false); // cogue : peu-maniable, robuste
+    expect(shipHasNavalTrait(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.ship!.traits, 'belier')).toBe(false); // cogue : peu-maniable, robuste
     expect(shipHasNavalTrait([], 'belier')).toBe(false);
     expect(shipHasNavalTrait(undefined, 'belier')).toBe(false);
-  });
-  it('navalTraitLevel : `value` explicite, défaut 1 si absent, 0 si le Trait n’est pas là', () => {
-    expect(navalTraitLevel([{ id: 'peu-maniable' }, { id: 'robuste' }], 'peu-maniable')).toBe(1); // value absent → 1
-    expect(navalTraitLevel([{ id: 'renforce', value: 2 }, { id: 'solide', value: 2 }], 'renforce')).toBe(2);
-    expect(navalTraitLevel([{ id: 'renforce', value: 2 }], 'solide')).toBe(0); // absent
-    expect(navalTraitLevel(undefined, 'peu-maniable')).toBe(0);
   });
 });
 
@@ -131,7 +124,7 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
   // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `rangeesDEquipage`).
   it('Robuste → +2 DR sur le SEUL type « Affaler les voiles », qui existe au catalogue', () => {
     expect(navalTestTypeDR([{ id: 'robuste' }], 'affaler')).toBe(2);
-    expect(findCrewTestTypeById('affaler')).toBeDefined();
+    expect(entreeDe('crewTestTypes', 'affaler', catalogueDuProcessus())).toBeDefined();
   });
   it('Robuste ne fuit sur AUCUN autre type de Test d’équipage', () => {
     for (const other of ['progression', 'progression-poursuite', 'manoeuvre', 'perception', 'orientation', 'batterie']) {
@@ -142,14 +135,14 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
 
 describe('Proue-idole de Stromfels (#221) — résout au catalogue, entrée maison sourcée MDG 51 (culte)', () => {
   it('id trouvable, type de Test d’équipage visé existant dans crew-test-types.json', () => {
-    const trait = findNavalTrait('proue-idole-de-stromfels');
+    const trait = entreeDe('navalTraits', 'proue-idole-de-stromfels', catalogueDuProcessus());
     expect(trait).toBeDefined();
     expect(trait!.kind).toBe('amelioration');
     expect(trait!.maison).toBeTruthy();
     const op = trait!.passive![0];
     const testTypeId = op.op === 'skillDRBonus' && op.crewTestType !== 'tous' ? op.crewTestType?.id : undefined;
     expect(testTypeId).toBe('progression-poursuite');
-    expect(findCrewTestTypeById(testTypeId!)).toBeDefined();
+    expect(entreeDe('crewTestTypes', testTypeId!, catalogueDuProcessus())).toBeDefined();
   });
 });
 
@@ -210,16 +203,16 @@ describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, ent
     expect(navalNavTestModLines(undefined)).toEqual([]);
   });
   it('une coque hors des cinq types de MSRC 39 conserve le barème de longueur', () => {
-    const bouteur = findNavalTrait('bouteur')!.install!;
-    const murs = findNavalTrait('murs-blindes')!.install!;
-    const coque = findVehicleById('cogue')!;
+    const bouteur = entreeDe('navalTraits', 'bouteur', catalogueDuProcessus())!.install!;
+    const murs = entreeDe('navalTraits', 'murs-blindes', catalogueDuProcessus())!.install!;
+    const coque = entreeDe('vehicles', 'cogue', catalogueDuProcessus())!;
     const gabarit = { id: coque.id, voies: coque.voies, ship: coque.ship! };
     expect(installCost(bouteur, gabarit)).toEqual({ gold: 120, enc: 95 });
     expect(installCost(murs, gabarit)).toEqual({ gold: 300, enc: 160 });
   });
 
   it('un type de bateau est unique dans chaque barème', () => {
-    const bouteur = versDisque(findNavalTrait('bouteur')!);
+    const bouteur = versDisque(entreeDe('navalTraits', 'bouteur', catalogueDuProcessus())!);
     const barque = { maxLengthM: 5, value: 8, vehicules: ['barque-fluviale'] };
     const esquif = { maxLengthM: 10, value: 30, vehicules: ['esquif'] };
     const barqueDejaCitee = { ...esquif, vehicules: ['barque-fluviale'] };
@@ -254,10 +247,10 @@ describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, ent
       ['grande-barge'],
     ];
     for (const [id, tarifs] of cases) {
-      const install = findNavalTrait(id)!.install!;
+      const install = entreeDe('navalTraits', id, catalogueDuProcessus())!.install!;
       tarifs.forEach(([gold, enc], i) => {
         for (const vehicleId of typesParTarif[i]) {
-          const coque = findVehicleById(vehicleId)!;
+          const coque = entreeDe('vehicles', vehicleId, catalogueDuProcessus())!;
           expect(installCost(install, { id: coque.id, voies: coque.voies, ship: coque.ship! }), `${id} sur ${vehicleId}`).toEqual({ gold, enc });
         }
       });
@@ -276,7 +269,7 @@ describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Am�
     'naval-traits.json': [amelioration('bordage-de-test', 'bordage-de-test'), amelioration('blindage-de-test', 'blindage-de-test'), amelioration('gouvernail-de-test')],
   });
   /** Coque portant les Améliorations `upgrades` (par instance, `hullNavalTraits`). */
-  const coque = (upgrades: { id: string }[]): Combatant => ({ id: 'h', upgrades }) as unknown as Combatant;
+  const coque = (upgrades: { id: string }[]): Combatant => combattantDeTest({ id: 'h', upgrades });
 
   it('Difficile (−20) → couverture moyenne (MSRC 39 l.107) ; Très Difficile (−30) → couverture totale (MSRC 39 l.83, MDG 56 l.170)', () => {
     expect(navalDeckCover([{ id: 'bordage-de-test' }], CAT)).toBe('moyenne');
@@ -308,7 +301,7 @@ describe('couvert de pont : la Pénalité de Couvert propre au type de coque (AA
     ],
   });
   /** La coque du type `type`, portant les Améliorations `upgrades`. */
-  const coque = (type: string, upgrades: { id: string }[] = []): Combatant => ({ id: 'h', creatureId: type, upgrades }) as unknown as Combatant;
+  const coque = (type: string, upgrades: { id: string }[] = []): Combatant => combattantDeTest({ id: 'h', creatureId: type, upgrades });
 
   it.each([
     ['coque-complexe', 'imparfaite'],
@@ -343,7 +336,7 @@ describe('navalMoveMult — Coque de course → 2×M, op moveScale (MSRC 39 l.27
 describe('Nouvelles Améliorations MSRC 39 — résolvent au catalogue + coût d’installation (canal EXISTANT)', () => {
   it.each(['coque-de-course', 'safran', 'plat-bord', 'allegement', 'greement-de-course', 'fourquines'])(
     '%s : entrée présente, kind amelioration, source MSRC, install chiffré', (id) => {
-      const e = findNavalTrait(id)!;
+      const e = entreeDe('navalTraits', id, catalogueDuProcessus())!;
       expect(e).toBeDefined();
       expect(e.kind).toBe('amelioration');
       expect(e.source?.book).toBe('mort-sur-le-reik-compagnon');
@@ -351,23 +344,23 @@ describe('Nouvelles Améliorations MSRC 39 — résolvent au catalogue + coût d
     });
   it('Coque de course : coût per:10m (MSRC « 220 CO pour 10 mètres ») — 20 m de coque → 440 CO, −100 Enc', () => {
     // per:'10m' → ×ceil(20/10)=2 (MSRC 39 l.23/25) ; bande unique (uniforme, aucun palier de longueur).
-    expect(installCost(findNavalTrait('coque-de-course')!.install!, 20)).toEqual({ gold: 440, enc: -100 });
+    expect(installCost(entreeDe('navalTraits', 'coque-de-course', catalogueDuProcessus())!.install!, 20)).toEqual({ gold: 440, enc: -100 });
   });
   it('Coque de course : l’Esquif est tarifé sur ses 10 m fluviaux (MSRC 39 l.23-25 ; MSRC 32 l.24)', () => {
-    const esquif = findVehicleById('esquif')!;
-    const install = findNavalTrait('coque-de-course')!.install!;
+    const esquif = entreeDe('vehicles', 'esquif', catalogueDuProcessus())!;
+    const install = entreeDe('navalTraits', 'coque-de-course', catalogueDuProcessus())!.install!;
     expect(esquif.ship?.longueurM).toBe(15);
     expect(installCost(install, { id: esquif.id, voies: esquif.voies, ship: esquif.ship! })).toEqual({ gold: 220, enc: -50 });
   });
 
   it('Fourquines : coût à l’unité (MSRC « 1 CO la pièce, +1 Enc ») — 3 pièces → 3 CO / 3 Enc', () => {
-    expect(installCost(findNavalTrait('fourquines')!.install!, 15, 3)).toEqual({ gold: 3, enc: 3 });
+    expect(installCost(entreeDe('navalTraits', 'fourquines', catalogueDuProcessus())!.install!, 15, 3)).toEqual({ gold: 3, enc: 3 });
   });
   it('Plat-bord : palier de LONGUEUR (grande barge ~30 m, bande ouverte au-delà de 20 m) → 45 CO / 60 Enc (MSRC 39 l.103/105)', () => {
-    expect(installCost(findNavalTrait('plat-bord')!.install!, 30)).toEqual({ gold: 45, enc: 60 });
+    expect(installCost(entreeDe('navalTraits', 'plat-bord', catalogueDuProcessus())!.install!, 30)).toEqual({ gold: 45, enc: 60 });
   });
   it('Allégement : ALLÈGE la coque — weightEnc NÉGATIF (grande barge → −80 Enc, MSRC 39 l.113)', () => {
-    expect(installCost(findNavalTrait('allegement')!.install!, 30)).toEqual({ gold: 250, enc: -80 });
+    expect(installCost(entreeDe('navalTraits', 'allegement', catalogueDuProcessus())!.install!, 30)).toEqual({ gold: 250, enc: -80 });
   });
 });
 
@@ -408,7 +401,7 @@ describe('navalTraitsDe — foyer UNIQUE de la concaténation type + instance', 
   it('les deux ADAPTATEURS rendent la MÊME liste pour le même couple, dans l’ordre type → instance', () => {
     const upgrades = [{ id: 'blindage-fer' }];
     const hull = { creatureId: 'barge-fluviale', upgrades } as unknown as Parameters<typeof hullNavalTraits>[0];
-    const attendu = [...findVehicleById('barge-fluviale')!.ship!.traits, ...upgrades];
+    const attendu = [...entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus())!.ship!.traits, ...upgrades];
     expect(hullNavalTraits(hull)).toEqual(attendu);
     expect(vesselNavalTraits({ vehicleId: 'barge-fluviale', upgrades })).toEqual(attendu);
     expect(navalTraitsDe('barge-fluviale', upgrades, undefined)).toEqual(attendu);

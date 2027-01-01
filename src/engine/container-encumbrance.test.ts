@@ -13,8 +13,9 @@ import { casesDeMain } from './items/lots';
 import { cannotWieldTwoHanded } from './trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant, ItemInstance } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
-const mk = (items: ItemInstance[]): Combatant => ({ items } as unknown as Combatant);
+const mk = (items: ItemInstance[]): Combatant => (combattantDeTest({ items }));
 const item = (o: Partial<ItemInstance>): ItemInstance =>
   ({ uid: o.uid ?? 'x', name: o.label ?? 'Objet', kind: 'misc', qualities: [], enc: 0, equipped: false, ...o } as unknown as ItemInstance);
 
@@ -135,6 +136,14 @@ describe('defaultContainerFor — rangement par défaut d’un objet acquis (#20
     const besace = item({ uid: 'besace', enc: 1, container: { capacity: 2 } }); // objet lui-même un contenant
     const c = mk([sac, besace]);
     expect(defaultContainerFor(c, besace)).toBeNull();
+  });
+
+  it('un objet d’Encombrement nul, ou à place libre égale, va au plus grand contenant : les bandages au sac, pas dans la bourse', () => {
+    const bourse = item({ uid: 'bourse', enc: 0, container: { capacity: 1 } });
+    const besace = item({ uid: 'besace', enc: 1, container: { capacity: 2 } });
+    const dedans = item({ uid: 'd', enc: 1, inside: 'besace' });
+    const c = mk([bourse, besace, dedans]);
+    expect([0, 1].map((enc) => defaultContainerFor(c, item({ uid: 'n', enc })))).toEqual(['besace', 'besace']);
   });
 
   it('départage déterministe à égalité : le PREMIER contenant rencontré (ordre de c.items)', () => {

@@ -2,7 +2,8 @@
 // (tsconfig.json, `include: scripts`) : une directive `@ts-expect-error` qui ne couvre plus
 // d'erreur rougit le typecheck. Vitest ne le joue pas (vite.config.ts, `test.include`) ;
 // la levée à l'exécution se teste dans `gitPorte.test.mjs`.
-import { depotDe, fetchOrigin, pousser, racineDe } from './gitPorte.mjs';
+import { depotDe, racineDe } from './gitPorte.mjs';
+import { fetchOrigin, pousser } from './git/ecriture.mjs';
 
 racineDe(depotDe('/x'));
 // @ts-expect-error — un littéral `{ cwd }` n'a pas la marque `MARQUE_DEPOT` : seul `depotDe` construit un dépôt.

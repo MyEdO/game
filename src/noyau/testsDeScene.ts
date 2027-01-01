@@ -3,32 +3,24 @@ import { itemCapability } from '../engine/capabilities';
 import { elanAuPlafond, gainDeLaCompetence } from '../engine/skillCombatApps';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { direLElan } from '../engine/elan';
+import type { EffectSource } from '../engine/types';
 import { objetTenu } from '../engine/items/gabarit';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { runFlow } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
-import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
-import { touchActors } from './combatOrParty';
-import { evDuGeste, journaliser, prolonger } from './combatLog';
+import { jouerLIssueChoisie, jouerLIssueDuTest } from './declenchement';
+import { montrerLEchec, touchActors } from './combatOrParty';
+import { evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
-import {
-  bandeDuTestEtendu,
-  buildBand,
-  idDansLaSequence,
-  openSequence,
-  participantsDuJet,
-  rangeeDuRoundSuivant,
-  rangeeSurLaVoie,
-  rangeesAVoies,
-  libelleDuTeste,
-  rangeesDuTestEtendu,
-  type BandRowsSpec,
-} from './rollSeam';
+import { bandeDuTestEtendu, participantsDuJet, rangeeDuRoundSuivant, rangeesAVoies, rangeesDuTestEtendu } from './jetDeGroupe';
+import { buildBand, rangeeSurLaVoie, type BandRowsSpec } from './bandes';
+import { idDansLaSequence, openSequence, libelleDuTeste } from './rollSeam';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -36,8 +28,9 @@ import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { estJete } from '../engine/tests';
 import { entrepris } from './gardesDuTest';
 import { t } from '../i18n';
+import { poserLaCourante } from './jetDeLEtape';
 import { jouerLesClotures } from './effets/suites';
-import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
+import { porteurDuJetDeGroupe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
@@ -45,13 +38,11 @@ import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { flowFromEffects } from './monde/flow';
-import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
-import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants, avecLaTestee } from '../engine/brancheDuTest';
+import { reprendreTestSubi } from './combat/testsSubis';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
@@ -70,6 +61,7 @@ import { testeDeLaCle } from '../engine/skills';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
 import { recapDe } from './recapLine';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { avecLaTestee, avecLesParticipants } from '../engine/brancheDuTest';
 
 /** Le genre d'étape d'un Round de Test étendu, et d'un Round à enfoncer une porte. */
 const TEST_ETENDU = 'testEtendu';
@@ -185,18 +177,17 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche que sa chute substitue à la sienne,
- *  `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+/** Ce qu'une réussite ou un échec d'Escalade fait, en combat, du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche
+ *  que sa chute substitue à la sienne, `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
   const grimpeur = actorIn(etat, actorId);
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([chute]);
+    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([{ type: 'fall', target: 'heros', heroId: actorId, ...chute }]);
   }
-  if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
-  else if (grimpeur) {
+  if (grimpeur) {
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
   }
@@ -205,6 +196,9 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
 
 /** Les genres d'étape que ce module applique (table `appliers`). */
 export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU, ENFONCER_LA_PORTE] as const;
+
+/** L'Action qui assure son avantage, que nomment son geste et l'élan qu'elle donne. */
+const AVANTAGE: EffectSource = { kind: 'action', id: 'avantage' };
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -228,12 +222,13 @@ export const TABLES = {
       const battle = gain ? get().battle : null;
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
-        if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
+        const gagne = c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue) ? campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu') : null;
         const b = markActed(get, set);
-        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
+        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: AVANTAGE }), ...evLines(direLElan(c, gagne, AVANTAGE), 'detail', c.id)]) : b.log } });
       }
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
+      if (!issue.reussi && !test.subi) montrerLEchec(get(), hero.id);
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
       else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };
@@ -283,7 +278,7 @@ export const TABLES = {
       }
       get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
       if (reste && porte.rounds === 1) return;
-      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, B: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
       if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);

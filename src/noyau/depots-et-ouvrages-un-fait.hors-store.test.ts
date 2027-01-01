@@ -6,6 +6,7 @@
  * LDB 23 l.74, l.162-170, l.189 ; CRB 048 l.59, l.64
  */
 import { describe, it, expect } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -24,6 +25,7 @@ import { avanceEtapeCascade, draineCascade, tomberLesDes } from './cascade.testk
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { sourceDeRangee } from '../engine/types';
 
 /** Une carrière de fixture d'un Niveau, au Statut Bronze 2, une Activité de Revenus et une d'Artisanat de fixture, et
  *  l'ouvrage de fixture qu'elle fabrique. */
@@ -46,7 +48,7 @@ const AJOUTS = {
     flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'revenus', pct: 100 } }, echec: { kind: 'effet', effet: { type: 'revenus', pct: 50 } } },
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
+    resolution: resolution({ skill: { id: 'metier' }, difficulty: 'intermediaire' }), ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -174,7 +176,7 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
   it('Revenus sous +10 % d’une rangée d’intermède : la rangée désignée sous la règle, puis l’argent majoré, différé', () => {
     const gain = (avecLaRangee: boolean) => {
       const { banc, h } = interlude();
-      if (avecLaRangee) jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 10 }, [h.id], { source: FASTE });
+      if (avecLaRangee) jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 10 }, [h.id], { source: sourceDeRangee(FASTE) });
       const avant = banc.getState().interlude!.perHero[h.id].revenueBrass;
       pratiquer(banc.getState, h.id, REVENUS);
       banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));

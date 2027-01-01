@@ -85,7 +85,7 @@ export const scenario: TestScenario = {
       label: 'Carte de la taverne',
       places: [
         { id: 'quartier-de-la-taverne', label: 'Quartier du marché', pos: { x: 30, y: 50 }, scene: { id: SCENE } },
-        // Le marché dont parlent les clients. MSRC 40 l.176
+        // Le marché dont parlent les clients. MSRC 40 l.174
         { id: 'bourg-voisin', label: 'Bourg voisin', pos: { x: 70, y: 50 }, scene: { id: BOURG }, taille: 2, richesse: 3, market: { produits: ['commerce-terre'] } },
       ],
       routes: [],

@@ -2,8 +2,10 @@
 /** Les onglets Équipement et Magie de l'atelier : possessions par Catégorie à leur nombre, objet libre, bourse
  *  saisie ou tirée par le noyau, Domaine et Dieu, réserves de sorts. Chaque geste écrit l'entité, et l'encadré montre la
  *  fiche que le noyau rend pour elle. MyEdO/game#5816 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
+import { levelsForCareer } from '../../../src/data/schemas/catalogue/porteurs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, newDraft, type SceneEntity } from '../../../src/noyau';
+import { entreeDe, especesOffertes, newDraft, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
 import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { faitsDuCodex } from '../listes';

@@ -1,4 +1,4 @@
-import type { ChapitreParse } from '../../../src/data/schemas/source/decoupe.ts';
+import type { ChapitreParse } from '../../../src/data/schemas/source/decoupe/bloc.ts';
 
 export interface ProgressionMark {
   /** En-tête imprimé de la colonne marquée. */

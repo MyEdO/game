@@ -3,7 +3,7 @@ import {
   Mesh, MeshDepthMaterial, OrthographicCamera, type PerspectiveCamera, type Scene, ShaderMaterial,
   UnsignedIntType, Vector2, Vector3, type WebGLRenderer, WebGLRenderTarget,
 } from 'three';
-import { meteoSurLesBandes } from '../../src/noyau/index';
+import { chuteDuCiel, type ChuteDuCiel } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
 
 const LARGEUR_M = 80;
@@ -130,17 +130,16 @@ function nappe(scene: Scene, rendu: WebGLRenderer, ensemble: Group, atmosphere: 
   scene.add(gouttes);
   return {
     gouttes, perimerLesAbris: abris.perimer,
-    actualiser(camera: PerspectiveCamera, pluie: NonNullable<ReturnType<typeof meteoSurLesBandes>['pluie']>) {
-      const bande = pluie.averses[0];
+    actualiser(camera: PerspectiveCamera, chute: ChuteDuCiel) {
       abris.actualiser(camera.position);
       atmosphere.toit.value = abris.profondeur;
       atmosphere.profondeurAbri.value = abris.hauteur;
-      geometrie.instanceCount = bande.nombre;
-      uniformes.plafond.value = bande.centre[1];
-      uniformes.vitesse.value.copy(pluie.sens).multiplyScalar(pluie.vitesseMs);
-      uniformes.taille.value.set(pluie.largeurM, pluie.traineeM);
-      uniformes.teinte.value.set(pluie.couleur);
-      uniformes.opacite.value = pluie.opacite;
+      geometrie.instanceCount = chute.nombre;
+      uniformes.plafond.value = chute.plafondM;
+      uniformes.vitesse.value.copy(chute.sens).multiplyScalar(chute.vitesseMs);
+      uniformes.taille.value.set(chute.largeurM, chute.traineeM);
+      uniformes.teinte.value.set(chute.couleur);
+      uniformes.opacite.value = chute.opacite;
       gouttes.visible = true;
     },
     demonter() {
@@ -159,20 +158,20 @@ export function precipitations(scene: Scene, rendu: WebGLRenderer, ensemble: Gro
   }
   let active: ReturnType<typeof nappe> | undefined;
   let definition: NonNullable<InstantDuCiel['fx']['temps']>['precip'];
-  let pluie: ReturnType<typeof meteoSurLesBandes>['pluie'] = null;
+  let chute: ChuteDuCiel | null = null;
   return {
     actualiser(camera: PerspectiveCamera, { fx }: InstantDuCiel) {
       desactiverLesAbris();
       if (definition !== fx.temps?.precip) {
         definition = fx.temps?.precip;
-        pluie = meteoSurLesBandes(fx, [{ x0: 0, x1: 0, y: 0 }], LARGEUR_M, { groundM: 0, topGroundM: 0 }, 'immersion').pluie;
+        chute = chuteDuCiel(fx, LARGEUR_M * LARGEUR_M);
       }
-      if (!pluie?.averses.length || camera.projectionMatrix.elements[15] === 1) {
+      if (!chute?.nombre || camera.projectionMatrix.elements[15] === 1) {
         if (active) active.gouttes.visible = false;
         return;
       }
       active ??= nappe(scene, rendu, ensemble, atmosphere);
-      active.actualiser(camera, pluie);
+      active.actualiser(camera, chute);
     },
     perimerLesAbris() { active?.perimerLesAbris(); },
     demonter() { desactiverLesAbris(); active?.demonter(); active = undefined; },

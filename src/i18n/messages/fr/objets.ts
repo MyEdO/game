@@ -1,7 +1,7 @@
 import type { TextesDe } from './domaines';
 
 export const objets = {
-  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 40 l.124 ; MDG 81 l.29.
+  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 40 l.122 ; MDG 81 l.29.
   'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
   'prix.vente': '{name} marchande le prix de vente : {variation} %.',
   'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
@@ -46,7 +46,7 @@ export const objets = {
   'mf.rechercheActive': 'Recherche active',
   'mf.fourchetteDEstimation': '{min} – {max}',
   'mf.ecartDeTaille': 'Version à la Taille de son destinataire : {label}',
-  // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 40 l.93.
+  // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 40 l.91.
   'lm.evaluationDuVin': '{name} — Évaluation du {offre} : qualité jugée « {qualite} ».',
   'lm.evaluer': 'Évaluer {offre}',
   'lm.rumeurCommerciale': 'Rumeur commerciale',
@@ -72,6 +72,7 @@ export const objets = {
   'mf.achatDuJour': 'Achat du jour au-dessus du Statut',
   'mf.inspection': 'Le marchand inspecte l’objet',
   'bourse.partage': 'Partage du gain',
+  'bourse.prime': 'Prime',
   'bourse.source.present': 'Un présent',
   'bourse.source.debauchage': 'Un chef débauché',
   'bourse.source.accord': 'Un accord conclu',
@@ -152,7 +153,7 @@ export const objets = {
   'cargo.de.competence': 'Marchandage du marchand',
   'cargo.de.competenceAuRang': 'Marchandage du marchand, dé {n}',
   'cargo.de.opposition': 'Jet de Marchandage : {qui}',
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 58 l.11/13). Le
   // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
   'money.gold': "{n} couronne{s} d'or",
   'money.silver': "{n} pistole{s} d'argent",

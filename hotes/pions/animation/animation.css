@@ -1,0 +1,5 @@
+/* La page d'essai du studio d'animation (`../animation.ts`) : les essais au choix, collés en haut de la planche en scène. */
+#animation > .gs-planche > header { display: contents; }
+#animation [data-essais] { position: sticky; top: 0; z-index: 1; background: var(--gs-nuit); }
+#animation [data-essais] > .gs-onglets { flex-wrap: wrap; }
+.acteur canvas { max-width: 100%; }

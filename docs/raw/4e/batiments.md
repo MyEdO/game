@@ -94,9 +94,14 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 | Orphelinat | Refuge de l'Hiver, Middenheim | géré par le culte d'Ulric |
 | Hospice | Shallya, Middenheim | deux étages en pierre ; aide aux femmes pauvres, crèche |
 | Fontaine | place de la Miséricorde, Middenheim | un puits dédié à Shallya |
+| Temple de Sigmar | Wallen, près d'Auerswald | en forme de marteau ; murs hauts et épais, premier repli du village attaqué |
 | Égouts | Middenheim | un noyau d'égouts principaux, des embranchements plus petits, sous toute la cité |
 | Moulin | Wittgendorf | moulin à vent, la farine cachée à la cave |
 | Batterie de canons | château, route de Grissenwald | des canons entre les créneaux, au sommet des remparts |
+
+> « Comme de nombreux temples sigmarites, le bâtiment a plus ou moins la forme d'un marteau » — `BDR 09 l.13`
+
+> « Ses murs sont hauts et épais, faisant du bâtiment un sanctuaire tant spirituel que physique, et le premier point de repli en cas d'attaque sur le village. » — `BDR 09 l.15`
 
 > « De hautes cheminées crachent des fumées âcres et multicolores, et un système de tuyauterie détourne l'eau du Reik pour refroidir les fourneaux et alimenter les roues hydrauliques. » — `ACE 55 l.95`
 
@@ -130,6 +135,7 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 - `MCLB 24 l.97-99` — l'hospice de Shallya
 - `MCLB 26 l.91` — le puits de la place de la Miséricorde
 - `MCLB 31 l.17-19` — les égouts de Middenheim
+- `BDR 09 l.13-15` — le temple de Sigmar de Wallen
 - `MSR 54 l.219-221` — le moulin de Wittgendorf
 - `MSR 20 l.11` — les canons du château
 

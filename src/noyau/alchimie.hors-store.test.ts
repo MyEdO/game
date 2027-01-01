@@ -2,6 +2,7 @@
  * L'alchimie en interlude (MyEdO/game#7701) : l'alchimiste choisit son produit, le réussit, le reçoit et le vend ; la Haute
  * Alchimie demande Seconde vue, la substance ordinaire puis ses DR. VDM 21 l.13-123
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -12,7 +13,6 @@ import { cleDuTravail } from '../engine/repair';
 import { orderCatalog } from '../engine/activities';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setDesFixes } from '../engine/fixedDie';

@@ -24,8 +24,9 @@ import { createHero } from '../../../src/engine/character';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
-import { findEffectTableById } from '../../../src/data';
-import { testScene } from '../../../src/scenes/test-fixture';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { findEffectTableById } from '../../../src/data/schemas/catalogue/effectTables';
+import { testScene } from '../../../src/scenes/scene.testkit';
 import { contenu, ubersreik } from '../contenu';
 
 const REPAIRE = lieuDeTest('marchands');
@@ -66,7 +67,7 @@ function appeler(banc: Banc) {
 }
 /** Le chef défend son territoire : deux gros bras de moins. DSLF 060 l.49 */
 function defendreSonTerritoire(banc: Banc): void {
-  const rangee = findEffectTableById('evenements-criminels').entries.find((r) => r.id === 'crime-territoire-convoite')!;
+  const rangee = findEffectTableById('evenements-criminels', catalogueDuProcessus()).entries.find((r) => r.id === 'crime-territoire-convoite')!;
   jouerLaRangee(banc.getState, banc.setState, rangee, [lui(banc)], { referent: lui(banc).id });
   draineCascade(banc.getState, 50, poseSansEffet, () => 'oui');
 }

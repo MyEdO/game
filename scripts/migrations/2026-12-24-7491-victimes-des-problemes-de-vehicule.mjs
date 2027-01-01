@@ -1,7 +1,7 @@
 /**
  * Migration #7491 — une rangée de Problème de véhicule dit ses victimes : `occupantOps` devient
  * `victimes: [{ crewTarget: { occupants: 'tous' }, ops }]`, la forme du coup d'un Critique de coque (`shipCrewHit`,
- * `src/data/schemas/grammaire/mecanique.ts`). EDOC 044 l.93, l.105.
+ * `src/data/schemas/grammaire/`). EDOC 044 l.93, l.105.
  *
  * ENTRÉES :
  *   - `src/data/problemes-vehicule.json`  (SEUL écrit)

@@ -1,3 +1,5 @@
+import { equipementManquant } from '../../../../src/noyau/monde/planDuNiveau';
+import { casesDuNiveau } from '../../../../src/engine/casesDeCarriere';
 import { describe, expect, it } from 'vitest';
 import {
   acheter,
@@ -8,7 +10,6 @@ import {
   competencesMontrees,
   objetDuHameau,
   offresDeCarriere,
-  prixDuPas,
   recrue,
   refusDeLObjet,
   selectionDuRoguelite,
@@ -17,9 +18,9 @@ import {
   type PartieDuRoguelite,
   type Heros,
 } from './index';
+import { prixDuPas } from './carrieres.testkit';
 import { partieNeuve } from './salles.testkit';
 import {
-  equipementManquant,
   planDuNiveau,
   porterAuNiveau,
   prixDuSort,
@@ -29,7 +30,7 @@ import {
 } from '../noyau';
 import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
-import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
+import { buildAdvancementView, HORS_COMBAT, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, JEU_4E, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { sourceDeLaGraine } from '../noyau';

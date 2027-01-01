@@ -6,7 +6,7 @@ import { accueilDeLArrivee, clockLabel, libelleDeDistance, type Catalogue, type 
 import { t } from '../i18n';
 import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, ligne } from './elements';
-import type { Projection } from './projection';
+import type { Projection } from './formesDeLaProjection';
 
 /** Les zones de l'arrivée que raconte `p` ; `null` hors de ce récit. */
 export function zonesDeLArrivee(etat: Jeu & { readonly catalogue?: Catalogue }, { recit }: Projection): Pick<ZonesDeLEcran, 'exploration.lieu' | 'escale.services' | 'escale.departs'> | null {

@@ -4,8 +4,8 @@
  * traits/qualités).
  */
 import { document } from '../../grammaire/document';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { refuserLesDes } from '../../grammaire/mecanique/valeursDOp';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'sea-shanties.json';
 export const famille = 'entite';
@@ -14,8 +14,8 @@ const doc = document(
   'sea-shanties',
   famille,
   {
-    crewOps: executeesDe().optional(),
-    captainOps: executeesDe().optional(),
+    crewOps: opsExecutees().optional(),
+    captainOps: opsExecutees().optional(),
   },
   {
     crewOps: { label: 'Effets sur l’équipage', hint: 'Effets mécaniques appliqués à l’équipage tant que la chanson est entonnée' },

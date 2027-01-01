@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { t } from '../../../src/i18n';
-import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { lire, livrer, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
@@ -40,7 +40,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
   };
   const etats = (j: Joueur) => j.sieges().filter((s) => s.length === 3).map((s) => s[2]);
 
-  it('l’hôte anéanti en semaine 1 lit sa fin et tient le monde ; ses deux invités jouent encore leur semaine, puis chacun lit la sienne, l’un vainqueur', async () => {
+  it('l’hôte anéanti dans sa semaine lit sa fin et tient le monde ; ses deux invités jouent encore la leur, puis chacun lit sa fin, l’un vainqueur', async () => {
     const relais = relaisFactice(lire);
     const marc = joueur(relais, 'Marc', 0), anna = joueur(relais, 'Anna', 1), carl = joueur(relais, 'Carl', 2);
     await marc.heberger();
@@ -56,19 +56,16 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
       await j.clic('[data-geste="commencer"]:enabled');
     }
     await marc.presser(t('ecran.fondation.entrer'));
-    const invites = [anna, carl];
-    for (const j of invites) await j.ordonner();
-    aneantir(monde(), MORDHEIM);
+    aneantirLeGroupe(monde());
     await lireSaFin(PERDUE, marc, anna, carl);
-    for (const j of invites) await j.mener();
-    expect(invites.map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chaque invité').toEqual([true, true]);
-    expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 2 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
+    expect([anna, carl].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 1 chez chaque invité').toEqual([true, true]);
+    expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 1 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
     expect(marc.tous('.gs-table > footer button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
-    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait.
-    neGarderQue(monde(), { factions: [MORDHEIM, SIGMAR, ESHIN], ...IA_EN_LIGNE });
+    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait ; la bande que l’IA relève à la place de celle de Marc l’y attaquerait.
+    neGarderQue(monde(), { factions: [SIGMAR, ESHIN], ...IA_EN_LIGNE });
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
       return { tenants: Object.fromEntries(s.worldMap!.places.flatMap((p) => (p.id === IA_EN_LIGNE.garde || s.compagnies.some((c) => c.faction !== SIGMAR && c.position?.lieu === p.id) ? [] : [[p.id, tenant]]))), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
@@ -81,7 +78,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     }
   }, 300_000);
 
-  it('un invité anéanti dans sa semaine lit sa fin dès qu’il la rend, puis l’hôte reprend la sienne ; un autre soir il rouvre la campagne sans bande, tient le monde, et l’autre y joue sa semaine', async () => {
+  it('un invité anéanti dans sa semaine lit sa fin dès qu’il la rend, puis l’hôte reprend la sienne ; un autre soir il rouvre la campagne sans bande, tient le monde, et l’autre y retrouve la sienne', async () => {
     const { marc, anna, membresDeMarc } = await enCite();
     aneantirLeGroupe(recue());
     await lireSaFin(PERDUE, anna, marc);
@@ -103,9 +100,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     await lui.repondre('salon');
     await lui.rejoindre();
     await lui.choisir(MORDHEIM);
-    await lui.ordonner();
     await lui.mener();
-    expect([lui.$(AUX_ORDRES) !== null, elle.titre()], 'la semaine 3 de Marc').toEqual([true, t('ecran.table.semaine', { n: 3 })]);
+    expect([lui.$(AUX_ORDRES) !== null, etats(elle)], 'la semaine 2 de Marc').toEqual([true, [t('ecran.table.fini'), t('ecran.table.joue')]]);
     for (const nom of membresDeMarc) expect(elle.dit(), `Anna lit ${nom}`).not.toContain(nom);
     expect(nomDe(MORDHEIM)).toBe(elle.sieges()[1][1]);
   }, 300_000);

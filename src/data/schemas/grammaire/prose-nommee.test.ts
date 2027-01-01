@@ -16,7 +16,8 @@ import {
 } from './campagne';
 import { origineSchema } from '../defs-scenes/origine';
 import { sousTitreDOrigineSchema, varianteDOrigineSchema } from './origine';
-import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
+import { massBattleSpecSchema, grantFavorSchema, journalSchema } from '../defs-scenes/variantesDEffet';
+import { setObjectiveSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { landMarketProfileSchema, mapPlaceSchema, placeServiceSchema } from '../defs-scenes/worldmap';
 import { refusDAccesSchema } from './acces';

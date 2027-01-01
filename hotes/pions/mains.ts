@@ -1,5 +1,5 @@
 /** Les mains des figurines, chacune au repère de sa main : le poing serré, la main ouverte, celle qui pince, et leurs os. */
-import type { piecesDessineesPortees } from '../../src/hote/projection';
+import type { piecesDessineesPortees } from '../../src/hote/figurinesEnVue';
 import { ENCRE, p } from './trace';
 
 /** Ce que prend une main libre de l'objet qu'elle tient. */
@@ -26,12 +26,12 @@ export const griffes = (d: string) => p(d, '#d9cfae', `stroke="${ENCRE}" stroke-
 export const GRIFFES_TENDUES = griffes('M4.4,-2.2Q6.8,-2.4 8,-.9Q6.2,-1.2 4.6,-.8ZM5,-.5Q7.4,-.4 8.4,1.2Q6.8,.6 5,.8ZM4.2,1Q6.6,1.4 7.2,2.9Q5.8,2.2 4,2.4Z');
 export const GRIFFES_REPLIEES = griffes('M3.3,-3.6Q5.2,-3.7 5.8,-2.4Q4.6,-2.7 3.5,-2.6ZM3.8,-1.7Q5.7,-1.7 6.2,-.4Q5,-.8 3.9,-.7ZM3.8,.3Q5.6,.4 6,1.7Q4.9,1.2 3.8,1.3ZM3.4,2.2Q5,2.4 5.3,3.6Q4.3,3.2 3.3,3.2Z');
 
-/** Une main ouverte, au repère de la main, le poignet à gauche et le pouce en haut. */
+/** Une main ouverte vue de dos, au repère de la main, le poignet à gauche et le pouce en haut, derrière elle ; ses plis : ses doigts et leurs jointures. */
 export const MAIN_VIDE = {
   paume: 'M-4.4,-1.8C-2.9,-2 -1.4,-2.8 .3,-2.9L3.7,-2.8C5,-2.7 5.1,-1.4 4.2,-1.3C6,-1.3 6.2,.1 4.9,.2C6,.4 5.7,1.6 4.5,1.6C4.9,1.9 4.6,2.9 3.3,2.9L.2,2.9C-1.4,2.8 -2.9,2 -4.4,1.8Z',
   ombre: 'M-4.4,.9L4.9,.2C6,.4 5.7,1.6 4.5,1.6C4.9,1.9 4.6,2.9 3.3,2.9L.2,2.9C-1.4,2.8 -2.9,2 -4.4,1.8Z',
-  plis: 'M4.2,-1.3L1.3,-1.4M4.9,.2L1.2,.1M4.5,1.6L1.4,1.6',
-  pouce: 'M-3,-1.9C-2.2,-3.2 -.8,-4.3 .9,-4.6C2.5,-4.8 3,-3.5 1.8,-3.1C.8,-2.8 .3,-2 -.6,-1.1',
+  plis: 'M4.2,-1.3L2.2,-1.4M4.9,.2L2.2,.1M4.5,1.6L2.2,1.6M1.1,-2.1Q1.6,-1.7 1.2,-1.2M.9,-.5Q1.4,-.1 1,.4M1,1Q1.4,1.4 1,1.9',
+  pouce: 'M-3.6,-1C-2.8,-2.6 -2,-3.7 -.6,-4.4C.9,-5.2 2.4,-4.7 2.2,-3.5C2.1,-2.7 1.2,-2.3 .4,-1.6Z',
 } as const;
 
 /** Les os d'une main sans chair, du poignet au bout des doigts : ouverte, au repère de `MAIN_VIDE` ; serrée sur un manche, au repère

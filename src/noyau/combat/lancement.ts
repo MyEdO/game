@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
-import { type Jeteur, issueAgregee } from '../../engine/tests';
+import type { Jeteur } from '../../engine/tests';
 import { garanti } from '../../lib/garanti';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -24,7 +24,8 @@ import { avecSesAcquis, sansSesAcquis } from '../../engine/suspension';
 import { jeterLAttaqueEnAttente, refusDuJetNul } from './resolution';
 import { controlsCombatant } from '../netOwnership';
 import { refuserGeste } from '../refusVisible';
-import { passerDevant, passerLEtapeCourante, pushStep } from '../cascade';
+import { passerDevant, passerLEtapeCourante } from '../piloteDeCascade';
+import { pushStep } from '../cascade';
 import { coupNonParti, poursuivreSansLeCoup } from './porterLeCoup';
 import { distanceDeLAttaque, tirImposeEnAttente } from './environnement';
 import { enfilerAuJournal, revealPurpose } from '../effets/journal';
@@ -38,41 +39,34 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { reglerLAttaque } from './attaqueEnCours';
 import { poseDeLaZone } from '../targetingHolder';
 import { incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import { finirLIncantation } from './jetDIncantation';
+import { desDuTestDus, finirLIncantation } from './jetDIncantation';
 import type { Pt } from '../monde/path';
 import {
   castRefused,
-  deplacerLesZones,
   domaineDe,
   formeDuLancer,
   optionDeDepart,
-  placedZoneValidAt,
-  placingZoneOf,
-  poseDuSort,
   refusSurLaCase,
-  visesDeLaPose,
-  detruireLesHordesVoisines,
-  voisinsDeLaZone,
   zonesDuLancer,
 } from './incantation';
+import { deplacerLesZones, placedZoneValidAt, placingZoneOf, poseDuSort, visesDeLaPose } from './poseDuSort';
+import { voisinsDeLaZone, detruireLesHordesVoisines } from './apresLeLancer';
 import type { PoseCouverte, PoseDeZone } from '../monde/zones';
 import { choixDuLanceur, drDeSurincantation, effectiveSpellOf, epreuveDue } from './surincantation';
 import { ancreDeLaZdE } from '../../engine/spellRange';
 import {
   type CastResult,
-  type MissileResult,
-  castAfterCrit,
-  castInfoIsPrayer,
-  entreeDIncantation,
-  lancementSansTest,
-  toucheParLIncantation,
-  evaluateMissile,
   niSansFocalisation,
   porteeDeLaVisee,
+  toucheParLIncantation,
 } from '../../engine/magic';
+import { type MissileResult, castAfterCrit, entreeDIncantation, evaluateMissile, lancementSansTest } from '../../engine/testDeMagie';
+import { castInfoIsPrayer } from '../../engine/canauxDeMagie';
+import { surincantationDueALaTempete } from './tempeteDuSort';
 import { agitApresSaPose, centreDirectDeLaZone, deDuSortDu, dureeDuLancer, pousserLeDeDuSort, sourceDuSort, toucheSansJet } from './lancer';
 import { echelleDe, echelleDuFait } from '../../geometry/grid';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { distanceEntre } from '../../engine/grid';
 import { castSightBlocked } from './deplacement';
 import type { CoupRetenu } from '../pendings/gels';
@@ -99,7 +93,7 @@ import { testDuContact } from '../../engine/sortDeContact';
 import { toucherLesCouverts } from './sortSurCible';
 import type { PendingMiscastStep } from '../pendings/incident';
 import { isInanimate } from '../../engine/structures';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
@@ -123,7 +117,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue, voileDuLieu(get(), attacker));
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.202 ; LDB 16 l.125, avant le jet
+  applyIncomingAdvantage(get, set, attacker, target, weapon); // LDB 14 l.202 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
   const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
   if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 85 l.30
@@ -191,8 +185,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const ancrage = ancreDeLaZdE(spell);
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
-  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
-  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti)) {
+  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163 ; VDM 85 l.103
+  if (desDuTestDus(set, get(), pc, caster) || epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti) || surincantationDueALaTempete(get(), pc, caster, spell)) {
     poser();
     get().jetValider('cascade');
     return;
@@ -322,7 +316,7 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
 
 /** Le résultat d'un Sort lancé sans jet au DR `sl`, son surplus compté du NI `ni` ; `localisation` : le dé d'un Projectile. LDB 46 l.104 ; LDB 47 l.17 */
 export const resultatGaranti = (sl: number, ni?: number, localisation = 0): CastResult =>
-  ({ ...lancementSansTest(localisation), sl: issueAgregee(sl, true).sl, ...(ni === undefined ? {} : { niRequired: ni }) });
+  ({ ...lancementSansTest(sl, localisation), ...(ni === undefined ? {} : { niRequired: ni }) });
 
 /** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.104 */
 function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: readonly Combatant[], spell: SortJoue, sl: number): EntreeDuJournal[] {

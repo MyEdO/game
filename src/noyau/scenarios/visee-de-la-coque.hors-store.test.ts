@@ -1,3 +1,4 @@
+import type { BattleState } from '../etatDeBataille';
 import { tirerEnPremier } from '../tirRapide.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -13,7 +14,6 @@ import { placeCombatant } from '../monde/spawn';
 import { heightAt, isWalkable, plancherPresent, tileAt, type Scene } from '../monde/scene';
 import { regardSurLaGrille } from '../monde/opacite';
 import { terrainDeCoque } from '../monde/terrain';
-import type { BattleState } from '../etat';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { advanceTurn } from '../combat/passageDuTour';
 import { attackEnv, distanceDeLAttaque } from '../combat/environnement';

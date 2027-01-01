@@ -17,7 +17,6 @@ import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
 import { aiDriven, intentAllowedFor } from './netOwnership';
 import { refusDuChoix } from './choixDeFenetre';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import type { Possession } from '../engine/possession';
 import { jetSurfaced } from './sieges';
 import { entrerDansLaSceneConstruite } from './lancementDeScenario';
@@ -31,6 +30,7 @@ import type { Scene } from './monde/scene';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { horsJournal } from './taverneAttablee.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PERIODE = 60;
 const PLAN = 'plan-tenue';

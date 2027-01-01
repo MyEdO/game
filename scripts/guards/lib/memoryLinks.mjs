@@ -47,7 +47,10 @@
 //
 // Module ESM pur — consommé par `scripts/guards/lib/memoryLinks.test.mjs`.
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { TRAVAIL, depotDe, enfantsDirects, imageDeHead, listerImage, racineDe } from './gitPorte.mjs';
+import { TRAVAIL } from './git/reperes.mjs';
+import { depotDe, racineDe } from './gitPorte.mjs';
+import { enfantsDirects, listerImage } from './git/images.mjs';
+import { imageDeHead } from './git/histoire.mjs';
 import { parUnitesDeCode, listerDossier } from './lister.mjs';
 import { extname, join } from 'node:path';
 import { sansBlocsDeCode } from './liensMarkdown.mjs';

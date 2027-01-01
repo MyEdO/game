@@ -3,11 +3,11 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import type { BattleState } from './etatDeBataille';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -15,7 +15,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 /** Un Sort de fixture qui téléporte de 4 m (2 cases à 2 m) sa cible, ou son lanceur. */
 const sortQuiTeleporte = (id: string, on: 'target' | 'caster', target: Sort['target']): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id, type: 'spells', label: id, famille: 'arcane', cn: 4,
   range: on === 'target' ? { kind: 'distance', value: 20, unite: 'm' } : { kind: 'self' },
   target, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,

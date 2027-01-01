@@ -3,9 +3,11 @@
  * `regles.json › passage`). Qui y tient, debout ou À Terre, et ce qu'y subit chaque occupant se lit de la seule donnée.
  * LSS 38 l.13-27
  */
-import { COND, conditionGating, hasCondition, isOutOfAction, poserLEtat } from '../../engine/conditions';
+import { conditionGating } from '../../engine/porteeDUnTest';
+import { hasCondition } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
 import { conditionLockCtx } from '../../engine/actorView';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -19,6 +21,7 @@ import { footprintN, footprintTiles, porteParLaScene } from './footprint';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import { tileAt, type Scene } from './scene';
 import { terrainEntree, tousLesTerrains } from './terrain';
+import { COND } from '../../engine/etatsNommes';
 
 interface PassageDeRegle { id: string; label: string; passage: Passage }
 

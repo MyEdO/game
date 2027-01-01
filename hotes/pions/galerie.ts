@@ -8,7 +8,7 @@ import { sectionsDeLaGalerie, type PionDeLaGalerie, type SectionDeLaGalerie } fr
 import { aDessiner, dessinerALApproche } from '../kit/aLApproche';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, legendeDeLaPlanche, plancheDeScene, sectionDeLaPlanche } from '../kit/plancheDeScene';
 import { buste, DEGRADES_DES_FIGURINES, empriseDeLaFigurine, figurine } from './figures';
-import { ECHELLE_DES_FIGURINES } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 
 /** Les échelles d'une figurine dans la galerie : sa taille sur le plateau, et le triple. */
 const ECHELLES = [ECHELLE_DES_FIGURINES, 3 * ECHELLE_DES_FIGURINES];

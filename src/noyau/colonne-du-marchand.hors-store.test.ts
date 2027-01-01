@@ -1,12 +1,12 @@
 /**
  * La colonne de Disponibilité d'un marchand se dérive du lieu où il se tient (#4277 lot C) : LDB 59 l.25-34 ;
- * MSRC 40 l.43-49.
+ * MSRC 40 l.41-47.
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { MapPlace, WorldMap } from './worldMap';
 import { validateScene } from './validateScene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -15,6 +15,7 @@ import { makeRNG } from '../engine/dice';
 import type { Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { auxDes } from '../engine/dice.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();

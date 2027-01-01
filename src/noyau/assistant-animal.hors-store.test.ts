@@ -1,28 +1,28 @@
 /**
  * #7465 — à 4 mètres au plus, chaque familier qui a le Talent Assistant animal soutient son maître lié sur les Tests que
  * nomme l'op `assistance`, Compétence sue ou non : un aidant du Soutien, nommé, retirable, sous le plafond, qui paie son
- * Action. ADE3 71 l.11 ; ADE3 70 l.27 ; LDB 12 l.189-198
+ * Action. ADE3 71 l.11 ; ADE3 70 l.25 ; LDB 12 l.189-198
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { createHero } from '../engine/character';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
 import { aidantsEligibles, assiste, soutienDe, type TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { categoryByKey } from './codex/registry';
 import { adjacentAuMeneur } from './effets/environnement';
 import { runFlow } from './effets/effets';
 import { touchActors } from './combatOrParty';
-import { fenetreDesParticipants } from './cascade';
+import { fenetreDesParticipants } from './piloteDeCascade';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { castSpell } from './combat/incantation';
 import { previewCast } from './combat/apercu';
@@ -30,11 +30,13 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { imposerLesD100 } from './battleRng.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
-import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
+import { openPartyTest, sourceDeLaGraine } from './rollSeam';
+import { participantsDuJet } from './jetDeGroupe';
 import { testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';

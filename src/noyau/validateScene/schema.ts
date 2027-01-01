@@ -13,7 +13,7 @@ import { cheminLisible, validerFormeVivante, type ElementDeLieu, type Faute, typ
 import { versionDeLaBibliotheque } from '../../data/versionDataset';
 import type { Scene } from '../monde/scene';
 import { memoByRefDeps } from '../monde/sceneMemo';
-import type { ProjectDoc, WorldMap } from '../worldMap';
+import type { WorldMap } from '../worldMap';
 import type { ArchitectureWarningRef, ProjetValide, Warning } from './avis';
 
 /** Le projet autour d'un objet validé : son narratif et sa carte, dont la racine du projet ouvre les portées. */
@@ -136,7 +136,7 @@ export function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap
 
 /** Retient, pour `fautesDeFormeDuProjet`, la preuve que `parseProject` vient de faire du document `doc` sous `cat` : son
  *  lancement ne le rejuge pas. MyEdO/game#5041 */
-export function retenirLaFormeProuvee({ scenes, worldMap, narratif }: Pick<ProjectDoc, 'scenes' | 'worldMap' | 'narratif'>, cat: Catalogue): void {
+export function retenirLaFormeProuvee({ scenes, worldMap, narratif }: ProjetAutour & { readonly scenes: readonly Scene[] }, cat: Catalogue): void {
   const retenir = (schema: z.ZodType, objet: object) => verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => null);
   if (worldMap) retenir(worldMapSchema, worldMap);
   if (narratif) retenir(narratifSchema, narratif);

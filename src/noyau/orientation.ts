@@ -9,7 +9,7 @@ import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { corpsDe, directionDesCorps, distanceAuSol, type Corps } from './monde/footprint';
 import { corpsQuiPorte } from './mount';
 import { seMontreParLeMonde } from './planDeNavire';

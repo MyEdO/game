@@ -25,7 +25,7 @@ import {
 import { specialSchema } from '../jeu-de-taverne';
 import { couchageDAubergeSchema } from '../hebergement';
 import { extendedTestSchema } from '../mecanique/opsRecursives';
-import { sujetAuChoixSchema, testAuChoixSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
+import { sujetAuChoixSchema, testAuChoixSchema, testCombinableSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
 
 /** La classe de produit `(fabrique, rôles, clés d'extra)`. */
 const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly string[] = []): ClasseDePose => ({ fabrique, roles, clesDExtra });
@@ -34,7 +34,7 @@ const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly
  * TABLE des poses de concept de la grammaire (#3012) : id → nœud ou classe de produit. Source
  * unique de `IdConceptPose`. Seuls les nœuds qu'un def atteint y sont posés (`posesPerdues`).
  */
-const POSES_DE_GRAMMAIRE = {
+export const POSES_DE_GRAMMAIRE = {
   'palette-d-objet': surchargePaletteSchema,
   monnaie: moneySchema,
   'monnaie-partielle': moneyPartialSchema,
@@ -84,6 +84,7 @@ const POSES_DE_GRAMMAIRE = {
   'test-etendu': extendedTestSchema,
   'test-de-reperage': testDeReperageSchema,
   'test-au-choix': testAuChoixSchema,
+  'test-combinable': testCombinableSchema,
   'sujet-au-choix': sujetAuChoixSchema,
   'test-fixe-d-equipage': testFixeDEquipageSchema,
 };

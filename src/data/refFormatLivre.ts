@@ -1,9 +1,6 @@
-import type { QualityInstance } from '../engine/types';
-import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   caracDuSigle,
   emplacementsDesPiecesDuCatalogue,
-  qualityIdByLabel,
   skillIdByLabel,
   specDeRefByLabel,
   specIdByLabel,
@@ -12,8 +9,6 @@ import {
 } from './index';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import {
-  parseQuality as lireQualite,
-  parseQualityInstance as lireInstanceDeQualite,
   parseSkillRef as lireCompetence,
   parseTalentRef as lireTalent,
   parseTraitInstance as lireInstanceDeTrait,
@@ -53,16 +48,4 @@ const lecturesDeTrait: LecturesDeTrait = {
 
 export function parseTraitInstance(text: string, cat: Catalogue): TraitPose {
   return lireInstanceDeTrait(text, lecturesDeTrait, cat);
-}
-
-function idDeQualiteSaisie(label: string, cat: Catalogue): string | undefined {
-  return qualityIdByLabel(label, cat);
-}
-
-export function parseQuality(raw: string, cat: Catalogue = catalogueDuProcessus()): { id: string; indice?: number } | null {
-  return lireQualite(raw, idDeQualiteSaisie, cat);
-}
-
-export function parseQualityInstance(raw: string, cat: Catalogue = catalogueDuProcessus()): QualityInstance | null {
-  return lireInstanceDeQualite(raw, idDeQualiteSaisie, cat);
 }

@@ -7,10 +7,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { garderLesFichesDesPnj } from '../combatPlacement';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { ficheDuPnjDeScene } from './sceneNpc';
 import { groupesDe } from '../../engine/groups';
 import { bibliothequeAvecLaConfrerie, CONFRERIE, GROUPE_DE_LA_CONFRERIE } from '../../engine/factionsDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /** Une scène où se tiennent le frère de la confrérie et un passant sans faction. */
 function cloitre(): Scene {

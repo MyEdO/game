@@ -56,7 +56,7 @@ import {
   type Catalogue,
   entreeDe,
 } from '../data/schemas/catalogue/catalogue';
-import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
+import { mutationById, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { mutationKindSchema, tablesDAttacheSchema, type TableDAttache } from '../data/schemas/grammaire/valeurs/enums';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -64,7 +64,9 @@ import { careerLabelFor, libelleDeSpecSource, refLabel } from '../data/schemas/c
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { accueilDuMonde, etapesDeLaFenetre, pushStep, type TableStepDef } from './cascade';
+import { accueilDuMonde, etapesDeLaFenetre } from './sequenceOuverte';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
 import { acteursEnJeu, autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -83,32 +85,24 @@ import { nomDe } from '../engine/nom';
 import { pushReveal } from './effets/journal';
 import { emitCombatEvent } from './combatEvents';
 import { libelleDeLEntite } from './codex/mots/noms';
-import { jouerLeGainDeCorruption } from './triggeredEffects';
+import { jouerLeGainDeCorruption } from './declenchement';
 import { checkPartyWiped } from './partyWipe';
 import { bandeDeFinDeCombat, bandesReunies, combatEndBands, combatEndRowMeta } from './combatEndBands';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { inversionsPassives } from '../engine/reverseToken';
-import {
-  choiceStep,
-  gardeDeDeuxJets,
-  jouerLaSequence,
-  monoStep,
-  plusHaut,
-  surfaceDesEtapes,
-  surfaceRow,
-  tableStep,
-  stepDetail,
-  stepPrecision,
-  worldStep,
-  type DeuxJets,
-  type TableSpec,
-} from './rollSeam';
+import { choiceStep, jouerLaSequence, monoStep } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, type DeuxJets, type TableSpec } from './etapesATable';
+import { surfaceDesEtapes, surfaceRow } from './surfaceDesJets';
+import { stepDetail, stepPrecision } from './libellesDeJet';
+import { worldStep } from './etapesSansTest';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
 import { pluriel, t } from '../i18n';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
+import { hashSeed } from '../engine/dice';
+import { mutationsDuPlan } from '../engine/gages';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { debiterLaChance } from './reserveCommune';
@@ -119,7 +113,7 @@ import { locationLabel } from '../engine/types';
 import { localisationTiree } from './tablesDeLocalisation';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
- *  `difficulty` quand la source en imprime une (ZI 44 l.59). SEULE construction du Test, pour tout producteur
+ *  `difficulty` quand la source en imprime une (ZI 44 l.57). SEULE construction du Test, pour tout producteur
  *  (scène, interlude, fin de combat, op `corruptionExposure`). */
 export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { nature: NatureDInfluence; test: TestNomme } {
   const test = testDeRegle('influences-corruptrices', nature, cat);
@@ -159,19 +153,20 @@ function jouerLaBande(get: Get, set: Set, etape: BuiltCascadeStep | undefined, s
 }
 
 /**
- * LES CROCHETS DE CORRUPTION d'`applyOps` (`OpsCtx.onCorruption`, `OpsCtx.onCorruptionExposure`) — SOURCE UNIQUE,
+ * LES CROCHETS DE CORRUPTION d'`applyOps` (`OpsCtx.onCorruption`, `OpsCtx.onCorruptionExposure`, `OpsCtx.onMutationAuChoix`) — SOURCE UNIQUE,
  * installée aux portes qui tiennent l'état (`effets/ops.applyLeafOps`, `effets/ops.ctxRepris`, le contexte
  * des effets déclenchés, les `applyOps` directs d'ops d'auteur). La cible arrive en argument, jamais capturée.
  *
  * L'exposition d'un porteur éligible ouvre son étape, qui tombe sur place sans siège qui l'attende.
  * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source ;
  * chacun n'a que son propre abri (`exposerSousAbri`).
- * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
+ * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.45
  */
-export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
+export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure' | 'onMutationAuChoix'>> {
   return {
     onCorruption: (cible, n, suite, sortie) => { gainCorruption(get, set, cible, n, suite, undefined, sortie); },
     onCorruptionExposure: (...exposition) => exposer(get, set, exposition),
+    onMutationAuChoix: (cible, ids) => offrirLaMutation(get, set, cible, ids),
   };
 }
 
@@ -262,12 +257,12 @@ function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, ...
 /** Joue le Test d'Exposition de `cible` à `due`, et dit son ouverture s'il attend son joueur. LDB 19 l.29 */
 function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined, sortie: Applique): void {
   if (!jouerLaBande(get, set, etapeDExposition(cible, due, nature, difficulty, domaine, get().catalogue), sortie)) return;
-  sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau }));
+  sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau, ...(due.origine === undefined ? {} : { origine: due.origine }) }));
 }
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
  *  `c`, ou les bêtes liées du héros `c` (`partageLaCorruption`), en combat comme hors combat, où qu'elles soient (distance
- *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.47 */
+ *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.45 */
 export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant[] {
   const cat = catalogueDu(s);
   return autresDuLien(s, c, (p) => partageLaCorruption(p, cat)).filter((lie) => recoitLaCorruption(lie, cat));
@@ -275,7 +270,7 @@ export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Co
 
 /** Compte l'Exposition de `cible` à `source` et rend les ids, parmi elle et ses `lies`, qui lui doivent un Test : à une même
  *  source au même instant (Round en combat, minute sinon), chacun en joue autant que l'a subie le plus exposé de son
- *  lien. ADE3 70 l.47 */
+ *  lien. ADE3 70 l.45 */
 function testsDusParLesLies(get: Get, set: Set, cible: Combatant, lies: readonly Combatant[], source: SourceDExposition): string[] {
   const { battle, gameTime, expositionsDesLies } = get();
   const moment = battle ? `round:${battle.round}` : `minute:${gameTime}`;
@@ -569,7 +564,7 @@ function natureFranchitLesLimites(hero: Combatant, kind: string, cat: Catalogue)
 
 /** Franchit-il ses Limites une fois la mutation `m` portée, sur une copie (ses `charMod` d'Endurance et de Force
  *  Mentale, lus en direct sur `mutations`, compris) ? LDB 19 l.87 */
-function mutationFranchitLesLimites(hero: Combatant, m: Mutation, cat: Catalogue): boolean {
+export function mutationFranchitLesLimites(hero: Combatant, m: Mutation, cat: Catalogue): boolean {
   return mutationLimitExceeded({ ...hero, mutations: [...(hero.mutations ?? []), m] }, cat);
 }
 
@@ -615,6 +610,21 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, suite: SuiteD
 /** Le genre du dé de la mutation à l'entrée d'un Niveau de carrière. EDOC 095 l.13 */
 export const MUTATION_DE_CARRIERE = 'mutationDeCarriere';
 
+/** Le genre du choix de cette mutation parmi celles que propose un plan de carrière. MyEdO/game#5215 */
+const CHOIX_DE_LA_MUTATION = 'choixDeLaMutation';
+
+/** Ouvre au siège de `hero` le choix d'une mutation parmi `ids`, celles qu'il porte ou qui franchissent ses Limites exceptées ; rien quand il n'en
+ *  reste aucune. MyEdO/game#5215 */
+function offrirLaMutation(get: Get, set: Set, hero: Combatant, ids: readonly Id<'mutation'>[]): void {
+  const { catalogue: cat } = get();
+  const offertes = ids.flatMap((id) => { const m = hero.mutations?.some((x) => x.id === id) ? undefined : mutationById(id, cat); return m && !mutationFranchitLesLimites(hero, m, cat) ? m : []; });
+  if (offertes.length) pushStep(set, (index) => choiceStep({
+    id: `${CHOIX_DE_LA_MUTATION}-${hero.id}-${index}`, kind: CHOIX_DE_LA_MUTATION, actorId: hero.id, icon: 'navigation/mutation', label: t('cor.choixDeLaMutation', { name: nomDe(hero) }),
+    options: offertes.map((m) => ({ key: m.id, label: dataLabel(m.label) })),
+    defaultChoice: offertes[hashSeed(`${CHOIX_DE_LA_MUTATION}-${hero.id}-${index}`) % offertes.length].id,
+  }), mutationPurpose(get));
+}
+
 /** La mutation que déclare une carrière à l'entrée de chacun de ses Niveaux (`CareerData.mutationALEntreeDeNiveau`). */
 export type MutationDEntreeDeNiveau = NonNullable<CareerData['mutationALEntreeDeNiveau']>;
 
@@ -645,7 +655,7 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   if (get().battle) get().ecrireAuJournal([...lines]);
   emitCombatEvent('onMutation', { get, set, battle: get().battle, self: hero, sink: (entree) => lines.push(entree), triggerCtx: { cause } });
 
-  // LDB 19 l.87-89 ; ADE3 70 l.47
+  // LDB 19 l.87-89 ; ADE3 70 l.45
   const bete = possessionEnJeu(get(), hero.id);
   if (mutationLimitExceeded(hero, cat) && (bete || placeDuHeros(get(), hero.id))) {
     hero.damned = true;
@@ -687,7 +697,7 @@ export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined,
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable', 'mutationCible', MUTATION_DE_CARRIERE, PARADE_DE_LA_CORRUPTION, EXPOSITION_A_LA_CORRUPTION, SEUIL_DE_CORRUPTION, RENIER_LA_MUTATION] as const;
+export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable', 'mutationCible', MUTATION_DE_CARRIERE, CHOIX_DE_LA_MUTATION, PARADE_DE_LA_CORRUPTION, EXPOSITION_A_LA_CORRUPTION, SEUIL_DE_CORRUPTION, RENIER_LA_MUTATION] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -753,12 +763,18 @@ export const TABLES = {
       if (step.result.success) return { applique: [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' })] };
       return { applique: recevoirLaCorruption(get, set, hero, pare.n + (pare.aggravee ? Math.max(0, -step.result.sl) : 0), suiteDe(pare), pare.mutation) };
     },
-    /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation. EDOC 095 l.13 */
+    /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation, ou le choix entre celles que propose son plan
+     *  (`mutationsDuPlan`) et qui ne franchissent pas ses Limites. EDOC 095 l.13 ; MyEdO/game#5215 */
     [MUTATION_DE_CARRIERE]: (get, set, step, hero) => {
       if (!step.result?.success || !hero) return {};
-      const colonnes = step.meta?.colonnes;
-      return { applique: applyMutation(get, set, hero, {}, colonnes) };
+      const offertes = mutationsDuPlan(hero, get().catalogue);
+      if (!offertes.length) return { applique: applyMutation(get, set, hero, {}, step.meta?.colonnes) };
+      offrirLaMutation(get, set, hero, offertes.map((m) => m.id));
+      return {};
     },
+    /** La mutation choisie parmi celles que propose son plan de carrière. MyEdO/game#5215 */
+    [CHOIX_DE_LA_MUTATION]: (get, set, step, hero) =>
+      (hero && step.chosen !== undefined ? { applique: applyMutation(get, set, hero, {}, undefined, step.chosen as Id<'mutation'>) } : {}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   politiquesDeGarde: {
     /** La nature dont une mutation ne franchit pas les Limites. MSRC 61 l.181 ; LDB 19 l.87 */

@@ -4,6 +4,7 @@
  * est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance : `scripts/docs/build-hote-texte.mjs`). Doc
  * généré : `npm run docs:hote-texte`.
  */
+import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
 import {
   CHAR_KEYS,
   effectiveChar,
@@ -43,6 +44,7 @@ import {
   elanDe,
   foiDe,
   libelleDeLaLigne,
+  lectureDuTotal,
   libelleDeLUnite,
   montantAffiche,
   uniteDElan,
@@ -75,32 +77,32 @@ import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
-import { elementsDeLaFoi } from '../../src/hote/fiche';
+import { elementsDeLaFoi } from '../../src/hote/pagesDeLaFiche';
+import { nomDuDe } from '../../src/hote/ecran/fenetreDeJet';
 import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
-import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
+import { apercuDe, projeter as projeterAuxBornes, type CaseAtteignable } from '../../src/hote/projection';
+import { combattantsTries } from '../../src/hote/figurinesEnVue';
 import {
-  apercuDe,
-  combattantsTries,
-  projeter as projeterAuxBornes,
   type Apercu,
   type BornesDeLaProjection,
-  type CaseAtteignable,
   type CombattantProjete,
   type EtatPourLaProjection,
   type OffreEnVue,
   type Projection,
   type ProprietaireDeLaFenetre,
-} from '../../src/hote/projection';
+} from '../../src/hote/formesDeLaProjection';
+import { libelleDeLaValeur } from '../../src/hote/proseDeRangee';
 import { refusDeRendreLaVisite } from '../../src/hote/tour';
 import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
+import { enTexte } from '../../src/lib/enTexte';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
- *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
+ *  de lignes au plus, donc ses caractères au plus ;
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
@@ -124,9 +126,6 @@ export const BORNES = {
 } as const;
 
 export type Commande = keyof typeof BORNES.lignes;
-
-/** Les caractères au plus d'une sortie texte : ses lignes au plus, chacune à la largeur, avec sa fin de ligne. */
-export const caracteresAuPlus = (commande: Commande): number => BORNES.lignes[commande] * (BORNES.largeur + 1);
 
 /** Une sortie texte bornée : un saut de ligne interne coupe une ligne en deux, chaque ligne est coupée au mot à la largeur
  *  (`coupeAuMot`), et au-delà du nombre de lignes de la commande, la dernière dit combien il en manque. */
@@ -189,7 +188,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     const choixNommes = interlude.heros.flatMap(({ id, composition, pratiquer }) => {
       const composes = composition.filter((c) => c.axe !== 'activite');
       const vues = [...composes.flatMap((c) => c.valeurs.map((v) => ({ ...v, libelle: `${c.libelle}, ${v.libelle}${v.choisie ? ' (choisi)' : ''}` }))), ...(composes.length && pratiquer ? [pratiquer] : [])];
-      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
+      return vues.map((v) => ({ key: `${id} · ${enTexte(v.geste.args[1])} ${enTexte(v.geste.args[2])}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
     });
     return { ...projection, fenetre: { ...fenetre, choixNommes } };
   }
@@ -198,7 +197,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = etape?.options
     ?.filter(({ key }) => cles.has(key))
-    .map(({ key, label, refus, detail }) => ({ key, label: `${label}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
+    .map(({ key, label, rangee, refus, detail }) => ({ key, label: `${libelleDeLaValeur({ libelle: label, rangee })}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
   return { ...projection, fenetre: { ...fenetre, question: etape?.label, choixNommes } };
 }
 
@@ -289,7 +288,6 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
   ];
 }
 
-
 /** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; le bien entré ou sorti. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
   if ('issue' in d) return `${'armure' in d.objet ? `armure ${d.objet.armure}` : d.objet.nom} ${d.issue}`;
@@ -312,7 +310,7 @@ function texteDeLigneDeJet(l: LigneDeJet): string {
 /** Une ligne de jet : qui jette, quoi, puis le dé tombé (un Test : d100 sur la cible, DR, verdict à son palier ; une table : d100, la
  *  valeur lue et sa ligne ; un dé : naturel, total et lecture), ou ce qu'il reste à jeter. */
 function texteDuDeDeLigne(l: LigneDeJet): string {
-  const qui = l.qui ? `${l.qui} ` : '';
+  const jeteur = l.qui ?? l.porteur, qui = jeteur ? `${jeteur} ` : '';
   switch (l.genre) {
     case 'test': {
       const sujet = `${qui}${l.test}`;
@@ -324,7 +322,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${verdictDuTirage(l.jet)}` : 'à tirer'}`;
-    case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
+    case 'de': return `${qui}${nomDuDe(l)} ${l.jet ? `${l.jet.naturel} → ${l.jet.total} : ${lectureDuTotal(l, l.jet.total)}` : 'à jeter'}`;
   }
 }
 

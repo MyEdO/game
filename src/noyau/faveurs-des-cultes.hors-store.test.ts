@@ -19,7 +19,7 @@ import { isFrenzyCapable } from '../engine/psychology';
 import { varierLaReserve } from '../engine/talentEffects';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 
@@ -165,7 +165,7 @@ describe('Le Sombre Pacte des Elfes (HEPG 48 l.29)', () => {
   function pactiser(speciesId: string, skill: string) {
     const h = { ...heros(speciesId), fortune: 0 };
     const banc = ouvrirLeBanc({ etat: { party: [h] } });
-    const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
+    const debut = fromDate({ annee: 2512, mois: 'pflugzeit', jour: 10, heure: 12, minute: 0 });
     banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), pendingCascade: cascadeDuTest({
       sujet: { ...TESTE_DE_TEST, skill: { id: skill } }, actorId: h.id, label: 'Test', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40,
       roll: 95, sl: drFixe(-6), success: verdictFixe(false), isDouble: false, onSuccess: [], onFailure: [],
@@ -207,7 +207,7 @@ describe('La folie de Khaine (HEPG 49 l.23)', () => {
   /** Un `speciesId` au score `score` de yenlui, le mois passé sous `yenlui`, son Test de Calme tranché `reussi`. */
   function moisPasse(speciesId: string, score: number, reussi: boolean, yenlui = true) {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ yenlui }) });
-    const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
+    const debut = fromDate({ annee: 2512, mois: 'pflugzeit', jour: 10, heure: 12, minute: 0 });
     const h = heros(speciesId);
     h.jauges = { yenlui: { score, depuis: debut } } as never;
     banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), party: [h] });

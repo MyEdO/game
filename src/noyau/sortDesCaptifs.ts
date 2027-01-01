@@ -2,7 +2,8 @@
  * DÉCIDER DU SORT D'UN CAPTIF (MyEdO/game#7707) : ce qu'une compagnie fait d'un prisonnier qu'elle garde, sa rançon, son enrôlement, sa liberté ou la
  * justice, un échange contre un des siens, ou une fin de captivité de sa faction (`factions.captifs.voies`) ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
  */
-import type { CaptifARegler, Jeu } from './etat';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDActivite, IdDeCaptif, IdDeCompagnie } from './designations';
@@ -10,7 +11,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -24,11 +25,11 @@ import { presenceDuGuet, troupesDe } from '../engine/effectifs';
 import { avecLeDelit, sansMandat, type Casier } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue } from '../engine/skills';
-import { cibleDe, cibleDuTest, estJete, jetsDesCentDes } from '../engine/tests';
+import { cibleDe, cibleDuTest, estJete} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { pluriel, t } from '../i18n';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, voiesDeCaptivite, type Captif } from './captifs';
-import { oppositionDeLEtape, resoudreOppositionDeCascade } from './cascade';
+import { oppositionDeLEtape, resoudreOppositionDeCascade } from './jetDeLEtape';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import {
@@ -68,6 +69,7 @@ import { juger } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
+import { jetsDesCentDes } from '../engine/probabilitesDeTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -243,7 +245,7 @@ export const enrolesPar = (s: EnJeu, { nombre }: Captif, heros: Combatant, dr = 
  *  siens, fait `fideles`. LDB 09 l.124 */
 function jugerLEnrolement(get: Get, set: SetFn, step: CascadeStep): void {
   const s = get();
-  const c = captifDe(s, String(step.meta?.captif));
+  const c = captifDe(s, garanti(step.meta?.captif, step.id, 'captif'));
   const [compagnie] = garanti(step.meta?.compagnies, step.id, 'compagnie qui enrôle');
   if (!c || !compagnieParId(s, compagnie)) return;
   const jet = garanti(step.result, step.id, 'jet de l’enrôlement');

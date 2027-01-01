@@ -1,4 +1,4 @@
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 
 /** La famille qui admet tout le vocabulaire : chaque classe d'ops à chemin restreint ouverte, marqueurs de combat

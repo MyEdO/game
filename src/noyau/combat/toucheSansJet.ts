@@ -4,34 +4,22 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { DecisionDeCritique, DeviationCtx, ToucheSansJet } from '../pendings/critique';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import {
-  instantaneAvantLeCoup,
-  planifierLesCritiques,
-  reprendreLeCritiqueSuspendu,
-  sourceDuLancer,
-  suspendreLeCritique,
-  pousserLeTestDAmorti,
-} from './critique';
+import { instantaneAvantLeCoup, reprendreLeCritiqueSuspendu, sourceDuLancer, suspendreLeCritique, pousserLeTestDAmorti } from './critique';
+import { planifierLesCritiques } from './deroulementDesCritiques';
 import { coupDeLaPerte } from './effetsDuCoup';
-import { inBattleId, porteurParId } from '../monde/combatants';
-import { coupDuProjectile, toucheDuMemeJet } from './lancer';
-import {
-  type AttackResult,
-  blessuresApresAbsorption,
-  causeDuCoupCritique,
-  coupApplique,
-  jugerLaLocalisation,
-  rateSurLocalisationAbsente,
-  toucheAvecPrise,
-  toucheNonIgnoree,
-} from '../../engine/combat';
+import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
+import { aSaLocalisation, coupDuProjectile, toucheDuMemeJet } from './lancer';
+import { type AttackResult, naitreLaTouche } from '../../engine/modeDeCombat';
+import { blessuresApresAbsorption, jugerLaLocalisation } from '../../engine/combat';
+import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { garanti } from '../../lib/garanti';
 import { ouvrirLaFenetreDuDestin, pousserAbsorption, pousserSauvegarde, runHitModifiers } from './hitModifiers';
 import { jouerFlowEntier } from '../effets/marche';
 import { encaisserLeCoup, infligerLeCritiqueSansTouche, jouerOuConfier } from './critiquesDuCoup';
 import { porteurDeCritique, relanceLaLocalisation } from '../../engine/critical';
-import { isOutOfAction, loseWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { loseWounds } from '../../engine/conditions';
 import { typesDeLArme } from '../../engine/typesDeDegats';
 import { journaliser } from '../combatLog';
 import { entreeDeFait } from '../../engine/faits';
@@ -46,13 +34,15 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 
 /** LA TOUCHE SANS JET PROPRE ENCAISSÉE par `cible` (`ToucheSansJet`), par le pipeline du coup : les modificateurs de touche
  *  (`runHitModifiers`) quand elle a un auteur, le compte et le plan des Critiques, l'application, puis les effets de touche
- *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `coup` est une donnée sérialisable, `decides` les Blessures
+ *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `recu` est une donnée sérialisable, `decides` les Blessures
  *  critiques déjà tranchées, absent tant que la touche n'a pas passé les modificateurs. Seul un Personnage compte des
  *  Blessures critiques. Rend les lignes du journal, ou `null` quand une fenêtre de la cible a SUSPENDU la touche.
  *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 45 l.15, l.21 ; LDB 62 l.252 ; LDB 63 l.30 ; MDG 68 l.20 */
-export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
+export function encaisserLaToucheSansJet(get: Get, set: SetFn, recu: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
+  const jeteur = recu.mode === 'projectile' ? actorIn(get(), recu.touche.casterId) : undefined;
+  let coup: ToucheSansJet = recu.mode === 'projectile' && jeteur ? { ...recu, touche: aSaLocalisation(recu.touche, jeteur, cible, cat) } : recu; // PDTC 78 l.222
   const echange = coup.avantLeCoup;
   if (echange !== undefined && !get().critiquesSuspendus.some((c) => c.etapeId === echange)) return lignes; // LDB 17 l.32
   const avantLeCoup = echange !== undefined ? reprendreLeCritiqueSuspendu(get, set, echange) : coupDeLaPerte(cible) ?? instantaneAvantLeCoup(cible);
@@ -104,11 +94,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
     recues = blessuresApresAbsorption(coup.res.woundsLost ?? 0, coup.res);
     loseWounds(cible, recues, coup.attackerId, lignes, null, cat, undefined, coup.source, typesDeLArme(coup.weapon, cat)); // LDB 62 l.252
   } else {
-    // AA 45 l.5, l.11 ; LDB 18 l.53, l.55
-    const aRelocaliser = coup.mode === 'melee' && !decides?.length && coup.res.critLocation === undefined
-      && relanceLaLocalisation(cible, { coupCritique: causeDuCoupCritique(coup.res), prise: toucheAvecPrise(coup.res), current: cible.wounds.current }, undefined, cat);
-    const sansJet: ToucheSansJet = aRelocaliser && coup.mode === 'melee' ? { ...coup, res: { ...coup.res, critLocation: 'aTirer' as const } } : coup;
-    const planifie = planifierLesCritiques(get, set, { attacker: auteur, target: cible, coup: { mode: 'sansJet', sansJet }, decides: decides ?? [] });
+    const planifie = planifierLesCritiques(get, set, { attacker: auteur, target: cible, coup: { mode: 'sansJet', sansJet: coup }, decides: decides ?? [] });
     if (!planifie) {
       if (lignes.length) journaliser(get, set, lignes, 'information', { actorId: coup.attackerId ?? cible.id, targetId: cible.id });
       return null;
@@ -120,8 +106,8 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
       if (!groupAdvantage(cat)) lignes.push(...perdreToutLElan(cible, 'degats', cat).map((e) => e.entree)); // LDB 14 l.217 ; CRB 037 l.17
     }
     encaisserLeCoup({
-      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
-      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.camp } : {}), weapon: touche.libelle, coup: sansJet },
+      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet: coup }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
+      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.camp } : {}), weapon: touche.libelle, coup },
     });
     if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.147 ; CRB 070 l.65
   }
@@ -141,13 +127,13 @@ export function porterUneTouche(
 ): number {
   const avant = cible.wounds.current;
   const frappeur = auteur === null ? undefined : porteurParId(get(), auteur);
-  const res: AttackResult = {
-    hit: true, attackerRoll: jet.roll, netSL: 0, critical: false, location: lieu, damage: degats, woundsLost: blessures,
+  const res = naitreLaTouche({
+    attackerRoll: jet.roll, netSL: 0, critical: false, location: lieu, damage: degats, woundsLost: blessures,
     ...(jet.defautsIgnores ? { defautsIgnores: jet.defautsIgnores } : {}), ...(jet.tirDeFace ? { tirDeFace: true as const } : {}),
     ...(dejaJugee ? { sauvegarde: { sauve: false }, destin: { nie: false } } : {}),
     ...(blessures > 0 ? {} : { sansPrise: 'sans-degats' as const }), advantageTo: null, defenderDefeated: false,
     issue: { genre: 'touche', attaquant: frappeur ? nomDe(frappeur) : dataLabel(arme.label), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
-  };
+  }, relanceLaLocalisation(cible, { coupCritique: null, prise: blessures > 0, current: cible.wounds.current }, undefined, get().catalogue) ? 'aTirer' : 'gardee');
   const coup: ToucheSansJet = {
     mode: 'melee', weapon: arme, res, attackerId: auteur, targetId: cible.id,
     ...(source ? { source } : {}), ...(onHit ? { onHit: { jet, ...onHit } } : {}),

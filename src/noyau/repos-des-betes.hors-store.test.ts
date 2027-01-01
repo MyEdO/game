@@ -2,13 +2,14 @@
  * Le repos atteint les bêtes possédées avec le groupe comme les héros (#4804, arbitrage C2 du 2026-11-24, « Comme un
  * héros »), et leur état de corps vit hors combat comme le leur (#6143). LDB 18 l.294
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { betesHorsRencontre } from './monde/combatants';
 import { lesDesA } from './battleRng.testkit';
-import { sleepParty, buildNightCascade } from './restFlow';
-import { runCascadeImmediate } from './cascade';
+import { sleepParty } from './restFlow';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { beteDeTest, catalogueDeLaBete } from './monde/beteDeTest.testkit';
 import { projeterLaBete } from './monde/spawn';

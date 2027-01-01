@@ -2,7 +2,7 @@
  *  anti-flèches pose UNE zone autour de son lanceur, dont la couverture se lit au moment du coup (LDB 47 l.28, l.354, l.408). */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../../data';
-import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
+import { hasCondition} from '../../engine/conditions';
 import { dissipateSpell } from '../../engine/dispel';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
@@ -17,6 +17,9 @@ import { effrayerDuBruit } from './entreeDansLAura';
 import { domeWardTraits, wardedAgainst } from './hitModifiers';
 import { applyCast } from './resolutionDuSort';
 import { applyAttackResult } from './toucheDuCoup';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 const effet = (on: 'target' | 'caster', ops: GameOp[]) => ({ effects: { kind: 'effet', effet: { type: 'ops', on, ops } } }) as unknown as Partial<SpellData>;
 const DUREE = { duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' } } } as Partial<SpellData>;
@@ -40,9 +43,9 @@ describe('un sommeil porté par son Sort (LDB 47 l.275)', () => {
   };
   const dort = (b: Banc) => hasCondition(lu(b, 'd'), 'inconscient', cat(b));
   const rounds = (b: Banc, n: number) => { for (let i = 0; i < n; i++) finDuRound(b, { de: 99 }); return dort(b); };
-  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  const toucher = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'd'), armeDeTest('dague'), naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 
   it('dure le (Bonus de Force Mentale) du lanceur, et la Surincantation de Durée l’allonge', () => {
     const simple = endormir();
@@ -68,7 +71,7 @@ describe('un sommeil porté par son Sort (LDB 47 l.275)', () => {
   });
   it('l’Inconscient des Blessures ne cède à rien de cela, même sous le Sort (LDB 16 l.113)', () => {
     const b = endormir();
-    lu(b, 'd').wounds.current = 0;
+    poserLesBlessures(lu(b, 'd'), { ...lu(b, 'd').wounds, current: 0 });
     poserLEtat(lu(b, 'd'), 'inconscient', 1, cat(b), { auteur: null });
     reveillerAuContact(b.getState, b.setState, lu(b, 'd'));
     toucher(b);

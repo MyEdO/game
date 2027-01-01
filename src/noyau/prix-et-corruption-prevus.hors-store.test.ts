@@ -10,7 +10,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { applyEffects } from './effets/effets';
-import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
+import { jetsEnVue } from './jetsEnVue';
+import { type ConsequenceEnVue } from './detailsDeJet';
 import { createHero } from '../engine/character';
 import { type FaitDeCorruption } from '../engine/faits';
 import { entreeDeJalon } from '../engine/journal';
@@ -19,17 +20,17 @@ import { bargainBuyFactor } from '../engine/bargain';
 import { sellGain } from './merchantFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import {
   acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, NAVIRE_DE_TEST, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, PORT_DE_TEST,
   poserLeDeDuMarchandeur, prixEnVue, trouverLAcheteur, validerLeMarchandage,
 } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { sellOfferPct } from '../engine/landCargo';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { t } from '../i18n';
@@ -37,6 +38,8 @@ import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 import { corruptionDue, poserLeDeDeCorruption } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -137,7 +140,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
     const h = negociateur();
     const objet = { uid: 'piece-pre-valuee', label: 'Pièce pré-valuée', qualities: [], kind: 'misc', enc: 0, equipped: false, valeurDeMarche: { gold: 1, silver: 0, brass: 0 } } satisfies ItemInstance;
-    h.items = [...(h.items ?? []), objet];
+    poserLInventaire(h, [...(h.items ?? []), objet]);
     set({ party: [h], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
     get().ouvrirLeMarchand('pnj');
     const gain = () => toBrass(sellGain(objet, get().merchant!, objetDuNarratif(get().campaignNarratif)));
@@ -169,7 +172,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
   });
 });
 
-describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 40 l.124-128, l.154 ; MDG 81 l.29, l.78 ; LDB 59 l.43)', () => {
+describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 40 l.122-126, l.152 ; MDG 81 l.29, l.78 ; LDB 59 l.43)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
   const auPort = (meneur: Combatant): void => auPortDeTest(get, set, [meneur]);
   const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);
@@ -265,7 +268,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
    *  dé 100) : la fenêtre prévoit la hausse que la validation applique au refus, sans tirer de dé ni toucher la bourse. */
   function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
-    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte' });
+    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte', source: SOURCE_DE_TEST });
     lesDesA(1, 1, acheter);
     const j0 = get().journal.length;
     const r = validerLeNegoce(genre, 100);

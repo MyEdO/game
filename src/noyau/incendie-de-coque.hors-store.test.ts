@@ -6,8 +6,10 @@
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
@@ -20,7 +22,8 @@ import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { applyCast } from './combat/resolutionDuSort';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { checkBattleOver, cloreLeCombatQuitte } from './combat/finDeCombat';
+import { checkBattleOver } from './combat/finDeCombat';
+import { cloreLeCombatQuitte } from './combat/victoire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';
@@ -28,12 +31,13 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { actionGate } from './actionRegistry';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { voyageShip } from './voyageEnMer/coque';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const FEU = 'en-flammes-navire';
 const BRANDON = sortDeTest('brandon', {
@@ -209,7 +213,7 @@ describe('la bataille finie', () => {
   it('une coque à 0 Blessure : il s’éteint', () => {
     lancer('cogue');
     bruler('greement', 5);
-    coque().wounds.current = 7;
+    poserLesBlessures(coque(), { ...coque().wounds, current: 7 });
     finir();
     jouerLeFeu(5, 4, 5, 4);
     expect([g().battle?.over?.groupe, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
@@ -287,7 +291,7 @@ describe('le coup qui enflamme (MDG 68 l.24 ; EER 014 l.68, l.95, l.99, l.105)',
     h.pos = { ...coque().pos!, x: coque().pos!.x - 1 };
     h.weapons = [{ ...MELEE, uid: 'brandon', qualities: [{ id: 'embrasee' }], damage: { plusBF: false, flat: 12 } } as never];
     avant();
-    coque().wounds.current = 100;
+    poserLesBlessures(coque(), { ...coque().wounds, current: 100 });
     aLui(h.id);
     const b = coque().wounds.current;
     cliquerSurLeCombattant(banc.getState, 'coque', { confirm: true });
@@ -322,7 +326,7 @@ describe('le coup qui enflamme (MDG 68 l.24 ; EER 014 l.68, l.95, l.99, l.105)',
 
   /** Le Projectile magique enflammé du héros sur la coque, son d100 à `roll` ; rend ses Blessures. */
   function incanter(roll: number): number {
-    coque().wounds.current = 100;
+    poserLesBlessures(coque(), { ...coque().wounds, current: 100 });
     const h = lu(g().party[0].id);
     h.pos = { ...coque().pos!, x: coque().pos!.x - 4 };
     const sort = entreeDe('spells', BRANDON.id, cat())!;
@@ -426,7 +430,7 @@ describe('éteindre au combat (EER 014 l.79, l.105 ; LDB 16 l.84)', () => {
 
   it.each([['trois Rounds de feu l’emportent', 5, true], ['la coque tient', 4, false]] as const)('l’équipage ennemi éteint : %s', (_, n, eteint) => {
     lancer('ballon-de-guerre', [], { duGroupe: false });
-    coque().wounds.current = 15;
+    poserLesBlessures(coque(), { ...coque().wounds, current: 15 });
     bruler('coque', n);
     aLui('m');
     mettreLeMJ(banc, false);

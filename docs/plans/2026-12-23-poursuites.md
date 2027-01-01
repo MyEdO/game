@@ -27,7 +27,7 @@ Atlas : `docs/raw/4e/deplacement.md` (LDB 15 l.86-108), `docs/raw/4e/combat.md` 
 | Talents « Cible d'une Poursuite » (AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656) | le seul AA | L3 |
 | Pister qui fuit activement (CRB 029 l.193, « may instead » ; LDB 09 l.413, « peut aussi ») | Pistage étendu | inchangé : l'alternative est facultative |
 | Fuir devant le Guet (DSLF 084 l.45) | son Athlétisme, que le livre nomme | inchangé : le livre dit un Test, non une Poursuite |
-| Middenball, marquage (Middenheim 08 l.178) | la variante rapide de NADJ | inchangé |
+| Middenball, marquage (MCLB 52 l.178) | la variante rapide de NADJ | inchangé |
 | Reconnaissance ratée d'une bataille de masse (ADE II 08 l.100-101) | sa table | inchangé, sa table dit déjà la capture |
 | Scènes d'aventure (UA, NADJ, EIC) | `startPursuit` | couche scénario, à l'adaptation de chacune |
 

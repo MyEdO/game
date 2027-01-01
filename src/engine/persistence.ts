@@ -9,16 +9,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items/armesDuPorteur';
-import {
-  finDEffet,
-  isConditionLocked,
-  isOutOfAction,
-  pionsRetirables,
-  purgerLesEtats,
-  removeActiveEffects,
-  retirerLEtat,
-  sansReactionAuxEtats,
-} from './conditions';
+import { finDEffet, purgerLesEtats, removeActiveEffects } from './conditions';
+import { isConditionLocked, isOutOfAction, pionsRetirables, retirerLEtat } from './poseDesEtats';
+import { sansReactionAuxEtats } from './pionsDEtat';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -157,14 +150,14 @@ export const REPORT_DE_COMBATTANT = {
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
-  progression: PERSISTE, casesDeCarriere: PERSISTE, batailles: PERSISTE, suitSonPlan: PERSISTE,
+  progression: PERSISTE, casesDeCarriere: PERSISTE, suitSonPlan: PERSISTE,
   pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), sansGainDElan: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   neCraintPlus: rencontre(REGLE), // LDB 09 l.287
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 70 l.25
-  ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
+  ciel: rencontre(REGLE), // EDOC 052 l.33 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION), prisesDepuisSonTour: rencontre(TOUR),

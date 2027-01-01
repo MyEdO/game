@@ -12,7 +12,7 @@ export const moveEntitySchema = nommerChamps(z.strictObject({
   id: ref(ENTITES_DE_LA_SCENE),
   to: ptSchema.optional(),
   remove: z.boolean().optional(),
-  /** `combat.hiddenUntilCombat` remis : les gens d'une maison à l'heure où elle ferme. EDO 58 l.211 */
+  /** `combat.hiddenUntilCombat` remis : les gens d'une maison à l'heure où elle ferme. EDO 58 l.209 */
   cache: z.literal(true).optional(),
 }).refine((e) => !e.cache || (!e.to && !e.remove), { path: ['cache'], message: 'moveEntity : `cache` va seul, sans `to` ni `remove`' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" }, cache: { label: "hors de vue" } });
 

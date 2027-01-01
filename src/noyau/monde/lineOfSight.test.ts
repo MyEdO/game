@@ -3,22 +3,14 @@ import { tilesBetween } from './path';
 import { lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { cranDeCouvertEnMoins } from '../../engine/cover';
-import {
-  Scene,
-  SceneEntity,
-  WallSeg,
-  wallBetween,
-  doorKey,
-  setStructureDown,
-  emptyScene,
-  tileAt,
-} from './scene';
+import { Scene, SceneEntity, WallSeg, wallBetween, doorKey, setStructureDown, tileAt } from './scene';
 import { grilleDesPlanchers } from './opacite';
 import { METRES_PER_LEVEL } from './relief';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, decorBoiteDeTest, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
@@ -197,7 +189,7 @@ describe('lineOfSightCover — murs d\'arête (Scene.walls) bloquent la vue', ()
   });
 });
 
-describe('lineOfSightCover — la portée du voile (EDOC 052 l.31, l.35 ; Lustria 83 l.48)', () => {
+describe('lineOfSightCover — la portée du voile (EDOC 052 l.29, l.33 ; Lustria 83 l.48)', () => {
   const vu = (porteeM: number, x: number) => !lineOfSightCover({ ...scene(9, 1), metresPerTile: 2 }, { x: 0, y: 0 }, { x, y: 0 }, [], { fumee: [], porteeM }, CAT).blocked;
   it('rien ne se voit au-delà de la portée, en mètres à l’échelle de la scène', () => {
     expect([3, 4].map((x) => vu(7, x))).toEqual([true, false]);

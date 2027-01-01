@@ -17,7 +17,8 @@ import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { draineCascade } from './cascade.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { ouvrirLeMedecin } from './medicFlow';
@@ -25,13 +26,14 @@ import { intentAllowedFor, withActingSeat } from './netOwnership';
 import { NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
 import { modalOwnerOf } from './modalArbiter';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,9 +43,9 @@ const NET0 = initialNet();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18), corruption: 0,
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }));
 
 const arena = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
@@ -95,7 +97,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
   it('AUCUN siège n’influence le jet d’un soigneur PNJ ; celui de son patient le lance', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
-    hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };
+    poserLesBlessures(hero, { ...hero.wounds, current: hero.wounds.max - 5 });
     banc.setState({ battle: null, mode: 'exploration', scene: testScene(), party: [hero], net: NET_COOP });
     ouvrirLeMedecin(g, banc.setState, 'b', { id: 'medecin-de-scene', label: nomDe({ id: 'medecin-de-scene', label: 'Barbier-chirurgien' }), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures' }] });
     const { id } = etapeDuSoinDe(banc);

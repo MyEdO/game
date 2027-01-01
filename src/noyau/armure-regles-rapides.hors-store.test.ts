@@ -1,6 +1,6 @@
 /**
  * #4208 — option « Armure, règles rapides » (LDB 63 l.93-101) : les possessions se convertissent aux coutures du
- * noyau (`recevoirLObjet`, `ecrireLesPorteurs`, `patchDeLEquipement`, `fixerLeGroupe`, `assemblerLeHeros`, `recruterLeHeros`, spawn).
+ * noyau (`patchDeLaRemise`, `ecrireLesPorteurs`, `patchDeLEquipement`, `fixerLeGroupe`, `assemblerLeHeros`, `recruterLeHeros`, spawn).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { pretire } from '../data/pregens';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';
@@ -36,7 +36,7 @@ const armures = (items: readonly ItemInstance[] | undefined) => (items ?? []).fi
 const herosDe = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
 
 describe('les possessions se convertissent aux coutures du noyau', () => {
-  it('un plastron donné devient une armure lourde (`recevoirLObjet`)', () => {
+  it('un plastron donné devient une armure lourde (`patchDeLaRemise`)', () => {
     const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     banc.setState({ party: [heros('a')] });
     applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'plastron' }, heroId: 'a' }))]);

@@ -26,6 +26,7 @@ import { garanti } from '../lib/garanti';
 import { redigerLEntree } from '../hote/journal';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'mer-des-griffes', page: 1 };
 const chute = [{ op: 'fall', hauteur: { metres: 1 } }];
@@ -100,7 +101,7 @@ function face(vehicule: string, role: typeof SOLDAT | typeof CHASSEUR, cat = CAT
   const battle = garde.battle!;
   const heros = battle.combatants.find((c) => c.camp === 'groupe')!;
   heros.pos = depuis;
-  if (aZero) battle.combatants.find((c) => c.id === COQUE)!.wounds.current = 0;
+  if (aZero) poserLesBlessures(battle.combatants.find((c) => c.id === COQUE)!, { ...battle.combatants.find((c) => c.id === COQUE)!.wounds, current: 0 });
   poserLAltitude(battle.combatants, battle.combatants.find((c) => c.id === COQUE)!, altitude);
   partie = creerPartie({ ...garde, net: { ...garde.net, gmSeat: 0 }, battle: { ...battle, turn: battle.order.indexOf(heros.id), acted: false, movementUsed: 0 } }, entreesDuJeu);
 }

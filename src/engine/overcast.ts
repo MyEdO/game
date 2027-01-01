@@ -27,9 +27,12 @@ import { findTierEntry } from './tables';
 export type OvercastSource = 'arcane' | 'blessing' | 'miracle';
 /** Axe sur lequel un pas de surincantation se dépense. */
 export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' | 'option';
+/** Un axe où le lieu peut verser ses DR : tous sauf l'échelle propre au Sort. VDM 85 l.103 */
+export type AxeDeLaTempete = Exclude<OvercastAxis, 'option'>;
 
 /** Les pas alloués à chaque axe. */
 export type AllocationDeSurincantation = Record<OvercastAxis, number>;
+/** L'allocation qui ne dépense aucun pas. */
 export const SANS_SURINCANTATION: AllocationDeSurincantation = { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
 
 /** +6 m / +6 Rounds : l'incrément FIXE des Bénédictions (LDB 41 l.23-25). */

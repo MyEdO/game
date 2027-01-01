@@ -11,13 +11,14 @@ import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { applyOps } from './ops';
 import { makeRNG } from './dice';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { dotationDeCatalogueSchema, possessionDeCreatureSchema, trappingRefSchema } from '../data/schemas/grammaire/reference';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from './apparenceNaissance.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { poserLInventaire } from './items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -142,9 +143,9 @@ describe('apparence décidée à la naissance', () => {
   it('l’op donne à son destinataire puis conserve la décision lors du re-dérivage', () => {
     poserVariantesDeNaissance(varianteDeNaissance());
     const hero = herosDeNaissance();
-    hero.items = [];
+    poserLInventaire(hero, []);
     applyOps(hero, [{ op: 'giveTrapping', objet: { id: 'arme-simple' } }], { auteurId: null, idNeuf: idsDeTest });
-    const objet = hero.items[0];
+    const objet = hero.items![0];
     expect(objet.apparence).toBe('naissance-naine');
     hero.species = 'humains-reiklander';
     hero.career = 'noble';

@@ -17,9 +17,10 @@
  */
 import { relitLaBataille, runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { inBattleId } from './monde/combatants';
-import { applyTriggeredEffects, fireTriggers, type TriggerCtx } from './triggeredEffects';
+import { applyTriggeredEffects, fireTriggers } from './declenchement';
+import { type TriggerCtx } from './triggeredEffects';
 import type { EffectTrigger, TriggeredEffect } from '../engine/flowCore';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 export interface CombatEventCtx extends Omit<CombatHookCtx, 'battle'> {
   battle: BattleState | null;

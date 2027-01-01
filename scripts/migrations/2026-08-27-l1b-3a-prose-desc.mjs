@@ -1,13 +1,11 @@
 /**
  * Migration #1467 L1b V-P2 — la prose d'entrée `text` devient `desc`.
  *
- * MOTIF MESURÉ : `text` est une GRAPHIE DIVERGENTE du rôle prose du lexique
- * (`scripts/docs/lib/structures-lexique.mts` : `prose: { cible: 'desc', divergentes: ['text',
- * 'description', …] }`) ; l'enveloppe de document déclare `desc`
+ * MOTIF MESURÉ : `text` est une GRAPHIE DIVERGENTE du rôle prose ; l'enveloppe de document déclare `desc`
  * (`src/data/schemas/grammaire/document.ts`). Le TEXTE ne change pas — seule la clé.
  *
  * PORTEURS, un par un (le périmètre est DÉCLARÉ, jamais un renommage aveugle de toute clé `text`) :
- *   - `travelTableEntry` (schéma PARTAGÉ, `grammaire/mecanique.ts`) : `incidents-monture.json`,
+ *   - `travelTableEntry` (schéma PARTAGÉ, `src/data/schemas/grammaire/`) : `incidents-monture.json`,
  *     `problemes-vehicule.json` ;
  *   - `mass-battle.json › hazards` ; `land-cargo.json › rumeurs` ;
  *   - dans les 4 projets de scène : les NŒUDS de dialogue (`dialogues[].nodes[]`) et les effets

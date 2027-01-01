@@ -17,7 +17,7 @@ import { canauxDuDomaine, itemFromTrappingById } from '../engine/items/gabarit';
 import { focusSkillFor } from '../engine/magic';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { nourri } from '../engine/privation.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
@@ -29,6 +29,7 @@ import { sleepParty } from './restFlow';
 import { refusDuRituel } from './rituelFlow';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -59,7 +60,7 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
     ...(o.chaos ? [{ talentId: 'magie-du-chaos', spec: o.chaos, times: 1 }] : []),
   ];
   h.spells = o.sorts ?? [RITUEL];
-  h.items = (o.objets ?? [OBJET]).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }));
+  poserLInventaire(h, (o.objets ?? [OBJET]).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) })));
   Object.assign(h, { fate: 2, resilience: 2 });
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [nourri(h)] } });
   banc.actions.lancerLaScene(testScene());
@@ -209,7 +210,7 @@ describe('les choix d’avant paiement', () => {
   it('le sac : un choix par sorte d’objet, le moins cher d’abord, le porté en dernier, sans la Bourse', () => {
     const b = ouvrir({ objets: [OBJET, 'grimoire', OBJET] });
     b.actions.equiperLObjet(objets(b)[0].uid, true);
-    mage(b).items!.push({ ...garanti(itemFromTrappingById(OBJET, idsDeTest), OBJET, 'objet'), uid: 'pris', destroyed: true });
+    poserLInventaire(mage(b), [...mage(b).items!, { ...garanti(itemFromTrappingById(OBJET, idsDeTest), OBJET, 'objet'), uid: 'pris', destroyed: true }]);
     lancer(b);
     jouer(b, COMBAT);
     const [porte, libre] = objets(b);
@@ -247,7 +248,7 @@ describe('les choix d’avant paiement', () => {
     const b = ouvrir({ objets: [OBJET, 'grimoire'] });
     lancer(b);
     choisir(b, COMBAT);
-    mage(b).items = objets(b, 'grimoire');
+    poserLInventaire(mage(b), objets(b, 'grimoire'));
     jouer(b, 'commencer');
     expect([genre(b), objets(b, 'grimoire').length]).toEqual(['receptacleDuRituel', 1]);
     jouer(b, 'idee');

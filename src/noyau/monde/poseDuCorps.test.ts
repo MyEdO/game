@@ -1,6 +1,8 @@
 /** Le corps posé se serre où le lieu ne porte pas son empreinte entière (#5855). LDB 15 l.12 ; ADE II 11 l.29 ; LRCC 80 l.53 ; LSS 38 l.25 */
+import { emptyScene } from './sceneNeuve';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { COND } from '../../engine/etatsNommes';
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat } from '../../engine/conditions';
 import type { SizeCategory } from '../../engine/size';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
@@ -8,7 +10,7 @@ import { casesTenues, moveEnv } from './combatGeometry';
 import { coteEntier, coteSerre, footprintN } from './footprint';
 import { pathTo, reachable } from './path';
 import { poseEn } from './poseDuCorps';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { placeCombatant } from './spawn';
 import { zoneTraversee } from './zones';
 

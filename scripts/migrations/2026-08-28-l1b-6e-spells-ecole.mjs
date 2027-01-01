@@ -11,9 +11,9 @@
  * ENTRÉES : `src/data/spells.json` (la seule donnée lue et écrite).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : une entrée portant déjà `ecole` (et plus de `type`) est
- * reconnue migrée ; rejouée sur l'état final, la migration n'écrit rien et sort 0.
- * FAIL-FAST : entrée portant `type` ET `ecole`, entrée sans ni l'un ni l'autre, valeur non-chaîne ou
- * vide, racine VIDE → rien n'est écrit, sortie 1. JAMAIS un cardinal (#1812) : le catalogue des
+ * reconnue migrée, comme celle qui n'a ni l'un ni l'autre (`2026-12-30-3691-sorts-sans-ecole-ni-sous-type.mjs`) ;
+ * rejouée sur l'état final, la migration n'écrit rien et sort 0.
+ * FAIL-FAST : entrée portant `type` ET `ecole`, valeur non-chaîne ou vide, racine VIDE → rien n'est écrit, sortie 1. JAMAIS un cardinal (#1812) : le catalogue des
  * Sorts grandit à chaque livre FR intégré.
  * FORMATAGE PRÉSERVÉ : le fichier est EXACTEMENT `JSON.stringify(doc, null, 2)` (vérifié avant toute
  * écriture — une forme non canonique fait sortir 1 plutôt que reflower le document en silence).
@@ -54,7 +54,7 @@ const sortie = Array.isArray(data)
       const aType = typeAncien(e) !== undefined;
       const aEcole = e?.ecole !== undefined;
       if (aType && aEcole) { echecs.push(`entrée #${i} (${e.id}) : porte À LA FOIS \`type\` et \`ecole\` — arbitrage requis`); return e; }
-      if (!aType && !aEcole) { echecs.push(`entrée #${i} (${e?.id}) : ni \`type\` ni \`ecole\` — école PERDUE`); return e; }
+      if (!aType && !aEcole) { dejaMigres++; return e; }
       const valeur = aEcole ? e.ecole : typeAncien(e);
       if (typeof valeur !== 'string' || !valeur) { echecs.push(`entrée #${i} (${e.id}) : école ${JSON.stringify(valeur)} (chaîne non vide attendue)`); return e; }
       if (aEcole) { dejaMigres++; return e; }

@@ -191,9 +191,9 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
   }
 })
 
-test('le projet choisit un thème du kit sans fournir de chemin de feuille', () => {
+test('le projet choisit un thème du kit sans fournir de chemin de feuille', async () => {
   for (const theme of ['../page.css', 'constructor', '__proto__']) {
-    assert.throws(() => construireUnePage({ theme }), /Thème de page inconnu/)
+    await assert.rejects(construireUnePage({ theme }), /Thème de page inconnu/)
   }
 })
 

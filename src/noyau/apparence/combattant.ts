@@ -10,7 +10,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
 import { factionDe } from '../../engine/groups';
-import { priestCult } from '../../engine/magic';
+import { priestCult } from '../../engine/canauxDeMagie';
 import { apparencesCandidates, formeResolue } from '../../engine/items/apparence';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { isShieldItem } from '../../engine/items/arme';
@@ -215,19 +215,21 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
+/** Les maniements des formes qui tirent sans frapper. */
+const DE_TIR: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['arc', 'arbalete', 'arme_feu', 'fronde']);
 /** Les maniements dont la forme occupe les deux mains. */
 const A_DEUX_MAINS: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['lourde2m', 'hampe', 'arc', 'arbalete']);
 
 /** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
  *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
- *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
+ *  simple et cette forme de celles qui frappent, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
  *  mains (`A_DEUX_MAINS`) et qu'un bouclier tient l'autre (`auBouclier`). */
 function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, auBouclier: boolean, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
   const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || entreeDe('trappings', w.trappingId, cat)?.formChoices !== undefined);
-  if (!forme || !racine || !(simple || w.shape?.id === racine)) return w;
-  const maniement = maniementDeLaForme(racine, cat);
+  const maniement = racine && maniementDeLaForme(racine, cat) || undefined;
+  if (!forme || !racine || !(w.shape?.id === racine || (simple && !DE_TIR.has(maniement)))) return w;
   return auBouclier && A_DEUX_MAINS.has(maniement) ? w : { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
 }
 

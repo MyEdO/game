@@ -1,6 +1,7 @@
 // Banc du résolveur de renvois (#1393) sur des livres FORGÉS (#5573 : jamais le `Source/` vivant).
 import { describe, it, expect } from 'vitest';
-import { couvertureDe, fragmentCellule, parseChapitre, resoudreAdresse, resoudreFragment, tablesOf } from './decoupe.ts';
+import { couvertureDe, fragmentCellule, parseChapitre, resoudreAdresse, resoudreFragment } from './decoupe/chapitre.ts';
+import { tablesOf } from './decoupe/tables-de-section.ts';
 import { indexerLivre, renvoisDe, renvoisDuLivre, resoudreRenvoi, titresCitesPar, type RenvoiDuLivre } from './renvoi.ts';
 
 describe('renvoisDe — motifs VO', () => {

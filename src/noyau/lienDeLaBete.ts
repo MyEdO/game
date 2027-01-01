@@ -2,7 +2,7 @@
  * LE LIEN d'une bête possédée à son maître — l'op `lierLaBete` : les choix de sa naissance, posés à son maître, puis sa
  * naissance en Personnage (`naitreEnPersonnage`) et le Trait du lien ; l'op `naitreLeFamilier` : la Possession du familier
  * créé, les Points que lui cède son maître, puis la même naissance ; l'op `desapprendreLeTrait` : un Trait appris perdu.
- * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
+ * ADE3 68 l.5-41 ; ADE3 70 l.11-21 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -32,8 +32,8 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
-import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
-import { valeurDeLaReserve } from '../engine/talentEffects';
+import { sizeFromTraits, type SizeCategory } from '../engine/size';
+import { valeurDeLaReserve, varierLIndice } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -55,6 +55,7 @@ import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLa
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -73,7 +74,7 @@ function naitre(get: Get, set: Set, naissance: NaissanceEnCours, choisis: ChoixD
   return [];
 }
 
-/** La bête et son maître, s'ils vivent encore. ADE3 70 l.49 */
+/** La bête et son maître, s'ils vivent encore. ADE3 70 l.47 */
 function beteEtMaitre(get: Get, uid: string): Bete | undefined {
   const bete = beteVivante(get(), uid);
   const maitre = bete && membreParId(get(), bete.ownerId);
@@ -149,7 +150,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   const suivant = emplacementDeNaissance(bete, pris, cat, creation);
   if (!suivant) return naitre(get, set, naissance, choixDesEmplacements(bete, pris, cat, creation));
   const { emplacement, options, defaut } = suivant;
-  const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
+  const libelle = (cle: string): string => (emplacement === 'taille' ? libelleDeValeur(sizeCategorySchema, cle as SizeCategory)
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
   poserLeChoix(get, set, bete, naissance, {
     kind: 'choixDeNaissance', label: t(`step.choixDeNaissance.${emplacement}`, { animal: dataLabel(possessionLabel(bete, cat)) }),
@@ -190,7 +191,11 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   const faits = applyOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
     idNeuf: forgerUnId, auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
   });
-  set((s) => ecrireActeur(s, maitre.id, () => maitre));
+  set((s) => ecrireActeur(s, maitre.id, (c) => {
+    const cedant = structuredClone(c);
+    varierLIndice(cedant, don.de, -1, catalogue);
+    return cedant;
+  }));
   proposerUnPoint(get, set, bete, { ...naissance, recus: { ...naissance.recus, [don.vers]: (naissance.recus?.[don.vers] ?? 0) + 1 } });
   return faits;
 }
@@ -273,7 +278,7 @@ function neTenirQuUneBeteDeCharge(get: Get, set: Set, cible: Combatant, lanceur:
 
 /** Branche les ops de la bête possédée (`OpsCtx.onBetePossedee`) : un maître que tient un siège choisit sa naissance, un autre
  *  garde les choix proposés. Un Trait que l'harmonie apprend, perdu entre deux aventures, attend la semaine de l'Activité
- *  (`devoirLaSemaine`). ADE3 70 l.19 */
+ *  (`devoirLaSemaine`). ADE3 70 l.17 */
 export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBetePossedee'>> {
   return {
     onBetePossedee: (cible, op, ctx) => {

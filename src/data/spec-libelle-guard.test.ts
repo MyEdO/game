@@ -16,7 +16,7 @@ import { skills, talents } from '.';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const EXEMPTIONS: Record<string, string> = {
-  'src/data/schemas/grammaire/grammaire.test.ts#sens-aiguise:Ouïe': 'contre-épreuve : la grammaire REFUSE une spécialisation arrêtée en libellé',
+  'src/data/schemas/grammaire/refs-et-prose.test.ts#sens-aiguise:Ouïe': 'contre-épreuve : la grammaire REFUSE une spécialisation arrêtée en libellé',
 };
 
 const catalogue = new Map<string, { id: string; label: string }[]>();

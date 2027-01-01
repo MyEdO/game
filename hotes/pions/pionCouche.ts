@@ -1,6 +1,6 @@
-import type { CombattantProjete } from '../../src/hote/projection';
-import type { PlateauDuPas } from './ecranDeCombat';
-import type { Point } from '../kit/effets';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
+import type { PlateauDuPas } from './figurinesDuCombat';
+import type { Point } from '../kit/encre';
 
 /** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
  *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */

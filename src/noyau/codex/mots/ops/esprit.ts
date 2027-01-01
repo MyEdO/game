@@ -48,6 +48,8 @@ export const MOTS_DE_L_ESPRIT = {
   penitenceAchevee: () => t('codex.op.penitenceAchevee'),
   gardeDesCommandements: (o, cat) => gardeDite(o.flow, null, cat),
   rollMutation: (o, cat) => {
+    if (o.parmi) return t('codex.op.jetDeMutation.auChoix', { mutations: o.parmi.map((m) => refLabel('mutations', { id: m }, undefined, cat)).join(t('codex.ou')) });
+    if (o.selonLaPlaie) return t('codex.op.jetDeMutation.selonLaPlaie');
     const tenue = o.tantQuePsych ? t('codex.op.jetDeMutation.tantQue', { etat: refLabel('psychologies', o.tantQuePsych, undefined, cat) }) : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation.leTempsDuSort');
     return o.table ? t('codex.op.jetDeMutation', { table: o.table.id, tenue }) : t('codex.op.jetDeMutation.espece', { tenue });
   },

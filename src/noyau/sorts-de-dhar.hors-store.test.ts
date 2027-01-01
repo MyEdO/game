@@ -5,14 +5,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { drDuJetDeFocalisation } from '../engine/magic';
+import { drDuJetDeFocalisation } from '../engine/testDeMagie';
 import { testAvantLHostilite } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { incantationEnCours } from './etapeDIncantation';

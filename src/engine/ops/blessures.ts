@@ -34,20 +34,26 @@ import {
   LEG,
   type SequelleNeuve,
   abregerLaFracture,
+  plaieDAmputation,
+  poserDesSequellesPassageres,
+  poserLesSequelles,
+  opsDuPorteur,
+  protheseAPoser,
+  removeSurgicalTrauma,
+  surgeryTraumas,
+} from '../trauma';
+import {
   consolidateAmputations,
   cureCriticalWounds,
   echeanceTombee,
   estPlaieAmputation,
   guerirLaSequelle,
-  opsDuPorteur,
   permanentAmputations,
-  plaieDAmputation,
-  poserDesSequellesPassageres,
-  poserLesSequelles,
   receiveMedicalAid,
   traumaById,
-} from '../trauma';
-import { loseWounds, releaseConditionLocks } from '../conditions';
+} from '../evolutionDesTraumas';
+import { loseWounds } from '../conditions';
+import { releaseConditionLocks } from '../poseDesEtats';
 import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, releverDesMorts } from '../fortune';
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
 import { leverLesPertesLocalisees } from '../disease';
@@ -56,11 +62,13 @@ import { regenererLesCritiques } from '../regeneration';
 import { rederiverSesArmes } from '../items/lacher';
 import { SOURCE_DE_CHUTE, applyFall } from '../movement';
 import { garanti } from '../../lib/garanti';
+import { recevoirLesObjets } from '../items/reception';
 import type { Duration } from '../duration';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import type { JoueursDOps } from './application';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, EffectSource } from '../types';
+import { itemFromGive } from '../items/don';
 
 /** Le facteur dont le passif du porteur multiplie les Blessures d'une perte de `source` (`gainMultiplie.blessuresDe`), 1 sans lui. */
 const facteurDesBlessuresDe = (c: Combatant, source: EffectSource | undefined, cat: Catalogue): number =>
@@ -120,7 +128,7 @@ export const OPS_DE_BLESSURES = {
     // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
     const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
     const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
-    const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.82-85
+    const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.80-83
     // LDB 10 l.552 ; LDB 43 l.121 ; CRB 021 l.316
     const miracle = !ctx.miracleCompte && estUnMiracle(ctx.sourceSpellId, cat) ? ctx.sourceSpellId : undefined;
     const infliges = raw > 0 && miracle && ctx.caster && ctx.caster.id !== touche.id ? raw + bonusDeMiracle(ctx.caster, 'degatsDeMiracle', cat) : raw;
@@ -204,12 +212,16 @@ export const OPS_DE_BLESSURES = {
   blessureCritique: (o, { target, ctx, sortie }) => {
     ctx.onBlessureCritique?.(target, o, sortie, sortDeLIllusion(ctx));
   },
-  cureCriticalWound: (o, { target, ctx, cat, absorber, lecteurDe }, rang) => {
+  cureCriticalWound: (o, { target, ctx, cat, source, sortie, absorber, lecteurDe }, rang) => {
     if (o.sequelle) { absorber(guerirLaSequelle(target, o.sequelle.id)); return; }
     const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countParDR));
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
-    if (!o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
-    absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n, cat));
+    if (n > 0 && !o.regeneration) absorber(regagnerLesCaracteristiques(target, (regain, rang) => (regain.soinDeCritique ? de(`regain.${rang}`) : 0)));
+    const operees = o.chirurgie ? surgeryTraumas(target).slice(0, n) : [];
+    for (const plaie of operees) absorber([...removeSurgicalTrauma(target, plaie.uid, cat), ...releaseConditionLocks(target, 'surgery', cat, plaie.critiqueId ?? null)]);
+    absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n - operees.length, cat));
+    const prothese = o.prothese && protheseAPoser(target);
+    if (prothese) recevoirLesObjets(target, [{ ...itemFromGive({ trappingId: prothese }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), equipped: true, prosthesisTrained: true }], sortie, sourceDuLot(ctx), cat);
   },
   poserLaSequelle: (o, { target, ctx, cat, sortie }) => {
     sortie.push(...poserLesSequelles(target, [traumaById(o.trauma.id, ctx.location, cat)], cat));

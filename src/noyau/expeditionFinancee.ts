@@ -9,7 +9,7 @@ import { entreeDeNarration, type Designe, type EntreeDuJournal } from '../engine
 import { fromBrass, toBrass, toMoney } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { dire, t } from '../i18n';
-import { bourseDeLaCompagnie, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerUnHerosDeLaCompagnie } from './bourseFlow';
+import { bourseDeLaCompagnie, mouvementDeLaBourseDuGroupe, payerUnHerosDeLaCompagnie } from './bourseFlow';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, enLice } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
@@ -22,6 +22,9 @@ import { ordreDeLIA } from './tourDeCampagne/forces';
 import { designeLeLieu, lieuDuGroupe } from './worldMap';
 
 type SuiviDExpedition = NonNullable<Extract<Jeu['pendingOrders'][number], { genre: 'expedition' }>['suivi']>;
+
+/** La source de l'argent de l'expédition, à son fait. */
+const SOURCE = sourceDuLot({ label: t('tour.journal.expeditionFinancee.source') });
 
 const enBrass = (mise: number): number => toBrass(toMoney({ gold: mise }));
 
@@ -61,7 +64,7 @@ export function confierLaMise(get: Get, set: Set, mise: number): SuiviDExpeditio
   const { id, motif } = vue;
   const compagnie = designeLaCompagnie(get(), id);
   const avant = toBrass(bourseDeLaCompagnie(get(), id));
-  mouvementDeLaBourseDuGroupe(get, set, enBrass(mise), { compagnie: id });
+  mouvementDeLaBourseDuGroupe(get, set, enBrass(mise), SOURCE, { compagnie: id });
   set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, motif } })) }));
   get().ecrireAuJournal(entreeDeNarration(dire('tour.journal.expeditionFinancee', { compagnie: compagnie.nom, site: designeLeLieu(get().worldMap, motif.cible.lieu).nom })));
   return { compagnie, avant };
@@ -93,6 +96,7 @@ export function solderLExpedition(get: Get, set: Set, hero: Combatant, { mise, s
   const rentree = trouvailles !== undefined;
   const du = rentree ? Math.min(trouvailles, regle('expedition-suivie', catalogueDu(get())) * enBrass(mise)) : Math.min(bourse - avant, enBrass(mise));
   const part = Math.max(0, Math.min(du, bourse));
-  if (!part || !payerUnHerosDeLaCompagnie(get, set, c.id, hero.id, fromBrass(part), 'service')) return [dit(rentree ? 'rien' : 'renonceSansRien')];
-  return [dit(rentree ? 'part' : 'renonce'), ...faitsDuMouvement(get(), { [hero.id]: fromBrass(part) }, 1, sourceDuLot({ label: t('tour.journal.expeditionFinancee.source') }))];
+  const paye = part ? payerUnHerosDeLaCompagnie(get, set, c.id, hero.id, fromBrass(part), { motif: 'service', source: SOURCE }) : null;
+  if (!paye) return [dit(rentree ? 'rien' : 'renonceSansRien')];
+  return [dit(rentree ? 'part' : 'renonce'), ...paye];
 }

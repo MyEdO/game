@@ -6,7 +6,8 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
-import { evalCondition, flattenFlow, flowHasTest, EMPTY_FLOW, conditionCtx, type Condition, type ConditionCtx, type FaitsDuLieu } from '../../engine/flowCore';
+import { evalCondition, type ConditionCtx, type FaitsDuLieu } from '../../engine/conditionsDuFlux';
+import { flattenFlow, flowHasTest, EMPTY_FLOW, conditionCtx, type Condition } from '../../engine/flowCore';
 import { createHero } from '../../engine/character';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import type { Combatant } from '../../engine/types';
@@ -157,7 +158,7 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
   });
 });
 
-// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.163 (l'issue de Phillipe : un ÉNUMÉRÉ).
+// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.161 (l'issue de Phillipe : un ÉNUMÉRÉ).
 describe('evalCondition — états de campagne (#2539 : Condition `etat`, sélecteur `who: {etat}`)', () => {
   const [sosie, autre] = groupe({ id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] }, { id: 'h-autre', species: 'nains', career: 'artisan' });
   const ctx = (etats: Record<string, string>, party: Combatant[] = [sosie, autre]) =>

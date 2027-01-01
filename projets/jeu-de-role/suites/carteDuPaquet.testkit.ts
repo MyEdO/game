@@ -1,15 +1,8 @@
 /** Ce que la porte du projet lit de la carte d'une campagne livrée : ses lieux et ses routes, sur des scènes vidées, et les vendeurs
  *  de leurs billets. */
-import {
-  campagneDuPaquet,
-  emptyNarratif,
-  emptyScene,
-  paquetDisqueDuJeu,
-  paquetDuJeu,
-  ProjetRefuse,
-  type BuiltinCampaign,
-  type ProjectDoc,
-} from '../../../src/noyau/index';
+import { campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from '../../../src/noyau/campagneLivree';
+import { ProjetRefuse, type ProjectDoc } from '../../../src/noyau/documentDeProjet';
+import { emptyNarratif, emptyScene } from '../../../src/noyau/index';
 
 /** Le document de la seule carte de `campagne`, en copie. */
 export function carteDuPaquet(campagne: BuiltinCampaign): ProjectDoc {

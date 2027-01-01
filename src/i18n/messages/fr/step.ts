@@ -135,6 +135,9 @@ export const step = {
   'step.ventsDuLancement': 'Force des Vents',
   'step.corruptionDeRegion': 'Morrslieb est pleine',
   'step.fluxMagique': 'Flux magique de la Tempête',
+  'step.deDuLieu': 'Magie du lieu',
+  'step.axeDeLaTempete': 'Tempête de Magie : ce qu’elle gonfle',
+  'step.drDeLaTempete': 'Tempête de Magie : Surincantation',
   'step.fluxControle': 'Appui arcanique : choisir le Flux',
   'step.fluxGarde': 'Garder le Flux tiré',
   'step.rituel': 'Rituel',
@@ -202,9 +205,10 @@ export const step = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
-  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
+  // Garde « deux jets, en garder un » (etapesATable.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
+  'step.deDeGarde': 'Garder {total} (dé : {roll})',
   'step.jetGarde': 'jet gardé',
   'step.jetEcarte': 'jet écarté',
   // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29
@@ -334,7 +338,6 @@ export const step = {
   'step.bourseDInterlude': 'Les bourses du groupe',
   'step.reassort': 'Réassort',
   // Poursuite
-  'step.pursuitMouvement': 'Mouvement',
   'step.defenseDuLieu': 'On entre chez vous pendant votre absence. {attaques}.',
   'step.defenseDuLieu.attaque': '{lieu} : {bandes}',
   'step.defenseDuLieu.bande': '{bande} ({n})',
@@ -353,6 +356,8 @@ export const step = {
   'step.poursuite.terrain': 'Ce que le terrain réserve',
   'step.poursuite.gener': '{nom} mène la manche : gêner un adversaire ?',
   'step.poursuite.elan': '{nom} a franchi son Obstacle : poursuivre sans les siens ?',
+  'step.poursuite.elans': '{nombre} des vôtres ont franchi leur Obstacle : poursuivre sans les autres ?',
+  'step.poursuite.departs': '{nombre} des vôtres ont franchi leur Obstacle : partir sans les autres ?',
   'step.poursuite.depart': '{nom} a franchi son Obstacle : partir sans les siens ?',
   'step.course.manche': 'La course',
   'step.course.route': 'Ce que la route réserve',

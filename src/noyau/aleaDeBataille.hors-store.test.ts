@@ -17,10 +17,11 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { ecrireLaMaladresse } from './combat/passive';
 import { emettreLeDeplacement } from './combatPlacement';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Scene } from './monde/scene';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 
 type Facteur = NonNullable<LivreDeTest['mass-battle.json']>['hazards']['entries'][number];
 type Effets = Pick<Facteur, 'occupants' | 'bande' | 'visibilite'>;

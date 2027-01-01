@@ -10,9 +10,7 @@ The Characters will certainly want to follow up on what has become of Kelsydra s
 
 Having allowed her to escape, the Daemon has no reason to assume the Characters' are capable of even escaping the mirror, let alone threaten her grandiose plans for the nobility of Ubersreik. Should the Characters have interrupted the ritual or confronted the Daemon in combat, then a severely weakened Kelsydra curses the Characters, vowing revenge as she flees Ubersreik.
 
-Characters that successfully confront Esmerelda prior to the ritual and prevent the Daemon from enacting their
-
-escape will have made a powerful enemy and may find themselves subject to Kalsydra's wrath should she ever break the bonds of her mirrored prison.
+Characters that successfully confront Esmerelda prior to the ritual and prevent the Daemon from enacting their escape will have made a powerful enemy and may find themselves subject to Kalsydra's wrath should she ever break the bonds of her mirrored prison.
 
 Whichever of these outcomes befalls the Characters pursuing Kelsydra or being subject to her persecutions could act as the beginning of an entirely new adventure.
 

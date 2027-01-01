@@ -10,15 +10,16 @@ import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { etatInitialDuJeu, initialNet, type Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
-import { emptyScene } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { jetsEnVue } from './jetsEnVue';
 import { texteAuSiege } from '../hote/journal';
 import { creerPartie, type Partie } from './partie';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const catalogue = (active: boolean) => catalogueAvec(
   { ...LIVRE_DU_GENERATEUR, 'generateurs.json': [CARACTERE, LIEN, PNJ_A_CARACTERE] },

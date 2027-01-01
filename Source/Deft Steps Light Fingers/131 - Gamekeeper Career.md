@@ -48,9 +48,7 @@ Strike to Stun
 
 Orientation, Fast Shot
 
-**Trappings:** Blackpowder Weapon, Riding Horse
-
-with Saddle and Tack
+**Trappings:** Blackpowder Weapon, Riding Horse with Saddle and Tack
 
 #### ④ **Master Gamekeeper – Silver 4**
 

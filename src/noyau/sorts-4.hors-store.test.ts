@@ -7,7 +7,7 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { battleRng } from './battleRng';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -18,7 +18,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatDeTourNeuf } from './combat/tour';
 import { magieDuLieu } from './magieDuLieu';
 import { decorVise } from './monde/decorVise';
-import { emptyScene, isWalkable, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { isWalkable, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { combatantLights } from './monde/vision';
 import { purgeClockEffects } from './entretien/horloge';
 import { casesContiennent, discTiles } from './monde/zones';
@@ -27,16 +27,19 @@ import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { payeurDeLaRelance } from './relanceImposee';
 import { chanceDisponible } from './reserveCommune';
 import { sceneLightSources } from './visionState';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { desDe } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { detourneDe } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { incomingTestLines } from '../engine/ops/passifs';
 import { vivresAssuresParmi } from '../engine/provisions';
@@ -49,6 +52,7 @@ import { CHAR_KEYS, sommeDesModificateursDR, type Combatant, type ItemInstance }
 import { texteAuJournal } from '../hote/journal';
 import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -363,7 +367,7 @@ describe('les Domaines', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8)]);
     lancer(b, 'l-egide-d-aqshy');
     for (const id of ['mage', 'e']) applyOps(lu(b, id), [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) } as never);
-    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c.traits, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
+    expect(['mage', 'e'].map((id) => { const c = lu(b, id); return [hasCondition(c, 'en-flammes', cat(b)), incomingDamageNullified(c, { types: ['feu'], magique: false, provenance: 'autre' }, cat(b)), immuneToSpellDomain(c, 'feu', cat(b))]; })).toEqual([[false, true, false], [true, false, false]]);
   });
 
   it('Purification embrase la zone, décor compris, et rien au-delà', () => {

@@ -12,7 +12,7 @@ import { hoverTargeting } from '../targeting';
 import { campDesigne } from '../blocs';
 import { validateScene } from '../validateScene';
 import type { EncounterDef, Scene } from '../monde/scene';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { entreeDeJalon } from '../../engine/journal';
 import { mirrorPools, type AdvantagePools } from '../../engine/advantagePool';
 import { isEngagedWith } from '../../engine/engagement';

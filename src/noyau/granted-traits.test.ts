@@ -95,10 +95,10 @@ describe('op grantTrait (ops) + expiration de fin de Round', () => {
     const c = dummy({}); // Ag 35
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'vol', value: { charOf: 'agilite' } } }], { auteurId: null, idNeuf: idsDeTest, label: 'Envol', defaultDurationRounds: 1,
     });
-    expect(hasTrait(c.traits, 'vol')).toBe(true);
+    expect(hasTrait(c, 'vol')).toBe(true);
     expect(c.traits).toContainEqual({ id: 'vol', value: 35 });
     endOfRound(c, idsDeTest); // 1 Round écoulé → l'effet expire et retire le trait
-    expect(hasTrait(c.traits, 'vol')).toBe(false);
+    expect(hasTrait(c, 'vol')).toBe(false);
     expect(c.activeEffects ?? []).toHaveLength(0);
   });
 });

@@ -536,7 +536,7 @@ La seconde est un chantier saboté par des Skavens de Middenheim (DSLF 129 l.25)
 
 ## Garde-chasse et braconnier : les deux Carrières
 
-**Source :** DSLF 131 l.3-91, DSLF 132 l.3-59, DSLF 132 l.79-83
+**Source :** DSLF 131 l.3-89, DSLF 132 l.3-59, DSLF 132 l.79-83
 
 Les deux Carrières complètes (Compétences, Talents et Possessions par Niveau) sont transcrites dans [`catalogue-carrieres.md`](catalogue-carrieres.md) § [DSLF 131] et § [DSLF 132]. Même liste de Races pour les deux (DSLF 131 l.5, DSLF 132 l.5) :
 
@@ -544,7 +544,7 @@ Les deux Carrières complètes (Compétences, Talents et Possessions par Niveau)
 
 | Carrière | Niveau 1 | Niveau 2 | Niveau 3 | Niveau 4 | Réf |
 |---|---|---|---|---|---|
-| Gamekeeper | Underkeeper – Brass 4 | Gamekeeper – Silver 1 | Head Gamekeeper – Silver 2 | Master Gamekeeper – Silver 4 | DSLF 131 l.27, l.33, l.43, l.55 |
+| Gamekeeper | Underkeeper – Brass 4 | Gamekeeper – Silver 1 | Head Gamekeeper – Silver 2 | Master Gamekeeper – Silver 4 | DSLF 131 l.27, l.33, l.43, l.53 |
 | Poacher | Scrumper – Brass 2 | Poacher – Brass 4 | Master Poacher – Silver 1 | Champion Poacher – Silver 4 | DSLF 132 l.27, l.33, l.43, l.55 |
 
 **Schémas de progression.** La lettre `h` de l'extraction tient la place du glyphe du premier Niveau : elle marque aussi le titre du Niveau 1 (DSLF 131 l.27, DSLF 132 l.27).
@@ -562,7 +562,7 @@ Le texte ne dit pas laquelle ni avec quels dressages.
 
 **Rapprochement VF.** Le livre de base a le Chasseur : voir [Classes, Carrières & Statut](carrieres.md). DSLF ne rapproche pas ses deux Carrières de celle-ci.
 
-**Tâches du garde-chasse** (DSLF 131 l.69-81), récit sans règle : éliminer les nuisibles et avertir des menaces (DSLF 131 l.71), attirer et retenir le gibier (DSLF 131 l.73), guider les proies vers les chasseurs nobles (DSLF 131 l.75), tenir lieu d'officier de la loi (DSLF 131 l.81). *Looking for Adventure* : amorces de vie d'aventurier pour les deux Carrières, sans règle (DSLF 131 l.87-91, DSLF 132 l.79-83).
+**Tâches du garde-chasse** (DSLF 131 l.67-79), récit sans règle : éliminer les nuisibles et avertir des menaces (DSLF 131 l.69), attirer et retenir le gibier (DSLF 131 l.71), guider les proies vers les chasseurs nobles (DSLF 131 l.73), tenir lieu d'officier de la loi (DSLF 131 l.79). *Looking for Adventure* : amorces de vie d'aventurier pour les deux Carrières, sans règle (DSLF 131 l.85-89, DSLF 132 l.79-83).
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassegarde-chasse-et-braconnier-les-deux-carrieres)
 
@@ -570,7 +570,7 @@ Le texte ne dit pas laquelle ni avec quels dressages.
 
 ## Braconnage : tolérance, gangs et peines
 
-**Source :** DSLF 132 l.61-77, DSLF 132 l.85-87, DSLF 122 l.9-11, DSLF 131 l.83-85
+**Source :** DSLF 132 l.61-77, DSLF 132 l.85-87, DSLF 122 l.9-11, DSLF 131 l.81-83
 
 ### Règle
 
@@ -607,7 +607,7 @@ La durée du service au culte n'est pas chiffrée. Aucun Test du livre ne règle
 
 > « The locals are apt to stick together and even some of the roadwardens and other officials will turn a blind eye for a brace of pheasant or a cut of venison. » — DSLF 132 l.77
 
-**Gardes et braconniers** (DSLF 131 l.85) : entente tacite, ou guerre où le garde-chasse tire pour tuer et pose des pièges.
+**Gardes et braconniers** (DSLF 131 l.83) : entente tacite, ou guerre où le garde-chasse tire pour tuer et pose des pièges.
 
 **Bandes de braconniers** (DSLF 132 l.73-77) : un braconnier ambitieux organise un réseau de villages et vit du travail d'autrui (DSLF 132 l.75). Le passage n'a pas de règle et ne renvoie pas au gang du chapitre IV : voir [Fonder et agrandir un gang](crime-organise.md#fonder-et-agrandir-un-gang-assemble-the-gang-build-gang).
 

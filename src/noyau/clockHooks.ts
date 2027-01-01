@@ -7,7 +7,8 @@
  * `onHorloge` : `avancerLHorloge` (`horloge.ts`) relève les échéances de son pas (`echeancesDuPas`) et
  * les joue une à une (`jouerLEcheance`). `onWake` : `runDailyUpkeep` l'émet au réveil des dormeurs.
  */
-import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
+import { applyTriggeredEffects, fireTriggers } from './declenchement';
+import { effectSourcesOf, type TriggerSource } from './triggeredEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { acteursEnJeu, apresLeReport, porteurParId } from './monde/combatants';
@@ -66,8 +67,7 @@ function parInstance(sources: Iterable<TriggerSource>): Map<string, TriggerSourc
 
 /** Les sources d'effets `onHorloge` de `h`, par instance (`parInstance`). */
 const sourcesACadence = ({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> =>
-  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue))
-    .filter((s) => s.effects.some((e) => e.trigger === 'onHorloge')));
+  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue, 'onHorloge')));
 
 /** La coque du trajet, celle qu'elle a mise à l'eau (`TravelPlan.aLEau`), et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
  *  bataille où l'une se bat. */
@@ -269,7 +269,7 @@ export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combat
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
-    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
+    if (!effectSourcesOf(h, resolveTrapping, undefined, undefined, 'onWake').length) continue;
     lines.push(...fireTriggers(get, h, 'onWake', { set, now }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;

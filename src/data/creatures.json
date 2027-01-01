@@ -1514,7 +1514,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 46 l.101)."
+      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 46 l.99)."
     },
     "variants": [
       {
@@ -2219,7 +2219,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.77)."
     },
     "variants": [
       {
@@ -2459,7 +2459,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.108)."
     }
   },
   {
@@ -2673,7 +2673,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -2788,7 +2788,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     },
     "variants": [
       {
@@ -3025,7 +3025,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.77)."
     },
     "variants": [
       {
@@ -3265,7 +3265,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -3388,7 +3388,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.118)."
     }
   },
   {
@@ -3507,7 +3507,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.115)."
     },
     "variants": [
       {
@@ -3712,7 +3712,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.91)."
     },
     "pitance": {
       "parSemaine": {
@@ -3983,7 +3983,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.84)."
     },
     "variants": [
       {
@@ -4214,7 +4214,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.115)."
     }
   },
   {
@@ -4788,7 +4788,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.91)."
     }
   },
   {
@@ -4901,7 +4901,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.118)."
     },
     "variants": [
       {
@@ -5157,7 +5157,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.78)."
     }
   },
   {
@@ -5281,7 +5281,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.91)."
     },
     "variants": [
       {
@@ -5485,7 +5485,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.91)."
     },
     "variants": [
       {
@@ -5664,7 +5664,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.115)."
     },
     "variants": [
       {
@@ -5871,7 +5871,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 46 l.114)."
+      "maison": "Squig, à la cote du livre (ZI 46 l.112)."
     },
     "variants": [
       {
@@ -6102,7 +6102,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Troll, comme le Troll des rivières (ZI 46 l.117)."
+      "maison": "Troll, comme le Troll des rivières (ZI 46 l.115)."
     },
     "variants": [
       {
@@ -6341,7 +6341,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Troll, comme le Troll des rivières (ZI 46 l.117)."
+      "maison": "Troll, comme le Troll des rivières (ZI 46 l.115)."
     },
     "provenanceDesMilieux": {
       "maison": "Personnage d’une scène du Rat Cornu : jamais rencontré au hasard."
@@ -6442,7 +6442,7 @@
     "spells": [],
     "descRef": {
       "book": "livre-de-base",
-      "ch": "81",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -6478,7 +6478,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 325,
-        "note": "LDB 81 l.5"
+        "note": "LDB 80 l.5"
       }
     }
   },
@@ -6553,7 +6553,7 @@
     "spells": [],
     "descRef": {
       "book": "livre-de-base",
-      "ch": "80",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -6794,7 +6794,7 @@
     "spells": [],
     "descRef": {
       "book": "livre-de-base",
-      "ch": "80",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -7049,7 +7049,7 @@
     "spells": [],
     "descRef": {
       "book": "livre-de-base",
-      "ch": "80",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -7079,7 +7079,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le snotling ; il suit les gobelins et les orcs (LDB 80 l.41)."
+      "maison": "Le LDB ne place pas le snotling ; il suit les gobelins et les orcs (LDB 81 l.41)."
     },
     "variants": [
       {
@@ -7799,7 +7799,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -8366,7 +8366,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -8571,7 +8571,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -9008,7 +9008,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -9249,7 +9249,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -9542,7 +9542,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -12983,7 +12983,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 24,
-      "note": "LRC 019 l.97-99 ; LRC 008 l.5, l.23-33"
+      "note": "LRC 019 l.95-97 ; LRC 008 l.5, l.23-33"
     },
     "appearance": {
       "species": "skaven",
@@ -13000,7 +13000,7 @@
       "source": {
         "book": "rat-cornu",
         "page": 24,
-        "note": "LRC 019 l.99"
+        "note": "LRC 019 l.97"
       }
     },
     "trappings": [
@@ -15173,7 +15173,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 5,
-          "sum": "785761cdc9e87ff2"
+          "sum": "dbf221d5512885fc"
         },
         {
           "kind": "blocs",
@@ -17433,7 +17433,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 148,
-      "note": "LRC 094 l.287-301"
+      "note": "LRC 094 l.285-299"
     },
     "appearance": {
       "species": "rat-ogre"
@@ -17864,7 +17864,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.104)."
     },
     "grantGroups": [
       "skaven",
@@ -20594,9 +20594,9 @@
       "source": {
         "book": "zoo-imperial",
         "page": 68,
-        "note": "ZI 33 l.15-17"
+        "note": "ZI 33 l.15-15"
       },
-      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.31)."
+      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.29)."
     }
   },
   {
@@ -23533,7 +23533,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 93,
-        "note": "ZI 44 l.43"
+        "note": "ZI 44 l.41"
       },
       "maison": "La tombe lue en cimetière."
     }
@@ -23863,7 +23863,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.81)."
     }
   },
   {
@@ -24570,7 +24570,9 @@
       {
         "id": "savoir",
         "value": 30,
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur",
@@ -26548,7 +26550,9 @@
       {
         "id": "savoir",
         "value": 59,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -27044,7 +27048,9 @@
       {
         "id": "savoir",
         "value": 58,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -27173,7 +27179,9 @@
       {
         "id": "savoir",
         "value": 37,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28057,7 +28065,9 @@
       {
         "id": "savoir",
         "value": 51,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -28628,7 +28638,9 @@
       {
         "id": "savoir",
         "value": 56,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28887,7 +28899,9 @@
       {
         "id": "savoir",
         "value": 69,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -30192,7 +30206,9 @@
       {
         "id": "savoir",
         "value": 58,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -31297,7 +31313,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.110)."
     }
   },
   {
@@ -31405,7 +31421,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.110)."
     }
   },
   {
@@ -31517,7 +31533,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.110)."
     }
   },
   {
@@ -31627,7 +31643,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.73)."
     }
   },
   {
@@ -31848,7 +31864,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.85)."
     }
   },
   {
@@ -31978,7 +31994,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     },
     "variants": [
       {
@@ -32321,7 +32337,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -32439,7 +32455,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -32548,7 +32564,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -32662,7 +32678,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -32971,7 +32987,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.85)."
     }
   },
   {
@@ -33961,7 +33977,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 6,
-          "sum": "d486c0c2b5db8b55"
+          "sum": "08dbedc765a0acc2"
         },
         {
           "kind": "blocs",
@@ -35485,7 +35501,9 @@
       {
         "id": "savoir",
         "value": 41,
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -35885,7 +35903,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 46 l.75)."
+      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 46 l.73)."
     }
   },
   {
@@ -36016,7 +36034,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 46 l.111)."
+      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 46 l.109)."
     }
   },
   {
@@ -39005,8 +39023,10 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
-        "value": 35
+        "value": 35,
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "commandement",
@@ -39175,7 +39195,9 @@
           },
           {
             "id": "savoir",
-            "spec": "local",
+            "choix": {
+              "groupe": "region"
+            },
             "value": 40
           },
           {
@@ -39397,7 +39419,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -39587,7 +39611,9 @@
           },
           {
             "id": "savoir",
-            "spec": "local",
+            "choix": {
+              "groupe": "region"
+            },
             "value": 45
           },
           {
@@ -39835,7 +39861,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 80
       },
       {
@@ -40427,7 +40455,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -40656,7 +40686,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -41505,12 +41537,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region",
-        "value": 60
-      },
-      {
-        "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -42129,7 +42158,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -42362,7 +42393,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -42922,7 +42955,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -43139,7 +43174,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -43356,7 +43393,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -43507,7 +43546,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 70
       },
       {
@@ -43642,7 +43683,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -43792,7 +43835,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 70
       },
       {
@@ -44990,7 +45035,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -45192,7 +45239,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -45405,7 +45454,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 80
       },
       {
@@ -45771,7 +45822,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -46571,7 +46624,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -46766,12 +46821,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 35
       },
       {
@@ -46957,7 +47016,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -47143,12 +47204,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 66
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -49301,7 +49366,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -49663,7 +49730,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -49834,7 +49903,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -50011,7 +50082,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -50201,7 +50274,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -50384,7 +50459,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -50577,7 +50654,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -51807,7 +51886,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -51985,7 +52066,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -52849,7 +52932,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -53049,7 +53134,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -53251,7 +53338,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -53464,7 +53553,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 90
       },
       {
@@ -53529,7 +53620,9 @@
       },
       {
         "id": "savant",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "times": 3
       },
       {
@@ -53681,7 +53774,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -53885,12 +53980,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 66
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -54276,7 +54375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -54462,7 +54563,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -54691,7 +54794,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -54879,7 +54984,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -55070,7 +55177,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -55266,7 +55375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -55470,7 +55581,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -56064,7 +56177,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -56238,7 +56353,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -56746,7 +56863,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -56939,7 +57058,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -58097,7 +58218,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -58295,7 +58418,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -58509,7 +58634,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -58871,7 +58998,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -59061,7 +59190,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -59271,7 +59402,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 85
       },
       {
@@ -60523,7 +60656,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -60922,7 +61057,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -61072,7 +61209,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -61676,7 +61815,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -61838,7 +61979,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -62012,7 +62155,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 65
       },
       {
@@ -62174,7 +62319,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -62350,7 +62497,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -62513,7 +62662,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -62694,7 +62845,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -63365,7 +63518,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       }
     ],
@@ -63875,7 +64030,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -64054,7 +64211,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 65
       },
       {
@@ -64282,7 +64441,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -64450,7 +64611,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -64626,7 +64789,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -64825,7 +64990,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -65125,7 +65292,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -65444,7 +65613,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -73625,7 +73796,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -73821,7 +73994,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -74012,7 +74187,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -74220,7 +74397,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 75
       },
       {
@@ -74794,7 +74973,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -75025,7 +75206,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -78062,7 +78245,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 95
       },
       {
@@ -81714,7 +81899,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -83152,7 +83339,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -84478,7 +84667,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -85365,7 +85556,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -86062,7 +86255,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 90
       },
       {
@@ -86264,7 +86459,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -86447,7 +86644,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -86650,7 +86849,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -86867,7 +87068,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -89119,7 +89322,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -89263,7 +89468,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -89442,7 +89649,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -89661,7 +89870,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 110
       },
       {
@@ -89689,7 +89900,9 @@
       },
       {
         "id": "savant",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "times": 4
       },
       {
@@ -90961,7 +91174,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -91920,7 +92135,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -92234,7 +92449,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -92384,7 +92599,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -92647,7 +92862,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -93744,7 +93961,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.69)."
     },
     "variants": [
       {
@@ -93987,7 +94204,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -94077,7 +94294,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -94156,7 +94373,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     },
     "variants": [
       {
@@ -94340,7 +94557,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     }
   },
   {
@@ -94444,7 +94661,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.114)."
     },
     "variants": [
       {
@@ -94824,7 +95041,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -94929,7 +95146,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     },
     "variants": [
       {
@@ -97211,7 +97428,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     },
     "variants": [
       {
@@ -97404,7 +97621,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.104)."
     },
     "grantGroups": [
       "skaven",
@@ -97515,7 +97732,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.104)."
     },
     "grantGroups": [
       "skaven",
@@ -97876,7 +98093,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.106)."
+      "maison": "Création monstrueuse des skavens, comme le Rat ogre briseur d’os (ZI 46 l.104)."
     },
     "grantGroups": [
       "skaven",
@@ -98068,7 +98285,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -98152,7 +98369,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     },
     "variants": [
       {
@@ -98325,7 +98542,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.68)."
     }
   },
   {
@@ -98432,7 +98649,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.73)."
     }
   },
   {
@@ -98622,7 +98839,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 46 l.99)."
+      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 46 l.97)."
     }
   },
   {
@@ -98705,7 +98922,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -99122,7 +99339,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.115)."
     }
   },
   {
@@ -99214,7 +99431,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.115)."
     }
   },
   {
@@ -99293,7 +99510,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.91)."
     },
     "variants": [
       {
@@ -99450,7 +99667,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.108)."
     }
   },
   {
@@ -99511,7 +99728,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.68)."
     }
   },
   {
@@ -99682,7 +99899,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -99763,7 +99980,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -99849,7 +100066,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -99918,7 +100135,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.110)."
     }
   },
   {
@@ -100009,7 +100226,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -100201,7 +100418,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100276,7 +100493,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100362,7 +100579,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -100437,7 +100654,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100516,7 +100733,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100597,7 +100814,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -100687,7 +100904,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100770,7 +100987,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100882,7 +101099,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.77)."
     }
   },
   {
@@ -100974,7 +101191,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.79)."
     }
   },
   {
@@ -101054,7 +101271,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.103)."
     }
   },
   {
@@ -101183,7 +101400,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.103)."
     }
   },
   {
@@ -103552,7 +103769,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -103657,7 +103874,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -103749,7 +103966,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -103823,7 +104040,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.78)."
     }
   },
   {
@@ -103909,7 +104126,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -104150,7 +104367,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -104234,7 +104451,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.79)."
     }
   },
   {
@@ -104320,7 +104537,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.84)."
     }
   },
   {
@@ -104411,7 +104628,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -104506,7 +104723,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -104595,7 +104812,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     }
   },
   {
@@ -104683,7 +104900,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     }
   },
   {
@@ -104760,7 +104977,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     }
   },
   {
@@ -104847,7 +105064,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.115)."
     }
   },
   {
@@ -104938,7 +105155,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.70)."
     }
   },
   {
@@ -105050,7 +105267,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.81)."
     }
   },
   {
@@ -105149,7 +105366,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.114)."
     }
   },
   {
@@ -105239,7 +105456,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -105340,7 +105557,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.81)."
     }
   },
   {
@@ -105511,7 +105728,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     }
   },
   {
@@ -105615,7 +105832,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.73)."
     }
   },
   {
@@ -105703,7 +105920,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.79)."
     }
   },
   {
@@ -105888,7 +106105,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.79)."
     }
   },
   {
@@ -105972,7 +106189,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.86)."
     }
   },
   {
@@ -106089,7 +106306,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.84)."
     }
   },
   {
@@ -106171,7 +106388,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106271,7 +106488,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106382,7 +106599,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106488,7 +106705,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106585,7 +106802,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106683,7 +106900,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106788,7 +107005,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106887,7 +107104,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -106983,7 +107200,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107084,7 +107301,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107196,7 +107413,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107304,7 +107521,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107410,7 +107627,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     }
   },
   {
@@ -107509,7 +107726,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     }
   },
   {
@@ -107615,7 +107832,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107728,7 +107945,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -107832,7 +108049,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     }
   },
   {
@@ -107939,7 +108156,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -108060,7 +108277,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.69)."
     }
   },
   {
@@ -108166,7 +108383,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.69)."
     }
   },
   {
@@ -108277,7 +108494,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.69)."
     }
   },
   {
@@ -108382,7 +108599,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     }
   },
   {
@@ -108513,7 +108730,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -108624,7 +108841,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -108743,7 +108960,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -108864,7 +109081,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -108995,7 +109212,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -109132,7 +109349,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -109270,7 +109487,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.113)."
     }
   },
   {
@@ -113498,7 +113715,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -113679,7 +113898,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -113877,7 +114098,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -114107,7 +114330,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -114340,7 +114565,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -116733,7 +116960,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.69)."
     }
   },
   {
@@ -116969,7 +117196,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     },
     "variants": [
       {
@@ -117026,7 +117253,7 @@
         "source": {
           "book": "sea-wardens-of-cothique",
           "page": 47,
-          "note": "SWC 03 l.841"
+          "note": "SWC 03 l.839"
         },
         "descRef": {
           "book": "sea-wardens-of-cothique",
@@ -117668,7 +117895,7 @@
     "source": {
       "book": "lustria",
       "page": 67,
-      "note": "Lustria 30 l.27"
+      "note": "Lustria 30 l.25"
     },
     "descRef": {
       "book": "lustria",
@@ -119102,7 +119329,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.85)."
     }
   },
   {
@@ -119581,7 +119808,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 46 l.110)."
+      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 46 l.108)."
     }
   },
   {
@@ -120061,7 +120288,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 46 l.81)."
+      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 46 l.79)."
     }
   },
   {
@@ -120166,7 +120393,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Géant à deux têtes, comme le Géant (ZI 46 l.89)."
+      "maison": "Géant à deux têtes, comme le Géant (ZI 46 l.87)."
     }
   },
   {
@@ -120322,7 +120549,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -120462,7 +120689,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.110)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.108)."
     },
     "maison": "Le livre imprime deux « Crânes volants » : le second, plus fort, prend le nom de son Danger ardent (PDTC 78 l.161).",
     "optionals": [],
@@ -120642,7 +120869,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.107)."
     },
     "variants": [
       {
@@ -121614,7 +121841,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.78)."
     }
   },
   {
@@ -125444,7 +125671,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -125662,7 +125891,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -125685,7 +125916,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -128016,7 +128249,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 46 l.120)."
+      "maison": "Monstre difforme et redouté, comme la Vouivre (ZI 46 l.118)."
     },
     "grantGroups": [
       "ogre",
@@ -128689,7 +128922,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.372"
+        "note": "SWC 03 l.370"
       }
     },
     "char": {
@@ -128709,7 +128942,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372"
+      "note": "SWC 03 l.370"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -128929,7 +129162,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.372"
+        "note": "SWC 03 l.370"
       }
     },
     "char": {
@@ -128949,7 +129182,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372"
+      "note": "SWC 03 l.370"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -129048,7 +129281,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
+      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.75)."
     }
   },
   {
@@ -129136,7 +129369,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.94)."
     },
     "appearance": {
       "species": "kraken"
@@ -129588,7 +129821,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.118)."
     },
     "appearance": {
       "species": "sang-froid"
@@ -129708,7 +129941,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.84)."
     },
     "appearance": {
       "species": "drake-infernal"
@@ -129923,7 +130156,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.84)."
     },
     "appearance": {
       "species": "dragon-des-mers"
@@ -130740,7 +130973,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     },
     "appearance": {
       "species": "charrette-a-cadavres"
@@ -133033,7 +133266,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -133145,7 +133378,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -133272,7 +133505,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -133752,7 +133985,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -134128,7 +134361,9 @@
       {
         "id": "savoir",
         "value": 40,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -134730,7 +134965,7 @@
     "source": {
       "book": "sylvania",
       "page": 51,
-      "note": "SYL 26 l.161-173"
+      "note": "SYL 26 l.159-171"
     },
     "appearance": {
       "species": "squelette",
@@ -134750,12 +134985,12 @@
       "source": {
         "book": "sylvania",
         "page": 51,
-        "note": "SYL 26 l.159"
+        "note": "SYL 26 l.157"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -135096,7 +135331,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.107)."
     }
   },
   {
@@ -137102,7 +137337,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -138602,6 +138839,9 @@
       },
       {
         "id": "foulee"
+      },
+      {
+        "id": "frappe-mortelle"
       },
       {
         "id": "furtif"

@@ -8,7 +8,7 @@
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
+import { type ActionAuthoree, type SceneEntity } from './monde/scene';
 
 type Flow = ActionAuthoree['flow'];
 import { gestesDExploration } from './gestesDExploration';
@@ -22,14 +22,15 @@ import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -37,6 +38,11 @@ import type { Jeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -201,7 +207,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
     ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, { motif: 'regleEteinte', regle: { id: 'jeux-de-taverne' } }],
     ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), refusPersonneNePeutTenter({ skill: { id: 'crochetage' } })],
-    ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), { motif: 'sansHerosVivant' }],
+    ['forceDoor', { type: 'forceDoor', label: 'Porte', BE: 3, B: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), { motif: 'sansHerosVivant' }],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), { motif: 'marchandAbsent', id: SOEUR }],
     ['interlude', { type: 'interlude', semaines: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, { motif: 'regleEteinte', regle: { id: 'interlude-actif' } }],
     ['startPursuit', { type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [] }, () => ({}), { motif: 'poursuiteSansParticipant' }],
@@ -240,12 +246,13 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['corruptionExposure', { type: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['learnSpell', { type: 'learnSpell', spell: { id: 'arme-aethyrique' } }, () => ({}), null, { motif: 'sansApprenti', sort: { id: 'arme-aethyrique' } }],
     ['adjustVessel', { type: 'adjustVessel', morale: 5 }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
+    ['leaveVessel', { type: 'leaveVessel', devenir: 'perdu' }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
     ['grantFavor', { type: 'grantFavor', niveau: 'mineure', owedTo: 'x', desc: 'y' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['ops (rôle sans titulaire)', { type: 'ops', on: { role: { id: 'navigateur' } }, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, { motif: 'roleSansTitulaire', role: { id: 'navigateur' } }],
     ['ops (navire absent)', { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
     ['ops (groupe sans vivant)', { type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['zoneBlast', { type: 'zoneBlast', center: { x: 7, y: 7 }, radius: 0, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, { motif: 'aucuneCible' }],
-    ['inflictDisease', { type: 'inflictDisease', disease: 'infection-mineure' }, () => ({}), () => { banc.getState().jouerAction(SOEUR, 'soigner'); draineCascade(banc.getState); }, { motif: 'maladieDejaPortee', qui: nomDe(heros()), maladie: { id: 'infection-mineure' } }],
+    ['inflictDisease', { type: 'inflictDisease', disease: 'infection-de-test' }, () => ({}), () => { banc.getState().jouerAction(SOEUR, 'soigner'); draineCascade(banc.getState); }, { motif: 'maladieDejaPortee', qui: nomDe(heros()), maladie: { id: 'infection-de-test' } }],
     ['inflictHunger', { type: 'inflictHunger', jours: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['inflictThirst', { type: 'inflictThirst', jours: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['exposureNight', { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
@@ -256,7 +263,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), { motif: 'indiceSansNouveau', qui: dataLabel(LETTRE.titre) }],
     ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, { motif: 'entiteAbsente', id: 'statue' }],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, { motif: 'aucunDialogue' }],
-    ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-de-test', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, { motif: 'aucuneCible' }],
     ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, localisation: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

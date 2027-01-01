@@ -1,13 +1,15 @@
 /**
  * LA PERSISTANCE DES PRÉFÉRENCES sur le `Stockage` d'un hôte (#3041) : une valeur persistée se relit contre la forme
- * de son entrée de la table du noyau (#2404), une valeur non conforme est ignorée ; un réglage écrit la valeur et ne
- * persiste que ce qui s'écarte du défaut. Un stockage absent ou qui lève ne casse aucun geste.
+ * de son entrée de la table du noyau (#2404), une valeur non conforme est ignorée ; un réglage écrit la valeur et la
+ * persiste. Un stockage absent ou qui lève ne casse aucun geste.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { chargerLesPreferences, gainDuSon, reglerUnePreference } from './preferences';
+import { chargerLesPreferences, gainDuSon, poserLaCadenceDuJeu, reglerUnePreference } from './preferences';
+import { entreesDuJeu } from './partie';
 import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { desFixes, setDesFixes, DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
+import { oublierLesChoix } from '../noyau/preferences';
 import { SON_COUPE_DEFAUT, VOLUME_DEFAUT, couperLeSon, reglerLeVolume, sonCoupe, volumeDuCanal } from '../noyau/volumes';
 
 const CLE = 'wfrp4.prefs';
@@ -20,11 +22,23 @@ const avec = (valeur: unknown) => {
 };
 
 beforeEach(() => {
+  oublierLesChoix();
   setCadence(CADENCE_DEFAULT);
   setDesFixes(DES_FIXES_DEFAULT);
   reglerLeVolume('musique', VOLUME_DEFAUT);
   reglerLeVolume('ambiance', VOLUME_DEFAUT);
   couperLeSon(SON_COUPE_DEFAUT);
+});
+
+describe('la cadence d’un jeu (#7875)', () => {
+  it('se pose au joueur qui n’en a choisi aucune, et cède à celle qu’il a réglée, même au défaut', () => {
+    const entree = () => entreesDuJeu(1, {}, undefined, undefined, 'essentiel').cadence;
+    poserLaCadenceDuJeu('rapide');
+    expect([cadence(), entree()]).toEqual(['rapide', 'essentiel']);
+    reglerUnePreference(null, 'combat-cadence', 'manuel');
+    poserLaCadenceDuJeu('rapide');
+    expect([cadence(), entree()]).toEqual(['manuel', 'manuel']);
+  });
 });
 
 describe('le gain d’un son (#5792)', () => {
@@ -70,13 +84,13 @@ describe('le chargement des préférences d’un stockage', () => {
 });
 
 describe('le réglage d’une préférence', () => {
-  it('écrit la valeur et ne persiste que l’écart au défaut ; revenue au défaut, la clé sort du stockage', () => {
+  it('écrit la valeur et la persiste, le défaut compris', () => {
     const s = stockageEnMemoire();
     expect(reglerUnePreference(s, 'combat-cadence', CADENCE_HORS_DEFAUT)?.id).toBe('combat-cadence');
     expect(cadence()).toBe(CADENCE_HORS_DEFAUT);
     expect(JSON.parse(s.contenu.get(CLE)!)).toEqual({ 'combat-cadence': CADENCE_HORS_DEFAUT });
     reglerUnePreference(s, 'combat-cadence', CADENCE_DEFAULT);
-    expect(s.contenu.has(CLE)).toBe(false);
+    expect(JSON.parse(s.contenu.get(CLE)!)).toEqual({ 'combat-cadence': CADENCE_DEFAULT });
   });
 
   it('n’écrit que la préférence réglée : la cadence qu’une partie pose à elle n’efface pas celle que le joueur a gardée (#7945)', () => {

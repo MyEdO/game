@@ -8,7 +8,8 @@ export interface Finding {
   detail: string;
 }
 
-export function extractComments(src: string): Comment[];
+/** Les commentaires du source, lus par l'analyseur ; `rel` fixe le dialecte par son extension. Un source illisible lève. */
+export function extractComments(src: string, rel?: string): readonly Comment[];
 export function codeSeul(src: string): string;
 export function matchLine(comment: Comment, matchIndex: number): number;
 export function excerptAt(comment: Comment, matchIndex: number): string;
@@ -28,10 +29,6 @@ export function estOutillageDeQc(rel: string): boolean;
 export const TOMBSTONE_FAMILIES: { rx: RegExp; label: string }[];
 export function tombstonesIn(text: string): string[];
 export function scanTombstones(relPath: string, contenu: string): Finding[];
-/** JSDoc suivie, après des blancs seulement, d'une autre JSDoc, hors bloc d'en-tête du fichier. */
-export function scanJsdocOrphelines(relPath: string, contenu: string): Finding[];
-/** Fichier de code suivi d'un numéro de ligne, cité dans un commentaire. */
-export function scanRenvoisDeLigne(relPath: string, contenu: string): Finding[];
 
 export const LEGACY_VOCAB_FAMILIES: { rx: RegExp; label: string; domaine?: (rel: string) => boolean }[];
 export const LEGACY_VOCAB_EXCLUSIONS: { rx: RegExp; label: string }[];

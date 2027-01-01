@@ -8,7 +8,7 @@
  * (`ProprietaireDuJeu.brancher`), et la partie suspendue garde son état, ses jetons en vol et ses singletons.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
@@ -24,19 +24,31 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
-import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
+import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './compositionDuGroupe';
 import { premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './compagnies';
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
-import { rappelerLesPretes, type HommePrete } from './piloteDesCompagnies';
-import type { SaveGame } from './persistance/save';
+import type { SaveGame } from './persistance/formeDeLaSave';
+import { rappelerLesPretes, type HommePrete } from './offreDeRecrues';
 import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
-import type { CreatorDraft, StepId } from './creation/brouillon';
-import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
-import type { MachinerieDuNoyau } from './machinerieDuNoyau';
-import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, suspendre, type ResultatDeLAppel } from './partie/appels';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
+import type { StepId } from './creation/choixDuBrouillon';
+import type { GesteDuBrouillon } from './creation/pagesDeLaCreation';
+import type { JeuDeLHote, MachinerieDuNoyau } from './machinerieDuNoyau';
+import {
+  appeler,
+  brancheePour,
+  brancher,
+  demander,
+  fermer,
+  laisserLesJetons,
+  ouvrirLesAppels,
+  poserLInstantane,
+  suspendre,
+  type ResultatDeLAppel,
+} from './partie/appels';
 import { refusDOuvrirLeFlow } from './effets/effets';
 import { jouerLArrivee } from './entreeEnScene';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
@@ -59,7 +71,7 @@ export interface EntreesDeLaPartie {
 
 export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
-  etat: Get;
+  etat: Get<JeuDeLHote>;
   reprojeterLEquipement: () => void;
   /** Le prochain brouillon de la suite de la partie (`MachinerieDuNoyau.tirerUnBrouillon`), dont il avance le rang, hors
    *  de toute création en cours. #5717 */
@@ -117,6 +129,8 @@ export interface Partie {
   /** L'abonnement du propriétaire (`ProprietaireDuJeu.abonner`) : `fn` après chaque écriture, appel ou réseau ;
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
   abonner: ProprietaireDuJeu['abonner'];
+  /** Remet au prochain appel les jetons du dernier, que son appelant refuse de jouer (`laisserLesJetons`). */
+  laisserLesJetons: () => void;
   /** L'appel vide : rend ce qui s'est produit hors de tout appel (événements du bus, lignes écrites). Aucun
    *  `marqueGagnee` n'en sort : il ne se compare qu'entre l'entrée et la sortie d'un appel. */
   relever: () => ResultatDeLAppel;
@@ -249,6 +263,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     remettreLesDotations: (remises) => demander(appels, 'remettreLesDotations', () => remettreLesDotations(get, set, remises)),
     reprendre: (jeton) => appeler(appels, 'reprendre', () => (proprietaire.reprendre(jeton) ? 'appliquee' : 'jeton-inconnu')),
     abonner: proprietaire.abonner,
+    laisserLesJetons: () => laisserLesJetons(appels),
     relever: () => appeler(appels, 'relever', () => 'appliquee'),
     recevoir: (instantane) => {
       let drapeaux = { neuve: false, autreScene: false };

@@ -10,7 +10,7 @@ import { coeurARouvrir, zonesDeLaPartie } from './groupe';
 import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe } from './partie';
 import { ENTREES_DU_BANC, JEU_DE_TEST, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import type { Jeu } from '../noyau/index';
 import type { Choix } from './elements';

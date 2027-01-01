@@ -11,14 +11,14 @@ import { seedBattleRng } from './battleRng';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,23 +28,23 @@ const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0
 const SWORD = (uid: string): Weapon => ({ uid, label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'main', hands: 1 } as unknown as Weapon);
 const SWORD_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Épée', kind: 'melee', qualities: [] } as unknown as ItemInstance);
 
-const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const mkHero = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
   id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [SWORD('m')], items: [SWORD_ITEM('m')],
   loadouts: [{ id: 'lo', main: 'm' }], activeLoadoutId: 'lo',
   armour: ARM(), ...over,
-}) as unknown as Combatant);
+}));
 
-const mkFoe = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const mkFoe = (id: string, over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
   id, label: id, camp: 'ennemis', pos: { x: 1, y: 0 }, size: 'moyenne',
   characteristics: CHARS(40), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [SWORD('e')], items: [SWORD_ITEM('e')],
   loadouts: [{ id: 'loe', main: 'e' }], activeLoadoutId: 'loe',
   armour: ARM(), ...over,
-}) as unknown as Combatant);
+}));
 
 function setup(h: Combatant, f: Combatant) {
   banc.setState({

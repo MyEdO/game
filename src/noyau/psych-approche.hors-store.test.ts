@@ -2,8 +2,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { testScene } from '../scenes/scene.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
 import { openRoundStartPsych } from './combat/psychologie';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -16,6 +16,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { nomDe } from '../engine/nom';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -59,7 +60,7 @@ describe('Approche sous Peur (store)', () => {
     }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
-    E.items = [item];
+    poserLInventaire(E, [item]);
     H.psychState = [];
     H.psychTraits = parsePsychTraits([{ id: 'effraye', arg: groupe }]).psychTraits;
     banc.setState({ campaignNarratif: narratif, pendingCascade: null });
@@ -75,9 +76,9 @@ describe('Approche sous Peur (store)', () => {
   const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);
 
   it('le clic vers l’objet porté ouvre le Test, et sa réussite rejoue le pas', () => {
-    const { H, sourceId } = setupObjetDePeur();
+    const { H } = setupObjetDePeur();
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
-    expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: sourceId } });
+    expect(approche()).toMatchObject({ actorId: H.id, meta: { x: 11, y: 10 } });
     jeter(5);
     banc.reprendreLesEnAttente(); // le clic retenu, rejoué une fois l'étape close
     const battle = banc.getState().battle!;
@@ -121,19 +122,19 @@ describe('Approche sous Peur (store)', () => {
     expect(pdv().conditions.some((etat) => etat.id === 'brise')).toBe(true);
 
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
-    porteur.items = [{ ...item, equipped: false }];
+    poserLInventaire(porteur, [{ ...item, equipped: false }]);
     approachFearTrigger(banc.getState, banc.setState, porteur, { x: 15, y: 10 }, { x: 12, y: 10 });
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('avancer VERS la source ouvre le Test de Calme (sans bouger) ; s’en éloigner reste libre', () => {
-    const { H, E } = setup();
+    const { H } = setup();
     // Vers la source (15,10) : 11,10 réduit la distance → modale d'approche, pas de déplacement.
     banc.getState().cliquerLaCase({ x: 11, y: 10 }, undefined, { confirm: true });
     let st = banc.getState();
     expect(approche()).toMatchObject({
       actorId: H.id, contexte: 'psych', difficulty: 'intermediaire', result: null, annulable: {},
-      stake: { key: { dataset: 'flux', kind: 'approche-test' } }, meta: { sourcePsy: E.id, x: 11, y: 10 },
+      stake: { key: { dataset: 'flux', kind: 'approche-test' } }, meta: { x: 11, y: 10 },
     });
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
     banc.getState().jetAnnuler('cascade'); // renoncer avant le jet : aucune trace
@@ -185,7 +186,7 @@ describe('Approche sous Peur (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
     let st = banc.getState();
     // L'intention du clic, que ce clic a dissoute, voyage sur l'étape : le geste rejoué après la réussite la relit.
-    expect(approche()).toMatchObject({ actorId: H.id, meta: { sourcePsy: E.id, adversaire: E.id, intentionId: 'charge' } });
+    expect(approche()).toMatchObject({ actorId: H.id, meta: { adversaire: E.id, intentionId: 'charge' } });
     expect(attaqueEnCours(st)).toBeNull(); // la charge attend le Test
     banc.abandonner();
     jeter(5);

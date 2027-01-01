@@ -5,4 +5,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
+/** Le catalogue que porte le contexte, sinon celui du processus. */
 export const catalogueDu = (ctx: { readonly catalogue?: Catalogue }): Catalogue => ctx.catalogue ?? catalogueDuProcessus();

@@ -6,12 +6,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { statblockToCombatant } from './monde/spawn';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { engage } from '../engine/engagement';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat';
 import type { CustomStatblock } from '../engine/statblock';
@@ -20,6 +20,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { faitDePerte } from '../engine/journal.testkit';
 import { refLabel } from '../data';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -147,7 +148,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     const { battle, heroId } = startNuee(scene);
     const hero = battle.combatants.find((c) => c.id === heroId)!;
     engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
-    hero.wounds.current = restantes;
+    poserLesBlessures(hero, { ...hero.wounds, current: restantes });
 
     franchirLeRound(battle);
     draineCascade(banc.getState);

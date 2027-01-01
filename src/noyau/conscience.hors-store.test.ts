@@ -7,8 +7,7 @@ import { fireTurnEndTriggers } from './combat/turnHooks';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { ficheDuCombattant } from './ficheDuPorteur';
-import { emptyScene } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { tickDurations } from '../engine/conditions';
@@ -25,6 +24,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };

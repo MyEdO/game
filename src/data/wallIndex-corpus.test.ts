@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { aretesA } from '../noyau/monde/wallIndex';
-import { climbAt, doorAt, porteEnJeu, setDoorRevealed, structureAt, type Scene, type WallSeg, type WallSide } from '../noyau/monde/scene';
+import { climbAt } from '../noyau/monde/escalade';
+import { doorAt, setDoorRevealed } from '../noyau/monde/gestesDePorte';
+import { porteEnJeu, structureAt, type Scene, type WallSeg, type WallSide } from '../noyau/monde/scene';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from '../noyau/campagneLivree';
 import { testScenarios } from '../scenes/test-scenarios';
@@ -71,7 +73,7 @@ describe('wallIndex — TOUTES les scènes livrées', () => {
     expect(portees).toBeGreaterThan(murs().length);
   });
 
-  it('`doorAt` suit `porteEnJeu` : la porte secrète du bureau (EDO 58 l.241) masquée n\'est pas une porte, révélée l\'est', () => {
+  it('`doorAt` suit `porteEnJeu` : la porte secrète du bureau (EDO 58 l.239) masquée n\'est pas une porte, révélée l\'est', () => {
     const scene = fenetreEcuries.construire(idsDeTest, CAT).scene;
     const porte = scene.walls!.find((w) => w.x === 3 && w.y === 2 && w.side === 'E' && w.z === 1)!;
     expect(porte.door).toBeTruthy();

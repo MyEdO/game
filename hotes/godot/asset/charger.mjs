@@ -1,3 +1,4 @@
+import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** Le module `id` chargé par le module runner de Vite à la racine du dépôt, servi par `greffons`. */
@@ -36,38 +37,41 @@ export const assetsDuListage = () => (assetsDuListageCharges ??= importerDHote('
 ]))
 
 const MODULE_PAR_DEFAUT = 'evaluer.ts'
+const DOSSIER_DE_L_EVALUATEUR = '/hotes/godot/asset/evaluateur'
+/** Chaque module qu'il charge, à son chemin depuis la racine : la clôture des zones les suit (MyEdO/game#5195). */
 const MODULES_DE_L_EVALUATEUR = new Set([
-  MODULE_PAR_DEFAUT,
-  'candidatsDAppui.ts',
-  'chargement.ts',
-  'echantillonnage.ts',
-  'gabarit.ts',
-  'gardes/etirement.ts',
-  'gardes/poids.ts',
-  'gardes/silhouettes.ts',
-  'glbFabrique.testkit.ts',
-  'grilleDesAppuis.ts',
-  'ranger.ts',
-  'temoin.ts',
-  '../couches.ts',
-  '../etatsDuGabarit.ts',
-  '../gabarit.ts',
-  '../manifesteDeBase.ts',
-  '../silhouettes.ts',
-  '../../../../scripts/personnage-3d/base/gabarit.ts',
-  '../../../../scripts/personnage-3d/base/sources.ts',
-  '../../../../src/data/schemas/props.types.ts',
-  '../../../../src/lib/formesDeTete.ts',
-  '../../../../src/lib/tableTotale.ts',
-  '../../../../src/data/schemas/piecesDArete.ts',
-  '../../../../src/noyau/monde/relief.ts',
+  '/hotes/godot/asset/evaluateur/evaluer.ts',
+  '/hotes/godot/asset/evaluateur/candidatsDAppui.ts',
+  '/hotes/godot/asset/evaluateur/chargement.ts',
+  '/hotes/godot/asset/evaluateur/echantillonnage.ts',
+  '/hotes/godot/asset/evaluateur/gabarit.ts',
+  '/hotes/godot/asset/evaluateur/gardes/etirement.ts',
+  '/hotes/godot/asset/evaluateur/gardes/poids.ts',
+  '/hotes/godot/asset/evaluateur/gardes/silhouettes.ts',
+  '/hotes/godot/asset/evaluateur/glbFabrique.testkit.ts',
+  '/hotes/godot/asset/evaluateur/grilleDesAppuis.ts',
+  '/hotes/godot/asset/evaluateur/ranger.ts',
+  '/hotes/godot/asset/evaluateur/temoin.ts',
+  '/hotes/godot/asset/couches.ts',
+  '/hotes/godot/asset/etatsDuGabarit.ts',
+  '/hotes/godot/asset/gabarit.ts',
+  '/hotes/godot/asset/manifesteDeBase.ts',
+  '/hotes/godot/asset/silhouettes.ts',
+  '/scripts/personnage-3d/base/gabarit.ts',
+  '/scripts/personnage-3d/base/sources.ts',
+  '/src/data/schemas/props.types.ts',
+  '/src/lib/formesDeTete.ts',
+  '/src/lib/tableTotale.ts',
+  '/src/data/schemas/piecesDArete.ts',
+  '/src/noyau/monde/relief.ts',
 ])
 
 /** Charge une entrée déclarée de l'évaluateur d'assets dans un module runner Vite sans entrée virtuelle de l'hôte. */
 export async function chargerEvaluateur(module = MODULE_PAR_DEFAUT) {
-  if (!MODULES_DE_L_EVALUATEUR.has(module)) {
+  const chemin = typeof module === 'string' ? posix.join(DOSSIER_DE_L_EVALUATEUR, module) : ''
+  if (!MODULES_DE_L_EVALUATEUR.has(chemin)) {
     const selecteur = typeof module === 'string' ? module : typeof module
     throw new TypeError(`[godot-assets] sélecteur d'évaluateur inconnu : ${selecteur}`)
   }
-  return importer(fileURLToPath(new URL(`./evaluateur/${module}`, import.meta.url)), [])
+  return importer(fileURLToPath(new URL(`../../..${chemin}`, import.meta.url)), [])
 }

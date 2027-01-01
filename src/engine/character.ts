@@ -33,7 +33,7 @@ import { resoudreLesDotations } from './items/dotations';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
-import { leDieuReprouveLePort } from './magic';
+import { poserLesSetsPermis } from './magic';
 import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PriseDOption } from './optionsDeCreation';
@@ -408,6 +408,7 @@ export function resolveSpeciesTalentsDetail(
   return { talents, aTirer };
 }
 
+/** Les choix dont `createHero` fait un héros. */
 export interface CreateHeroOptions extends ChoixDeCreation {
   /** La variante d'espèce du héros, déjà tirée (`poseDeLaVariante`). LDB 76 l.45 ; #6003 */
   variante?: ReferenceDeVariante;
@@ -585,7 +586,9 @@ interface SourceDeChoix {
 }
 
 /** Le héros de la graine `opts.seed` : chaque choix absent est tiré au dé sur le flux de son étape (`fluxDeCreation`), puis
- *  `batirLeHeros` l'assemble. */
+ *  `batirLeHeros` l'assemble.
+ * @internal
+ */
 export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { speciesId, manualChars, careerLevel: niveau = 1, trappingChoices, randomSpecPicks: _utilisations, ...choix } = opts;
   const espece = especeDuModele(cleDeProgression(opts), speciesId, cat);
@@ -756,7 +759,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   // LDB 10 l.711 ; ADE3 53 l.13 ; LRCC 23 l.37
   const sortsChoisis = opts.sortsChoisis ?? [];
-  const ouverts = choixDeSorts(heroSoFar, [], cat).flatMap((l) => l.offerts);
+  const ouverts = choixDeSorts(heroSoFar, sortsChoisis, cat).flatMap((l) => l.offerts);
   const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
   if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.711 ; LRCC 23 l.37).`);
 
@@ -915,10 +918,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
   }
 
-  // LDB 40 l.25-31
-  const permis: Combatant = { ...hero, items: hero.items?.filter((i) => !leDieuReprouveLePort(hero, i, cat)) };
-  ensureDefaultLoadout(permis, cat);
-  Object.assign(hero, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+  poserLesSetsPermis(hero, ensureDefaultLoadout, cat);
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;

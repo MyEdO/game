@@ -1,14 +1,15 @@
+import { routeEnMer, estHabite, placeById } from '../worldMap';
+import { amarrerLeBateau, lacherLeRafistolage } from '../bateauDuVoyage';
+import { etapesDuJour } from '../etapesDuJour';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
-import { amarrerLeBateau, lacherLeRafistolage } from '../bateauDuVoyage';
 import type { IdDeCompagnie } from '../designations';
 import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
 import { compagnieParId, avecLaRouteFinie } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
-import { estHabite, otherEnd, placeById, routeEnMer } from '../worldMap';
-import { vitesseAPied } from '../travelFlow';
-import { etapesDuJour } from '../etapesDuJour';
+import { otherEnd } from '../routesDuPlan';
+import { vitesseAPied } from '../devisDeTrajet';
 import { jouerLArrivee, soignerALArrivee } from '../arriveeDuVoyage';
 import { heuresDuJour, minuteDeMarche, trajetDEtape } from '../voyageursDuTrajet';
 import { openSequence } from '../rollSeam';
@@ -98,7 +99,7 @@ export function tomberDansLEmbuscade(get: Get, set: Set, { bande, proie, minute 
 /** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
  *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), tenue ou non (`tenuParUnHumain`), à qui
  *  il confie sa fin (`finirLeTrajet`) ; une séquence attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin
- *  (`finirLeTrajet`). EDOC 052 l.43 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  (`finirLeTrajet`). EDOC 052 l.41 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];

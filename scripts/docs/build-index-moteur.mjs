@@ -10,7 +10,7 @@
 // surface : une ligne par export, indexée par concept français.
 //
 // Socle PARTAGÉ : scripts/docs/lib/ecriture-derives.mjs et
-// scripts/docs/lib/engineExports.mjs (`allEngineExports` — MÊME mesure que le cliquet
+// scripts/docs/lib/engineExports.mjs (`allEngineExports` — MÊME mesure que la garde
 // src/data/index-moteur-ratchet.test.ts, jamais deux comptages qui pourraient diverger).
 // Lexique : scripts/docs/lib/engineConcepts.mjs (`FILE_CONCEPTS` + `CROSS_CONCEPTS`).
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
@@ -70,8 +70,6 @@ function rendu() {
   // ---------------------------------------------------------------------------
   // Rendu
   // ---------------------------------------------------------------------------
-  const documented = rows.filter((r) => r.role)
-  const undocumented = rows.length - documented.length
   const rel = (f) => f.replace(/^src\/engine\//, '')
   const esc = (s) => (s ?? '—').split('|').join('\\|')
 
@@ -93,13 +91,12 @@ function rendu() {
   out += `  déclaration nommée directe à ce niveau, donc pas de ligne/JSDoc à rapporter honnêtement — absents de la table.\n`
   out += `- **Déstructuration exportée** (\`export const { a, b } = …\`) : hors périmètre, même raison.\n`
   out += `- Le **rôle** affiché est la 1re phrase du JSDoc — le corps peut en dire davantage ; ouvrir le fichier pour le détail.\n`
-  out += `- Un export **sans JSDoc** (\`—\`) n'a que son concept de FICHIER (\`FILE_CONCEPTS\`) : il n'est pas cherchable par le\n`
-  out += `  contenu de sa description, seulement par le sujet de son module. \`${undocumented}\` exports sont dans ce cas — cliquet\n`
-  out += `  décroissant : \`src/data/index-moteur-ratchet.test.ts\`.\n`
+  out += `- Une **fonction surchargée** est un seul export : sa première signature porte sa ligne et son rôle.\n`
+  out += `- Chaque export porte un rôle : \`src/data/index-moteur-ratchet.test.ts\` refuse celui qui n'a pas de JSDoc.\n`
   out += `- Le lexique \`CROSS_CONCEPTS\` (recherche transversale) est un filet de sens, pas une taxonomie exhaustive du domaine :\n`
   out += `  une notion absente du lexique reste findable via le concept de fichier, jamais introuvable.\n\n`
 
-  out += `_${rows.length} exports publics mesurés (${files.length} fichiers de \`src/engine\`, hors tests) — ${documented.length} documentés (JSDoc exploitable), ${undocumented} sans JSDoc._\n\n`
+  out += `_${rows.length} exports publics mesurés (${files.length} fichiers de \`src/engine\`, hors tests)._\n\n`
 
   // --- index par concept ---
   out += `## Index par concept (français)\n\n`
@@ -139,7 +136,7 @@ function rendu() {
     staleMsg: `docs:index-moteur — ${OUT} est PÉRIMÉ (diverge des exports de ${ENGINE_ROOT}).`,
     rerunMsg: '  → relancer `npm run docs:index-moteur` (dérivé jamais commité, #2203).',
     okMsg: `docs:index-moteur — OK (${OUT} à jour, ${rows.length} exports)`,
-    writeMsg: `${OUT} — ${rows.length} exports (${documented.length} documentés / ${undocumented} sans JSDoc).`,
+    writeMsg: `${OUT} — ${rows.length} exports.`,
   }
 }
 

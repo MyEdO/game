@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
+import { listerDossier } from './lister.mjs'
 import { join, resolve, win32 } from 'node:path'
 import {
   cheminDArgument,
+  estThreadNoyau,
   liensProcessus,
   lireCause,
   mesurerProcessusWorktrees,
@@ -183,6 +185,23 @@ test('jonction réelle extérieure vers arbre : cwd et référence commandée ph
     enfant.kill(); await sortie
     rmSync(terrain, { recursive: true, force: true })
   }
+})
+
+test('#5249 un thread noyau Linux ne tient aucun arbre : hors de la mesure ; un processus utilisateur illisible y reste', () => {
+  const champs = (stat) => stat.slice(stat.lastIndexOf(')') + 2).split(' ')
+  assert.equal(estThreadNoyau(champs('2 (kthreadd) S 0 0 0 0 -1 2129984 0 0 0')), true)
+  assert.equal(estThreadNoyau(champs('812 (node (x) y) S 1 812 812 0 -1 4194304 1 0 0')), false)
+  const vue = porteeProcessus({ utilisateur: '0', processus: [{ pid: 812, nom: 'node', proprietaire: '0', commande: null, cwd: null, creation: 'a', erreurs: ['resident illisible : VmRSS absent'] }] })
+  assert.match(vue.erreurs.join(' '), /PID 812 node : resident illisible : VmRSS absent; commande illisible; cwd illisible/)
+})
+
+test('#5249 les threads noyau réels de la machine sont hors de la mesure, ce processus y est', { skip: process.platform !== 'linux' }, () => {
+  const noyau = listerDossier('/proc').filter((n) => /^\d+$/.test(n)).filter((n) => {
+    try { return /^2 |^\d+ \(.*\) \S 2 /.test(readFileSync(`/proc/${n}/stat`, 'utf8')) } catch { return false }
+  }).map(Number)
+  const pids = new Set(mesurerProcessusWorktrees().processus.map((p) => p.pid))
+  assert.deepEqual(noyau.filter((pid) => pids.has(pid)), [])
+  assert.ok(pids.has(process.pid))
 })
 
 test('références de commande : code inline, URL fichier et frontières des chemins voisins', () => {

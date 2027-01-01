@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { hasTalent } from '../engine/magic';
+import { hasTalent } from '../engine/canauxDeMagie';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';

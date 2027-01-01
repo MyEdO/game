@@ -1,5 +1,5 @@
 // GLYPHES DE NIVEAU de Carrière au `Source/` (LDB 07 l.41, #5362) : SEULE définition, sous `src/` parce
-// que la découpe (`decoupe.ts`) les lit et que la couche `schemas` n'importe pas `scripts/` ; l'outillage
+// que la découpe (`decoupe/chapitre.ts`) les lit et que la couche `schemas` n'importe pas `scripts/` ; l'outillage
 // (`scripts/raw/lib/schema-de-progression.mjs`, `scripts/raw/lib/titres-de-niveau.mjs`,
 // `scripts/raw/sonde-titres.mjs`) les tient d'ici. Module PUR, chargé tel quel par Node nu.
 

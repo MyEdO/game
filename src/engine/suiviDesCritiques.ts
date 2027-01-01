@@ -1,6 +1,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { JeuDeCritique } from './critical';
-import { poserLesSequelles, traumaById } from './trauma';
+import { poserLesSequelles } from './trauma';
+import { traumaById } from './evolutionDesTraumas';
 import type { Applique } from './faits';
 import type { Combatant, ConditionInstance } from './types';
 

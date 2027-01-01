@@ -3,11 +3,11 @@ import { expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
-import { emptyScene } from '../noyau/monde/scene';
 import type { Element, Entite } from './elements';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 it('l’intrigue ouverte se déplie sous son objectif', () => {
   const banc = ouvrirLeBanc();

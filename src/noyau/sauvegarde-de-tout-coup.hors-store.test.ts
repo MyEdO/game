@@ -11,15 +11,17 @@ import type { SpellData } from '../data';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { toucheAuJetPose, type AttackResult } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { EntreeDuJournal } from '../engine/journal';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { areGrappling } from '../engine/grapple';
 import type { OupsResolved } from '../engine/oups';
@@ -39,11 +41,12 @@ import { resolveManeuver } from './combatManeuvers';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { catalogueDuDestin } from './destin.testkit';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import type { CoupDeTouche } from './pendings/critique';
 import { sourceDeLaGraine } from './rollSeam';
 import { sortDeTest } from './sortDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Fiche = Parameters<typeof combattantDeTest>[0];
 const source = { book: 'livre-de-base', page: 257 };
@@ -436,8 +439,8 @@ describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 
 });
 
 describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.28)', () => {
-  const tir = (over: Partial<AttackResult> = {}): AttackResult => ({
-    hit: true, attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
+  const tir = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(true, {
+    attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
   const tirer = (cible: Fiche, res = tir(), catalogue: Catalogue = CAT): Banc => {
     const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', ...cible }), corps('v', 12, { camp: 'ennemis' })], catalogue);
@@ -477,7 +480,7 @@ describe('la bordée sur une cible déjà à terre (MDG 73 l.73 ; LDB 47 l.28)',
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
     const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
     const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', dead: true }), corps('mage', 9, { camp: 'ennemis', activeEffects }), corps('v', 12, { camp: 'ennemis' })]);
-    relu(b, 'cible').wounds.current = 0;
+    poserLesBlessures(relu(b, 'cible'), { ...relu(b, 'cible').wounds, current: 0 });
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: EXPLOSIF, issue: { success: verdictFixe(true), sl: drFixe(3) }, de: 31, depense: {} }] });
     drainer(b);
     expect(perdues(b, 'v') > 0).toBe(!garde);
@@ -491,7 +494,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
     const b = monter([corps('l', 7, { camp: 'ennemis' }), corps('v', 8, victime)], catalogue);
     const res = toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), FILET, jet, 2, { deFace: false }, false);
     expect(res.sansPrise).toBe('sans-degats');
-    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), FILET, { ...res, ...over }, { suite: { passe: PASSE } });
+    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), FILET, coupDeTest(true, { ...res, ...over }), { suite: { passe: PASSE } });
     return b;
   };
 

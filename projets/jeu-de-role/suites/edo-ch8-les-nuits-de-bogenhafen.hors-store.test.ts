@@ -9,6 +9,7 @@ import {
   suivre, tomber, toucher, unPas, voir,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 const PLACE = 'bogenhafen-dreieckeplatz', ADEL = 'bogenhafen-adel-ring', FORT = 'bogenhafen-les-piques', BUREAUX = 'bureaux-de-steinhager', EGOUTS = 'egouts-de-bogenhafen';
@@ -24,11 +25,11 @@ const stade = (indice: string) => get().clues[`edo-ch8-indice-${indice}`]?.stade
 function enquete(scene: string, jour: 1 | 2 | 3 | 4, heure: number, flags: Record<string, boolean> = {}): void {
   const jours = [2, 3, 4].filter((j) => j <= jour).map((j) => [`edo-ch8-jour-${j}`, true]);
   lancer(duo(), scene, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true, ...Object.fromEntries(jours), ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
   sonner(heure);
 }
 
-describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
+describe('les bureaux de Steinhäger (EDO 58 l.197-255)', () => {
   /** La nuit, dans la cour, devant la niche. */
   const deNuit = (flags: Record<string, true> = {}) => { enquete(BUREAUX, 2, 22, flags); aller(14, 22); ferme(); expect(su('bureaux-la-nuit')).toBe(true); };
 
@@ -69,7 +70,7 @@ describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
   });
 });
 
-describe('chez Teugen (EDO 58 l.265-275, EDO, page 84)', () => {
+describe('chez Teugen (EDO 58 l.263-273, EDO, page 84)', () => {
   const devant = (jour: 2 | 3, heure: number, flags: Record<string, true> = {}) => { enquete(ADEL, jour, heure, { 'edo-ch8-soir-de-reunion': true, 'edo-ch8-message': true, ...flags }); aller(40, 20); };
 
   it('la grille est fermée la nuit ; qui attend minuit voit une fenêtre rose', () => {

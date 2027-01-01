@@ -134,6 +134,3 @@ export function cotesDeMarchesDeLaScene(scene: Scene, cat: Catalogue = catalogue
   });
 }
 
-/** Les côtés de marches de la couche `z` de `scene` (`cotesDeMarchesDeLaScene`). */
-export const cotesDeMarchesDeLaCouche = (scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): CoteDeMarches[] =>
-  cotesDeMarchesDeLaScene(scene, cat).filter((c) => c.case.z === z);

@@ -8,18 +8,20 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { resolveWeaponArea, areaTargets } from './combatArea';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { hasCondition, COND } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
+import { hasCondition } from '../engine/conditions';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Condition } from '../engine/flowCore';
 import type { Combatant, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,10 +57,10 @@ function combatAvecPorteur(condition?: Condition): { H: Combatant; E: Combatant 
   return { H, E };
 }
 
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 const enCombat = (c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
 const frappe = (E: Combatant, H: Combatant, weapon: Weapon, res: AttackResult = TOUCHE) => applyAttackResult(banc.getState, banc.setState, E, H, weapon, res, { suite: { passe: PASSE } });
 

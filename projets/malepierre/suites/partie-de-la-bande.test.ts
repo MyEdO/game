@@ -1,5 +1,5 @@
 /** La partie d'une bande de Malepierre chez son joueur (MyEdO/game#5325) : sa fondation et sa semaine jouées hors du monde et
- *  rendues, et les neuf scénarios de bataille, joués dans leur partie dérivée et rendus sans perte (MyEdO/game#5215). */
+ *  rendues, et une bataille, jouée dans sa partie dérivée et rendue sans perte (MyEdO/game#5215) ; `bataille-entre-joueurs.test.ts` en joue chaque scénario. */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   candidatsOfferts, compagnieParId, effectifDeLaCompagnie, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gesteDeResoudreLeTour, lieuEnVue, lireSave, type SaveGame,
@@ -23,17 +23,16 @@ import { ordresDuSiege, siegesEnAttente } from '../../../src/noyau/tourDeCampagn
 import { type OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { jouerLeCombat } from '../../../src/hote/combat';
+import { combatParReprise, jouerLeCombat } from '../../../src/hote/combat';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/partie';
-import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise } from '../../../src/hote/rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
 import { REGLAGES } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre } from '../partie';
-import { IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { fonder, IA_EN_LIGNE, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
@@ -52,31 +51,34 @@ const auRepos = (o: PartieDeLHote) => {
   draineLeTour(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
-/** Fonde la bande de `o` : son chef, les recrues de son campement, quatre engagées que leur Conscience professionnelle garde. */
-const fonder = (o: PartieDeLHote) => {
-  leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
-  if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
-  auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
-  for (const c of candidatsOfferts(etat(o)).filter((x) => !x.refus)) {
-    if (membres(o, etat(o).compagnieDuGroupe).length === 5) break;
-    auSiege(o, c.engagement.type, [...c.engagement.args]);
-    if (membres(o, etat(o).compagnieDuGroupe).includes(c.id)) auSiege(o, 'engagerLeHeros', [c.id]);
-  }
-  lierAuChef(o, etat(o).compagnieDuGroupe, null);
-};
 const membres = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(etat(o), id).map((h) => h.id).sort();
 
 describe('une bande de Malepierre chez son joueur', () => {
   /** La campagne à deux joueurs, Marc aux Sœurs, Anna aux peaux-vertes. */
   const aDeux = () => {
-    const o = ouvrirLaCampagne(3, ['soeurs-de-sigmar', 'peaux-vertes']);
-    parties.push(o);
-    etat(o).poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+    const o = tenue(ouvrirLaCampagne(1, ['soeurs-de-sigmar', 'peaux-vertes']));
+    etat(o).poserLeReseau(TABLE);
     const bande = etat(o).compagnies.find((c) => String(c.faction) === 'peaux-vertes')!.id;
     o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
     return { o, bande };
   };
+  const TABLE: EtatDeJeu['net'] = { ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } };
   const envoyer = (o: PartieDeLHote, bande: string): PartieDeLHote => rouvrir(o.partie.envoyerLaBande(bande).partie!);
+  let fondee: { save: SaveGame; net: EtatDeJeu['net']; bande: string };
+  /** Cette campagne sous le jeu `jeu`, ses deux bandes fondées, celle d'Anna chez elle, rendue. */
+  const fondees = (jeu: typeof JEU = JEU) => {
+    const o = rouvrir(fondee.save, jeu);
+    etat(o).poserLeReseau(fondee.net);
+    return { o, bande: fondee.bande };
+  };
+  beforeAll(() => {
+    const { o, bande } = aDeux();
+    fonder(o);
+    const chez = envoyer(o, bande);
+    fonder(chez);
+    expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
+    fondee = { save: sauver(o, QUAND), net: etat(o).net, bande };
+  }, 60_000);
 
   const tenirLeGroupe = (o: PartieDeLHote) => auSiege(o, 'ordonner', [etat(o).compagnieDuGroupe, { verbe: 'tenir' }]);
 
@@ -90,7 +92,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     const deLHote = membres(o, etat(o).compagnieDuGroupe);
     expect(siens.every((id) => plusGrandRangPorte(id) >= debut && plusGrandRangPorte(id) < debut + PLAGE_D_IDS)).toBe(true);
     expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
-    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([4, siens, bourse, deLHote]);
+    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([3, siens, bourse, deLHote]);
     const ici = compagnieParId(etat(o), bande)!.position!.lieu;
     expect(etat(o).compagnies.filter((c) => c.candidats && c.position?.lieu === ici).flatMap((c) => membres(o, c.id)), 'ses candidats restants').toEqual(candidats);
     const tous = etat(o).compagnies.flatMap((c) => membres(o, c.id));
@@ -103,11 +105,7 @@ describe('une bande de Malepierre chez son joueur', () => {
   }, 120_000);
 
   it('joue sa semaine et la rend : le tour, qui l’attendait, suit son ordre ; aucune clé de part `partie` qu’elle change ne lui manque au monde', () => {
-    const { o, bande } = aDeux();
-    fonder(o);
-    const fondation = envoyer(o, bande);
-    fonder(fondation);
-    expect(o.partie.rendreLaBande(sauver(fondation, QUAND)).refus).toBeUndefined();
+    const { o, bande } = fondees();
     const chez = envoyer(o, bande);
     const avant = sauver(chez, QUAND).data;
     const { compagnie, offre } = ordresDuSiege(etat(chez), 0).find((x) => x.compagnie === bande)!;
@@ -128,14 +126,8 @@ describe('une bande de Malepierre chez son joueur', () => {
   }, 120_000);
 
   it('deux joueurs vivent chacun à son camp : celle d’Anna sort de chez elle, rentre et tient ce qu’elle a pris ; ni l’un ni l’autre ne lit le camp de l’autre ; la partie rouverte le garde', () => {
-    const { o: fondee, bande } = aDeux();
     // Sans fouille, aucune visite n'attend Anna ; nulle bataille de l'ordinateur ne se lit.
-    const o = rouvrir(sauver(fondee, QUAND), { ...JEU, reglageDuTour: { ...REGLAGES.tour, fouille: undefined, rencontres: 'resumees' } } as unknown as typeof JEU);
-    etat(o).poserLeReseau(etat(fondee).net);
-    fonder(o);
-    const fondation = envoyer(o, bande);
-    fonder(fondation);
-    expect(o.partie.rendreLaBande(sauver(fondation, QUAND)).refus).toBeUndefined();
+    const { o, bande } = fondees({ ...JEU, reglageDuTour: { ...REGLAGES.tour, fouille: undefined, rencontres: 'resumees' } } as unknown as typeof JEU);
     const camp = (p: PartieDeLHote, id: string) => { const { camp, position } = compagnieParId(etat(p), id)!; return [camp, position?.lieu]; };
     const deMarc = etat(o).compagnieDuGroupe, [chezMarc, chezAnna] = [camp(o, deMarc)[1]!, camp(o, bande)[1]!];
     // Une première semaine au camp l'établit.
@@ -162,11 +154,7 @@ describe('une bande de Malepierre chez son joueur', () => {
   }, 180_000);
 
   it('Anna partie, l’IA ordonne sa bande au profil de départ de sa faction, le temps du tour ; sa compagnie n’en garde rien, et Anna revenue l’ordonne', () => {
-    const { o, bande } = aDeux();
-    fonder(o);
-    const chez = envoyer(o, bande);
-    fonder(chez);
-    expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
+    const { o, bande } = fondees();
     const ordresDAnna = () => etat(o).faitsDuTour.flatMap(({ fait }) => (fait.genre === 'ordre' && fait.compagnie.id === bande ? [fait.numero] : []));
     if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
     const { net, tourDeCampagne } = etat(o);
@@ -185,11 +173,7 @@ describe('une bande de Malepierre chez son joueur', () => {
 
   /** Le monde des deux bandes fondées, toutes deux riches au lieu `lieu`, l'hôte devant son écran. */
   const auMemeLieu = (lieu: string) => {
-    const { o, bande } = aDeux();
-    fonder(o);
-    const chez = envoyer(o, bande);
-    fonder(chez);
-    expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
+    const { o, bande } = fondees();
     if (etat(o).lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     const vers = { lieu: { id: lieu } };
     const ops = (on: object, liste: object[]) => ({ type: 'ops', ...on, ops: liste }) as unknown as Effect;
@@ -277,13 +261,13 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(contrats(chez)).toEqual([]);
   }, 120_000);
 
-  it('Johann engagé par l’hôte ne se présente plus à la bande, qui n’apprend pas qui le tient ; son retour avec un second est refusé', () => {
+  it('Nicodemus engagé par l’hôte ne se présente plus à la bande, qui n’apprend pas qui le tient ; son retour avec un second est refusé', () => {
     const { o, bande } = auMemeLieu('brigandsburg');
     const engager = (x: PartieDeLHote) => {
       if (etat(x).lieuOuvert) auSiege(x, 'fenetreFermer', ['ecranDuLieu']);
-      x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'offrirDesRecrues', profil: 'johann-le-surin', label: 'Johann' } as unknown as Effect]) });
+      x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'offrirDesRecrues', profil: 'nicodemus', label: 'Nicodemus' } as unknown as Effect]) });
       auSiege(x, 'ouvrirLeLieu');
-      const c = candidatsOfferts(etat(x)).find((y) => y.nom.startsWith('Johann'));
+      const c = candidatsOfferts(etat(x)).find((y) => y.nom.startsWith('Nicodemus'));
       if (c) auSiege(x, c.engagement.type, [...c.engagement.args]);
       return !!c;
     };
@@ -293,8 +277,8 @@ describe('une bande de Malepierre chez son joueur', () => {
     const sienne = sauver(libre, QUAND);
     const monde = recharger(sauver(o, QUAND));
     parties.push(monde);
-    etat(monde).recruterLeHeros({ fiche: { ref: 'johann-le-surin' } } as never);
-    expect(effectifDeLaCompagnie(etat(monde), etat(monde).compagnieDuGroupe).map((h) => h.creatureId)).toContain('johann-le-surin');
+    etat(monde).recruterLeHeros({ fiche: { ref: 'nicodemus' } } as never);
+    expect(effectifDeLaCompagnie(etat(monde), etat(monde).compagnieDuGroupe).map((h) => h.creatureId)).toContain('nicodemus');
     expect(monde.partie.rendreLaBande(sienne).refus).toEqual({ motif: 'autresMembres' });
     expect(o.partie.rendreLaBande(sienne).refus).toBeUndefined();
 
@@ -302,7 +286,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(engager(autre.o)).toBe(true);
     tenirLeGroupe(autre.o);
     const partie = autre.o.partie.envoyerLaBande(autre.bande).partie!;
-    expect([partie.data.personnagesTenus, JSON.stringify(partie.data.compagnies).includes('"johann-le-surin"')]).toEqual([['johann-le-surin'], false]);
+    expect([partie.data.personnagesTenus, JSON.stringify(partie.data.compagnies).includes('"nicodemus"')]).toEqual([['nicodemus'], false]);
     const chez = rouvrir(partie);
     expect(engager(chez)).toBe(false);
   }, 120_000);
@@ -331,7 +315,7 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   let semaine: PartieDeLHote;
   let fondation: SaveGame['data'][];
   beforeAll(() => {
-    const o = ouvrirLaCampagne(3, ['soeurs-de-sigmar', 'peaux-vertes']);
+    const o = ouvrirLaCampagne(1, ['soeurs-de-sigmar', 'peaux-vertes']);
     const bande = etat(o).compagnies.find((c) => String(c.faction) === 'peaux-vertes')!.id;
     etat(o).poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
     o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
@@ -401,74 +385,87 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   }, 240_000);
 });
 
-const EVENEMENTS = REGLAGES.tour.evenementsDeBataille!.liste;
-/** Un scénario par situation d'un lieu : tenu, libre, chemin ; `bataille-entre-joueurs` les joue tous. Au lieu libre, des créatures viennent se battre. */
-const UN_PAR_SITUATION = [['defense-du-butin'], ['prospection', EVENEMENTS.find((e) => JSON.stringify(e.flow).includes('"summon"'))!], ['combat-de-rue']] as const;
-
-describe('les scénarios de bataille traversent leur partie dérivée', () => {
+describe('une bataille traverse sa partie dérivée', () => {
   sousLaCadence('auto');
-  const SCENARIOS = REGLAGES.tour.scenarios!;
   const [LA_MIENNE, L_AUTRE]: Bande[] = ['bande-de-mordheim', 'peaux-vertes'];
   const poser = (o: PartieAuGroupe, ...effets: Effect[]) => expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }).issue).toBe('appliquee');
   const ops = (...liste: object[]) => ({ type: 'ops', on: 'groupe', ops: liste as GameOp[] }) as Effect;
 
+  /** Les membres de chaque bande de la rencontre, son chef le premier. */
+  const MEMBRES = 3;
   let menee: SaveGame;
   beforeAll(() => {
-    const o = ouvrirLaCampagne(3, [LA_MIENNE]);
+    const o = ouvrirLaCampagne(1, [LA_MIENNE]);
     leverLaBande(o, 1);
     poser(o, ops({ op: 'money', montant: { brass: 24_000 } }));
-    leverLaBande(o, 5);
+    leverLaBande(o, MEMBRES);
     jouerLesGestesAttendus(o, [], {}, () => null);
-    menee = sauver(o, QUAND);
+    const { data, ...save } = sauver(o, QUAND);
+    menee = { ...save, data: { ...data, compagnies: data.compagnies.map((c) => (String(c.faction) === L_AUTRE ? { ...c, reserve: c.reserve.slice(0, MEMBRES) } : c)) } };
     o.partie.fermer();
   }, 60_000);
 
-  /** Le monde où la bande de l'hôte rencontre une bande rivale à la situation du scénario `id`. */
-  const auCombat = (id: string) => {
-    const scenario = SCENARIOS.find((x) => x.id === id)!;
-    const jeu = { ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [scenario], rencontres: 'resumees' as const } };
-    const o = rouvrir(menee, jeu);
+  const SCENARIO = garanti(REGLAGES.tour.scenarios!.find((x) => x.id === 'combat-de-rue'), 'combat-de-rue', 'scénario');
+  const EVENEMENTS = REGLAGES.tour.evenementsDeBataille!;
+  /** Le jeu où la bataille suit `SCENARIO`. */
+  const jeu: typeof JEU = { ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [SCENARIO], rencontres: 'resumees' } };
+  /** Le monde où la bande de l'hôte croise une bande rivale en chemin. */
+  let o: PartieDeLHote, groupe: string;
+  beforeAll(() => {
+    o = rouvrir(menee, jeu);
+    parties.pop();
     const s = etat(o);
+    groupe = s.compagnieDuGroupe;
     const rivale = s.compagnies.find((c) => String(c.faction) === L_AUTRE)!.id;
     const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => s.worldMap!.places.find((p) => p.id === l)!.rapporte) && !r.when)!;
     const [ici, la] = [route.a.id, route.b.id];
-    const enChemin = !scenario.situations.some((x) => x !== 'chemin');
-    poser(o, ops(
-      { op: 'deplacerCompagnie', vers: { lieu: { id: ici } } }, { op: 'deplacerCompagnie', compagnie: { id: rivale }, vers: { lieu: { id: enChemin ? la : ici } } },
-      { op: 'changerDeTenant', lieu: { lieu: { id: ici } }, tenant: scenario.situations.includes('tenu') ? { faction: { id: LA_MIENNE } } : null },
-    ));
+    poser(o, ops({ op: 'deplacerCompagnie', vers: { lieu: { id: ici } } }, { op: 'deplacerCompagnie', compagnie: { id: rivale }, vers: { lieu: { id: la } } }));
     auSiege(o, 'ouvrirLeLieu');
-    const sortir = (lieu: string) => ({ verbe: 'sortir', lieu });
-    for (const c of etat(o).compagnies.filter((x) => x.pilotage || x.id === s.compagnieDuGroupe)) {
-      const ordre = !enChemin ? { verbe: 'tenir' } : c.id === rivale ? sortir(ici) : c.id === s.compagnieDuGroupe ? sortir(la) : { verbe: 'tenir' };
-      etat(o).ordonner(c.id, ordre as OrdreDeCampagne);
+    const vers: Record<string, string> = { [groupe]: la, [rivale]: ici };
+    for (const c of etat(o).compagnies.filter((x) => x.pilotage || x.id === groupe)) {
+      etat(o).ordonner(c.id, (vers[c.id] ? { verbe: 'sortir', lieu: vers[c.id] } : { verbe: 'tenir' }) as OrdreDeCampagne);
     }
     resoudreAuSiege(o);
     draineLeTour(o, undefined, undefined, attaquerAuCroisement);
     auRepos(o);
-    return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
-  };
-  /** Le jeu `jeu` où `evenement` survient à l'ouverture du premier Round de chaque bataille. */
-  const avecLEvenement = (jeu: ReturnType<typeof auCombat>['jeu'], evenement: (typeof EVENEMENTS)[number]) => ({ ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [1, 1] as const, liste: [evenement] } } });
+  }, 60_000);
+  afterAll(() => o.partie.fermer());
 
-  it.each(UN_PAR_SITUATION)('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour ; qui y est venu se battre n’y entre pas', (id, evenement?: (typeof EVENEMENTS)[number]) => {
-    const { o, jeu, groupe } = auCombat(id);
+  /** La bataille où survient `evenement` à son deuxième Round, ouverte. */
+  const ouverte = (evenement: (typeof EVENEMENTS.liste)[number]) =>
+    ouvrirLaRencontre(o, { ...jeu, reglageDuTour: { ...jeu.reglageDuTour!, evenementsDeBataille: { chance: 100, auRound: [2, 2] as const, liste: [evenement] } } });
+
+  /** Les évènements du jeu, neuf par bataille : ils y surviennent ensemble, sous l'annonce du premier. */
+  const ENSEMBLE = Array.from({ length: Math.ceil(EVENEMENTS.liste.length / 9) }, (_, i) => EVENEMENTS.liste.slice(9 * i, 9 * i + 9));
+  it.each(ENSEMBLE.map((l) => [l.map((e) => e.id).join(', '), l] as const))('« %s » surviennent à leur Round, sans rien bloquer', (_, liste) => {
+    const evenement = { ...liste[0], flow: { kind: 'sequence' as const, etapes: liste.map((e) => e.flow) } };
+    const derivee = tenue(ouverte(evenement)), vus: NonNullable<NonNullable<EtatDeJeu['battle']>['evenement']>[] = [];
+    for (const _pas of combatParReprise(derivee, [derivee.lancement], {})) {
+      const b = etat(derivee).battle;
+      if (b?.evenement) vus.push(b.evenement);
+      if (!b || b.round > 2) break;
+    }
+    expect([...new Set(vus.map((e) => e.round))]).toEqual([2]);
+    expect(vus[0]).toMatchObject(evenement.annonce);
+  }, 60_000);
+
+  it('des créatures y viennent se battre et repartent avec elle ; le corps et le sac de chaque membre, et ce qu’elle a posé, se retrouvent au monde, avant la suite du tour', () => {
     const [rencontre] = etat(o).tourDeCampagne!.rencontres;
-    expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
-    const derivee = ouvrirLaRencontre(o, evenement ? avecLEvenement(jeu, evenement) : jeu);
-    expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIOS.find((x) => x.id === id)!.label);
-    const releve = (s: EtatDeJeu) => tableTotale((rencontre as { camps: readonly string[][] }).camps.flat(), (c) => effectifDeLaCompagnie(s, c)
-      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) })));
-    const membresDe = (s: EtatDeJeu) => Object.values(releve(s)).map((hs) => hs.map((h) => h.id).sort());
-    const engages = membresDe(etat(o));
-    const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
+    if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
+    expect(rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
+    const evenement = EVENEMENTS.liste.find((e) => JSON.stringify(e.flow).includes('"summon"'))!, derivee = ouverte(evenement);
+    expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIO.label);
+    const { pas, issue } = jouerLeCombat(derivee, [derivee.lancement]);
+    expect(pas.flatMap((p) => p['journal.lignes'].map((l) => l.texte))).toContain(t('journal.jalon.combat.evenement', { nom: evenement.annonce.label, texte: evenement.annonce.texte }));
     expect(['victoire', 'defaite', 'fuite']).toContain(issue);
-    if (evenement) expect(pas.flatMap((p) => p['journal.lignes'].map((l) => l.texte))).toContain(t('journal.jalon.combat.evenement', { nom: evenement.annonce.label, texte: evenement.annonce.texte }));
     jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-    runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag: `vu-${id}`, value: true } as Effect }, 'Effet');
-    expect(membresDe(etat(derivee))).toEqual(engages);
+    runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag: 'vu-en-bataille', value: true } as Effect }, 'Effet');
+    const releve = (s: EtatDeJeu) => tableTotale(rencontre.camps.flat(), (c) => effectifDeLaCompagnie(s, c)
+      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) })));
+    const siens = (p: PartieAuGroupe) => rencontre.camps.flat().map((c) => membres(p, c));
+    expect(siens(derivee), 'chaque bande n’y a que les siens').toEqual(siens(o));
     const [rendu, drapeaux] = [releve(etat(derivee)), { ...etat(derivee).flags }];
     const { marquerLesIdsPortes } = etat(o);
     const auMonde: unknown[] = [];
@@ -482,24 +479,4 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     expect(etat(o).flags).toMatchObject(drapeaux);
     expect(typeof lireSave(exporterLaSauvegarde(sauver(o, QUAND)), null, CATALOGUE)).toBe('object');
   }, 180_000);
-
-  describe('un évènement survient dans la bataille (MyEdO/game#5215)', () => {
-    let monde: ReturnType<typeof auCombat>;
-    beforeAll(() => { monde = auCombat('prospection'); parties.pop(); }, 60_000);
-    afterAll(() => monde.o.partie.fermer());
-
-    /** La bataille où survient `evenement` à l’ouverture de son premier Round, ouverte. */
-    const ouverte = (evenement: (typeof EVENEMENTS)[number]) => tenue(ouvrirLaRencontre(monde.o, avecLEvenement(monde.jeu, evenement)));
-
-    it.each(EVENEMENTS.map((e) => [e.id, e] as const))('« %s » survient à son Round, sans rien bloquer', (_, evenement) => {
-      const derivee = ouverte(evenement), rounds: (number | undefined)[] = [];
-      for (const _reprise of rencontreParReprise(derivee, [derivee.lancement], { choisir: choisirSansJoueur })) {
-        const b = etat(derivee).battle;
-        if (b?.evenement) rounds.push(b.evenement.round);
-        if (!b || b.round > 1) break;
-      }
-      expect([...new Set(rounds)]).toEqual([1]);
-      expect(etat(derivee).battle?.evenement).toMatchObject(evenement.annonce);
-    }, 60_000);
-  });
 });

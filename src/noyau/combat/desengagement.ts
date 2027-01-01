@@ -10,19 +10,19 @@ import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { possesses, testValue } from '../../engine/skills';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { type Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { departSansDesengagement, isEngagedWith } from '../../engine/engagement';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { esquiveInterdite } from '../../engine/jambes';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
 import { raisonDuMouvementRefuse, refusDuMouvement } from '../mount';
-import { combatValue, defenseValue } from '../../engine/combat';
+import { combatValue, defenseValue } from '../../engine/modeDeCombat';
 import { refusActionDepensee, refusDeFuirSousEffet, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { adversairesEngages, estEncerclee } from './surnombre';
 
 /** Le porteur et son combat. */
@@ -111,7 +111,7 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.55 ; VDM 57 l.117 */
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.53 ; VDM 57 l.117 */
 export function refusDeFuir({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, active, echelleDe(scene), cat);
   return refusDeFuirSousEffet(battle, active, cat) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat);

@@ -1,8 +1,8 @@
 /** La mise en place des parties de Skeggi et Pahuax que posent ses suites : la sauvegarde changée à sa frontière
  *  (`lireSave`), puis rechargée. MyEdO/game#7011, MyEdO/game#7024 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import {
   brouillonDeLaPartie,
-  careersForSpecies,
   carriereSousLEdition,
   especesOffertes,
   fromBrass,
@@ -13,7 +13,8 @@ import {
   withCareer,
   withSpecies,
   type ItemInstance,
-  type SaveGame, humanizeRefus,
+  type SaveGame,
+  humanizeRefus,
 } from '../../../src/noyau';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
@@ -89,7 +90,7 @@ export function leGroupeALaTour(membres = 1): Ouverte {
 }
 
 /** Le porteur `h`, `or` couronnes en plus à sa bourse. */
-const enrichir = <H extends { items?: ItemInstance[] }>(h: H, or: number): H => {
+const enrichir = <H extends { items?: readonly ItemInstance[] }>(h: H, or: number): H => {
   const bourse = h.items!.find((i) => i.money)!;
   return { ...h, items: h.items!.map((i) => (i === bourse ? { ...i, money: fromBrass(toBrass(i.money!) + or * PA_PER_CO) } : i)) };
 };

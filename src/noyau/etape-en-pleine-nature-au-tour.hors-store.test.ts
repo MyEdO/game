@@ -4,11 +4,12 @@
  * front que le groupe, son trajet allongé ou raccourci d'autant. Le camp du soir y est le même. DSLF 108 l.5 ; DSLF 113 l.5 ;
  * DSLF 116 l.5-13 ; DSLF 118 l.7-57 ; DSLF 119 l.29-55
  */
+import { poserLesBlessures } from '../engine/characteristics';
+import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { garanti } from '../lib/garanti';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { setCadence } from '../engine/cadence';
-import { stacks } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { prixListeDeLObjet } from '../engine/items/inventaire';
 import type { Combatant } from '../engine/types';
@@ -168,7 +169,7 @@ describe('la compagnie du tour campe, DSLF 116 l.5-7 ; DSLF 119', () => {
 
   it.each([[10, 'intermediaire'], [11, 'accessible'], [65, 'complexe'], [100, 'complexe']] as const)('un camp à %i se dort à la Difficulté %s', (de, difficulte) => {
     const c = enMarche(['naviguer', A_L_EAU]);
-    for (const h of membres(c)) h.wounds = { ...h.wounds, current: h.wounds.current - 2 };
+    for (const h of membres(c)) poserLesBlessures(h, { ...h.wounds, current: h.wounds.current - 2 });
     const nuit = jouerLeTour(c, {}, { camp: { ga: 'renoncer', gb: CAMPER }, auCamp: { gb: de } }).filter((j) => j.kind === 'recuperation');
     expect(nuit.flatMap((j) => j.difficultes)).toEqual([difficulte, difficulte]);
   });

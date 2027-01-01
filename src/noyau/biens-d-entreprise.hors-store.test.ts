@@ -14,7 +14,8 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { amenagementsActifs } from '../engine/croissances';
 import { refKey } from '../engine/careerSlots';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { testValueParts } from '../engine/skills';
 import { passifsPosesSur } from '../engine/suspension';
 import { issuesOffertes } from '../engine/issueDeSeance';
@@ -31,6 +32,8 @@ import { dechoir, developper, refusDeBatir } from './developpement';
 import { entrepriseDe, piecesQuiServent, seuilDeLaPlanque, sourcesDeLEntreprise } from './entreprises';
 import { jouerLesSuitesDuGain } from './gainsDEntreprise';
 import { ASSOCIE, PATRON, REF, VILLE, AILLEURS, gens, monter, service } from './personnel.testkit';
+import { creancierNeuf } from './entreprises.testkit';
+import { sourceDeRangee } from '../engine/types';
 
 const source = { book: 'archives-de-l-empire-3', page: 6 };
 const SORTE = 'manege-de-fixture';
@@ -54,7 +57,7 @@ const catalogueDe = (niveaux: object[], marques: object[] = []) => catalogueAvec
   'skills.json': [{ id: ART, type: 'skills', label: 'Art de fixture', characteristic: 'dexterite', acces: 'avancee', source, specs: [{ id: 'flute', label: 'Flûte' }, { id: 'viole', label: 'Viole' }] }],
   'vehicles.json': [{ id: CHAR, type: 'vehicles', label: 'Char de fixture', source, enc: 10, chargement: 25, purchase: { price: { gold: 1 } } }],
   'trappings.json': [{ id: OUTIL, type: 'trappings', label: 'Outil de fixture', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source }],
-  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Manège de fixture', icon: 'objet/dague', source, creanciers: ['Prêteur de fixture'], niveaux, ...(marques.length ? { marques } : {}) }],
+  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Manège de fixture', icon: 'objet/dague', source, creanciers: [creancierNeuf('Prêteur de fixture')], niveaux, ...(marques.length ? { marques } : {}) }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 type Options = Omit<Parameters<typeof monter>[0] & object, 'catalogue' | 'sorte'>;
@@ -69,7 +72,7 @@ function jouer(banc: Banc, geste: () => void, choisir?: ChoisitCle, de = 1): Ban
 const tourATour = (...cles: string[]): ChoisitCle => (e) => (e.options ? cles.shift() : undefined);
 const amenage = (banc: Banc, ...cles: string[]) => jouer(banc, () => { amenager(banc.getState, banc.setState, REF); }, tourATour(...cles));
 const opSur = (banc: Banc, op: object, { de = 1, choisir }: { de?: number; choisir?: ChoisitCle } = {}) =>
-  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops: [op] } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: 'rangee-de-fixture' } as never), choisir, de);
+  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops: [op] } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: sourceDeRangee('rangee-de-fixture') } as never), choisir, de);
 const poses = (banc: Banc) => (service(banc)?.marques ?? []).filter((m) => m.origine).map((m) => m.id);
 const heros = (banc: Banc, id = PATRON) => membreParId(banc.getState(), id)!;
 /** Les biens de l'Entreprise en état, par propriétaire. */

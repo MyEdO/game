@@ -3,7 +3,7 @@
  * ses `passive`, `effects` et `consumable`.
  */
 import type { Combatant, ItemInstance } from './types';
-import type { ArgumentDInstance } from './flowCore';
+import type { ArgumentDInstance } from './marcheDuFlux';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

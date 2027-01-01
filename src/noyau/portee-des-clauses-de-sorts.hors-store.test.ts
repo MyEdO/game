@@ -9,9 +9,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
-import { bonusDe } from '../engine/characteristics';
+import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { drDesEffets, stacks } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
+import { stacks } from '../engine/pionsDEtat';
 import { sansVoix } from '../engine/voix';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { contractDisease } from '../engine/disease';
@@ -24,12 +25,17 @@ import { lesDesA } from './battleRng.testkit';
 import { creatureToCombatant } from './monde/spawn';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { castCommitZone } from './combat/lancement';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { runCombatHooks } from './combatHooks';
 import { sourceDeLaGraine } from './rollSeam';
 import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 type Combat = ReturnType<typeof auCombat>;
 /** Joue chaque étape ouverte, le dé d'un genre lu dans `des`, `sinon` pour les autres. */
@@ -98,7 +104,7 @@ describe('Feu bleu et Feu rose de Tzeentch (EDOC 104 l.50-66)', () => {
     lancer(combat, id, 'c', undefined, 5);
     jouer(combat);
     expect(stacks(combat.qui('c'), 'en-flammes')).toBe(1);
-    combat.qui('c').wounds.current = 1;
+    poserLesBlessures(combat.qui('c'), { ...combat.qui('c').wounds, current: 1 });
     lesDesA(9, 50, () => {
       runCombatHooks('onRoundEnd', { get: getState, set: setState, battle: getState().battle!, sink: () => {} });
       constaterLesMisesHorsDeCombat(getState, setState);
@@ -287,7 +293,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
 
 describe('Caresse de Rhya : dix minutes à se manifester (LDB 43 l.20)', () => {
   const caresser = () => {
-    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-de-test', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
     incanter(combat, 'caresse-de-rhya', 'c', 'blessures');
     prendre(combat.banc, 'caresse-de-rhya', 'effet');
     valider(combat.banc);

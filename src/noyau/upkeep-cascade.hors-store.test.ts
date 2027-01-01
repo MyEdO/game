@@ -1,12 +1,15 @@
-import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { resetCadence, setCadence, type Cadence } from '../engine/cadence';
 import { contractDisease } from '../engine/disease';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
@@ -16,6 +19,9 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +50,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('une maladie en incubation progresse quand le temps passe SANS repos (avancerLeTemps)', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: enJours(2), duration: enJours(5) })!] });
+    const c = hero({ diseases: [contractDisease('infection-de-test', { incubation: enJours(2), duration: enJours(5) })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY); // 2 jours d'aventure, personne ne dort
     const dz = banc.getState().party[0].diseases![0];
@@ -52,7 +58,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('un jour franchi hors nuit compte le soignant du groupe comme la nuit (LDB 09 l.265)', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    const c = hero({ diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!] });
     const soignant = hero({ id: 's', skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] });
     banc.setState({ party: [c, soignant], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -60,14 +66,14 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('le malade ne se soigne pas lui-même : sa Guérison ne compte pas pour sa maladie (LDB 09 l.265)', () => {
-    const c = hero({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }], diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    const c = hero({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }], diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
   it('un jour de maladie passé par avancerLeTemps joue son Test quotidien par les tables du noyau', () => {
-    const c = hero({ diseases: [maladieAuxDes('pneumonie', deFixe(1), { incubation: 'instant' })!] });
+    const c = hero({ diseases: [maladieAuxDes('pneumonie-de-test', deFixe(1), { incubation: 'instant' })!] });
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(draineCascade(banc.getState)).toContain('maladie-test-quotidien');
@@ -108,6 +114,34 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().journal.length).toBeGreaterThan(0);
   });
 
+  describe('un entretien qui suit la cadence (`fondSelonLaCadence`, #7875)', () => {
+    const apresUnJour = (mode: Cadence, fortune: number, de: number) => {
+      setCadence(mode);
+      const c = hero({ items: [], hunger: { days: 1, tests: 0, failures: 0 }, fortune });
+      banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null, journal: [], reglageDuTour: { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees', entretienDOffice: true, fondSelonLaCadence: true } });
+      deDeCombat(de);
+      banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+      const p = banc.getState().pendingCascade, etape = p?.participants[p.cursor];
+      return etape ? [etape.kind, etape.participants!.every((r) => r.result)] : null;
+    };
+    afterEach(() => { resetCadence(); });
+    it.each([
+      ['manuel', 1, 100, ['faim', false]],
+      ['essentiel', 1, 100, ['faim', true]],
+      ['essentiel', 1, 1, null],
+      ['essentiel', 0, 100, null],
+      ['rapide', 1, 100, null],
+    ] as const)('%s, %i Chance, dé %i', (mode, fortune, de, attendu) => {
+      expect(apresUnJour(mode, fortune, de)).toEqual(attendu);
+    });
+    it('« L’essentiel » : la perte laissée telle quelle, l’entretien finit', () => {
+      apresUnJour('essentiel', 1, 100);
+      expect(banc.getState().party[0].hunger!.failures).toBe(0);
+      banc.getState().jetValider('cascade');
+      expect([banc.getState().pendingCascade, banc.getState().party[0].hunger!.failures]).toEqual([null, 1]);
+    });
+  });
+
   it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.220), repos ou pas', () => {
     const c = hero({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]) }); // 30−28 = 2 jours
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });
@@ -116,7 +150,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
   });
 
   it('anti-double-comptage : une nuit de repos ne décompte à la maladie que son temps', () => {
-    const c = hero({ diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    const c = hero({ diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!] });
     banc.setState({ party: [c], gameTime: 12 * 60, lastUpkeepDay: 0 });
     banc.getState().reposerLeGroupe(); // dort jusqu'à l'aube → 1 franchissement de jour
     expect(banc.getState().party[0].diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY - (banc.getState().gameTime - 12 * 60)); // LDB 20 l.13

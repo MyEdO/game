@@ -24,9 +24,10 @@ import {
 } from '../../../../engine/famillesDOps';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 import type { RegimeDuChamp } from './typesDesOps';
 import type { Condition } from './conditions';
+import { enTexte } from '../../../../lib/enTexte';
 
 type ChampsAChoixDe<K extends string, D> = D extends PayloadDeclare<infer F>
   ? { [C in keyof F & string]: F[C] extends ChampAChoixDeclare ? `${K}.${C}` : never }[keyof F & string]
@@ -52,9 +53,10 @@ export type ChampReserve = { [K in keyof DeclarationsDOps & string]: ChampsReser
  *  dans les rangées de la règle du Statut (`regles.json`) ; `objetIdentifie` et `respectDesExigences` qu'à
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
  *  porteur (`matchApplies`, `conditionsTenues`) ; `lieuTenu` qu'à une rencontre, dont la scène porte la zone nommée
- *  (`conditionDeRencontreSchema`).
+ *  (`conditionDeRencontreSchema`) ; `deDuTest` et `faitDeBataille` que dans la résolution d'une Activité, lue à son jet et à
+ *  sa Scène (`resolutionDActivite.ts`) ; `unAdversaire` qu'au choix d'une doctrine de l'IA (`doctrines.json`).
  *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 21 l.159-167 ; LDB 10 l.19 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu'] as const;
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu', 'unAdversaire', 'deDuTest', 'faitDeBataille'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -214,7 +216,7 @@ export function refusSansDuree(op: unknown): string | undefined {
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
       : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
         : op.op === 'gesteOffert' && op.sansEcheance !== true ? 'un geste offert' : undefined;
-  return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
+  return porte && `op « ${enTexte(op.op)} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
 /** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée, une
@@ -240,7 +242,7 @@ export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis', reparations:
  *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
 export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
-/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effets.ts`) :
+/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effetsDuCorps.ts`) :
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique, les ops du walker de combat, sur qui se bat (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */

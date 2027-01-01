@@ -3,7 +3,8 @@
  *  vite. MyEdO/game#5041 */
 import { createHash } from 'node:crypto';
 import { bibliothequeAuSeed } from '../data/versionDataset';
-import { paquetDisqueDuJeu, type SaveGame } from '../noyau/index';
+import { type SaveGame } from '../noyau/index';
+import { paquetDisqueDuJeu } from '../noyau/campagneLivree';
 import { partageSurDisque } from './partageSurDisque.testkit';
 import { entreesDuJeu } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';

@@ -8,7 +8,8 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { openBand, openChoice, choiceStep, bandStep, type BandOpenSpec, type BandPorteur } from './rollSeam';
+import { openBand, openChoice, choiceStep } from './rollSeam';
+import { bandStep, type BandOpenSpec, type BandPorteur } from './bandes';
 import { type BuiltCascadeStep } from './stepBrand';
 import { modalOwnerOf } from './modalArbiter';
 import { FLOWS } from './rollFlowSpecs';
@@ -171,7 +172,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
+      id: 'carence-de-test', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
@@ -189,7 +190,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     setCadence('rapide');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
+      id: 'carence-de-test', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
@@ -307,7 +308,7 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
       stake: { authored: 'Le Test.' },
-      id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
+      id: 'carence-de-test', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: fixtureText('Scorbut'), purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });

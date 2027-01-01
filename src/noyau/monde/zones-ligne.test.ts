@@ -1,7 +1,7 @@
 /**
  * La ligne d'une Zone d'Effet (`dansLaLigne`, `casesDeLaZdE`) : sa largeur suit la règle de pose du disque, sa longueur
  * celle de la portée (`formeDeLigne`). Sur 90 directions, trois échelles et quatre largeurs, la bande n'a aucun trou et
- * toute visée à portée est dans la ligne. LRCC 23 l.191, l.381
+ * toute visée à portée est dans la ligne. LRCC 23 l.191, l.379
  */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../../engine/grid';

@@ -57,9 +57,9 @@ function retenir(racine: HTMLElement, refaire: () => void, forcer?: OptionsDePos
   return true;
 }
 
-/** Le nom du bouton `cible` : ce qu'il dit, sinon ce qu'il montre. */
-const nomDuBouton = (cible: Element): string => {
-  const bouton = cible.closest('button');
+/** Le nom du bouton `cible` : ce qu'il dit, sinon ce qu'il montre ; le document, cliqué lui-même, n'en est dans aucun. */
+const nomDuBouton = (cible: Partial<Element>): string => {
+  const bouton = cible.closest?.('button');
   return bouton ? bouton.getAttribute('aria-label') ?? bouton.textContent : '';
 };
 

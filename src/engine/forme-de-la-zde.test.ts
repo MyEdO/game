@@ -1,7 +1,7 @@
 /**
  * La forme d'une Zone d'Effet (`formeDeLaZdE`) : l'axe Zone de Surincantation multiplie la valeur que nomme la Cible,
  * quelle que soit son envergure (LDB 47 l.15) ; la longueur d'une `ligne-largeur` suit la portée effective, Surincantation
- * de Portée comprise (LRCC 23 l.381). Une ligne n'a pas de diamètre, sa visée se borne à sa longueur.
+ * de Portée comprise (LRCC 23 l.379). Une ligne n'a pas de diamètre, sa visée se borne à sa longueur.
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from './combattantDeTest.testkit';

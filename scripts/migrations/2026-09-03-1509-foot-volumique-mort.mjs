@@ -8,7 +8,7 @@
  * `foot` redevient donc ce que le design #1509 point 6 tranche : la vérité d'un BILLBOARD seulement,
  * et son tri-état (absent / présent) y garde tout son sens (`noyau/monde/sceneRules.ts`, porte de blocage).
  *
- * Le refine `affinerEntree` (`src/data/schemas/defs/props.ts`) refuse la co-présence à
+ * Le refine `affinerEntree` (`src/data/schemas/defs/scene/props.ts`) refuse la co-présence à
  * l'entrée : ce script est ce qui rend le catalogue conforme à cette porte.
  *
  * ENTRÉES : `src/data/props.json` (seule donnée lue et écrite).

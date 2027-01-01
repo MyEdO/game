@@ -5,16 +5,18 @@ import { z } from 'zod';
 import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
+import { emblemeSchema } from '../../grammaire/valeurs/objets';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { document } from '../../grammaire/document';
 import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usages';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { flowTestSchema } from '../../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../../grammaire/incantation';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
 export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
@@ -62,7 +64,7 @@ export const domainCircumstanceSchema = enumNomme({
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
+const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
 
 const doc = document(
   'domains',
@@ -70,7 +72,7 @@ const doc = document(
   {
 
     ventDeMagie: z.string().optional(),
-    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 16 l.25 ; CRB 070 l.99 ; CRB 072 l.81 */
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.413 ; ADE II 16 l.25 ; CRB 070 l.99 ; CRB 072 l.81 */
     focalisation: refs('domain', { min: 1 }).optional(),
     /** HEPG 38 l.9 */
     plafondDeFocalisation: refs('domain', { min: 1 }).optional(),
@@ -84,6 +86,10 @@ const doc = document(
     armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
+    /** Le signe du Domaine sur son écu. MyEdO/game#6587 */
+    embleme: emblemeSchema.optional(),
+    /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
     /** #7946 */
     foundry: z.string().min(1).optional(),
     /** #3771 */
@@ -112,7 +118,7 @@ const doc = document(
 
     missile: nommerChamps(z.strictObject({ bypass: missileBypassSchema, bonusFromBypass: z.boolean().optional() }), { bypass: { label: 'armure ignorée' }, bonusFromBypass: { label: 'bonus tiré de l’armure ignorée' } }).optional(),
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
-    casterOps: executeesDe().optional(),
+    casterOps: opsExecutees().optional(),
 
     /** LDB 48 l.201 ; TT 11 l.21-22 */
     castBonus: foulePorteeSchema.optional(),
@@ -205,6 +211,8 @@ const doc = document(
     surmenage: { label: 'Surmenage magique', hint: 'Ce qu’une Surincantation excessive fait risquer au lanceur' },
     armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
+    embleme: { label: 'Emblème', hint: 'Le signe du Domaine, emblème de la garde-robe' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.505)' },
@@ -250,4 +258,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

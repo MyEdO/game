@@ -3,7 +3,7 @@ import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../catalogue/navigationDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { effectSchema } from '../defs-scenes/effets';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 
 /** Une op de navire ne s'exprime que dans la famille de scène (#5663). */

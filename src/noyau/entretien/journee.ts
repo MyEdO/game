@@ -9,8 +9,10 @@ import {
   rationCount,
   rationsDuSac,
 } from '../../engine/provisions';
-import { type CycleDeFiche, tempsALEntretien } from '../../engine/disease';
-import type { Compagnie, Jeu, MembreDeLaReserve } from '../etat';
+import { type CycleDeFiche } from '../../engine/cycleDesMaladies';
+import { tempsALEntretien } from '../../engine/disease';
+import type { Compagnie, Jeu } from '../etat';
+import type { MembreDeLaReserve } from '../etatDesCompagnies';
 import type { Get } from '../flowTypes';
 import { heuresDuJour, trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
 import { type Catalogue, regle } from '../../data/schemas/catalogue/catalogue';
@@ -22,7 +24,7 @@ import type { Combatant, UpkeepDeferTest } from '../../engine/types';
 import { compagnieAuMonde, compagnieParId } from '../compagnies';
 import { nourrisAuSite } from '../milieuxDeLaCarte';
 import { heuresDeRoute } from '../routeDuJour';
-import { baseHoursPerDay } from '../travelFlow';
+import { baseHoursPerDay } from '../devisDeTrajet';
 import { type PlaceDeLaBete, lieuALaBorne } from '../lieuDeLaReserve';
 import { peutTenter, testValue } from '../../engine/skills';
 import { SOIN_AUX_ANIMAUX } from '../../engine/healing';
@@ -34,7 +36,7 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { aDessouler, modificateursDuDessoulage } from '../../engine/drunkenness';
 import { t } from '../../i18n';
 import { tempsSuspendu } from '../../engine/suspension';
-import { tickTraumaRecovery } from '../../engine/trauma';
+import { tickTraumaRecovery } from '../../engine/evolutionDesTraumas';
 import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../../engine/clock';
 import { dailyDiseaseUpkeep } from '../../engine/rest';
 import { type DeDuRecalcul, desDuRecalcul } from '../jaugesALaPorte';
@@ -45,7 +47,7 @@ import { garanti } from '../../lib/garanti';
 
 
 /** Le couvert d'un jour d'entretien du groupe : `offert` le nourrit, `paye` le nourrit si sa compagnie
- *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 57 l.36 ; MyEdO/game#5225 ;
+ *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 58 l.36 ; MyEdO/game#5225 ;
  *  MyEdO/game#7129 */
 export type CouvertDuJour = 'offert' | 'paye';
 
@@ -197,7 +199,7 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
   return recalculs.flatMap((r) => faitsDuRecalcul(c, r));
 }
 
-/** Le gîte de la nuit qui finit le jour `jour` est-il payé à `h` par sa compagnie (`Combatant.gitePaye`) ? LDB 57 l.36 */
+/** Le gîte de la nuit qui finit le jour `jour` est-il payé à `h` par sa compagnie (`Combatant.gitePaye`) ? LDB 58 l.36 */
 export const auGite = (h: Readonly<Combatant>, jour: number): boolean => h.gitePaye === jour;
 
 /** Le membre `membre` de la réserve d'une compagnie au monde, vivant, sans logement ni gîte payé (`auGite`) à l'aube `aube`, campe. LDB 09 l.552 */

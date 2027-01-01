@@ -2,9 +2,9 @@
  * LES POLITIQUES DES FACTIONS (`ReglageDuTour.politiques`) : ce que chacune poursuit, choisi à la clôture du tour où un premier du mois
  * passe, gardé dans un état de campagne que lisent les annonces, et les buts qu'il donne à ses compagnies (`butsDe`). MyEdO/game#8011
  */
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { echeancesFranchies } from '../engine/clock';
-import { evalCondition } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { etatDePolitique, valeurDEtat } from '../data/schemas/defs-scenes/formes-d-etat';

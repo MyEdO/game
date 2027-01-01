@@ -1,11 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
-import { instantaneAvantLeCoup, faitsAuJet } from './combat/critique';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { faitsAuJet } from './combat/deroulementDesCritiques';
 import { attackEnv } from './combat/environnement';
 import { engagesDuTirDansLaMelee } from './combat/arme';
 import { seedBattleRng } from './battleRng';
@@ -13,17 +14,18 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { resolveMelee } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { makeRNG } from '../engine/dice';
-import { emptyScene } from './monde/scene';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { MAIN_RENDUE } from './effets/marche';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,23 +33,23 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
+  (combattantDeTest({
+    id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 const enemy = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'e1', name: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
+  (combattantDeTest({
+    id: 'e1', label: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): BattleState {
   const battle: BattleState = {
@@ -93,10 +95,10 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   const critWeapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
   // `critLocation: 'corps'` fige la localisation re-tirée du Critique (LDB 18 l.55, #80) sur la zone armée
   // → la Déviation (#43.2, gatée sur cette localisation) y est offerte/sacrifiée de façon déterministe.
-  const critRes = (): AttackResult => ({
-    hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
+  const critRes = (): AttackResult => (naitreLaTouche({
+    attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
     critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, 'corps'));
 
   it('le même coup laisse ses Blessures en attente selon le catalogue donné à son aperçu', () => {
     reglerLaPartie('combat-deviation-critique', false);
@@ -240,10 +242,10 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     const atk = hero({ id: 'h1', pos: { x: 0, y: 0 } });
     const victim = enemy({ id: 'e1', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(20), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended).toBeUndefined();
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
@@ -256,10 +258,10 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     const atk = enemy({ id: 'e1', pos: { x: 0, y: 0 } });
     const victim = hero({ id: 'h1', pos: { x: 1, y: 0 }, fate: 2, wounds: blessuresDeBase(12), conditions: [{ id: 'inconscient', value: 1 }] });
     setBattle([atk, victim]);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
       critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res, { suite: { passe: PASSE } });
     expect(suspended, 'l’après-coup attend le choix (LDB 17 l.32)').toBe(MAIN_RENDUE);
     const v = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;

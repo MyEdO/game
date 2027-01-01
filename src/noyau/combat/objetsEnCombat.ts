@@ -2,7 +2,7 @@
  * L'USAGE d'une arme et d'une protection EN COMBAT (MyEdO/game#738) : la première attaque portée avec l'arme, le premier
  * coup encaissé sous l'armure ou le bouclier, une fois par combat et par exemplaire (`BattleState.objetsUtilises`) ;
  * chaque munition tirée est un exemplaire. L'ouverture du combat, la première attaque et le premier coup encaissé révèlent
- * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 21 l.210 ; DPG 33 l.51 ; ZI 48 l.31
+ * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 21 l.210 ; DPG 33 l.51 ; ZI 48 l.29
  */
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { piecesPorteesA, qualitesQuiServent } from '../../engine/pieceDArmure';
@@ -21,7 +21,7 @@ import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
 import { deSansFenetre } from '../testSansFenetre';
 import { adverseAuGroupe } from '../../engine/relations';
-import { utiliserLObjetPorte } from '../triggeredEffects';
+import { utiliserLObjetPorte } from '../declenchement';
 
 /** `porteur` use de chacun de ses `objets` dont la magie veille et qu'il n'a pas déjà utilisé dans ce combat. */
 function utiliserEnCombat({ get, set, battle, sink }: CombatHookCtx, porteur: Combatant, objets: readonly ItemInstance[]): void {
@@ -33,7 +33,7 @@ function utiliserEnCombat({ get, set, battle, sink }: CombatHookCtx, porteur: Co
   }
 }
 
-/** L'attaque brise l'arme épuisée, sinon tire en secret le dé qui l'épuise. ZI 48 l.31 */
+/** L'attaque brise l'arme épuisée, sinon tire en secret le dé qui l'épuise. ZI 48 l.29 */
 const lArmeSEpuise: CombatHook = {
   id: 'epuisement-de-l-arme',
   phase: 'onAttackResolved',

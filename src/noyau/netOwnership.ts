@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -38,7 +38,7 @@ import {
   siegeDe,
   siegeDuCombattant,
 } from './sieges';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
@@ -293,9 +293,14 @@ export const JET_FIGE = {
   }),
 };
 
-function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
+export function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
   return detientLAutoriteDuJeu(s) ? cadence() : (s.cadenceHote ?? CADENCE_DEFAULT);
 }
+
+/** Le jeu `s` joue-t-il ses jets de fond sans fenêtre : l'entretien (`ReglageDuTour.entretienDOffice`) ou le repérage (`reperageDOffice`), que Manuel redemande quand ils
+ *  suivent la cadence (`fondSelonLaCadence`) ? PUR. MyEdO/game#7875 */
+export const fondDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, fond: 'entretienDOffice' | 'reperageDOffice'): boolean =>
+  !!s.reglageDuTour?.[fond] && !(s.reglageDuTour.fondSelonLaCadence && cadenceDeTable(s) === 'manuel');
 
 export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
@@ -307,7 +312,7 @@ const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
   (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
 
 /** Qui mène le tour de `c` : le conducteur de son allégeance (`ActiveEffect.allegeance`), sinon lui-même ; `undefined` quand cette
- *  allégeance n'a pas de conducteur en action. ZI 44 l.55 */
+ *  allégeance n'a pas de conducteur en action. ZI 44 l.53 */
 function meneurDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant | undefined {
   const allegeance = effetAgissant(c, 'allegeance')?.allegeance;
   if (!allegeance) return c;
@@ -333,16 +338,6 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
   if (piloteIAAgit()) return aiDriven(s, c);
   const meneur = meneurDuTour(s, c);
   return !!meneur && pilotedByHuman(s, meneur) && !aiDriven(s, c) && ownsLocal(s, meneur.id);
-}
-
-/**
- * Le Test d'un combattant doit-il REMONTER à un humain (modale/étape de cascade influençable) plutôt
- * qu'être résolu en silence ? SOURCE UNIQUE d'escalade des jets de FIN DE ROUND / entretien : contrôle
- * HUMAIN (`pilotedByHuman`) ET cadence MANUELLE (`!cadenceAuto` : en Rapide/Auto les jets se lancent
- * seuls, sans influence, donc résolus inline comme un monstre).
- */
-export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
 }
 
 /**
@@ -662,8 +657,6 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fouillerLaPiece: null,
   jouerAction: null,
   tenterLeTest: (_s, args) => [idArg(args[2])],
-  avancerDUnPas: null,
-  pivoterLeGroupe: null,
   designerLeMeneur: PAR_ARG0.sujets,
   fixerLaDestinee: PAR_ARG0.sujets,
   repartirLaCharge: null,
@@ -686,6 +679,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   desarmerLeNavire: null,
   monterLaPiece: null,
   reparerParLeGroupe: null,
+  reparerAvecLEquipage: null,
   reparerEnRoute: null,
   carenerLeNavire: null,
   installerLAmelioration: null,
@@ -735,17 +729,18 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
-    // `refusDeMettreEnReserve` (`partyFlow.ts`).
+    // `refusDeMettreEnReserve` (`compositionDuGroupe.ts`).
     // La compagnie de destination d'une recrue (2ᵉ argument) en est le sujet.
     ['recruterLeHeros', { ...TOUJOURS, sujets: (_s, args) => [idArg(args[1])] }],
     ['renvoyerLeHeros', COMPOSITION_PAR_ARG0],
+    ['changerLaMutation', TOUJOURS],
     ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
     ['engagerLeHeros', COMPOSITION_PAR_ARG0],
     ['mettreEnReserve', COMPOSITION_PAR_ARG0],
     // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde ou l'entrée refusée (`refusDOuvrirLaCreation`).
     ['ouvrirLaCreation', TOUJOURS],
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
-    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
+    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `affectationAuPatron.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
@@ -816,6 +811,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['reglerLaLampe', PAR_PORTEUR_DE_L_OBJET],
     ['reveillerLaRune', PAR_ARG0],
     ['poserLeCombattant', PAR_ARG0],
+    ['poserUnPiege', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, et la bête de son attelage, dont l'hôte ou le véhicule, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
@@ -825,7 +821,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
-      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression',
+      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression', 'verserUnePrime',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
       'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'poserLeRangement', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',

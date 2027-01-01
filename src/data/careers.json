@@ -155,16 +155,8 @@
           "sec": "mendiant",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "4a91be54595d2181"
-        },
-        {
-          "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
-          "sum": "c4eb20e90fa1251a"
+          "b1": 10,
+          "sum": "3096337335271ae0"
         }
       ]
     },
@@ -668,6 +660,7 @@
     "type": "careers",
     "label": "Chevaucheur de blaireau",
     "labelF": "Chevaucheuse de blaireau",
+    "nomCourt": "Chevaucheur",
     "class": {
       "id": "guerriers"
     },
@@ -1892,7 +1885,7 @@
           "finSec": "si-tu-ne-peux-pas-payer-le-prix-fais-pas-le-pari",
           "finSecOcc": 1,
           "b1": 3,
-          "sum": "dd21359068f3363d"
+          "sum": "4059d6b0ba8ca63b"
         }
       ]
     },
@@ -1979,7 +1972,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 8,
-          "sum": "efd8b51603e4ab6b"
+          "sum": "3a411006997c0cc1"
         }
       ]
     },
@@ -2078,6 +2071,7 @@
     "type": "careers",
     "label": "Gardien de troupeaux de rhinox",
     "labelF": "Gardienne de troupeaux de rhinox",
+    "nomCourt": "Gardien de rhinox",
     "class": {
       "id": "ruraux"
     },
@@ -2360,6 +2354,7 @@
     "type": "careers",
     "label": "Chevalier du Soleil flamboyant",
     "labelF": "Chevalière du Soleil flamboyant",
+    "nomCourt": "Soleil flamboyant",
     "class": {
       "id": "guerriers"
     },
@@ -2382,6 +2377,7 @@
     "type": "careers",
     "label": "Chevalier du Loup Blanc",
     "labelF": "Chevalière du Loup Blanc",
+    "nomCourt": "Loup Blanc",
     "class": {
       "id": "guerriers"
     },
@@ -3013,6 +3009,7 @@
     "type": "careers",
     "label": "Prêtre marin de Manann",
     "labelF": "Prêtresse marine de Manann",
+    "nomCourt": "Prêtre marin",
     "class": {
       "id": "cotiers"
     },
@@ -3835,23 +3832,15 @@
           "sec": "mendiant",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "4a91be54595d2181"
-        },
-        {
-          "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
-          "sum": "c4eb20e90fa1251a"
+          "b1": 10,
+          "sum": "3096337335271ae0"
         }
       ]
     },
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.458"
+      "note": "LDB 08 l.472"
     },
     "alsoIn": [
       {
@@ -5453,7 +5442,7 @@
           "finSec": "si-tu-ne-peux-pas-payer-le-prix-fais-pas-le-pari",
           "finSecOcc": 1,
           "b1": 3,
-          "sum": "dd21359068f3363d"
+          "sum": "4059d6b0ba8ca63b"
         }
       ]
     },
@@ -6108,7 +6097,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 8,
-          "sum": "efd8b51603e4ab6b"
+          "sum": "3a411006997c0cc1"
         }
       ]
     },
@@ -7475,6 +7464,7 @@
     "id": "magus-du-culte-de-tzeentch",
     "type": "careers",
     "label": "Magus du culte de Tzeentch",
+    "nomCourt": "Magus de Tzeentch",
     "class": {
       "id": "lettres"
     },
@@ -8008,6 +7998,7 @@
     "type": "careers",
     "label": "Prêtre-forgeron de Vaul",
     "labelF": "Prêtresse-forgeronne de Vaul",
+    "nomCourt": "Prêtre de Vaul",
     "class": {
       "id": "lettres"
     },
@@ -8199,6 +8190,7 @@
     "type": "careers",
     "label": "Maître du savoir de Hoeth",
     "labelF": "Maîtresse du savoir de Hoeth",
+    "nomCourt": "Maître du savoir",
     "class": {
       "id": "lettres"
     },
@@ -8295,6 +8287,7 @@
     "type": "careers",
     "label": "Contrebandier terrestre",
     "labelF": "Contrebandière terrestre",
+    "nomCourt": "Contrebandier",
     "class": {
       "id": "riverains"
     },

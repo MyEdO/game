@@ -73,7 +73,7 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  * étape `null` ou absente laissée au hasard, refusé en `validation` hors de ce qu'il offre. Un tirage qui ne s'admet pas se
  * refuse en `regle`, avec sa raison (`refusDuTirage`). MyEdO/game#7489
  *
- * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/sceneEditLecture.ts`, décrit par `inferFields`) se joue `{
+ * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/porteursDuProjet.ts`, décrit par `inferFields`) se joue `{
  * type: 'valeur', args: [porteur, chemin, valeur?] }`, en `{ geste: 'valeur', porteur, chemin, valeur }`
  * (`gesteDuFormulaire`), refusé en `validation` si aucun formulaire des zones ne porte ce porteur et ce chemin, ni
  * aucune valeur d'un de leurs choix ce geste même ; `porteur` est `{ sorte, id }`, une sorte de porteur de formulaire
@@ -254,8 +254,7 @@ export interface ZonesDeLEditeur {
    * `meteo`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
    * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
-   * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
-   * ou `{ retirer }`, refusé à un rang absent). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
+   * (`null` retirant le drapeau) ou `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
    *
    * D'une entité : le formulaire qui la nomme, prérempli de son nom d'auteur ; le type d'un décor ou la fiche d'un
    * personnage du bestiaire, en liste ; son cap parmi ceux que son type admet (`capsOfferts` : les cardinaux d'un
@@ -370,8 +369,7 @@ export interface ZonesDeLEditeur {
    *
    * La carte du monde ouverte, sans sélection : `identifier`, le formulaire qui change son identifiant, refusé comme
    * celui d'une scène ; le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'carte',
-   * id }`), puis celui des réglages du projet (`{ sorte: 'projet', id: 'projet' }`), ses axes actifs parmi ceux du
-   * catalogue, absents valant le socle, puis `carte/retirer`, « Retirer du projet », `{ geste: 'supprimer' }`, qui retire
+   * id }`), puis `carte/retirer`, « Retirer du projet », `{ geste: 'supprimer' }`, qui retire
    * la carte du projet sur un cran et rouvre la scène. D'un lieu : `lieu/plan`, « Plan du lieu », pressé quand son plan
    * est ouvert, qui l'ouvre ou le ferme (`{ geste: 'planDuLieu', lieu }`, `lieu` nul pour le fermer) ; le plan ouvert
    * est celui du lieu sélectionné, que « Annuler » et « Rétablir » gardent tant qu'il est au cran rendu, et sélectionner
@@ -479,7 +477,7 @@ export interface ZonesDeLEditeur {
    *
    * d'un étage : sa couche, les pièces de sa couche qu'il révèle, chacune pressée si elle l'est ;
    *
-   * d'une façade : son apparence en liste (`FACADE_APPEARANCE_IDS`), son étage parmi ceux du corps, chacun de ses
+   * d'une façade : son apparence en liste (`FACADE_DEFS`), son étage parmi ceux du corps, chacun de ses
    * ornements (sa sorte en liste, `SORTES_D_ORNEMENT` ; sa position le long de l'arête à la réglette, au pas de 5 %,
    * dans `POSITION_D_ORNEMENT`, ou son défaut ; son décor en liste, celui de sa sorte ou l'un du catalogue ; le
    * retirer), en ajouter un, refusé sans arête, et les pièces de son étage qu'elle révèle ;

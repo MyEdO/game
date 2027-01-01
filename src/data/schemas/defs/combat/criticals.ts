@@ -13,10 +13,11 @@ import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { tirageSchema } from '../../grammaire/valeurs/des';
-import { executeesDe, flowSchema, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { idDe, refs } from '../../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 
 
@@ -47,7 +48,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
       membreInutilisable: z.literal('jambe').optional(),
       ...cibleEtendueSchema.shape,
       sansAidePrealable: z.literal(true).optional(),
-      recoveryPenalty: executeesDe(),
+      recoveryPenalty: opsExecutees(),
     }), {
     label: { label: 'libellé' },
     disable: { label: 'désactivation' },
@@ -67,7 +68,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
   onRepeat: nommerChamps(z
     .strictObject({
       traumas: refs('trauma').optional(),
-      ops: executeesDe().optional(),
+      ops: opsExecutees().optional(),
     }), { traumas: { label: 'séquelles' }, ops: { label: 'opérations' } })
     .optional(),
   // LDB 18 l.74.
@@ -105,7 +106,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   membreAleatoire: z.literal('bras').optional(),
   // CRB 021 l.191
   modeDeTouche: modeDeToucheSchema.optional(),
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
   test: noeudCritique.optional(),
   lethal: z.boolean().optional(),
   amputation: nommerChamps(z.strictObject({

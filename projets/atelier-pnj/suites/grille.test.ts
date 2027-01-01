@@ -1,9 +1,9 @@
 /** La grille d'un PNJ créé façon PJ, porteur d'un Talent à +5 : son profil sans ses Augmentations, le Talent aux
  *  modificateurs, le total joué. MyEdO/game#1701 */
+import { ficheDeHerosDuPretire } from '../../../src/data/schemas/catalogue/valeursNeuves';
 import { expect, it } from 'vitest';
 import type { SceneEntity } from '../../../src/noyau';
 import { CHAR_KEYS } from '../../../src/noyau';
-import { ficheDeHerosDuPretire } from '../../../src/data/valeursNeuves';
 import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
 import { grilleDuPersonnage } from '../atelier';
 import { cat, POS } from './page.testkit';

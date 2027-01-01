@@ -21,13 +21,13 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
-import type { ButDeCampagne } from '../../../engine/journal';
+import type { ButDeCampagne } from '../../../engine/butsDeCampagne';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
  * `src/noyau/bourseFlow.ts` : `flags`, `etats`, `gameTime`, `party`, `money`, `monde`). Les autres kinds lisent
  * `target`/`caster`/`sl`/`location`/état de combat — absents ici, et `evalCondition`
- * (`src/engine/flowCore.ts`) les rend alors FAUX : un lieu disparaîtrait de la carte, ou un trajet
+ * (`src/engine/conditionsDuFlux.ts`) les rend alors FAUX : un lieu disparaîtrait de la carte, ou un trajet
  * se fermerait, EN SILENCE et sans qu'aucune donnée ne soit fautive. Le sous-ensemble se vérifie
  * kind par kind dans `evalCondition` ; tout kind non listé est REFUSÉ à l'authoring (fail-fast).
  * Exporté : les panneaux de carte du studio en DÉRIVENT l'offre de leur `ConditionEditor`
@@ -35,7 +35,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'sexe', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
   'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'bateau', 'interlude', 'mecene', 'blocus', 'ruineAnnoncee', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'factionDuGroupe', 'lieuxTenus', 'membresVivants', 'coffre', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'jaugeDeCampagne', 'regle',
   'all', 'any', 'not',
 ]);
@@ -244,7 +244,7 @@ export const clotureSchema = nommerChamps(z.strictObject({
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, perdue: { label: "fin perdue" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } });
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
- *  EDO 09 l.163. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
+ *  EDO 09 l.161. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
 export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: etatDeCampagneSchema, value: valeurDEtatSchema }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du

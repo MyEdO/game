@@ -12,12 +12,14 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.t
 import { seedBattleRng } from '../noyau/battleRng';
 import { openAttackCascade } from '../noyau/combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense } from '../noyau/defenseReactive.testkit';
-import type { BattleState, Jeu } from '../noyau/etat';
+import type { BattleState } from '../noyau/etatDeBataille';
+import type { Jeu } from '../noyau/etat';
 import { PASSE } from '../noyau/laissezPasser.testkit';
 import { estUnEspaceClos } from '../noyau/monde/path';
 import { poserLesNavires } from '../noyau/planDeNavire';
 import { scenario } from '../scenes/test-scenarios/a-bord-de-la-caraque';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREPONT = { x: 7, y: 2, z: 1 };

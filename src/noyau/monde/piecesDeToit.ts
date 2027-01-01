@@ -1,6 +1,6 @@
 /**
  * LES PIÈCES DE TOIT D'UNE SCÈNE TELLES QU'UN HÔTE LES POSE (#4471) : les FAÎTES, ARÊTIERS et NOUES des groupes de nappes,
- * lus sur les pans servis (`pansDesNappes`, `./volume/toits.ts`), seule source de leur géométrie et de leurs gradients.
+ * lus sur les pans servis (`pansDesNappes`, `./volume/pansDuToit.ts`), seule source de leur géométrie et de leurs gradients.
  * Les côtés des pans d'un groupe se coupent aux sommets du groupe (jonctions en T) ; un segment que portent deux pans de
  * gradients G1 et G2, n1 la normale en plan qui entre dans le premier, est SAILLANT si (G1 − G2)·n1 < 0, RENTRANT s'il
  * est positif : un segment saillant horizontal est un faîte, saillant montant un arêtier, rentrant montant une noue.
@@ -18,7 +18,8 @@ import type { Face, GP } from './volume/types';
 import { type SceneDesToits } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { dansLeContourOuSonBord, reculAuNoeud } from '../../geometry/contour';
-import { pansDesNappes, resolveNappes } from './volume/toits';
+import { pansDesNappes } from './volume/pansDuToit';
+import { resolveNappes } from './volume/toits';
 import { roofMaterial } from './volume/matieres';
 import { blocDeLaCase } from './volume/volume';
 import { memoByRefDeps } from './sceneMemo';
@@ -44,7 +45,7 @@ const TRONCON_MAX = 1.5;
 export interface PieceDeToitPosee {
   /** Sa clé : `<pièce>|<groupe de nappes>|<bout>|<bout>`. */
   cle: string;
-  /** La nappe dont elle tombe (`nappeKey`), levée avec elle (`toitsLeves`). */
+  /** La nappe dont elle tombe (`nappeKey`), levée avec elle (`RoofEl.roofOccupied`). */
   nappe: string;
   /** Les cases `{ x, y, z }` qu'elle traverse, celles de sa vision. */
   cases: Required<Pt>[];

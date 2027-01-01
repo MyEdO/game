@@ -5,22 +5,22 @@ import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ban
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { runFlow } from './effets/effets';
 import { creerPartie, etatInitialDuJeu, EVT, previsualiserLeTest } from './index';
-import { emptyScene } from './monde/scene';
 import { makeRNG } from '../engine/dice';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import { modificateurDeDifficulte, type Combatant, type ModLine, type Difficulty } from '../engine/types';
 import { clampTarget, cibleDuTest } from '../engine/tests';
-import { testStatePenalty } from '../engine/conditions';
+import { testStatePenalty } from '../engine/porteeDUnTest';
 import { battleRng, seedBattleRng } from './battleRng';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe, lignesDe } from '../engine/modLine.testkit';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { idDuTest, malusPsyDe, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * PARITÉ de la cible d'un Test de scène : le calcul HISTORIQUE d'`openSkillTest`
@@ -46,14 +46,14 @@ const CHARS = {
 };
 
 function hero(id: string, over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'groupe',
+  return combattantDeTest({
+    id, label: id, camp: 'groupe',
     characteristics: { ...CHARS },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 const seaPlan = (precip: 'legeres' | 'abondantes' | 'tres-abondantes'): TravelPlan => ({

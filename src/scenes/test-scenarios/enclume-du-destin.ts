@@ -11,6 +11,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const construireLaForge = (cat: Catalogue): Scene => buildScene({
   id: 'test-enclume-du-destin',
@@ -41,7 +42,7 @@ function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   graveur.talents.push({ talentId: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 });
   renforcerCompetence(graveur, 'forgeage-de-runes', 45, undefined, cat);
   const donner = (h: Combatant, id: string, equipped = false): void => {
-    h.items = [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idNeuf, undefined, undefined, cat), id, 'objet du scénario'), equipped }];
+    poserLInventaire(h, [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idNeuf, undefined, undefined, cat), id, 'objet du scénario'), equipped }]);
   };
   donner(graveur, 'outils-professionnels-forgeron');
   donner(allie, 'plastron', true);

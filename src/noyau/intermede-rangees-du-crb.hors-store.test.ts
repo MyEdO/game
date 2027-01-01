@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
-import { findDiseaseById } from '../data';
+
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -92,7 +92,7 @@ describe('Grand Procession — le dieu tiré une fois à la porte, l’Avantage 
 
 describe('Malicious Malady — la maladie du CRB, par la porte de contagion (CRB 046 l.93)', () => {
   const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'exposeDisease'));
-  const maladie = findDiseaseById(opDe(r, 'exposeDisease').disease.id)!;
+  const maladie = entreeDe('maladies', opDe(r, 'exposeDisease').disease.id, catalogueDuProcessus())!;
 
   it('la rangée expose à une maladie que le CRB republie, lue sous le cœur 5e dans sa forme du CRB (CRB 039 l.53)', () => {
     const sous5e = composer(bibliothequeDe(catalogueDuProcessus()), { ...catalogueDuProcessus().composition, coeur: '5e' });

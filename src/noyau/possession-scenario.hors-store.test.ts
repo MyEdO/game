@@ -1,7 +1,8 @@
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ajouterLaPossession } from './possessionsFlow';
-import { snapshotSave, lireSave, type SaveGame } from './persistance/save';
+import { snapshotSave, lireSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { possessionTotalEnc } from '../engine/possession';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

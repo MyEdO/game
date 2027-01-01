@@ -11,7 +11,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
-import type { ActivityDef } from './activities';
+import type { ActivityDef } from './equipageDEtape';
 import { formatMoney, toBrass, toMoney } from './money';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type ObjetOuvre, type OuvrageEnCours } from './types';
 

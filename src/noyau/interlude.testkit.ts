@@ -35,7 +35,7 @@ import { brouillonDe, type CompositionDActivite } from './verdictsDInterlude/com
 import { preparerLeTestDuPorteur } from './effets/testDuFlux';
 import { seJoueParSonFlow, testAComposer } from '../engine/effetsDActivite';
 import { conditionCtxDe } from './bourseFlow';
-import { candidatsDuTest } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
 import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interlude/etat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -51,7 +51,7 @@ import { withBourseMoney } from '../engine/bourse';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { FlowTest } from '../engine/flowCore';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
@@ -62,7 +62,6 @@ import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur, porteurParId } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { runFlow } from './effets/effets';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
@@ -71,6 +70,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
@@ -162,7 +163,7 @@ export function horsComposition(i: InterludeState | null | undefined): Interlude
 /** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-30 */
 export function outiller<T extends Combatant>(h: T, role: 'outils' | 'atelier' = 'outils', spec?: string): T {
   const { id } = garanti(trappingsInstanciables(catalogueDuProcessus()).find((x) => x.outillage?.role === role && !x.outillage.metiers), role, 'outillage générique');
-  h.items = [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(h)), id, 'objet d’outillage'), ...(spec === undefined ? {} : { spec }) }];
+  poserLInventaire(h, [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(h)), id, 'objet d’outillage'), ...(spec === undefined ? {} : { spec }) }]);
   return h;
 }
 
@@ -214,11 +215,11 @@ export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
   ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sex: 'F', ...pour });
 
 /** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
- *  table des experts posé à `de` ; rend les étapes jouées. */
-export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1): string[] {
+ *  table des experts posé à `de`, et l'expert `convaincu` de recevoir ou non là où un Test en décide ; rend les étapes jouées. */
+export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1, convaincu = true): string[] {
   lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, heroId, activite));
   let etapes: string[] = [];
-  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, poseSurDeNonTombe(de)); });
+  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, (etape) => (etape.target != null ? (convaincu ? 1 : 99) : poseSurDeNonTombe(de)(etape))); });
   return etapes;
 }
 

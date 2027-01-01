@@ -4,7 +4,8 @@ import type { PlayerText } from '../i18n/playerText';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import type { BatchParticipant } from './pendings/cascade';
 import type { MancheClose } from './sequenceContract';
-import { HABITUE, TAVERN_ROUND_KIND, type TavernPayload } from './tavernFlow';
+import { HABITUE, type TavernPayload } from './taverne/partie';
+import { TAVERN_ROUND_KIND } from './taverne/genres';
 
 /** Un camp de la manche : son porteur, sa valeur nue et le jet qu'elle a donné. */
 export interface CampDeManche {

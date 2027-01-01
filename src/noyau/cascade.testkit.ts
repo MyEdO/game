@@ -6,7 +6,9 @@
  * module de test, pas de périmètre runtime.
  */
 import { t } from '../i18n';
-import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import { applierDe, type CascadeApplier } from './cascade';
+import { deStepResolved, roulerDeEtape } from './jetDeLEtape';
+import { rollTableStep, roulerLeDeNu, tableStepResolved } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
 import type { RNG } from '../engine/dice';
@@ -21,14 +23,14 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import type { IdDeCombattant } from './designations';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 import { garanti } from '../lib/garanti';
 import { etapeDAttaqueCourante } from './etapeDAttaque';
-import { candidatsDeLEtape } from './rollSeam';
+import { candidatsDeLEtape } from './jetDeGroupe';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -129,7 +131,7 @@ export const poseSurDeNonTombe = (valeur: number): PoseDe => (etape) =>
 /** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'effets `tableId`, lue dans la donnée ;
  *  `undefined` : chaque rangée a le sien. */
 const rangeeSansEffet = (tableId: string): number | undefined =>
-  findEffectTableById(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence))?.min;
+  findEffectTableById(tableId, catalogueDuProcessus()).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence))?.min;
 
 /** `rangeeSansEffet` d'une table qui en a une ; lève sinon. */
 export function jetSansEffet(tableId: string): number {

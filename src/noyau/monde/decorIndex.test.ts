@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { decorsEnCase, decorsEnCaseEtage, entitesEnCaseEtage } from './decorIndex';
-import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Index case → entités (`noyau/monde/decorIndex.ts`), vue de TOUTES les natures (`entitesEnCaseEtage`) : la lecture PAR

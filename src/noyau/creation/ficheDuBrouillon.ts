@@ -2,20 +2,14 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import {
-  buildHero,
-  draftSpecies,
-  ID_D_APERCU,
-  withCareerTalentSpec,
-  withSortsParDefaut,
-  type CreatorDraft,
-  prisesDuBrouillon,
-} from './brouillon';
+import { buildHero, ID_D_APERCU } from './choixDuBrouillon';
+import { draftSpecies, type CreatorDraft, prisesDuBrouillon } from './tiragesDuBrouillon';
+import { withCareerTalentSpec, withSortsParDefaut } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { sourceDeLaGraine } from '../rollSeam';
-import { simulerAchatsDeProgression } from '../partyFlow';
+import { simulerAchatsDeProgression } from '../progressionDuHeros';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -134,7 +128,7 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
  *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 06 l.219 ; LDB 10 l.109 ; LDB 10 l.623 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
-  if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
+  if (!divinitesDeLaCarriere(d.careerId, d.speciesId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId} pour ${d.speciesId}`);
   if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
   const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
   return { brouillon: withSortsParDefaut(withCareerTalentSpec(d, d.careerTalent!, nommee), cat), ...(nommee === dieu ? {} : { divinite: dieu }) };

@@ -4,7 +4,7 @@
  */
 import { personnagesDeScene } from '../noyau/monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { jaugesTenues } from '../engine/jauges';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

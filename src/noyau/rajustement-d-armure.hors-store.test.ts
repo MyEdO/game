@@ -10,6 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { toBrass } from '../engine/money';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const RAJUSTER = 'rajuster-une-armure';
 const CAPACITE = 'armure-de-resilience';
@@ -21,7 +22,7 @@ const piece = (id: string, champs: Partial<ItemInstance>, ...qualites: string[])
 function interlude(items: ItemInstance[]): Banc {
   const base = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 738 });
   const h: Combatant = { ...withBourseMoney({ ...base, items: [] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest), id: 'A', expertConnu: expertDeTest() };
-  h.items = [...h.items!, ...items];
+  poserLInventaire(h, [...h.items!, ...items]);
   const banc = ouvrirLeBanc({ graine: 738, desFixes: false, etat: { party: [h], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(3);
   tirerSansEffet(banc.getState);

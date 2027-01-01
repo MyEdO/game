@@ -13,7 +13,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { compagnieParId } from './compagnies';
 import { dawnMinute, minutesUntilNext } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { tenantDe } from '../engine/factions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

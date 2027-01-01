@@ -17,9 +17,7 @@ export interface RouteObjet {
 
 /** Exemption d'exposition au Codex, telle que déclarée par le def. */
 export interface ExemptionCodex {
-  readonly kind: 'vocabulaire-app-interne' | 'dette';
   readonly raison: string;
-  readonly ticket?: string;
 }
 
 /** Tables dérivées d'un jeu de defs — ce que `deriveExposition` rend, et rien d'autre. */
@@ -27,7 +25,6 @@ export interface TablesExposition {
   readonly categoryDataset: Record<string, string>;
   readonly datasetFichier: Record<string, string>;
   readonly datasetSuite: Record<string, string>;
-  readonly datasetsEditables: Set<string>;
   readonly objectCategory: Record<string, RouteObjet>;
   readonly fichiersDeclares: Set<string>;
   readonly exempts: Record<string, ExemptionCodex>;
@@ -43,7 +40,6 @@ export function deriveExposition(defs: readonly SchemaDef[]): TablesExposition {
   const categoryDataset: Record<string, string> = {};
   const datasetFichier: Record<string, string> = {};
   const datasetSuite: Record<string, string> = {};
-  const datasetsEditables = new Set<string>();
   const objectCategory: Record<string, RouteObjet> = {};
   const fichiersDeclares = new Set<string>();
   const exempts: Record<string, ExemptionCodex> = {};
@@ -110,7 +106,6 @@ export function deriveExposition(defs: readonly SchemaDef[]): TablesExposition {
       categoryDataset[route] = ds;
       routeFichier(ds, def.file);
       datasetSuite[ds] = '';
-      datasetsEditables.add(ds);
       continue;
     }
 
@@ -135,12 +130,11 @@ export function deriveExposition(defs: readonly SchemaDef[]): TablesExposition {
         categoryDataset[cat] = cat;
         routeFichier(cat, def.file);
         datasetSuite[cat] = suite;
-        datasetsEditables.add(cat);
       }
     }
   }
 
-  return { categoryDataset, datasetFichier, datasetSuite, datasetsEditables, objectCategory, fichiersDeclares, exempts };
+  return { categoryDataset, datasetFichier, datasetSuite, objectCategory, fichiersDeclares, exempts };
 }
 
 const derive = deriveExposition(SCHEMA_DEFS);
@@ -158,14 +152,11 @@ export const DATASET_FICHIER_DERIVE: Readonly<Record<string, string>> = derive.d
  *  sinon. Un dataset-OBJET n'y est pas : il est la racine de son fichier. */
 export const DATASET_SUITE_DERIVE: Readonly<Record<string, string>> = derive.datasetSuite;
 
-/** Datasets-LISTES dotés d'une route d'ÉDITION (`dataset`, `niche`) — les seuls qui se sauvegardent. */
-export const DATASETS_EDITABLES_DERIVE: ReadonlySet<string> = derive.datasetsEditables;
-
 /** Catégorie Codex → dataset-OBJET éditable (`src/data/overrides.ts` `OBJECTS`). */
 export const OBJECT_CATEGORY_DERIVE: Readonly<Record<string, RouteObjet>> = derive.objectCategory;
 
-/** Les `file` de tous les defs de `src/data` — ancre du contrat filesystem. */
+/** Les `file` de tous les defs de `src/data` — ancre du contrat filesystem. @internal */
 export const FICHIERS_DECLARES: ReadonlySet<string> = derive.fichiersDeclares;
 
-/** Fichier → exemption d'exposition au Codex déclarée par son def. */
+/** Fichier → exemption d'exposition au Codex déclarée par son def. @internal */
 export const EXEMPTS: Readonly<Record<string, ExemptionCodex>> = derive.exempts;

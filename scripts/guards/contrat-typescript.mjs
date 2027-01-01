@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appliquerCorrectif, depotDe } from './lib/gitPorte.mjs';
+import { appliquerCorrectif } from './lib/git/ecriture.mjs';
+import { depotDe } from './lib/gitPorte.mjs';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
 const empreintes = { '7.1.2': '5cac1a058cbed9da9b138aaed91b0ead1bfd3a47f005501533d0297ad7483615' };

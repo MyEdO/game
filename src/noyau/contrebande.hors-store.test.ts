@@ -1,6 +1,6 @@
 /**
  * LA CONTREBANDE À LA HALLE (#7473) : chercher sous le manteau, acheter au coût de son statut, vendre ailleurs à l'acheteur de
- * rencontre ou à l'acheteur connu, et les attentes de toute cargaison. Salzenmund 71 ; MSRC 40 l.140, l.142
+ * rencontre ou à l'acheteur connu, et les attentes de toute cargaison. Salzenmund 71 ; MSRC 40 l.138, l.140
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -10,7 +10,6 @@ import { acheterAuMarche, auPortDeTest, deDuMarchandeur, etapeCourante, NAVIRE_D
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -19,13 +18,15 @@ import type { CargoLot } from '../engine/cargo';
 import type { RumeurDePrix } from '../engine/landCargo';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { toBrass, PA_PER_CO } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { carrierById, persistCarriersCargo } from './carriers';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
+import { persistCarriersCargo, partyCarriers } from './carriers';
 import { avecLaPosition } from './compagnies';
 import type { MapPlace, WorldMap } from './worldMap';
 import { marcheEnVue } from './marcheEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CONVOI = 'convoi-1';
 const [A, B] = [lieuDeTest('A'), lieuDeTest('B')];
@@ -56,7 +57,7 @@ function preparer(trafic?: Trafic): void {
     possessions: [{ uid: CONVOI, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
   });
-  creditBourse(get, set, h.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, h.id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Joue l'étape courante au d100 `d100`, `des` tombant ensuite dans l'ordre à ce que sa validation tire. */
@@ -86,7 +87,7 @@ function chercher(...des: number[]): void {
 }
 
 const offreDuMilieu = () => get().landMarket!.offers.find((o) => o.statut !== undefined);
-const cale = (): CargoLot[] => carrierById(get(), CONVOI)!.cargo;
+const cale = (): CargoLot[] => partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === CONVOI)!.cargo;
 const bourse = () => toBrass(partyMoneyTotal(get));
 const refusDit = () => get().refus?.raison;
 const vendre = (uid: string) => get().fenetreChoisir('marcheDeTerre', 'vendre', uid);
@@ -259,7 +260,7 @@ describe('une recherche par lieu et par jour (#7473)', () => {
   });
 });
 
-describe('les attentes de toute cargaison (MSRC 40 l.140, l.142)', () => {
+describe('les attentes de toute cargaison (MSRC 40 l.138, l.140)', () => {
   const lotLegal: CargoLot = { uid: 'lot-legal', cargoId: 'metal', enc: 40, basePriceGold: 1 };
   const semaine = () => joursParSemaine(get().catalogue);
 

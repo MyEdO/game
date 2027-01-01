@@ -19,7 +19,7 @@ import { reglerLAttaque } from './attaqueEnCours';
 import { etapeDAttaqueCourante } from '../etapeDAttaque';
 import { garanti } from '../../lib/garanti';
 import { inBattleId, porteurParId } from '../monde/combatants';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { coupGratuit, dualStrikeTargets, refusDuJetNul, resolveAttack, victimeDuCoup } from './resolution';
 import { applyTalentFreeAttack, frapperDeLaSecondeParLaMachine, runCleaveChain } from './suiteDuCoup';
 import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
@@ -34,7 +34,8 @@ import { renoncerAuLancement } from './lancement';
 import { dirigerVers, dissiperLeVortex, lancerVers } from './vortex';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Cloture, Suite } from '../pendings/cloture';
-import { sourceAuxFaces, surfaceOf } from '../rollSeam';
+import { sourceAuxFaces } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
 import { coupEnCours, maybeOpenDefense, ouvrirLaRelanceDuCoup, refuserLeCoup } from './defense';
 import { t as tr } from '../../i18n';
 import { applyIncomingAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
@@ -151,7 +152,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
   }
   if (!resolu) {
     surprendreParLInvisible(get, attaquant, cible);
-    applyIncomingAdvantage(get, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
+    applyIncomingAdvantage(get, set, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
   }
   const r = resolu ?? resolveAttack(get, attaquant, cible, arme, deDuJeteur(get, attaquant.id), undefined, fromCharge, undefined, tirImmobile, undefined, undefined, feinte, sansOpposition, coupGratuit(suite));
   if (!r) return null;

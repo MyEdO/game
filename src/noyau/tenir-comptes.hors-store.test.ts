@@ -1,4 +1,5 @@
 /** « Tenir les comptes » (`marche-tenir-comptes`) au Statut de qui achète, et au-dessus. LDB 59 l.9-11 ; MyEdO/game#5307 ; MyEdO/game#8017 */
+import { verserEnBourse } from './bourse.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -7,10 +8,11 @@ import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const RICHE = 'riche';
 const MENDIANT = 'mendiant';
@@ -38,7 +40,7 @@ function ouvrir(ids: readonly string[], { regles = {}, fonds = 2400, n = 1, paye
   const { career, careerLevel } = statutLePlusHaut();
   const tous: Record<string, Combatant> = { [RICHE]: heros(RICHE, { career, careerLevel }), [MENDIANT]: heros(MENDIANT, { career: 'mendiant', careerLevel: 1 }) };
   banc.setState({ party: ids.map((id) => tous[id]), scene });
-  if (fonds) for (const id of ids) creditBourse(banc.getState, banc.setState, id, fromBrass(fonds));
+  if (fonds) for (const id of ids) verserEnBourse(banc.getState, banc.setState, id, fromBrass(fonds));
   remplir(n, payeur);
 }
 

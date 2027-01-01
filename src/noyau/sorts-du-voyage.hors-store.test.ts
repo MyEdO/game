@@ -6,20 +6,20 @@
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { startCascade } from './cascade';
 import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { avecLaPosition } from './compagnies';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { TABLES } from './rencontresDeVoyage';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { quitterLeTrajet } from './finDuTrajet';
 import { finishRecap } from './travelFlow';
 import { arriverAuTerme } from './arriveeDuVoyage';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -29,11 +29,13 @@ import { effetAgit } from '../engine/suspension';
 import { drFixe } from '../engine/tests.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { groupesDe, groupesPercus } from '../engine/groups';
-import { castBlockedBy, type CastResult } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
+import { type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { CascadeRoll } from './pendings/cascade';
 import { auCombat } from './optionsDeSurincantation.testkit';
 import { E, lancer as lancerSur, passerLeRound, perdues, RATE, REUSSIT, zones } from './sortJoue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -157,6 +159,7 @@ describe('Le Maître du jeu', () => {
       const b = ouvrir([{ ...mage(), items: [] } as Combatant]);
       if (sort) lancer(b, 'le-maitre-du-jeu', ['mage']);
       b.getState().jouerALaTaverne('mage', { gameId, opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 0 });
+      while (!b.getState().pendingCascade!.participants.some((e) => e.participants)) avanceEtapeCascade(b.getState);
       const rangee = b.getState().pendingCascade!.participants.flatMap((e) => e.participants ?? []).find((r) => r.id === 'mage')!;
       return (rangee.modsDR ?? []).reduce((n, l) => n + (l.dr ?? 0), 0);
     };

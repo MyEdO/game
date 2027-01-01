@@ -8,13 +8,13 @@ import type { NominationsEnScene } from '../../src/hote/enScene';
 import type { CommunDesMembres } from '../../src/hote/ficheEnScene';
 import type { MembreEnSemaine, MissionEnVue, SemaineEnVue } from '../../src/hote/semaine';
 import { COMMANDES } from './commandes';
-import { rangDeCompagnons } from './compagnieDeScene';
+import { rangDeCompagnons, viesEnsemble } from './compagnieDeScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
 import { aLaSuite } from './elementsDeScene';
 import { esc, majuscule } from './kit';
 import {
-  appelDeScene, attenteDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
+  appelDeScene, attenteDeScene, blessuresDeScene, bourseDeScene, familleDeScene, ligneDeScene, membreDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, type OutilDeScene,
 } from './piecesDeScene';
 
 export interface VueDeLaSemaine {
@@ -42,8 +42,8 @@ const missionDe = (m: MembreEnSemaine): string => m.mission?.nom ?? MOTS.repos;
 
 /** Un meneur debout, à sa mission. */
 const meneur = (m: MembreEnSemaine, tenu: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b>${esc(m.nom)}${pxDeScene(m.px)}</b>${m.rang ? `<span>${MOTS[m.rang]}</span>` : ''}${
-    vieDeScene(m.vie)}<em class="gs-mission">${esc(missionDe(m))}</em></button>`;
+  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b style="--lettres:${m.nom.length}">${esc(m.nom)}${pxDeScene(m.px)}</b>${m.rang ? `<span>${MOTS[m.rang]}</span>` : ''}${
+    blessuresDeScene(m.vie)}<em class="gs-mission">${esc(missionDe(m))}</em></button>`;
 
 /** Combien d'hommes de main et de bêtes compte `membres`, en toutes lettres. */
 export function hommesDeMain(membres: readonly { bete: boolean }[]): string {
@@ -60,9 +60,12 @@ const groupe = (hommes: readonly MembreEnSemaine[], choisis: readonly string[], 
     esc(missionDe(hommes[0]))}</b>${hommes.length === 1 ? `<small>${esc(hommes[0].nom)}, seul</small>` : seul ? '' : `<small>${hommesDeMain(hommes)}</small>`}</button>`;
 };
 
-/** Une mission à sa place dans la liste, son effet au survol ; sous celle qui est tenue, son effet, ce que donne chaque issue et ce qu'il y reste à préciser, `suite`. */
-const ligneDeMission = (m: MissionEnVue, suite = ''): string => ligneDeScene({ nom: m.nom, ...(m.tenue ? { precision: m.effet } : { dit: m.effet }), fermee: m.refus, tenue: m.tenue, attrs: joue(m.jeu) })
+/** Une mission à sa place dans la liste, dessous son effet ou la raison qui la ferme ; sous celle qui est tenue, ce que donne chaque issue et ce qu'il y reste à préciser, `suite`. */
+const ligneDeMission = (m: MissionEnVue, suite = ''): string => ligneDeScene({ nom: m.nom, precision: m.refus ?? m.effet, fermee: m.refus, tenue: m.tenue, attrs: joue(m.jeu) })
   + (m.tenue ? `<div class="gs-tenue">${m.issues.map((x) => `<p>${x.nom ? `<b>${esc(x.nom)}</b> : ` : ''}${esc(x.effet)}</p>`).join('')}${suite}</div>` : '');
+
+/** Les missions `toutes`, celles qui se ferment après les autres. */
+const ouvertesDAbord = (toutes: readonly MissionEnVue[]): MissionEnVue[] => [...toutes].sort((a, b) => Number(a.refus !== null) - Number(b.refus !== null));
 
 /** Le panneau de qui est choisi. */
 function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
@@ -74,22 +77,22 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const outils: OutilDeScene[] = [
     ...(plusieurs ? [{ touche: 'D', nom: 'Donner un ordre à un seul', attrs: 'data-semaine-volet="seul"' }] : [{ ...COMMANDES.fiche, nom: 'Sa fiche', attrs: joue({ fiche: { porteur: premier.id } }) }]),
     ...(choix.plan ? [{ touche: 'S', nom: `${choix.plan.suivi ? 'Ne plus suivre' : 'Suivre'} ${plusieurs ? 'leur' : 'son'} plan`, attrs: `data-semaine-plan="${esc(v.choisis.join(','))}"` }] : []),
-    ...(v.nominations?.libres && !premier.rang && !choisis.every((m) => m.bete) ? [{ touche: 'L', nom: MOTS.nommer, attrs: 'data-semaine-volet="nommer"' }] : []),
+    ...(v.nominations && v.nominations.places.tenues < v.nominations.places.max && !premier.rang && !choisis.every((m) => m.bete) ? [{ touche: 'L', nom: MOTS.nommer, attrs: 'data-semaine-volet="nommer"' }] : []),
   ];
   if (v.volet === 'nommer' && v.nominations) return panneauDeLaPlace(v.nominations, d);
   if (v.volet === 'seul' && plusieurs) return panneauDeScene({
     titre: hommesDeMain(choisis), sousTitre: MOTS.seul, cle: `${cle}/seul`,
-    corps: choisis.map((m) => ligneDeScene({ nom: m.nom, marques: `<em>${m.vie.join('/')}</em>`, attrs: choisir([m.id]) })).join(''),
+    corps: choisis.map((m) => membreDeScene({ id: m.id, nom: m.nom, mesure: blessuresDeScene(m.vie), attrs: choisir([m.id]) }, d)).join(''),
   }, d);
   const { manque } = premier.mission ?? {};
   const suite = `${manque ? `<p class="mal">${esc(manque)}</p>` : ''}${aLaSuite(choix.precisions, d)}`;
   const horsListe = choisis.every((m) => m.mission?.id === premier.mission?.id) && ![...choix.missions, ...choix.familles.flatMap((f) => f.missions)].some((m) => m.tenue);
   return panneauDeScene({
     titre: plusieurs ? hommesDeMain(choisis) : premier.nom, rang: plusieurs ? undefined : premier.rang, cle,
-    sousTitre: plusieurs || premier.px <= 0 ? null : `${premier.px} PX à dépenser`,
-    corps: scoresDeScene(v.commun.scores, 6) + pucesDeScene(choix.maux.map((x) => ({ ...x, mal: true }))) + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
-      + (horsListe ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.effet, tenue: true }) + suite : '') + choix.missions.map((m) => ligneDeMission(m, suite)).join('')
-      + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: f.missions.map((m) => ligneDeMission(m, suite)).join(''), ouverte: f.missions.some((m) => m.tenue) })).join('')
+    sousTitre: plusieurs || premier.px <= 0 ? null : `${premier.px} PX`,
+    corps: scoresDeScene(v.commun.scores, Math.max(3, v.commun.scores.length)) + blessuresDeScene(viesEnsemble(choisis)) + pucesDeScene(choix.maux.map((x) => ({ ...x, mal: true }))) + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
+      + (horsListe ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.effet, tenue: true }) + suite : '') + `<div class="gs-occupations">${ouvertesDAbord(choix.missions).map((m) => ligneDeMission(m, suite)).join('')}</div>`
+      + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: ouvertesDAbord(f.missions).map((m) => ligneDeMission(m, suite)).join(''), ouverte: f.missions.some((m) => m.tenue) })).join('')
       + aLaSuite(choix.banque, d)
       + (depots.length ? `<h3>${MOTS.banque}</h3>${depots.map((m) => ligneDeMission(m)).join('')}` : ''),
     pied: outilsDeScene(outils),

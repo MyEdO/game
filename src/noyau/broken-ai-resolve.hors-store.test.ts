@@ -7,10 +7,12 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { stacks, projeterLesEtats } from '../engine/conditions';
-import type { Combatant } from '../engine/types';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import type { Combatant, Weapon } from '../engine/types';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,15 +26,15 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-const sword = [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }];
+const sword: Weapon[] = [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }];
 
 const CHARS = { 'capacite-de-combat': 35, 'capacite-de-tir': 35, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 /** Ennemi minimal pour la DÉCISION pure : pos + arme de mêlée + caracs + États/Détermination paramétrés.
  *  (Les caracs servent au cœur de scoring atteint quand l'ennemi n'est PAS verrouillé — `pickDoctrine`.) */
 function foe(over: Partial<Combatant>): Combatant {
-  return blessuresSurLeProfil({ id: 'e', camp: 'ennemis', name: 'E', pos: { x: 5, y: 5 }, weapons: sword, characteristics: CHARS, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), traits: [], size: 'moyenne', engagedWith: [], psychState: [], ...over }) as unknown as Combatant;
+  return combattantDeTest({ id: 'e', camp: 'ennemis', label: 'E', pos: { x: 5, y: 5 }, weapons: sword, characteristics: CHARS, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), traits: [], size: 'moyenne', engagedWith: [], psychState: [], ...over });
 }
-const hero = (x: number, y: number): Combatant => (blessuresSurLeProfil({ id: 'h', camp: 'groupe', name: 'H', pos: { x, y }, wounds: blessuresDeBase(10), conditions: [], characteristics: CHARS, talents: [], traits: [], size: 'moyenne', advantage: elanFixe(0), weapons: [], armour: {} }) as unknown as Combatant);
+const hero = (x: number, y: number): Combatant => (combattantDeTest({ id: 'h', camp: 'groupe', label: 'H', pos: { x, y }, wounds: blessuresDeBase(10), conditions: [], characteristics: CHARS, talents: [], traits: [], size: 'moyenne', advantage: elanFixe(0), weapons: [] }));
 const decide = (enemy: Combatant, heroes: Combatant[]) =>
   chooseEnemyAction({ enemy, heroes, scene: scene(), env: { blocked: new Set<string>() }, movement: 4 } as never);
 
@@ -76,7 +78,7 @@ describe('IA Brisé — dispatch : la dépense retire l\'État puis une vraie ac
     e.engagedWith = ['h'];
     e.movement = 4;
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    h.id = 'h'; h.pos = { x: 6, y: 5 }; h.wounds = blessuresDeBase(30, 30, h); // adjacent → mêlée après déverrouillage
+    h.id = 'h'; h.pos = { x: 6, y: 5 }; poserLesBlessures(h, blessuresDeBase(30, 30, h)); // adjacent → mêlée après déverrouillage
     const battle = {
       combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

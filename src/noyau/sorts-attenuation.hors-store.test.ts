@@ -11,22 +11,24 @@ import { applyCast } from './combat/resolutionDuSort';
 import { porterUneTouche } from './combat/toucheSansJet';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
-import { emptyScene } from './monde/scene';
-import { resolveMeleePassive } from '../engine/combat';
+import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { cleDeDe } from '../engine/faitsDOp';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
+import { resolveMeleePassive } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const PV = 60;
@@ -88,7 +90,7 @@ describe('Chute de feuilles (VDM 39 l.74)', () => {
   it('un gourdin du catalogue porte son Type jusqu’à la main', () => {
     const b = ouvrir();
     const e = lu(b, 'e');
-    e.items = [{ ...itemFromTrappingById('massue', idsDeTest, undefined, undefined, cat(b))!, uid: 'massue', equipped: true }];
+    poserLInventaire(e, [{ ...itemFromTrappingById('massue', idsDeTest, undefined, undefined, cat(b))!, uid: 'massue', equipped: true }]);
     e.loadouts = [{ id: 'l', label: 'l', main: 'massue', secondaire: null }] as never;
     e.activeLoadoutId = 'l';
     recomputeLoadout(e, cat(b));

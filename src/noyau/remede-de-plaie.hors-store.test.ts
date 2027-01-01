@@ -14,7 +14,7 @@ import {
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { infectionsActives, issueDeLInfection } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/cycleDesMaladies';
 import { auxDes } from '../engine/maladie.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

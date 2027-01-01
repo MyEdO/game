@@ -35,15 +35,11 @@ import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import {
-  poseDuSupport,
-  formeDuLancer,
-  surincantationRejugee,
-} from './combat/incantation';
+import { formeDuLancer, surincantationRejugee } from './combat/incantation';
+import { poseDuSupport } from './combat/supportDuSort';
 import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
-import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
+import { castOvercastAxes, drDeSurincantation, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
-import { nouvelleLocalisationDuProjectile } from './combat/lancer';
 import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
 import { aUnNi, domaineDuLancement } from '../engine/grimoire';
@@ -69,34 +65,33 @@ import type { SpellData } from '../data';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
-  castInfo,
-  castInfoIsPrayer,
   incantationCritique,
-  castingNumberOf,
   castOvercastBudget,
   issueDuJetDIncantation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  type CritChoice,
-  type FormeDeZdE,
   castOvercastSurplus,
   coutDuPasDeSurincantation,
-} from '../engine/magic';
+} from '../engine/testDeMagie';
+import { castInfo, castInfoIsPrayer} from '../engine/canauxDeMagie';
+import { castingNumberOf, type CritChoice, type FormeDeZdE } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import {
   cransDOption,
-  jetsSurLeTableauPermis,
   missileOvercastDamageBonus,
   overcastSourceOf,
   SANS_SURINCANTATION,
   type OvercastAxis,
   drRestantsDeSurincantation,
+  jetsSurLeTableauPermis,
 } from '../engine/overcast';
 import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
-import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
-import { coupDuProjectile } from '../engine/combat';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { coupDuProjectile } from '../engine/toucheResolue';
+import { nouvelleLocalisationDuProjectile } from './combat/lancer';
 
 type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -144,7 +139,7 @@ export interface FenetreDIncantation {
   ni: number | null;
   surSoi: boolean;
   /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, une ligne
-   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.379 */
   zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 21 l.457, l.463 */
@@ -236,7 +231,7 @@ function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: Incanta
   const sort = pc && effectiveSpellOf(pc, lanceur ?? undefined, cat);
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, lanceur, cat);
-  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat);
+  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat) + (pc.tempete?.dr ?? 0);
   const coutDuPas = coutDuPasDeSurincantation(lanceur, sort, cat);
   const oc = pc.overcast ?? SANS_SURINCANTATION;
   const groupes = optionsDeSurincantationEnAttente(s);
@@ -274,7 +269,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   const e = etatDeLaSurincantation(s, cat);
   if (!e) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
-  if (e.pc.zone?.center) return { motif: 'axeFerme' };
+  if (e.pc.zone?.center || e.pc.tempete?.dr !== undefined) return { motif: 'axeFerme' };
   const prises = optionsPrises(e.groupes, cles);
   const aLaMarge = e.groupes.flatMap(({ marge, options }) => (marge === undefined ? [] : options.filter((o) => prises.includes(o)).map(() => marge)));
   if (prises.length !== cles.length || aLaMarge.length > 1 || prises.some((o) => nombreDePrises(cles, o.cle) > prisesAuPlus(o, e.lanceur, cat))) return { motif: 'choixHorsBornes' };
@@ -343,7 +338,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
           candidats: candidatesDeLIncantation(s, { ...pc, overcast: oc }, lanceur, sort).map((c) => c.id),
         }
       : null,
-    surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, e.surplus - e.drRestants, cat) : null,
+    surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, drDeSurincantation(lanceur, pc, sort, cat), cat) : null,
     bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat) ?? 0,
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null

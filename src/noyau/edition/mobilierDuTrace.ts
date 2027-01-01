@@ -10,9 +10,10 @@ import { boutsDesPassages, meublerLaPiece, milieuDe, piecesAMeubler } from '../m
 import { gabaritsDOffice } from '../monde/batiment/mobilierDOffice';
 import { cotesDe } from '../monde/batiment/plan';
 import { TRAINS_DE_VIE, type TrainDeVieId } from '../monde/batiment/trainsDeVie';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { interieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';
 import { poserLeMeuble } from './meublesDuTrace';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 

@@ -1,3 +1,6 @@
+import { type JeuDeCritique } from '../data/schemas/catalogue/criticals';
+import { critTableKeyFor, critiqueDoc } from '../data/schemas/catalogue/criticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { makeRNG } from './dice';
@@ -14,21 +17,21 @@ import {
   critTableRows,
 } from './critical';
 import { lancerDuTableau } from './critical.testkit';
-import { removeSurgicalTrauma, surgeryTraumas, permanentAmputations, avecSequelles } from './trauma';
+import { removeSurgicalTrauma, surgeryTraumas, avecSequelles } from './trauma';
+import { permanentAmputations } from './evolutionDesTraumas';
 import { exposition as expositionDesCritiques } from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { flowHasTest, spellOps, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import { setRule, resetRule } from './policy';
-import { CRITIQUE_DOCS, critiqueTable, type JeuDeCritique } from '../data/criticals';
+import { CRITIQUE_DOCS } from '../data/criticals';
 import { findTableEntryIndex } from './tables';
 import { setEnTete, resetData } from '../data/overrides';
-import { tablesDeLocalisation } from '../data';
 import type { Combatant, HitLocation } from './types';
 import { desEnSuite, desDuTest } from './dice.testkit';
 import { LOCALISATIONS_DE_COUP } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
@@ -46,12 +49,12 @@ function seq(...values: number[]): RNG {
 }
 
 const cible = (E = 30): Combatant =>
-  (blessuresSurLeProfil({
-    id: 't', name: 'Cible', label: 'Cible', camp: 'ennemis',
+  combattantDeTest({
+    id: 't', label: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 0),
     conditions: [], skills: [], traumas: [], critEntriesSuffered: [], bodyShape: 'humanoide',
-  })) as unknown as Combatant;
+  });
 
 const LOCS: readonly HitLocation[] = LOCALISATIONS_DE_COUP;
 const JEUX: JeuDeCritique[] = ['ldb', 'aa'];
@@ -69,7 +72,7 @@ function noeudDeTest(f: Flow | undefined): FlowTestNode {
 const opsDe = (f: Flow | undefined): GameOp[] => spellOps(f, 'target');
 /** Le Flow d'amputation d'une rangée NOMMÉE — dé de sévérité FORCÉ sur son propre `min`. */
 function critFlowAmputation(jeu: JeuDeCritique, loc: HitLocation, entryId: string): Flow | undefined {
-  const e = critiqueTable(jeu, loc).find((x) => x.id === entryId)!;
+  const e = critiqueDoc(jeu, critTableKeyFor(loc), catalogueDuProcessus()).entries.find((x) => x.id === entryId)!;
   const r = resolveCritique(jeu, cible(), loc, { forcedRoll: e.min ?? 1 });
   expect(r.critique.rangee.id).toBe(entryId);
   return r.testFlow;
@@ -84,11 +87,11 @@ describe.each(JEUX)('resolveCritique (%s) — invariants partagés par les deux 
     expect(r.critique.localisation).toBe('tete');
     expect(typeof r.label).toBe('string');
     expect(Array.isArray(r.ops)).toBe(true); // PB + États en GameOp, appliqués par applyOps
-    expect(critiqueTable(jeu, 'tete').some((e) => e.id === r.critique.rangee.id)).toBe(true);
+    expect(critiqueDoc(jeu, critTableKeyFor('tete'), catalogueDuProcessus()).entries.some((e) => e.id === r.critique.rangee.id)).toBe(true);
   });
 
   it('le résolveur ne tire que le dé de la table, sur chaque rangée de chaque Localisation (#7587)', () => {
-    for (const loc of LOCS) for (const { min } of critiqueTable(jeu, loc)) {
+    for (const loc of LOCS) for (const { min } of critiqueDoc(jeu, critTableKeyFor(loc), catalogueDuProcessus()).entries) {
       let tires = 0;
       const de = seq(min ?? 1);
       resolveCritique(jeu, cible(), loc, { forcedRoll: lancerDuTableau(jeu, loc, { ...de, int: (a: number, b: number) => { tires++; return de.int(a, b); } } as RNG) });
@@ -140,29 +143,29 @@ describe.each(JEUX)('resolveCritique (%s) — invariants partagés par les deux 
    * Critiques, comme un tentacule, une queue ou une aile, faites un jet sur le Tableau des Bras et
    * décrivez le résultat de façon appropriée. ») — garde EXHAUSTIVE, la classe et pas les cas.
    */
-  describe('critiqueTable — repli Tableau des Bras (LDB 76 l.21)', () => {
-    const shapes = tablesDeLocalisation.shapes;
+  describe('repli Tableau des Bras (LDB 76 l.21)', () => {
+    const shapes = catalogueDuProcessus()['localisation.json'].shapes;
     const producedLocs = new Set<HitLocation>();
     for (const entries of Object.values(shapes)) for (const e of entries) producedLocs.add(e.localisation);
 
     it('localisation.json (humanoide/serpent/araignee) ne produit que des locs déjà couvertes', () => {
       expect(producedLocs.size).toBeGreaterThan(0);
-      for (const loc of producedLocs) expect(critiqueTable(jeu, loc).length, `loc ${loc}`).toBeGreaterThan(0);
+      for (const loc of producedLocs) expect(critiqueDoc(jeu, critTableKeyFor(loc), catalogueDuProcessus()).entries.length, `loc ${loc}`).toBeGreaterThan(0);
     });
 
     it('les 6 HitLocation résolvent sur une table DÉDIÉE (les deux côtés partagent la leur, aucun repli exercé)', () => {
-      expect(critiqueTable(jeu, 'brasG')).toBe(critiqueTable(jeu, 'brasD'));
-      expect(critiqueTable(jeu, 'jambeG')).toBe(critiqueTable(jeu, 'jambeD'));
-      expect(critiqueTable(jeu, 'tete')).not.toBe(critiqueTable(jeu, 'brasD'));
-      expect(critiqueTable(jeu, 'corps')).not.toBe(critiqueTable(jeu, 'brasD'));
-      expect(critiqueTable(jeu, 'jambeG')).not.toBe(critiqueTable(jeu, 'brasD'));
-      for (const loc of LOCS) expect(critiqueTable(jeu, loc).length).toBeGreaterThan(0);
+      expect(critiqueDoc(jeu, critTableKeyFor('brasG'), catalogueDuProcessus()).entries).toBe(critiqueDoc(jeu, critTableKeyFor('brasD'), catalogueDuProcessus()).entries);
+      expect(critiqueDoc(jeu, critTableKeyFor('jambeG'), catalogueDuProcessus()).entries).toBe(critiqueDoc(jeu, critTableKeyFor('jambeD'), catalogueDuProcessus()).entries);
+      expect(critiqueDoc(jeu, critTableKeyFor('tete'), catalogueDuProcessus()).entries).not.toBe(critiqueDoc(jeu, critTableKeyFor('brasD'), catalogueDuProcessus()).entries);
+      expect(critiqueDoc(jeu, critTableKeyFor('corps'), catalogueDuProcessus()).entries).not.toBe(critiqueDoc(jeu, critTableKeyFor('brasD'), catalogueDuProcessus()).entries);
+      expect(critiqueDoc(jeu, critTableKeyFor('jambeG'), catalogueDuProcessus()).entries).not.toBe(critiqueDoc(jeu, critTableKeyFor('brasD'), catalogueDuProcessus()).entries);
+      for (const loc of LOCS) expect(critiqueDoc(jeu, critTableKeyFor(loc), catalogueDuProcessus()).entries.length).toBeGreaterThan(0);
     });
 
     it('une loc SANS table dédiée (tentacule/queue/aile future) retombe réellement sur la table des Bras', () => {
-      const bras = critiqueTable(jeu, 'brasD');
+      const bras = critiqueDoc(jeu, critTableKeyFor('brasD'), catalogueDuProcessus()).entries;
       for (const exotic of ['tentacule', 'queue', 'aile'] as unknown as HitLocation[]) {
-        expect(critiqueTable(jeu, exotic)).toBe(bras);
+        expect(critiqueDoc(jeu, critTableKeyFor(exotic), catalogueDuProcessus()).entries).toBe(bras);
       }
     });
   });
@@ -355,7 +358,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.ops.some((o) => o.op === 'charMod')).toBe(false); // l'issue vient de la porte, pas du moteur
   });
   it('l’entrée porte une note maison traçant la valeur `durationRounds` (règle stricte 7)', () => {
-    const e = critiqueTable('ldb', 'jambeD').find((x) => x.id === 'orteil-contusionne')!;
+    const e = critiqueDoc('ldb', critTableKeyFor('jambeD'), catalogueDuProcessus()).entries.find((x) => x.id === 'orteil-contusionne')!;
     expect(e.maison).toBeTruthy();
     expect(spellOps(e.test!.echec, 'target')[0]).toMatchObject({ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 });
   });
@@ -503,7 +506,7 @@ describe('Aux Armes (AA 42-46, approche alternative) — lignes nommées', () =>
     const n = r.testFlow as Extract<typeof r.testFlow, { kind: 'test' }>;
     expect(n.test.skill).toEqual({ id: 'athletisme' }); // AA 46 l.95
     expect(spellOps(n.echec, 'target')).toEqual([{ op: 'condition', id: { id: 'a-terre' }, value: 1 }]);
-    expect(critiqueTable('aa', 'jambeG').find((e) => e.id === 'aa-jambe-11')!.test!.test.skill).toEqual({ id: 'athletisme' });
+    expect(critiqueDoc('aa', critTableKeyFor('jambeG'), catalogueDuProcessus()).entries.find((e) => e.id === 'aa-jambe-11')!.test!.test.skill).toEqual({ id: 'athletisme' });
   });
 
   // LDB 18 l.235.
@@ -765,14 +768,14 @@ describe('Aux Armes : la dernière rangée de chaque table est ouverte (AA 46 l.
   ];
   it.each(OUVERTES)('%s : la donnée écrit `max: null`, les rangées lues l’ouvrent', (_loc, cle, id) => {
     const rangees = critTableRows('aa', cle);
-    const derniere = critiqueTable('aa', _loc)[critiqueTable('aa', _loc).length - 1];
+    const derniere = critiqueDoc('aa', critTableKeyFor(_loc), catalogueDuProcessus()).entries[critiqueDoc('aa', critTableKeyFor(_loc), catalogueDuProcessus()).entries.length - 1];
     expect(derniere.id).toBe(id);
     expect(derniere.max).toBeNull();
     if (derniere.min === null) throw new Error(`Borne basse absente sur ${derniere.id}`);
     for (const jet of [derniere.min, 150, 1000]) expect(findTableEntryIndex(rangees, jet), `jet ${jet}`).toBe(rangees.length - 1);
   });
   it.each(OUVERTES)('%s : 100, 150 et 1000 au-delà du dernier plafond écrit tombent sur la dernière rangée', (loc, _cle, id) => {
-    const derniere = critiqueTable('aa', loc)[critiqueTable('aa', loc).length - 1];
+    const derniere = critiqueDoc('aa', critTableKeyFor(loc), catalogueDuProcessus()).entries[critiqueDoc('aa', critTableKeyFor(loc), catalogueDuProcessus()).entries.length - 1];
     const min = derniere.min;
     if (min === null) throw new Error(`Borne basse absente sur ${derniere.id}`);
     for (const jet of [100, 150, 1000].filter((j) => j >= min)) {
@@ -784,7 +787,7 @@ describe('Aux Armes : la dernière rangée de chaque table est ouverte (AA 46 l.
     }
   });
   it.each(OUVERTES)('%s : le plafond de l’avant-dernière rangée reste fermé', (loc) => {
-    const table = critiqueTable('aa', loc);
+    const table = critiqueDoc('aa', critTableKeyFor(loc), catalogueDuProcessus()).entries;
     const avantDerniere = table[table.length - 2];
     expect(resolveCritique('aa', cible(), loc, { forcedRoll: avantDerniere.max! }).critique.rangee.id).toBe(avantDerniere.id);
   });

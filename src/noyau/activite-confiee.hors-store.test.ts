@@ -18,7 +18,6 @@ import type { CascadeStep } from './pendings/cascade';
 import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { validateScene } from './validateScene';
-import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { EFFECT_HANDLERS } from './effets/effets';
 import { pnjSansCase } from './monde/spawn';
@@ -34,6 +33,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { ACTIVITIES } from '../data';
 import { activityById } from '../engine/activities';
 import type { ConfierUneActivite, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const VOLEUR: ConfierUneActivite['executant'] = { profil: { id: 'humain' }, carriere: { id: 'voleur' }, niveau: 1 };
@@ -143,7 +143,7 @@ describe('sous le cœur 5e, l’exécutant nommé par une carrière du LDB', () 
 describe('le Test secret confié (LDB 23 l.116)', () => {
   it('se tire sans fenêtre, une ligne « jet caché » au journal ; l’employeur connaît l’expert, réussi ou raté', () => {
     const issues = [1, 99].map((roll) => {
-      const banc = engager(confiee('consulter-un-expert'));
+      const banc = engager(confiee('consulter-un-expert-5e'), '5e');
       const genres: (string | undefined)[] = [];
       while (banc.getState().pendingCascade && genres.length < 40) {
         genres.push(banc.getState().pendingCascade!.participants.find((e) => e.kind === 'activiteConfiee')?.kind);
@@ -302,16 +302,17 @@ describe('la validation de scène', () => {
     ['sans Flow', confiee('craft'), /n’a pas de Flow/],
     ['à son propre prix', confiee('reprendre-l-ancien-repaire'), /son propre prix/],
     ['à deux Tests', confiee('mendier'), /n’est pas un Test simple/],
+    ['à deux Tests qui se suivent', confiee('consulter-un-expert'), /n’est pas un Test simple/],
     ['à Trait psychologique choisi', confiee('convalescence'), /demande un choix/],
     ['à établissement choisi', confiee('rejoindre-un-gang'), /demande un choix/],
     ['qui développe l’établissement du preneur', confiee('agrandir-son-gang'), /demande un choix/],
     ['au revers qui porte un Test', confiee('observer-une-cible', VOLEUR, { kind: 'si', condition: { kind: 'maladresse' }, alors: JET }), /revers.*Test/],
-    ['à Test secret, au revers qui en lirait l’issue', confiee('consulter-un-expert', VOLEUR, MALADRESSE), /revers.*Test secret/],
+    ['à Test secret, au revers qui en lirait l’issue', confiee('consulter-un-expert-5e', VOLEUR, MALADRESSE), /revers.*Test secret/],
   ])('Activité %s : faute', (_nom, e, faute) => {
     expect(erreurs(e)).toContainEqual(expect.stringMatching(faute));
   });
 
   it('une Activité à Test simple, au revers sans Test, passe', () => {
-    expect([confiee('observer-une-cible', VOLEUR, MALADRESSE), confiee('dernieres-nouvelles', VOLEUR, IMPRESSIONNANT), confiee('observer-une-cible-5e'), confiee('consulter-un-expert')].flatMap(erreurs)).toEqual([]);
+    expect([confiee('observer-une-cible', VOLEUR, MALADRESSE), confiee('dernieres-nouvelles', VOLEUR, IMPRESSIONNANT), confiee('observer-une-cible-5e'), confiee('consulter-un-expert-5e')].flatMap(erreurs)).toEqual([]);
   });
 });

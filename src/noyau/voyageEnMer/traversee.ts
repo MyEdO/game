@@ -3,7 +3,7 @@ import { chargeDuNavireDeCampagne } from '../carriers';
 import { kmDeLaRoute } from '../mesureDesRoutes';
 import { designeLeLieu } from '../worldMap';
 import type { WorldMap, MapRoute } from '../worldMap';
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { varierLaJaugeDuNavire } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -18,7 +18,7 @@ import { rudeEpreuveMoraleDelta, jaugeDuMoral } from '../../engine/crewMorale';
 import { cloturer } from '../effets/suites';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { tableStep } from '../rollSeam';
+import { tableStep } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -88,7 +88,7 @@ export function dureeDeTraversee(km: number, m: number, deNuit: boolean, cat: Ca
  *  MDG 73 l.55 */
 export function moralDuTestDEquipage(get: Get, set: Set, step: CascadeStep): void {
   const ship = get().travelPlan?.vehicle;
-  const type = typeof step.meta?.crewTestType === 'string' ? entreeDe('crewTestTypes', step.meta.crewTestType, get().catalogue) : undefined;
+  const type = entreeDe('crewTestTypes', step.meta?.crewTestType, get().catalogue);
   if (!ship || !step.result || !type?.moraleOnNegativeDR) return;
   const j = varierLaJaugeDuNavire(get, set, ship, jaugeDuMoral(get().catalogue), rudeEpreuveMoraleDelta(step.result.sl));
   if (j.length) noteSeaLine(get, set, j);

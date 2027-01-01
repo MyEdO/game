@@ -14,7 +14,7 @@ import type { Id } from '../grammaire/ref';
  *  figurent. */
 const CAT = catalogueAvec({
   'buildings.json': [{ id: 'maison-de-test', type: 'buildings', label: 'Maison de test', maison: 'type de bâtiment du banc des emprises.' }],
-  'locations.json': [{ id: 'lieu-de-test', type: 'locations', label: 'Lieu de test', parent: null, prefix: null, suffix: null, maison: 'lieu du banc des emprises.' }],
+  'locations.json': [{ id: 'lieu-de-test', type: 'locations', label: 'Lieu de test', parent: null, source: { book: 'livre-de-base', page: 118 } }],
 });
 
 type Contour = Emprise['contour'];

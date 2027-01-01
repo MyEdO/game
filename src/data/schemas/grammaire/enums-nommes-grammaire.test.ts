@@ -4,7 +4,7 @@
  * est la SEULE, dans l'ordre de ses options, et le site d'affichage ne fait que la lire.
  *
  * Deux verrous s'ajoutent ici, propres aux enums PARTAGÉS :
- *  — `specsSourceSchema` couvre EXACTEMENT le catalogue `SPEC_SOURCES` (SSOT du runtime) : une source
+ *  — `specsSourceSchema` couvre EXACTEMENT le registre `SOURCES_DE_SPECS` : une source
  *    ajoutée là-bas sans son libellé ici rougit, au lieu de retomber en silence sur sa clé technique
  *    (ce que faisait le `Partial` du Record mort) ;
  *  — les nœuds de l'algèbre sont UNIQUES : `conditionSchema` est un `z.lazy` non mémoïsé, une
@@ -21,7 +21,7 @@ import { shipSizeSchema } from './valeurs/plan';
 import { actorRefSchema, actorFieldSchema, hasWhatSchema, partyWhoSchema, relationOrCampSchema, startleCauseSchema } from './mecanique/conditions';
 import { effectOnSchema, effectTriggerSchema } from './mecanique/declencheurs';
 import { senseSchema } from './mecanique/valeursDOp';
-import { SPEC_SOURCES } from '../../index';
+import { SOURCES_DE_SPECS } from './sourcesDeSpecs';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
@@ -42,7 +42,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur', victime: 'la victime' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
+    armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
     heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
   }],
   ['Condition has.what', hasWhatSchema, {
@@ -128,8 +128,8 @@ describe('enums de GRAMMAIRE nommés (#1694 B2) — le libellé de chaque VALEUR
     }
   });
 
-  it('`specsSource` couvre EXACTEMENT le catalogue SPEC_SOURCES, dans son ordre', () => {
-    expect(Object.keys(valeursDe(specsSourceSchema)!)).toEqual(Object.keys(SPEC_SOURCES));
+  it('`specsSource` couvre EXACTEMENT le registre `SOURCES_DE_SPECS`, dans son ordre', () => {
+    expect(Object.keys(valeursDe(specsSourceSchema)!)).toEqual(Object.keys(SOURCES_DE_SPECS));
   });
 
   it('un enum de grammaire est UNE instance — deux nœuds de même vocabulaire ne coexistent pas', () => {

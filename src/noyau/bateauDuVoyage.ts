@@ -3,14 +3,16 @@
  * campagne (`TrajetDuTour.bateau`), où il l'attend à quai, sa coque et ses avaries. MyEdO/game#6516, MyEdO/game#8024 ;
  * Lustria 83 l.15-16, l.96, l.129-158
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { abimeDuBateauSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { cargoTotalEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
-import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { procedureDeLaVoie, vaParLaProcedure, vaSurLeFleuve } from '../engine/coque';
-import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession, type PossessionLocation } from '../engine/possession';

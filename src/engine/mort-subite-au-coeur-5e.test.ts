@@ -1,13 +1,21 @@
 /** Zéro Blessure exact, sans dépassement. LDB 18 l.15+46 ; AA 42 l.5, AA 45 l.43-45 ; CRB 038 l.9+96-98 ; #6164 */
+import { MALADIES_DE_TEST } from './maladie.testkit';
 import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import {
-  applyZeroWounds, basculerHorsDeCombat, hasCondition, isOutOfAction, loseWounds, projeterLesEtats, sourceDeLEtat, tickDeath,
-  usesSuddenDeath,
+  applyZeroWounds,
+  hasCondition,
+  loseWounds,
+  projeterLesEtats,
+  tickDeath,
 } from './conditions';
+import { isOutOfAction, sourceDeLEtat, usesSuddenDeath, basculerHorsDeCombat } from './poseDesEtats';
 import { faitsDe, type Applique } from './faits';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const source = { book: 'livre-de-base', page: 1 };
 const livre = {

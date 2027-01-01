@@ -58,9 +58,10 @@ import { paresseux } from '../../lib/paresseux';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
-import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
+import { gesteDAchatDuSort } from '../partyFlow';
+import { offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../progressionDuHeros';
 import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */

@@ -1,6 +1,6 @@
 /**
  * LE CIEL (#6655) : les axes de la météo, le temps de route comme ceux qu'une mer tire à part, et ce que chacun de leurs
- * degrés (`weather.json`) fait au jeu. Terre et mer s'y lisent par les mêmes portes. EDOC 052 l.5-45 ; MDG 63 l.3-87
+ * degrés (`weather.json`) fait au jeu. Terre et mer s'y lisent par les mêmes portes. EDOC 052 l.5-43 ; MDG 63 l.3-87
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -13,7 +13,7 @@ import type { ModLine } from './combat';
 import type { ExposureSeverity } from './exposure';
 import { estRegleAUneRangee, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle } from './reglesChiffrees';
-import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
+import { deDeLaTableTiree, tableOuverte, type DeDeTable } from './tables';
 import { montantDe, type CharKey, type LigneDeDR, type LigneDeModificateur } from './types';
 
 /** L'id du degré de chaque axe que le ciel dit. */
@@ -63,7 +63,7 @@ const degresDu = (ciel: Ciel, cat: Catalogue): { axe: AxeDuCiel; id: string; deg
 export const libelleDuCiel = (ciel: Ciel, cat: Catalogue): string => degresDu(ciel, cat).map(({ degre }) => dataLabel(degre.label)).join(' · ');
 
 /** Les lignes que `ciel` ajoute au Test de la Compétence `skill` ou de la Caractéristique `ck` : par degré, la première rangée
- *  de `mods` qui le désigne. EDOC 052 l.35 ; MDG 63 l.26-41 */
+ *  de `mods` qui le désigne. EDOC 052 l.33 ; MDG 63 l.26-41 */
 export function lignesDuCiel(ciel: Ciel | undefined, { ck, skill }: { ck?: CharKey | null; skill?: RefDesignee }, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (!ciel) return [];
   const physique = !!ck && !!cat['weather.json']?.physicalTestChars.includes(ck);
@@ -73,7 +73,7 @@ export function lignesDuCiel(ciel: Ciel | undefined, { ck, skill }: { ck?: CharK
   });
 }
 
-/** La ligne d'une attaque de portée `canal` sous `ciel` : celle du degré qui la gêne le plus. LDB 14 l.76 ; EDOC 052 l.31, l.35 ;
+/** La ligne d'une attaque de portée `canal` sous `ciel` : celle du degré qui la gêne le plus. LDB 14 l.76 ; EDOC 052 l.29, l.33 ;
  *  CRB 036 l.160 */
 export function ligneDAttaqueDuCiel(ciel: Ciel, canal: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   const lignes = degresDu(ciel, cat).flatMap(({ degre }) => {
@@ -95,11 +95,11 @@ export function lignesDeVisibilite(visibilite: string | undefined, distanceM: nu
 /** Fait-il une tempête sous `ciel` ? HEPG 46 l.111 */
 export const tempeteDuCiel = (ciel: Ciel, cat: Catalogue): boolean => degresDu(ciel, cat).some(({ degre }) => degre.tempete);
 
-/** La température de `ciel` : la sienne, sinon celle de son temps. EDOC 052 l.43 ; MDG 63 l.43-65 */
+/** La température de `ciel` : la sienne, sinon celle de son temps. EDOC 052 l.41 ; MDG 63 l.43-65 */
 export const temperatureDuCiel = (ciel: Ciel, cat: Catalogue): Id<'temperature'> | undefined =>
   ciel.temperature ?? (ciel.temps && degreDuCiel('temps', ciel.temps, cat).temperature?.id);
 
-/** La sévérité d'Exposition de `ciel`, dérivée de la cadence de Test de sa température. LDB 18 l.326 ; EDOC 052 l.43 */
+/** La sévérité d'Exposition de `ciel`, dérivée de la cadence de Test de sa température. LDB 18 l.326 ; EDOC 052 l.41 */
 export function severiteDExposition(ciel: Ciel, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
   const temperature = temperatureDuCiel(ciel, cat);
   const heures = temperature && degreDuCiel('temperature', temperature, cat).testEveryHours;
@@ -124,6 +124,3 @@ export const rangeesDuCiel = <A extends AxeDuCiel>(id: string, axe: A, cat: Cata
     return degre ? [{ id: degre, min: r.min, max: r.max }] : [];
   });
 
-/** Le degré de l'axe `axe` au total `total` de la table `id`. */
-export const degreTire = <A extends AxeDuCiel>(total: number, id: string, axe: A, cat: Catalogue = catalogueDuProcessus()): NonNullable<Ciel[A]> =>
-  findTableEntry(rangeesDuCiel(id, axe, cat), total).id;

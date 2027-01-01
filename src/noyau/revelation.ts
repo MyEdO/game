@@ -1,6 +1,7 @@
 /**
  * CE QU'UN SORT RÉVÈLE — l'op `reveler` : un fait vrai de l'état, dit au seul siège du lanceur, que rien d'autre ne change. #6255
  */
+import { prevoirLaMeteo } from './meteoPrevue';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -20,10 +21,11 @@ import { estUnMalefice, lancerDe, sortsActifs } from '../engine/dispel';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
 import { rangDuMois } from '../engine/clock';
-import { prevoirLaMeteo } from './meteoPrevue';
 import { tempeteDuLieu } from './meteoDuLieu';
 import { garanti } from '../lib/garanti';
-import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';
+import { EMPTY_FLOW, opsRetenues, type EffectTrigger } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
 import { ficheDObjetPorte } from '../engine/items/naissance';
@@ -333,7 +335,7 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 
-/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.43-49 */
+/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.41-47 */
 const TAILLE_D_UNE_VILLE = 3;
 /** Ce qui conduit ou borne une ligne de force : elle, sa jonction, la pierre levée. VDM 39 l.263 */
 const TELLURIQUES: ReadonlySet<string> = new Set(['ligne-de-force', 'nexus', 'pierre-gardienne']);

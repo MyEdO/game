@@ -1,7 +1,10 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Ciel } from '../../engine/ciel';
+import { garanti } from '../../lib/garanti';
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
-import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
+import { type LigneMontee, rollStep } from '../jetMonte';
+import type { MetaDeLEntretien } from '../../engine/metaDeLEntretien';
+import { openSequence } from '../rollSeam';
 import type { Jeu } from '../etat';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
 import { cielSubiPar } from '../meteoDuLieu';
@@ -21,9 +24,9 @@ import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nightBands } from '../nightBands';
 import { deferredUpkeepSteps } from '../restFlow';
-import { compteurDeSequence } from '../cascade';
+import { compteurDeSequence } from '../sequenceOuverte';
 import { type ContagionSpec, etapesDeContagion } from '../contagion';
-import { aggravationDeLInfection, infectionsActives } from '../../engine/disease';
+import { aggravationDeLInfection, infectionsActives } from '../../engine/cycleDesMaladies';
 import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';
 
 
@@ -43,7 +46,7 @@ export type DeferredUpkeepTest = {
    *  entre dans la CLÉ de bande (`noyau/nightBands`) : sans lui, ces 3 jets seraient 3 rangées de
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+  meta?: MetaDeLEntretien;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
 } & (LigneMontee & {
@@ -59,7 +62,7 @@ export type DeferredUpkeepTest = {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
-/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 052 l.35 ; Lustria 83 l.56 */
+/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 052 l.33 ; Lustria 83 l.56 */
 const cielDuVoyageur = (s: Jeu, heroId: string): Ciel | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? cielSubiPar(s, heroId) : undefined);
 
 /** Le Test d'entretien `spec` du héros `h` au jour `d` sous le `ciel` qu'il subit (`cielDuVoyageur`), prêt à devenir
@@ -109,8 +112,8 @@ export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCasc
  *  finit sans son Test (`finitHorsDeSaRegion`). MyEdO/game#5803 ; Lustria 79 l.126 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec, minute) => {
-    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, String(spec.meta?.diseaseName))) {
-      const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
+    if ((spec.kind === 'epreuve-de-maladie' || spec.kind === 'maladie-fin-de-duree') && finitHorsDeSaRegion(get(), h.id, garanti(spec.meta?.diseaseName, spec.kind, 'maladie'))) {
+      const lignes = lignesDEntretien(cureDiseases(h, 1, garanti(spec.meta?.diseaseName, spec.kind, 'maladie'), undefined, cat), h.id);
       set(touchActors(get()));
       ecrireLesLignes(get, lignes);
       garderPourLeBilan(set, lignes);

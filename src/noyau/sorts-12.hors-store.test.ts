@@ -2,6 +2,7 @@
  * LES SORTS ET MIRACLES DU LIVRE DE BASE SELON LE CŒUR 5e, joués : chacun suit le livre de l'édition choisie. CRB 066 ; CRB 067 ; CRB 070 ;
  * CRB 071 ; CRB 072 ; CRB 073 ; CRB 074
  */
+import { attaqueImposee } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -16,7 +17,6 @@ import { etapeDeProtection } from './combat/protection';
 import { etatDeTourNeuf } from './combat/tour';
 import { combatConditionCtx } from './combat/flowEval';
 import { applyZoneCrossings } from './combatPlacement';
-import { emptyScene } from './monde/scene';
 import { casesBarrees, discTiles } from './monde/zones';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { cibleImposee } from './refusDuTour';
@@ -24,23 +24,28 @@ import { relanceDOffice } from './relanceImposee';
 import { voileDuLieu } from './meteoDuLieu';
 import { emitCombatEvent } from './combatEvents';
 import { effectiveArmourAt } from '../engine/characteristics';
-import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drDesEffets, drPassifs, hasCondition, stacks } from '../engine/conditions';
-import { attaqueImposee } from '../engine/tourImpose';
+import { drDesEffets, drPassifs } from '../engine/porteeDUnTest';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
-import { evalCondition, opsRetenues } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { opsRetenues } from '../engine/flowCore';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ensureDefaultLoadout, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { lignesDeResistance, type CastResult } from '../engine/magic';
+import { lignesDeResistance } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { gardeParFM } from '../engine/ops/contexte';
 import { overcastAxesFor } from '../engine/overcast';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLInventaire } from '../engine/items/pose';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -93,7 +98,7 @@ const invoque = (b: Banc, creatureId: string) => b.getState().battle!.combatants
 const lame = (plus: Partial<Weapon> = {}) => ({ label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], matiere: 'metal', ...plus }) as unknown as Weapon;
 /** `de` touche `sur` au corps, `lost` Blessures. */
 const toucher = (b: Banc, de: string, sur: string, arme = lame(), lost = 3): void => {
-  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as AttackResult, { suite: { passe: PASSE } });
+  applyAttackResult(b.getState, b.setState, lu(b, de), lu(b, sur), arme, naitreLaTouche({ attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost: lost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'), { suite: { passe: PASSE } });
   draineCascade(b.getState, 60);
 };
 
@@ -260,7 +265,7 @@ describe('Lumière, Mort et Ombres', () => {
   it('l’arme que Rhuin embrase ou que Myrmidia consacre est Dévastatrice et Magique (CRB 071 l.195 ; CRB 067 l.151)', () => {
     const atouts = (id: string, objet: string) => {
       const b = ouvrir('5e', [mage(), loin()]);
-      lu(b, 'mage').items = [itemFromTrappingById(objet, idsDeTest)!];
+      poserLInventaire(lu(b, 'mage'), [itemFromTrappingById(objet, idsDeTest)!]);
       ensureDefaultLoadout(lu(b, 'mage'), cat(b));
       recomputeLoadout(lu(b, 'mage'), cat(b));
       lancer(b, id);

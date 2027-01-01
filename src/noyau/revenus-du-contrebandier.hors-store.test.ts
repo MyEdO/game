@@ -27,6 +27,7 @@ import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { auxDes } from '../engine/dice.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { sourceDeRangee } from '../engine/types';
 
 const VILLE = 'ville-de-fixture';
 const [PORT, HALLE, AILLEURS] = [lieuDeTest('port-de-la-ville'), lieuDeTest('halle-de-la-ville'), lieuDeTest('bourg')];
@@ -188,7 +189,7 @@ describe('les événements de contrebande pèsent sur les Revenus de la carrièr
 
   it('1 ratée sous un bonus de la période : rien ne relève un gain annulé, et le journal garde les deux', () => {
     const banc = monter();
-    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 100, classes: ['riverains'] } as never, [H], { source: 'flowing-profit' });
+    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 100, classes: ['riverains'] } as never, [H], { source: sourceDeRangee('flowing-profit') });
     expect(pct(banc)).toBe(100);
     tirer(banc, 1, { reussi: false });
     expect(prendre(banc)).toBe(0);

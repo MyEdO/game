@@ -7,7 +7,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { francTireur } from '../engine/gages';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { BANDAGES, estUnAnimal } from '../engine/healing';
@@ -16,12 +16,13 @@ import { isRation } from '../engine/items/inventaire';
 import { nomDe } from '../engine/nom';
 import { isMindless, isStupid } from '../engine/traits/dispatch';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { planDesigne } from '../data/schemas/catalogue/libelles';
 import {
   avecLaCompagnie,
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
-  membreParId,
+  estDUnJoueur,
   placeDuHeros,
   type EtatDesCompagnies,
   type EtatDesCompagniesEtPlaces,
@@ -29,7 +30,6 @@ import {
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { ecrireActeur } from './monde/combatants';
 import { planDe } from './monde/planDuNiveau';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { piloteIAAgit } from './netOwnership';
@@ -53,6 +53,13 @@ export function meneurParmi(membres: readonly Combatant[], lieutenants: readonly
 /** Le chef de la compagnie `id` (`meneurParmi`). PUR. */
 export const chefDeBande = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant | undefined => meneurParmi(effectifDeLaCompagnie(s, id), compagnieParId(s, id)?.lieutenants);
 
+/** Le Destin que le jeu garde à `id`, chef ou lieutenant d'une bande de joueur (`ReglageDesLieutenants.destin`) : il l'écarte de la mort, et aucun jet ne
+ *  s'achète avec lui ; 0 à tout autre. PUR. MyEdO/game#5215 */
+export function destinGarde(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglageDuTour'>>, id: string): number {
+  const garde = s.reglageDuTour?.lieutenants?.destin;
+  return garde && s.compagnies.some((c) => estDUnJoueur(c) && (chefDeBande(s, c.id)?.id === id || lieutenantsDe(s, c.id).some((h) => h.id === id))) ? garde : 0;
+}
+
 export type RangDuMembre = 'chef' | 'lieutenant';
 
 /** Le rang de chaque membre de la compagnie `id`, `undefined` sans rang ; aucun sans `ReglageDuTour.lieutenants`. PUR. */
@@ -66,11 +73,11 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
 /** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
  *  LDB 09 l.533 ; LDB 85 l.59, l.142 */
 export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
-  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h, cat);
 
 /** `h` ne commande personne : un franc-tireur, qui est sans raison (`sansRaison`), ou un porteur du Trait Stupide. LDB 85 l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h, cat);
 
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;
@@ -95,10 +102,10 @@ export function estHommeDeMain(s: EtatDesRangs, h: Combatant): boolean {
  *  (`sEquiperDeSaBourse`). PUR. MyEdO/game#7875 */
 export const sEquipeSeul = (s: EtatDesRangs, h: Combatant): boolean => estHommeDeMain(s, h) && planDe(h, catalogueDu(s)) !== undefined;
 
-/** Ceux de `membres` qui portent le pot : qui n'y tient pas sa bourse (`tientSaBourse`) ; sans aucun d'eux qui vive et commande, aussi les
- *  gradés (`estHommeDeMain`), à défaut tous. PUR. MyEdO/game#7875 */
-export function porteursDuPot(s: EtatDesRangs, membres: readonly Combatant[]): Combatant[] {
-  const cat = catalogueDu(s);
+/** Ceux de `bande` qui portent le pot, hors les francs-tireurs (`francTireur`) tant qu'un autre vit : qui n'y tient pas sa bourse (`tientSaBourse`) ; sans aucun d'eux qui vive et commande, aussi les
+ *  gradés (`estHommeDeMain`), à défaut tous. PUR. MyEdO/game#7875 ; MyEdO/game#5215 */
+export function porteursDuPot(s: EtatDesRangs, bande: readonly Combatant[]): Combatant[] {
+  const cat = catalogueDu(s), autres = bande.filter((h) => !francTireur(h, cat)), membres = autres.some((h) => !h.dead) ? autres : bande;
   const aGages = membres.filter((h) => tientSaBourse(s, h));
   if (!aGages.length || membres.some((h) => !h.dead && !aGages.includes(h) && !sansCommandement(h, cat))) return membres.filter((h) => !aGages.includes(h));
   const grades = aGages.filter((h) => !estHommeDeMain(s, h));
@@ -106,16 +113,16 @@ export function porteursDuPot(s: EtatDesRangs, membres: readonly Combatant[]): C
   return membres.filter((h) => !aGages.includes(h) || relais.includes(h));
 }
 
-/** Ce qu'un verdict de remise lit d'un lot : la sorte de chaque objet, et qui l'a lâché. */
-export type LotAPrendre = readonly (Pick<ItemInstance, 'kind'> & Partial<Pick<ItemInstance, 'lachePar'>>)[];
+/** Ce qu'un verdict de remise lit d'un lot : la sorte de chaque objet, qui l'a lâché, et si la réserve de la bande l'a payé (`duCoffre`). */
+export type LotAPrendre = readonly (Pick<ItemInstance, 'kind'> & Partial<Pick<ItemInstance, 'lachePar'>> & { readonly duCoffre?: true })[];
 
 const EQUIPEMENT: ReadonlySet<ItemInstance['kind']> = new Set(['melee', 'distance', 'armor', 'ammo']);
 
 /** Ce qui empêche de remettre le lot `lot` à `h`, ou de le lui faire porter : l'arme, l'armure et les munitions de qui s'équipe
  *  seul (`sEquipeSeul`), sans `lot` sa panoplie, hors d'un geste du pilote (`piloteIAAgit`) et de ce qu'il a lui-même lâché
- *  (`ItemInstance.lachePar`) ; `null` : rien. PUR. MyEdO/game#7875 */
+ *  (`ItemInstance.lachePar`) ou que la réserve de la bande lui paie ; `null` : rien. PUR. MyEdO/game#7875 ; MyEdO/game#5215 */
 export const refusDEquiperLHomme = (s: EtatDesRangs, h: Combatant, lot?: LotAPrendre): RaisonDuRefus | null =>
-  ((!lot || lot.some((i) => EQUIPEMENT.has(i.kind) && i.lachePar !== h.id)) && !piloteIAAgit(h.id) && sEquipeSeul(s, h) ? { motif: 'hommeDeMainSEquipe', qui: nomDe(h) } : null);
+  ((!lot || lot.some((i) => EQUIPEMENT.has(i.kind) && !i.duCoffre && i.lachePar !== h.id)) && !piloteIAAgit(h.id) && sEquipeSeul(s, h) ? { motif: 'hommeDeMainSEquipe', qui: nomDe(h) } : null);
 
 /** Ce qui empêche de destiner une ligne de butin à `h` : un homme de main (`estHommeDeMain`) n'en reçoit aucune, hors d'un geste du
  *  pilote (`piloteIAAgit`) ; `null` : rien. PUR. MyEdO/game#7875 */
@@ -134,32 +141,47 @@ export function receveursDuButin(s: EtatDesRangs, membres: readonly Combatant[],
 export const receveurDuLot = (s: EtatDesRangs, membres: readonly Combatant[], lot: LotAPrendre): Combatant | undefined =>
   membres.find((h) => !refusDEquiperLHomme(s, h, lot)) ?? membres[0];
 
-/** Ce qui empêche de prendre le lot `lot` à `h`, ou de le faire travailler à ses frais : ce que porte un homme de main (`estHommeDeMain`)
- *  est à lui, hors des prises à revendre (`valeurDeRevente`), des objets à grief, des Rations et des Bandages, et d'un geste du pilote (`piloteIAAgit`) ; `null` : rien. PUR.
- *  MyEdO/game#7875 */
-export function refusDePrendreALHomme(s: EtatDesRangs & Partial<Pick<Jeu, 'campaignNarratif'>>, h: Combatant, lot: readonly ItemInstance[]): RaisonDuRefus | null {
-  const aLui = lot.find((i) => !i.grief && !isRation(i) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente);
-  return aLui && !piloteIAAgit(h.id) && estHommeDeMain(s, h) ? { motif: 'bienDeLHomme', qui: nomDe(h), objet: dataLabel(aLui.label) } : null;
+type EtatDesBiens = EtatDesRangs & Partial<Pick<Jeu, 'campaignNarratif'>>;
+
+/** L'objet `i` est-il le bien de `h` : ce que porte un homme de main (`estHommeDeMain`), hors des prises à revendre (`valeurDeRevente`), des objets à
+ *  grief, des Rations et des Bandages. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
+export const estLeBienDeLHomme = (s: EtatDesBiens, h: Combatant, i: ItemInstance): boolean =>
+  !i.grief && !isRation(i) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente && estHommeDeMain(s, h);
+
+/** Ce qui empêche de prendre le lot `lot` à `h`, ou de le faire travailler à ses frais : un bien de l'homme (`estLeBienDeLHomme`), hors d'un geste du
+ *  pilote (`piloteIAAgit`) ; `null` : rien. PUR. MyEdO/game#7875 */
+export function refusDePrendreALHomme(s: EtatDesBiens, h: Combatant, lot: readonly ItemInstance[]): RaisonDuRefus | null {
+  const aLui = piloteIAAgit(h.id) ? undefined : lot.find((i) => estLeBienDeLHomme(s, h, i));
+  return aLui ? { motif: 'bienDeLHomme', qui: nomDe(h), objet: dataLabel(aLui.label) } : null;
 }
 
-/** La bande `id` en est-elle à sa fondation : au premier tour, avant sa première bataille (`compterLaBataille`). PUR. */
-export const aLaFondation = (s: Jeu, id: IdDeCompagnie): boolean => (s.tourDeCampagne?.numero ?? 1) === 1 && !effectifDeLaCompagnie(s, id).some((h) => h.batailles);
+/** Les règles des lieutenants d'un jeu (`reglageDesLieutenantsSchema`). */
+type ReglageDesLieutenants = NonNullable<NonNullable<Jeu['reglageDuTour']>['lieutenants']>;
+
+/** `h` n'a jamais de rang : il ne commande personne (`sansCommandement`), ou son plan le lui interdit (`commandement`, `plans-de-carriere.json`).
+ *  PUR. MyEdO/game#5215 */
+export const horsDesRangs = (h: Combatant, cat: Catalogue): boolean => sansCommandement(h, cat) || planDesigne(h, cat)?.commandement === 'jamais';
+
+/** `h` peut-il commander sous la règle `regle` : pas hors des rangs (`horsDesRangs`), au niveau de carrière qu'elle demande, ou sous un plan
+ *  qui l'en dispense (`commandement`). PUR. MyEdO/game#5215 */
+export const peutCommander = (h: Combatant, regle: ReglageDesLieutenants, cat: Catalogue): boolean =>
+  !horsDesRangs(h, cat) && ((h.careerLevel ?? 1) >= regle.niveau || planDesigne(h, cat)?.commandement === 'engagement');
 
 /** Écrit les lieutenants `lieutenants` de la compagnie `id`, dans l'ordre où elle les a nommés. */
 export const ecrireLesLieutenants = (set: SetFn, id: IdDeCompagnie, lieutenants: readonly string[]): void => set((s: Jeu) => ({
   compagnies: avecLaCompagnie(s.compagnies, id, ({ lieutenants: _avant, ...c }) => (lieutenants.length ? { ...c, lieutenants } : c)),
 }));
 
-/** `h`, qui s'engage ou vient de s'engager dans la bande de joueur `id`, en devient-il lieutenant : à la fondation, sous un chef, tant
- *  qu'une place y est libre (`ReglageDesLieutenants.fondation`), s'il commande (`sansCommandement`). PUR. MyEdO/game#7875 */
+/** `h`, qui s'engage ou vient de s'engager dans la bande de joueur `id`, en devient-il lieutenant : sous un chef, tant
+ *  qu'une place y est libre (`ReglageDesLieutenants.max`), s'il peut commander (`peutCommander`). PUR. MyEdO/game#7875 */
 export function arriveLieutenant(s: EnJeu, id: IdDeCompagnie, h: Combatant): boolean {
   const c = compagnieParId(s, id), regle = s.reglageDuTour?.lieutenants, chef = chefDeBande(s, id);
-  return !!regle && !!c && !c.pilotage && !c.candidats && aLaFondation(s, id) && !!chef && chef.id !== h.id && !sansCommandement(h, catalogueDu(s))
-    && lieutenantsDe(s, id).length < regle.fondation;
+  return !!regle && !!c && !c.pilotage && !c.candidats && !!chef && chef.id !== h.id && peutCommander(h, regle, catalogueDu(s))
+    && lieutenantsDe(s, id).length < regle.max;
 }
 
-/** Un engagé de la fondation prend sa place de lieutenant (`arriveLieutenant`). MyEdO/game#7875 */
-export function nommerALaFondation(get: Get, set: SetFn, heros: string): void {
+/** Un engagé prend sa place de lieutenant (`arriveLieutenant`). MyEdO/game#7875 */
+export function nommerALEngagement(get: Get, set: SetFn, heros: string): void {
   const s: EnJeu = get();
   const place = placeDuHeros(s, heros);
   if (!place) return;
@@ -168,13 +190,13 @@ export function nommerALaFondation(get: Get, set: SetFn, heros: string): void {
 }
 
 /** Le chef d'une bande que mène l'ordinateur et ses lieutenants, les plus expérimentés (`Combatant.xpGagnes`), à rang égal le premier engagé. PUR. */
-function rangsDeLIA(s: EnJeu, c: Compagnie, max: number): { chef: Combatant; lieutenants: string[] } | undefined {
+function rangsDeLIA(s: EnJeu, c: Compagnie, regle: ReglageDesLieutenants): { chef: Combatant; lieutenants: string[] } | undefined {
   const cat = catalogueDu(s);
   const vivants = c.reserve.map((m) => m.heros).filter((h) => !h.dead);
-  const chef = meneurParmi(vivants, c.lieutenants) ?? vivants.find((h) => !sansCommandement(h, cat)) ?? vivants[0];
+  const chef = meneurParmi(vivants, c.lieutenants) ?? vivants.find((h) => !horsDesRangs(h, cat)) ?? vivants[0];
   if (!chef) return undefined;
-  const autres = vivants.filter((h) => h.id !== chef.id && !sansCommandement(h, cat));
-  return { chef, lieutenants: [...autres].sort((a, b) => (b.xpGagnes ?? 0) - (a.xpGagnes ?? 0)).slice(0, max).map((h) => h.id) };
+  const autres = vivants.filter((h) => h.id !== chef.id && peutCommander(h, regle, cat));
+  return { chef, lieutenants: [...autres].sort((a, b) => (b.xpGagnes ?? 0) - (a.xpGagnes ?? 0)).slice(0, regle.max).map((h) => h.id) };
 }
 
 /** Chaque bande que mène l'ordinateur range les siens (`rangsDeLIA`), ses autres membres Hommes de main de son chef. MyEdO/game#7875 */
@@ -183,7 +205,7 @@ export function rangerLesBandes(get: Get, set: SetFn): void {
   if (!regle) return;
   set((s: Jeu) => ({
     compagnies: s.compagnies.map((c) => {
-      const rangs = c.pilotage && !c.garde && !c.candidats ? rangsDeLIA(s, c, regle.max) : undefined;
+      const rangs = c.pilotage && !c.garde && !c.candidats ? rangsDeLIA(s, c, regle) : undefined;
       if (!rangs) return c;
       const { chef, lieutenants } = rangs;
       const libres = new Set([chef.id, ...lieutenants]);
@@ -196,11 +218,4 @@ export function rangerLesBandes(get: Get, set: SetFn): void {
       };
     }),
   }));
-}
-
-/** Les membres `survivants` d'une rencontre en comptent une de plus (`Combatant.batailles`), sous `ReglageDuTour.lieutenants`. */
-export function compterLaBataille(get: Get, set: SetFn, survivants: readonly string[]): void {
-  if (!get().reglageDuTour?.lieutenants) return;
-  const vivants = survivants.filter((id) => membreParId(get(), id)?.dead !== true);
-  set((s: Jeu) => ecrireActeur(s, vivants, (h) => ({ ...h, batailles: (h.batailles ?? 0) + 1 })));
 }

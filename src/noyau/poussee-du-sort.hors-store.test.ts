@@ -7,11 +7,12 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { parseAsciiRows } from './monde/asciiMap';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Effet = Extract<NonNullable<Sort['effects']>, { kind: 'effet' }>['effet'];
@@ -22,7 +23,7 @@ const CAP = 'jetRegler@cascade#directionDePoussee';
 
 /** Un Sort de fixture : sa Zone d'Effet de rayon BFM autour du lanceur, qui l'exclut, pousse chacune de ses cibles. */
 const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = false): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id, type: 'spells', label: id, famille: 'arcane', cn: 4,
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: BFM, excludesCaster: true }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE, ...(missile ? { missile: true, damage: 0 } : {}),
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: BFM, ...push }] } as Effet },

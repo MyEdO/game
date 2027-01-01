@@ -16,14 +16,14 @@ import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combat/protection';
 import { runFlow } from './effets/effets';
-import { rollBatchParticipant } from './cascade';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { lireLePorteur } from './soldeDuJet';
 import { deFixe } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

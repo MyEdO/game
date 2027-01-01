@@ -21,7 +21,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
-import { aligner, estErreur, fragmentBlocs, unitesDeLAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
+import { aligner, unitesDuTexte } from '../../src/data/schemas/source/decoupe/unites.ts';
+import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { lireChapitre } from '../source/lecteur-fs.mjs';
 import { resoudreProse } from '../source/resoudre.mjs';
 import { jouerParLecture } from './lib/adressesFigees.mjs';

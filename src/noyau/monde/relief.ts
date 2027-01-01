@@ -17,14 +17,6 @@ import type { Grade } from '../../data/schemas/materials.types';
 export const METRES_PER_LEVEL = 4;
 
 /**
- * Convertit une hauteur métrique en LIFT pour la projection iso, en « unités de niveau » (1.0 = un
- * `LEVEL_H` écran). `iso.tileCenter`/`tileEdge`/`diamondCorners` multiplient déjà leur 4ᵉ argument par
- * `LEVEL_H` → les appelants passent `metricToLift(hauteur)` au lieu d'un `z` entier, la projection
- * reste inchangée. PUR : ne dépend pas de `LEVEL_H` (la multiplication vit côté rendu).
- */
-export const metricToLift = (metres: number): number => metres / METRES_PER_LEVEL;
-
-/**
  * Dénivelé maximal (m) d'un PAS marchable entre deux cases voisines ; au-delà, FALAISE (chute, Escalade).
  * Seuil de « en contrebas » (`combat/`, LDB 14 l.67). Invariant de géométrie de la grille, comme le seuil
  * d'angle mort de `lineOfSight.ts`, hors `OPTIONAL_RULES` (#151).
@@ -41,9 +33,6 @@ export function gradeBetween(hA: number, hB: number): Grade {
   if (d <= 1e-6) return 'flat';
   return d <= STEP_MAX_M ? 'ramp' : 'cliff';
 }
-
-/** Un lien `flat`/`ramp` est franchissable à pied ; un `cliff` ne l'est pas (chute/Escalade). */
-export const isWalkableGrade = (g: Grade): boolean => g !== 'cliff';
 
 /** Composante VERTICALE d'une distance de combat, en CASES : Δhauteur ÷ `metresPerTile` (LDB 15 l.12). */
 export function verticalTiles(hA: number, hB: number, metresPerTile: number): number {

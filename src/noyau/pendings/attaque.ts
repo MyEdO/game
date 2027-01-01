@@ -2,7 +2,7 @@ import type { HitLocation, Weapon, Combatant } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Dir8 } from '../../geometry/dir8';
-import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
+import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
 import type { PendingBase } from '../fluxDeJet/contrat';
@@ -17,7 +17,7 @@ export type AttaqueDue = {
   emplacement?: DerivationDeTouche['emplacement'];
   /** Arme choisie pour cette attaque (uid d'ItemInstance du loadout actif) ; absent = auto-choix. */
   weaponUid?: string;
-  /** AA 48 l.59-67 */
+  /** AA 48 l.57-65 */
   atoutChoisi?: { weaponUid: string; id: string };
   /** Arme RÉELLEMENT tirée, figée AU JET (#1153) — comme `DefenseDue.weapon` fige celle de
    *  l'attaquant. Un uid ne suffit pas : `Combatant.weapons` ne porte que le loadout ACTIF
@@ -101,7 +101,7 @@ export type AttaqueDue = {
   suite?: SuiteDeCoup;
   /** Nul ne s'oppose à ce coup. CRB 086 l.246 */
   sansOpposition?: boolean;
-  /** PILONNAGE INDIRECT (« viser une case », AA 78 l.35/37) : POINT D'IMPACT choisi au sol. Présent → la
+  /** PILONNAGE INDIRECT (« viser une case », AA 78 l.33/35) : POINT D'IMPACT choisi au sol. Présent → la
    *  touche DÉTONE sur cette case (Explosion/Tir de zone uniforme sur le rayon, RAW LDB 62 l.252), AUCUNE touche
    *  directe « primaire » ni Critique par victime ; `targetId` n'est que la cible-REPÈRE de la bande de
    *  portée/du DR (l'ennemi le plus proche de l'impact). Absent → tir direct (STRICTEMENT inchangé). */
@@ -121,7 +121,7 @@ export type AttaqueDue = {
 export type AttaqueEnCours = AttaqueDue & PendingBase;
 /** L'attaque dont le jet est tombé. */
 export type AttaqueJetee = AttaqueEnCours & { result: AttackResult };
-/** Pilonnage INDIRECT EN COURS (« viser une case », AA 78 l.35/37) : une pièce indirecte SERVIE attend le
+/** Pilonnage INDIRECT EN COURS (« viser une case », AA 78 l.33/35) : une pièce indirecte SERVIE attend le
  *  POINT D'IMPACT au sol — placeur de zone PARTAGÉ (`placingZoneOf` source 'siege', même gabarit que les
  *  sorts de zone). Le clic-case → `poserLePointDImpact` ouvre la fenêtre du tir. */
 export interface PendingSiegeAim {

@@ -3,12 +3,12 @@
 // exactement son texte (section disparue, bornes bougées, empreinte divergente…) LÈVE, jamais un
 // texte approchant ni un silence. `desc` et `descRef` sont EXCLUSIFS : les deux ensemble = adresse
 // et copie en concurrence, donc levée.
-import { resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts'
+import { resoudreAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 
 /** La levée de `resoudreProse` : son `code` (`desc-et-descRef`, `chapitre-introuvable` ou le `CodeErreur` de
  *  `resoudreAdresse`) et le chemin `ou` du nœud dans son document, à part du message, dont le détail peut citer le
- *  chapitre (`colonne-inconnue`, `decoupe.ts`). */
+ *  chapitre (`colonne-inconnue`, `decoupe/chapitre.ts`). */
 export class ErreurDeResolution extends Error {
   /** @param {string} code @param {string} detail @param {string | undefined} ou */
   constructor(code, detail, ou) {

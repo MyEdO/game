@@ -3,12 +3,13 @@
  * le guetteur sans Test, la carte au prix de ses Étapes, le camp qui abrite et règle la récupération de qui dort dehors.
  * DSLF 118 l.7, l.17, l.57 ; DSLF 119 l.33, l.47, l.55 ; #5934
  */
+import { poserLEtat } from '../engine/poseDesEtats';
+import { travelActivitySpecs, type TravelActivityResult } from '../engine/equipageDEtape';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { applyTravelActivityResult, travelActivitySpecs, type TravelActivityResult } from '../engine/activities';
+import { applyTravelActivityResult } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
 import { toBrass, toMoney } from '../engine/money';
 import { testDeRecuperation } from '../engine/rest';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -48,11 +49,8 @@ describe('le fourrage par DR (DSLF 118 l.7, l.17 ; DSLF 119 l.47)', () => {
   });
 
   it('la cueillette manquée sur une Maladresse empoisonne, un simple échec non, et nul n’est Exténué', () => {
-    const rendu = (roll: number) => {
-      const { ops, extenue } = issue('approvisionnement', { roll, sl: -3, success: false });
-      return [ops, extenue];
-    };
-    expect([rendu(88), rendu(87)]).toEqual([[[{ op: 'condition', id: { id: 'empoisonne' }, value: 1 }], false], [[], false]]);
+    const rendu = (roll: number) => issue('approvisionnement', { roll, sl: -3, success: false }).ops;
+    expect([rendu(88), rendu(87)]).toEqual([[{ op: 'condition', id: { id: 'empoisonne' }, value: 1 }], []]);
   });
 });
 

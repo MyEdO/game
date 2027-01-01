@@ -8,7 +8,6 @@ import { evenementDuJet } from '../../../src/noyau/verdictsDInterlude/tirage';
 import { t } from '../../../src/i18n';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
-import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { flowFromEffects, lireSave } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
@@ -35,6 +34,7 @@ import {
   unTour,
   type Raconte,
 } from './concession.testkit';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 
 const visibles = ({ s }: Raconte) => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
 

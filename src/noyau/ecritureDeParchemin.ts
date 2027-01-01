@@ -6,9 +6,8 @@
 import { ecritureSur, refusDEcrire } from '../engine/lecture';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingRef } from '../engine/items/gabarit';
-import { recevoirLObjet } from '../engine/items/reception';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { recevoirLesObjets } from '../engine/items/reception';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { idDObjet } from '../data/schemas/catalogue/objets';
@@ -47,7 +46,8 @@ export const TABLES = {
     /** Sans effet quand le support a quitté le héros pendant son Test. VDM 74 l.26 */
     ecritureDeParchemin: (get, set, p, done) => {
       const cat = get().catalogue;
-      const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));
+      const { kind, meta } = garanti(p.outcome, 'ecritureDeParchemin', 'issue de l’écriture');
+      const heroId = garanti(meta?.heroId, kind, 'héros qui écrit'), uid = garanti(meta?.uid, kind, 'support'), spec = garanti(meta?.spellId, kind, 'Sort écrit'), ecrit = garanti(meta?.ecrit, kind, 'objet écrit');
       if (!done) return;
       const hero = garanti(membreParId(get(), heroId), heroId, 'héros du support');
       const source = { entite: { kind: 'objet', id: ecrit } } as const;
@@ -55,8 +55,7 @@ export const TABLES = {
       const applique: EntreeDuJournal[] = [];
       retirerLesUnites(hero, { [uid]: 1 }, applique, source, cat);
       const objet = garanti(itemFromTrappingRef({ id: garanti(idDObjet(ecrit, cat), ecrit, 'objet écrit'), spec }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), ecrit, 'écrit à achever');
-      recevoirLObjet(hero, { ...objet, ebauche: true }, cat);
-      applique.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source));
+      recevoirLesObjets(hero, [{ ...objet, ebauche: true }], applique, source, cat);
       set(touchActors(get()));
       return { applique };
     },

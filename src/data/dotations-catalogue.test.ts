@@ -15,22 +15,13 @@
  * une possession NOMMÉE est une référence, quel que soit son porteur. Une carrière propre au 5e ne donne que des objets
  * que le 5e offre (`entreeDeLEdition`).
  */
+import type { BrancheDeDotation } from './schemas/catalogue/objets';
+import { trappingRefLabel } from './schemas/catalogue/libelles';
+import { estMention } from './schemas/catalogue/objets';
+import { levelsForCareer } from './schemas/catalogue/porteurs';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import {
-  careerLevels,
-  careers,
-  levelsForCareer,
-  classes,
-  creatures,
-  estMention,
-  findSiegeEngineById,
-  siegeEngines,
-  trappings,
-  trappingRefLabel,
-  type BrancheDeDotation,
-  type TrappingRef,
-} from './index';
+import { careerLevels, careers, classes, creatures, trappings, type TrappingRef } from './index';
 import { replier } from '../lib/ordre.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
@@ -159,33 +150,33 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
       { id: 'bijoux', value: { monnaie: 'gold', count: { roll: { n: 3, sides: 10 } } } },
       { label: 'Pamphlétaires', nature: 'personne', count: { fixed: 3 } },
       { pick: 1, of: [{ label: 'Ferme', nature: 'immeuble' }, { label: 'Droits de pâturage', nature: 'titre' }] },
-    ] satisfies TrappingRef[]).map((ref) => trappingRefLabel(ref));
+    ] satisfies TrappingRef[]).map((ref) => trappingRefLabel(ref, catalogueDuProcessus()));
     expect(libelles).toEqual(['20 couronnes d\'or', '3d10 pistoles d\'argent', 'Bijoux valant 3d10 couronnes d\'or', 'Pamphlétaires (3)', 'Ferme ou Droits de pâturage']);
   });
 
   it('la `spec` d’une dotation s’AFFICHE — sur la donnée réelle, jamais une réf forgée', () => {
     const site = dotations().find(({ ref }) => 'spec' in ref && ref.id === 'outils-professionnels' && ref.spec === 'marechal-ferrant');
     expect(site, 'aucune dotation `outils-professionnels (Maréchal-ferrant)` en donnée — le témoin a disparu').toBeTruthy();
-    expect(trappingRefLabel(site!.ref)).toBe('Outils professionnels (Maréchal-ferrant)');
+    expect(trappingRefLabel(site!.ref, catalogueDuProcessus())).toBe('Outils professionnels (Maréchal-ferrant)');
     const choix = dotations().find(({ ref }) => 'pick' in ref && ref.of.some((b) => 'spec' in b && b.id === 'atelier' && b.spec != null));
     expect(choix, 'aucun choix de dotation `atelier` spécialisé en donnée — le témoin a disparu').toBeTruthy();
-    expect(trappingRefLabel(choix!.ref)).toBe('Atelier (Ingénierie) ou Atelier (Magie)');
+    expect(trappingRefLabel(choix!.ref, catalogueDuProcessus())).toBe('Atelier (Ingénierie) ou Atelier (Magie)');
     const compte = dotations().find(({ ref }) => 'id' in ref && ref.id === 'carreau' && ref.count != null);
-    expect(trappingRefLabel(compte!.ref)).toBe('Carreau (10)');
+    expect(trappingRefLabel(compte!.ref, catalogueDuProcessus())).toBe('Carreau (10)');
   });
 });
 
 describe('choix de dotation dans le corpus', () => {
   const cat = catalogueDuProcessus();
 
-  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.234 ; AA 78 l.41-59 ; #4053)', () => {
+  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 10 l.234 ; AA 78 l.39-57 ; #4053)', () => {
     const dotations = dotationsDuPnj('artilleur', 4, cat);
     const piece = emplacementsDeDotation(dotations, cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([
       'Baliste', 'Catapulte (petite)', 'Catapulte (moyenne)', 'Catapulte (grande)', 'Batterie tonnerre de feu', 'Canon à répétition',
       'Canon à répétition feu d\'enfer', 'Canon (petit)', 'Canon (moyen)', 'Canon (grand)', 'Mortier', 'Pierrier',
     ]);
-    const choixAA = siegeEngines().filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
+    const choixAA = collectionDuCatalogue('siegeEngines', catalogueDuProcessus()).filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
     const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
       const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat).map(({ ref }) => ref);
       expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
@@ -193,7 +184,7 @@ describe('choix de dotation dans le corpus', () => {
       expect(possessions).toHaveLength(1);
       const [p] = possessions;
       expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });
-      expect(possessionLabel(p)).toBe(findSiegeEngineById(p.trappingId)?.label);
+      expect(possessionLabel(p)).toBe(entreeDe('siegeEngines', p.trappingId, catalogueDuProcessus())?.label);
       return p.trappingId;
     });
     expect(octroyes).toEqual(choixAA);
@@ -213,7 +204,7 @@ describe('les dotations d’une carrière propre au 5e ne donnent que des objets
   const objets = collectionDuCatalogue('trappings', SOUS_5E);
   const ids = (refs: readonly BrancheDeDotation[]): string[] =>
     refs.flatMap((r) => [...('lot' in r ? ids(r.lot) : []), ...('pick' in r ? ids(r.of) : []), ...('id' in r && r.id ? [r.id] : [])]);
-  const niveaux = careers.filter((c) => coeurDeLEntree(c, SOUS_5E) === '5e').flatMap((c) => levelsForCareer(c.id));
+  const niveaux = careers.filter((c) => coeurDeLEntree(c, SOUS_5E) === '5e').flatMap((c) => levelsForCareer(c.id, catalogueDuProcessus()));
 
   it.each(niveaux.map((l) => l.id))('%s', (niveau) => {
     const l = niveaux.find((x) => x.id === niveau)!;

@@ -11,20 +11,21 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { hoverTargeting } from './targeting';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { attackWeaponOf } from './combat/arme';
 import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { createHero } from '../engine/character';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { TraitList } from '../engine/statEntry';
 import type { SuiteDeCoup } from './pendings/coup';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -54,8 +55,8 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
   cible.characteristics.agilite = 1; // il pare, l'Avantage de la créature paie sa file
   poserLElan(porteur, 6);
   H.pos = { x: 7, y: 10 }; E.pos = { x: 6, y: 10 };
-  H.wounds = blessuresDeBase(300, 300, H);
-  E.wounds = blessuresDeBase(300, 300, E);
+  poserLesBlessures(H, blessuresDeBase(300, 300, H));
+  poserLesBlessures(E, blessuresDeBase(300, 300, E));
   E.engagedWith = [H.id]; H.engagedWith = [E.id];
   donnerUnTourNeuf(banc, porteur.id);
   return { H, E };

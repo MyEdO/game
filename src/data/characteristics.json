@@ -4,6 +4,7 @@
     "type": "characteristics",
     "abr": "CC",
     "label": "Capacité de Combat",
+    "icon": "objet/arme",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -33,6 +34,7 @@
     "type": "characteristics",
     "abr": "CT",
     "label": "Capacité de Tir",
+    "icon": "objet/arbalete",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -62,6 +64,7 @@
     "type": "characteristics",
     "abr": "F",
     "label": "Force",
+    "icon": "objet/marteau",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -91,6 +94,7 @@
     "type": "characteristics",
     "abr": "E",
     "label": "Endurance",
+    "icon": "objet/bouclier",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -120,6 +124,7 @@
     "type": "characteristics",
     "abr": "I",
     "label": "Initiative",
+    "icon": "interface/oeil",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -149,6 +154,7 @@
     "type": "characteristics",
     "abr": "Ag",
     "label": "Agilité",
+    "icon": "action/roulade",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -178,6 +184,7 @@
     "type": "characteristics",
     "abr": "Dex",
     "label": "Dextérité",
+    "icon": "objet/main",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -203,6 +210,7 @@
     "type": "characteristics",
     "abr": "Int",
     "label": "Intelligence",
+    "icon": "navigation/compendium",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -228,6 +236,7 @@
     "type": "characteristics",
     "abr": "FM",
     "label": "Force Mentale",
+    "icon": "ressource/determination",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -253,6 +262,7 @@
     "type": "characteristics",
     "abr": "Soc",
     "label": "Sociabilité",
+    "icon": "journal/dialogue",
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
@@ -278,6 +288,7 @@
     "type": "characteristics",
     "abr": "B",
     "label": "Blessure",
+    "icon": "ressource/blessures",
     "nature": "wounds",
     "descRef": {
       "book": "livre-de-base",
@@ -303,6 +314,7 @@
     "type": "characteristics",
     "abr": "",
     "label": "Destin",
+    "icon": "ressource/destin",
     "nature": "extra",
     "descRef": {
       "book": "livre-de-base",
@@ -448,6 +460,7 @@
     "type": "characteristics",
     "abr": "",
     "label": "Chance",
+    "icon": "ressource/chance",
     "nature": "compteur",
     "descRef": {
       "book": "livre-de-base",
@@ -601,6 +614,7 @@
     "type": "characteristics",
     "abr": "",
     "label": "Résilience",
+    "icon": "ressource/resilience",
     "nature": "extra",
     "descRef": {
       "book": "livre-de-base",
@@ -685,6 +699,7 @@
     "type": "characteristics",
     "abr": "",
     "label": "Détermination",
+    "icon": "ressource/determination",
     "nature": "compteur",
     "descRef": {
       "book": "livre-de-base",
@@ -842,6 +857,7 @@
     "type": "characteristics",
     "abr": "",
     "label": "Points supplémentaires",
+    "icon": "ressource/survivre",
     "nature": "points",
     "descRef": {
       "book": "livre-de-base",
@@ -867,6 +883,7 @@
     "type": "characteristics",
     "abr": "M",
     "label": "Mouvement",
+    "icon": "ressource/mouvement",
     "nature": "mv",
     "descRef": {
       "book": "livre-de-base",

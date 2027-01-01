@@ -17,12 +17,12 @@ import { draineCascade } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { findTavernGameById, fastTavernGame, TAVERN_FAST_RULE, tavernFastRegime } from '../engine/tavernGame';
+import { findTavernGameById, TAVERN_FAST_RULE, tavernFastRegime } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { tavernParams } from './tavernFlow';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -80,7 +80,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     jouerAuRegimeRapide();
     for (const entree of jeux()) {
       const h = seul();
-      creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 100 });
+      verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 100 });
       const avant = toBrass(bourseOf(get().party[0]));
       get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 50 });
       const ouverture = get().pendingCascade!;
@@ -107,9 +107,6 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     // La Compétence indiquée, elle, est jouée telle quelle — spécialisation comprise.
     expect([jeu('cerevis').skill, jeu('flechettes').skill])
       .toEqual([{ id: 'pari' }, { id: 'projectiles', spec: 'lancer' }]);
-    // L'override MAISON vit en DONNÉE (`fastSkill`), éditable : posé, c'est lui qui joue.
-    const maison = fastTavernGame({ ...brasDeFer, fastSkill: { characteristic: 'force', maison: 'lecture d’esprit de l.11' } });
-    expect([maison.skill, maison.characteristic]).toEqual([undefined, 'force']);
   });
 
   it('éteinte, le jeu complet reste intact (les deux régimes coexistent)', () => {

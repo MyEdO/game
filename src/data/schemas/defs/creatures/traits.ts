@@ -1,11 +1,11 @@
 import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../../engine/indiceDeLInstance';
-import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
+import { libelleDeValeur, metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { charKeySchema, valeurParIndiceSchema } from '../../grammaire/valeurs/profil';
 import { deDeTirageSchema } from '../../grammaire/valeurs/des';
-import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema } from '../../grammaire/valeurs/enums';
+import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema, natureSchema } from '../../grammaire/valeurs/enums';
 import { motCleDAttaqueSchema } from '../../grammaire/valeurs/durees';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { tableTotale } from '../../../../lib/tableTotale';
@@ -23,8 +23,9 @@ import { document, exigerLesProvenances } from '../../grammaire/document';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionDeCaracteristiqueSchema } from '../../grammaire/mecanique/valeursDOp';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
+import { enTexte } from '../../../../lib/enTexte';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -34,11 +35,11 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBE: z.boolean().optional(),
   /** ADE3 68 l.9, l.35 */
   bonusWoundsBFM: z.boolean().optional(),
-  /** ADE3 70 l.47 */
+  /** ADE3 70 l.45 */
   corruptionPartagee: z.boolean().optional(),
-  /** ADE3 70 l.27, l.49 ; VDM 83 l.15 ; MyEdO/game#7465 */
+  /** ADE3 70 l.25, l.47 ; VDM 83 l.15 ; MyEdO/game#7465 */
   lienAuMaitre: z.boolean().optional(),
-  /** ADE3 70 l.49 ; MyEdO/game#7465 */
+  /** ADE3 70 l.47 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
   /** VDM 57 l.199 */
   pasDeGainDElan: z.boolean().optional(),
@@ -134,6 +135,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   coldBlooded: z.boolean().optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
+  /** EDOC, page 87 */
+  frappeMortelle: z.boolean().optional(),
   /** LDB 14 l.180 */
   skittishMount: z.boolean().optional(),
   /** LDB 85 l.112 ; AA 67 l.9 */
@@ -226,13 +229,14 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   grantGroups: { label: 'Groupes accordés' },
   activites: { label: 'Activités ouvertes', hint: 'Les seules qu’entreprend un porteur sans Carrière ; un porteur qui a une Carrière les garde toutes' },
   frenzyCapable: { label: 'Frénésie' },
-  mindless: { label: 'Sans esprit' },
+  mindless: { label: libelleDeValeur(natureSchema, 'mindless') },
   woundsUseForce: { label: 'Blessures calculées avec la Force' },
   freeTrample: { label: 'Manœuvre pour une Action de Mouvement', hint: 'Manœuvre que le porteur peut payer de son Action de Mouvement plutôt que de son Avantage' },
-  bestial: { label: 'Bestial' },
+  bestial: { label: libelleDeValeur(natureSchema, 'bestial') },
   coldBlooded: { label: 'À sang-froid' },
-  stupid: { label: 'Stupide' },
+  stupid: { label: libelleDeValeur(natureSchema, 'stupid') },
   territorial: { label: 'Territorial' },
+  frappeMortelle: { label: 'Frappe mortelle', hint: 'Contre un adversaire de toute Taille' },
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
@@ -271,7 +275,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
+const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['value', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
@@ -412,7 +416,7 @@ const doc = document(
         }
         // MyEdO/game#6968
         if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
-          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Trait « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; le Trait déclare son « indice ».` });
+          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Trait « ${enTexte(v.id)} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; le Trait déclare son « indice ».` });
         for (const e of (v as { effects?: { trigger: string; flow: unknown }[] }).effects ?? []) {
           if (porteLaCondition(e.flow, 'allieAuContact') && e.trigger !== 'onRoundStart') {
             ctx.addIssue({ code: 'custom', message: `Condition « allieAuContact » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au début du Round (onRoundStart, LDB 85 l.335).` });
@@ -428,6 +432,3 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
-/** Clés top-level de l'entrée (enveloppe + champs), relevées AVANT le sceau — le nœud rendu par la
- *  fabrique n'a plus de `.shape`. Consommée par `src/data/variants-integrity.test.ts`. */
-export const cles = doc.cles;

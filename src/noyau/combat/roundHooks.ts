@@ -6,37 +6,29 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf } from '../../engine/relations';
-import {
-  dieStep,
-  idDansLaSequence,
-  jouerLaSequence,
-  monoStep,
-  choiceStep,
-  pousseSi,
-  surfaceDuJet,
-  surfaceDuChoix,
-  tableStep,
-} from '../rollSeam';
-import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { dieStep } from '../etapesSansTest';
+import { idDansLaSequence, jouerLaSequence, monoStep, choiceStep } from '../rollSeam';
+import { pousseSi } from '../bandes';
+import { surfaceDuJet, surfaceDuChoix } from '../surfaceDesJets';
+import { tableStep } from '../etapesATable';
+import { purposeDeLaCascadeEnCours } from '../sequenceOuverte';
+import { pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
 import { type TestDesigne } from '../../engine/skills';
 import { bonusDe } from '../../engine/characteristics';
+import { poserLEtat, isOutOfAction, hemorragieImmediate } from '../../engine/poseDesEtats';
 import {
-  poserLEtat,
   hasCondition,
-  isOutOfAction,
-  COND,
   tickDeath,
-  hemorragieImmediate,
   endOfRound,
   removeActiveEffects,
   suffoquerDesLaPose,
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { findTableEntry } from '../../engine/tables';
-import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
+import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/evolutionDesTraumas';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { bordQuiSepare } from '../monde/shipPostes';
 import { prisesDuRound, zonesEnJeu } from '../monde/zones';
@@ -45,11 +37,8 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import type { Pt } from '../monde/path';
-import {
-  fireTriggers,
-  sourcesDEtats,
-  fireConditionEffects,
-} from '../triggeredEffects';
+import { fireTriggers, fireConditionEffects } from '../declenchement';
+import { sourcesDEtats } from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
@@ -61,7 +50,7 @@ import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
-import { routeTriggeredTest, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { routeTriggeredTest, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './testsSubis';
 import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -75,7 +64,7 @@ import {
   type Catalogue,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
-import { fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
+import { desDuLieu, fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
 import { domainesPratiques } from '../../engine/grimoire';
 import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -87,7 +76,7 @@ import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engi
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../../i18n';
 import { type Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -96,6 +85,9 @@ import { attirerLesSuspendus } from '../combatPlacement';
 import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
+import { COND } from '../../engine/etatsNommes';
+import { hasTraitKey } from '../../engine/traits/dispatch';
+
 
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 
@@ -145,7 +137,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
   const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
   const tiree = findTableEntry(rangees, roll);
   const nommes = new Set(rangees.flatMap((r) => (r.effects ?? []).map((e) => e.trait.id)));
-  return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
+  return battle.combatants.flatMap((c) => [...nommes].filter((id) => hasTraitKey(c, id)).flatMap((id) => {
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
     for (const { trait, ops } of tiree.effects ?? []) {
@@ -174,6 +166,24 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
+}
+
+/** Tire le dé du Round de chaque phénomène du lieu dont le DR en dépend (`desDuLieu`) pour l'un des combattants en action. VDM 87 l.63, l.69 */
+export function tirerLesDesDuLieu(get: Get, set: SetFn): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
+  if (battle.desDuLieu) set({ battle: { ...battle, desDuLieu: undefined } });
+  const dus = new Map(battle.combatants.flatMap((c) => (isOutOfAction(c, catalogue) ? [] : desDuLieu(magieDuLieu(get(), c), catalogue).map((d) => [d.id, d] as const))));
+  if (!dus.size) return;
+  const icon = 'magie/puissance';
+  const steps: BuiltCascadeStep[] = [];
+  for (const { id, label, faces } of dus.values()) {
+    pousseSi(steps, dieStep({
+      id: idDansLaSequence(get, `deDuLieu-${id}`, 'combat'), kind: 'deDuLieu', worldOwner: true, icon, label: dataLabel(label),
+      spec: { n: 1, sides: faces }, stake: combatStakeRef('de-du-lieu', undefined, catalogue), meta: { differeLaSuite: true, phenomene: id },
+    }));
+  }
+  jouerLaSequence(get, set, { title: t('step.deDuLieu'), icon, purpose: 'combat', steps });
 }
 
 /** Tire le Flux magique du Round où souffle une Tempête de Magie (`fluxDuLieu`), puis ouvre le Test de Focalisation de chaque combattant
@@ -272,6 +282,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // (Récupération du Brisé : en DONNÉES — son retrait « caché » + Exténué SANS-Test sont appliqués
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   pousseSi(steps, etapeDeFatigue(get, c));
+
   return siennes(steps);
 }
 
@@ -298,6 +309,7 @@ function etapeDeFatigue(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   }, catalogue);
 }
 
+
 /** CRB 038 l.92+144+252. L'épreuve d'amputation reste une conséquence de la plaie. */
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
@@ -313,7 +325,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'deDuLieu', 'fatigue'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -346,12 +358,19 @@ export const TABLES = {
       const { battle } = get();
       if (battle && step.chosen !== undefined && step.chosen !== 'garder') set({ battle: { ...battle, fluxMagique: Number(step.chosen) } });
     },
+    /** VDM 87 l.63, l.69 */
+    deDuLieu: (get, set, step) => {
+      const { battle } = get();
+      const de = step.de?.result?.total, id = step.meta?.phenomene;
+      if (battle && de !== undefined && id !== undefined) set({ battle: { ...battle, desDuLieu: { ...battle.desDuLieu, [id]: de } } });
+    },
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       const applique = fatigueApply(hero, step.result.success, step.result.sl, get().catalogue);
       set(touchActors(get()));
       return { applique };
     },
+
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [
     {
@@ -370,6 +389,7 @@ export const TABLES = {
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
+
         }
         // Après les fins d'effet et les effets de ce Round, avant ceux du Round qui s'ouvre (`fire-round-start-triggers`).
         for (const c of get().battle?.combatants ?? []) {
@@ -399,6 +419,13 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 23,
       run: ({ get, set }) => puiserAuFond(get, set),
+    },
+    {
+      // VDM 87 l.63, l.69
+      id: 'des-du-lieu-round',
+      phase: 'onRoundEnd',
+      order: 23,
+      run: ({ get, set }) => tirerLesDesDuLieu(get, set),
     },
     {
       id: 'zones-tenues', // MyEdO/game#5210

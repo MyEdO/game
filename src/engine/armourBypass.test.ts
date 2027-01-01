@@ -23,8 +23,9 @@ import { applyOps } from './ops';
 import { woundsFromHit } from './woundsCalc';
 import { domainMissileMods } from './domainAttributes';
 import { effectiveArmourAt, bonus } from './characteristics';
-import { armourCastDRPenalty } from './magic';
+import { armourCastDRPenalty } from './canauxDeMagie';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { poserLInventaire } from './items/pose';
 
 const source = { book: 'livre-de-base', page: 338 } as const;
 const reglesDIncantation = [
@@ -74,7 +75,7 @@ const cat = catalogueDeTest({
   'spells.json': [
     {
       id: 'putrefaction', type: 'spells', label: 'Putréfaction', desc: 'Sort de la fixture.',
-      famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
+      famille: 'mineure', cn: 0, source: { ...source, page: 241 },
       range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
       effects: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', matiere: 'cuir' }] } },
@@ -190,7 +191,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('Perforante ignore la peau octroyée et un seul PA de maille, puis l’octroi expire', () => {
     const c = profil();
-    c.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, trapping)!, equipped: true }];
+    poserLInventaire(c, [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, trapping)!, equipped: true }]);
     recomputeLoadout(c);
     applyOps(c, [{ op: 'grantTrait', trait: PEAU, durationRounds: 1 }], ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(4);

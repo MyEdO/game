@@ -7,18 +7,22 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLIncantation } from './combat/incantation';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import { pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze, passerDevant } from './cascade';
-import { choiceStep, displayStep, surfaceRow } from './rollSeam';
+import { pushStep, startCascade } from './cascade';
+import { rollBatchParticipant, stepOpposedFreeze } from './jetDeLEtape';
+import { passerDevant } from './piloteDeCascade';
+import { choiceStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { surfaceRow } from './surfaceDesJets';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
 import { tableTotale } from '../lib/tableTotale';
@@ -26,9 +30,9 @@ import { cleDeFixture } from './noyau.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -37,6 +41,7 @@ import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const SORT = sortDeTest('sort-hors-du-curseur', { label: 'Sort hors du curseur' });
 poserLesSorts(SORT);
@@ -109,7 +114,7 @@ describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', ()
 
 const chars = { 'capacite-de-combat': 95, agilite: 5 };
 const epee = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
-const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
+const touche = (): AttackResult => (naitreLaTouche({ cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 }, 'gardee'));
 
 describe('#6586 — une étape-hôte au curseur reste jouable', () => {
   it('balayage : la frappe posée sur l’offre au curseur se lance, une offre suivante poussée derrière elle', () => {

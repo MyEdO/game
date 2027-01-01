@@ -4,12 +4,14 @@ import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { CreationOuverte, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { PROJECTION_SANS_BORNE } from '../../src/hote/formesDeLaProjection';
+import { projeter } from '../../src/hote/projection';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { dessinsDeLaPage, VIE_DE_LA_PAGE, type installerLaPage } from './page';
 import { brancherLesElements } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
+import { centrerCeQuiEstTenu } from '../kit/listes';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { monterLaGestion } from './pageDeGestion';
 import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, presserDevant, repondAEntree } from './touches';
@@ -44,7 +46,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
     const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat), panneau, null, []);
     page.afficher(zones['fenetre.titre'].length ? { type: 'panneau', zones: { ...zones, 'creation.titre': [], 'journal.lignes': [] }, refus: null, monde: null, scene: { rencontre: null } } : { type: 'repos', refus: null });
     poserLEcran(etape, monterLeGabarit('creationDeScene', { zones, regarde, refus, seule: true }, dessins), { apres: poserLaVue });
-    etape.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    centrerCeQuiEstTenu(etape);
   };
   const fermer = (brouillon: Brouillon, fin: FinDeLaCreation): void => {
     const { partie: o, sortir } = menee!;

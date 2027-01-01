@@ -1,10 +1,11 @@
 /** Les Elfes noirs de la côte de Skeggi (MyEdO/game#8019) : leurs barques débarquent une bande toutes les dix semaines, qui cherche un temple
  *  à piller. Lustria 39 l.13, l.41, l.49 ; Lustria 54 l.47 */
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
-import { visiblePlaces } from '../../../src/noyau/worldMap';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 import { leGroupeALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 
@@ -26,7 +27,7 @@ const jusquALEcheance = (x: Ouverte): void => {
 const bandes = (x: Ouverte) => x.partie.etat().compagnies.filter((c) => c.faction === ELFES);
 
 it('à l’échéance, l’anse débarque une bande de six corsaires, de leur chef et d’un chirurgien, qui quitte ses barques', () => {
-  const x = partie.ouvrir(1);
+  const x = ouvrirAuDepartRetenu(partie)(1);
   try {
     jusquALEcheance(x);
     const [bande, ...autres] = bandes(x);
@@ -58,7 +59,7 @@ it('au premier débarquement, le journal du joueur dit ce que cherchent les Elfe
 }, 180_000);
 
 it('l’anse sans un corsaire ne débarque personne', () => {
-  const x = rechargerAvec(partie.ouvrir(1), (data) => ({
+  const x = rechargerAvec(ouvrirAuDepartRetenu(partie)(1), (data) => ({
     ...data, worldMap: { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === ANSE ? { ...p, effectif: { garnison: [] } } : p)) },
   }));
   try {

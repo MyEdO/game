@@ -16,7 +16,7 @@ import {
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { bibliothequeDe, coeurDeLaPartie, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

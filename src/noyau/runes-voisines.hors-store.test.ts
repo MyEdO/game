@@ -16,9 +16,10 @@ import { redigerLEntree } from '../hote/journal';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { ficheDuPorteur } from './ficheDuPorteur';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const [FRAPPE, BATAILLE, GROMRIL, ACIER, PIERRE, PRECISION] = ['rune-de-frappe', 'rune-de-bataille', 'rune-maitresse-de-gromril', 'rune-maitresse-d-acier', 'rune-de-pierre', 'rune-de-precision'];
 const runes = (...liste: (string | QualityInstance)[]): QualityInstance[] => liste.map((r) => (typeof r === 'string' ? { id: r } : r));

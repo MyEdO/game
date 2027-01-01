@@ -3,50 +3,49 @@
  * dé ne parle avant le geste qui le jette.
  */
 import { describe, it, expect } from 'vitest';
+import { apercuDuHeros, buildHero } from './choixDuBrouillon';
 import {
-  apercuDuHeros,
-  buildHero,
   draftFromHero,
   carrieresOffertes,
   draftLevel,
   draftSpecies,
-  desDesDotations,
-  draftWealth,
   dotationsDuNiveauSuivantOffertes,
   gainDEspece,
-  gainDesCaracteristiques,
   gainDeCarriere,
-  xpTotal,
   careerCharKeys,
-  dotationsParSource,
   withVariante,
   especesOffertes,
   languesDEspece,
   newDraft,
-  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
   avecLeJetDEspece,
-  speciesSkillRefs,
-  speciesTalentChoiceEntries,
-  speciesTalentFixedEntries,
-  speciesTalentRandomDrawn,
   especesQuiOffrent,
   rangeesDuTirageDEspece,
   recrueDeLaCarriere,
   withCareer,
-  withCareerTalent,
   withClasse,
   withCoastalSwap,
   withSpecies,
-  withSpeciesTalentChoice,
   type CreatorDraft,
+} from './tiragesDuBrouillon';
+import {
+  desDesDotations,
+  draftWealth,
+  gainDesCaracteristiques,
+  xpTotal,
+  choixDeSortsDuBrouillon,
+  speciesSkillRefs,
+  speciesTalentChoiceEntries,
+  speciesTalentFixedEntries,
+  speciesTalentRandomDrawn,
+  withCareerTalent,
+  withSpeciesTalentChoice,
 } from './brouillon';
 import { avecLeNom, avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
 import {
   acquisDuBrouillon,
-  apresLeGeste,
   brouillonDeLaPartie,
   etatCivilDuBrouillon,
   pagesAtteignables,
@@ -54,9 +53,8 @@ import {
   refusDeLaPage,
   rubriquesDeLaPage,
   type PageDeCreation,
-  type GesteDuBrouillon,
-  type RubriqueDeCreation,
 } from './vueDeLaCreation';
+import { apresLeGeste, type GesteDuBrouillon, type RubriqueDeCreation } from './pagesDeLaCreation';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from '../../hote/varianteDEspece.testkit';
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -102,7 +100,8 @@ const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
 const findSpellById = (id: string) => entreeDe('spells', id, cat);
 const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
 /** Un emplacement d'avancement en vue : son libellé, renvoyé à son entrée quand il en désigne une seule. */
-const enVue = (categorie: 'skills' | 'talents', a: AdvancementRef) => ({ libelle: advancementLabel(categorie, a, cat), renvoi: 'id' in a ? { categorie, id: a.id } : null });
+const enVue = (categorie: 'skills' | 'talents', a: AdvancementRef) => ({ libelle: advancementLabel(categorie, a, cat), renvoi: 'id' in a ? { categorie, id: a.id } : null,
+  ...('of' in a && a.pick === 1 ? { parmi: a.of.map((x) => ({ libelle: advancementLabel(categorie, x, cat), renvoi: 'id' in x ? { categorie, id: x.id } : null })) } : {}) });
 
 const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
   const x = r.find((e) => e.id === id);
@@ -253,8 +252,8 @@ describe('la banque de noms traditionnels des ogres (ADE II 08 l.233-281)', () =
   it.each([
     ['une racine sans terminaison', { firstNameSuffixes: undefined }, 'vont de pair'],
     ['une banque vide', { firstNamePrefixes: undefined, firstNameSuffixes: undefined }, 'former un nom'],
-    ['des composantes avec des noms de famille', { lastNames: ['Des Saules'] }, 'remplacent les listes de noms'],
-    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de noms'],
+    ['une racine et une liste de noms de famille', { lastNames: ['Des Saules'], lastNamePrefixes: ['Grum'], lastNameEndings: ['tar'] }, 'remplacent les listes de prénoms'],
+    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de prénoms'],
     ['une terminaison blanche', { firstNameSuffixes: [' '] }, 'former un seul mot'],
     ['une racine à plusieurs mots', { firstNamePrefixes: ['Grum tar'] }, 'former un seul mot'],
   ] as const)('refuse %s au Codex', (_, champs, erreur) => {
@@ -565,31 +564,30 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(avecGain(apresLeGeste(tire, autre.geste, cat))).toEqual([[false, gainDEspece(tire)]]);
   });
 
-  it('les possessions : les dotations de chaque source, puis le bagage du héros, que le registre compte (LDB 06 l.236 ; CRB 016 l.9-11)', () => {
+  it('les possessions : le bagage du héros, que le registre compte, chaque chose une fois, à son nombre et à son dessin (LDB 06 l.236 ; CRB 016 l.9-11)', () => {
     const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'artiste');
     const page = rubriquesDeLaPage(d, 'trappings', undefined, cat);
-    const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
-    const [classe, niveau] = dotationsParSource(d, cat);
-    expect(page.filter((r) => r.id.startsWith('dotations/')).map((r) => [r.id, r.genre === 'valeur' && r.donnee])).toEqual([
-      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
-      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
-    ]);
     const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat);
-    expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
+    expect(page.filter((r) => r.id.startsWith('dotations')), 'une dotation ne se dit pas deux fois').toEqual([]);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
+    expect(possessions.every((p) => p.icone)).toBe(true);
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
   });
 
-  it('une bête et un véhicule dotés : chacun à sa fiche et à son icône, et au bagage du héros (LDB 06 l.236 ; #7155)', () => {
+  it('une bête et un véhicule dotés : chacun à sa fiche et à son icône, au bagage du héros (LDB 06 l.236 ; #7155)', () => {
     const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'marchand');
-    const page = rubriquesDeLaPage(d, 'trappings', undefined, cat);
     const mule = { libelle: entreeDe('creatures', 'mule', cat)!.label, renvoi: { categorie: 'creatures', id: 'mule' }, icone: 'scenario/bestiaire' };
     const vehicule = entreeDe('vehicles', 'charrette', cat)!;
     const charrette = { libelle: vehicule.label, renvoi: { categorie: 'vehicles', id: 'charrette' }, icone: vehicule.icon };
-    const dotations = page.flatMap((r) => (r.genre === 'valeur' && r.donnee.genre === 'dotations' ? r.donnee.objets : []));
-    expect(dotations).toEqual(expect.arrayContaining([mule, charrette]));
-    const bagage = donnee(page, 'bagage');
-    expect(bagage).toMatchObject({ genre: 'bagage', objets: expect.arrayContaining([expect.objectContaining({ ...mule, nombre: 1 }), expect.objectContaining({ ...charrette, nombre: 1 })]) });
+    expect(donnee(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bagage'))
+      .toMatchObject({ genre: 'bagage', objets: expect.arrayContaining([expect.objectContaining({ ...mule, nombre: 1 }), expect.objectContaining({ ...charrette, nombre: 1 })]) });
+  });
+
+  it('un équipement au choix : chaque option porte le dessin de ce qu’elle donne (MyEdO/game#6587)', () => {
+    const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'noble');
+    const auChoix = rubriquesDeLaPage(d, 'trappings', undefined, cat).flatMap((r) => (r.genre === 'choix' && r.options.every((o) => o.genre === 'nom') ? [r] : []));
+    const icones = auChoix.flatMap((r) => options(r)).flatMap((o) => (o.genre === 'nom' && o.icone ? [o.icone] : []));
+    expect(icones).toEqual(expect.arrayContaining(['arme/fleuret/objet/arme', 'objet/miroir']));
   });
 
   it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 06 l.168 ; #7066)', () => {
@@ -611,7 +609,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
-          statut: niveau.statut, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
+          dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), ...('id' in r ? { icone: expect.stringMatching(/^(arme|objet)\//) } : {}), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
           competences: niveau.skills.map((a) => enVue('skills', a)), talents: niveau.talents.map((a) => enVue('talents', a)),
         },
       },

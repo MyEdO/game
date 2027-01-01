@@ -5,7 +5,7 @@
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
  *  - les trois canaux avec le SITE RÉEL de leur lecteur (`passiveMods`, `fireTriggers`,
  *    `hasCapability`) — le manuscrit figeait des numéros de ligne dans `trauma.ts`,
- *    `triggeredEffects.ts` et `dispatch.ts`, tous faux depuis longtemps ;
+ *    `declenchement.ts` et `dispatch.ts`, tous faux depuis longtemps ;
  *  - l'union `EffectTrigger` et les formes d'`EffectTargeting` (`src/engine/flowCore.ts`), plus les
  *    champs de `TriggeredEffect`, lus à son schéma (`effetDeclencheSur`, `src/data/schemas/grammaire/mecanique/fabrique.ts`) ;
  *  - les KINDS de source réunis par `effectSourcesOf` — lus dans son corps, dans l'ordre du code ;
@@ -36,10 +36,10 @@ function rendu() {
   const CHARGES = 'src/data/schemas/grammaire/mecanique/declarationsDOps.ts'
   const DECLENCHEURS = 'src/data/schemas/grammaire/mecanique/declencheurs.ts'
   const FABRIQUE = 'src/data/schemas/grammaire/mecanique/fabrique.ts'
-  const TRIGGERS = 'src/noyau/triggeredEffects.ts'
+  const TRIGGERS = 'src/noyau/declenchement.ts'
   const TRAUMA = 'src/engine/trauma.ts'
   const CAPS = 'src/engine/capabilities.ts'
-  const OBJETS = 'src/data/schemas/trappings.types.ts'
+  const OBJETS = 'src/data/schemas/grammaire/valeurs/armes.ts'
   const DEFS = 'src/data/schemas/defs'
   const TRAITS = `${DEFS}/creatures/traits.ts`
   const QUALITES = `${DEFS}/objets/qualities.ts`
@@ -107,8 +107,7 @@ function rendu() {
 
   // ── INDICE numérique d'une qualité : porté par l'INSTANCE, pas par la capacité ────────────────────
   const INDICE_RUNTIME = declaration('src/engine/qualities/dispatch.ts', 'resolveQualities')
-  const INDICE_AUTHORING = declaration('src/data/schemas/catalogue/refFormatLivre.ts', 'parseQuality')
-  const INDICE_TYPE = declaration('src/engine/types.ts', 'QualityInstance')
+  const INDICE_TYPE = declaration('src/engine/objetPossede.ts', 'QualityInstance')
   if (!INDICE_RUNTIME.noeud.body?.getText(INDICE_RUNTIME.sf).includes('indice: q.value'))
     abandon(`\`${INDICE_RUNTIME.nom}\` ne dérive plus l'Indice de \`QualityInstance.value\` (${INDICE_RUNTIME.fichier})`)
   /** Les variantes littérales de `QualityInstance` (union exclusive Indice | majoration), le membre `nom` typé autrement que `never`. */
@@ -175,7 +174,7 @@ function rendu() {
   // ── Les KINDS réunis par `effectSourcesOf` — lus dans l'ORDRE du code ────────────────────────────
 
   const SOURCES = (() => {
-    const d = declaration(TRIGGERS, 'effectSourcesOf')
+    const d = declaration('src/noyau/triggeredEffects.ts', 'effectSourcesOf')
     const corps = d.noeud.body?.getText(d.sf)
     if (!corps) abandon(`\`effectSourcesOf\` sans corps dans ${TRIGGERS}`)
     const kinds = []
@@ -186,9 +185,6 @@ function rendu() {
 
   // ── Interfaces de CAPACITÉS : nombre de drapeaux, mesuré ─────────────────────────────────────────
 
-  /** Les champs du schéma `nom` (`z.infer<typeof nom>`) déclaré sous `DEFS`. */
-  const champsDuSchema = (nom) => modulesDeDefs(DEFS)
-    .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = [
     ['TraitCapabilities', TRAITS],
     ['QualityCapabilities', QUALITES],
@@ -198,8 +194,8 @@ function rendu() {
     const d = declaration(fichier, n)
     if (ts.isInterfaceDeclaration(d.noeud)) return { ...d, drapeaux: d.noeud.members.filter(ts.isPropertySignatureDeclaration).length }
     const schema = schemaInfere(d.noeud, d.sf)
-    const champs = schema && champsDuSchema(schema)
-    if (!champs) abandon(`\`${n}\` n'est ni une interface ni l'inférence d'un schéma objet de \`${DEFS}\``)
+    const champs = schema && champsDuSchemaObjet(d.sf, schema)
+    if (!champs) abandon(`\`${n}\` n'est ni une interface ni l'inférence d'un schéma objet de \`${fichier}\``)
     return { ...d, drapeaux: champs.length }
   })
 
@@ -309,7 +305,7 @@ Toute mécanique — trait de créature, talent, atout d'arme/armure, mutation, 
 ${tableauMarkdown(['Canal', 'Ce qu’il porte', 'Lu par'], [
       { c: '`passive: OpPassive[]`', porte: 'modificateur CONTINU, sans déclencheur', lu: PASSIF },
       { c: '`effects: TriggeredEffect[]`', porte: 'effet sur ÉVÉNEMENT (à la touche, en fin de Round…)', lu: DECLENCHE },
-      { c: '`capabilities`', porte: 'drapeau IRRÉDUCTIBLE que le moteur INTERROGE (aucune valeur numérique ni formule)', lu: CAPACITE },
+      { c: '`capabilities`', porte: 'capacité IRRÉDUCTIBLE que le moteur INTERROGE (un drapeau, ou le paramètre fixe de la règle ; jamais de formule ni d’Indice)', lu: CAPACITE },
     ].map((r) => [`${r.c}`, `${r.porte}`, `\`${r.lu.nom}\` (\`${r.lu.site}\`)`]))}
 
 Chaque champ est du **\`GameOp[]\`** ou du **\`TriggeredEffect[]\`** — jamais un type propre à
@@ -378,11 +374,11 @@ ${tablePorteurs('effects')}
 
 ## 4. Canal \`capabilities\` — l'irréductible
 
-Réservé aux drapeaux que le moteur **interroge** (résolution, IA, psychologie, build, artisanat),
-SANS formule ni déclencheur : un booléen qui pilote une branche de code, jamais un nombre (voir
-ci-dessous).
+Réservé à ce que le moteur **interroge** (résolution, IA, psychologie, build, artisanat), SANS
+formule ni déclencheur : un booléen qui ouvre une branche de code, ou le paramètre typé que cette
+branche lit (voir ci-dessous).
 
-${tableauMarkdown(['Type', 'Site', 'Drapeaux déclarés'], CAPACITES.map((c) => [`\`${c.nom}\``, `\`${c.site}\``, `${c.drapeaux}`]))}
+${tableauMarkdown(['Type', 'Site', 'Capacités déclarées'], CAPACITES.map((c) => [`\`${c.nom}\``, `\`${c.site}\``, `${c.drapeaux}`]))}
 
 Lecture — un seul point d'entrée par portée, chaque canal restant disjoint par nom de capacité :
 
@@ -396,19 +392,18 @@ même si un second trait la déclare. C'est de la DONNÉE, jamais un chemin de c
 ${SUPPRESSION.n} entrée(s) de \`${SUPPRESSION.json}\` l'exercent, dont \`${SUPPRESSION.exemple.id}\`
 (« ${plat(SUPPRESSION.exemple.label)} ») qui annule \`${SUPPRESSION.exemple.suppressesCapabilities.join('`, `')}\`.
 
-### Une capacité est un marqueur de PRÉSENCE, jamais un nombre
+### Une capacité porte le paramètre FIXE de sa règle, jamais l'Indice
 
-Le drapeau dit qu'une mécanique s'applique ; sa VALEUR (Salve N, Protectrice N, Solide N…) vit sur
-l'INSTANCE portée par l'objet — \`${INDICE_TYPE.nom}.value\` (\`${INDICE_TYPE.site}\`), que le
+Une capacité dit qu'une mécanique s'applique et, quand la règle fixe un paramètre qui vaut pour tout
+porteur (une liste d'États, un malus, un dé), elle le porte sous le type que son schéma déclare. Ce qui
+varie d'un porteur à l'autre, l'INDICE (Salve N, Protectrice N, Solide N…), vit sur l'INSTANCE portée par l'objet — \`${INDICE_TYPE.nom}.value\` (\`${INDICE_TYPE.site}\`), que le
 dispatcher runtime expose sous \`indice\` (\`${INDICE_RUNTIME.nom}\`, \`${INDICE_RUNTIME.site}\`).
 Une qualité de munition peut porter, au lieu d'un Indice, une \`majoration\` (« +N »,
 \`${MAJORATION_SITE}\`) : la fusion \`${FUSION_MUNITION.nom}\` (\`${FUSION_MUNITION.site}\`) rend
 alors à l'arme tirée une instance dont la \`value\` vaut l'Indice de la même qualité de l'arme + N
 (N si l'arme ne la porte pas).
-La saisie en prose (« Solide 3 ») n'est convertie en instance qu'à l'AUTHORING, par
-\`${INDICE_AUTHORING.nom}\` (\`${INDICE_AUTHORING.site}\`) — le runtime ne re-parse jamais un libellé
-(convention \`indice:{label}\` côté champ d'édition). N'ajoute donc **jamais** un drapeau numéroté
-(\`salve3\`) : la capacité marque la présence, l'Indice se lit sur l'instance.
+Le runtime ne parse jamais un libellé (« Solide 3 »). N'ajoute donc **jamais** un drapeau numéroté
+(\`salve3\`) : la capacité dit la règle, l'Indice se lit sur l'instance.
 
 Au Codex, \`capabilities\` n'a **pas** de widget dédié : il retombe dans le formulaire générique
 inféré, qui projette l'objet en sous-champs (une case à cocher par booléen).
@@ -457,7 +452,7 @@ ${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], 
     out,
     path: 'docs/ajouter-une-mecanique.md',
     staleMsg:
-      'docs:mecanique — docs/ajouter-une-mecanique.md est PÉRIMÉ (diverge de src/engine/flowCore.ts, src/noyau/triggeredEffects.ts, src/engine/trauma.ts, src/engine/capabilities.ts, des defs, ou du script).',
+      'docs:mecanique — docs/ajouter-une-mecanique.md est PÉRIMÉ (diverge de src/engine/flowCore.ts, src/noyau/declenchement.ts, src/engine/trauma.ts, src/engine/capabilities.ts, des defs, ou du script).',
     rerunMsg: '  → relancer `npm run docs:mecanique` (dérivé jamais commité, #2203).',
     okMsg: 'docs:mecanique — OK (docs/ajouter-une-mecanique.md à jour)',
     writeMsg: `docs/ajouter-une-mecanique.md — ${TRIGGERS_LIST.length} déclencheurs, ${SOURCES.kinds.length} kinds de source, ${CAPACITES.length} types de capacités, ${GARDES_MESUREES.length} gardes.`,

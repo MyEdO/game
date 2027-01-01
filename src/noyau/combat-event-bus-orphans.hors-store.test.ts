@@ -12,12 +12,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { hasCondition, COND } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
+import { hasCondition } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import type { EffectTrigger } from '../engine/flowCore';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,13 +30,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * un effet de DONNÉE synthétique posé sur chaque trigger SE DÉCLENCHE via le bus.
  */
 
-const bare = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', name: 'C', camp: 'ennemis',
+const bare = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+  id: 'c', label: 'C', camp: 'ennemis',
   characteristics: profilDeTest({ force: 35, endurance: 35 }),
   wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
-}) as unknown as Combatant);
+}));
 
 /** Stub du getter d’état (`Get`) exposant une battle minimale + pas de scène. */
 const stub = (c: Combatant) => (() => ({ battle: { combatants: [c] }, scene: undefined })) as never;

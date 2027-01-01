@@ -4,7 +4,8 @@ import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';
 import { mutationKindSchema } from '../../grammaire/valeurs/enums';
 import type { DiceSpec } from '../../../../engine/dice';
-import { raffinementDeCatalogue, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 
 export const file = 'mutation-nature.json';
 export const famille = 'entite';
