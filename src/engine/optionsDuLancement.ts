@@ -1,10 +1,10 @@
 /**
- * L'offre d'options de Surincantation d'un lancement : les groupes que le Sort écrit et ceux que les Talents du lanceur
- * ou son Domaine ouvrent, lus par la fenêtre, le réglage, l'IA et la résolution. LDB 47 l.17 ; TT 11 l.124
+ * L'offre d'options de Surincantation d'un lancement : les groupes que le Sort écrit et ceux que les Talents du lanceur,
+ * son Domaine ou la règle des présages ouvrent, lus par la fenêtre, le réglage, l'IA et la résolution. LDB 47 l.17 ; TT 11 l.124 ; VDM 19 l.73
  */
 import type { SpellData } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
 import { evalCondition } from './flowCore';
 import { domaineQuiRegit, sortInfligeDesDegats } from './magic';
@@ -20,7 +20,7 @@ import type { Combatant, EffectSource } from './types';
 type GroupeDeSurincantation = NonNullable<SpellData['surincantation']>[number];
 
 /** L'identité STABLE d'une option : la catégorie et l'id de son porteur, puis son id. */
-export type CleDOption = `${'spells' | 'talents' | 'domains'}:${string}:${string}`;
+export type CleDOption = `${'spells' | 'talents' | 'domains' | 'regles'}:${string}:${string}`;
 
 /** Une option offerte, sous sa clé. */
 export type OptionDuLancement = NonNullable<GroupeDeSurincantation['options']>[number] & { cle: CleDOption };
@@ -48,7 +48,15 @@ const traitsEnOptions = (lanceur: Combatant, sort: Pick<SpellData, 'effects'>, f
 const attributDeLOption = (attribut: NonNullable<OptionDuLancement['attribut']>, source: EffectSource, siDegats: true | undefined): OptionDuLancement['attribut'] =>
   attribut.map((e) => ({ ...e, source, ...(siDegats ? { flow: { kind: 'si' as const, condition: { kind: 'woundsDealt' as const, op: '>' as const, value: 0 }, alors: e.flow } } : {}) }));
 
-/** Les groupes d'options offerts à `lanceur` pour `sort` sous la forme `forme` (`formesAuChoix`), visant `cible`, ceux du Sort d'abord, puis du Domaine qui le régit (`domaineQuiRegit`), puis par Talent ; aucun quand sa famille ne se
+const REGLE_DES_PRESAGES = 'surincantation-des-sorts-d-augure';
+
+/** Ce que la règle des présages ouvre au Sort `sort` ; `undefined` s'il n'en est pas. VDM 19 l.71-87 */
+export function presagesDuSort(sort: string, cat: Catalogue): EntreeDuDataset<'regles'>['surincantationDesSorts'] & object | undefined {
+  const regle = entreeDe('regles', REGLE_DES_PRESAGES, cat)?.surincantationDesSorts;
+  return regle?.spells.some((id) => id === sort) ? regle : undefined;
+}
+
+/** Les groupes d'options offerts à `lanceur` pour `sort` sous la forme `forme` (`formesAuChoix`), visant `cible`, ceux du Sort d'abord, puis du Domaine qui le régit (`domaineQuiRegit`), puis des présages (`presagesDuSort`), puis par Talent ; aucun quand sa famille ne se
  *  surincante pas (`magieMineureSimple`, CRB 071 l.63). */
 export function optionsDuLancement(
   lanceur: Combatant, sort: Pick<SpellData, 'id' | 'domain' | 'surincantation'> & Parameters<typeof sortInfligeDesDegats>[0] & Pick<SpellData, 'famille' | 'effects'>, cat: Catalogue = catalogueDuProcessus(), forme?: string, cible?: Combatant,
@@ -60,6 +68,7 @@ export function optionsDuLancement(
   const porteurs = [
     { porteur: `spells:${sort.id}` as const, source: { kind: 'sort', id: sort.id } as const, groupes: [...sort.surincantation ?? [], ...traitsEnOptions(lanceur, sort, forme, cat)] },
     ...(regissant === undefined ? [] : [{ porteur: `domains:${regissant}` as const, source: { kind: 'domaine', id: regissant } as const, groupes: entreeDe('domains', regissant, cat)?.surincantation ?? [] }]),
+    { porteur: `regles:${REGLE_DES_PRESAGES}` as const, source: { kind: 'regle', id: REGLE_DES_PRESAGES } as const, groupes: presagesDuSort(sort.id, cat)?.groupes ?? [] },
     ...talents.map((id) => {
       const offre = entreeDe('talents', id, cat)?.surincantation;
       return { porteur: `talents:${id}` as const, source: { kind: 'talent', id } as const, groupes: offre && offre.domain.id === domaine ? offre.groupes : [] };
@@ -86,9 +95,13 @@ export const prisesAuPlus = (o: Pick<OptionDuLancement, 'chaque' | 'max'>, lance
 export const optionsPrises = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = []): OptionDuLancement[] =>
   groupes.flatMap((g) => g.options).flatMap((o) => cles.filter((c) => c === o.cle).map(() => o));
 
-/** Les options `cles` en prennent-elles une d'un groupe exclusif avec une autre, ou, `horsOptions`, avec un pas d'axe ? TT 11 l.124 */
+/** Les options `cles` en prennent-elles une d'un groupe exclusif avec une autre, ou, `horsOptions`, avec un pas d'axe, ou deux d'un groupe
+ *  qui n'en laisse qu'une ? TT 11 l.124 ; VDM 19 l.77-87 */
 export const exclusionRompue = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], horsOptions = false): boolean =>
-  (horsOptions || cles.length > 1) && groupes.some((g) => g.exclusif && g.options.some((o) => cles.includes(o.cle)));
+  groupes.some((g) => {
+    const siennes = cles.filter((cle) => g.options.some((o) => o.cle === cle)).length;
+    return g.exclusif === 'lancer' ? siennes > 0 && (horsOptions || cles.length > 1) : g.exclusif === 'groupe' && siennes > 1;
+  });
 
 /** Les groupes dont le prix est dû : une de leurs options est prise, ou des DR vont à l'échelle qu'ils gouvernent. */
 export const groupesPris = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], drDOption = 0): GroupeDuLancement[] =>

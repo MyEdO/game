@@ -32,6 +32,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consommable', champ: /^\.lecture\.effects[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.(sacrifice|chaqueRound|sortes\[\d+\]\.effects))[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^\.surincantationDesSorts\.(groupes\[\d+\]\.options\[\d+\]\.effects|imparfaite)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.target\.entreLesCibles\.flow[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression|derivedWeapon))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },

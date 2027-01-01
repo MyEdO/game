@@ -72,7 +72,7 @@ const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects
 } })] }], { effects: ops('target', etat('extenue')) });
 const SANS_OPTION = sort('sans-option', []);
 /** Une option exclusive à côté d'une option qui ne l'est pas. TT 11 l.124 */
-const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
+const EXCLUSIF = sort('exclusif', [{ exclusif: 'lancer', options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
 const ROUNDS = { duration: { kind: 'rounds', value: 3 } };
 const FORCE = { op: 'charMod', characteristic: 'force', mod: 10 };
 const REPETE = sort('repete', [{ price: [perdre(5)], options: [
@@ -526,7 +526,7 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   });
 
   it('laisse une option exclusive, qui se paie de toutes les autres', () => {
-    expect(plan(12, [{ exclusif: true, options: [FRAPPE(1, 20, 'seule')] }, { options: [FRAPPE(2, 5)] }])).toEqual({ optionsDeSurincantation: CLES('frappe') });
+    expect(plan(12, [{ exclusif: 'lancer', options: [FRAPPE(1, 20, 'seule')] }, { options: [FRAPPE(2, 5)] }])).toEqual({ optionsDeSurincantation: CLES('frappe') });
   });
 
   it('juge sa survie au pire des dés du prix', () => {

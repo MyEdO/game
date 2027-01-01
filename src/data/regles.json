@@ -2007,7 +2007,446 @@
       "book": "vents-de-la-magie",
       "page": 46,
       "note": "VDM 19 « TABLE DE SURINCANTATION DES SORTS D'AUGURE »"
-    }
+    },
+    "surincantationDesSorts": {
+      "spells": [
+        "ironie-du-destin",
+        "maudit",
+        "le-premier-signe-d-amul",
+        "le-second-signe-d-amul",
+        "le-troisieme-signe-d-amul"
+      ],
+      "groupes": [
+        {
+          "exclusif": "groupe",
+          "options": [
+            {
+              "id": "symbole-tire",
+              "label": "Tirer un symbole d’Augure",
+              "dr": 1,
+              "effects": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "symbole-choisi",
+              "label": "Choisir un symbole d’Augure",
+              "dr": 3,
+              "effects": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "choix",
+                    "invite": "Quel symbole choisis-tu ?",
+                    "options": [
+                      {
+                        "id": "symbole",
+                        "label": "Symbole",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "deux-symboles-tires",
+              "label": "Tirer deux symboles d’Augure",
+              "dr": 8,
+              "effects": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        },
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "deux-symboles-choisis",
+              "label": "Choisir deux symboles d’Augure",
+              "dr": 21,
+              "effects": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "choix",
+                    "invite": "Quel symbole choisis-tu ?",
+                    "options": [
+                      {
+                        "id": "symbole",
+                        "label": "Symbole",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Quel symbole choisis-tu ?",
+                    "options": [
+                      {
+                        "id": "symbole",
+                        "label": "Symbole",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          }
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "imparfaite": [
+        {
+          "op": "rollTable",
+          "table": {
+            "id": "vdm-symboles-augure-inverses"
+          }
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "surincantationDesSorts": null
+      }
+    ],
+    "maison": "Le livre laisse au meneur d’infliger ou non un symbole inversé à l’Incantation Imparfaite : elle l’inflige toujours. Le signe du présage, +1 DR ou −1 DR, se choisit dès que le symbole est reçu, comme à l’Activité Augure. Les paliers à 2, 5 et 13 DR, qui redisent l’effet du palier d’avant, ne s’écrivent pas. Valeur maison révisable."
   },
   {
     "id": "resultat-de-psychometrie",

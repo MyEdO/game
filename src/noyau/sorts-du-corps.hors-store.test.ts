@@ -743,7 +743,7 @@ describe('Âme emprisonnée (VDM 57 l.31-33)', () => {
   const rompre = (sort: string) => {
     const b = ouvrir('4e', [mage(), pion('victime', 'ennemis', 6), pion('temoin', 'ennemis', 7), loin()]);
     lancer(b, 'ame-emprisonnee', { sur: ['victime'] });
-    emitMiscastTriggered(b.getState, b.setState, lu(b, 'mage'), sort);
+    emitMiscastTriggered(b.getState, b.setState, lu(b, 'mage'), { sort });
     jouer(b);
     return { morts: ['mage', 'victime', 'temoin'].filter((id) => lu(b, id).dead), fantomes: b.getState().battle!.combatants.filter((c) => c.summon).length };
   };

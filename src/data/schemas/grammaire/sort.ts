@@ -378,14 +378,14 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
 
 /** Des options de même condition et de même prix. `marge` : les DR du Test au-delà du NI qui les ouvrent, une seule de toutes
  *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts ; `exclusif` : une seule, à la place de
- *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
+ *  toute autre Surincantation du lancer (`lancer`), ou des seules options du groupe (`groupe`). TOS 28 l.5 ; TT 11 l.124 ; VDM 19 l.73-87 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   when: conditionSchema.optional(),
   price: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),
-  exclusif: z.literal(true).optional(),
+  exclusif: enumNomme({ lancer: 'À la place de toute autre Surincantation', groupe: 'Une seule du groupe' }).optional(),
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
@@ -403,7 +403,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
   siDegats: { label: 'Si le sort inflige des Dégâts' },
-  exclusif: { label: 'À la place de toute autre Surincantation' },
+  exclusif: { label: 'Une seule option' },
   options: { label: 'Options' },
 });
 
@@ -444,6 +444,18 @@ export const surincantationDuDomaineSchema = nommerChamps(z.strictObject({
 }), {
   domain: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
+});
+
+/** Les options qu'une règle ouvre aux Sorts qu'elle nomme, et ce que l'Incantation Imparfaite de l'un d'eux joue sur sa cible.
+ *  VDM 19 l.71-87 */
+export const surincantationDesSortsSchema = nommerChamps(z.strictObject({
+  spells: refs('spell', { min: 1 }),
+  groupes: surincantationHorsDuSortSchema,
+  imparfaite: executeesDe().optional(),
+}), {
+  spells: { label: 'Sorts' },
+  groupes: { label: 'Groupes d’options' },
+  imparfaite: { label: 'À l’Incantation Imparfaite', hint: 'Opérations jouées sur la cible du Sort, le lanceur pour un Sort sur soi' },
 });
 
 /** Un nombre par Talent de Prière. */

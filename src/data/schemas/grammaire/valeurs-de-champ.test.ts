@@ -775,6 +775,8 @@ const NOMMES = [
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
   'principal|ornement',
+  // `surincantation.groupes.exclusif` (`grammaire/sort.ts`) : ce qu'exclut l'option prise. TOS 28 l.5 ; VDM 19 l.73
+  'lancer|groupe',
   // `baseDeCoutSchema` (#738) : ce que multiplie le coût d’un artefact. ADE II 21 l.27-34
   'prix|ni',
   'prochain',

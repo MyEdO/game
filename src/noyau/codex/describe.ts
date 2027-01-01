@@ -236,7 +236,7 @@ export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surinc
   const rows = groupes.flatMap(({ when: condition, price: prix, echelle, marge, siDegats, exclusif, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
     ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
-    ...(exclusif ? [{ t: 'text', text: t('codex.surincantation.exclusif') } as const] : []),
+    ...(exclusif ? [{ t: 'text', text: t(`codex.surincantation.exclusif.${exclusif}`) } as const] : []),
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({

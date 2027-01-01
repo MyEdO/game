@@ -56,7 +56,7 @@ const FORMULA_FIELDS = [
  *  - `qualities.json` : `$arg` et `$indice` sous `effects`, `passive` (`effectSourcesOf`, `resolveQualities`) et `magieSi` (`magieDesObjets`).
  *  - `psychology.json` : `$arg` SEUL sous `effects` — le Groupe que vise l'affliction (`sourcesPsychologiques`).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` et `passive` — la spécialisation de l'objet (`consommableDe`, `passifsDeFicheDesObjets`).
- *  - `spells.json`, `activities.json` : `$arg` SEUL sous `options` — l'entrée d'une source (`parmi`, `deployerLesOptions`).
+ *  - `spells.json`, `activities.json`, `regles.json` : `$arg` SEUL sous `options` — l'entrée d'une source (`parmi`, `deployerLesOptions`).
  *  - `spells.json` : `$arg` SEUL sous `esprit` et `creature.id` — la créature que prend un Rituel (`ritual.creature`, `sousLeRituel`). VDM 12 l.88, l.350
  *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
 const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: readonly string[] }> = {
@@ -66,6 +66,7 @@ const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly strin
   'trappings.json': { templates: [ARG_TEMPLATE], sous: ['consumable', 'passive'] },
   'spells.json': { templates: [ARG_TEMPLATE], sous: ['options', 'esprit', 'creature.id'] },
   'activities.json': { templates: [ARG_TEMPLATE], sous: ['options'] },
+  'regles.json': { templates: [ARG_TEMPLATE], sous: ['options'] },
 };
 const isTemplate = (v: unknown, file: string, path: string): boolean => {
   const porte = TEMPLATES_PAR_FICHIER[file];
