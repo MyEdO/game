@@ -133,7 +133,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   for (const { heroId, niveau } of devis.retrogradations) {
     set((s: Jeu) => ecrireActeur(s, heroId, (h) => {
       const retrograde = { ...h };
-      enGardantSonStatut(retrograde, () => { retrograde.careerLevel = niveau; }, s.catalogue);
+      enGardantSonStatut(retrograde, () => { retrograde.careerLevel = niveau; }, get().catalogue);
       return retrograde;
     }));
     const h = garanti(membreParId(get(), heroId), heroId, 'membre rétrogradé');
