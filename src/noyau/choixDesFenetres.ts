@@ -130,8 +130,8 @@ export interface ChoixDesFenetres {
   marchand: {
     /** Une unité au panier d’achat ou une recherche auprès de la Guilde pour cet article. */
     ajouterAuPanier: IdDArticleAAcheter;
-    /** La bête du rayon dont un membre juge le dressage. AA 68 l.5 */
-    jugerLeDressage: IdDArticle;
+    /** L'article du rayon dont un membre juge le dressage ou la fabrication. AA 68 l.5 ; LDB 60 l.42 */
+    jugerLArticle: IdDArticle;
     /** Une unité de l'article ôtée du panier d'achat. */
     oterDuPanier: IdDArticle;
     /** L'article retiré du panier d'achat. */
@@ -414,7 +414,7 @@ export const CHOIX_DES_FENETRES = {
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
-    destinataire: reprenable, payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
+    destinataire: reprenable, payeur: reprenable, jugerLArticle: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
     pieceOuvrage: reprenable, pieceCapacite: reprenable, pieceSort: reprenable, pieceGroupe: reprenable, commanderLaPiece: figeParLeMonde,
   },

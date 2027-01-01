@@ -1438,6 +1438,9 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
     case 'dressageJuge': return f.dressages.length
       ? t('journal.objet.dressageJuge', { name, objet, dressages: f.dressages.map((d) => refLabel('traits', d)).join(', ') })
       : t('journal.objet.dressageJuge.aucun', { name, objet });
+    case 'factureJugee': return f.defauts.length
+      ? t('journal.objet.factureJugee', { name, objet, defauts: f.defauts.map((d) => refLabel('qualities', d)).join(', ') })
+      : t('journal.objet.factureJugee.aucun', { name, objet });
     case 'meprise': return f.soupcons
       ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesQualites(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });

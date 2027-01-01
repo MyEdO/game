@@ -4907,6 +4907,62 @@
     ]
   },
   {
+    "id": "reperer-un-defaut",
+    "type": "regles",
+    "label": "Examiner la fabrication d’un objet",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defauts-d-objet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e95a34edb9438732"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 292,
+      "note": "LDB 60 l.42"
+    },
+    "tests": [
+      {
+        "id": "evaluer",
+        "label": "Examiner la fabrication d’un objet",
+        "source": {
+          "book": "livre-de-base",
+          "page": 292,
+          "note": "LDB 60 l.42"
+        },
+        "test": {
+          "skill": {
+            "id": "evaluation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "metier",
+        "label": "Examiner la fabrication d’un objet, du Métier qui le fait",
+        "source": {
+          "book": "livre-de-base",
+          "page": 292,
+          "note": "LDB 60 l.42"
+        },
+        "test": {
+          "skill": {
+            "id": "metier"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "calmer-la-monture",
     "type": "regles",
     "label": "Calmer sa monture",

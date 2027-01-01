@@ -61,7 +61,7 @@ import {
   type ConnaissanceDObjet,
   type ObjetPossede,
 } from '../engine/faits';
-import { matieresEmployees, prixDeLaFiche, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { estFaconne, matieresEmployees, prixDeLaFiche, qualitesAuChoix, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -129,7 +129,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { idDObjet, qualityInstance, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { catalogEntryOf, cleDeLUnite, clesDeLObjet, unitIdsOfKind, type UniteVendue } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -245,11 +245,12 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { offreDuMarchand, qualitesDeLOffre, sousLOffre, type OffreDuMarchand } from './offreDuMarchand';
-import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
+import { acquitterLeJugement, jugerLArticle } from './jugementAuMarche';
 import { entrepris } from './gardesDuTest';
 
-/** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
-type LigneDeStock = { id: IdDArticle; qty: number };
+/** Une ligne du stock : la clé de son article (`IdDArticle`), sa quantité, et le Défaut (`qualities.json`) qu'il porte, tu par le
+ *  vendeur (`defautTu`) ou reconnu par le groupe et compté au prix (`defaut`). LDB 60 l.42 */
+type LigneDeStock = { id: IdDArticle; qty: number; defautTu?: string; defaut?: string };
 
 /** Une ligne du panier : ses unités, les destinataires `pour` des premières, et `commande` : elle se fabrique au lieu de se prendre à l'étal. */
 export interface ArticleDuPanier { id: IdDArticle; qty: number; pour?: IdDeMembre[]; commande?: true }
@@ -332,8 +333,8 @@ interface StockPersiste {
   rolledAt: number;
   echecs?: EchecDeDisponibilite[];
   bargainLocked?: boolean;
-  /** Le jugement porté sur chaque bête du rayon : son dressage reconnu, ou le jour du Test manqué. AA 68 l.5 */
-  dressages?: Partial<Record<IdDArticle, 'reconnu' | number>>;
+  /** Le jugement porté sur chaque article du rayon (`jugementAuMarche.ts`) : reconnu, ou le jour du Test manqué. AA 68 l.5 ; LDB 60 l.42 */
+  jugements?: Partial<Record<IdDArticle, 'reconnu' | number>>;
   /** La dernière recherche active (`marchand.chercher`) : son heure et la compagnie qui y a passé sa journée. MyEdO/game#7875 ; MyEdO/game#5685 */
   recherche?: { heure: number; compagnie: IdDeCompagnie };
   /** Ce que cette recherche a mis en rayon et qui n'y était pas. MyEdO/game#7875 */
@@ -362,14 +363,23 @@ export const venduNonIdentifie = (cle: IdDArticle, offre: OffreDuMarchand | unde
   !!offre?.tarifs?.some((x) => x.objet.id === parseRefKey(cle).id && x.nonIdentifie);
 
 /** L'objet que fait naître l'achat de l'article `cle` (`IdDArticle`) : son objet du catalogue à sa spécialisation, au prix
- *  qu'elle lui fixe (`itemFromTrappingRef`). CRB 097 l.15-17 */
-export function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrappingRef>[1], contexte: Parameters<typeof itemFromTrappingRef>[3], offre: OffreDuMarchand | undefined, cat: Catalogue): ItemInstance | null {
+ *  qu'elle lui fixe (`itemFromTrappingRef`), avec le Défaut `defaut`. CRB 097 l.15-17 ; LDB 60 l.42 */
+export function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrappingRef>[1], contexte: Parameters<typeof itemFromTrappingRef>[3], offre: OffreDuMarchand | undefined, cat: Catalogue, defaut?: string): ItemInstance | null {
   const { id, spec } = parseRefKey(cle);
   const objet = idDObjet(id, cat);
-  const qualities = qualitesDeLOffre(ficheDeLArticle(id, cat), offre, cat);
+  const qualities = [...qualitesDeLOffre(ficheDeLArticle(id, cat), offre, cat), ...(defaut === undefined ? [] : [{ id: garanti(entreeDe('qualities', defaut, cat), defaut, 'Défaut de l’article').id }])];
   const item = objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}), ...(qualities.length ? { qualities } : {}) }, idNeuf, undefined, contexte, cat) : null;
   return item && venduNonIdentifie(cle, offre) ? { ...item, identified: false, magicKnown: true } : item;
 }
+
+/** La ligne de l'article `id` au stock de l'échoppe `m`. */
+const ligneDuStock = (m: Pick<MerchantState, 'stock'>, id: IdDArticle): LigneDeStock | undefined => m.stock.find((l) => l.id === id);
+
+/** Le Défaut que le groupe a reconnu à l'article `id` de l'échoppe `m` ; `undefined` : aucun. LDB 60 l.42 */
+export const defautAvoue = (m: Pick<MerchantState, 'stock'>, id: IdDArticle): string | undefined => ligneDuStock(m, id)?.defaut;
+
+/** Le Défaut que porte l'article `id` de l'échoppe `m`, reconnu ou non. LDB 60 l.42 */
+const defautPorte = (m: Pick<MerchantState, 'stock'>, id: IdDArticle): string | undefined => defautAvoue(m, id) ?? ligneDuStock(m, id)?.defautTu;
 
 // LDB 59 l.7-11 ; LDB 60 l.34-38
 function marketRule(ent: SceneEntity | undefined, key: 'guild' | 'marketMode' | 'tenirComptes', cat: Catalogue): RuleValue {
@@ -522,10 +532,17 @@ export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | und
   return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
 }
 
-/** La fiche de l'article `id` telle que l'offre du marchand `m` la vend (`sousLOffre`). */
+/** La fiche `f` de l'article `id` telle que l'offre du marchand `m` la vend (`sousLOffre`), avec le Défaut qu'on lui a reconnu. LDB 60 l.42 */
+function sousSonOffre<F extends Parameters<typeof sousLOffre>[1]>(m: Pick<MerchantState, 'offre' | 'stock'>, id: IdDArticle, f: F, cat: Catalogue): F {
+  const offerte = sousLOffre(id, f, m.offre, cat), defaut = defautAvoue(m, id);
+  const avoue = defaut === undefined ? undefined : entreeDe('qualities', defaut, cat);
+  return avoue ? { ...offerte, qualities: [...(offerte.qualities ?? []), { id: avoue.id }] } : offerte;
+}
+
+/** La fiche de l'article `id` du rayon de `m` (`sousSonOffre`). */
 function ficheDuRayon(m: MerchantState, id: string, cat: Catalogue) {
   const fiche = catalogEntryOf(id, cat);
-  return fiche && sousLOffre(id, fiche, m.offre, cat);
+  return fiche && sousSonOffre(m, id, fiche, cat);
 }
 
 /** La Taille de la version de l'article `id` faite pour le héros `heros` (`tailleALaNaissance`) ; aucune hors objet. */
@@ -894,7 +911,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
       return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
-        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES };
+        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES, faconne: estFaconne(t) };
       });
     });
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une
@@ -919,9 +936,13 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const curated = garantis && fullCat.map((a) => a.id).filter((cle) => garantis.includes(parseRefKey(cle).id));
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
     ? { stock: fullStock(fullCat, settlement, lancer, curated, cat), echecs: [] }
-    : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat);
+    : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat, guild ? 0 : regle('marche-defectueux-part', cat) as number);
+  const defautTire = ({ id, label }: StockLine): string => {
+    const defauts = qualitesAuChoix('defaut', { qualities: ficheDeLArticle(id, cat)?.qualities?.map(qualityInstance) ?? [] }, cat);
+    return garanti(defauts[tirer({ id: `defaut-${id}`, label: t('mf.de.defaut', { article: label }), spec: { n: 1, sides: defauts.length }, auMJ: true }) - 1], id, 'Défaut tiré');
+  };
   const raretes = raretesTirees(arch, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
-  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes], tested: stock.filter((l) => l.test), echecs };
+  return { stock: [...stock.map((l) => ({ id: l.id, qty: l.qty, ...(l.defectueux ? { defautTu: defautTire(l) } : {}) })), ...raretes], tested: stock.filter((l) => l.test), echecs };
 }
 
 /** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */
@@ -1151,7 +1172,7 @@ export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu 
 const MERCHANT_RAGOT_KIND = 'marchand-ragot';
 export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
-export const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
+export const MERCHANT_JUGEMENT_KIND = 'marchand-jugement';
 const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
 
 /** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : la journée passée (LDB 59 l.50), dont l'horloge
@@ -1289,7 +1310,7 @@ function payerLesAchats(get: Get, set: Set): void {
     } else {
       const facteur = contexte.facteurRegional?.(c.id) ?? 1;
       for (let i = 0; i < c.qty; i++) {
-        const it = objetDeLArticle(c.id, s.forgerUnId, undefined, m.offre, cat);
+        const it = objetDeLArticle(c.id, s.forgerUnId, undefined, m.offre, cat, defautPorte(m, c.id));
         const enRabais = i === 0 && devis.rabaisApplique?.articleId === c.id;
         const taille = tailleDeLArticle(c.id, pour(c, i), cat);
         if (it) staged.push({ uid: get().forgerUnId('it'), item: ecrireLeGrimoire(it, jetsDeLIdentite(it.uid), cat), prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille ? { taille } : {}) }, heroId: pour(c, i)?.id ?? dest });
@@ -1713,7 +1734,7 @@ export function devisDeTroc(
   const cede = parseRefKey(opts.giveArticle);
   const donne = resolveTrapping(cede.id);
   const ficheRecue = ficheDeLArticle(opts.getStockId, cat);
-  const recu = ficheRecue && sousLOffre(opts.getStockId, ficheRecue, m.offre, cat);
+  const recu = ficheRecue && sousSonOffre(m, opts.getStockId, ficheRecue, cat);
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
   const cedables = hero ? exemplairesCedables(hero, opts.giveArticle, s, cat) : [];
@@ -1753,7 +1774,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const cedes = unitesCedees(hero, opts.giveArticle, quote.giveCount, s, cat);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
-  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
+  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat, defautPorte(m, opts.getStockId))).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };
   const faits: Applique = [];
@@ -2335,7 +2356,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       articleAuRabais: (articleId) => ecrire((m) => ({
         selectionRabais: m.selectionRabais && { ...m.selectionRabais, articleId: articleId ?? undefined },
       })),
-      jugerLeDressage: (id) => jugerLeDressage(get, set, id),
+      jugerLArticle: (id) => jugerLArticle(get, set, id),
       payer: () => payerLesAchats(get, set),
       vendre: () => { if (!inspecterDAbord(get, set, 'vente')) vendreLeLot(get, set); },
       refuser: (mode) => refuserLeMarche(get, set, mode),
@@ -2373,7 +2394,7 @@ export function validationsDuMarchand(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_DRESSAGE_KIND, MERCHANT_INSPECTION_KIND,
+  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_JUGEMENT_KIND, MERCHANT_INSPECTION_KIND,
   MERCHANT_GUILD_CHOICE, MERCHANT_GUILD_GOSSIP, MERCHANT_GUILD_AVAILABILITY, MERCHANT_GUILD_QUANTITY,
 ] as const;
 
@@ -2462,7 +2483,7 @@ export const TABLES = {
       (step.meta?.mode === 'troc' ? troquerLesObjets : vendreLeLot)(get, set);
       return {};
     }),
-    [MERCHANT_DRESSAGE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
+    [MERCHANT_JUGEMENT_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [MERCHANT_BARGAIN_KIND]: (s, step, cat: Catalogue) => prixDuMarchandage(s, step, cat).applique,

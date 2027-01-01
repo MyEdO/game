@@ -303,6 +303,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'remarquer-la-chute': { skill: 'perception', difficulty: 'accessible', ref: 'AA 69 l.11' },
   },
   'juger-le-dressage': { juger: { skill: 'dressage', difficulty: 'intermediaire', ref: 'AA 68 l.5' } },
+  'reperer-un-defaut': { evaluer: { skill: 'evaluation', difficulty: 'intermediaire', ref: 'LDB 60 l.42' }, metier: { skill: 'metier', difficulty: 'intermediaire', ref: 'LDB 60 l.42' } },
   'diriger-la-monture': { diriger: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 67 l.15' } },
   'calmer-la-monture': { calmer: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 67 l.48' } },
   'cavalerie-de-choc': { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'AA 68 l.23' } },

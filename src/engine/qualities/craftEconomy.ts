@@ -7,6 +7,7 @@ import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire
 import { encDeLObjet, qualitesDeLObjet, vaALObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type ItemInstance, type LigneDeDR, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import { groupMatch } from '../groups';
 
 type Facture = (typeof factureSchema.options)[number];
@@ -71,6 +72,13 @@ export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Cat
     return m ? [{ ...(m.objet ? { objet: m.objet, unites: 1 } : { creatures: m.creatures ?? [], unites }), prix: m.prixParEnc ? toBrass(m.prixParEnc) * unites : 0 }] : [];
   });
 }
+
+/** Les familles d'objets qui sortent d'un atelier, hors des armes et des armures. */
+const FAMILLES_FACONNEES: ReadonlySet<string> = new Set(['outils-et-necessaires', 'outils-professionnels-et-ateliers', 'sacs-et-contenants', 'vetements-et-accessoires']);
+
+/** L'objet `t` sort-il d'un atelier, où il a pu naître défectueux : une arme, une armure, un outil, un sac ou un vêtement. LDB 60 l.3, l.42 */
+export const estFaconne = (t: Pick<TrappingData, 'categorie' | 'subType' | 'service'>): boolean =>
+  !t.service && (t.categorie === 'melee' || t.categorie === 'distance' || t.categorie === 'armor' || (t.subType != null && FAMILLES_FACONNEES.has(t.subType.id)));
 
 /** LDB 60 l.11, l.36-38, l.42-44 */
 export function shiftAvailability(

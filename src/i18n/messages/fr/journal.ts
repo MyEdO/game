@@ -543,6 +543,8 @@ export const journal = {
   'journal.objet.magique.apprises': '{name} : {objet} est magique. Son aura révèle {apprises}.',
   'journal.objet.dressageJuge': '{name} juge le dressage : {objet}, {dressages}.',
   'journal.objet.dressageJuge.aucun': '{name} juge le dressage : {objet} n’en a reçu aucun.',
+  'journal.objet.factureJugee': '{name} examine la fabrication : {objet}, {defauts}.',
+  'journal.objet.factureJugee.aucun': '{name} examine la fabrication : {objet} n’a aucun défaut.',
   'journal.objet.sansAura': "{name} : {objet} n'a aucune aura magique.",
   'journal.objet.bien': '{name} essaie {objet} : la pièce lui va.',
   'journal.objet.mal': '{name} essaie {objet} : la pièce est mal ajustée.',

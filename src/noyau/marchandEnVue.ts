@@ -21,7 +21,7 @@ import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { catalogEntryOf } from '../engine/articles';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { betesDuRayon, dressagesReconnus, refusDeJugerLeDressage } from './dressageAuMarche';
+import { reconnuALArticle, refusDeJuger, sujetDuJugement } from './jugementAuMarche';
 import {
   ficheDeLArticle,
   contexteDAchat,
@@ -47,9 +47,9 @@ import type { PlayerText } from '../i18n/playerText';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
- *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge ;
- *  `surCommande`, s'il se fabrique. AA 68 l.5 */
-export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
+ *  tient, et son ajout au panier ; ce qui se juge de lui, les Traits Dressé d'une bête ou le Défaut d'un
+ *  objet, ce que le groupe en a reconnu (`null` : pas encore) et le geste qui le juge ; `surCommande`, s'il se fabrique. AA 68 l.5 ; LDB 60 l.42 */
+export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; jugement?: { sujet: 'dressage' | 'facture'; reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal, son nom de l'onglet (`nomCourt`) s'il est autre, et ses articles, du plus courant au plus rare puis par nom. */
 export interface FamilleEnVue { id: string; nom: string; nomCourt?: string; articles: ArticleEnVue[] }
@@ -121,7 +121,13 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
   const lignes = lignesDAchat(s, m, cat)
     .filter((l) => l.qty > 0 || l.demandeALaGuilde || l.surCommande)
     .sort((a, b) => rangDeRarete(a.id, cat) - rangDeRarete(b.id, cat) || a.nom.localeCompare(b.nom));
-  const betes = new Set(betesDuRayon(m, cat));
+  const jugementDe = (l: (typeof lignes)[number]): ArticleEnVue['jugement'] => {
+    const sujet = l.qty > 0 ? sujetDuJugement(l.id, cat) : null;
+    return sujet ? {
+      sujet, reconnus: reconnuALArticle(s, m, l.id, cat)?.map((q) => refLabel(sujet === 'dressage' ? 'traits' : 'qualities', q, undefined, cat)) ?? null,
+      juger: { geste: choix('jugerLArticle', l.id), refus: refusDeJuger(s, m, l.id, cat) },
+    } : undefined;
+  };
   const article = (l: (typeof lignes)[number]): ArticleEnVue => ({
     id: l.id,
     nom: l.nom,
@@ -131,10 +137,7 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
     recoursDeGuilde: !!l.demandeALaGuilde,
     ...(l.surCommande ? { surCommande: l.surCommande } : {}),
     ajouter: { geste: choix('ajouterAuPanier', l.id), refus: l.refus },
-    ...(betes.has(l.id) ? { dressage: {
-      reconnus: dressagesReconnus(s, m, l.id, cat)?.map((d) => refLabel('traits', d, undefined, cat)) ?? null,
-      juger: { geste: choix('jugerLeDressage', l.id), refus: refusDeJugerLeDressage(s, m, l.id, cat) },
-    } } : {}),
+    jugement: jugementDe(l),
   });
   return cat['merchantFamilies.json'].flatMap((f): FamilleEnVue[] => {
     const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
