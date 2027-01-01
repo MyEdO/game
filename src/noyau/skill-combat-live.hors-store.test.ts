@@ -14,6 +14,9 @@ import type { Combatant } from '../engine/types';
 import { combatValue } from '../engine/modeDeCombat';
 import { skillBaseValue } from '../engine/skills';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
+import { markAttacked } from '../engine/engagement';
+import { voileDuLieu } from './meteoDuLieu';
+import { refusDeLElanDeCompetence } from './visee';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
@@ -130,6 +133,52 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.303-306)', () 
     poserLElan(H, skillAdvantageCap(H, 'intuition', cat)); // = Bonus d'Int (plafond de la méthode)
     banc.getState().gagnerLAvantage('intuition');
     expect(testOuvert(banc.getState())).toBeNull();
+  });
+
+  describe('le renfort des tours suivants (LDB 09 l.306, l.417, l.491)', () => {
+    const gagner = (id: string) => {
+      banc.getState().gagnerLAvantage(id);
+      if (!testOuvert(banc.getState())) return false;
+      banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: 5, success: verdictFixe(true), sl: drFixe(2) }) });
+      banc.getState().jetValider('cascade');
+      return true;
+    };
+    const enPlace = (skill?: string) => {
+      const { H, E } = combat({ pos: { x: 1, y: 1 }, ...(skill ? { skills: [{ id: skill, characteristic: 'intelligence', advances: 6 }] } : {}) } as Partial<Combatant>);
+      E.pos = { x: 4, y: 1 };
+      banc.setState((s) => ({ battle: { ...s.battle! } }));
+      return { H, E };
+    };
+    const refus = (id: string) => {
+      const s = banc.getState(), b = s.battle!, c = b.combatants[0];
+      return refusDeLElanDeCompetence(b, s.scene, () => voileDuLieu(s, c), c, id, cat);
+    };
+    const rouvrir = () => banc.setState((s) => ({ battle: { ...s.battle!, acted: false } }));
+
+    it('un premier gain ne demande rien ; ensuite une attaque reçue l’interrompt', () => {
+      const { H, E } = enPlace();
+      markAttacked(E, H);
+      expect([refus('intuition'), gagner('intuition')]).toEqual([null, true]);
+      rouvrir();
+      expect(refus('intuition')).toBeNull();
+      markAttacked(E, H);
+      expect([refus('intuition'), gagner('intuition')]).toEqual([{ motif: 'observationInterrompue' }, false]);
+    });
+    it('il lui faut un adversaire en vue', () => {
+      const { E } = enPlace();
+      expect(gagner('intuition')).toBe(true);
+      rouvrir();
+      E.pos = undefined;
+      banc.setState((s) => ({ battle: { ...s.battle! } }));
+      expect([refus('intuition'), gagner('intuition')]).toEqual([{ motif: 'noObservedTarget' }, false]);
+    });
+    it('la Prière se poursuit malgré l’attaque', () => {
+      const { H, E } = enPlace('priere');
+      expect(gagner('priere')).toBe(true);
+      rouvrir();
+      markAttacked(E, H);
+      expect([H.observation, refus('priere')]).toEqual(['interrompue', null]);
+    });
   });
 
   it('Compétence sans application « Avantage » (Corps à corps) → aucune action ouverte', () => {

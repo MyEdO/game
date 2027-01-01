@@ -46,7 +46,7 @@ export function validateArchitectureResiduals(scene: Scene, cat: Catalogue = cat
 
   if (unbounded.length > 1 && claimable.size) {
     const noms = unbounded.map((body) => `« ${body.id} »`).join(', ');
-    throw new Error(`corps NON BORNÉS en concurrence (${noms}) : ${claimable.size} case(s) de plancher ne relèvent d'aucune emprise déclarée, et leur attribution ne tient qu'à l'ORDRE du tableau \`architecture\` — déclare l'emprise (\`storeys[].parts[].foot\`) de l'un des deux, ou supprime le corps de trop`);
+    throw new Error(`corps NON BORNÉS en concurrence (${noms}) : des cases de plancher ne relèvent d'aucune emprise déclarée, et leur attribution ne tient qu'à l'ORDRE du tableau \`architecture\` — déclare l'emprise (\`storeys[].parts[].foot\`) de l'un des deux, ou supprime le corps de trop`);
   }
 
   for (const body of unbounded) {

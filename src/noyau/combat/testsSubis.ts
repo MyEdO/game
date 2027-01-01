@@ -101,6 +101,7 @@ import {
   roundOppose,
 } from './choixDuFlux';
 import { contreLIncantation } from '../../engine/contreLIncantation';
+import { reveiller } from './reveil';
 
 /** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (un siège humain QUELCONQUE le
  *  tient ; la cadence se juge à l'appelant, `collectHeroRoundEndUpkeep`) : pour chaque SOURCE d'effets déclenchés
@@ -172,7 +173,8 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
   quitterSonTerrain(get, set, c, echus);
-  const partage = [...revenirEnJeu(get, set, c, echus), ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
+  const eveil = echus.flatMap((e) => (e.morsureIndolore ? reveiller(get, set, c, { par: 'attaque', auteur: porteurParId(get(), e.morsureIndolore.par) }) : [])); // MSRC 52 l.45
+  const partage = [...revenirEnJeu(get, set, c, echus), ...eveil, ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
   if (!fins.length) return partage;
   const { scene, catalogue } = get();
   for (const { e, flow } of fins) {

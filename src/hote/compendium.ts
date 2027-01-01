@@ -34,6 +34,7 @@ import {
   tokenizeLinks,
   transactionDemandee,
   type CodexItem,
+  type CodexSource,
   type CodexRow,
   type GesteDuCompendium,
   type RefusDuCompendium,
@@ -114,7 +115,7 @@ export interface ZonesDuCompendium {
    */
   'compendium.gestes': Bouton[];
   /**
-   * l'atelier : « Modifier » et « Nouvelle entrée » hors de lui ; ouvert, son formulaire tiré du schéma, l'identifiant
+   * l'atelier : « Modifier », « Nouvelle entrée » et « Dupliquer » hors de lui ; ouvert, son formulaire tiré du schéma, l'identifiant
    * de chaque élément d'une liste à clé, `{ type: 'identifier', args: [chemin, id] }`, son identifiant,
    * `{ type: 'identifier', args: [id] }`, le dé de sa table, « Abandonner », « Enregistrer », « Supprimer »
    */
@@ -188,8 +189,11 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
 /** Le sigle du livre de l'entrée `id` de la catégorie `categorie` sous `s`, `undefined` sans lui. */
 const livreDe = (s: SessionDuCompendium, categorie: string, id: string): string | undefined => codexLookupById(categorie, id, ...paireDuCompendium(s))?.source?.book;
 
+/** Le livre et la page de l'emplacement `l`. */
+const emplacement = (l: CodexSource): string => (l.page === undefined ? l.book : t('ecran.compendium.source', { livre: l.book, page: l.page }));
+
 /** La fiche de l'entrée `item` de la catégorie `categorie`, instance `instance` : sa tête (genre, sous-titre, faits,
- *  statbloc, valeur maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, hors de
+ *  statbloc, valeur maison, source, autres emplacements), chaque section de ses onglets (sinon chaque section) titrée de son onglet, hors de
  *  ses renvois, sa prose et chaque renvoi offert qu'elle porte (`tokenizeLinks`, `entreeOfferte`), puis chaque section
  *  de renvois (`CodexSection.inverse`) en groupe : ce que son titre tait, chaque renvoi son rang et le livre d'un autre
  *  que celui de l'entrée. */
@@ -200,7 +204,8 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
     ...(item.meta ?? []).map((f, i) => (f.kref ? suivreLeCouple(s, `meta/${i}`, f.kref, f.label, f.value) : puce(`meta/${i}`, f.label, f.value))),
     ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
     ...(item.maison ? [ligne('maison', t('ecran.compendium.maison'))] : []),
-    ...(item.source ? [ligne('source', item.source.page === undefined ? item.source.book : t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
+    ...(item.source ? [ligne('source', emplacement(item.source))] : []),
+    ...(item.aussiDans ?? []).map((l, i) => ligne(`aussiDans/${i}`, t('ecran.compendium.aussiDans', { emplacement: emplacement(l) }), 'neutre', l.quote ?? null)),
   ]);
   const onglets = item.tabs ?? (item.sections ?? []).map((section) => ({ title: section.title, sections: [section] }));
   const sections = onglets.flatMap((o, io) => o.sections.flatMap((sec, is) => (sec.inverse ? [] : [entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(s, `${io}/${is}/${ir}`, r)))])));
@@ -246,7 +251,7 @@ const formulaireDeTexte = (id: string, libelle: string, verbe: string, nom: stri
   champs: [...fixes, { type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel: true, libelle, valeur }],
 });
 
-/** Les éléments de l'atelier de `s`, sa zone `compendium.atelier` : fermé, « Modifier » et « Nouvelle entrée » ;
+/** Les éléments de l'atelier de `s`, sa zone `compendium.atelier` : fermé, « Modifier », « Nouvelle entrée » et « Dupliquer » ;
  *  ouvert, son formulaire tiré du schéma (`formulaireDeLAtelier`, `elementsDuFormulaireTire`), le formulaire de son
  *  identifiant, celui du dé de sa table s'il en porte un, et ses trois boutons, chacun sous les préfixes d'id
  *  `branches` (`dessine`). */
@@ -254,7 +259,7 @@ export function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly 
   const a = s.atelier;
   if (!a) {
     if (s.categorie === null || !isEditableCategory(s.categorie)) return [];
-    return [boutonDuGeste(s, 'modifier', t('ecran.compendium.modifier'), { geste: 'modifier' }), boutonDuGeste(s, 'creer', t('ecran.compendium.creer'), { geste: 'creer' })];
+    return [boutonDuGeste(s, 'modifier', t('ecran.compendium.modifier'), { geste: 'modifier' }), boutonDuGeste(s, 'creer', t('ecran.compendium.creer'), { geste: 'creer' }), boutonDuGeste(s, 'dupliquer', t('ecran.compendium.dupliquer'), { geste: 'dupliquer' })];
   }
   const f = formulaireDeLAtelier(s)!;
   const elements: ElementDuFormulaire[] = elementsDuFormulaireTire(ecrivainDe(a.categorie, branches), f.champs, f.donnee, f.retire, f.retraits);

@@ -349,7 +349,7 @@ export interface BattleState {
   /** Option « Vents Tourbillonnants » (LDB 46 l.182-192) : force des Vents tirée pour LE combat (ou
    *  re-tirée à chaque Round en grain `round`, `noyau/combat/roundHooks.ts`) — `mod` s'ajoute aux
    *  Tests d'Incantation ET de Focalisation (`ventsSubis`). `connusDe` = les camps dont un
-   *  porteur de Seconde vue a réussi le Test de Perception Facile (+40, l.184) : leurs lanceurs les lisent avant leur jet
+   *  porteur de Seconde vue a réussi le Test de Perception (l.184) : leurs lanceurs les lisent avant leur jet
    *  (`ventsAnnonces`, `combatOrParty.ts`). Le `mod`
    *  reste appliqué (visible au breakdown du jet) même ignoré de tous. Absent = règle inactive. */
   windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;

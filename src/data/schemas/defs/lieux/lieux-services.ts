@@ -107,7 +107,7 @@ const doc = document(
     metier: { label: 'Métier', hint: 'Ce que l’on lit sous le nom de qui tient un établissement de cette sorte', texte: { regime: 'designation' } },
     metierF: { label: 'Métier au féminin', texte: { regime: 'designation' } },
     backdrop: { label: 'Bande d’ambiance', hint: 'Illustration d’arrière-plan par défaut du service' },
-    merchantArchetype: { label: 'Archétype marchand ouvert', hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
+    merchantArchetype: { label: 'Archétype marchand ouvert', inverseCodex: true, hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
     profil: { label: 'Profil du lieu', hint: 'Ce que le lieu montre sans déclarer d’établissement : son port, son marché ou l’auberge de sa scène' },
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },

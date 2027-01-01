@@ -16,7 +16,8 @@ import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
-import { nomDeSource, sourceDuLot } from '../../engine/faits';
+import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import { fortuneMax, varierLaReserve, varierLIndice } from '../../engine/talentEffects';
 import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
@@ -50,7 +51,7 @@ import { isStructure } from '../../engine/structures';
 import { tientLeTour, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf } from '../../engine/relations';
+import { campOf, estUnHeros } from '../../engine/relations';
 import { bouclierDeLaDefense, casesDeLaPoussee, reactionsDuBouclier } from './porteBouclier';
 import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
 import { finDEffet, removeActiveEffects } from '../../engine/conditions';
@@ -217,12 +218,25 @@ export function jouerLOrdre(get: Get, set: SetFn, battle: BattleState, mover: Co
   });
 }
 
-/** Attaquer un allié lève de `auteur` ce qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`). CRB 070 l.206 */
+/** Attaquer un allié lève de `auteur` le plafond qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`), et lui rend toute sa
+ *  Chance à `rendTout`, une fois : la tentation reste, pour le Destin (`destinDeLaTrahison`). CRB 070 l.206 ; LDB 46 l.79 */
 export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cible: Combatant): void {
   if (auteur.id === cible.id || cible.dead || campOf(auteur) !== campOf(cible)) return;
   const sortie: Applique = [];
-  const leves = removeActiveEffects(auteur, (e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison', sortie, get().catalogue);
-  if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
+  const leves = removeActiveEffects(auteur, (e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison' && e.regainDeFortune.plafond !== undefined, sortie, get().catalogue);
+  const tentations = (auteur.activeEffects ?? []).flatMap(({ regainDeFortune: r }) => (r?.rendTout ? [r] : []));
+  for (const r of tentations) delete r.rendTout;
+  const manque = tentations.length ? fortuneMax(auteur, get().catalogue) - (auteur.fortune ?? 0) : 0;
+  const regain = manque > 0 ? varierLaReserve(auteur, 'fortune', manque, get().catalogue) : null;
+  if (leves.length || regain) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie, ...(regain ? [entreeDeFait(auteur, regain)] : [])], auteur.id);
+}
+
+/** Le Point de Destin que gagne `auteurId`, tenté de trahir (`ActiveEffect.regainDeFortune` sans plafond), quand `victime`, un autre
+ *  Personnage, vient d'en perdre un par sa faute. LDB 46 l.79 ; VDM 10 l.263 */
+export function destinDeLaTrahison(get: Get, auteurId: string | null | undefined, victime: Combatant): Applique {
+  const auteur = auteurId == null || auteurId === victime.id || !estUnHeros(victime) ? undefined : porteurParId(get(), auteurId);
+  if (!auteur?.activeEffects?.some((e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison' && e.regainDeFortune.plafond === undefined)) return [];
+  return varierLIndice(auteur, 'fate', 1, get().catalogue).map((fait) => entreeDeFait(auteur, fait));
 }
 
 /** L'issue du Test de défense de `target`, que ses effets lisent ; celle d'un coup que son Destin peut éviter attend son choix.

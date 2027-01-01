@@ -67,7 +67,7 @@ describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, 
       expect(messages.length, `le rôle « ${role} » orphelin n’a levé AUCUN refus.`).toBe(1);
       expect(messages[0], 'le refus d’une propriété de la COLLECTION vise le document entier.').toMatch(/^custom @ : /);
       expect(messages[0], 'le refus ne NOMME pas le rôle.').toContain(`rôle « ${role} »`);
-      expect(messages[0], 'le refus ne dit pas le COMPTE mesuré.').toContain('0 mesurée(s)');
+      expect(messages[0], 'le refus ne dit pas le COMPTE mesuré.').toContain('0 mesurée');
     });
 
     it(`« ${role} » : DEUX porteurs sont refusés, en nommant les deux entrées`, () => {
@@ -77,7 +77,7 @@ describe('terrains — rôles à porteur UNIQUE et glyphe d’authoring UNIQUE, 
         exige(dataset.find((t) => t.id === autreId), `« ${autreId} » a disparu de la copie`)[role] = true;
       });
       expect(messages.length, `deux porteurs de « ${role} » n’ont levé AUCUN refus.`).toBe(1);
-      expect(messages[0], 'le refus ne dit pas le COMPTE mesuré.').toContain('2 mesurée(s)');
+      expect(messages[0], 'le refus ne dit pas le COMPTE mesuré.').toContain('2 mesurées');
       expect(messages[0], 'le refus ne NOMME pas les porteurs mesurés.').toContain(autreId);
       expect(messages[0]).toContain(porteur.id);
     });

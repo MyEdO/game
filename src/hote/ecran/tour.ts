@@ -103,7 +103,7 @@ function reserveDeLActif(combattants: readonly Combatant[], porteur: Combatant, 
 /** Les coups coincés dans les pièces de la coque qu'est `porteur`, ou qui le porte, et les Rounds qu'ils y restent (`ShipPoste.minuterie`). DPG 30 l.165-167 */
 const minuteriesDeLActif = (combattants: readonly Combatant[], porteur: Combatant): Puce[] =>
   ((shipOfCrew(combattants, porteur.id) ?? porteur).postes ?? []).flatMap(({ item, minuterie: m }) => (m
-    ? [puce(`minuterie/${item.uid}`, item.label, t(m.explosion ? 'ecran.piece.vaEclater' : 'ecran.piece.coincee', { n: m.rounds, s: m.rounds > 1 ? 's' : '' }), null, 'alerte')] : []));
+    ? [puce(`minuterie/${item.uid}`, item.label, t(m.explosion ? 'ecran.piece.vaEclater' : 'ecran.piece.coincee', { n: m.rounds }), null, 'alerte')] : []));
 
 /** Les coups qui restent, par munition, à la pièce que sert `porteur`, ou à toutes celles de la coque qu'il est. */
 function munitionsDeLActif(porteur: Combatant): Puce[] {
@@ -128,7 +128,7 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
       const etat = coque.conditions[i];
       if (!etat) return p;
       const { id, roundsLeft: n } = etat;
-      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.stake].filter(Boolean);
+      const dits = [n && t('ecran.vehicule.etat.rounds', { n }), entreeDe('etats', id, cat)?.recover?.stake].filter(Boolean);
       return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
     }),
     ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),

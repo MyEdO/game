@@ -194,7 +194,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'teinter': return { op: 'teinter', slot: 'cheveux', couleur: { id: '' } };
     case 'penitenceAchevee': return { op: 'penitenceAchevee' };
     case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
-    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'intermediaire' };
     case 'corruptionExposure': return { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -277,7 +277,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
     case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
-    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'intermediaire' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
@@ -285,7 +285,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
-    case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true };
+    case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
     case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
@@ -344,6 +344,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };
     case 'guerisonDuJour': return { op: 'guerisonDuJour', repos: true };
     case 'aideMedicale': return { op: 'aideMedicale' };
+    case 'toilette': return { op: 'toilette' };
     case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
     case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };

@@ -92,6 +92,7 @@ import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { architectureBodySchema, architectureEdgeRefSchema, PIECES_DE_LA_SCENE, reliefDefaultsSchema, sceneRoofDefaultsSchema } from './architecture';
 import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
+import { pluriel } from '../../../i18n';
 
 /** Un terrain est un id de catalogue (cf. `src/noyau/monde/terrain/`). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -407,7 +408,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), nemesis: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants, sauf sous la règle d’Aux Armes, où le Talent Chanceux en décide ; le vaincre donne 1 Avantage" }, nemesis: { label: "némésis du groupe", hint: "Un PNJ important ; le vaincre donne 2 Avantages" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol ; négative : sous la surface, pour un véhicule qui plonge" } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), meurtSubitement: z.literal(true).optional(), nemesis: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; le vaincre donne 1 Avantage" }, meurtSubitement: { label: "Meurt de Mort subite", hint: "La Mort subite le tue au lieu de le laisser Inconscient ; sans effet sur un PNJ important" }, nemesis: { label: "némésis du groupe", hint: "Un PNJ important ; le vaincre donne 2 Avantages" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol ; négative : sous la surface, pour un véhicule qui plonge" } })),
   avecSesFautes(brancheDuDecor),
 ]);
 // ── Dialogue ────────────────────────────────────────────────────────────────────────────────────
@@ -815,7 +816,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, champ],
-          message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+          message: `\`${champ}\` porte ${n} entrée${pluriel(n)} pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
         });
       }
       // Un étage pose ses planchers à leur cote (`heightAt`) : à 0, il se confondrait avec le sol. MyEdO/game#6515
@@ -825,7 +826,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, 'height'],
-          message: `la couche ${l.z} pose ${sansCote.length} plancher(s) sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
+          message: `la couche ${l.z} pose ${sansCote.length} plancher${pluriel(sansCote.length)} sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
         });
       }
     });

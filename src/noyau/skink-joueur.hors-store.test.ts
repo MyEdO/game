@@ -112,6 +112,11 @@ describe('les Carrières d’un Skink', () => {
     }
   });
 
+  it('le Savoir de l’Empire devient celui d’une région au choix ; un Humain garde le sien (l.114)', () => {
+    const savoir = (espece: string) => nommees(niveau(espece, 'hors-la-loi', 4).skills).filter((s) => s.id === 'savoir');
+    expect([savoir(SKINK), savoir('humains-reiklander')]).toEqual([[{ id: 'savoir', choix: { groupe: 'region' } }], [{ id: 'savoir', spec: 'empire' }]]);
+  });
+
   it('chaque Carrière s’ouvre sur Corps à corps (Base) et une arme de jet ou de tir (l.89)', () => {
     for (const carriere of carrieresDe(SKINK)) {
       const refs = nommees(niveau(SKINK, carriere, 1).skills);
@@ -135,7 +140,7 @@ describe('les Carrières d’un Skink', () => {
     const { skillSlots } = contexteDeCarriere(h, 'soldat', 1, cat);
     const interdits = [{ options: [{ optionId: 'savoir', spec: 'empire' }] }, { options: [{ optionId: 'chevaucher', spec: 'cheval' }] }] as unknown as typeof skillSlots;
     expect(competencesExigees(h, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(5);
-    expect(competencesExigees({ ...h, species: 'humains-reiklander' }, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(8);
+    expect(competencesExigees({ ...h, species: 'humains-reiklander' }, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(7);
     expect(competencesExigees(h, [], cat), 'un Niveau qui ne donne aucune Compétence ne s’achève pas de lui-même').toBe(8);
     expect(exigenceDuNiveau(h, cat)).toMatchObject({ competences: competencesExigees(h, skillSlots, cat) });
   });

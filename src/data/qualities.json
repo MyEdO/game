@@ -131,7 +131,8 @@
                   "skill": {
                     "id": "calme"
                   },
-                  "difficulty": "accessible"
+                  "difficulty": "accessible",
+                  "contexte": "poudreNoire"
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -201,7 +202,8 @@
               "skill": {
                 "id": "calme"
               },
-              "difficulty": "accessible"
+              "difficulty": "accessible",
+              "contexte": "poudreNoire"
             },
             "reussite": {
               "kind": "sequence",
@@ -1548,7 +1550,11 @@
           "note": "CRB 086 l.268-272 ; LDB 62 l.276-278"
         },
         "capabilities": {
-          "piegeALame": "arrachement"
+          "piegeALame": "arrachement",
+          "brisureDeLaLame": {
+            "characteristic": "force",
+            "difficulty": "tresDifficile"
+          }
         }
       }
     ]

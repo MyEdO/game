@@ -266,7 +266,7 @@ function publierLesPorteurs(get: Get, set: Set, mutes: Iterable<string>): void {
 /** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.745 */
 function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const { party, partyPos, scene, catalogue } = get();
-  if (p.sceneId !== undefined || !scene?.zonesPosees) return [];
+  if (p.sceneId !== undefined || !scene) return [];
   const c = party.find((h) => h.id === p.id);
   if (!c) return [];
   const groupe = party.map((h) => ({ ...h, pos: partyPos }));

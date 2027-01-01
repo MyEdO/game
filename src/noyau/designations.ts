@@ -54,7 +54,7 @@ import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/trave
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './progressionDuHeros';
 import { combattantsAPlacer } from './deploiement';
-import { actFirstIds } from './turnEconomy';
+import { actAfterIds, actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED } from './shipCrew';
 import { chansonsDuChanteur, choixDePaieOuverts } from './conseilDeBord';
@@ -167,6 +167,8 @@ export type IdDEntiteDeScene = string;
 export type IdDuClic = string;
 /** Un combattant que le choix `debutDuRound.promouvoir` accepte (`actFirstIds`, `turnEconomy.ts`). */
 export type IdDeCombattantPromouvable = string;
+/** Un combattant après qui le choix `debutDuRound.agirApres` fait jouer le dernier placé (`actAfterIds`, `turnEconomy.ts`). */
+export type IdDuPredecesseur = string;
 /** Un combattant que le siège place encore au déploiement (`combattantsAPlacer`). */
 export type IdDeCombattantAPlacer = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
@@ -607,6 +609,7 @@ export const DESIGNATIONS = {
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
+  IdDuPredecesseur: { mot: 'id de combattant qui joue avant', lire: actAfterIds, nom: nomDeCombattant },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
   IdDeFormeConjuree: {

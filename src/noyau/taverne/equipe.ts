@@ -258,8 +258,7 @@ export function effetsDeLaSanction(
 /**
  * LE RATÉ d'un lancer — la SANCTION est DÉCLARÉE (famille 10, `SequenceParams.throwerPenalty`) :
  * le Test imposé, sa Difficulté, ce que l'échec applique au lanceur et ce qu'il coûte à son camp
- * viennent tous de l'entrée du jeu. Torchon l.111 : « vous devez descendre une pinte de bière et
- * faire un Test de **Résistance à l'alcool Intermédiaire (+0)** ». Un HÉROS tenu par un siège reçoit
+ * viennent tous de l'entrée du jeu. Un HÉROS tenu par un siège reçoit
  * son étape, APPENDÉE à la fenêtre du lancer (patron du choix d'option) ; tout autre lanceur
  * (figurant, héros sans siège) le passe d'office, sans fenêtre. Aucune sanction déclarée : le raté ne
  * coûte rien. Rendu : la trace du dé sans siège, puis le compte de la sanction.

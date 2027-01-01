@@ -49,6 +49,14 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect($('[data-id="modifier"]')).toBeNull();
   }, 60_000);
 
+  it('quitter la page se confirme tant qu’un atelier est ouvert (#2096)', () => {
+    const { $ } = ouvrir(true);
+    const quitter = () => { const ev = new Event('beforeunload', { cancelable: true }); dispatchEvent(ev); return ev.defaultPrevented; };
+    expect(quitter()).toBe(false);
+    $('[data-id="modifier"]')!.click();
+    expect(quitter()).toBe(true);
+  }, 60_000);
+
   it('un refus du dépôt se lit, l’atelier garde la saisie', async () => {
     const { page, $, ecrits, corriger } = ouvrir(true, 'le disque a changé');
     await corriger();

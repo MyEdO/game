@@ -17,7 +17,8 @@ import { poserLeTempsDeLaFiche, repondreAuDestinDeLaFiche } from '../engine/rest
 import type { SujetContextualise } from '../engine/skills';
 import { deDeLaTableTiree } from '../engine/tables';
 import { easeDifficulty } from '../engine/tests';
-import { DIFFICULTY_NAMES, type Combatant, type Difficulty, type TransmetteurDeMaladie, type UpkeepDeferTest } from '../engine/types';
+import { DIFFICULTY_NAMES, type Combatant, type Difficulty, type UpkeepDeferTest } from '../engine/types';
+import type { TransmetteurDeMaladie } from '../engine/expositionDeMaladie';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';

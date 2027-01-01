@@ -18,6 +18,9 @@ import { catalogueDuDuel, combatDeLElan, DUEL_4E, DUEL_5E, herosDeLElan } from '
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { CAPRICIEUX_DE_TEST, TRAIT_CAPRICIEUX } from './capricieux.testkit';
+import { battleRng } from './battleRng';
+import { testOuvert } from './testDeScene.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('combat-portee-voix-m'); });
@@ -103,6 +106,44 @@ describe('le Charme en combat', () => {
       const { H, E } = combat(1);
       jouerLInfluence(banc.getState, bataille(), vif(H), CHARMER, E.map(vif), 'gagne');
       expect([offerte(H), raison(H)]).toEqual([true, { motif: 'noCharmerTarget' }]);
+    });
+  });
+
+  describe('face à une cible Capricieuse (MSRC 52 l.19-29)', () => {
+    const AVEC_LE_TRAIT = catalogueDuDuel({ regles: {} }, { traits: [TRAIT_CAPRICIEUX] });
+    /** Le combat dont la cible, ou l'allié `A`, porte le Trait ; le d10 de l'humeur tombe à `d10`. */
+    const capricieux = (qui: 'A' | 'E', d10: number) => {
+      const c = combat(1, { cat: AVEC_LE_TRAIT });
+      vif(qui === 'A' ? c.A : c.E[0]).traits = [{ id: CAPRICIEUX_DE_TEST }];
+      vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => (max === 10 ? d10 : 50));
+      return c;
+    };
+
+    it.each([[1, -2], [3, -1], [9, 1], [10, 2]])('4e : Charmer tire son d10 avant le Test, %i → DR %i', (d10, dr) => {
+      capricieux('E', d10);
+      banc.getState().tenterDIntimider(CHARMER);
+      expect(etapeOuverte().modsDR).toMatchObject([{ dr }]);
+      expect(etapeOuverte().annulable, 'le dé tombé, le Test ne s’annule plus').toBeUndefined();
+    });
+
+    it('4e : sans le Trait, aucun dé, et Intimider (Force) n’en tire pas', () => {
+      const { E } = combat(1);
+      banc.getState().tenterDIntimider(CHARMER);
+      expect([etapeOuverte().modsDR, etapeOuverte().annulable]).toEqual([undefined, {}]);
+      const c = capricieux('E', 1);
+      banc.getState().tenterDIntimider('intimider', c.E[0].id);
+      expect([E.length, etapeOuverte().modsDR]).toEqual([1, undefined]);
+    });
+
+    it('4e : Commander un allié Capricieux tire le dé, un autre non', () => {
+      const transmettre = (qui: 'A' | 'E') => {
+        const { H, A } = capricieux(qui, 1);
+        poserLElan(vif(H), 2);
+        banc.getState().transmettreLeMomentum(A.id);
+        return testOuvert(banc.getState())!.modsDR;
+      };
+      expect(transmettre('A')).toMatchObject([{ dr: -2 }]);
+      expect(transmettre('E')).toBeUndefined();
     });
   });
 

@@ -11,7 +11,7 @@ import {
   humanizeRefus,
 } from '../../noyau/index';
 import type { IntrigueEnVue, GainDAmbition, Catalogue, Jeu } from '../../noyau/index';
-import { deElide, pluriel, t } from '../../i18n';
+import { deElide, t } from '../../i18n';
 import { ligne, puce, boutonDeGeste } from '../elements';
 import type { Element, Entite } from '../elements';
 import type { ZonesDeLEcran } from './zones';
@@ -78,7 +78,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
       nom: nomDuChoix(c),
       elements: [
         ...(commun ? rapports[0] : []),
-        ...(c.prochaine ? [puce('cout', t('carnet.cout'), t('carnet.cout.chance', { n: c.prochaine, s: pluriel(c.prochaine) }))] : []),
+        ...(c.prochaine ? [puce('cout', t('carnet.cout'), t('carnet.cout.chance', { n: c.prochaine }))] : []),
         ...c.offertes.map((o, k): Entite => ({
           type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
           elements: [
@@ -134,7 +134,7 @@ export function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): P
         ...(o.poseur ? [puce('poseur', t('carnet.poseur'), o.poseur.nom)] : []),
         ...(o.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(o.montantAuSolde)))]),
         ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
-        ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant, s: pluriel(o.restant) }))]),
+        ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant }))]),
         puce('etat', t(`carnet.etat.${o.etat}`), null, null, TON_DE_L_ETAT[o.etat]),
         ...(o.lieu ? [puce('lieu', t('carnet.lieu'), o.lieu.nom)] : []),
         ...(o.intrigue ? [intrigueEnElement(o.intrigue, cat)] : []),

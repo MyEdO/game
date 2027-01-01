@@ -3,7 +3,7 @@ import type { Catalogue } from '../../../../data/schemas/catalogue/catalogue';
 import { findFallTable } from '../../../../data/schemas/catalogue/shipCriticals';
 import { t } from '../../../../i18n';
 import { garanti } from '../../../../lib/garanti';
-import { humanizeFormula, humanizePerSL, metresParDR, plural } from '../nombres';
+import { humanizeFormula, humanizePerSL, metresParDR } from '../nombres';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDesPAIgnores } from '../../../../engine/armourBypass';
 import { CHAR_LABELS, HIT_LOCATION_LABELS } from '../../../../engine/types';
@@ -38,27 +38,28 @@ export const MOTS_DES_BLESSURES = {
     const pa = o.ignoreAP ? t('codex.fiche.ignorePa') : o.bypassArmour === undefined ? '' : t('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(o.bypassArmour) });
     return t('codex.op.blessures.projectile', { n: humanizeFormula(o.amount, cat), pa, be: o.ignoreTB ? t('codex.fiche.ignoreBe') : '', lieu: o.localisation ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation] }) : o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : '' });
   }
-    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.parDR ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.parDR) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : o.epargneLeMembrePerdu ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation!] }) + t('codex.op.blessures.membrePerdu') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
+    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), compte: Number(o.amount) })}${o.parDR ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.parDR) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : o.epargneLeMembrePerdu ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation!] }) + t('codex.op.blessures.membrePerdu') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
   },
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
     if (o.ouvrage) return t('codex.op.soin.ouvrage', { n });
-    return (o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
+    return (o.perdues ? t('codex.op.soin.exposition', { n, compte: Number(o.amount), volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
   aideMedicale: () => t('codex.op.aideMedicale'),
+  toilette: () => t('codex.op.toilette'),
   kill: ({ survie }) => !survie ? t('codex.op.mort')
     : survie.characteristic === undefined || survie.value === undefined ? t('codex.op.mort.survie.blessures', { blessures: survie.blessures })
       : t('codex.op.mort.survie', { carac: CHAR_LABELS[survie.characteristic], valeur: survie.value, blessures: survie.blessures }),
-  ranimer: (o, cat) => t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat) }),
+  ranimer: (o, cat) => t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat), compte: Number(o.blessures) }),
   blessureCritique: (o) => {
     if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });
     const blessure = t(`codex.op.blessureCritique.${o.lieu}`) + (o.sansFracture ? t('codex.op.blessureCritique.sansFracture') : '') + (o.illusoire ? t('codex.op.blessureCritique.illusoire') : '');
     if (o.severite === undefined) return blessure;
     return t('codex.op.blessureCritique.severite', { blessure, severite: typeof o.severite === 'number' ? avecSigne(o.severite) : t('codex.op.blessureCritique.prixDeLObjet') });
   },
-  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's') }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : '') + (o.chirurgie ? t('codex.op.guerisonDeCritique.chirurgie') : '') + (o.prothese ? t('codex.op.guerisonDeCritique.prothese') : ''),
+  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1 }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : '') + (o.chirurgie ? t('codex.op.guerisonDeCritique.chirurgie') : '') + (o.prothese ? t('codex.op.guerisonDeCritique.prothese') : ''),
   fracturer: (o) => t('codex.op.fracture', { gravite: t(`codex.op.fracture.${o.gravite}`) }),
   ouvrageEnCours: (o, cat) => o.rouvre ? t('codex.op.ouvrageEnCours.rouvre') : t('codex.op.ouvrageEnCours', {
     sur: t(`codex.op.ouvrageEnCours.${o.sur ?? 'ordinaire'}`),
@@ -77,7 +78,7 @@ export const MOTS_DES_BLESSURES = {
       quantite: o.unites != null ? `${humanizeFormula(o.unites, cat)} ` : '',
       sequelles: o.sequels.map((id) => refLabel('traumas', { id }, undefined, cat)).join(t('codex.et')),
       echelle: o.unitesParDR ? t('codex.op.amputer.parDR') : '',
-    }) + (o.durationDays !== undefined ? t('codex.op.amputer.jours', { n: humanizeFormula(o.durationDays, cat) }) : o.passagere ? t('codex.op.temporaire') : '');
+    }) + (o.durationDays !== undefined ? t('codex.op.amputer.jours', { n: humanizeFormula(o.durationDays, cat), compte: Number(o.durationDays) }) : o.passagere ? t('codex.op.temporaire') : '');
   },
   reduceToZero: (o, cat) => t('codex.op.reductionAZero') + (o.sol ? t('codex.op.reductionAZero.sol', { nom: refLabel('terrains', o.sol, undefined, cat) }) : ''),
   banish: () => t('codex.op.bannissement'),

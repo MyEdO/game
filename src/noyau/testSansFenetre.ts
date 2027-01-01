@@ -42,6 +42,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { designeGaranti } from './ligneDeJet';
 import { faitsDuLieu } from './faitsDuLieu';
 import { contreLIncantation } from '../engine/contreLIncantation';
+import { lignesDUnDeTire } from './fixedDieMark';
 
 /** Le nœud `test` RACINE du Flow d'un effet déclenché que personne ne tient : `c` le subit, sa branche a `porteur` pour auteur. Un
  *  porteur surfacé est refusé (`refusePorte`) ; un `test` enfoui, aussi : il exige un routeur (`routeTriggeredTest`). #5676 */
@@ -69,8 +70,8 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   const suites = set && brancheDuWalkerDeCombat(branch)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get));
-  return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
-    ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })];
+  return lignesDUnDeTire(get(), [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
+    ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })]);
 }
 
 /** Ce que jette le combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */

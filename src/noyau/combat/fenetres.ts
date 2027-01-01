@@ -19,11 +19,13 @@ import { jouerLesEffetsEnAttente, reprendreApresSauvegarde } from './critiquesDu
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../../engine/fortune';
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
+import { destinDeLaTrahison } from './coup';
 import { avancerLaFileDuDestin, laisserTomberLeCoup, relierDAvantLeCoup } from './critique';
 import { mirrorPools } from '../../engine/advantagePool';
 import { varierLIndice } from '../../engine/talentEffects';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { canStrikeFirst } from '../../engine/qualities/dispatch';
 import { freeActFirst } from '../turnEconomy';
 import { nomDe } from '../../engine/nom';
 import { depenserLaChance } from '../corruptionFlow';
@@ -189,7 +191,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         if (reserves) mirrorPools(reserves, [hero]); // AA 84 l.11-13
       }
       const sacrifice = varierLIndice(hero, 'fate', -1, get().catalogue);
-      journaliser(get, set, sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), 'information', { actorId: hero.id });
+      journaliser(get, set, [...sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), ...(sacrifice.length ? destinDeLaTrahison(get, auteurDeLaCause(p.cause), hero) : [])], 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
       reprendreApresLeChoix(p, 'eviter', avancerLaFileDuDestin(get, set));
@@ -202,9 +204,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const suite = avancerLaFileDuDestin(get, set);
       if (!hero) return jouerLesClotures(get, set, suite);
       const defaite = hero.mortEnSuspens?.defaite;
-      const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
-      journaliser(get, set, sortie, 'information', { actorId: hero.id });
+      const sortie: Applique = [], auteur = hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause);
+      if (!survivreParLeDestin(hero, p.cause, auteur, !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
+      journaliser(get, set, [...sortie, ...destinDeLaTrahison(get, auteur, hero)], 'information', { actorId: hero.id });
       if (p.source === 'hit') animositeDuDestin(get, set, hero, p.cause.assaillantId);
       reprendreApresLeChoix(p, 'survivre', suite, defaite);
     },
@@ -231,12 +233,23 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       promouvoir: (heroId) => {
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');
-        const free = freeActFirst(hero);
+        const pause = garanti(get().pendingRoundStart, heroId, 'pause de début de Round');
+        const free = freeActFirst(hero, pause);
+        const places = [...(pause.places ?? []).filter((id) => id !== heroId), heroId];
         const order = [heroId, ...battle.order.filter((id) => id !== heroId)];
-        const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(free ? { rapide: true as const } : {}) });
-        const promouvoir = () => set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [ordre]) } });
+        const ordre = evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirEnPremier', ...(canStrikeFirst(hero.weapons) ? { rapide: true as const } : {}) });
+        const promouvoir = () => set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [ordre]) }, pendingRoundStart: { ...pause, places } });
         if (free) promouvoir();
         else depenserLaChance(hero, get, set, (depense) => { promouvoir(); depense(); });
+        bus.emit(EVT.SCENE_DIRTY);
+      },
+      // LDB 17 l.25 ; LDB 62 l.298
+      agirApres: (avantLui) => {
+        const battle = garanti(get().battle, avantLui, 'bataille de la pause');
+        const hero = garanti(inBattleId(battle, garanti(get().pendingRoundStart?.places?.slice(-1)[0], avantLui, 'héros placé')), avantLui, 'héros placé');
+        const order = battle.order.flatMap((id) => (id === hero.id ? [] : id === avantLui ? [id, hero.id] : [id]));
+        const apres = nomDe(garanti(inBattleId(battle, avantLui), avantLui, 'combattant qui joue avant'));
+        set({ battle: { ...battle, order, log: prolonger(get(), battle.log, [evDuGeste('information', { id: hero.id, nom: nomDe(hero) }, { verbe: 'agirApres', apres })]) } });
         bus.emit(EVT.SCENE_DIRTY);
       },
       // LDB 11 l.97-103 : à la pause, le tireur se déclare ou se rétracte ; son rang venu, il renonce (`null`).

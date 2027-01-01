@@ -37,7 +37,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     };
     const porteurDe = (id: string) => ((boutonDe(e, id).jeu as { edition: { porteur: { sorte: string; id: string } } }).edition.porteur);
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     expect(validation()).toMatch(sansErreur);
 
     presser('scenes/ajouter');
@@ -192,7 +192,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
         saisir(`${nuit}/ops/0/amount`, 1);
       }, 'rats');
     }, 'braise');
-    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur\(s\))/);
+    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur)/);
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);
     const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.entities?.some((en) => en.usable))!;
@@ -253,7 +253,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
       e = editer({ type: 'valeur', args: [porteur, chemin, ...valeur] });
     };
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     presser('scenes/ajouter');
 
     const piste = liste('scene/musique/ambient').find((b) => !['scene/musique/ambient/auto', 'scene/musique/ambient/silence'].includes(b.id))!;

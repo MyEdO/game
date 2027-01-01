@@ -176,7 +176,7 @@ export type BattleClickOpts = OptionsDuClic & { skipMountChoice?: boolean; wardC
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.71 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * ADE II 29 l.187-191 ; LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.71 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -191,6 +191,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   if (tempsSuspendu(target)) return { reason: 'cibleInattaquable', raison: { motif: 'cibleInattaquable', qui: nomDe(target) } };
+  // ADE II 29 l.187, l.191
+  if (isStructure(target) && active.weapons.every((w) => structureImmune(w, target, cat))) return { reason: 'structureInentamable', raison: { motif: 'structureInentamable', qui: nomDe(active), cible: nomDe(target) } };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
   const prudence = refusDuPrudent(get, active, { cible: target });
@@ -261,13 +263,6 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
   if (!cibleDAttaque(battle, active, target, cat)) return tempsSuspendu(target) && campOf(target) !== campOf(active) ? { kind: 'invalid', reason: 'cibleInattaquable' } : { kind: 'none' };
-  // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
-  // (`structureImmune` — Impénétrable / Résistant, `ADE II 29 l.187-191` ; même filtre que l'IA, `ai.ts`) :
-  // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
-  // Une pièce de siège SERVIE la rend ciblable. Chemin JOUEUR : indépendant du drapeau `siege` de la
-  // rencontre, qui ne gouverne que le vivier de l'IA. Une arme qui l'abîme reste ciblable : son Bonus
-  // d'Endurance se compte une fois de plus par catégorie de Taille au-dessus du porteur (`AA 77 l.7`).
-  if (isStructure(target) && active.weapons.every((w) => structureImmune(w, target, cat))) return { kind: 'none' };
   // LE SURVOL N'AFFICHE QUE LE FAISABLE (contrat de ce fichier, arbitrage 2026-08-24) : le verdict du clic,
   // l'intention de Charge lue au client.
   const plan = planDuGeste(get, active, target, option);

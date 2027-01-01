@@ -332,14 +332,16 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 /** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
  *  compris), le Savoir du lieu (`duLieu`) ou sa Caractéristique. */
 type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duLieu?: true };
-/** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
-export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
-/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
+/** Ce que déclare un Test : sa voie, son Test d'équipage, ses voies au choix (`ou`), ou la seconde Compétence que lit le même dé (`combined`). */
+export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[]; readonly combined?: VoieDeclaree };
+/** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou », ou sa seconde Compétence, par « et ». LDB 09 l.190 ; LDB 14 l.153 ; LDB 46 l.24 ;
  *  MDG 79 l.59 ; EDOC 050 l.9 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
   const premiere = libelleDeLaVoie(test, cat);
+  const combinee = test.combined && libelleDeLaVoie(test.combined, cat);
+  if (premiere !== undefined && combinee !== undefined) return dataLabel(listeEt([premiere, combinee]));
   return premiere !== undefined && test.ou
     ? ouListe([premiere, ...test.ou.flatMap((v) => libelleDeLaVoie(v, cat) ?? [])])
     : premiere;

@@ -47,7 +47,7 @@ import {
   humanizeRefus,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { compteEnLettres, deElide, enTete, listeEt, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
@@ -105,7 +105,7 @@ const PART_DU_GAIN: Readonly<Record<keyof Gain, MsgKey>> = {
   dotations: 'crea.vue.gainDeDotations',
   bonusDeCarriere: 'crea.vue.gainDeBonusDeCarriere',
 };
-const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n, s: pluriel(n) });
+const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n });
 
 /** Le libellé de la valeur d'une part d'un gain. */
 const LIBELLE_DE_LA_PART: Readonly<Record<keyof Gain, MsgKey>> = {
@@ -164,7 +164,7 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
     }
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
     case 'acces': return t('crea.vue.tirerLOption', { option: d.option, die: formatDice(d.de), seuil: d.seuil });
-    case 'carriereVecue': return t('crea.vue.tirerLaCarriereVecue', { rangee: d.rangee, die: formatDice(d.de), n: d.n, s: pluriel(d.n) });
+    case 'carriereVecue': return t('crea.vue.tirerLaCarriereVecue', { rangee: d.rangee, die: formatDice(d.de), n: d.n });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
     case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
     case 'nom': return d.race ? t('crea.vue.tirerNomDeRace', { race: d.race.toLocaleLowerCase('fr') }) : t('crea.vue.tirerNom');
@@ -263,11 +263,11 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string 
     case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
     case 'echange': return t('crea.vue.echange');
-    case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota, s: pluriel(s.quota) });
+    case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');
     case 'option': return s.nom;
-    case 'carriereVecue': return t('crea.vue.carriereVecue', { rangee: s.rangee, n: s.n, s: pluriel(s.n) });
+    case 'carriereVecue': return t('crea.vue.carriereVecue', { rangee: s.rangee, n: s.n });
   }
 }
 
@@ -347,7 +347,7 @@ function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undef
   return entite(`carac/${cle}`, CHAR_LABELS[cle], [
     puce('de' in c.porte ? 'de' : 'points', porte, String('de' in c.porte ? c.porte.de : c.porte.points)),
     { ...puce('valeur', charAbr(cle, cat), String(c.valeur)), apercu: apercuDuRenvoyable(renvoyable('characteristics', cle, CHAR_LABELS[cle], cat), cat) },
-    ligne('sous', t('crea.vue.sousDeLaCarac', { porte, fixe: c.fixe, espece: c.espece, n: c.augmentations, s: pluriel(c.augmentations) })),
+    ligne('sous', t('crea.vue.sousDeLaCarac', { porte, fixe: c.fixe, espece: c.espece, n: c.augmentations })),
     ...('points' in c.porte ? [ligne('bornes', t('crea.vue.bornesDesPoints', { ...c.porte.bornes }))] : []),
     ...(compteur ? [jauge('reste', t('crea.vue.aRepartir'), [compteur.reste, compteur.quota])] : []),
     ...(desc ? [ligne('texte', desc)] : []),
@@ -407,7 +407,7 @@ function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue, cat: Catal
     ...c.paliers.map((p) => jauge(`palier/${p.n}`, avecSigne(p.n), [p.pris, p.quota])),
     ...(k
       ? [jauge('reste', t('crea.vue.aRepartir'), [k.reste, k.quota]),
-          ligne('sous', t('crea.vue.testDeLaCompetence', { carac: CHAR_LABELS[c.carac], base: c.base, n: n(r.options.find((o) => o.choisie)), s: pluriel(n(r.options.find((o) => o.choisie))) })),
+          ligne('sous', t('crea.vue.testDeLaCompetence', { carac: CHAR_LABELS[c.carac], base: c.base, n: n(r.options.find((o) => o.choisie)) })),
           ligne('plafond', t('crea.vue.plafondParCompetence', { n: plafond })),
           ...(c.horsDuPlafond ? [puce('horsDuPlafond', avecSigne(c.horsDuPlafond), t('crea.vue.especeHorsDuBareme', { quota: k.quota, plafond }))] : [])]
       : []),
@@ -484,7 +484,7 @@ const nomsEnEntite = (id: string, nom: string, prefixe: string, choses: readonly
 function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, cat: Catalogue): Entite {
   const e = v.espece;
   return entite(id, v.nom, [
-    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
+    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f'), compte: e.competences }))),
     puce('fait/mouvement', t('codex.fiche.mouvement'), String(e.mouvement)),
     ...(e.reserves ? [
       puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),
@@ -596,7 +596,7 @@ function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number
     case 'entite': return r.nom;
     case 'aucuneVariante': return t('crea.vue.aucuneVariante');
     case 'methode': return t(`crea.vue.methode.${r.methode}`);
-    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), s: pluriel(r.n) }));
+    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), compte: r.n }));
     case 'talents': return enTete(t('crea.vue.talentsAcquis', { n: compteEnLettres(r.n) }));
     case 'possessions': {
       const n = compteEnLettres(r.n, 'f');

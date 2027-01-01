@@ -22,6 +22,7 @@ import {
   tracesDesLangues,
   lisereDesLangues,
   penombreDuPourtour,
+  bordDeLaCase,
 } from './solDuPlateau';
 import type { Tapis, SolDessine } from './solDuPlateau';
 import { mursRompus } from './mursRompus';
@@ -427,8 +428,6 @@ function poserLeHorsCarte(terrain: TerrainEnVue, tapisDe: (caseDuBord: number) =
 /** Le corps du nom d'un but, couché le long de son bord sud, en pixels. */
 const CORPS_DU_NOM = 17;
 
-/** Ce dont le bord d'un but se retire de celui de sa case, en cases. */
-const RETRAIT_DU_BORD = 0.05;
 /** Le diamètre du médaillon qui montre au-dessus de sa case l'objet qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
 const OBJET_A_PRENDRE = TW * 0.72;
 /** Le côté d'un lot au fond de l'eau, posé sur sa case, en pixels du plateau. */
@@ -537,8 +536,16 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
   let noms = '';
   const hachures = new Map<string, string>();
-  /** Par case d'un but, sa marque au sol : sa teinte hachurée, et son bord en retrait de la case. */
-  const buts = new Map<string, string>();
+  /** Par case d'un but ou d'une nappe, ses marques au sol : leur teinte, et leur bord en retrait de la case. */
+  const marques = new Map<string, string>();
+  const marquer = (cle: string, marque: string) => { marques.set(cle, (marques.get(cle) ?? '') + marque); };
+  for (const { cases, couleur } of terrain.nappes) {
+    const du = new Set(cases.map(([x, y]) => `${x},${y}`));
+    for (const [x, y, z] of cases) {
+      const cle = cleDeLaCase(x, y, z), bord = bordDeLaCase(du, x, y, point);
+      marquer(cle, `<g class="nappe-de-cases${couleur ? '' : ' menace'}" data-cle="${cle}"${couleur ? ` style="color:${couleur}"` : ''} pointer-events="none"><path d="${diamondPath(x, y, dims)}"/>${bord && `<path class="bord" d="${bord}"/>`}</g>`);
+    }
+  }
   const auxFonds: Debout[] = [];
   let aPrendre = '';
   for (const { cases, camp, banniere, nom, objets } of terrain.buts) {
@@ -547,17 +554,10 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     const [hachure, motif] = definition('hachure', 'pattern', ` patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="skewY(-26.57)"><rect${sien && ` class="${sien.trim()}"`} width="16" height="6" fill="${teinte}"/>`);
     hachures.set(hachure, motif);
     for (const [x, y, z] of cases) {
-      const borde = COTES_DE_CASE.map(([vx, vy]) => !du.has(`${x + vx},${y + vy}`));
-      const bord = COTES_DE_CASE.map(([dx, dy, a, b], k) => {
-        if (!borde[k]) return '';
-        const [avant, apres] = [COTES_DE_CASE[(k + 3) % 4], COTES_DE_CASE[(k + 1) % 4]];
-        const [ra, rb] = [borde[(k + 3) % 4] ? RETRAIT_DU_BORD : 0, borde[(k + 1) % 4] ? RETRAIT_DU_BORD : 0];
-        const au = ([cx, cy]: readonly [number, number], [vx, vy]: CoteDeCase, recul: number) => pt(point(x + cx - dx * RETRAIT_DU_BORD - vx * recul, y + cy - dy * RETRAIT_DU_BORD - vy * recul));
-        return `M${au(a, avant, ra)}L${au(b, apres, rb)}`;
-      }).join('');
+      const bord = bordDeLaCase(du, x, y, point);
       const losange = diamondPath(x, y, dims);
       const cle = cleDeLaCase(x, y, z);
-      buts.set(cle, `${buts.get(cle) ?? ''}<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
+      marquer(cle, `<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
     }
     for (const { icone, pos: [ox, oy, oz], auFond } of cases.length ? objets : []) {
       const objet = garanti(objetPeint(icone), icone, 'objet peint du but');
@@ -581,7 +581,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       noms += `<text class="nom-du-but${sien}" transform="matrix(1,${TH / TW},0,1,${mx},${my})" y="${CORPS_DU_NOM}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
     }
   }
-  const prendre = (cle: string): string => { const but = buts.get(cle) ?? ''; buts.delete(cle); return but; };
+  const prendre = (cle: string): string => { const siennes = marques.get(cle) ?? ''; marques.delete(cle); return siennes; };
   /** D'où se voit (m) le flanc d'un bloc en (x, y), dressé de `piedM`, vers sa voisine de (dx, dy) : de la terrasse, si elle s'y tient. */
   const basDuFlanc = (x: number, y: number, dx: number, dy: number, piedM: number) => (x + dx < w && terrasse.aNiveau.has((y + dy) * w + x + dx) ? Math.max(piedM, terrasse.hauteurM) : piedM);
   /** La découpe de ce que la terrasse laisse voir des flancs d'un bloc en (x, y), de `piedM` à `sommetM` : `null` si elle les cache tous deux, vide si aucun. */
@@ -659,7 +659,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
   const dessins: Dessins = new Map();
-  s += [...buts.values()].join('')
+  s += [...marques.values()].join('')
     + `<path class="lisere" d="M${[point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)].map(pt).join('L')}Z" fill="none" stroke="#efe2bd" stroke-opacity=".1" stroke-width="2"/>`
     + lueurs.auSol;
   const pans = new Map<string, string>();

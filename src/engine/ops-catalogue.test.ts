@@ -51,7 +51,7 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
       group: 'Combat', kind: 'flag', default: false,
     }],
     ...AUX_ARMES_DE_TEST,
-    regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': 'aa', 'combat-mort-subite': variante ? 'tous' : 'off' },
+    regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': variante ? 'aa' : 'ldb' },
     'regles.json': [CHUTE_DE_TEST],
     'etats.json': ['a-terre', 'inconscient', 'hemorragique', 'extenue', ...(ambiant ? [] : ['munition-logee'])].map(etat),
     'psychology.json': (['haine', 'animosite'] as const).map((id) => ({

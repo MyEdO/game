@@ -68,7 +68,7 @@ import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut } from '../battement';
 import { resolveManeuver } from '../combatManeuvers';
-import { bornerLaSequenceOuverte } from '../sequenceOuverte';
+import { bornerLaSequenceOuverte, etapeEnAttente } from '../sequenceOuverte';
 import { dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
 import { pushMono } from '../rollSeam';
 import { rappelerLesOrphelins } from '../retraitDuJeu';
@@ -89,7 +89,7 @@ import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, accorderLOrdreDesAppareils } from './tour';
-import { delierLeHorsDeCombat, rebondir } from './coup';
+import { delierLeHorsDeCombat, rebondir, destinDeLaTrahison } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
@@ -222,6 +222,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       }
       const sortie: Applique = [];
       if (!survivreParLeDestin(c, suspens.cause, suspens.auteur, !apresLeReport(get()) && !!inBattleId(battle, c.id), sortie, catalogue)) constaterDeces(c, suspens.cause, suspens.auteur, sortie, catalogue);
+      else sortie.push(...destinDeLaTrahison(get, suspens.auteur, c));
       journaliser(get, set, sortie, c.dead ? 'mort' : 'information', { actorId: c.id });
       touche = true;
     }
@@ -559,7 +560,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return false;
   }
   if (sortie) {
-    if (battle.combatants.some((c) => c.camp === 'groupe' && avantLeCoupEnSuspens(get(), c.id))) return true; // LDB 17 l.32 : la reprise du Critique re-juge
+    // LDB 17 l.32 : la reprise du Critique re-juge ; la clôture de la cascade aussi, une fois joués les Tests déclenchés et
+    // les étapes du coup qu'un membre du groupe tombé en vie attend, qui portent sur le combattant d'avant le report (`finalizeBattle`). #4911
+    const attendSonTest = (c: Combatant): boolean => !c.dead && isOutOfAction(c, get().catalogue) && !!etapeEnAttente(get(), (e) =>
+      (e.actorId === c.id || e.meta?.choiceTargetId === c.id) && (e.kind === 'testDeclenche' || get().critiquesSuspendus.some((x) => x.etapeId === e.id)));
+    if (battle.combatants.some((c) => c.camp === 'groupe' && (avantLeCoupEnSuspens(get(), c.id) || attendSonTest(c)))) return true;
     const issues = issuesDe({ issue: sortie });
     deciderLIssue(get, set, issues);
     finishCombatEnd(get, set, issues);

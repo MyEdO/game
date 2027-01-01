@@ -7,6 +7,7 @@ import type { EnScene, MarcheurEnScene, MarqueDeReponse, ReponseEnScene } from '
 import type { fouilleEnScene, Trouvaille } from '../../src/hote/gainsEnScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
+import { separateur } from './listes';
 import { metierDeScene, type VueDuMetier } from './metierDeScene';
 import { momentDeScene } from './momentDeScene';
 import { enLigne } from './pages';
@@ -136,6 +137,6 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
     ${libre && v.bourse ? bourseDeScene(v.bourse, d) : ''}
     ${v.fenetre && !parle ? recentes : ''}
     ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${v.choix ? `<div class="gs-de-la-semaine">${v.choix.titre ? `<h3>${esc(v.choix.titre)}</h3>` : ''}<div>${v.choix.cartes.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${v.mener ? appelDeScene({ ...v.mener, precision: v.mener.precisions.join(' · ') }) : ''}${barreDeScene(pied, d)}</div></div>` : ''}
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${[scene.etage, scene.quand].flatMap((x) => (x ? [esc(x)] : [])).join(separateur())}</p>${v.choix ? `<div class="gs-de-la-semaine">${v.choix.titre ? `<h3>${esc(v.choix.titre)}</h3>` : ''}<div>${v.choix.cartes.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${v.mener ? appelDeScene({ ...v.mener, precision: v.mener.precisions.join(' · ') }) : ''}${barreDeScene(pied, d)}</div></div>` : ''}
   </div>`;
 }

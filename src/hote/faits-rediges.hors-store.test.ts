@@ -48,6 +48,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessures.'],
   [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessures.'],
   [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: 0, verrouLeve: true }, 'Cobaye : plus rien ne retient l’État Exténué, qui peut se retirer.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 3, complete: true }, 'Cobaye porte son Avantage à 3.'],
@@ -93,11 +94,11 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 18 l.303-309 ; AA 46 l.57
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 09 l.473
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4, malus: malusEgal(-30) }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, malus: malusEgal(-20), ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'Cobaye : 1 échec à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4, malus: malusEgal(-30) }, 'Cobaye : 4 échecs à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, malus: malusEgal(-20), ivre: 'piece-tourne' }, 'Cobaye : 2 échecs à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LSS 42 l.67-71
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec(s) à l’alcool, −20 aux CT, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec à l’alcool, −20 aux CT, Dex et Int.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-de-test', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume de test.'],
   // LDB 19 l.76 ; EDOC 103 l.15

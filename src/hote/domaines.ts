@@ -17,6 +17,7 @@ import {
   type Jeu,
 } from '../noyau/index';
 import { ligne, type Ligne } from './elements';
+import { pluriel } from '../i18n';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
 /** `duGroupe` : le bien d'un héros du groupe (`biensDesHeros`). */
@@ -49,14 +50,14 @@ type GardeEnVue = ReturnType<typeof domainesEnVue>[number]['garde'];
 const POSTES: Record<GardeEnVue['postes'][number]['poste'], string> = { garnison: 'Garnison', guet: 'Guet', milice: 'Milice' };
 /** Ce que le groupe sait d'une garde qu'il ne compte pas de ses yeux. MyEdO/game#7710 */
 const gardeSue = ({ hommes, jours, notoire }: NonNullable<GardeEnVue['sue']>): string => [
-  hommes ? `environ ${hommes} ${hommes > 1 ? 'hommes' : 'homme'}, dit-on` : 'personne, dit-on',
-  ...(notoire || !jours ? [] : [`il y a ${jours} ${jours > 1 ? 'jours' : 'jour'}`]),
+  hommes ? `environ ${hommes} homme${pluriel(hommes)}, dit-on` : 'personne, dit-on',
+  ...(notoire || !jours ? [] : [`il y a ${jours} jour${pluriel(jours)}`]),
 ].join(', ');
 /** Les hommes d'un lieu, ses travaux et l'humeur de ses habitants. MyEdO/game#7672 */
 const garde = ({ sue, postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] => [
   ...(sue ? [fait('Gardé par', gardeSue(sue))] : []),
   ...postes.map(({ poste, hommes, auTravail, morts, refuse, chef }) => fait(POSTES[poste], [
-    `${hommes} ${hommes > 1 ? 'hommes' : 'homme'}`,
+    `${hommes} homme${pluriel(hommes)}`,
     ...(auTravail ? [`${auTravail} aux travaux`] : []), ...(morts ? [`${morts} à remplacer`] : []), ...(refuse ? ['refuse de servir'] : []),
     ...(chef === undefined ? [] : [chef === null ? 'sans chef' : `chef : ${chef}`]),
   ].join(', '))),
@@ -67,7 +68,7 @@ const garde = ({ sue, postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] =>
 type Palier = NonNullable<ReturnType<typeof domainesEnVue>[number]['colonie']>['paliers'][number];
 const demande = (d: Palier['demande']): string => {
   switch (d.genre) {
-    case 'structures': return `${d.min} structures${d.sortes.length > 3 ? '' : ` parmi ${d.sortes.join(', ')}`} (${d.batis} ${d.batis > 1 ? 'bâties' : 'bâtie'})`;
+    case 'structures': return `${d.min} structures${d.sortes.length > 3 ? '' : ` parmi ${d.sortes.join(', ')}`} (${d.batis} bâtie${pluriel(d.batis)})`;
     case 'mecene': return 'un mécène';
     case 'condition': return d.texte;
     default: return d.de.map(demande).join(d.genre === 'tous' ? ' et ' : ', ou ');

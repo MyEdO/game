@@ -52,7 +52,7 @@ import {
   start,
 } from './batailleRangee.testkit';
 
-beforeEach(rouvrirLeBanc);
+beforeEach(() => rouvrirLeBanc());
 /** Retient les participants de l'étape courante (`retenirLesParticipants`). */
 const retenir = (...ids: string[]) => retenirLesParticipants(banc.getState, ids);
 

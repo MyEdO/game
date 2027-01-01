@@ -259,6 +259,7 @@ describe('le Critique qui prive le navire d’une Amélioration (MDG 70 l.61, l.
     const avant = fonds();
     installerLAmelioration(banc.getState, banc.setState, 'embarcation-de-bord', 1, choisi.modele);
     expect([porte('embarcation-de-bord'), get().vessel!.criticals, avant - fonds()]).toEqual([true, [], prix]);
+    expect(get().vessel!.upgrades, 'le modèle choisi prend la place de l’embarcation perdue').toEqual([{ id: 'embarcation-de-bord', modele: { id: choisi.modele } }]);
   });
 
   it('l’Amélioration de conception revient de même, sans entrer aux Améliorations posées', () => {
@@ -346,9 +347,15 @@ describe('les Éclats sont pour tout le bord (MDG 70 l.13-17)', () => {
     expect([de?.spec, herosBlesses(HEROS).map((h) => h.id)]).toEqual([{ n: 1, sides: 4 }, touches.map((i) => HEROS[i].id)]);
   });
 
-  /** Un inscrit à une Blessure de la fin, les Éclats le mettent à terre sous la règle `combat-mort-subite` éteinte. */
+  /** Tout inscrit que le jeu héberge porte `profil` dès sa naissance. */
+  const fairePorter = (profil: Pick<Combatant, 'important' | 'meurtSubitement'>) => {
+    banc.subscribe((s) => { for (const { fiche } of s.pnjsHeberges) Object.assign(fiche, profil); });
+  };
+
+  /** Un inscrit important à une Blessure de la fin, que les Éclats mettent à terre. LDB 18 l.46 */
   const abattreUnInscrit = (lieu: Lieu) => {
-    ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 3, blessures: [1, 1, 1] }] }, composer(livreDe(CAT), { regles: { 'combat-mort-subite': 'off' } }));
+    ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 3, blessures: [1, 1, 1] }] });
+    fairePorter({ important: true });
     const id = coqueId(lieu);
     const dit = ouvrirLesCritiques(banc.getState, banc.setState, { ...(id ? { coqueId: id } : {}), file: [{ id: 'greement' }], de: 9 });
     jouerLaFile(get);
@@ -400,7 +407,8 @@ describe('les Éclats sont pour tout le bord (MDG 70 l.13-17)', () => {
   });
 
   it('un inscrit qui en meurt quitte le registre (CRB 038 l.96-98)', () => {
-    ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 2, blessures: [1] }] }, composer(livreDe(CAT), { coeur: '5e', regles: { 'combat-mort-subite-deces': true } }));
+    ouvrir('route', 'cogue', { crew: [{ role: 'mousse', count: 2, blessures: [1] }] }, composer(livreDe(CAT), { coeur: '5e', regles: {} }));
+    fairePorter({ meurtSubitement: true });
     vergue('route', 1);
     expect(get().vessel!.crew).toEqual([{ role: 'mousse', count: 1, blessures: [expect.any(Number)] }]);
     expect(faitsDe(journal()).filter((f) => f.genre === 'equipage')).toEqual([expect.objectContaining({ raison: 'mort', valeur: -1 })]);

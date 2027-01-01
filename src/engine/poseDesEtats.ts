@@ -12,7 +12,7 @@ import { Combatant, ActiveEffect, ConditionInstance, effectRef, type ConditionId
 import { evalCondition } from './conditionsDuFlux';
 import { conditionLockCtx } from './actorView';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, entreeDeFait } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -70,6 +70,7 @@ import {
   type PoseDEtat,
 } from './pionsDEtat';
 import { COND } from './etatsNommes';
+import { acteQuiLeve, actLifts, cedeA, etatsMisDeCote } from './verrousDEtat';
 
 /** Ce que dit une pose au-delà de son État et de son compte. */
 export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait; malgreLImmunite?: true };
@@ -265,7 +266,10 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 49 l.109
   const type = entreeDe('etats', inst.id, cat);
-  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
+  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) {
+    const [commun, ...autres] = new Set(inst.pionsLies.map((p) => p.unlockBy));
+    return commun && !autres.length ? { motif: 'verrouParActe', acte: commun } : { motif: 'etatVerrouille' };
+  }
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
   if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return { motif: 'etatVerrouille' };
@@ -286,39 +290,22 @@ export function soinDeDetermination(c: Combatant, conditionId: string, cat: Cata
   return cappedHealAmount(c, entreeDe('etats', conditionId, cat)?.resolveHeals ?? 0, cat);
 }
 
-/** L'acte de soin qui lève `inst` : son verrou d'acte, ou l'Aide médicale qui finit un État de rencontre. LDB 18 l.53 */
-const acteQuiLeve = (inst: ConditionInstance): import('./types').ConditionUnlock | undefined =>
-  inst.unlockBy ?? (inst.finDeRencontre ? 'medicalAid' : undefined);
-
-/** Un acte `act` LÈVE-t-il un verrou d'État `unlockBy` (LDB 18) ? Le soin magique compte AUSSI comme Aide
- *  Médicale (LDB 18 l.309) → `magic` lève `medicalAid` ET `magic` ; sinon l'acte ne lève que son homonyme
- *  (Aide Médicale ne lève pas un verrou de Chirurgie ; la Chirurgie ne lève pas un verrou magique). */
-function actLifts(unlockBy: import('./types').ConditionUnlock, act: import('./types').ConditionUnlock): boolean {
-  return unlockBy === act || (act === 'magic' && unlockBy === 'medicalAid');
-}
-
-/** `c` porte-t-il un État dont l'acte `act` lève le verrou (`releaseConditionLocks` en retirerait un) ? */
-export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionUnlock): boolean {
-  return [...c.conditions, ...etatsMisDeCote(c)].some((inst) => { const acte = acteQuiLeve(inst); return (acte != null && actLifts(acte, act)) || inst.pionsLies?.some((p) => p.unlockBy && actLifts(p.unlockBy, act)); });
-}
-
-/** Les instances d'État que les effets actifs de `c` ont mises de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
-const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?? []).flatMap((e) => (e.etatMisDeCote ? [e.etatMisDeCote] : []));
-
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne), et lève le même verrou d'une instance mise de
  *  côté (`etatsMisDeCote`). SOURCE UNIQUE appelée à chaque point de soin (`receiveMedicalAid`/soin magique →
- *  medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. CRB 042 l.137 */
+ *  medicalAid/magic ; fin de Chirurgie → surgery). `parSonTest` : l'acte est le Test réussi qui vise ces verrous (`cedeA`). Pur ;
+ *  renvoie le journal. CRB 042 l.137 */
 export function releaseConditionLocks(
-  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), critiqueId?: string | null,
+  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(), { critiqueId, parSonTest = false }: { critiqueId?: string | null; parSonTest?: boolean } = {},
 ): Applique {
   const sortie: Applique = [];
   // Sans plaie sélectionnée, une seule chirurgie vise le premier critique encore verrouillé.
   const choisi = critiqueId !== undefined ? critiqueId : (act === 'surgery'
     ? c.conditions.flatMap((inst) => inst.pionsLies ?? []).find((p) => p.unlockBy === act && p.critiqueId)?.critiqueId : undefined);
+  const cede = (p: PionLie): boolean => !!p.unlockBy && actLifts(p.unlockBy, act) && cedeA(p.difficulty, parSonTest) && (choisi === undefined || p.critiqueId === choisi);
   for (const inst of [...inscriptible(c).conditions]) {
     // « cannot be removed until » débloque (l.115), « only ... through » retire le seul pion visé (l.170+172).
-    const vises = inst.pionsLies?.filter((p) => p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi));
+    const vises = inst.pionsLies?.filter(cede);
     if (vises?.length) {
       const retraits = new Set(vises.filter((p) => !p.deverrouillerSeulement));
       for (const p of vises) delete p.unlockBy;
@@ -337,7 +324,7 @@ export function releaseConditionLocks(
     sortie.push(...consequences);
   }
   for (const inst of etatsMisDeCote(c)) {
-    for (const p of inst.pionsLies ?? []) if (p.unlockBy && actLifts(p.unlockBy, act) && (choisi === undefined || p.critiqueId === choisi)) delete p.unlockBy;
+    for (const p of inst.pionsLies ?? []) if (cede(p)) delete p.unlockBy;
     const acte = acteQuiLeve(inst);
     if (acte == null || !actLifts(acte, act)) continue;
     delete inst.unlockBy;
@@ -725,14 +712,8 @@ export function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat:
 /** LDB 18 l.42-46 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isInanimate(c)) return false;
-  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
-  const mode = regle('combat-mort-subite', cat);
-  if (mode === 'off') return false;
-  const { regime } = regimeDesBlessures(cat);
-  // AA 45 l.45 écarte le porteur des figurants. CRB 038 l.98 l'exclut même en mode « tous ».
-  const protegeParTalent = regime === 'crb' || (regime === 'aa' && mode === 'figurants');
-  if (protegeParTalent && featureLevel(c, 'exclutMortSubite', cat) > 0) return false;
-  return mode === 'tous' || regime === 'aa' || !c.important; // LDB 18 l.46
+  if (estUnHeros(c) ? c.important !== false : c.important || campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 45 l.45 ; MyEdO/game#5979
+  return regimeDesBlessures(cat).regime === 'ldb' || featureLevel(c, 'exclutMortSubite', cat) === 0; // AA 45 l.45 ; CRB 038 l.98
 }
 
 /** Mort subite qui met hors de combat à 0 Blessure, sans Inconscient : `aa` seulement (AA 45 l.43). En

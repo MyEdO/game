@@ -79,7 +79,6 @@ import type { firedAttackBlock } from './environnement';
 import { attaqueEnCours } from './attaqueEnCours';
 import { COND } from '../../engine/etatsNommes';
 import { armeTenueDe } from '../../engine/items/lots';
-import { isUnarmed } from '../../engine/items/arme';
 
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 
@@ -332,7 +331,7 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
 /** Les armes que `c` peut choisir pour le coup `pa` : celles du Tir rapide (`armesDuTirRapide`), sinon toutes celles qu'il
  *  tient. LDB 11 l.103 ; CRB 021 l.254 */
 export const armesDuCoup = (c: Combatant, pa: Pick<AttaqueEnCours, 'interrupt'>, cat: Catalogue): Weapon[] =>
-  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !isUnarmed(w) && !!w.uid);
+  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !!w.uid);
 
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
  *  LDB 10 l.763-769 ; LDB 14 l.136 ; CRB 036 l.209 */

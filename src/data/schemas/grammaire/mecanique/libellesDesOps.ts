@@ -351,6 +351,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   convalescenceAbregee: 'Raccourcir la convalescence d’une lésion',
   guerisonDuJour: 'Guérison de la journée',
   aideMedicale: 'Aide Médicale',
+  toilette: 'Toilette',
   nourrir: 'Nourrir',
   blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',

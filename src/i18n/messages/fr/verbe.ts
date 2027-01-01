@@ -96,6 +96,7 @@ export const verbe = {
   'verbe.creation.valider': 'Engager',
   'verbe.creation.fermer': 'Abandonner la création',
   'verbe.debutDuRound.promouvoir': 'Agir en premier',
+  'verbe.debutDuRound.agirApres': 'Agir après',
   'verbe.debutDuRound.viser': 'Préempter',
   'verbe.repos.couchage': 'Logement',
   'verbe.repos.pitance': 'Nourriture',

@@ -268,9 +268,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
   while (tenu.kind === 'si' && !tiragesDuFlow(tenu.condition).definitions.size) tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
   const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label: titre, ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
-  /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
+  /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence, et celle qu'il combine ? LDB 09 l.30 ; CRB 020 l.17 */
   const saitTenter = (heros: Combatant, test: FlowTest, cc: ConditionCtx): boolean =>
-    voiesDuTestDeFlux(test, cc.monde?.savoirs() ?? []).some((v) => !v.skill || possesses(heros, v.skill, get().catalogue));
+    voiesDuTestDeFlux(test, cc.monde?.savoirs() ?? []).some((v) => !v.skill || possesses(heros, v.skill, get().catalogue)) && (!test.combined?.skill || possesses(heros, test.combined.skill, get().catalogue));
   /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
   const groupeDuFlow = () => makeEffectEnv(get, set, issue, label, porteur).targets('groupe');
   return executerFlow<Effect, SignalDeSuite>(lie.flow, {
@@ -323,7 +323,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
         return { kind: 'sequence', etapes: [node.echec, after] };
       }
       const teneurs = porteurEnJeu ? [porteurEnJeu] : (nomme ? [nomme] : porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
-      const dispense = dispenseDuFlow(get(), teneurs, node.test, cc);
+      const dispense = node.test.combined ? undefined : dispenseDuFlow(get(), teneurs, node.test, cc);
       if (dispense) {
         get().ecrireAuJournal([dispense]);
         return { kind: 'sequence', etapes: [node.reussite, after] };

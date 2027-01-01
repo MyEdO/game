@@ -340,14 +340,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
 
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
     expect(dit({ op: 'ignoreStatePenalties', count: 1 })).toBe('ignore les pénalités de son pire État');
-    expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses 2 pires États');
+    expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses pires États, 2 au plus');
     expect(dit({ op: 'maxWeaponHands', hands: 2 })).toBe('ne peut manier que des armes à 2 mains');
     expect(dit({ op: 'corruptionExposure', easeSteps: 1 })).toBe('est abrité : toute Influence corruptrice est réduite de 1 cran');
   });
 
   it('chaque op nomme ce qu’elle vise et dit son verbe', () => {
     expect(dit({ op: 'corruptionExposure', easeSteps: 2 })).toBe('est abrité : toute Influence corruptrice est réduite de 2 crans');
-    expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
+    expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit suspendre ses Talents Béni, Invocation pendant 3 jours');
     expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeM: 4, affects: 'maitre', passive: [{ op: 'testMod', amount: 10 }] }))

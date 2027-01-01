@@ -27,7 +27,9 @@ export type RaisonDuRetrait =
   /** VDM 45 l.25 ; VDM 57 l.148-154 */
   | 'horsDuMonde'
   /** EER 014 l.109 */
-  | 'perche';
+  | 'perche'
+  /** MSRC 39 l.57 */
+  | 'parDessusBord';
 
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
 export type RaisonDeLEntree =

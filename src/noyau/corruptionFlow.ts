@@ -99,7 +99,7 @@ import { worldStep } from './etapesSansTest';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { hashSeed } from '../engine/dice';
 import { mutationsDuPlan } from '../engine/gages';
@@ -197,7 +197,7 @@ export function etapeDExposition(c: Combatant, due: ExpositionDue, nature: Natur
     difficulty: test.difficulty,
     ligne: { test: { skill: test.skill }, combat: { kind: 'test' } },
     label: stepPrecision(t('step.expoCorruption'), dataLabel(degre)), meta: { niveau, ...(Object.keys(corruption).length ? { corruption } : {}) },
-    stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec, s: pluriel(gainEchec) } }, cat),
+    stake: combatStakeRef('exposition-a-la-corruption', { values: { gainEchec } }, cat),
     menace: 'corruption', ...(domaine === undefined ? {} : { domaine }),
   }, cat);
 }
@@ -361,10 +361,12 @@ export function payerLePacte(get: Get, set: Set, hero: Combatant, faveur: Faveur
 }
 
 /** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
- *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+ *  journal, ou un par point pris sur ceux que l'effet accordait (`FaitDeReserve.corrupteurs`). Appelée après chaque dépense.
+ *  CRB 070 l.203 ; LDB 46 l.75 */
 export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
-  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
-  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0) return;
+  const points = effetsAgissants(hero).some((e) => e.fortuneCorruptrice && e.grantedFortune === undefined) ? -depense.valeur : depense.corrupteurs;
+  if (points) journaliser(get, set, gainCorruption(get, set, hero, points), 'information', { actorId: hero.id });
 }
 
 /** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur

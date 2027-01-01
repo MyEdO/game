@@ -42,6 +42,7 @@ import { mesureDesFiches } from '../../engine/fichesFigees';
 import { attaqueDuTest, type PorteeDuCoup } from '../../engine/attaqueSansOpposition';
 import { psychDRAdjust } from '../../engine/psych/drDuCoup';
 import { traitsAgissants } from '../../engine/suspension';
+import { tailleCourante } from '../../engine/size';
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
 export const AVG_DR = 1;
@@ -166,7 +167,7 @@ export function blessuresDUneTouche(attacker: Combatant, target: Combatant, weap
   const totalDamage = finite(effectiveWeaponDamage(weapon, { bf: Number.isFinite(bf) ? bf : 0, passif }, cat) + dmgDR + deLArme
     + talentDamageBonus(attacker, weapon, circonstancesDe(attacker, target, solde, weapon), cat), NaN);
   if (!Number.isFinite(totalDamage)) return NaN;
-  const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: attacker.size, gratuite }, cat);
+  const taille = partDeTailleDuCoup(attacker, target, weapon, { sb: Number.isFinite(bf) ? bf : 0, size: tailleCourante(attacker), gratuite }, cat);
   return safeWounds(weapon, target, totalDamage * taille.multiplicateur + taille.ajout, attacker, cat);
 }
 

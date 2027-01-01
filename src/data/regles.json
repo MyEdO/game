@@ -350,6 +350,56 @@
     ]
   },
   {
+    "id": "points-d-armure",
+    "type": "regles",
+    "label": "Points d’Armure",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "4-appliquer-les-degats",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "213af7301b440d1d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 159,
+      "note": "LDB 13 l.159"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "4-apply-damage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "73639b54a262dad3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 164,
+          "note": "CRB 036 l.46"
+        }
+      }
+    ]
+  },
+  {
     "id": "viser",
     "type": "regles",
     "label": "Viser",
@@ -1377,6 +1427,23 @@
           "page": 169,
           "note": "CRB 037 l.33"
         },
+        "tests": [
+          {
+            "id": "un-groupe",
+            "label": "Intimider un groupe",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 169,
+              "note": "CRB 037 l.35"
+            },
+            "test": {
+              "skill": {
+                "id": "intimidation"
+              },
+              "difficulty": "difficile"
+            }
+          }
+        ],
         "peurInfligee": {
           "indice": 1,
           "parDRApresLePremier": 1
@@ -4860,7 +4927,8 @@
           "skill": {
             "id": "charme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "plaidoirie"
         }
       },
       {
@@ -4959,7 +5027,7 @@
             "id": "charme"
           },
           "difficulty": "accessible",
-          "contexte": "foule",
+          "contexte": "plaidoirieEnPublic",
           "opposed": {
             "attacker": "force-mentale",
             "defenderMustWin": true
@@ -4988,7 +5056,7 @@
                 "id": "charme"
               },
               "difficulty": "accessible",
-              "contexte": "foule",
+              "contexte": "plaidoirieEnPublic",
               "opposed": {
                 "attacker": "force-mentale",
                 "attackerSkill": {
@@ -5651,6 +5719,32 @@
         "value": 20,
         "famille": "circonstance"
       }
+    ],
+    "tests": [
+      {
+        "id": "reparer-un-critique",
+        "label": "Réparer une Blessure Critique du navire",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 134,
+          "note": "MDG 80 l.43"
+        },
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "charpentier"
+          },
+          "difficulty": "difficile",
+          "ou": [
+            {
+              "skill": {
+                "id": "metier",
+                "spec": "constructeur-de-navires"
+              }
+            }
+          ]
+        }
+      }
     ]
   },
   {
@@ -5768,6 +5862,21 @@
           },
           "difficulty": "intermediaire"
         }
+      },
+      {
+        "id": "recuperer",
+        "label": "Récupération",
+        "source": {
+          "book": "livre-de-base",
+          "page": 181,
+          "note": "LDB 18 l.294"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        }
       }
     ],
     "variants": [
@@ -5799,7 +5908,100 @@
         "momentDeLaRecuperation": "finDuJour",
         "soinDesAnimauxParSoinAuxAnimaux": true,
         "maladresseDuSoin": true,
-        "plaiesOuvertes": true
+        "plaiesOuvertes": true,
+        "tests": [
+          {
+            "id": "aide-medicale",
+            "label": "Aide Médicale",
+            "source": {
+              "book": "livre-de-base",
+              "page": 181,
+              "note": "LDB 18 l.304-310"
+            },
+            "maison": "LDB 18 l.304-310 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+            "test": {
+              "skill": {
+                "id": "guerison"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "recuperer",
+            "label": "Récupération",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 170,
+              "note": "CRB 038 l.13"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "traiter-l-infection",
+            "label": "Traiter l’infection d’une plaie",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 171,
+              "note": "CRB 038 l.31"
+            },
+            "test": {
+              "skill": {
+                "id": "guerison"
+              },
+              "difficulty": "complexe"
+            }
+          },
+          {
+            "id": "plaie-ouverte",
+            "label": "Plaie laissée ouverte",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 171,
+              "note": "CRB 038 l.31"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "infection",
+            "label": "Infection d’une plaie",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 182,
+              "note": "CRB 039 l.173"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "tresFacile"
+            }
+          },
+          {
+            "id": "infection-purulente",
+            "label": "Infection d’une blessure purulente",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 182,
+              "note": "CRB 039 l.173"
+            },
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "facile"
+            }
+          }
+        ]
       }
     ]
   },
@@ -5943,7 +6145,39 @@
       "book": "livre-de-base",
       "page": 191,
       "note": "LDB 21 l.93-95"
-    }
+    },
+    "tests": [
+      {
+        "id": "cauchemars",
+        "label": "Nuit de cauchemars",
+        "source": {
+          "book": "livre-de-base",
+          "page": 191,
+          "note": "LDB 21 l.95"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "ambition-aneantie",
+        "label": "Ambition anéantie",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 92,
+          "note": "ADE II 33 l.7"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
   },
   {
     "id": "temps-de-voyage",
@@ -9065,6 +9299,57 @@
       "book": "livre-de-base",
       "page": 174,
       "note": "LDB 18 l.53"
+    },
+    "tests": [
+      {
+        "id": "chirurgie",
+        "label": "Chirurgie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 134,
+          "note": "LDB 10 l.182"
+        },
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "reeducation",
+        "label": "Remise en place d’un membre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 176,
+          "note": "LDB 18 l.120, l.179"
+        },
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "infection-apres-chirurgie",
+        "label": "Infection après la Chirurgie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 134,
+          "note": "LDB 10 l.182"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "mainEnsanglantee": {
+      "characteristic": "dexterite",
+      "difficulty": "accessible"
     },
     "variants": [
       {
@@ -17589,5 +17874,169 @@
       }
     },
     "maison": "AA 77 l.39 dit les heures d’un Test réussi, et tait celles d’un échec : le travail manqué prend le même temps, sans rendre de Blessure."
+  },
+  {
+    "id": "ignorer-la-peur",
+    "type": "regles",
+    "label": "Ignorer la peur d’un ennemi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sans-peur-ennemi",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fd153e7819f6dbb1"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 145,
+      "note": "LDB 10 l.1047"
+    },
+    "tests": [
+      {
+        "id": "ignorer",
+        "label": "Sans peur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1047"
+        },
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
+    "id": "reperer-les-vents",
+    "type": "regles",
+    "label": "Vents tourbillonnants",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-vents-tourbillonnants",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0510b8bb6b59f0ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 46 l.182-184"
+    },
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer la force des Vents",
+        "source": {
+          "book": "livre-de-base",
+          "page": 238,
+          "note": "LDB 46 l.184"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "facile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "double-journee",
+    "type": "regles",
+    "label": "Une Activité en route et une au camp",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "116",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "travel-endeavours-and-camp-endeavours",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "87b243082210ba6b"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 116 l.7"
+    },
+    "tests": [
+      {
+        "id": "tenir",
+        "label": "Tenir la double journée",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 122,
+          "note": "DSLF 116 l.7"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "difficile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "prevenir-le-scorbut",
+    "type": "regles",
+    "label": "Prévenir le scorbut",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "scorbut",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "46b93ca111dccbdc"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 75 l.29"
+    },
+    "tests": [
+      {
+        "id": "a-la-soupe-de-chou",
+        "label": "À la soupe de chou fermenté",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "MDG 75 l.29"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "facile"
+        }
+      }
+    ]
   }
 ]

@@ -71,7 +71,7 @@ import {
   type Catalogue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
-import { t } from '../../src/i18n';
+import { pluriel, t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
@@ -540,7 +540,7 @@ export function rendreLesOffresDeLEcran(etat: EtatPourLaProjection, { interlude 
   const groupe = (tete: string, offres: readonly { id: string; libelle: string; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }[]): string[] => {
     const vues = offres.filter((o) => (voulue ? o.id === voulue : toutes || o.refus === null));
     const tues = voulue ? 0 : offres.length - vues.length;
-    return [`${tete}${tues ? ` · ${tues} fermée(s) (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
+    return [`${tete}${tues ? ` · ${tues} fermée${pluriel(tues)} (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
       id, libelle, ...(e?.montantAuSolde === undefined ? [] : [`au solde ${montant(e.montantAuSolde)}`]), ...(e?.gages === undefined ? [] : [`gages ${montant(e.gages)} par semaine`]),
       ...(e?.recit ? [e.recit] : []), ...(refus ? [`fermée : ${humanizeRefus(refus, catalogueDu(etat))}`] : []),
     ].join(' · ')}`)];
@@ -654,7 +654,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
-      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
+      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité${pluriel(entites.length)}`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
       : ['aucune scène'];
     tete.push(...presences);
     const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);

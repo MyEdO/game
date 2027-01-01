@@ -532,10 +532,14 @@ export type FormesDeFlow = z.output<ReturnType<
   typeof branchesDeFlow<typeof FEUILLE_DE_FLOW, typeof TEST_DE_FLOW, typeof COUT_DU_FLOW, typeof CONDITION_DU_FLOW, LienRecursif>
 >>;
 
-/** Les nœuds que tout Flow admet, hors de ceux qu'un régime réserve et du décideur d'un choix. #7491 */
-export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix' }> | Omit<Extract<FormesDeFlow, { kind: 'choix' }>, 'par'>;
+/** Les nœuds que tout Flow de scène admet, hors de ceux qu'un régime réserve et du décideur d'un choix. #7491 */
+export type NoeudsDeScene = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix' }> | Omit<Extract<FormesDeFlow, { kind: 'choix' }>, 'par'>;
+/** `N` sans les branches partielles d'un Test combiné, que seul admet un Flow de scène. LDB 12 l.206 */
+type SansCombine<N> = N extends { kind: 'test' } ? Omit<N, 'premiereSeule' | 'secondeSeule'> : N;
+/** Les nœuds que tout Flow admet. */
+export type NoeudsCommuns = SansCombine<NoeudsDeScene>;
 /** Les nœuds qu'admettent les régimes `R`. */
-export type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? Exclude<FormesDeFlow, { kind: NoeudReserve }> : NoeudsCommuns)
+export type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? SansCombine<Exclude<FormesDeFlow, { kind: NoeudReserve }>> : NoeudsCommuns)
   | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
   | (R extends { [QUANTITES]: 'admis' } ? Extract<FormesDeFlow, { kind: 'quantite' }> : never)
   | (R extends { [REPETITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repeter' }> : never)
@@ -558,7 +562,7 @@ export type ArbreDeFlow<E, T, C, D = Condition, N extends FormesDeFlow = FormesD
 
 /** Construit un Flow dont les branches récursives composent les mêmes schémas ; `reserves`, ce que son régime lui ouvre. Sa
  *  racine prouve le placement de la cible « participants » (`participantsHorsDeLeurTest`). #4834 */
-export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
+export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsDeScene>(
   feuille: z.ZodType<E>,
   condition: z.ZodType<D>,
   cout: z.ZodType<C>,

@@ -55,7 +55,7 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     const lus = (page: ParentNode, ou: string) => [...page.querySelectorAll<HTMLElement>(`${ou} .gs-mesure`)].map((e) => [e.querySelector('em')!.textContent, e.classList.contains('passee'), e.querySelector('small')?.textContent ?? null, e.dataset.bulle ?? null]);
     const page = lire({ membres });
     expect(lus(page, '.gs-rang')).toEqual([['14 / 9', true, null, '−1 en Mouvement'], ['3 / 9', false, null, LEGER.bulle]]);
-    expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux portent trop', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
+    expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux surchargés', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
     expect(lus(page, '.gs-panneau'), 'et au panneau de qui est choisi').toEqual([['14 / 9', true, '−1 en Mouvement', '−1 en Mouvement']]);
     const troupe = lire({ membres, troupe: 'Skaven' });
     expect([lus(troupe, '.gs-panneau').length, [...troupe.querySelectorAll('.gs-panneau .gs-ligne:has(.mal) > b')].map((e) => e.textContent)]).toEqual([1, ['s2', 's4']]);

@@ -72,10 +72,20 @@ const LANCEUR_AU_CHOIX = [
   { id: 'tous', affects: undefined },
 ] satisfies readonly { id: 'sansLanceur' | 'tous'; affects: Condition | undefined }[];
 
-/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`). */
+/** HEPG 36 l.61 */
+const UNE_OU_ZONE = [
+  { id: 'zone', affects: undefined },
+  { id: 'une', affects: undefined, auCentre: true },
+] satisfies readonly { id: 'zone' | 'une'; affects: undefined; auCentre?: true }[];
+
+const CHOIX_DE_CIBLES: Record<NonNullable<Extract<SpellData['target'], { kind: 'area' }>['choixDeCibles']>, readonly { id: 'allies' | 'ennemis' | 'sansLanceur' | 'tous' | 'zone' | 'une'; affects: Condition | undefined; auCentre?: true }[]> = {
+  camp: CAMPS_AU_CHOIX, lanceur: LANCEUR_AU_CHOIX, uneOuZone: UNE_OU_ZONE,
+};
+
+/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`) ; `auCentre` : celui seul qui se tient sur la case visée. */
 export function choixDeCiblesDuSort(cible: SpellData['target']) {
   if (cible?.kind !== 'area' || !cible.choixDeCibles) return [];
-  return (cible.choixDeCibles === 'camp' ? CAMPS_AU_CHOIX : LANCEUR_AU_CHOIX).map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
+  return CHOIX_DE_CIBLES[cible.choixDeCibles].map(({ id, ...choix }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), ...choix }));
 }
 
 /** Options désignables de l'incantation en combat. */

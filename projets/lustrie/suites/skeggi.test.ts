@@ -381,7 +381,7 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const faction = entreeDe('factions', 'bande-du-sterk', cat)!.label;
       const effet = OFFRE.flow.kind === 'effet' && OFFRE.flow.effet.type === 'setObjective' ? OFFRE.flow.effet : null;
       expect(page.textContent, 'son récit').toContain(effet!.desc);
-      for (const texte of [faction, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.textContent).toContain(texte);
+      for (const texte of [faction, t('op.frag.jours', { n: 64 }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.textContent).toContain(texte);
       const prendre = page.querySelector<HTMLElement>('[data-jeu]')!;
       expect(prendre.textContent).toBe(t('lieu.prendre'));
       x.partie.envoyer(JSON.parse(prendre.dataset.jeu!) as never);
@@ -395,7 +395,7 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       expect(carnet.querySelector('[data-cle="rail"] [data-id="objectif/chasse-au-butin"] b')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
       expect(carnet.querySelector('.gs-panneau:last-of-type')?.textContent, 'son récit sur la page').toContain(pris.texte);
       const contrat = carnet.querySelector('.gs-panneau:last-of-type')?.textContent;
-      for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
+      for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64 }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
     } finally {
       x.partie.fermer();
     }

@@ -9,7 +9,9 @@ import { dessinsSansPartie, installerLaPage, racineDeLaPage, VIE_DE_LA_PAGE } fr
 /** Monte le Compendium sous `racine`, son atelier ouvert sur `depot` ; `null` : la consultation seule. */
 export function monterLeCompendium(racine: HTMLElement, depot: Depot | null, vie = VIE_DE_LA_PAGE): void {
   const page = monterLaGestion(racine, dessinsSansPartie(), vie, installerLaPage('empire', vie));
-  page.brancher(compendiumAuDepot(depot, (zones) => page.afficher({ type: 'compendium', refus: null, zones })));
+  const { jouer, saisieOuverte } = compendiumAuDepot(depot, (zones) => page.afficher({ type: 'compendium', refus: null, zones }));
+  page.brancher(jouer);
+  addEventListener('beforeunload', (ev) => { if (saisieOuverte()) ev.preventDefault(); });
 }
 
 /** Le dépôt que sert le poste de la page, où l'atelier écrit la base, ou le livre du projet de dossier `projet`. */

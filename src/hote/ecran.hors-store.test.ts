@@ -340,7 +340,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
       const etat: Jeu = { ...partie.etat(), battle: { ...partie.etat().battle!, pertes: { groupe: [{ heroId: a.id, pertes: [{ genre: 'mort' }] }] } }, pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], destinataires: {} } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
       expect(zones['fenetre.corps'], 'la suite du titre, les pertes, puis les vaincus').toMatchObject([
-        { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: '5/– répartis entre les bourses' },
+        { id: 'suite/0', texte: '45 PX pour 1 membre' }, { id: 'suite/1', texte: '30 PX pour 1 membre' }, { id: 'suite/2', texte: 'Réparti entre les bourses : 5/–' },
         { id: `perte/${a.id}`, nom: nomDe(a), elements: [{ id: 'mort/0', texte: t('ecran.issue.mort') }] },
         { id: 'vaincu/0', texte: 'Gobelin ×2' }, { id: 'vaincu/1', texte: 'Chef' },
       ]);
@@ -668,7 +668,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.stringContaining('12 milles'), [
-      [expect.stringContaining('ouest (cap est)'), 'neutre'],
+      [expect.stringContaining('ouest (cap est, vent arrière)'), 'neutre'],
       [t('recap.mer.cause.affale.face', { derive: 7 }), 'neutre'], [t('recap.mer.panne', { minutes: 40, perdus: 3 }), 'alerte'],
       [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
@@ -712,7 +712,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
   it('arrêt : ce qui reste, arrondi, et la surcharge', () => {
     expect(recit({ ...base, status: 'stalled', km: 30, kmDone: 12.5, days: [] })).toEqual([
       ['recit/issue', "Le convoi s'arrête", 'alerte'],
-      ['recit/route', 'Parti d’Altdorf pour Bourg B · 30 km, à pied · 18 km restants', 'neutre'],
+      ['recit/route', 'Parti d’Altdorf pour Bourg B · 30 km, à pied · encore 18 km', 'neutre'],
       ['recit/suite', 'Le groupe est trop chargé pour avancer — allégez les sacs, puis reprenez depuis la carte.', 'neutre'],
     ]);
   });
@@ -721,7 +721,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const then = { kind: 'ambush', scene: 'bourg', encounter: 'enc', noSurprise: true } as const;
     expect(recit({ ...base, status: 'interrupted', km: 24, kmDone: 11.7, days: [jour], then })).toEqual([
       ['recit/issue', 'Embuscade en chemin !', 'echec'],
-      ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · 12 km restants', 'neutre'],
+      ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · encore 12 km', 'neutre'],
       ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Impossible de poursuivre : il faut faire face. Le voyage pourra reprendre ensuite depuis la carte.', 'neutre'],
     ]);

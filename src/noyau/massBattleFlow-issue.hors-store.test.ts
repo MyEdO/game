@@ -41,8 +41,9 @@ import {
   rouvrirLeBanc,
   start,
 } from './batailleRangee.testkit';
+import { isPsychImmune } from '../engine/psychology';
 
-beforeEach(rouvrirLeBanc);
+beforeEach(() => rouvrirLeBanc());
 
 /** L'élément `id` du corps de la fenêtre que l'hôte dessine. */
 const dessine = (id: string) => {
@@ -169,7 +170,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
     expect(ally.wounds.current).toBe(50);
     expect(ally.wounds.max).toBe(50);
     expect(ally.inert).toBe(true);
-    expect(ally.psychImmune).toBe(true);
+    expect(isPsychImmune(ally)).toBe(true);
   });
 
   it('un gain de Scène est plafonné NATURELLEMENT à la Puissance de départ (ADE II 29 l.26)', () => {

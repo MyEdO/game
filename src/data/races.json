@@ -10521,6 +10521,30 @@
         "maison": "La langue que le livre dit classique est celle des Anciens : elle garde l’id de Classique. Les autres langues que nomme une Carrière restent à apprendre comme une langue étrangère. Lecture révisable (#8116).",
         "lignes": [
           {
+            "niveaux": [
+              "chevalier-panthere-1",
+              "flagellant-2",
+              "flagellant-5e-2",
+              "hors-la-loi-4",
+              "patrouilleur-routier-4",
+              "patrouilleur-routier-5e-4"
+            ],
+            "skills": [
+              {
+                "de": {
+                  "id": "savoir",
+                  "spec": "empire"
+                },
+                "par": {
+                  "id": "savoir",
+                  "choix": {
+                    "groupe": "region"
+                  }
+                }
+              }
+            ]
+          },
+          {
             "specialisations": [
               {
                 "de": [
@@ -10608,18 +10632,6 @@
                 "par": {
                   "id": "savoir",
                   "spec": "anciens"
-                }
-              },
-              {
-                "de": [
-                  {
-                    "id": "savoir",
-                    "spec": "empire"
-                  }
-                ],
-                "par": {
-                  "id": "savoir",
-                  "spec": "region"
                 }
               },
               {

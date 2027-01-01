@@ -7,8 +7,8 @@ import { estGraphieDeChapitre } from '../../source/decoupe/chapitre';
 import { fragmentBlocsSchema } from './source';
 
 /**
- * FRAGMENT DE CELLULE : une case de table, adressée par clé de LIGNE × en-tête de COLONNE — jamais
- * par indices, qu'une ré-extraction déplacerait. `row`/`col` sont des CHAÎNES : la clé de ligne d'une
+ * FRAGMENT DE CELLULE : une case de table, adressée par clé de LIGNE × nom de COLONNE (`colonnesDe`, `decoupe.ts`), jamais
+ * par le rang d'une colonne à en-tête, qu'une ré-extraction déplacerait. `row`/`col` sont des CHAÎNES : la clé de ligne d'une
  * table de d100 (`01-10`) n'est pas un nombre. `table` : `TableDeSection.cle` (`tables-de-section.ts`).
  */
 export const fragmentCelluleSchema = nommerChamps(z.strictObject({
@@ -19,7 +19,7 @@ export const fragmentCelluleSchema = nommerChamps(z.strictObject({
   col: z.string().min(1),
   table: z.string().regex(/#\d+$/).optional(),
   sum: z.string().regex(/^[0-9a-f]{16}$/),
-}), { kind: { label: "type" }, sec: { label: "section", texte: { regime: 'technique', usage: 'ancre de la section du livre' } }, secOcc: { label: "occurrence de section" }, row: { label: "ligne", texte: { regime: 'technique', usage: 'clé de ligne de la table' } }, col: { label: "colonne", texte: { regime: 'technique', usage: 'en-tête de colonne de la table' } }, table: { label: "table", texte: { regime: 'technique', usage: 'clé de la table dans sa section' } }, sum: { label: "empreinte", texte: { regime: 'technique', usage: 'empreinte du texte adressé' } } }, { label: 'Cellule de table' });
+}), { kind: { label: "type" }, sec: { label: "section", texte: { regime: 'technique', usage: 'ancre de la section du livre' } }, secOcc: { label: "occurrence de section" }, row: { label: "ligne", texte: { regime: 'technique', usage: 'clé de ligne de la table' } }, col: { label: "colonne", texte: { regime: 'technique', usage: 'en-tête de colonne de la table, son rang (#2) sans en-tête imprimé' } }, table: { label: "table", texte: { regime: 'technique', usage: 'clé de la table dans sa section' } }, sum: { label: "empreinte", texte: { regime: 'technique', usage: 'empreinte du texte adressé' } } }, { label: 'Cellule de table' });
 
 /**
  * Nombre de fragments qu'une adresse doit porter pour ADRESSER quelque chose. En dessous, il n'y a

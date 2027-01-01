@@ -323,7 +323,7 @@ const V8C4: Site[] = [
   {
     site: 'spellRangeFormat.ts — cible en ZdE (l’ÉTENDUE est un fragment, rayon/diamètre)',
     avant: `ZdE ${'rayon'} ${6} mètres`,
-    apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6 }),
+    apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6, compte: 6 }),
   },
   {
     site: 'portFlow.ts — cale surchargée (pourcentage, palier et deux malus signés)',

@@ -138649,7 +138649,7 @@
          "label": "« Du vin, alors. »",
          "offre": {
           "etablissement": {
-           "id": "l-auberge-du-phare"
+           "id": "comptoir-du-phare"
           },
           "offre": "entrer"
          }
@@ -142894,7 +142894,7 @@
          "label": "« Servez-nous à boire. »",
          "offre": {
           "etablissement": {
-           "id": "l-auberge-gravesend"
+           "id": "comptoir-gravesend"
           },
           "offre": "entrer"
          }
@@ -146583,7 +146583,7 @@
          "label": "« Servez-nous à boire. »",
          "offre": {
           "etablissement": {
-           "id": "la-maison-des-etrangers"
+           "id": "comptoir-des-etrangers"
           },
           "offre": "entrer"
          }
@@ -155698,6 +155698,32 @@
       "refus": {
        "texte": "Les morts de Luthor Harkon tiennent la ville. L’auberge est fermée."
       }
+     },
+     {
+      "id": "comptoir-du-phare",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le comptoir de l’auberge du Phare",
+      "when": {
+       "kind": "not",
+       "of": {
+        "kind": "tenant",
+        "lieu": {
+         "lieu": {
+          "id": "santa-magritta"
+         }
+        },
+        "tenant": {
+         "faction": {
+          "id": "harkon"
+         }
+        }
+       }
+      },
+      "refus": {
+       "texte": "Les morts de Luthor Harkon tiennent la ville. L’auberge est fermée."
+      }
      }
     ],
     "region": {
@@ -155826,6 +155852,13 @@
       }
      },
      {
+      "id": "comptoir-gravesend",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le comptoir de l’auberge Gravesend"
+     },
+     {
       "id": "les-restes-des-epaves",
       "kind": {
        "id": "fournitures-d-expedition"
@@ -155919,6 +155952,21 @@
       "scene": {
        "id": "la-maison-des-etrangers"
       },
+      "when": {
+       "kind": "etat",
+       "etat": "fouille-de-la-pointe",
+       "value": "faite"
+      },
+      "refus": {
+       "texte": "Tenebrel, le maître du port, n’a pas encore fouillé vos sacs : il attend sur le quai."
+      }
+     },
+     {
+      "id": "comptoir-des-etrangers",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le comptoir de la maison des étrangers",
       "when": {
        "kind": "etat",
        "etat": "fouille-de-la-pointe",

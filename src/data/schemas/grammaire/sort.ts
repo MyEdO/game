@@ -65,8 +65,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     /** Elle touche aussi les Inconscients. VDM 39 l.63 */
     inconscients: z.literal(true).optional(),
     affects: conditionSchema.optional(),
-    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 57 l.109-117 ; RM 48 l.19 */
-    choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
+    /** Cibles que désigne le lanceur : un camp, tous avec ou sans lui, ou la zone ou celui seul qu'il vise. VDM 57 l.109-117 ; RM 48 l.19 ; HEPG 36 l.61 */
+    choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non', uneOuZone: 'une seule cible, ou la zone' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** Joué sur chacun qui se tient entre le lanceur et la Zone d'Effet. HCVM p.503 */

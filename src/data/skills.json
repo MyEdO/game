@@ -1383,7 +1383,9 @@
     "characteristic": "initiative",
     "acces": "base",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true,
+      "enVue": true
     },
     "specs": [],
     "descRef": {
@@ -3058,7 +3060,8 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true
     },
     "specs": [
       {
@@ -4716,7 +4719,9 @@
     "characteristic": "intelligence",
     "acces": "base",
     "combatAdvantage": {
-      "cap": "intelligence"
+      "cap": "intelligence",
+      "sansInterruption": true,
+      "enVue": true
     },
     "specs": [],
     "descRef": {

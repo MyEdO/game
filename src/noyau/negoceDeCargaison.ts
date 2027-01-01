@@ -12,7 +12,7 @@ import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { formatMoney, type Money } from '../engine/money';
+import { formatMoney, type Money, canAfford } from '../engine/money';
 import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult } from '../engine/tests';
 import { type VainqueurOppose } from '../engine/testOppose';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -44,7 +44,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
 import { rollMerchantSkill } from '../engine/seaVoyage';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
-import { regionDe } from './worldMap';
+import { placeById, regionDe } from './worldMap';
+import { bourseDeLaCotisation } from './bourseFlow';
 
 /** Qui marchanderait le mieux parmi `membres`, et sa valeur. */
 export const marchandeurPrevu = (membres: readonly Combatant[], cat: Catalogue) => testeurPrevu({ membres, sansSoutien: true }, MARCHANDAGE, cat);
@@ -55,6 +56,14 @@ export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogu
   return membres.find((h) => h.id === prevu?.id);
 };
 
+/** L'Encombrement entier qu'un achat propose : le plus grand de `min` à `max` que la bourse du groupe paie au prix `prixAu`, qui peut
+ *  coûter plus en partie qu'entier ; `max`, que son devis refuse, si elle n'en paie aucun. PUR. MSRC 40 l.128 */
+export function encPayable(s: Jeu, min: number, max: number, prixAu: (enc: number) => Money): number {
+  const bourse = bourseDeLaCotisation(s);
+  for (let enc = Math.floor(max); enc >= min; enc--) if (canAfford(bourse, prixAu(enc))) return enc;
+  return Math.floor(max);
+}
+
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 40 l.122, l.142-154 ; MDG 81 l.29, l.76-92 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
   if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
@@ -62,9 +71,21 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 
+/** La cargaison `cargoId` vendue au lieu `placeId` : le facteur de ce que le vendeur en reçoit, la taxe de la ville déduite
+ *  (`MapPlace.port`), cette taxe en pourcents, nulle sans elle, et le refus. PUR. MDG 10 l.21 */
+export function prixDeVenteLocal(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue) {
+  const { facteur, refus } = prixDeCargaisonLocale(s, placeId, cargoId, cat);
+  const taxePct = (s.worldMap && placeId !== undefined && placeById(s.worldMap, placeId)?.port?.taxeDesVentesPct) || 0;
+  return { facteur: facteur * (1 - taxePct / 100), taxePct, refus };
+}
+
+/** La source au journal d'une vente `geste` de cargaison, avec la taxe `taxePct` déduite. MDG 10 l.21 */
+export const sourceDeVente = (geste: PlayerText, taxePct: number): { libelle: PlayerText } =>
+  ({ libelle: taxePct ? t('cargo.venteTaxee', { geste, pct: taxePct }) : geste });
+
 /** Les termes du bradage d'un lot : son pourcentage du prix de base (`null` : le lieu n'en brade pas), le facteur du prix
- *  local, et son refus. MSRC 40 l.154 ; MDG 81 l.92 */
-export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
+ *  local, la taxe qu'il déduit, et son refus. MSRC 40 l.154 ; MDG 81 l.92 */
+export interface TermesDeBradage { pct: number | null; facteur: number; taxePct: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
  *  `soutiens`, eux-mêmes par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :

@@ -36,8 +36,8 @@ import {
   type ModificateursDuTest,
   type TestIds,
   type ActiveEffect,
-  type TransmetteurDeMaladie,
 } from './types';
+import type { TransmetteurDeMaladie } from './expositionDeMaladie';
 import type { Duration } from './duration';
 import { formatDice, type DiceSpec } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
@@ -81,9 +81,9 @@ export const diseaseLabel = (id: string, cat: Catalogue): PlayerText => refLabel
 /** Unité d'un temps de maladie (incubation/durée). La base de calcul/stockage reste la MINUTE (`clock.ts`). */
 const UNITES_DE_DUREE = {
   weeks: { label: 'dz.unitWeeks' },
-  days: { minutes: MINUTES_PER_DAY, label: 'dz.unitDays' },
-  hours: { minutes: 60, label: 'dz.unitHours' },
-  minutes: { minutes: 1, label: 'dz.unitMinutes' },
+  days: { minutes: MINUTES_PER_DAY, label: 'jet.unite.jours' },
+  hours: { minutes: 60, label: 'jet.unite.heures' },
+  minutes: { minutes: 1, label: 'jet.unite.minutes' },
 } as const satisfies Record<DiseaseTime['unite'], { minutes?: number; label: MsgKey }>;
 
 /** Le temps `time` en MINUTES, son dé tombé à `total`. */
@@ -95,8 +95,8 @@ const seTire = ({ dice }: DiseaseTime): boolean => dice.n > 0 && dice.sides > 0;
 /** Écriture d'affichage : « 1d10 heures », « 3d10+10 jours », « 2 heures » (valeur fixe), « jusqu’au traitement ». */
 export function formatDiseaseTime(time: DureeDeMaladie): string {
   if (time === 'jusquAuTraitement') return t('dz.jusquAuTraitement');
-  const label = t(UNITES_DE_DUREE[time.unite].label);
-  return `${seTire(time) ? formatDice(time.dice) : String(time.dice.plus ?? 0)} ${label}`;
+  const n = seTire(time) ? formatDice(time.dice) : time.dice.plus ?? 0;
+  return `${n} ${t(UNITES_DE_DUREE[time.unite].label, { n })}`;
 }
 
 /** Un temps que la porte doit encore tirer : l'incubation ou la Durée de la maladie, ou ce qui l'allonge. LDB 20 l.10-14,

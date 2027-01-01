@@ -1,13 +1,13 @@
 /**
  * REGISTRE DES ACTIONS — le CODE derrière `src/data/actions.json` (spec HUD « Zone 12 »).
  *
- * Trois tables, trois responsabilités, aucune logique en JSON :
+ * Deux tables, deux responsabilités, aucune logique en JSON :
  *  - `ACTION_GATES`    — les PRÉDICATS d'offre, par id. Source UNIQUE : `CombatConsole` et `turnEconomy`
  *                        les consomment (ils en tenaient chacun une dérivation manuscrite, et la
  *                        divergence a déjà coûté un bug — Détermination, commit `0e14119b`).
  *  - `ACTION_CANDIDATES` — les SÉLECTEURS impurs (listes de cibles/objets), enveloppes NOMMÉES des
  *                        fonctions existantes : aucune n'est réécrite ici.
- *  - `ENTREES_PAR_RUN` — les GESTES : le verbe du noyau qui joue chaque offre et ses arguments (#3610).
+ * Les GESTES qui jouent les offres vivent à part (`ENTREES_PAR_RUN`, `verbesDeLaBarre.ts`, #3610).
  *
  * Une offre est un geste déclaré (`Offre.geste`, `gesteDeLOffre`) : le clavier, la console, les pastilles et les hôtes
  * jouent son verbe ; le verbe de la barre juge son geste (`refusDuGeste`), dont l'offre est la projection sur ses
@@ -55,11 +55,11 @@ import { sortsDissipables } from './combat/incantation';
 import { runesAPortee } from './combat/supportDuSort';
 import { stationsAPrendre} from './stationABord';
 import { mountablesNear, ciblesDirigees } from './mount';
-import { sIncanteEnActionGratuite } from './refusDuTour';
+import { sIncanteEnActionGratuite, refusHorsDAction } from './refusDuTour';
 import { servablePostes, crewPosteOf, objetsUtilisables } from './monde/shipPostes';
 import { pushSlot } from './siegePush';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
+import type { RunDAction, SelecteurDAction } from '../data/schemas/defs/combat/actions';
 import { garanti } from '../lib/garanti';
 import { peutDissiper } from '../engine/testDeMagie';
 import { t } from '../i18n';
@@ -87,14 +87,39 @@ import { type GesteAuChoix, type ManoeuvreSurSoi, type UsageOffert } from './por
 import { secoursALaCoque} from './combat/secoursALaCoque';
 import { regleDElanJoue } from '../engine/elan';
 import { activeLoadout } from '../engine/items/lots';
+import { COND } from '../engine/etatsNommes';
+
+/** Les \`run\` des offres jouées hors de la barre ouverte (`etatDeLaBarre`) et du tour de leur siège : la pause de Round, la
+ *  levée de main, la sortie d'un interlude. Leurs gates les jugent, puis le verbe qu'elles déclarent, avec sa route. #3610 */
+const HORS_DE_LA_BARRE: ReadonlySet<RunDAction> = new Set<RunDAction>([
+  'lancerLeRound',
+  'leverLaMain',
+  'fermerLeBalayage',
+  'renoncerALaSecondeFrappe',
+  'renoncerALaCarte',
+  'renoncerALaZone',
+  'renoncerAuSortJete',
+  'validerLaDesignation',
+  'desarmerLaBatterie',
+  'resterSurPlace',
+]);
+
+/** L'offre de `run` est-elle un geste du tour de l'actif, refusé hors de la barre ouverte ? #3610 */
+export const estDeLaBarre = (run: RunDAction): boolean => !HORS_DE_LA_BARRE.has(run);
 
 /** Verdict d'offre d'une action, par son id — porte de lecture UNIQUE pour les surfaces.
  *  Le champ `gate` de l'entrée peut nommer PLUSIEURS prédicats : ils se composent par l'ET séquentiel
  *  déjà écrit (`et`) — toutes passent, sinon la PREMIÈRE raison refusée est rendue (aucune raison
- *  fabriquée). Une condition de plus sur une action = une ligne de JSON, jamais un gate composé à la main. */
+ *  fabriquée). Une condition de plus sur une action = une ligne de JSON, jamais un gate composé à la main.
+ *  Hors de combat, l'actif n'a de geste de la barre que la dépense qui retire son Inconscient et la fin de son tour.
+ *  LDB 16 l.113, l.117 ; CRB 042 l.131, l.137 */
 export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
   const def = entreeDe('actions', actionId, catalogueDu(ctx));
   if (!def) return no({ motif: 'actionInconnue', id: actionId });
+  if (def.run && estDeLaBarre(def.run) && def.run !== 'terminerLeTour' && !(def.run === 'retirerUnEtat' && ctx.args?.conditionId === COND.inconscient)) {
+    const refus = refusHorsDAction(ctx.active, catalogueDu(ctx));
+    if (refus) return no(refus);
+  }
   const noms = Array.isArray(def.gate) ? def.gate : [def.gate];
   return et(...noms.map((g) => ACTION_GATES[g]))({ ...ctx, def });
 }

@@ -13,6 +13,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
+import { ouvrirLaRecuperation } from './gestes/offerts';
 import { startGrapple } from './incantation';
 import { PASSE } from '../laissezPasser.testkit';
 import { etapeTenue, prendreLaVoie } from '../rompreLeContact.testkit';
@@ -52,6 +53,11 @@ const OPPOSITIONS: [string, (adverse: number) => Combatant][] = [
   ['Empoignade', (adverse) => {
     const { h, e } = duel({ conditions: [{ id: 'empetre', value: 1 }] });
     lesDesA(5, adverse, () => startGrapple(g, banc.setState, PASSE, h, e));
+    return e;
+  }],
+  ['se libérer', (adverse) => {
+    const { h, e } = duel({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'e' } }] }] });
+    lesDesA(5, adverse, () => ouvrirLaRecuperation(g, banc.setState, h, 'empetre', false));
     return e;
   }],
 ];
