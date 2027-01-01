@@ -62,7 +62,7 @@ const arme: SurchargeDeCombattant = { items: [epee], loadouts: [{ id: 'lo1', mai
 describe('une paroi (LDB 15 l.57 ; CRB 032 l.15)', () => {
   it('six mètres en deux Tours : la moitié du Mouvement et le DR, la hauteur gardée, le Mouvement intact', () => {
     monter();
-    expect(gestes()).toContain('Escalader : Intermédiaire (+0), 0 m faits, 6 m restants');
+    expect(gestes()).toContain('Escalader : Intermédiaire (+0), 0 m fait, 6 m restants');
     grimper();
     expect(enjeu()).toMatchObject({ key: { kind: 'escalade-du-tour-sans-chute' }, values: { gain: 2, reste: 6 } });
     jeter(18);

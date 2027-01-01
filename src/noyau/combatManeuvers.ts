@@ -28,7 +28,6 @@ import { etapeOpposee } from './combat/testOppose';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
-import { plural } from './codex/mots/nombres';
 import { humanizeFlow } from './codex/mots/flux';
 import { humanizeOp } from './codex/humanize';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
@@ -1195,7 +1194,7 @@ function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: nu
   return {
     consequence: subi || t('manv.enjeu.sansEffet'),
     fumee: rounds ? t('manv.enjeu.fumee', {
-      rounds, unite: plural(rounds, t('codex.unite.round'), t('codex.unite.rounds')),
+      rounds,
       suffocation: def.suffocation ? t('manv.enjeu.suffocation', { effet: humanizeOp({ op: 'suffocate' }, cat) }) : '',
     }) : '',
   };

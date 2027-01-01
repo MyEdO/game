@@ -47,7 +47,7 @@ function nousEtEux(etat: Jeu, battle: NonNullable<Jeu['battle']>, comptes: ButAu
 }
 
 /** Un compte de lieux, à l'accord de son nombre. */
-const lieux = (n: number): string => t(n > 1 ? 'ecran.objectif.lieux' : 'ecran.objectif.lieu', { n });
+const lieux = (n: number): string => t('ecran.objectif.lieux', { n });
 
 /** L'état des objets du scénario de la bataille : les lieux qui restent à fouiller, l'objet seul au sol ou chez son porteur,
  *  ou le compte de ceux au sol et de chaque camp. */

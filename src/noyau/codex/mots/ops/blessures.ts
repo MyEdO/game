@@ -43,7 +43,7 @@ export const MOTS_DES_BLESSURES = {
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
     if (o.ouvrage) return t('codex.op.soin.ouvrage', { n });
-    return (o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
+    return (o.perdues ? t('codex.op.soin.exposition', { n, compte: Number(o.amount), volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
@@ -52,7 +52,7 @@ export const MOTS_DES_BLESSURES = {
   kill: ({ survie }) => !survie ? t('codex.op.mort')
     : survie.characteristic === undefined || survie.value === undefined ? t('codex.op.mort.survie.blessures', { blessures: survie.blessures })
       : t('codex.op.mort.survie', { carac: CHAR_LABELS[survie.characteristic], valeur: survie.value, blessures: survie.blessures }),
-  ranimer: (o, cat) => t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat) }),
+  ranimer: (o, cat) => t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat), compte: Number(o.blessures) }),
   blessureCritique: (o) => {
     if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });
     const blessure = t(`codex.op.blessureCritique.${o.lieu}`) + (o.sansFracture ? t('codex.op.blessureCritique.sansFracture') : '') + (o.illusoire ? t('codex.op.blessureCritique.illusoire') : '');
@@ -78,7 +78,7 @@ export const MOTS_DES_BLESSURES = {
       quantite: o.unites != null ? `${humanizeFormula(o.unites, cat)} ` : '',
       sequelles: o.sequels.map((id) => refLabel('traumas', { id }, undefined, cat)).join(t('codex.et')),
       echelle: o.unitesParDR ? t('codex.op.amputer.parDR') : '',
-    }) + (o.durationDays !== undefined ? t('codex.op.amputer.jours', { n: humanizeFormula(o.durationDays, cat) }) : o.passagere ? t('codex.op.temporaire') : '');
+    }) + (o.durationDays !== undefined ? t('codex.op.amputer.jours', { n: humanizeFormula(o.durationDays, cat), compte: Number(o.durationDays) }) : o.passagere ? t('codex.op.temporaire') : '');
   },
   reduceToZero: (o, cat) => t('codex.op.reductionAZero') + (o.sol ? t('codex.op.reductionAZero.sol', { nom: refLabel('terrains', o.sol, undefined, cat) }) : ''),
   banish: () => t('codex.op.bannissement'),

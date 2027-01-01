@@ -2,7 +2,7 @@
 import type { Formula, PerSL } from '../../../engine/ops/formules';
 import { type Catalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { deElide, pluriel, t } from '../../../i18n';
+import { deElide, t } from '../../../i18n';
 import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { CHAR_LABELS } from '../../../engine/types';
 import { estAuDR } from '../../../engine/formule';
@@ -43,9 +43,6 @@ export function deFormule(f: Formula, cat: Catalogue = catalogueDuProcessus()): 
   if (mots.startsWith('les ')) return t('codex.de.les', { reste: mots.slice(4) });
   return t('codex.de', { mots });
 }
-
-/** Accord d'un compte, chiffré ou écrit en chiffres, par `pluriel` ; toute autre quantité (dé, bonus…) s'accorde au pluriel. */
-export const plural = (n: unknown, singular: string, pluralForm: string): string => (pluriel(Number(n)) ? pluralForm : singular);
 
 /** La MÊME quantité, mais la note de règle SORTIE du nombre — pour les phrases où une UNITÉ suit le
  *  nombre (« 12 sou(s) de cuivre », « 5 minute(s) ») : la note se pose APRÈS l'unité, jamais entre. */

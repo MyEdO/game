@@ -169,7 +169,7 @@ export const MOTS_DE_LA_DUREE = {
   relanceTenue: (o, cat) => t(o.surReussiteSeulement ? 'codex.op.relanceTenue.surReussite' : 'codex.op.relanceTenue', { jets: listeEt(o.jets.map((j) => libelleDeValeur(jetRelanceSchema, j))) })
     + (o.skills ? t('codex.op.relanceTenue.competences', { noms: listeEt(o.skills.map((id) => refLabel('skills', { id }, undefined, cat))) }) : ''),
   fouleComptee: (o, cat) => !o.groupe ? t('codex.op.fouleComptee.isole')
-    : t('codex.op.fouleComptee', { n: humanizeFormula(o.count ?? 0, cat), groupe: refLabel('groups', o.groupe, undefined, cat) }) + (o.brutAuxImparfaites ? t('codex.op.fouleComptee.brut') : ''),
+    : t('codex.op.fouleComptee', { n: humanizeFormula(o.count ?? 0, cat), compte: Number(o.count ?? 0), groupe: refLabel('groups', o.groupe, undefined, cat) }) + (o.brutAuxImparfaites ? t('codex.op.fouleComptee.brut') : ''),
   drDeFocalisationDouble: (o, cat) => t('codex.op.drDeFocalisationDouble', { vents: listeEt(o.domains.map((id) => refLabel('domains', { id }, undefined, cat))) }),
   scheduleRespawn: (o, cat) => {
     const delai = o.delayRounds ?? o.delayDays ?? 0;
@@ -220,7 +220,7 @@ export const MOTS_DE_LA_DUREE = {
   defenseParCaracteristique: (o, cat) => t('codex.op.defenseParCaracteristique', { car: CHAR_LABELS[o.characteristic], contre: o.contre.map((c) => refLabel('creatures', c, undefined, cat)).join(', ') })
     + (o.etat ? t('codex.op.defenseParCaracteristique.critique', { etat: refLabel('etats', o.etat, undefined, cat) }) : ''),
   amplifieLesLumieres: (o) => t('codex.op.amplifieLesLumieres', { rayon: o.radiusM, plus: o.plusM }) + (o.radiusEnLumiereM === undefined ? '' : t('codex.op.amplifieLesLumieres.enLumiere', { rayon: o.radiusEnLumiereM })),
-  porteeDuLien: (o, cat) => t('codex.op.porteeDuLien', { n: humanizeFormula(o.metres, cat) }),
+  porteeDuLien: (o, cat) => t('codex.op.porteeDuLien', { n: humanizeFormula(o.metres, cat), compte: Number(o.metres) }),
   peurInspiree: (o, cat) => t('codex.op.peurInspiree', { n: o.indice, creatures: ([...(o.creatures ?? []).map((id) => refLabel('creatures', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat))].join(', ') || t('codex.op.peurInspiree.tous')) + (o.saufTalent ? t('codex.op.peurInspiree.sauf', { talent: refLabel('talents', o.saufTalent, undefined, cat) }) : '') + (o.malgreLImmunite ? t('codex.op.peurInspiree.malgreLImmunite') : '') }),
   inapercu: (o, cat) => t(`codex.op.inapercu.${o.forme}`) + (o.groupes ? t('codex.op.inapercu.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
     + (o.saufGroupes || o.saufTraits ? t('codex.op.inapercu.sauf', { noms: porteursDe(o.saufGroupes, o.saufTraits, cat) }) : '') + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : '')

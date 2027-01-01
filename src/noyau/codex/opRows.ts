@@ -18,7 +18,7 @@ import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './fiche';
 import { humanizeOp } from './humanize';
-import { humanizeFormula, humanizePerSL, quantiteRemise, plural, formuleSignee } from './mots/nombres';
+import { humanizeFormula, humanizePerSL, quantiteRemise, formuleSignee } from './mots/nombres';
 import { dureePropre, plafond, plancher, tempsDeLaMaladieDite } from './mots/portees';
 import { ouLesLibelles, traitOctroyeLisible } from './mots/noms';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
@@ -86,7 +86,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
         o.ignoreAP === false ? undefined : t('codex.ligne.ignoreLesPa'),
         o.bypassArmour === 'metal' ? t('codex.ligne.perceArmureMetallique') : o.bypassArmour === 'nonMagic' ? t('codex.ligne.perceArmureNonMagique') : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
-      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: `${humanizeFormula(o.amount, cat)} ${plural(o.amount, t('codex.ligne.blessure'), t('codex.ligne.blessures'))}`, badge };
+      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: t('codex.ligne.blessures', { n: humanizeFormula(o.amount, cat), compte: Number(o.amount) }), badge };
     }
     case 'ap':
       return {

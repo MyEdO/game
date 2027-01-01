@@ -80,7 +80,7 @@ describe('firedWeapon — le profil d’une arme contre un Groupe', () => {
 
   it('la note des Dégâts conditionnels dit la clause de l’arme et celle de sa rune', () => {
     expect(conditionalDamageNote(duCatalogue('taille-rats'))).toBe('Percutante contre Skaven');
-    expect(conditionalDamageNote(duCatalogue('feu-pur'))).toMatch(/^\+1 Dégâts contre Chaos.*Homme-bête/);
+    expect(conditionalDamageNote(duCatalogue('feu-pur'))).toMatch(/^\+1 Dégât contre Chaos.*Homme-bête/);
     expect(conditionalDamageNote(runique())).toBe('Percutante contre Peau-Verte');
   });
 });

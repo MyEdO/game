@@ -49,7 +49,7 @@ describe('le bilan de la route', () => {
 
   it('une rangée tirée par la précédente se lit avec elle, et ce qui ne touche personne passe sans mal', () => {
     expect(epreuves([rangee('Mal des marais'), rangee('Fièvre'), coup('Ada', 'Fièvre', 1), rangee('Brume'), coup('Ada', 'Faim', 2)])).toEqual([
-      { nom: 'Mal des marais', dit: t('ecran.depart.uneBlessure', { nom: 'Ada', n: 1 }) },
+      { nom: 'Mal des marais', dit: t('ecran.depart.blessures', { nom: 'Ada', n: 1 }) },
       { nom: 'Brume', dit: t('ecran.depart.sansMal') },
     ]);
   });

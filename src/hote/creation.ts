@@ -483,7 +483,7 @@ const nomsEnEntite = (id: string, nom: string, prefixe: string, choses: readonly
 function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, cat: Catalogue): Entite {
   const e = v.espece;
   return entite(id, v.nom, [
-    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
+    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f'), compte: e.competences }))),
     puce('fait/mouvement', t('codex.fiche.mouvement'), String(e.mouvement)),
     ...(e.reserves ? [
       puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),

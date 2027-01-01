@@ -1,6 +1,6 @@
 /** Les phrases des ops : la fiche du personnage. */
 import { deElide, listeEt, t } from '../../../../i18n';
-import { estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, nombreOuPeche, palierDuScore, plural, quantiteParDRDite } from '../nombres';
+import { estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, nombreOuPeche, palierDuScore, quantiteParDRDite } from '../nombres';
 import { CHAR_LABELS } from '../../../../engine/types';
 import { auDebutDeLAventure, pendant, plafond, plancher } from '../portees';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
@@ -87,7 +87,7 @@ export const MOTS_DE_LA_FICHE = {
   },
   attrMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.mod, cat);
-    const attr = o.attr === 'wounds' ? plural(n, t('codex.ligne.blessure'), t('codex.ligne.blessures')) : o.attr === 'activites' ? t('codex.op.modificateurDAttribut.activites')
+    const attr = o.attr === 'wounds' ? t('codex.op.modificateurDAttribut.blessures', { compte: Number(n) }) : o.attr === 'activites' ? t('codex.op.modificateurDAttribut.activites')
       : libelleDeValeur(reserveVarieeSchema, o.attr === 'resolve' ? 'determination' : o.attr);
     return t(perte ? 'codex.op.modificateurDAttribut.perd' : 'codex.op.modificateurDAttribut', { n, attr }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '') + ('finDeRencontre' in o && o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '');
   },

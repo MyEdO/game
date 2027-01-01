@@ -46,7 +46,7 @@ const destinataire = (objet: number, pid: string, nom: string, charge: string, p
   ({ ...bouton(`ligne/${objet}/${pid}`, nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: objet, pid }] }), presse, detail: charge });
 const HACHE: Choix = { type: 'choix', id: 'ligne/0', ton: 'neutre', libelle: 'Hache', focus: false, refus: null, valeurs: [destinataire(0, 'ilyanwe', 'Ilyanwe', 'Enc 4 / 6', false), destinataire(0, 'berta', 'Berta', 'Enc 5 / 8', true)] };
 const VICTOIRE = {
-  'recit.titre': [entite('issue', 'Victoire', [ligne('suite/0', '20 PX pour chaque membre'), ligne('suite/1', '14/6 répartis entre les bourses')])],
+  'recit.titre': [entite('issue', 'Victoire', [ligne('suite/0', '20 PX pour chaque membre'), ligne('suite/1', 'Réparti entre les bourses : 14/6')])],
   'recit.pertes': [entite('perte/ilyanwe', 'Ilyanwe', [ligne('critique/0', 'Nez cassé'), ligne('sequelle/1', 'Main amputée')]), entite('perte/berta', 'Berta', [ligne('horsDeCombat/0', 'Hors de combat')])],
   'recit.vaincus': [ligne('vaincu/0', 'Orc ×1'), ligne('vaincu/1', 'Grand Loup ×1'), bouton('depecer/loup', 'Dépecer', { type: 'fenetreChoisir', args: ['victoire', 'depecer', 'loup'] })],
   'recit.butin': [HACHE],
@@ -66,7 +66,7 @@ describe('le gabarit du récit', () => {
   it('l’issue porte son nom en bannière et sa suite, une part par ligne, sans dialogue', () => {
     const page = recit(VICTOIRE);
     expect(page.querySelector('.issue-du-combat .banniere')!.textContent).toBe('Victoire');
-    expect(page.querySelector('[data-place="issue/suite"]')!.textContent).toBe('20 PX pour chaque membre · 14/6 répartis entre les bourses');
+    expect(page.querySelector('[data-place="issue/suite"]')!.textContent).toBe('20 PX pour chaque membre · Réparti entre les bourses : 14/6');
     expect(page.querySelector('[role="dialog"]')).toBeNull();
     expect(page.querySelector('.socle-compagnie')).toBeNull();
   });

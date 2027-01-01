@@ -689,7 +689,7 @@ describe('Le lieu qu’un Rituel exige (VDM 12 l.80, l.288, VDM 13 l.11)', () =>
   it('en Activité, le seul site qui la remplit se prend sans se poser', () => {
     const { banc, id } = sorcier(CORROMPRE, true);
     pratiquer(banc.getState, id, ACTIVITE, { spellId: CORROMPRE });
-    expect(etape(banc)?.label).toBe('Corrompre une pierre gardienne, Pierre gardienne : 0 DR focalisés pour un NI de 30');
+    expect(etape(banc)?.label).toBe('Corrompre une pierre gardienne, Pierre gardienne : 0 DR focalisé pour un NI de 30');
     const site = () => banc.getState().interlude!.perHero[id]!.site;
     expect(site()).toEqual({ activite: ACTIVITE, id: 'pierre-gardienne' });
     jouer(banc, 'renoncer');

@@ -25,7 +25,7 @@ export const op = {
   'op.montureEnFuite.de': 'Monture en fuite',
   'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
   'op.occupantEnMain': '{objet} : {bruit} se fait entendre',
-  'op.fretApporte': '{enc} points d’Encombrement de {cargo} apportés au fret : {lieu}.',
+  'op.fretApporte': '{enc} {enc:point|points} d’Encombrement de {cargo} {enc:apporté|apportés} au fret : {lieu}.',
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.blessures.de': 'Dégâts de l’effet',
