@@ -100,15 +100,17 @@ function rendu(DIR = DIR_DU_COMMUN) {
     return null
   }
 
-  /** Objet littéral de `export const scenario: TestScenario = { … }` (`null` si absent). */
+  /** Objet littéral de `export const scenario: TestScenario = { … }` ou, dans un projet, de
+   *  `export const scenario = scenarioDuJeu({ … })` (`null` si absent). */
   function scenarioLiteral(sf) {
     let found
     sf.forEachChild((node) => {
       if (!ts.isVariableStatement(node)) return
       for (const decl of node.declarationList.declarations) {
-        if (ts.isIdentifier(decl.name) && decl.name.text === 'scenario' && decl.initializer && ts.isObjectLiteralExpression(decl.initializer)) {
-          found = decl.initializer
-        }
+        if (!ts.isIdentifier(decl.name) || decl.name.text !== 'scenario' || !decl.initializer) continue
+        const init = decl.initializer
+        const objet = ts.isCallExpression(init) && ts.isIdentifier(init.expression) && init.expression.text === 'scenarioDuJeu' ? init.arguments[0] : init
+        if (objet && ts.isObjectLiteralExpression(objet)) found = objet
       }
     })
     return found ?? null
@@ -119,7 +121,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
   function readScenario(path, sf) {
     const literal = scenarioLiteral(sf)
     if (!literal) {
-      console.error(`build-test-scenarios — ${path} n'exporte pas de \`const scenario: TestScenario = { … }\` littéral`)
+      console.error(`build-test-scenarios — ${path} n'exporte ni \`const scenario: TestScenario = { … }\` ni \`const scenario = scenarioDuJeu({ … })\` littéral`)
       process.exit(1)
     }
     const row = {}
@@ -183,9 +185,8 @@ function rendu(DIR = DIR_DU_COMMUN) {
     '**Périmètre mesuré / angles morts** — la section « Catalogue actuel » énumère chaque fichier',
     '`src/scenes/test-scenarios/<NN>-<slug>.ts` (hors `_*`, `*.test.ts`, `*.ascii.ts`, `index.ts` — même',
     "filtre que `scripts/gen-registry.mjs`), lu par AST (`id`/`order`/`category`/`title`/`tests`/`partyNote`",
-    "de la FICHE, le littéral `export const scenario`), groupé par section dans l’ordre de `src/hote/scenarios.ts`",
-    "(`SCENARIO_SECTIONS` filtré aux catégories présentes, tri `order` croissant dans chaque section) —",
-    "un miroir du menu en jeu. La lecture se fait par AST, sans charger le jeu. Un scénario dont le champ `id`/`order`/",
+    "de la FICHE, le littéral `export const scenario`), groupé par section dans l’ordre de `SCENARIO_SECTIONS`",
+    "(ses catégories présentes seules, tri `order` croissant dans chaque section). La lecture se fait par AST, sans charger le jeu. Un scénario dont le champ `id`/`order`/",
     "`category`/`title`/`tests`/`partyNote` n'est PAS un littéral statique fait échouer le générateur : la",
     "fiche ne lit aucun dataset, ce qui se construit vit dans la fabrique `construire`. Les sections",
     "« Vérifier une fonctionnalité », « Ajouter un scénario » et « Conventions »",
@@ -234,7 +235,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
     '',
     '`index.ts` le ramasse via le **registre généré** (`scripts/gen-registry.mjs` → `_registry.generated.ts`,',
     'auto en dev ; après ajout/suppression d\'un fichier, lance `npm run gen`). Les scénarios sont triés par',
-    '`order`, puis **groupés par `category`** en sections dans le menu des scénarios (`src/hote/scenarios.ts`). Les `*.test.ts`',
+    '`order`, puis **groupés par `category`** en sections. Les `*.test.ts`',
     'et les fichiers `_*` sont exclus.',
     '',
     '## Conventions',

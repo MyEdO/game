@@ -1,7 +1,7 @@
 // CRÉER UN PROJET PAR LE GESTE OUTILLÉ (#5233, plan `docs/plans/2026-11-24-restructuration-multi-projets.md` L9) :
 // `npm run ops:projet -- <nom> --epique <N>` pose sous `projets/<nom>/` le point d'entrée d'une partie du noyau dont la
-// sauvegarde est le seul état durable et sa recette en suite, écrit la ligne du projet dans `COUCHES` (`ligneDeProjet`,
-// sans ouverture), sa ligne de la table des zones de `docs/architecture.md` et sa règle d'agent
+// sauvegarde est le seul état durable et sa recette en suite, écrit la ligne du projet dans `COUCHES` (`ligneDeProjet`),
+// sa ligne de la table des zones de `docs/architecture.md` et sa règle d'agent
 // `.claude/rules/<nom>.md`, qui renvoie au contrat commun et nomme l'épique `N` du projet (#5581). Rien d'autre.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

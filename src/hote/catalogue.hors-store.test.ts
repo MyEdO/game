@@ -23,6 +23,13 @@ import { jugementsPartages, partagerLesJugements } from './jugementsPartages';
 
 afterEach(remettreLaBibliotheque);
 
+/** Les jugements que ce processus retient, oubliés : ceux de `BIBLIOTHEQUE` cèdent à ceux d'une autre bibliothèque. */
+function oublierLesJugements(): void {
+  poserLeGroupeAModifier();
+  composerLeJeu({ regles: {} });
+  remettreLaBibliotheque();
+}
+
 describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l’hôte', () => {
   it('la même composition rend le même catalogue, même étalée ; d’autres modifications, un autre catalogue', () => {
     poserLeGroupeAModifier();
@@ -70,7 +77,11 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
         return vues[vues.length - 1];
       }, retenir });
     try {
+      oublierLesJugements();
       for (const _ of [1, 2]) composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });
+      expect(vues, 'le même livre déclaré deux fois se juge une fois').toEqual([false]);
+      oublierLesJugements();
+      composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });
       expect(vues).toEqual([false, true]);
       poserLeGroupeAModifier();
       composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });

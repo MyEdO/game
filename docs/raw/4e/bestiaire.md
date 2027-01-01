@@ -26,6 +26,7 @@
 - [L'argent des PNJ (EDO 78-82)](#largent-des-pnj-edo)
 - [Index des Traits de créature (renvois)](#index-des-traits-de-créature)
 - [Catalogue du bestiaire](#catalogue-du-bestiaire)
+- [Le félin-garou et le happeur carnivore (EDOC)](#le-félin-garou-et-le-happeur-carnivore-edoc)
 - [Trait de créature : Créature marine (MDG)](#trait-de-créature--créature-marine-mdg)
 - [Trait Redoutable — variante de formulation (MDG)](#trait-redoutable--variante-de-formulation-mdg)
 - [Bêtes d'Ulthuan (SWC)](#bêtes-dulthuan-swc)
@@ -38,6 +39,7 @@
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
+- [Pestigors et gardes de manoir (AU3)](#pestigors-et-gardes-de-manoir-au3)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 28 l.81`, `EW 05 l.31`, `TNP 03 l.9`
 - [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
@@ -593,6 +595,14 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | **MSR/MSRC** | Mort sur le Reik | Créatures aquatiques, PNJ nommés statblockés |
 | **PDT** | Le Pouvoir derrière le Trône | Créatures de scénario |
 | **NADJ** | Nuits agitées | Créatures de scénario |
+| **NDS** | Nuit de Sang | La horde du Chaos (`NDS 04 l.15-32`), Hans et ses mutants (`NDS 06 l.31-51`), l'Horreur rose et les Horreurs bleues (`NDS 07 l.19-36`), les patrouilleurs routiers (`NDS 08 l.9-17`) |
+| **CQF** | Ce qui frappe | Yevgeni Dostal (`CQF 07 l.59-70`), les morts du fleuve (`CQF 08 l.118-165`), Meinard Links et ses pirates (`CQF 09 l.78-125`) |
+| **CSTF** | Ce sont tes funérailles | Les gens du Jardin de Morr (`CSTF 11 l.7-358`), le Doktor (`CSTF 11 l.362-371`), le moment où il se relève (`CSTF 09 l.109-115`), ce qu’il en reste (`CSTF 10 l.5-19`) |
+| **EDSH** | L’enfer déferle sur Hallt | Goswin (`EDSH 05 l.36-49`), le cavalier et Anfer (`EDSH 05 l.67-97`), Markolf et Elva (`EDSH 06 l.60-97`), Anselm (`EDSH 08 l.67-84`), Diomira, Chassevermine, Ewald et le rejeton (`EDSH 09 l.35-85`) |
+| **AU2** | Aventures à Ubersreik II | « Colis mortel » : Fritz (`AU2 05 l.17-30`), Gele (`AU2 05 l.66-77`), Rojas et Leidtragende (`AU2 05 l.137-161`), les pendus et les gardes squelettes (`AU2 05 l.171-187`), Sir Galleran (`AU2 05 l.223-232`), Hugo (`AU2 05 l.240-249`) |
+| **AU2** | Aventures à Ubersreik II | « Le Retour du Freux-pêcheur » : qui se cache sous le masque (`AU2 08 l.11-15`), Moritz (`AU2 09 l.43-62`), Gutele et Boniel von Bruner (`AU2 10 l.27-53`), les victimes et leurs récits (`AU2 11 l.13-55`), les Corbillats (`AU2 12 l.21-38`), l'avocate Péri Maurer (`AU2 12 l.180-186`), ce que demande ensuite Moritz (`AU2 13 l.7-13`) |
+| **AU2** | Aventures à Ubersreik II | « Troubles en double » : le doppelgänger Brandt (`AU2 15 l.15`, `AU2 17 l.5-35`), Lucius et Hellin Karstadt-Stampf (`AU2 17 l.37-81`), Dietgar Horstmann (`AU2 17 l.83-100`), Josef Specht (`AU2 17 l.102-117`), valets, gardes et palefreniers (`AU2 17 l.119-152`), la mue du doppelgänger (`AU2 20 l.67-69`) |
+| **AU2** | Aventures à Ubersreik II | « Bénédiction sanglante » : Blixa (`AU2 24 l.71-76`), Ingwer (`AU2 24 l.110-117`), Béatrice Mittelmäss (`AU2 24 l.125-134`), Ottokar Johanson (`AU2 26 l.7-18`), Wanda Grimmig (`AU2 27 l.19-28`), Katherine Hartung (`AU2 28 l.19-37`), Jacob Möhren (`AU2 29 l.11-32`), les sœurs Keller et Krause (`AU2 30 l.7`), Werner Klep (`AU2 31 l.11-15`) et sa clique (`AU2 32 l.11-24`), Jared (`AU2 33 l.9`), Arnulf et Gunther (`AU2 34 l.13-22`), Grand-mère Rugger (`AU2 35 l.5`), les gens de la fête (`AU2 36 l.13-23`), Sabrina Ghurst (`AU2 37 l.11-22`), Lena Stein et son cistre (`AU2 37 l.87-102`) |
 | **ADE I/II** | Archives de l'Empire | Créatures supplémentaires, Ogres (ADE II) |
 
 > **Ces chapitres NE sont PAS transcrits dans ce fichier.** Le présent document couvre le **système** ; le catalogue des statblocs individuels est dans `src/data/creatures.json` (source app-owned, éditée dans le Compendium).
@@ -849,6 +859,18 @@ Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Cara
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-salzenmund)
 
+## Pestigors et gardes de manoir (AU3)
+
+**Source RAW** : `AU3 25 l.205-215`, `AU3 24 l.115-127` (VO)
+
+Les profils sont au catalogue (`src/data/creatures.json` : `pestigor`, `garde-de-manoir-noble`). Un pestigor est un Homme-bête de Nurgle :
+
+> « These are filthy, bloated beasts with matted fur and countless suppurating wounds. » — `AU3 25 l.205`
+
+Les gardes d'un manoir noble tournent par patrouilles de quatre :
+
+> « Each patrol has a guard with a crossbow and silver horn, which they blow to alert the household if necessary. » — `AU3 24 l.115`
+
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
 **Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 28 l.81`, `ADE I 31 l.28-34`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
@@ -898,6 +920,20 @@ Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peupl
 > « Ils peuvent être identifiés par le fait qu'ils ont arraché une de leurs incisives pour la porter accrochée à un cordon autour de leur cou. » — `LRC 009 l.31`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiaireskavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
+
+## Le félin-garou et le happeur carnivore (EDOC)
+
+**Source RAW** : `EDOC 108 l.35-53`, `EDOC 123 l.77-87`
+
+Les profils sont au catalogue (`src/data/creatures.json`). Une règle les accompagne, le Trait **Métamorphe (Créature)** :
+
+> « Cette personne peut passer à volonté de sa forme normale à celle de la créature désignée. La transformation prend un round complet, pendant lequel aucun mouvement ni action n'est possible. » — `EDOC 108 l.37`
+
+> « Lorsqu'elle se transforme, la personne conserve ses attributs mentaux (Int, FM et Soc), mais le reste de son profil devient celui de la créature indiquée. » — `EDOC 108 l.37`
+
+- **Où ils vivent** : le grand félin, « dans les forêts et les montagnes, loin des humains » (`EDOC 108 l.41`) ; le seul happeur que le livre montre a été capturé en forêt (`EDOC 123 l.79`).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairele-felin-garou-et-le-happeur-carnivore-edoc)
 
 ## Bilan de fidélité
 

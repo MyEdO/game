@@ -12,6 +12,8 @@ import { withActingSeat } from '../netOwnership';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { entreeDePiste } from '../../engine/journal';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { zonesDuCarnet } from '../../hote/ecran/carnet';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 
 let banc: Banc;
@@ -38,6 +40,19 @@ describe('clues — câblage noyau (#670)', () => {
     expect(affaire.indices[1].lectures.map((l) => l.stade)).toEqual(['s2', 's1']);
     expect(affaire.indices[1].lectures[0].document).toEqual({ id: 'pli', titre: 'Pli du soir', texte: dossier.documents[0].prose });
     expect(banc.getState().document).toBeNull();
+  });
+
+  it('l’indice qui envoie à un lieu de la carte le nomme ; les autres se taisent (#4277)', () => {
+    const dossier = structuredClone(narratif);
+    dossier.indices[0].mene = { id: lieuDeTest('moulin') };
+    banc.setState({ party: [hero()] });
+    banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif: dossier, projet: null, worldMap: {
+      id: 'carte', label: 'Carte', places: [{ id: lieuDeTest('moulin'), label: 'Le moulin', pos: { x: 0, y: 0 }, scene: { id: 'scene-a' } }], routes: [],
+    } });
+    applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'ind-lettre' }, { type: 'revealClue', indiceId: 'ind-mono' }]);
+    expect(Object.fromEntries(carnetEnVue(banc.getState()).affaires[0].indices.map((i) => [i.id, i.mene]))).toEqual({ 'ind-lettre': { id: 'moulin', nom: 'Le moulin' }, 'ind-mono': null });
+    const [affaire] = zonesDuCarnet(banc.getState())['carnet.affaires'];
+    expect(affaire.elements.flatMap((e) => (e.type === 'entite' ? e.elements : [])).filter((e) => e.id === 'lieu')).toMatchObject([{ type: 'puce', valeur: 'Le moulin' }]);
   });
 
   /** MUTATION : `refute` et `before` permutés dans l'issue de `revealClue` (`noyau/effets/`) — rouge. */

@@ -2509,6 +2509,52 @@
       }
     },
     {
+      "id": "influence-d-altdorf",
+      "label": "Influence d’Altdorf",
+      "kind": "site",
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 32,
+        "note": "EDO 21 l.25"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 1,
+          "source": {
+            "book": "ennemi-dans-l-ombre",
+            "page": 32,
+            "note": "EDO 21 l.25"
+          }
+        }
+      ],
+      "chiffres": [
+        {
+          "resultat": {
+            "contient": 9
+          },
+          "imparfaite": "majeure"
+        }
+      ],
+      "descRef": {
+        "book": "ennemi-dans-l-ombre",
+        "ch": "21",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "changement-de-personnage",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "ce2ffe8308c546a8"
+          }
+        ]
+      }
+    },
+    {
       "id": "idole-de-gork",
       "label": "Idole de Gork",
       "kind": "site",

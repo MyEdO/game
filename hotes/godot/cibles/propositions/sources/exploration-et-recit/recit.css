@@ -1,4 +1,0 @@
-/* Exploration et récit (#3935, #4411) : le fond de la scène peinte, sous l'écran du kit. */
-@import url(../../../../../kit/scene.css);
-@import url(../../../../../kit/exploration.css);
-#ecran{background:#07080d}

@@ -452,7 +452,7 @@ describe('Profil, identité et sources des Modif.', () => {
     const mutation = cles(racine, 'ajouterTenu', 'mutation').find((id) => entreeDe('mutations', id, catalogue())?.passive?.some((o) => o.op === 'charMod'))!;
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     presser(racine, 'onglet', 'caracteristiques');
-    expect(racine.querySelector('.sources-des-modif')!.textContent).toContain(libelleDe('mutations', mutation));
+    expect(racine.querySelector('.grille > p')!.textContent).toContain(libelleDe('mutations', mutation));
   });
 });
 

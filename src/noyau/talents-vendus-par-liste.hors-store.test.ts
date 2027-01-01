@@ -24,7 +24,7 @@ import { HORS_COMBAT, planDuNiveau } from './monde/planDuNiveau';
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const DANSES = ['danse-une', 'danse-deux', 'danse-trois'];
 const VOISINE = 'danse-voisine';
-const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, ...plus });
+const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, ...plus });
 const ouvrir = (ids: string[], pxParConnu: number, inclus: number) => ({ op: 'ouvrirDesTalents', talents: ids.map((id) => ({ id })), pxParConnu, inclus });
 poserLeDataset('maneuvers', (livre) => [...livre, {
   id: 'figure-de-danse', type: 'maneuvers', label: 'Figure', kind: 'technique', activation: 'free', coutEnAvantage: 0, ciblage: 'soi',

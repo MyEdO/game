@@ -43,7 +43,7 @@ import { chefDuPoste } from './garde';
 import type { Detenu, Jeu, LotDePrisonniers } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { heros } from './herosDeRencontre.testkit';
-import { epargneAuxPertes } from './prisonniers';
+import { capturerLesVaincus, epargneAuxPertes } from './prisonniers';
 import { refusDEchanger, refusDeDecider, refusDeRacheter, refusDeSEvader } from './sortDesCaptifs';
 import { villeDe } from './villes';
 import { A, B, D, poserSous } from './tourDeCampagne.testkit';
@@ -108,6 +108,21 @@ describe('pris à l’issue d’une rencontre (MyEdO/game#7707)', () => {
       expect([l0, l1].map((h) => epargneAuxPertes(s2, h, [garde]))).toEqual([true, false]);
       expect(epargneAuxPertes(s2, l0, [libre]), 'des bandits ne font pas de prisonniers').toBe(false);
       expect(epargneAuxPertes({ ...s2, compagnies: s2.compagnies.map((c) => (c.id === libre ? { ...c, reserve: c.reserve.map((m) => ({ ...m, chef: 'garnison' as const })) } : c)) }, x, [garde])).toBe(false);
+    });
+  });
+});
+
+describe('les vaincus sans raison', () => {
+  it('une bête et un Fabriqué à terre ne se rendent pas (MyEdO/game#5215)', () => {
+    const o = partie({ [A]: garnison(4) }, { sous: JOUR });
+    fermer(o, () => {
+      const guilde = poserSous(o, 'Guilde', ['g'], D, GUILDE, undefined);
+      const ligue = poserSous(o, 'Ligue', ['homme', 'chien', 'golem'], D, LIGUE, 'conquerants');
+      const natures: Record<string, Partial<Combatant>> = { chien: { traits: [{ id: 'bestial' }] as never }, golem: { traits: [{ id: 'fabrique' }] as never } };
+      const aTerre = compagnieParId(etat(o), ligue)!.reserve.map((m) => ({ ...m, heros: { ...m.heros, ...natures[m.heros.id], wounds: { ...m.heros.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] } }));
+      let s = { ...etat(o), compagnies: etat(o).compagnies.map((c) => (c.id === ligue ? { ...c, reserve: aTerre } : c)) } as ReturnType<Parameters<typeof capturerLesVaincus>[0]>;
+      capturerLesVaincus(() => s, (x) => { s = { ...s, ...(typeof x === 'function' ? x(s) : x) }; }, [guilde as never], [ligue as never], new Set());
+      expect(s.detenus.map((d) => d.heros.id)).toEqual(['homme']);
     });
   });
 });
@@ -200,6 +215,27 @@ describe('ce que l’IA fait des captifs', () => {
     })));
   });
 
+  describe('d’une faction qui finit leur captivité par une Activité', () => {
+    const VENTE = {
+      type: 'activities', id: 'vente-de-test', label: 'Vente', source: LA_GUILDE.source, contexts: [], temps: { activites: 0 },
+      flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 100 } }] } },
+    };
+    sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: { voies: [VENTE.id] } }, LA_LIGUE], { 'activities.json': [VENTE] });
+
+    it('elle demande rançon aussi, puis au bout de quatre semaines la mène : un lot s’éteint, un membre est perdu pour les siens (MyEdO/game#5215)', () => {
+      const p = partie({ [A]: garnison(10), [D]: garnison(5) }, { tenants: { [D]: LIGUE } });
+      const ligue = poserSous(p, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
+      const o = rouverteAuLieu(p, (s) => ({ ...pris(s, ligue, 'l', A, { depuis: s.gameTime - 4 * 8 * 24 * 60 }), postesDesLieux: gardesA(s, A, lot(s, 6, LIGUE, { semaines: 4 }), lot(s, 2, LIGUE, { id: 'neuf' })) }), SEMAINE);
+      fermer(o, () => {
+        const avant = auLieu(o, D);
+        tour(o);
+        expect(sorts(o)).toEqual(expect.arrayContaining([['voie', 'Héros l'], ['voie', 6], ['rancon', 2]]));
+        expect([captifs(o).map((c) => c.nombre), auLieu(o, D) - avant]).toEqual([[2], 0]);
+        expect(compagnieParId(etat(o), ligue)!.reserve.filter((m) => m.heros.dead).map((m) => [m.heros.label, m.heros.deces?.genre])).toEqual([['Héros l', 'captivite']]);
+      });
+    });
+  });
+
   describe('une faction qui les vend (Lustria 39 l.49, MyEdO/game#8019)', () => {
     /** Aux mains de la confrérie au lieu D depuis `semaines` semaines : `pris`, du joueur ; `g`, de la guilde, et sa mule ; `prete`, du joueur, détaché à la guilde ; six hommes de la guilde. */
     const chezLaConfrerie = (semaines: number) => {
@@ -222,7 +258,7 @@ describe('ce que l’IA fait des captifs', () => {
       const o = chezLaConfrerie(1);
       fermer(o, () => {
         expect(captifsEnVue(etat(o))!.siens!.recours.sansRancon).toEqual({ vente: true, jours: 3 * 8 });
-        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '24 jours')));
+        expect(JSON.stringify(note(o))).toContain(JSON.stringify(puce('renvoi', t('ecran.prisonniers.venduDans'), '3 semaines')));
         tour(o);
         expect([sorts(o), captifs(o).map((c) => c.rancon)]).toEqual([[], captifs(o).map(() => undefined)]);
         expect(captifs(o)).toHaveLength(4);

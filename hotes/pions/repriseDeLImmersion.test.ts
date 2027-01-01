@@ -21,10 +21,11 @@ it('la ville se redessine d’elle-même où l’œil était, puis renonce si la
   const couper = () => { racine.querySelector('canvas')!.dispatchEvent(new Event('webglcontextlost')); };
   const dit = () => racine.querySelector('[role="status"], [role="alert"]');
   immersion.poserAdresse({ x: 34, z: 36, lacet: 40, tangage: 5 });
-  const avant = vu(), toile = immersion.rendu.domElement;
+  const avant = vu(), ici = immersion.place(), toile = immersion.rendu.domElement;
   couper();
   expect(dit()?.textContent).toMatch(/se redessine/);
   await vi.waitFor(() => { expect(dit()).toBeNull(); }, { timeout: 30_000 });
+  expect(immersion.place()).toEqual(ici);
   expect([immersion.rendu.domElement === toile, racine.querySelectorAll('canvas').length, vu()]).toEqual([false, 1, avant]);
   couper();
   await vi.waitFor(() => { expect(dit()?.getAttribute('role')).toBe('alert'); });

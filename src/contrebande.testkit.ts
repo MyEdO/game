@@ -31,6 +31,7 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
   etat().fixerLeGroupe(groupe.map((h) => (h === contrebandier ? withBourseMoney(h, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : h)));
   const convoi = etat().ajouterLaPossession({ ownerId: contrebandier.id, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' });
   joueur.commencer(() => {});
+  naitreDOffice(etat);
   /** Joue `type` sous les d100 `des`. */
   const sousLesDes = (des: readonly number[], type: string, ...args: unknown[]) => {
     imposerLesD100(...des);

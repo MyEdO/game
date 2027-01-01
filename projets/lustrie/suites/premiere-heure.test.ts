@@ -57,7 +57,7 @@ function devantLesHeros(origine?: string) {
 /** La page de Skeggi où commence la première origine ouverte au héros prêt `id`, avec lui. */
 function pageDuHeros(id: string) {
   const { page, touche, presser } = devantLesHeros(avec(id, (j) => j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id));
-  presser(`[data-pret="${id}"]:not([aria-disabled])`);
+  presser(`[data-heros-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
 }

@@ -66,6 +66,7 @@ import { t } from '../../i18n';
 import { rechargerPourLAventure } from '../../engine/recharge';
 import { rendreLesAvaries } from '../reparationEnRoute';
 import { estVivante } from '../../engine/possession';
+import { refermer } from '../stateFields';
 import { cloreLAventureDesRunes } from '../defautsDeRune';
 
 
@@ -283,7 +284,7 @@ export function garderPourLeBilan(set: Set, lignes: readonly LigneDEntretien[]):
 /** Rend les lignes gardées pour le bilan (`garderPourLeBilan`), et les retire de l'état. #5159 */
 export function reprendreLesDissipations(get: Get, set: Set): LigneDEntretien[] {
   const { dissipationsDHorloge } = get();
-  if (dissipationsDHorloge.length) set({ dissipationsDHorloge: [] });
+  if (dissipationsDHorloge.length) set(refermer('dissipationsDHorloge'));
   return dissipationsDHorloge;
 }
 

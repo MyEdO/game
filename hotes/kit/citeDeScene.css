@@ -1,38 +1,57 @@
-/* La cité vue du camp (`citeDeScene.ts`, MyEdO/game#7875) : le plan et son ombre, chaque lieu à son point et sa plaque, les traits du
-   camp aux lieux où l'on va, et le panneau du lieu choisi. */
+/* La cité vue du camp (`citeDeScene.ts`, MyEdO/game#7875) : le plan et son ombre, chaque lieu à son point et son nom, le trait du
+   camp au lieu choisi, et son panneau. */
 .gs-cite-au-fond { position: absolute; inset: 0; overflow: hidden; background: rgb(var(--gs-fond)); user-select: none; -webkit-user-select: none; }
 .gs-cite-au-fond[hidden] { display: none; }
 .gs-sol-de-la-cite, .gs-lieux-de-la-cite { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.gs-cite-au-fond.ramene > :is(.gs-sol-de-la-cite, .gs-lieux-de-la-cite) { transition: transform .25s ease-out; }
 .gs-sol-de-la-cite > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --fondu: transparent, #000 6%, #000 94%, transparent; mask: linear-gradient(to right, var(--fondu)) intersect, linear-gradient(var(--fondu)); }
 .gs-ombre-de-la-cite { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle var(--rayon) at var(--ou), rgba(var(--gs-fond), .12) 42%, rgba(var(--gs-fond), .8) 80%); }
-.gs-traits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.gs-traits > line { stroke: var(--gs-or); stroke-width: calc(3.4 * var(--u)); stroke-linecap: round; stroke-dasharray: calc(4 * var(--u)) calc(12 * var(--u)); filter: drop-shadow(0 0 2px rgb(var(--gs-fond))) drop-shadow(0 0 2px rgb(var(--gs-fond))); }
-.gs-traits > .choisi { stroke-width: calc(6.7 * var(--u)); stroke-dasharray: none; }
+.gs-trait { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gs-trait > line { stroke: var(--gs-or); stroke-width: calc(6.7 * var(--u)); stroke-linecap: round; filter: drop-shadow(0 0 2px rgb(var(--gs-fond))) drop-shadow(0 0 2px rgb(var(--gs-fond))); }
 .grande-scene .gs-quartier { --bord: var(--gs-or); position: absolute; width: 0; height: 0; cursor: pointer; }
 .gs-quartier:hover, .gs-quartier:focus-visible { z-index: 4; }
 .gs-quartier.camp { z-index: 1; }
 .gs-quartier.offert { z-index: 2; }
 .gs-quartier.choisi:not(.camp) { z-index: 3; }
 .gs-quartier.sien { --bord: var(--teinte, var(--gs-or)); }
-.gs-point { position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(4 * var(--u)) solid var(--bord); border-radius: 50%; background: rgb(var(--gs-fond)); transform: translate(-50%, -50%); }
+.gs-point { position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(4 * var(--u)) solid var(--bord); border-radius: 50%; background: var(--teinte, rgb(var(--gs-fond))); transform: translate(-50%, -50%); }
 .gs-point::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }
-.gs-quartier.sien .gs-point { background: var(--bord); box-shadow: 0 0 0 calc(3 * var(--u)) var(--gs-or); }
-.gs-quartier.choisi:not(.camp) .gs-point { width: calc(50 * var(--u)); height: calc(50 * var(--u)); background: var(--gs-or); border-color: var(--gs-or); }
-.gs-quartier.choisi.sien:not(.camp) .gs-point { background: var(--bord); border-color: var(--gs-or); }
+.gs-quartier.choisi:not(.camp) .gs-point { box-shadow: 0 0 0 calc(6 * var(--u)) var(--gs-or); }
 .gs-quartier.loin .gs-point { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border: calc(2.6 * var(--u)) solid var(--gs-ferme); }
+.gs-quartier:is(.offert, .garde):not(.camp) .gs-point { display: flex; align-items: center; gap: calc(6 * var(--u)); width: max-content; min-width: max(34px, calc(46 * var(--u))); height: max(34px, calc(46 * var(--u))); justify-content: center; padding: 0 calc(5 * var(--u)); border-radius: 999px; background: rgb(var(--gs-fond)); border-color: var(--teinte, var(--gs-or)); color: var(--gs-or); }
+.gs-quartier.garde:not(.camp) .gs-point { background: var(--danger); color: #fff; }
+.gs-quartier.sien.offert:not(.camp) .gs-point { background: var(--gs-or); color: rgb(var(--gs-fond)); }
+.gs-quartier.garde.loin .gs-point { opacity: .75; }
+.gs-point :is(svg, .ecu) { display: block; width: max(20px, calc(29 * var(--u))); height: max(20px, calc(29 * var(--u))); }
+.gs-point .ecu { height: max(23px, calc(33 * var(--u))); }
+.gs-passants { position: absolute; right: calc(-20 * var(--u)); top: calc(-20 * var(--u)); display: flex; filter: drop-shadow(0 0 2px rgb(var(--gs-fond))); }
+.gs-quartier.loin:not(.garde) .gs-passants { right: 50%; top: 50%; transform: translate(50%, -50%); opacity: .8; }
+/* une menace, à la couleur de sa taille : sur la carte et en tête de la fiche de son lieu */
+.menace-1 { --danger: #6b5a2a; }
+.menace-2 { --danger: #b04a08; }
+.menace-3 { --danger: #a81616; }
+.gs-chrome .gs-corps > .gs-menace { --signe: max(34px, calc(44 * var(--u))); display: flex; align-items: center; gap: max(9px, calc(12 * var(--u))); margin: calc(10 * var(--u)) calc(32 * var(--u)) 0; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u)); background: var(--danger); color: #fff; font: 700 max(17px, calc(22 * var(--u)))/1.1 "Alegreya Sans", sans-serif; cursor: help; }
+.gs-menace > span { flex: 1; min-width: 0; display: grid; gap: calc(3 * var(--u)); }
+.gs-menace em { display: flex; align-items: center; gap: calc(7 * var(--u)); font-style: normal; font-size: max(16px, calc(20 * var(--u))); color: var(--gs-or-vif); cursor: help; }
+.gs-menace em > svg { flex: none; width: 1.3em; height: 1.3em; }
+.gs-panneau > footer > .gs-lignes { margin: calc(4 * var(--u)) calc(32 * var(--u)) calc(10 * var(--u)); }
+.gs-menace.pale { opacity: .62; }
+.gs-menace > svg { flex: none; display: block; width: max(32px, calc(44 * var(--u))); height: max(32px, calc(44 * var(--u))); }
 .gs-quartier.camp .gs-point { width: calc(126 * var(--u)); height: calc(126 * var(--u)); border: calc(6.7 * var(--u)) solid var(--gs-or); background: rgb(var(--gs-fond)); box-shadow: 0 0 0 calc(11 * var(--u)) rgba(var(--gs-fond), .5), 0 0 0 calc(14 * var(--u)) var(--gs-or); }
 .gs-quartier.camp .gs-rond { width: 100%; height: 100%; }
 .gs-quartier.camp .gs-rond > .portrait { box-shadow: none !important; }
-.gs-plaque { position: absolute; left: 0; box-sizing: border-box; width: max-content; padding: calc(5 * var(--u)) calc(13 * var(--u)) calc(7 * var(--u)); background: rgba(var(--gs-fond), .9); text-align: center; white-space: nowrap; }
-.gs-quartier { --ecart: calc(22 * var(--u) + 3px); }
-.gs-quartier.choisi { --ecart: calc(25 * var(--u) + 3px); }
-.gs-quartier.camp { --ecart: calc(63 * var(--u) + 3px); }
-.gs-quartier.loin { --ecart: calc(8 * var(--u) + 3px); }
+.gs-plaque { position: absolute; left: 0; box-sizing: border-box; width: max-content; padding: 0 3px; text-align: center; white-space: nowrap; text-shadow: 0 0 3px rgb(var(--gs-fond)), 0 0 3px rgb(var(--gs-fond)), 0 0 6px rgb(var(--gs-fond)), 0 0 10px rgb(var(--gs-fond)); }
+.gs-quartier:is(.camp, :hover, :focus-visible) > .gs-plaque { padding: calc(5 * var(--u)) calc(13 * var(--u)) calc(7 * var(--u)); background: rgba(var(--gs-fond), .92); text-shadow: none; }
+.gs-quartier:not(.camp, :hover, :focus-visible) > .gs-plaque :is(.gs-ecus, .gs-signes) { display: none; }
+.gs-quartier.loin:not(.choisi, :hover, :focus-visible) > .gs-plaque { visibility: hidden; }
+.gs-quartier { --ecart: calc(var(--rayon, 0px) + 3 * var(--u) + 3px); }
+.gs-quartier.choisi:not(.camp) { --ecart: calc(var(--rayon, 0px) + 6 * var(--u) + 3px); }
+.gs-quartier.couvert > .gs-plaque { visibility: hidden; }
 .gs-plaque { top: var(--ecart); transform: translateX(calc(-50% + var(--glisse, 0px))); }
 [data-place="haut"] > .gs-plaque { top: auto; bottom: var(--ecart); }
 [data-place="droite"] > .gs-plaque { left: var(--ecart); top: 0; transform: translateY(-50%); }
 [data-place="gauche"] > .gs-plaque { left: auto; right: var(--ecart); top: 0; transform: translateY(-50%); }
-.gs-du-lieu > b { display: block; font: 500 max(20px, calc(28 * var(--u)))/1.1 "Grenze Gotisch", serif; }
+.gs-du-lieu > b { display: block; font: 500 max(18px, calc(25 * var(--u)))/1.1 "Grenze Gotisch", serif; }
 .grande-scene .gs-plaque > small { display: block; max-width: calc(300 * var(--u) + 60px); white-space: normal; text-wrap: balance; font: 600 max(14px, calc(18 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-du-lieu { display: flex; align-items: center; justify-content: center; gap: calc(9 * var(--u)); }
 .gs-ecus { display: flex; align-items: center; gap: calc(6 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os); }
@@ -40,19 +59,17 @@
 .gs-signes { display: flex; justify-content: center; gap: calc(8 * var(--u)); margin-top: calc(3 * var(--u)); color: var(--gs-or); }
 .gs-signes svg { display: block; width: max(17px, calc(23 * var(--u))); height: max(17px, calc(23 * var(--u))); }
 .gs-signes > .mal { color: var(--gs-perte); }
-.gs-quartier.choisi > .gs-plaque { outline: calc(2.7 * var(--u)) solid var(--gs-or); }
-.gs-quartier:not(.camp):hover > .gs-plaque { background: rgb(var(--gs-fond)); color: var(--gs-or-vif); }
-.gs-quartier.camp > .gs-plaque { background: var(--gs-arme); color: var(--gs-sur-arme); outline: 0; }
+.gs-quartier.choisi:not(.camp) > .gs-plaque { color: var(--gs-or-vif); }
+.gs-quartier:not(.camp):hover > .gs-plaque { color: var(--gs-or-vif); }
+.gs-quartier.camp > .gs-plaque { background: var(--gs-arme); color: var(--gs-sur-arme); }
 .grande-scene .gs-quartier.camp > .gs-plaque > small { color: var(--gs-sur-arme-2); }
-.gs-quartier.loin > .gs-plaque { padding: 0 3px; background: none; text-shadow: 0 0 4px rgb(var(--gs-fond)), 0 0 4px rgb(var(--gs-fond)), 0 0 4px rgb(var(--gs-fond)); }
 .gs-quartier.loin .gs-du-lieu > b { font: 600 max(14px, calc(18 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-quartier.loin:is(.choisi, :hover) .gs-du-lieu > b { color: var(--gs-os); }
-.gs-quartier.loin.tait:not(:hover, :focus-visible, .choisi) > .gs-plaque { visibility: hidden; }
 /* ce qui se lit devant */
 .grande-scene.en-cite > :is(.gs-champ, .gs-lumiere, .gs-ombre, .gs-sorties) { display: none; }
 .gs-cite::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .85), transparent 20%, transparent 74%, rgba(var(--gs-fond), .92)); }
-.gs-cite > .gs-panneau { position: absolute; right: calc(40 * var(--u)); top: calc(150 * var(--u)); width: calc(470 * var(--u)); max-height: calc(100% - 430 * var(--u)); }
-.gs-cite > .gs-panneau > .gs-corps > p { font-size: max(16px, calc(22 * var(--u))); line-height: 1.35; }
+.gs-cite > .gs-panneau { position: absolute; right: calc(40 * var(--u)); top: calc(150 * var(--u)); width: calc(500 * var(--u)); max-height: calc(100% - 430 * var(--u)); background: rgb(var(--gs-fond)); }
+.gs-cite > .gs-panneau > .gs-corps > p { font-size: max(16px, calc(22 * var(--u))); line-height: 1.35; text-wrap: balance; }
 .gs-quartier.loin .gs-signes { justify-content: center; margin: 0; }
 .gs-quartier.loin .gs-signes svg { width: max(15px, calc(19 * var(--u))); height: max(15px, calc(19 * var(--u))); }
 .gs-cite > .gs-panneau > .gs-sous-titre { font-size: max(16px, calc(20 * var(--u))); color: var(--gs-os-2); font-weight: 500; }
@@ -60,18 +77,22 @@
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-cite { display: flex; flex-direction: column; justify-content: flex-end; }
   .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(90 * var(--u)), transparent calc(170 * var(--u))); }
-  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 48%; }
+  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 52%; }
+  .gs-cite > .gs-panneau > footer { margin-top: calc(20 * var(--u)); padding-bottom: calc(14 * var(--u)); }
+  .gs-cite > .gs-panneau > footer > .gs-ligne:not(.tenu, .tenu + *) { border-top: 1px solid var(--gs-rond); }
   .gs-cite > .gs-au-pied { position: relative; z-index: 2; inset: auto; padding: calc(60 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgb(var(--gs-fond)) 45%); }
   .gs-cite > .gs-fil { width: calc(330 * var(--u)); }
   .gs-chrome.gs-cite > .gs-bourse { top: calc(20 * var(--u)); }
   .gs-cite .gs-equipe { display: none; }
   .gs-cite .gs-lieu:has(h1) { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
   .gs-cite .gs-lieu:has(h1) > .gs-barre { grid-area: 1 / 2 / 3 / 3; }
-  .gs-plaque { padding: 3px 7px 4px; }
   .gs-du-lieu > b { font-size: 18px; }
 }
+/* un téléphone couché : les gestes d'abord, le reste défile dessous */
 @media (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-cite > .gs-bourse { left: calc(40 * var(--u)); }
-  .gs-cite > .gs-panneau { top: calc(104 * var(--u)); max-height: calc(100% - 330 * var(--u)); overflow: hidden auto; }
+  .gs-cite > .gs-panneau { top: calc(104 * var(--u)); max-height: calc(100% - 330 * var(--u)); overflow: hidden auto; scrollbar-width: thin; }
+  .gs-cite > .gs-panneau > footer { order: 1; }
+  .gs-cite > .gs-panneau > .gs-corps { order: 2; flex: none; overflow: visible; }
   .gs-cite .gs-equipe { display: none; }
 }

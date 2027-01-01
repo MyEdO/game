@@ -643,6 +643,7 @@ Valeur `maison`, règle optionnelle `extenue-recuperation` : une nuit de repos l
 
 **Sources RAW** :
 - `EER 084 l.77-85` — obtention, effets, retrait, non-cumul
+- `CQF 08 l.175-181, l.183` — *Ce qui frappe* : même État, mêmes modificateurs, même Test de Calme à +20 toutes les demi-heures, même retrait par ce qui annule *Brisé*.
 
 **Voir aussi** : [Brisé](#brisé), Psychologie (`psychologie.md`)
 **Implémente :** [État calculé](../implemente.generated.md#4eetatspanique)

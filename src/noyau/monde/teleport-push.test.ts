@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { DIR8_DELTA } from '../../geometry/dir8';
-import { pullToward, pushAway, sensDepuis } from './path';
+import { pullToward, pushAway, sensDepuis } from './projection';
 import type { Scene } from './scene';
 
 /**

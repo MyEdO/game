@@ -135,7 +135,7 @@ describe('le dé du jour en pleine nature — DSLF 113 l.5', () => {
   const duJour = (km: number, options: Parameters<typeof enChemin>[1] = {}) => {
     const banc = enChemin(km, options);
     const s = banc.getState();
-    return rencontresDuJour(banc.getState, 'groupe', s.worldMap!.routes[0], 'jour').map((e) => [e.table?.tableId, e.meta?.tablesDuTerrain]);
+    return rencontresDuJour(banc.getState, 'groupe', 0, s.worldMap!.routes[0], 'jour').map((e) => [e.table?.tableId, e.meta?.tablesDuTerrain]);
   };
 
   it('hors des routes, le seul dé du profil, qui nomme les tables de ses terrains', () => {

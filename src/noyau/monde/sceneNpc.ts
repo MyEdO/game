@@ -24,6 +24,7 @@ import type { FicheDePnjGardee, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { poserLAccueil, type AccueilDuGroupe } from './accueil';
 import { actorIn, inBattleId, rencontreEngagee } from './combatants';
+import { sceneDuRegistre } from './registreDesScenes';
 import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { idsDesActeurs } from './acteurDeScene';
@@ -281,6 +282,16 @@ export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: Ac
   const fiche = embarquer(gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee, ent, s.party);
   poserLAccueil(fiche, accueil, cat);
   return fiche;
+}
+
+/** L'id sous lequel un écran montre le PNJ `entite` de la scène `scene` du registre, sans y entrer. */
+const PNJ_DU_REGISTRE = 'registre/';
+export const idDuPnjDuRegistre = (scene: string, entite: string): string => `${PNJ_DU_REGISTRE}${scene}/${entite}`;
+/** Le PNJ qu'un tel id montre (`idDuPnjDuRegistre`), `undefined` à tout autre. */
+export function pnjDuRegistre(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
+  if (!id.startsWith(PNJ_DU_REGISTRE)) return undefined;
+  const [, scene, entite] = id.split('/');
+  return ficheDuPnjDeScene({ ...s, scene: sceneDuRegistre(scene) ?? null }, entite, null);
 }
 
 /** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble

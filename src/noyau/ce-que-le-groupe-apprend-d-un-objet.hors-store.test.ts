@@ -76,7 +76,7 @@ const LIVRE = {
     { id: 'arme-simple', type: 'trappings', label: 'Arme simple (fixture)', accord: 'feminin', categorie: 'melee', subType: null,
       availability: 'commune', qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source, damage: { plusBF: true, flat: 4 } },
   ],
-  'talents.json': [{ id: 'detection-d-artefact', type: 'talents', label: 'Détection (fixture)', max: 1, test: null, specs: [], source }],
+  'talents.json': [{ id: 'detection-d-artefact', type: 'talents', label: 'Détection (fixture)', max: 1, specs: [], source }],
   'skills.json': [
     { id: 'savoir', type: 'skills', label: 'Savoir', characteristic: 'intelligence', acces: 'avancee', specs: [{ id: 'magie', label: 'Magie' }], source },
     { id: 'recherche', type: 'skills', label: 'Recherche', characteristic: 'intelligence', acces: 'avancee', specs: [], source },
@@ -88,7 +88,7 @@ const LIVRE = {
     { id: 'evaluation-detecter', type: 'stakes', label: 'Détection (fixture)', cascade: 'flux', template: 'Enjeu de fixture.', form: 'descripteur', source },
   ],
   'encumbranceTiers.json': [{ id: 'tier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0,
-    agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source }],
+    travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source }],
   'regles.json': [{ id: 'soutien', type: 'regles', label: 'Soutien (fixture)', desc: '', source, augmentationExigee: 'toujours' }],
   'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX,

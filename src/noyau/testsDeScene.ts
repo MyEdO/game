@@ -185,15 +185,15 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
- *  `undefined` sans chute. */
+/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche que sa chute substitue à la sienne,
+ *  `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
   const grimpeur = actorIn(etat, actorId);
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    return chute && flowFromEffects([chute]);
+    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([chute]);
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {
@@ -239,7 +239,7 @@ export const TABLES = {
       return { applique: [] };
     }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
-     *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
+     *  suivant, à qui passe la suite que le Test fait attendre ; rompu, il se clôt, sauf s'il `repart` de son acquis ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: entrepris((get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
@@ -250,8 +250,8 @@ export const TABLES = {
         const meneur = garanti(porteurParId(get(), nomme.meneur), nomme.meneur, 'meneur du Test étendu');
         const subies = applyLeafOps(get, set, meneur, { type: 'ops', ops: [...test.maladresse.ops] }, { idNeuf: get().forgerUnId, auteurId: null });
         if (subies !== MAIN_RENDUE) get().ecrireAuJournal(subies);
-        if (test.maladresse.remetAZero) Object.assign(issue, { total: 0, done: false });
-        if (!issue.done) issue.echoue = isOutOfAction(meneur, get().catalogue);
+        if (test.maladresse.remetAZero) Object.assign(issue, { total: 0, done: false, repart: false, echoue: false });
+        if (!issue.done && isOutOfAction(meneur, get().catalogue)) Object.assign(issue, { repart: false, echoue: true });
       }
       if (!issue) {
         if (test.outcome?.aLArret || (test.minutesParRound && test.round > 1)) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
@@ -261,7 +261,7 @@ export const TABLES = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
         impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
-      if (issue.done || issue.echoue || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
+      if (issue.done || (issue.echoue && !issue.repart) || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     }),
@@ -282,7 +282,8 @@ export const TABLES = {
         set(touchActors(get()));
       }
       get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
-      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (reste && porte.rounds === 1) return;
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste, ...(porte.rounds === undefined ? {} : { rounds: porte.rounds - 1 }) }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
       if (porte.reussite) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: porte.reussite.flow, label: porte.reussite.label, porteur: { heroId: porte.reussite.referent, pourSaCompagnie: true } }]);

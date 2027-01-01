@@ -108,13 +108,15 @@ export interface EntreesDeLEntete {
   desFixes: boolean;
   /** Le cœur de règles sous lequel la partie s'ouvre (`compositionDeLaPartie`) ; absent : celui du jeu. #6167 */
   coeur?: CompositionDeclaree['coeur'];
+  /** Les livres que la partie ne propose pas (`livreEcarte`) ; absent : ceux du jeu. #4919 */
+  livresEcartes?: CompositionDeclaree['livresEcartes'];
   /** Le niveau de difficulté d'une partie neuve (`JeuOuvert.niveaux`) ; absent : le jeu tel quel. MyEdO/game#5215 */
   niveau?: string;
 }
 
 /** Les entrées d'une partie neuve, ou l'erreur de validation qui les refuse ; cadence et dés fixés sont jugés par la
  *  table des préférences (`valeurDEntree`), le cœur par `coeurSchema`. */
-export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown>; coeur?: unknown }): EntreesDeLEntete {
+export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; desFixes?: unknown; regles?: Record<string, unknown>; coeur?: unknown; livresEcartes?: EntreesDeLEntete['livresEcartes'] }): EntreesDeLEntete {
   const graine = options.graine ?? 1;
   valider(Number.isInteger(graine), `graine non entière : ${graine}`);
   const regles = options.regles ?? {};
@@ -127,20 +129,21 @@ export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; 
     cadence: preference('combat-cadence', options.cadence) as Cadence,
     desFixes: preference('des-fixes', options.desFixes) as boolean,
     ...(coeur?.success ? { coeur: coeur.data } : {}),
+    ...(options.livresEcartes ? { livresEcartes: options.livresEcartes } : {}),
   };
 }
 
 /** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, le cœur de règles `coeur`
- *  (absent : celui du jeu), et la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la
+ *  (absent : celui du jeu), les livres qu'elle ne propose pas `livresEcartes` (absents : ceux du jeu), et la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la
  *  partie repose. */
-export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown): EntreesDeLEntete {
-  return nouvellesEntrees({ graine, regles, coeur, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
+export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown, livresEcartes?: EntreesDeLEntete['livresEcartes']): EntreesDeLEntete {
+  return nouvellesEntrees({ graine, regles, coeur, livresEcartes, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
 }
 
-/** La composition de la partie du jeu `jeu` : celle du jeu, sous les règles maison `regles` et, quand il est donné, le
- *  cœur de règles `coeur`, qui remplace celui du jeu. #6167 */
-function compositionDeLaPartie(jeu: JeuOuvert<Livre>, { regles, coeur }: Pick<EntreesDeLEntete, 'regles' | 'coeur'>): CompositionDeclaree {
-  return { ...jeu.composition, regles, ...(coeur ? { coeur } : {}) };
+/** La composition de la partie du jeu `jeu` : celle du jeu, sous les règles maison `regles` et, quand ils sont donnés, le
+ *  cœur de règles `coeur` et les livres écartés `livresEcartes`, qui remplacent ceux du jeu. #6167 ; #4919 */
+function compositionDeLaPartie(jeu: JeuOuvert<Livre>, { regles, coeur, livresEcartes }: Pick<EntreesDeLEntete, 'regles' | 'coeur' | 'livresEcartes'>): CompositionDeclaree {
+  return { ...jeu.composition, regles, ...(coeur ? { coeur } : {}), ...(livresEcartes ? { livresEcartes } : {}) };
 }
 
 /** La valeur de la préférence `id` qu'une entrée `v` donne (`valeurDEntree`), ou l'erreur de validation qui la refuse. */
@@ -252,8 +255,8 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
 }
 
 /** Rouvre sur ce que le jeu `declare` déclare au niveau de la partie (`auNiveau`, `ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison et son cœur de règles, ses dés repris à la graine que la save a gardée (`graine`). La composition de
- *  la partie sous les règles et le cœur de la save (`compositionDeLaPartie`), composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
+ *  ses règles maison, son cœur de règles et ses livres écartés, ses dés repris à la graine que la save a gardée (`graine`). La composition de
+ *  la partie sous les règles, le cœur et les livres écartés de la save (`compositionDeLaPartie`), composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
  *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). Le journal du groupe et celui
  *  des compagnies perdent les entrées qui citent une donnée disparue (`sansEntreeIllisible`). `retraits` : ce que cette version du jeu ne
  *  connaît plus et que le chargement a retiré, ces profils et ces entrées compris. MyEdO/game#5214 ; MyEdO/game#3065 */
@@ -266,14 +269,14 @@ export function rouvrirLaSauvegarde(
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
   const jeu = auNiveau(declare, save.data.niveau);
   const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
-  const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur }));
+  const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur, livresEcartes: save.livresEcartes }));
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
   const lisible = <M extends Parameters<typeof sansEntreeIllisible>[0]>(memoire: M) => lireSousLeCatalogue(catalogue, () => sansEntreeIllisible(memoire, redigerLEntree));
   const duGroupe = lisible(etat);
   const desAutres = compagnies.map((c) => (c.memoire ? lisible(c.memoire) : null));
   const journal = [...new Set([...duGroupe.cites, ...desAutres.flatMap((m) => m?.cites ?? [])])];
-  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur);
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, livresEcartes: save.livresEcartes, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur, save.livresEcartes);
   return {
     ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, {
       ...duGroupe.memoire, compagnies: compagnies.map((c, i) => (desAutres[i]?.cites.length ? { ...c, memoire: desAutres[i].memoire } : c)),

@@ -22,7 +22,7 @@ import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
 import { type TestDesigne } from '../../engine/skills';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import {
   poserLEtat,
   hasCondition,
@@ -56,6 +56,7 @@ import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
 import { jouerLesEvenementsDuRound } from '../effets/declencheurs';
 import { tenuesDuRound } from '../objectifDeBataille';
+import { puiserAuFond } from '../objetsDuScenario';
 import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
@@ -223,7 +224,7 @@ function choixDuFlux(get: Get, porteur: Combatant): BuiltCascadeStep | undefined
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
 function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
-  return bonus(effectiveChar(c, 'endurance', catalogue));
+  return bonusDe(c, 'endurance', undefined, catalogue);
 }
 /** Conséquence d'un Test de Résistance « se-fatiguer ». LDB 16 l.97 */
 function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): Applique {
@@ -392,6 +393,12 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 22,
       run: ({ get, set }) => tirerLeFlux(get, set),
+    },
+    {
+      id: 'puiser-au-fond', // MyEdO/game#5215
+      phase: 'onRoundEnd',
+      order: 23,
+      run: ({ get, set }) => puiserAuFond(get, set),
     },
     {
       id: 'zones-tenues', // MyEdO/game#5210

@@ -124,7 +124,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
     function lecture(atlas: LivreDeTest, table: string, rangee: string, talent: string, sides: number, min: number) {
       return catalogueDeTest({
         ...atlas,
-        'talents.json': [{ id: idTalent, type: 'talents', label: talent, max: null, test: null, source }],
+        'talents.json': [{ id: idTalent, type: 'talents', label: talent, max: null, source }],
         'tables.json': [{
           id: 'table-du-registre', type: 'tables', kind: 'tiree', label: table, die: { n: 1, sides }, source,
           entries: [

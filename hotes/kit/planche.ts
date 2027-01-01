@@ -1,42 +1,10 @@
 /**
- * La planche du kit (#5220) : chaque primitive exportée, à ses tailles et dans ses états, sur bois et sur parchemin, sous
- * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
- * Le kit n'importe rien : ses dessins sont les icônes du catalogue (`src/data/schemas/icons`) que l'appelant lui donne par
- * id (`ICONES`) ; ses bustes sont les siens (`./bustes`) ; les teintes de ses effets viennent du catalogue des rendus
- * (`src/data/rendus.json`). `monterLaPlanche` monte sa page (`index.html`), en joue les effets (`jouerLesEffets`) et
- * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
+ * La planche du kit (#5220) : chaque pièce d'un écran en scène (`piecesDeScene.ts`) dans ses états, puis les effets, les sons et les marques des
+ * États, sous l'appel qui les pose ; une recherche filtre par appel. C'est ici que se choisit une pièce avant d'écrire un écran.
+ * Les teintes de ses effets viennent du catalogue des rendus (`src/data/rendus.json`). `monterLaPlanche` monte sa page (`index.html`), en joue les
+ * effets (`jouerLesEffets`) et les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
-import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
-import { panoramaDeLaColonie } from './cote';
-import { planDeVille } from './ville';
-import {
-  actionDeCoin,
-  cadre,
-  caseObjet,
-  coins,
-  croix,
-  jauge,
-  medaillon,
-  moinsPlus,
-  onglets,
-  outil,
-  ouvrir,
-  picto,
-  plaque,
-  portrait,
-  retour,
-  rond,
-  rondsDuZoom,
-  ruban,
-  signets,
-  apercu,
-  apercuDe,
-  bulle,
-  poserLesTextures,
-  type DessinDIcone,
-  type Reglage,
-} from './kit';
 import {
   calqueDEffets,
   densiteDeLEcran,
@@ -50,324 +18,77 @@ import {
   type NomDeTrainee,
   type NomDeVisuel,
 } from './effets';
+import type { DessinsDeLHote } from './elements';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
+import * as p from './piecesDeScene';
+import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, plancheDeScene, sectionDeLaPlanche } from './plancheDeScene';
 import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
-import { BUSTES } from './bustes';
-import { ecu } from './ecu';
-import { figureEnScene } from './figuresEnScene';
-import { bandeauDuGroupe } from './bandeau';
-import { bourse, carte, carteIllustree, cartouche, choixDesRegles, monnaie, rang, rangeeDeBourses } from './figures';
-import { filet, ligneDeListe, mention, puce, separateur } from './listes';
-import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
-import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
-import { marqueDeScene, hote, poste } from './scene';
-import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeProfil } from './saisies';
 import { installerLesSurvols } from './survols';
-import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
-import { dialogue } from './dialogues';
-import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
-import { installerLesMenus } from './pose';
-import { encadreImprime } from './encadreImprime';
-import { entrees, titreLibre } from './ouverture';
-import { fiche, figure } from './fiche';
-import * as jet from './jet';
-import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
-import { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from './compendium';
 
-/** Les icônes du catalogue que la planche passe à ses pièces, par le nom de leur rôle sur la planche. */
-const ICONES = {
-  fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
-  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages', compendium: 'navigation/compendium',
-  arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
-  chevronGauche: 'interface/chevron-gauche', destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere', verrou: 'interface/verrou',
-} as const;
-/** Les dessins de la planche, par le nom de leur rôle (`ICONES`). */
-type Dessins = Record<keyof typeof ICONES, DessinDIcone>;
+/** La carte d'une pièce, sous l'`appel` qui la pose ; `primitive`, le nom de la fonction qu'elle montre ; `large`, sa largeur en pixels. */
+const piece = (primitive: string, appel: string, dessin: string, large?: number): string => carteDeLaPlanche({
+  classe: 'piece', attrs: `data-primitive="${primitive}"${large === undefined ? '' : ` style="width:${large}px"`}`, cherche: `${primitive} ${appel}`, dessin, legende: `<code>${appel}</code>`,
+});
 
-/** L'appel qui pose une pièce, sous elle. */
-const appel = (texte: string) => `<code class="appel">${texte}</code>`;
-const piece = (libelle: string, html: string, largeur = 0) => `<figure class="piece"${largeur ? ` style="width:${largeur}px"` : ''}>${html}${appel(libelle)}</figure>`;
-const suite = (...pieces: string[]) => `<div class="suite">${pieces.join('')}</div>`;
-const large = (l: number, html: string) => `<div style="width:${l}px">${html}</div>`;
-/** Une scène, pour les pièces que leur feuille place (bord d'écran, bord de cadre) : `hauteur` en px. */
-const scene = (hauteur: number, html: string, largeur = 0) => `<div class="scene-de-planche" style="height:${hauteur}px${largeur ? `;width:${largeur}px` : ''}">${html}</div>`;
-const feuille = (titreDeFeuille: string, fond: 'bois' | 'parchemin', ...rangs: string[]) => cadre(rangs.join(''), { ruban: titreDeFeuille, fond, classe: 'feuille' });
-
-const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'] as const;
-const pas = (D: Dessins) => ({ icone: (id: string) => (id === ICONES.precedent ? D.precedent : D.suivant) });
-const reglage = (D: Dessins, moins = true, plus = true): Reglage => ({ dessins: { moins: D.precedent, plus: D.suivant }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins, plus });
-const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
-
-const comptoir: Registre = {
-  entree: 'etablissements', carte: false,
-  domaines: [{
-    id: 'comptoir', nom: 'Le comptoir', colonie: { ravitaillement: 1, stocks: [], paliers: [], menaces: [] }, ici: true,
-    faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
-    etablissements: [
-      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
-      { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
-        faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
-    ],
-  }],
-};
-
-const cote = () => {
-  const camp = comptoir.domaines[0];
-  const colonie = { ...camp, etablissements: [
-    ...camp.etablissements,
-    { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
-    { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
-  ] };
-  return feuille('Colonie', 'bois', suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie)))));
-};
-
-const registre = () => feuille('Registre des domaines', 'parchemin',
-  suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
-    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
-  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`),
-  piece('accesALaVisite(id, lieux)', `<div data-primitive="accesALaVisite">${accesALaVisite('comptoir', new Set(['comptoir']))}</div>`)));
-
-/** Un plan carré de la planche, bordé, son trait et son fond à la teinte du texte. */
-const planCarre = (corps: string) =>
-  `<svg width="120" height="120" viewBox="0 0 120 120" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="currentColor"><rect x="1" y="1" width="118" height="118" fill="none" stroke-width="1"/>${corps}</svg>`;
-/** La sortie de chaque sens à son bord, la pointe seule, et une sortie en bouton qui se choisit au clavier
- *  (`cliquerAuClavier`, que `monterLaPlanche` branche). */
-const sorties = () => suite(
-  piece('flecheDeSortie(x, y, sens, l), à chaque bord', `<div data-primitive="flecheDeSortie">${planCarre(([[119, 60, 1, 0], [60, 119, 0, 1], [1, 60, -1, 0], [60, 1, 0, -1]] as const).map(([x, y, dx, dy]) => flecheDeSortie(x, y, { dx, dy }, 40)).join(''))}</div>`),
-  piece('pointeDeFleche(x, y, ux, uy, f)', `<div data-primitive="pointeDeFleche">${planCarre(`<path d="${pointeDeFleche(90, 60, 1, 0, 14)}"/>`)}</div>`),
-  piece('cliquerAuClavier(racine) · role="button"', `<div data-primitive="cliquerAuClavier">${planCarre(`<g role="button" tabindex="0" aria-label="Vers Skeggi">${flecheDeSortie(119, 60, { dx: 1, dy: 0 }, 40)}</g>`)}</div>`));
-
-const boutons = (D: Dessins) => feuille('Boutons', 'bois',
-  suite(...TAILLES.map((t) => piece(`rond(arme, …, '${t}')`, rond(D.arme, 'Attaquer', '', t))),
-    piece('{ survol }', rond(D.arme, 'Attaquer', '', 'moyen', { survol: true })), piece('{ arme }', rond(D.arme, 'Attaquer', '', 'moyen', { arme: true })),
-    piece('{ ferme }', rond(D.arme, 'Attaquer', '', 'moyen', { ferme: true })), piece("rond(2, …, 'petit')", rond(2, 'Deux', '', 'petit'))),
-  suite(piece('outil(carte, …)', outil(D.carte, 'Carte', '')), piece('{ ouvert }', outil(D.carte, 'Carte', '', { ouvert: true })), piece('{ ferme }', outil(D.carte, 'Carte', '', { ferme: true })),
-    piece("{ taille: 'grand' }", outil(D.carte, 'Carte', '', { taille: 'grand' })),
-    piece('moinsPlus(entre, reglage)', moinsPlus('<b class="chiffres">3</b>', reglage(D))), piece('{ moins: false }', moinsPlus('<b class="chiffres">0</b>', reglage(D, false))), piece("{ taille: 'petit' }", moinsPlus('<b class="chiffres">3</b>', { ...reglage(D), taille: 'petit' })),
-    piece('rondsDuZoom(dessins)', rondsDuZoom(D)), piece('{ rapprocher: false }', rondsDuZoom(D, { rapprocher: false })),
-    piece('menuDeGestes(nom, gestes)', menuDeGestes('Autres gestes', plaque('Imprimer', '') + plaque('Copier le texte', ''))),
-    piece('menuDeGestes(…), ouvert', scene(200, `<div style="position:absolute;right:0;top:0">${menuDeGestes('Autres gestes', plaque('Imprimer', '') + plaque('Copier le texte', '')).replace('<details', '<details open')}</div>`, 290), 290)),
-  suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`medaillon(carte, { taille: '${t}' })`, medaillon(D.carte, { taille: t }))),
-    piece('{ vise }', medaillon(D.carte, { taille: 'grand', vise: true })), piece('{ ferme }', medaillon(D.carte, { taille: 'grand', ferme: true })), piece('{ inerte }', medaillon(D.carte, { taille: 'grand', inerte: true }))),
-  suite(piece('planDeVille()', scene(286, planDeVille(), 422))),
-  sorties(),
-  suite(piece('croix(fermer, attrs) · coins(ronds) · retour(…) · ouvrir(…)', scene(300, croix(D.fermer, 'data-a="fermer"')
-    + coins(rond(D.journal, 'Journal', 'data-a="journal"') + rond(D.reglages, 'Réglages', 'data-a="reglages"'))
-    + retour('Quitter la planche', D.revenir, 'data-a="retour"') + `<div style="position:absolute;top:84px;right:0;left:0">${ouvrir('La carte', D.carte, 'data-a="carte"')}</div>`, 1180))));
-
-const plaques = (D: Dessins) => feuille('Plaques et cartes', 'bois',
-  suite(...([['plaque(Attaquer, attrs)', {}], ['{ survol }', { survol: true }], ['{ armee }', { armee: true }], ['{ fermee }', { fermee: true }]] as const).map(([a, o]) => piece(a, plaque('Attaquer', '', o), 140)),
-    piece("{ icone, prix: '2/-' }", plaque('Acheter', '', { icone: D.arme, prix: '2/-' }), 190), piece("{ taille: 'geste' }", large(96, plaque('Utiliser une compétence', '', { taille: 'geste' })), 120),
-    piece("{ taille: 'petite', aLaLigne }", large(190, plaque('+ Savoir (Quartier des docks d’Altdorf) · max 3', '', { taille: 'petite', aLaLigne: true }))),
-    piece("plaque('', …, { prix })", plaque('', '', { prix: '25 PX', taille: 'petite' }), 110)),
-  suite(...([["{ taille: 'petite' }", {}], ['petite, armee', { armee: true }], ['petite, fermee, titre', { fermee: true, titre: 'Plus de Chance à dépenser.' }]] as const).map(([a, o]) => piece(a, plaque('Réussite', '', { taille: 'petite', ...o }), 150)),
-    piece("{ taille: 'appel', armee }", plaque('Commencer', '', { taille: 'appel', armee: true, icone: D.voyage }), 230), piece('{ numero: 2 }', plaque('Parlons.', '', { numero: '2' }), 190),
-    piece('actionDeCoin(plaques, attrs)', scene(130, actionDeCoin(plaque('Continuer', '', { armee: true }) + plaque('Plus tard', ''), ''), 200))),
-  suite(piece('carte({ nom, sous, portrait })', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'petit' }) }))),
-    piece('{ armee, marque }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', armee: true, marque: 'Action et Mouvement', portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'petit' }) }))),
-    piece('{ fermee, titre }', large(230, carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.', portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'petit' }) })))),
-  suite(piece('{ corps, choisie }', large(250, carte({ nom: 'Thurrikz Faziksdottir', sous: 'Soldate · Ligne de front', attrs: '', choisie: true, corps: mesure('Blessures', '13 / 13', 1) + glose({ texte: '400 PX · Destin 2' }), portrait: portrait(BUSTES.mira, 'groupe', { taille: 'moyen' }) }))),
-    piece('{ corps }', large(250, carte({ nom: 'Kunegunde Bischoff', sous: 'Nonne', attrs: '', corps: mesure('Blessures', '9 / 9', 1) + glose({ texte: '400 PX · Destin 4' }), portrait: portrait(BUSTES.hote, 'groupe', { taille: 'moyen' }) }))),
-    piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose({ texte: 'Hors de combat', variante: 'avertissement' }), portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'moyen' }) }))),
-    piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose({ texte: 'revient dans 3 jours' }), portrait: portrait(BUSTES.mira, 'groupe', { taille: 'moyen' }) })))),
-  suite(piece('onglets(noms, actif)', scene(40, onglets([['etat', 'État'], ['charge', 'Charge'], ['cargaison', 'Cargaison']], 'etat')), 360),
-    piece('onglets à comptes, { geste }', scene(40, onglets([['pj', 'Joueurs', 4], ['pnj', 'PNJ', 12]], 'pj', { geste: 'lieu' })), 260),
-    piece("signets(sections, 'combat')", scene(180, signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }], 'combat'), 200), 200)));
-
-const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fond,
-  suite(piece('bourse({ icone, heros, avoir })', large(220, bourse({ icone: D.bourse, heros: 'Ilyanwe', avoir: '14/-' }))),
-    piece('bourse({ icone, parts, total })', large(300, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage(D) }, { nom: 'Mira', part: '5/-', avoir: '9/-', reglage: reglage(D, true, false) }], total: '15/-' }))),
-    piece('parts sans reglage', large(260, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' })))),
-  suite(piece('rangeeDeBourses({ icone, parts, total })', scene(64, rangeeDeBourses({ icone: D.bourse, parts: [{ portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'menu' }), nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage(D) }, { portrait: portrait(BUSTES.mira, 'groupe', { taille: 'menu' }), nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }), 340)),
-    piece("monnaie('or', 3) · 'argent' · 'cuivre'", `<span>${monnaie('or', 3)} ${monnaie('argent', 12)} ${monnaie('cuivre', 140)}</span>`),
-    piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' }))), piece('{ enTitre }', large(300, champ('', '', { valeur: 'Embuscade du pont', enTitre: true }))),
-    piece("codeEnCases('Code', valeur, 6)", large(326, codeEnCases('Code', 'K7M2QX', 6))), piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
-    piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
-  suite(piece("segments(options, 'bois', attrs)", segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', 'data-a="matiere"')),
-    piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true })),
-    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"')),
-    piece('pasAPas(lue, { avant, apres }, d)', pasAPas('Bois', { avant: 'data-a="matiere" data-k="fer" aria-label="Fer"', apres: 'data-a="matiere" data-k="cuir" aria-label="Cuir"' }, pas(D))),
-    piece('au bout', pasAPas('Cuir', { avant: 'data-a="matiere" data-k="bois" aria-label="Bois"' }, pas(D)))),
-  suite(piece("listeAChoisir(arbre, 'reiklander', attrs, { libelle, coche })", large(300, listeAChoisir({ groupes: [
-    { nom: 'Humains', groupes: [{ nom: 'Empire', entrees: [{ cle: 'reiklander', nom: 'Reiklander', precision: 'Humains (Reikland)' }, { cle: 'middenlander', nom: 'Middenlander' }] }] },
-    { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
-    piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
-    piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee }', caseACocher('Mutant', 'data-a="mutant"', { cochee: true, coche: D.fait }))),
-  ...(fond === 'parchemin' ? [suite(
-    piece('tableauDeProfil(tetes, valeurs)', large(300, tableauDeProfil(['CC', 'CT', 'F'], ['38', '34', '30']))),
-    ...([false, true] as const).map((fige) => piece(fige ? '{ fige: true }' : 'cadenas({ dessin, nom, … })', cadenas({ dessin: D.verrou, nom: 'le nom', fige, bulle: fige ? 'Figé' : 'Libre', attrs: 'data-a="cadenas"' }), 200)))] : []),
-  suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
-
-const EMBLEMES = { motifs: { emblemes: { cor: '<svg viewBox="0 0 24 24"><path d="M4 8q9 8 16-3l1 9q-9 8-17-2z" fill="#ead9ab"/></svg>' } } };
-
-const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
-  suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'groupe', { taille: '${t}' })`, portrait(BUSTES.bjorn, 'groupe', { taille: t })))),
-  suite(piece("'groupe', { taille: 'grand' }", portrait(BUSTES.mira, 'groupe', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'groupe', { taille: 'grand', choisi: true })), piece("'neutre'", portrait(BUSTES.hote, 'neutre', { taille: 'grand' })),
-    piece("'neutre', { choisi }", portrait(BUSTES.hote, 'neutre', { taille: 'grand', choisi: true })), piece("'ennemis'", portrait(BUSTES.orc, 'ennemis', { taille: 'grand' })), piece("'ennemis', { choisi }", portrait(BUSTES.orc, 'ennemis', { taille: 'grand', choisi: true })),
-    ...(['camp-3', 'camp-4', 'camp-5', 'camp-6'] as const).map((sien) => piece(`'ennemis', { sien: '${sien}' }`, portrait(BUSTES.orc, 'ennemis', { taille: 'grand', sien }))),
-    piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
-  suite(piece('bandeauDuGroupe(cases, { ruban })', scene(152, `<div style="position:relative;left:-160px;top:-560px">${bandeauDuGroupe([
-    { portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'grand', choisi: true }), nom: 'Bjorn', sous: 'Chasseur', choisi: true, blessures: { texte: '16 / 16', part: 1 } },
-    { portrait: portrait(BUSTES.mira, 'groupe', { taille: 'grand' }), nom: 'Mira', sous: 'Éclaireuse', blessures: { texte: '6 / 11', part: 6 / 11 }, dit: { icone: D.chope, texte: 'fait parler la taverne' } },
-  ], { ruban: 'Le groupe' })}</div>`, 960))),
-  suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(BUSTES.mira, 'groupe', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
-    piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(BUSTES.orc, 'ennemis', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
-    piece("{ gothique: 'petit', corps, classe: 'hors' }", large(220, rang({ portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),
-  suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: D.chope, nom: 'Odelina Landau', sous: 'L’aubergiste' })), piece('{ marque }', cartouche({ icone: D.chope, nom: 'Palier 2', marque: 'Neuf', sous: 'Auberge relais' })),
-    piece('{ ferme }', cartouche({ icone: D.chope, nom: 'Palier 1', sous: 'en ruine', ferme: true })),
-    piece("{ taille: 'titre' }", large(372, cartouche({ icone: D.voyage, nom: 'Lisière du Reikwald', sous: 'Salle 1 sur 6 · jour 12', taille: 'titre' }))),
-    piece("{ taille: 'titre', fin: choixDesRegles({ libelle, valeurs }) }", large(372, cartouche({ icone: D.chope, nom: 'Les Rats d’Égout', sous: 'Composer le groupe', taille: 'titre',
-      fin: choixDesRegles({ libelle: 'Règles', valeurs: [{ libelle: '4e', presse: false, refus: null }, { libelle: '5e', presse: true, refus: null }] }) }))),
-    piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)),
-  suite(piece('carteIllustree({ vignette, nom, test, mesures })', large(320, carteIllustree({ vignette: picto(D.arme, 100, '', 1.3), nom: 'Épée', test: { libelle: 'Corps à corps', valeur: 42 },
-    mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))),
-  suite(piece('ecu({ champ, embleme }, dessins)', large(100, ecu({ champ: '#6b1d14', embleme: 'cor' }, EMBLEMES))), piece('ecu({}, dessins)', large(100, ecu({}, EMBLEMES))),
-    ...[false, true].map((loin) => piece(`figureEnScene(id, { x, pied, hauteur${loin ? ', loin' : ''} }, dessins)`, scene(200, figureEnScene('bjorn', { x: 75, pied: 0, hauteur: 200, loin }, { figurine: () => `<svg viewBox="-75 -182 150 200"><g>${CORPS}</g></svg>` }), 150)))));
-
-const marques = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Marques · ${fond}`, fond,
-  suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`disque(3, { taille: '${t}' })`, disque(3, { taille: t }))), piece('{ vide }', disque(0, { vide: true })),
-    piece("reserves(jetons, 'grand')", reserves([{ valeur: 2, icone: picto(D.destin, 20), nom: 'Destin' }, { valeur: 0, icone: picto(D.blessures, 20), nom: 'Résilience' }], 'grand'))),
-  suite(...TAILLES.map((t) => piece(`sceau(blessures, '${t}')`, sceau(D.blessures, t))), piece("sceau(7, 'grand')", sceau(7, 'grand')), piece("{ etat: 'reussite' }", sceau(7, 'grand', { etat: 'reussite' })),
-    piece("{ etat: 'critique' }", sceau(9, 'grand', { etat: 'critique' })), piece("sceau('', 'grand', { etat: 'vide' })", sceau('', 'grand', { etat: 'vide' })), piece("sceau(4, 'maitre', { de: 'd10' })", sceau(4, 'maitre', { de: 'd10' })), piece("d10('7') · d10('10') · d10('')", `<span>${d10('7')} ${d10('10')} ${d10('')}</span>`), piece("d10('4', 'grand')", d10('4', 'grand'))),
-  suite(piece('rangDePas({ pleins: 3, total: 5 })', rangDePas({ pleins: 3, total: 5 })), piece("{ taille: 'petit' }", rangDePas({ pleins: 2, total: 4, taille: 'petit' })), piece("{ teinte: 'cire' }", rangDePas({ pleins: 2, total: 4, teinte: 'cire' })),
-    piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' })), piece('reglette(.6)', reglette(0.6)), piece('reglette(.3, null)', large(140, reglette(0.3, null)))),
-  suite(piece("jauge(.6)", large(140, jauge(0.6))), piece("{ taille: 'forte' }", large(140, jauge(0.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(0.5, { teinte: 'or', taille: 'forte', ajout: 0.2 })))),
-  suite(piece('filet()', large(100, filet())), piece('{ fondu }', large(100, filet({ fondu: true }))), piece('{ losange }', large(100, filet({ losange: true }))), piece('{ or, losange }', large(100, filet({ or: true, losange: true }))),
-    piece("cadre(…, { ruban, tete: clouer() })", scene(90, cadre('', { ruban: 'Clous', tete: clouer(), classe: 'echantillon' }), 220)),
-    piece("ruban('Rubrique')", scene(40, ruban('Rubrique'), 180))));
-
-const titres = (fond: 'bois' | 'parchemin') => feuille(`Titres et textes · ${fond}`, fond,
-  suite(piece("titre({ texte })", titre({ texte: 'Un héritage à Bögenhafen' })), piece("rubrique({ texte, note })", rubrique({ texte: 'Compétences de carrière', note: 'une Augmentation à la fois' })),
-    piece('filet() + rubrique({ texte })', large(220, `${filet()}${rubrique({ texte: 'Lots en cale' })}`))),
-  suite(piece('ligne({ libelle, valeur })', large(230, ligne({ libelle: 'Poursuivant', valeur: 'Cogue pirate' }))), piece("{ format: 'nombre' }", large(150, ligne({ libelle: 'Blessures', valeur: '10 / 14', format: 'nombre' }))),
-    piece("{ variante: 'empilee' }", large(160, ligne({ libelle: 'Race', valeur: 'Humains (Reikland)', variante: 'empilee' })))),
-  suite(piece("{ variante: 'mesure', dessous: jauge(…) }", large(200, mesure('Blessures', '13 / 13', 1))), piece("{ variante: 'mesure', dessous: rangDePas(…) }", large(200, ligne({ libelle: 'Palier', valeur: '2 / 4', variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: 2, total: 4, taille: 'petit' }) }))),
-    piece("{ variante: 'tabulaire' } · etat 'tombee', 'somme'", large(250, `<table>${ligne({ libelle: 'Prix de base', valeur: '2 CO', variante: 'tabulaire', format: 'nombre' })}${ligne({ libelle: 'Marchandage', valeur: '−4/-', variante: 'tabulaire', format: 'nombre', etat: 'tombee' })}${ligne({ libelle: 'Total', valeur: '1 CO 16/-', variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>`))),
-  suite(piece('sousTitre({ texte })', sousTitre({ texte: 'Chasseur · Argent 1' })), piece('glose({ texte })', glose({ texte: 'Changer coûte 100 PX.' })), piece("{ variante: 'avertissement' }", glose({ texte: 'Coût doublé', variante: 'avertissement' })),
-    ...(fond === 'parchemin' ? [piece("{ variante: 'consigne' }", large(220, glose({ texte: 'Choisissez une cible.', variante: 'consigne' })))] : [])),
-  suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`nom({ texte, taille: '${t}' })`, nom({ texte: 'Aldric Haas', taille: t })))));
-
-const listes = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond,
-  suite(piece('etiquette({ texte })', etiquette({ texte: 'Orc a peur' })), ...(['or', 'cire', 'fer'] as const).map((t) => piece(`{ teinte: '${t}' }`, etiquette({ texte: 'Hôte', teinte: t }))),
-    piece("{ variante: 'pastille' }", etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece('{ texte, valeur }', etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
-  suite(piece("mention({ genre: 'talent', nom, apercu })", mention({ genre: 'talent', nom: 'Sixième sens', apercu: { nom: 'Sixième sens', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })),
-    piece('{ rang }', mention({ genre: 'trait', nom: 'Protectrice', rang: 2 })), piece("{ genre: 'caracteristique', rang }", mention({ genre: 'caracteristique', nom: 'CC', rang: '+5' })), piece('{ malus }', mention({ genre: 'caracteristique', nom: 'CC', rang: '−3', malus: true })),
-    piece("{ genre: 'etat', rang }", mention({ genre: 'etat', nom: 'À Terre', rang: 1 })), piece('{ choisie }', mention({ genre: 'talent', nom: 'Seconde vue', choisie: true })), piece('{ refus }', mention({ genre: 'sort', nom: 'Dard', refus: 'Déjà connu' }))),
-  suite(piece('ligneDeListe({ marque: puce(), nom, fin })', large(260, ligneDeListe({ marque: puce(), nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
-    piece('{ precision, apercu }', large(260, ligneDeListe({ marque: puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité', apercu: { nom: 'Garder les jets', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })))),
-  suite(piece('{ marque: puce(fait), choisie }', large(260, ligneDeListe({ marque: puce(D.fait), nom: 'Lettrés', choisie: true }))),
-    piece('{ marque: picto(arme), refus }', large(260, ligneDeListe({ marque: picto(D.arme, 16), nom: 'Arme lourde', refus: 'Trop lourde' })))),
-  suite(piece("{ nom: nom({ taille: 'petit' }), fin }", large(260, ligneDeListe({ nom: nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
-    ...(fond === 'parchemin' ? [piece('{ fin: champ(…) + listeAChoisir(…) + chiffres }', large(460, ligneDeListe({ marque: mention({ genre: 'caracteristique', nom: 'Int' }), nom: 'Savoir',
-      fin: `${listeAChoisir({ entrees: [{ cle: 'docks', nom: 'Docks' }] }, 'docks', 'data-a="specialisation"', { coche: D.fait })}${champ('', 'aria-label="Augm."', { valeur: '5', nature: 'nombre' })}<em class="chiffres">35</em>` }))),
-      piece('{ fin: chiffres.depasse }', large(160, ligneDeListe({ nom: 'Dur à cuire', fin: '<em class="chiffres depasse">4 / 3</em>' })))] : []),
-    piece('{ fin: plaque(…) }', large(260, ligneDeListe({ marque: puce(), nom: 'Frénésie', fin: plaque('Apprendre', 'data-a="apprendre"', { taille: 'petite' }) })))),
-  suite(piece('puce()', puce()), piece('puce(fait)', puce(D.fait)), piece('separateur()', `<span>Fer${separateur()}Bois</span>`)));
-
-const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
-  suite(piece("issue('Victoire', { suite, geste })", scene(300, issue('Victoire', { suite: 'Les orcs fuient vers la forêt.', geste: plaque('Continuer', 'data-a="continuer"', { armee: true, taille: 'appel' }) }), 600), 600),
-    piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose({ texte: 'le détail au survol' }) }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
-    piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200),
-    piece('pasDePage({ precedent, suivant }, { lue })', `<div data-pagine>${pasDePage({ precedent: D.precedent, suivant: D.suivant }, { lue: 'Page 1 sur 2', classe: 'folio' })}</div>`),
-    piece('cartesPaginees(cartes, choisie, parPage, dessins)', large(300, cartesPaginees(['Bjorn', 'Mira', 'Aldric', 'Greta'].map((n) => carte({ nom: n, sous: 'Membre du groupe', attrs: 'data-a="membre"', armee: n === 'Mira' })), 1, 3, { precedent: D.precedent, suivant: D.suivant })), 300),
-    piece('prose(textes, cle)', large(300, cadre(`<div class="panneau-de-pieces">${prose(['Un paragraphe du livre, son **gras** et son *italique*.\n\n- une liste\n- du livre'], 'prose de la planche')}</div>`, { fond: 'parchemin', classe: 'echantillon' })))),
-  suite(piece('caseObjet({ icone, nom, apercu, compte, attrs })', caseObjet({ icone: D.arme, nom: 'Épée', compte: 2, attrs: 'data-a="objet"', apercu: { nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4.' } })),
-    piece("{ taille: 'grande', refus }", caseObjet({ icone: D.chope, nom: 'Bière', taille: 'grande', attrs: 'data-a="objet"', refus: 'Sac plein', apercu: { nom: 'Bière', nature: 'Provision' } })),
-    piece('caseObjet({ nom, apercu }) : vide', caseObjet({ nom: 'Vide', apercu: { nom: 'Vide' } })),
-    piece('data-bulle : la bulle (survols)', `<span class="glose" data-bulle="Bonus de Force">BF, au survol</span>`),
-    piece('apercuDe(apercu) : l’aperçu (survols)', `<span class="glose"${apercuDe({ nom: 'Jocelin Brandenstadter', nature: 'Pyromancien · Feu · Lanceur de sorts · Humain', texte: 'Le texte du livre, en romain, sur plusieurs lignes.', pied: 'Hors de combat' })}>un aperçu, au survol</span>`),
-),
-  suite(piece('poste({ nom, sous, icone })', scene(130, `<div style="position:absolute;left:100px;top:20px">${poste({ nom: 'Le comptoir', sous: 'Parler à l’aubergiste', icone: D.chope })}</div>`, 200), 200),
-    piece('poste({ nom, icone, tenants })', scene(130, `<div style="position:absolute;left:100px;top:20px">${poste({ nom: 'La table', icone: D.chope, tenants: [portrait(BUSTES.bjorn, 'groupe')] })}</div>`, 200), 200),
-    piece('hote({ icone, nom, sous, corps, pointe })', scene(190, hote({ icone: D.chope, nom: 'L’aubergiste', sous: 'La Diligence', cle: 'hote de la planche', corps: '<p>Il reste un lit sous les combles.</p>', pointe: 120, attrs: 'style="left:20px;top:20px;width:260px;height:120px"' }), 300), 300),
-    piece('marqueDeScene(icone, attrs)', scene(70, `<div style="position:absolute;left:35px;top:25px">${marqueDeScene(D.fait, 'aria-label="Ouvrir le coffre"')}</div>`, 70), 70)),
-  suite(piece("apercu({ nom, nature, corps, pied }, { vers: 'gauche' })", scene(150, apercu({ nom: 'Épée', nature: 'Arme', corps: '<p>Dégâts +4.</p>', pied: 'Sac plein' }, { attrs: 'style="left:12px;top:0"' }), 340), 340),
-    piece('bulle(texte)', scene(150, `<span style="position:absolute;left:160px;top:120px">${bulle('Plus de Chance à dépenser.')}</span>`, 320), 320)),
-  suite(piece('rond au bord de l’écran : la bulle se recale, sa pointe suit le porteur', scene(70, `<div style="position:absolute;right:0;top:30px">${rond(D.fermer, 'Fermer ce panneau', 'data-a="fermer"', 'petit')}</div>`, 1180))),
-  suite(piece('cadre(fondDeCarton({ vignette, titre, surTitre, texte, gestes }), { classe: carton })', scene(290, cadre(fondDeCarton({ vignette: portrait(BUSTES.hote, 'neutre', { taille: 'affiche' }), titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Le récit de la salle, qui défile entre le titre et les gestes.</p>', gestes: plaque('Continuer', '', { armee: true }) }), { classe: 'carton echantillon-carton' }), 960), 960)));
-
-/** L'écran de gestion et la fiche d'un personnage, réduits de moitié : la réduction tient l'écran, fixe, dans sa scène. */
-const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
-  suite(piece('encadreImprime({ nom, colonnes, rubriques })', encadreImprime({
-    nom: 'Greta Holzmann', sousTitres: ['Ratière'],
-    colonnes: [['M', 4], ['CC', 33], ['CT', 34], ['F', 30], ['E', 35], ['I', 32], ['Ag', 36], ['Dex', 30], ['Int', 30], ['FM', 31], ['Soc', 30], ['B', 12]],
-    rubriques: [{ titre: 'Traits', lignes: [{ libelle: 'Vision nocturne', texte: 'Voit dans la pénombre.' }] }],
-  }))),
-  suite(piece('figure(1)', large(100, figure(1)), 120), piece('figure(0.4)', large(100, figure(0.4)), 120)),
-  suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Bjorn', fermer: D.fermer,
-    cadres: fiche({
-      identite: { portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'grand' }), nom: 'Bjorn', lignes: ['Humain', 'Soldat', 'Destin 2'], precision: 'Pour l’Empereur !', blessures: { pv: 9, max: 13 }, pied: plaque('Renvoyer', '', { taille: 'petite' }) },
-      bande: [{ abr: 'CC', valeur: 41, marquee: true }, { abr: 'CT', valeur: 30 }, { abr: 'F', valeur: 35, reglage: reglage(D) }],
-      gauche: { contenu: ligneDeListe({ marque: puce(), nom: 'Corps à corps' }), ruban: 'Compétences' },
-      droite: { contenu: ligneDeListe({ marque: puce(D.fait), nom: 'Frénésie' }), onglets: onglets([['talents', 'Talents'], ['equipement', 'Équipement']], 'talents') },
-    }),
-    socle: { cartes: [carte({ nom: 'Bjorn', sous: 'Soldat', attrs: '', portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'grand' }), choisie: true })] },
-  })}</div></div>`, 640),
-  piece("ecran({ classe: 'lieu', cadres: issueAuxPlaces(…) + fenetreDuBas(…) + rondDeFin(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Victoire', classe: 'lieu',
-    cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
-      + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
-      + rondDeFin(D.suivant, 'Reprendre'),
-  })}</div></div>`, 640),
-  piece("ecran({ classe: 'sur-le-jeu', cadres: titreLibre(…) + entrees(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Menu de la partie', classe: 'sur-le-jeu',
-    cadres: titreLibre({ sur: 'Partie en pause', nom: 'Menu de la partie', filet: true })
-      + entrees({ principale: plaque('Reprendre', '', { armee: true, icone: D.suivant, taille: 'appel' }), reprise: 'Steinbruck', autres: plaque('Sauvegardes', '', { icone: D.journal, taille: 'appel' }) }),
-  })}</div></div>`, 640)),
-  suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Compendium',
-    cadres: compendium({
-      barre: { livre: D.compendium, titre: 'Compendium', recherche: { champ: champ('', '', { attente: 'Rechercher…' }) }, fil: `${renvoi('Compétences')} › ${renvoi('Talents')} › <b>Négociateur</b>`, fermer: croix(D.fermer, '') },
-      liste: {
-        titre: 'Talents', compte: 187, filtres: filtreDeLivre({ libelle: 'Livre', valeurs: [{ texte: 'LDB', valeur: 168, tenue: true }, { texte: 'VDM', valeur: 8 }], reste: { texte: '+6' } }),
-        rangees: [{ nom: 'Nanti', livre: 'LDB' }, { nom: 'Négociateur', livre: 'LDB', choisie: true }, { nom: 'Noblesse', livre: 'LDB' }], rail: railDeLettres(['M', 'N', 'O'], 'N'),
-      },
-      fiche: {
-        nom: 'Négociateur', genre: 'Talent', source: 'LDB p. 142',
-        gauche: `${pucesDeFiche([{ rubrique: 'Max', valeur: 'Bonus de Sociabilité' }, { rubrique: 'Test', valeur: renvoi('Marchandage') }])}${proseARenvois('Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires.', [{ texte: 'Marchandage' }])}`,
-        renvois: renvoisDeFiche({ groupes: [{ cle: 'carrieres', rubrique: 'Carrières', compte: 2 }, { cle: 'creatures', rubrique: 'Créatures', compte: 19 }], ouvert: 'carrieres', legende: 'toutes, la colonne défile', noms: [{ nom: renvoi('Apothicaire'), note: 'N2' }, { nom: renvoi('Colporteur'), note: 'N2' }] }),
-      },
-    }),
-  })}</div></div>`, 640),
-  piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Index',
-    cadres: compendium({
-      barre: { livre: D.compendium, titre: 'Compendium', fil: renvoi('Tables'), fermer: croix(D.fermer, '') },
-      liste: { titre: 'Tables', compte: '' }, fiche: { gauche: '' },
-      index: { titre: 'Index', resume: '7 familles', familles: [{ nom: 'Monde', compte: 20 }, { nom: 'Tables', compte: 63, choisie: true }], categories: [{ nom: 'Oups !', compte: 8 }, { rubrique: 'Calendrier' }, { nom: 'Calendrier — Mois', compte: 12, tenue: true }] },
-    }),
-  })}</div></div>`, 640)));
-
-/** Une scène d'écran réduite de moitié, la fenêtre du bas `fenetre` au bas. */
-const reduite = (nom: string, fenetre: string) => `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({ nom, classe: 'lieu', cadres: fenetre })}</div></div>`;
-
-/** Les pièces du jet dans la fenêtre du bas : un duel tombé, puis un jet avant le dé ; les pièces seules dessous. */
-const jets = (D: Dessins) => {
-  const heros = portrait(BUSTES.bjorn, 'groupe', { taille: 'grand' });
-  const touches = [{ icone: picto(D.blessures, 17, '', 1.8), nom: 'Blessures', valeur: '−4', ton: 'perte', bulle: '' }, { icone: null, nom: 'État', valeur: 'À terre', ton: 'perte', bulle: '' }];
-  return feuille('Jet', 'bois',
-    suite(piece("fenetreDuBas(ruban, { gauche: campDuTesteur(…), droite: campDuTesteur({ cote: 'droite', … }), ...verdict(…) }, plaques)", reduite('Duel', fenetreDuBas('Jet d’attaque', {
-      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', des: ['2', '3'], total: '23', sens: 'reussite', mot: 'Réussite', dr: 'DR +2' }),
-      droite: jet.campDuTesteur({ cote: 'droite', portrait: heros, nom: 'Kurt', ligne: 'Esquive', seuil: '≤ 30', des: ['1', '6'], total: '61', mot: 'Échec', dr: 'DR −3' }),
-      ...jet.verdict({ sous: 'Corps à corps', mot: 'Réussite', sens: 'reussite', consequences: jet.consequences(touches), dr: 'DR net +5', phrase: 'Bjorn touche Kurt.' }),
-    }, [plaque('Appliquer', '', { taille: 'geste', armee: true })])), 640),
-    piece("…reglage({ figure: silhouette(86, …), lignes: [options(…), bascule(…)] }) · camp({ cote: 'droite', rangee: silhouette(50, …) }) · testeurs(…)", reduite('Avant le dé', fenetreDuBas('Jet d’attaque', {
-      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglages: [reglage(D), reglage(D)] }),
-      droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
-      ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
-        lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
-      testeurs: jet.testeurs('Testeur', [{ portrait: heros, choisi: true }, { portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'menu' }), choisi: false }]),
-    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640),
-    piece('fenetreAuRole(fenetreDuBas(…))', reduite('Au rôle', fenetreAuRole(fenetreDuBas('Race', {
-      gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),
-    }, [plaque('Lancer le dé', '', { taille: 'geste', armee: true })]))), 640)),
-    piece('avisDeLaScene(texte)', reduite('Avis', avisDeLaScene('Engagé : se désengager avant de rejoindre une autre cible.')), 640),
-    piece('avisDeLaScene(texte, { consigne: true })', reduite('Consigne', avisDeLaScene('Pose de la zone : cliquez l’endroit où poser la zone.', { consigne: true })), 640),
-    suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
-      piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
-      piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));
+/** Les pièces, par ce qu'on en fait. */
+const pieces = (d: DessinsDeLHote): string => {
+  const rien = '';
+  const [prix, reste] = [{ gold: 2, silver: 5, brass: 0 }, { gold: 14, silver: 3, brass: 6 }];
+  const valeurs = [{ nom: 'Tous', attrs: rien, tenue: true }, { nom: 'Armes', marque: '3', attrs: rien, tenue: false }];
+  const chiffres = [{ valeur: '41', nom: 'CC' }, { valeur: '35', nom: 'F' }, { valeur: '30', nom: 'Ag' }];
+  const partir = { nom: 'Partir', attrs: rien };
+  return [
+    { titre: 'Ce qui se presse', cartes: [
+      piece('outilDeScene', "outilDeScene({ nom, touche: 'C' })", p.outilDeScene({ nom: 'Carte', touche: 'C', attrs: rien })),
+      piece('outilDeScene', 'outilDeScene({ nom, fermee })', p.outilDeScene({ nom: 'Carte', attrs: rien, fermee: 'Le combat court encore.' })),
+      piece('outilsDeScene', 'outilsDeScene([…])', p.outilsDeScene([{ nom: 'Carnet', touche: 'J', attrs: rien }, { nom: 'Fermer', touche: 'Échap', attrs: rien }])),
+      piece('appelDeScene', 'appelDeScene({ nom, precision })', p.appelDeScene({ nom: 'Partir à l’aube', precision: 'Trois jours de route', attrs: rien }), 300),
+      piece('appelDeScene', 'appelDeScene({ nom, prix })', p.appelDeScene({ nom: 'Payer', prix, attrs: rien }), 300),
+      piece('appelDeScene', 'appelDeScene({ nom, fermee })', p.appelDeScene({ nom: 'Partir', attrs: rien, fermee: 'Personne n’est prêt.' }), 300),
+      piece('carteDeScene', 'carteDeScene({ nom, precision, ou }, d)', p.carteDeScene({ nom: 'Fouiller la ruine', precision: 'Test de Perception', ou: 'Quartier du port', attrs: rien }, d), 320),
+      piece('entreeDeScene', 'entreeDeScene({ nom, precision, touche })', p.entreeDeScene({ nom: 'Reprendre', precision: 'Bögenhafen, jour 12', touche: 'Entrée', attrs: rien }), 340),
+      piece('barreDeScene', 'barreDeScene([geste, { rubriques }], d)', p.barreDeScene([{ nom: 'Attaquer', touche: '1', icone: 'objet/arme', attrs: rien },
+        { nom: 'Sac', icone: 'ressource/bourse', rubriques: [{ titre: 'Boire', gestes: [{ nom: 'Potion de soins', touche: '2', attrs: rien }] }] }], d)),
+      piece('demandeDeScene', 'demandeDeScene({ question, oui, non })', p.demandeDeScene({ question: 'Effacer cette sauvegarde ?', oui: { nom: 'Effacer', attrs: rien }, non: { nom: 'Garder', attrs: rien } }), 340),
+    ] },
+    { titre: 'Ce qui se choisit', cartes: [
+      piece('ligneDeScene', 'ligneDeScene({ nom, precision, marques, tenue })', p.ligneDeScene({ nom: 'Dague', precision: 'Dégâts +2', marques: '<em>2</em>', tenue: true, attrs: rien }), 300),
+      piece('ligneDeScene', 'ligneDeScene({ nom, fermee })', p.ligneDeScene({ nom: 'Arbalète', fermee: 'Aucun carreau.', attrs: rien }), 300),
+      piece('familleDeScene', 'familleDeScene({ groupe, nom, combien, lignes })', p.familleDeScene({ groupe: 'planche', nom: 'Armes', combien: 2, precision: null, ouverte: true, lignes: p.ligneDeScene({ nom: 'Dague', attrs: rien }) + p.ligneDeScene({ nom: 'Hache', attrs: rien }) }), 300),
+      piece('ongletsDeScene', 'ongletsDeScene(valeurs)', p.ongletsDeScene(valeurs)),
+      piece('modesDeScene', 'modesDeScene(valeurs)', p.modesDeScene(valeurs)),
+      piece('tuileDeScene', 'tuileDeScene({ nom, precision, scores })', p.tuileDeScene({ nom: 'Spadassin', precision: 'Combattant', scores: chiffres, attrs: rien, tenue: true }), 380),
+      piece('tuileDeScene', 'tuileDeScene({ nom, prix, mention })', p.tuileDeScene({ nom: 'Mercenaire', prix: '3 CO', mention: 'par semaine', attrs: rien, tenue: false }), 300),
+      piece('reglageDeScene', 'reglageDeScene({ nom, precision, reglage })', p.reglageDeScene({ nom: 'Difficulté', precision: 'Celle du livre', reglage: p.modesDeScene([{ nom: 'Normale', attrs: rien, tenue: true }, { nom: 'Dure', attrs: rien, tenue: false }]) }), 340),
+      piece('curseurDeScene', 'curseurDeScene({ nom, valeur, min, max, pas, texte })', p.curseurDeScene({ nom: 'Musique', valeur: 60, min: 0, max: 100, pas: 5, texte: '60 %', attrs: rien, ferme: false }), 300),
+      piece('rechercheDeScene', 'rechercheDeScene({ nom, valeur, touche })', p.rechercheDeScene({ nom: 'Chercher un objet', valeur: '', touche: 'F', attrs: rien }), 300),
+      piece('sauvegardeDeScene', 'sauvegardeDeScene({ nom, faits, image })', p.sauvegardeDeScene({ nom: 'Bögenhafen', faits: ['Jour 12', 'Quatre héros'], image: null, attrs: rien, tenue: false }), 340),
+    ] },
+    { titre: 'Ce qui se lit', cartes: [
+      piece('panneauDeScene', 'panneauDeScene({ titre, sousTitre, corps, pied }, d)', p.panneauDeScene({ titre: 'Le Coq et le Taureau', sousTitre: 'Auberge', corps: '<p>Le feu fume, la bière est tiède.</p>', pied: p.appelDeScene(partir) }, d), 360),
+      piece('attenteDeScene', 'attenteDeScene({ titre, jour, nouvelles }, d)', p.attenteDeScene({ titre: 'La semaine passe', jour: 'Marktag', nouvelles: [{ nom: 'Les Reiklander recrutent.' }] }, d), 360),
+      piece('pucesDeScene', 'pucesDeScene([{ nom, valeur, tenue, mal, pale }])', p.pucesDeScene([{ nom: 'Perception', valeur: '41' }, { nom: 'Pisteur', attrs: rien, tenue: true }, { nom: 'Blessé', mal: true }, { nom: 'Vide', pale: true }])),
+      piece('faitsDeScene', 'faitsDeScene([{ libelle, valeur }])', p.faitsDeScene([{ libelle: 'Race', valeur: 'Humaine' }, { libelle: 'Carrière', valeur: 'Agitatrice' }]), 300),
+      piece('listeDeScene', 'listeDeScene({ titre, lignes }, d)', p.listeDeScene({ titre: 'Ce qu’on y trouve', lignes: [{ icone: 'objet/arme', nom: 'Hallebarde', valeur: '2 CO' }, { icone: 'ressource/bourse', nom: 'Une bourse', precieux: true }] }, d), 320),
+      piece('scoresDeScene', 'scoresDeScene(scores, 3)', p.scoresDeScene(chiffres, 3), 260),
+      piece('chiffreDeScene', "chiffreDeScene({ valeur, nom, ecart, ton: 'mieux' })", p.chiffreDeScene({ valeur: '4', nom: 'Dégâts', ecart: '+1', ton: 'mieux' })),
+      piece('pxDeScene', 'pxDeScene(120)', `<h3>Greta${p.pxDeScene(120)}</h3>`),
+      piece('comptesDeScene', 'comptesDeScene([{ nom, montant, signe, ton }])', p.comptesDeScene([{ nom: 'Solde', montant: prix, signe: '−', ton: 'depense' }, { nom: 'Reste', montant: reste, ton: 'reste' }]), 320),
+      piece('bourseDeScene', 'bourseDeScene({ argent, manque }, d)', p.bourseDeScene({ argent: reste }, d)),
+      piece('bourseDeScene', 'bourseDeScene({ argent, manque: true }, d)', p.bourseDeScene({ argent: { gold: 0, silver: 2, brass: 0 }, manque: true }, d)),
+      piece('gainsDeScene', 'gainsDeScene(gains, d)', p.gainsDeScene([{ id: 'argent', nom: 'Argent', icone: 'ressource/bourse', precieux: false, argent: prix }, { id: 'arme', nom: 'Dagues', icone: 'objet/arme', precieux: true, nombre: 2 }], d), 340),
+      piece('vieDeScene', 'vieDeScene([9, 12])', p.vieDeScene([9, 12]), 220),
+      piece('vieDeScene', 'vieDeScene([3, 12])', p.vieDeScene([3, 12]), 220),
+      piece('mesureDeScene', 'mesureDeScene({ nom, valeur, barre })', p.mesureDeScene({ nom: 'Fatigue', valeur: '2 / 5', barre: p.jaugeDeScene(2, 5) }), 260),
+      piece('jaugeDeScene', 'jaugeDeScene(2, 5)', p.jaugeDeScene(2, 5), 220),
+      piece('chargeDeScene', 'chargeDeScene({ porte, limite, cout })', p.chargeDeScene({ porte: 9, limite: 7, cout: 'Mouvement −1', bulle: '' }), 260),
+    ] },
+    { titre: 'Qui s’y montre', cartes: [
+      piece('membreDeScene', 'membreDeScene({ id, nom, dits, mesure, tenu }, d)', p.membreDeScene({ id: 'greta', rang: 'chef', nom: 'Greta Hartmann', dits: ['Agitatrice'], mesure: p.vieDeScene([9, 12]), attrs: rien, tenu: true }, d), 320),
+      piece('rondDeScene', "rondDeScene(id, 'lieutenant', d)", p.rondDeScene('greta', 'lieutenant', d)),
+      piece('insigneDeScene', "insigneDeScene('chef', d)", p.insigneDeScene('chef', d)),
+    ] },
+  ].map((g) => sectionDeLaPlanche({ titre: g.titre, groupes: [{ cartes: g.cartes }] })).join('');
 };
 
 /** La teinte de chaque visuel, de chaque projectile et de chaque traînée sur la planche, celle d'un rendu qui le porte
@@ -384,17 +105,8 @@ const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f', eclair: '#5fb8ff', rayon: '#fff6d0',
 };
 /** La scène d'un effet de la planche, qui le rejoue en boucle (`jouerLesEffets`) ; `secoue` l'ébranle à chaque fois. */
-const effet = (genre: 'visuel' | 'projectile' | 'trainee' | 'geste', nom: string, largeur: number, { secoue = false, primitive = '' } = {}) =>
-  `<div class="scene-d-effet" data-effet="${genre}" data-nom="${nom}"${secoue ? ' data-secoue' : ''}${primitive ? ` data-primitive="${primitive}"` : ''} style="position:relative;width:${largeur}px;height:170px"></div>`;
-
-const effets = () => feuille('Effets', 'parchemin',
-  `<div data-primitive="calqueDEffets">`,
-  suite(...(Object.keys(VISUELS) as NomDeVisuel[]).map((n) => piece(`VISUELS['${n}']`, effet('visuel', n, 130)))),
-  suite(...(Object.keys(PROJECTILES) as NomDeProjectile[]).map((n) => piece(`PROJECTILES['${n}']`, effet('projectile', n, 250)))),
-  suite(...(Object.keys(TRAINEES) as NomDeTrainee[]).map((n) => piece(`TRAINEES['${n}']`, effet('trainee', n, 250)))),
-  suite(piece("vignetteDuGeste(x, pied, 'Frénésie', { couleur })", effet('geste', 'Frénésie', 180, { primitive: 'vignetteDuGeste' }))),
-  suite(piece("secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, { secoue: true, primitive: 'secouer' }))),
-  '</div>');
+const effet = (genre: 'visuel' | 'projectile' | 'trainee' | 'geste', nom: string, largeur: number, secoue = false): string =>
+  `<div class="scene-d-effet" data-effet="${genre}" data-nom="${nom}"${secoue ? ' data-secoue' : ''} style="position:relative;width:${largeur}px;height:170px"></div>`;
 
 /** Les sons de démonstration de la planche, recopiés du registre (`src/data/schemas/sons/defs/`), que le site des pages
  *  dépose sous `sons/` ; chacun joue au clic sur son bouton (`data-son`). */
@@ -411,15 +123,6 @@ const MUSIQUES: Record<string, Son> = {
   taverne: { id: 'musique-taverne', fichiers: ['musique-taverne.mp3'], volume: 0.45, canal: 'musique' },
   combat: { id: 'musique-combat', fichiers: ['musique-combat.mp3'], volume: 0.5, canal: 'musique' },
 };
-
-const sons = (D: Dessins) => feuille('Sons', 'parchemin',
-  `<div data-primitive="lecteurDeSons">`,
-  suite(...Object.keys(SONS).map((n) => piece(`lecteurDeSons(gain).jouer(SONS['${n}'])`, outil(D.arme, n, `data-son="${n}"`)))),
-  '</div>',
-  '<div data-primitive="lecteurDeMusique">',
-  suite(...[...Object.keys(MUSIQUES), 'silence'].map((n) => piece(`lecteurDeMusique(gain).jouer(${n in MUSIQUES ? `MUSIQUES['${n}']` : 'null'})`, outil(D.arme, n, `data-musique="${n}"`)))),
-  '</div>',
-  suite(piece("varianteDuSon(SONS['impact']), quatre fois", `<p class="glose" data-primitive="varianteDuSon">${[1, 2, 3, 4].map(() => varianteDuSon(SONS.impact)).join(' · ')}</p>`, 420)));
 
 /** La marque de chaque visuel sur la planche, sous un nom et une teinte de démonstration : ceux d'une entité qui la porte
  *  (`src/data/etats.json`, `psychology.json`, `actions.json`, la Focalisation au violet de l'arcane) ; `flammeche` et `lueur`, visuels de lumière qu'aucun État ne porte, un nom et une teinte de
@@ -454,17 +157,35 @@ const silhouette = `<svg width="150" height="200" viewBox="-75 -182 150 200" sty
 /** La scène d'une marque de la planche, que `jouerLesEffets` pose en boucle sur sa figure. */
 const sceneDeMarque = (cle: string) => `<div class="scene-de-marque" data-marques="${cle}" style="position:relative;width:150px;height:200px">${silhouette}</div>`;
 
-const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des États · ${fond}`, fond,
-  `<div data-primitive="poserLesMarques">`,
-  suite(...(Object.keys(MARQUES) as NomDeMarque[]).map((n) => piece(`MARQUES['${n}']`, sceneDeMarque(n)))),
-  suite(piece('poserLesMarques(pion, [Sonné, Hémorragique, Empoisonné, À Terre], { pied, tete, graine, finesse })', sceneDeMarque('ensemble'))),
-  '</div>');
 
-/** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
-export const planche = (icone: (id: string) => DessinDIcone) => {
-  const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), jets(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
-};
+const nomsDe = <T extends string>(table: Readonly<Record<T, unknown>>): T[] => Object.keys(table) as T[];
+
+const effets = (): string => sectionDeLaPlanche({ titre: 'Effets', attrs: 'data-primitive="calqueDEffets"', groupes: [
+  { titre: 'Visuels', cartes: nomsDe(VISUELS).map((n) => piece('VISUELS', `VISUELS['${n}']`, effet('visuel', n, 130))) },
+  { titre: 'Projectiles', cartes: nomsDe(PROJECTILES).map((n) => piece('PROJECTILES', `PROJECTILES['${n}']`, effet('projectile', n, 250))) },
+  { titre: 'Traînées', cartes: nomsDe(TRAINEES).map((n) => piece('TRAINEES', `TRAINEES['${n}']`, effet('trainee', n, 250))) },
+  { titre: 'Vignettes et secousses', cartes: [
+    piece('vignetteDuGeste', "vignetteDuGeste(x, pied, 'Frénésie', { couleur })", effet('geste', 'Frénésie', 180)),
+    piece('secouer', "secouer(el, 7) sous VISUELS['entaille']", effet('visuel', 'entaille', 130, true)),
+  ] },
+] });
+
+const sons = (): string => sectionDeLaPlanche({ titre: 'Sons', groupes: [
+  { titre: 'Effets', cartes: Object.keys(SONS).map((n) => piece('lecteurDeSons', `lecteurDeSons(gain).jouer(SONS['${n}'])`, p.outilDeScene({ nom: n, attrs: `data-son="${n}"` }))) },
+  { titre: 'Musiques', cartes: [...Object.keys(MUSIQUES), 'silence'].map((n) => piece('lecteurDeMusique', `lecteurDeMusique(gain).jouer(${n in MUSIQUES ? `MUSIQUES['${n}']` : 'null'})`, p.outilDeScene({ nom: n, attrs: `data-musique="${n}"` }))) },
+  { titre: 'Variantes', cartes: [piece('varianteDuSon', "varianteDuSon(SONS['impact']), quatre fois", `<p>${[1, 2, 3, 4].map(() => varianteDuSon(SONS.impact)).join(' · ')}</p>`)] },
+] });
+
+const marquesDesEtats = (): string => sectionDeLaPlanche({ titre: 'Marques des États', groupes: [{ cartes: [
+  ...nomsDe(MARQUES).map((n) => piece('poserLesMarques', `MARQUES['${n}']`, sceneDeMarque(n))),
+  piece('poserLesMarques', 'poserLesMarques(pion, [Sonné, Hémorragique, Empoisonné, À Terre], …)', sceneDeMarque('ensemble')),
+] }] });
+
+/** La planche entière, aux dessins `d` de l'hôte. */
+export const planche = (d: DessinsDeLHote): string => plancheDeScene({
+  titre: 'La planche du kit', dit: 'Les pièces d’un écran, sous l’appel qui les pose.', outils: chercherSurLaPlanche('Chercher une pièce', 'Aucune pièce ne porte ces mots.'),
+  corps: pieces(d) + effets() + sons() + marquesDesEtats(),
+});
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
@@ -498,37 +219,17 @@ export function jouerLesEffets(racine: HTMLElement): void {
   });
 }
 
-/** Monte la planche dans `racine`, aux dessins du catalogue d'icônes que `icone` donne par id : ses textures, ses effets
- *  rejoués, ses listes à choisir, ses boutons au clavier, ses survols et ses sons au clic. */
-export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => DessinDIcone): void {
-  poserLesTextures();
-  racine.innerHTML = planche(icone);
+/** Monte la planche dans `racine`, aux dessins `d` de l'hôte : sa recherche, ses effets rejoués, ses survols et ses sons au clic. */
+export function monterLaPlanche(racine: HTMLElement, d: DessinsDeLHote): void {
+  racine.innerHTML = planche(d);
+  brancherLaRecherche(racine);
   jouerLesEffets(racine);
-  installerLesListesAChoisir();
-  installerLesMenus();
-  cliquerAuClavier(racine);
   installerLesSurvols();
-  const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
-  let filtre = '';
-  panneau.addEventListener('input', (e) => {
-    if (!(e.target instanceof HTMLInputElement)) return;
-    filtre = e.target.value;
-    filtrerLesDomaines(panneau, filtre);
-  });
-  panneau.addEventListener('click', (e) => {
-    const cible = (e.target as Element).closest<HTMLElement>('[data-domaine], [data-registre]');
-    if (!cible) return;
-    const lieu = cible.dataset.domaine;
-    panneau.innerHTML = registreDesDomaines(comptoir, lieu ? { lieu, etablissement: cible.dataset.etablissement } : undefined, filtre);
-    filtrerLesDomaines(panneau, filtre);
-    panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
-  });
   const lecteur = lecteurDeSons((son) => son.volume);
   const musique = lecteurDeMusique((son) => son.volume);
   racine.addEventListener('click', (ev) => {
-    const n = (ev.target as Element).closest<HTMLElement>('[data-son]')?.dataset.son;
-    if (n) lecteur.jouer(SONS[n]);
-    const m = (ev.target as Element).closest<HTMLElement>('[data-musique]')?.dataset.musique;
-    if (m) musique.jouer(m in MUSIQUES ? { cle: m, pistes: [MUSIQUES[m]] } : null);
+    const { son, musique: air } = (ev.target as Element).closest<HTMLElement>('[data-son], [data-musique]')?.dataset ?? {};
+    if (son) lecteur.jouer(SONS[son]);
+    if (air) musique.jouer(air in MUSIQUES ? { cle: air, pistes: [MUSIQUES[air]] } : null);
   });
 }

@@ -7,6 +7,7 @@ import { correspondGlob, listerEntrees } from '../scripts/guards/lib/lister.mjs'
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest, estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
+import { detenteur } from './lib/detenteur.testkit';
 import { estDeLaSuiteVitest } from '../scripts/guards/lib/racinesDeLaSuite.mjs';
 import {
   COUCHES,
@@ -215,21 +216,16 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     }
   });
 
-  it('CONTRAT : la ligne d’un projet est celle de son constructeur, chacun de ses affichages un dossier de `hotes/`, aucune ligne hors de lui ne le nomme, aucune de ses ouvertures n’est morte, et toute autre zone le trouve fermé (#4903 H3)', () => {
+  it('CONTRAT : la ligne d’un projet est celle de son constructeur, chacun de ses affichages un dossier de `hotes/`, aucune ligne hors de lui ne le nomme, et toute autre zone le trouve fermé (#4903 H3)', () => {
     const projets = Object.keys(COUCHES).filter(estProjet);
     const dossiers = listerEntrees(fileURLToPath(new URL('../projets/', import.meta.url)), { porte: porteDeTousLesProjets }).entrees.filter((e) => e.nature === 'directory').map((e) => `projets/${e.nom}`);
     expect(dossiers.length, 'aucun dossier de projet : le contrat ne mesure rien').toBeGreaterThan(0);
     expect(projets.map(dossierDe).sort(), 'chaque dossier de `projets/` est la ligne d’un projet').toEqual(dossiers.sort());
     for (const p of projets) {
-      const { ouvertures = {}, affichages = [], outillage } = COUCHES[p];
+      const { affichages = [], outillage } = COUCHES[p];
       expect(estLigneDeProjet(COUCHES[p]), `${p} : issue du constructeur`).toBe(true);
       expect(COUCHES[p], `${p} : la ligne de son constructeur`).toStrictEqual(ligneDeProjet(dossierDe(p), { affichages, outillage }));
       for (const a of affichages) expect(estZone(a) && dossierDe(a).startsWith('hotes/'), `${p} déclare ${a} : un affichage`).toBe(true);
-      for (const [z, ticket] of Object.entries(ouvertures)) {
-        expect(Number.isInteger(ticket) && ticket > 0, `${p} ouvre ${z} : son ticket`).toBe(true);
-        const libre = (DROITS_D_UN_PROJET.importe as readonly string[]).includes(z) && DROITS_D_UN_PROJET.portes?.[z] === undefined;
-        expect(libre, `${p} ouvre ${z}, que les droits d’un projet ouvrent déjà sans porte : ouverture morte`).toBe(false);
-      }
     }
     for (const [z, { importe, types = [], portes = {} }] of Object.entries(COUCHES)) {
       const nommees = [...(importe === '*' ? [] : importe), ...types, ...Object.keys(portes)];
@@ -287,7 +283,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['godot', 'texte', true, 'type'],
       ['texte', 'godot', true, 'type'],
       ['scenes', 'hote', true, 'type'],
-      ['roguelite', 'engine', false, COUCHES.roguelite.ouvertures?.engine === undefined ? 'type' : null],
+      ...['engine', 'data', 'schemas', 'scenes'].map((z): [string, string, boolean, 'type'] => ['roguelite', z, true, 'type']), // hors des droits d'un projet (#5007)
       ['roguelite', 'noyau', false, null], // par les portes du noyau
       ['roguelite', 'hote', false, null], // droits d'un projet
       ['roguelite', 'godot', true, 'type'],
@@ -664,10 +660,10 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas));
   });
 
-  it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit ses ouvertures, de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
+  it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
     const declarant = ligneDeProjet('projets/zz', { affichages: ['godot'], outillage: { 'projets/zz/x.mjs': ['scripts/y.mjs'] } });
-    expect([declarant.importe, declarant.portes, Object.keys(declarant.ouvertures ?? {}), declarant.affichages, declarant.outillage]).toEqual([
-      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: ['compagnie', 'dome', 'elements', 'maquette', 'systeme'].map((nom) => `hotes/godot/cibles/propositions/sources/maquettes/${nom}.ts`) }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
+    expect([declarant.importe, declarant.portes, declarant.affichages, declarant.outillage]).toEqual([
+      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: [] }, ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
     ]);
     const obtenus = verdicts([
       { filePath: 'hotes/zz-inconnu/a.ts', code: 'export const a = 1;\n' },
@@ -699,7 +695,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       REGLE, REGLE, REGLE, REGLE,
       'passe',
       REGLE, INSTR, INSTR, REGLE, INSTR, REGLE,
-      COUCHES.roguelite.ouvertures?.engine === undefined ? REGLE : 'passe', REGLE, REGLE,
+      REGLE, REGLE, REGLE,
       INSTR, INSTR, INSTR, INSTR, INSTR, INSTR,
       REGLE, 'passe',
       REGLE, INSTR,
@@ -710,14 +706,17 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const eslint = creerBancLint();
 
-function tableLint(formes: {nom: string; code: string; tsx?: boolean}[], chemin: string, filtre: (message: {message:string;ruleId:string|null}) => boolean): Record<string,string> {
-  const fixtures = formes.map((f,i)=>({code:f.code,filePath:cheminDe(chemin,f).replace(/(\.test)?(\.[^.]+)$/,`-parite-${i}$1$2`)}));
+type FormeALinter = { nom: string; code: string; tsx?: boolean };
+
+/** Pour chaque chemin, la règle qui prend chaque forme de `formes` (messages de l'ordre total), ou `passe` : une seule passe d'oxlint pour tous. */
+function tablesLint(formes: readonly FormeALinter[], chemins: readonly string[]): Record<string, string>[] {
+  const fixtures = chemins.flatMap((chemin) => formes.map((f, i) => ({ code: f.code, filePath: cheminDe(chemin, f).replace(/(\.test)?(\.[^.]+)$/, `-parite-${i}$1$2`) })));
   const resultats = lintFixtures(fixtures);
-  return Object.fromEntries(formes.map((f,i)=>{
-    const messages=selectionnerMessages(resultats[i], filtre);
-    for(const m of messages) expect(m.ruleId,fixtures[i].filePath).toBeTruthy();
-    return [f.nom,[...new Set(messages.map(m=>m.ruleId!))].sort().join('+')||'passe'];
-  }));
+  return chemins.map((_, rang) => Object.fromEntries(formes.map((f, i) => {
+    const messages = selectionnerMessages(resultats[rang * formes.length + i], (m) => m.message.includes('Ordre total'));
+    for (const m of messages) expect(m.ruleId, fixtures[rang * formes.length + i].filePath).toBeTruthy();
+    return [f.nom, [...new Set(messages.map((m) => m.ruleId!))].sort().join('+') || 'passe'];
+  })));
 }
 
 /** Les couches dont les TESTS sont sous le mur de l'ordre total : le dossier de chaque zone. */
@@ -811,10 +810,14 @@ const FORMES_LOCALE_NEUTRES: { nom: string; code: string }[] = [
 const PAR_LA_PORTE = { nom: 'la porte `readCorpus`', code: "import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';\nexport const a = readCorpus(['src']);\n" };
 
 describe('ordre total dans les tests des zones — mur mesuré sur la config RÉSOLUE (#1709 C3c-1)', () => {
+  const parCouche = detenteur(() => {
+    const chemins = SOUS_LE_MUR.map((dir) => `${ROOT}/${sondeTest(dir)}`);
+    const tables = tablesLint([...FORMES_MARCHE, ...FORMES_NEUTRES, PAR_LA_PORTE], chemins);
+    return new Map(SOUS_LE_MUR.map((dir, i) => [dir, { chemin: chemins[i], table: tables[i] }]));
+  });
   for (const dir of SOUS_LE_MUR) {
     it(`${dir} : les formes de marche brute sont prises, les formes neutres et \`readCorpus\` passent`, () => {
-      const chemin = `${ROOT}/${sondeTest(dir)}`;
-      const table = tableLint([...FORMES_MARCHE, ...FORMES_NEUTRES, PAR_LA_PORTE],chemin,m=>m.message.includes('Ordre total'));
+      const { chemin, table } = parCouche().get(dir)!;
       const de = (formes: { nom: string }[]) => Object.fromEntries(formes.map((f) => [f.nom, table[f.nom]]));
       expect(de(FORMES_MARCHE), `sonde : ${chemin}`).toEqual(Object.fromEntries(FORMES_MARCHE.map((f) => [f.nom, f.regle])));
       expect(de(FORMES_NEUTRES), `faux positif du mur — sonde : ${chemin}`).toEqual(Object.fromEntries(FORMES_NEUTRES.map((f) => [f.nom, 'passe'])));
@@ -824,7 +827,7 @@ describe('ordre total dans les tests des zones — mur mesuré sur la config RÉ
 
   it('LOCALE : sur un générateur réel, les formes de la locale sont prises, les formes neutres passent', async () => {
     const chemin = `${ROOT}/scripts/docs/build-all.mjs`;
-    const table = tableLint([...FORMES_LOCALE,...FORMES_LOCALE_NEUTRES],chemin,m=>m.message.includes('Ordre total'));
+    const [table] = tablesLint([...FORMES_LOCALE, ...FORMES_LOCALE_NEUTRES], [chemin]);
     expect(table, `sonde : ${chemin}`).toEqual({
       ...Object.fromEntries(FORMES_LOCALE.map((f) => [f.nom, 'murs/ordre-total-locale'])),
       ...Object.fromEntries(FORMES_LOCALE_NEUTRES.map((f) => [f.nom, 'passe'])),

@@ -1,0 +1,3958 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "2e91b28ecaff91f206e40dcb3c8bc6b6d79e3fd7"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "L'aventure est censée débuter le Marktag 31 Vorgeheim 2512 CI : Lena n'a plus que deux jours pour occire sa dernière victime. Une autre date oblige à décaler les dates des meurtres.",
+      "ref": [
+        "AU2 24 l.19"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Chronologie des cinq meurtres déjà commis (date, victime, lieu) : Patti Durst, Yan Traum, Werner Klep, Klein Calvin, Katherine Hartung.",
+      "ref": [
+        "AU2 24 l.23",
+        "AU2 24 l.24",
+        "AU2 24 l.25",
+        "AU2 24 l.26",
+        "AU2 24 l.27"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le Trio ne peut ni interagir directement avec Lena, ni lui parler, ni lui laisser de message écrit.",
+      "ref": [
+        "AU2 24 l.43"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Le Trio ne recourt à la violence qu'en cas de légitime défense.",
+      "ref": [
+        "AU2 24 l.47"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Le Trio doit conserver une apparence mortelle et n'user de capacités surnaturelles que discrètement.",
+      "ref": [
+        "AU2 24 l.51"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Le Trio accomplit sa mission seul, sans l'aide des cultes locaux ni d'autres démons.",
+      "ref": [
+        "AU2 24 l.55"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Le Trio doit montrer de la motivation, ses facéties avoir des conséquences divertissantes, et il doit en priorité infliger horreur et humiliation aux vertueux.",
+      "ref": [
+        "AU2 24 l.59",
+        "AU2 24 l.63"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "S'ils sont repérés, les membres du Trio tentent de fuir et ne se battent qu'en dernier recours.",
+      "ref": [
+        "AU2 24 l.138"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Pour diriger correctement l'aventure, le MJ devra susciter l'intérêt des Personnages en combinant : la récompense du Grand Temple de Sigmar, le pamphlet d'Ottokar, l'entrevue avec Ottokar, la demande de protection de Wanda Grimmig et le meurtre de Katherine Hartung.",
+      "ref": [
+        "AU2 25 l.7",
+        "AU2 25 l.9",
+        "AU2 25 l.11",
+        "AU2 25 l.12",
+        "AU2 25 l.13",
+        "AU2 25 l.14",
+        "AU2 25 l.15"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Pistes à remplir dans n'importe quel ordre : Jared à La Lune Rouge, l'orphelinat sigmarite, le meurtre de Werner Klep sur les quais, la chapelle d'Ulric, les gens de La Maison du Pont.",
+      "ref": [
+        "AU2 25 l.17",
+        "AU2 25 l.19",
+        "AU2 25 l.20",
+        "AU2 25 l.21",
+        "AU2 25 l.22",
+        "AU2 25 l.23"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Des Personnages suffisamment attentifs devraient pouvoir trouver les indices qui mènent au Théâtre des Variétés et à Lena.",
+      "ref": [
+        "AU2 25 l.25"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Après deux approches différentes toutes deux échouées, un PNJ refuse de continuer à parler avec ce Personnage ; un autre membre du groupe peut tenter sa chance en désapprouvant les manières de son ami.",
+      "ref": [
+        "AU2 25 l.88"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Un Test d'Intimidation est toujours d'une difficulté supérieure d'un niveau à celle d'un autre Test fait dans les mêmes circonstances.",
+      "ref": [
+        "AU2 25 l.82"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Le MJ doit récompenser l'usage judicieux de Prière avec les PNJ religieux et de Commandement avec les PNJ chevaliers.",
+      "ref": [
+        "AU2 25 l.86"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Ingwer ne doit pas pouvoir être suivi jusqu'au Théâtre des Variétés : l'indice est trop important à ce stade.",
+      "ref": [
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "Quitter le sermon du Grand Temple avant la fin inflige une pénalité de –20 à tous les Tests faits ensuite avec Jacob Möhren.",
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "imp17",
+      "texte": "Un Test échoué auprès de Wanda ferme le sujet pendant 24 heures, et seul le Personnage qui l'interroge peut faire le Test.",
+      "ref": [
+        "AU2 27 l.15",
+        "AU2 27 l.17"
+      ]
+    },
+    {
+      "id": "imp18",
+      "texte": "Après trois points d'intérêt visités, la journée touche à sa fin : seuls clients et employés des tavernes ou gardes répondent encore ; au bout de toutes les pistes, la nuit de Geheimnisnacht doit être toute proche.",
+      "ref": [
+        "AU2 29 l.7"
+      ]
+    },
+    {
+      "id": "imp19",
+      "texte": "Les sœurs ne laissent parler aux enfants qu'en présence d'au moins l'une d'entre elles.",
+      "ref": [
+        "AU2 30 l.77"
+      ]
+    },
+    {
+      "id": "imp20",
+      "texte": "La conduite des Personnages en n'importe quel endroit de Teübrucke est susceptible d'avoir des répercussions rapides partout ailleurs dans le quartier des docks.",
+      "ref": [
+        "AU2 31 l.9"
+      ]
+    },
+    {
+      "id": "imp21",
+      "texte": "Le dernier meurtre de Lena vise Jacob Möhren, à partir de 20h, et non Wanda Grimmig ; son issue dépend du nombre de membres du Trio survivants.",
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.74"
+      ]
+    },
+    {
+      "id": "imp22",
+      "texte": "Lena tient le Cistre de Slaanesh : oint du sang de six religieux dévots depuis l'avant-dernier Geheimnisnacht, il donne +3 DR aux Tests de Musicien (Luth) ; sa possession est une source mineure de Corruption.",
+      "ref": [
+        "AU2 37 l.102"
+      ]
+    },
+    {
+      "id": "imp23",
+      "texte": "Contrainte pour la suite : mettre Möhren sous protection sans que Lena puisse l'approcher la fait changer de cible et peut faire émerger un puissant nouveau Champion du Chaos.",
+      "ref": [
+        "AU2 37 l.104",
+        "AU2 37 l.106"
+      ]
+    },
+    {
+      "id": "imp24",
+      "texte": "Pour que Sabrina les laisse passer, les Personnages « n'ont d'autre choix que d'accuser Lena d'être une tueuse en série » et doivent énumérer leurs preuves : au moins cinq éléments de la liste la décident à les conduire à la loge.",
+      "ref": [
+        "AU2 37 l.52",
+        "AU2 37 l.54"
+      ]
+    },
+    {
+      "id": "imp25",
+      "texte": "Quelle que soit la manière dont les Personnages atteignent la loge, Lena est déjà partie : la confrontation ne peut pas s'y jouer.",
+      "ref": [
+        "AU2 37 l.68"
+      ]
+    },
+    {
+      "id": "imp26",
+      "texte": "Pour entrer au Parc de la Victoire, les Personnages doivent dire à Hans Ershopf qu'ils enquêtent sur la mort de Klein Calvin et lui laisser leurs armes, sauf dagues et bâtons.",
+      "ref": [
+        "AU2 30 l.9"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Le pacte d'Erengrad et la chute de Lena Stein",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Récit d'antériorité (pacte, gloire, déchéance, meurtres) ; aucun passage ne le dit obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 24 l.5",
+        "AU2 24 l.9",
+        "AU2 24 l.11"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Les tracts affichés en ville : récompense du Grand Temple et Trakt d'Ottokar",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Le Meneur devra susciter l'intérêt des Personnages en combinant les éléments suivants » : la Récompense et le Pamphlet y figurent.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.9",
+        "AU2 25 l.11",
+        "AU2 25 l.12",
+        "AU2 25 l.92"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Croiser Blixa en patrouille dans la ville, filature et poursuite",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Table aléatoire lancée à chaque croisement ; aucun passage ne qualifie la rencontre.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 25 l.63",
+        "AU2 25 l.68",
+        "AU2 25 l.72"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Entrevue avec Ottokar à la taverne Le Loup et le Hobgobelyn",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« L'Entrevue avec Ottokar » figure parmi les éléments que le Meneur « devra » combiner.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.13",
+        "AU2 26 l.9"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Filature féline : Ingwer sur la Marktplatz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Dépend d'un Test de Perception Très Difficile et de l'intérêt des Personnages ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 26 l.85",
+        "AU2 26 l.93",
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le sermon du père Emming au Grand Temple",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à « Si les Personnages décident d'entrer » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Wanda Grimmig aborde le groupe et l'engage",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le MJ peut utiliser Wanda comme une accroche de jeu supplémentaire » (la liste des éléments à combiner la nomme aussi).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 27 l.9",
+        "AU2 25 l.14"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le Temple de Shallya et la découverte du corps de Katherine Hartung",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Le meurtre de Katherine Hartung » figure parmi les éléments que le Meneur « devra » combiner ; trois manières de l'aborder sont proposées.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.15",
+        "AU2 28 l.5",
+        "AU2 28 l.29"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Audience auprès de la Grande Prêtresse Marianne Altenblum",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionnée à l'insistance des Personnages ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 28 l.41",
+        "AU2 28 l.43"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Fouille de l'immeuble abandonné voisin du temple",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages fouillent » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 28 l.49"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "La nouvelle de la mort de Katherine apprise plus tard",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Variante de repli si les Personnages ne vont pas vite au temple ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 28 l.53",
+        "AU2 28 l.55"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Entretien avec Jacob Möhren au Grand Temple de Sigmar",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages se rendent au Grand Temple » ; aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 29 l.11",
+        "AU2 29 l.21"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "L'orphelinat du Parc de la Victoire : le gardien, les sœurs et le sabotage d'Ingwer",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Piste « Visiter l'orphelinat » que les Personnages « pourront » suivre, dans n'importe quel ordre ; ni obligatoire ni optionnelle en toutes lettres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.17",
+        "AU2 25 l.20",
+        "AU2 30 l.9",
+        "AU2 30 l.17"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "La visite des lieux du crime et de la chambre de Klein Calvin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« S'ils lui demandent de leur montrer les lieux du crime » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 30 l.67",
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Les bavardages des enfants de l'orphelinat",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages insistent pour interroger les enfants » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 30 l.75",
+        "AU2 30 l.77"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Enquête de rue sur les quais de Teübrucke à propos de Werner Klep",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il est possible que les Personnages souhaitent étendre leur enquête » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 31 l.5",
+        "AU2 31 l.19"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La clique de Klep coince les Personnages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Déclenchée par un manque de discrétion ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 32 l.17"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Au Marteau Tordu : Béatrice sème le chaos à coups de sorts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« À un moment donné, pendant que les Personnages discutent avec Gert » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 32 l.28",
+        "AU2 32 l.30"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Parler à Gert Hunder dans une alcôve",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'entretien.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 32 l.36",
+        "AU2 32 l.38"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Jared à La Lune Rouge et le récit du relais de Geissbach",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Piste « Rencontrer Jared » que les Personnages « pourront » suivre, dans n'importe quel ordre ; ni obligatoire ni optionnelle en toutes lettres.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.17",
+        "AU2 25 l.19",
+        "AU2 33 l.9",
+        "AU2 33 l.11",
+        "AU2 33 l.13",
+        "AU2 33 l.15"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La Chapelle d'Ulric : les Chevaliers du Loup Blanc et le témoignage d'Arnulf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Piste « Visiter la chapelle d'Ulric » que les Personnages « pourront » suivre ; ni obligatoire ni optionnelle en toutes lettres.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.17",
+        "AU2 25 l.22",
+        "AU2 34 l.26",
+        "AU2 34 l.40"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Blixa perturbe l'entretien à la chapelle, poursuite et combat possibles",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cependant, au cours de la conversation avec les gardes, Blixa arrive » : aucun passage ne qualifie l'intervention.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 34 l.28",
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Nuit de garde devant la Pension de Rugger",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionnée à « Si elle a payé les Personnages pour qu'ils lui servent de gardes du corps » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 35 l.7",
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "La Maison du Pont : le receveur des postes Gustav Schtupp",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages peuvent vouloir parler au personnel » ; la piste est listée comme possible, sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 25 l.23",
+        "AU2 36 l.7",
+        "AU2 36 l.9"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "La Maison du Pont : Gertie Gudrun et la vérification des alibis de la fête",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages souhaitent se renseigner sur la fête » ; l'ampleur des vérifications est à la discrétion du MJ.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 36 l.11"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Le Théâtre des Variétés : convaincre Sabrina Ghurst",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cette révélation nous conduit donc à l'acte final de l'aventure » : place dans l'acte final, sans qualification obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 37 l.5",
+        "AU2 37 l.11",
+        "AU2 37 l.54"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "La loge vide de Lena",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Survient « lorsqu'ils atteignent la loge » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 37 l.68"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Quand le marteau tombe : Lena suit Möhren dans la ruelle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Se déroule « si personne ne l'arrête » ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.83"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Surveillance du Grand Temple et affrontement avec Lena et le Trio survivant",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il est possible qu'ils aient deviné » : aucun passage ne qualifie l'affrontement.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 37 l.85",
+        "AU2 37 l.87"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Avertir Möhren et le protéger : la pire fin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Un dernier rebondissement pourrait se produire » : aucun passage ne le qualifie obligatoire ou optionnel.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 37 l.104",
+        "AU2 37 l.106"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Le corps de Katherine découvert par hasard ailleurs en ville (pension, taverne ou ruelle)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le MJ rencontre des difficultés à mettre les Personnages sur les rails de l'enquête, il peut déplacer le corps de Katherine Hartung dans un autre endroit ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 28 l.11",
+        "AU2 28 l.57",
+        "AU2 28 l.59"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "L'aube après le meurtre : Lena reprend ses objets de valeur à la consigne de La Maison du Pont et part par la première diligence",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Suite du récit conditionné à « si personne ne l'arrête » ; aucun passage ne la qualifie d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.78"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Date de départ modifiable : « Si cette date ne convient pas au MJ », les dates des meurtres sont à recalculer.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 24 l.19"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Lieu de découverte de Katherine dans la chronologie : ses appartements au temple « ou tout autre endroit où les Personnages pourraient la découvrir facilement ».",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 24 l.27"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Choix et degré de gravité des symptômes d'Excrétions incontrôlables à la discrétion du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 24 l.90"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Les épisodes se succèdent dans n'importe quel ordre, selon la recherche active des Personnages ou les interventions du MJ pour faire avancer l'histoire.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 25 l.5"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Wanda comme accroche supplémentaire si le groupe peine à mener l'enquête.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 27 l.9"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Trois manières d'aborder le meurtre de Katherine : intuition des Personnages, nouvelle apprise après un ou deux autres lieux, ou lieu du meurtre déplacé.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 28 l.5",
+        "AU2 28 l.7",
+        "AU2 28 l.9",
+        "AU2 28 l.11"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Corps de Katherine déplaçable si le MJ peine à lancer l'enquête : chambre de pension de famille, recoin sombre de taverne ou ruelle (Lena l'a interceptée pendant une virée nocturne dans une salle de jeux), avec habits civils, chapelet à la colombe, argent, mystracine, chiffon et traînée de sang pointant vers le Théâtre des Variétés.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 28 l.59"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "PNJ « trop occupés pour parler » et renvoyant à plus tard si le MJ n'a pas préparé un lieu.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 29 l.5"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Ampleur des vérifications d'alibis à La Maison du Pont à la discrétion du MJ ; Gertie peut mettre certains suspects hors de cause.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 36 l.11"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Si les Personnages donnent une autre excuse pour voir Lena, un coup de bluff ou un pot-de-vin « pourrait » convaincre Sabrina ; elle se bat si elle les croit venus chercher des ennuis.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 37 l.66"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Lena privée de Möhren change de cible vers le premier religieux vulnérable, « comme un soignant du Temple de Shallya, par exemple ».",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 37 l.104"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Les informations d'Aventures à Ubersreik ne sont pas absolument nécessaires pour diriger l'aventure, mais aident le MJ à décrire plus en détail les lieux, les personnes et les quartiers.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 25 l.5"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Moment de l'entrée de Béatrice au Marteau Tordu laissé ouvert : « À un moment donné, pendant que les Personnages discutent avec Gert ».",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 32 l.28"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Pamphlet d'Ottokar : série de prêtres et dévots tués (Patti, Yan, Klein, voleur ranaldien), précédent à Wurtbad en 2511, renvois vers le Sprichstumpf et Le Loup et le Hobgobelyn ; le trakt annonce Lena Stein au Théâtre des Variétés.",
+      "ref": [
+        "AU2 25 l.138",
+        "AU2 25 l.142",
+        "AU2 25 l.148",
+        "AU2 25 l.152"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Avis du Grand Temple : Klein Calvin poignardé à l'orphelinat, 60 couronnes d'or, s'adresser à Jacob Möhren.",
+      "ref": [
+        "AU2 25 l.98",
+        "AU2 25 l.100",
+        "AU2 25 l.102"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Ottokar : lieux des meurtres, corrélation, victimes poignardées ou égorgées, Jared à La Lune Rouge, lien avec Wurtbad, intérêt de Hartung et Möhren.",
+      "ref": [
+        "AU2 26 l.76",
+        "AU2 26 l.77",
+        "AU2 26 l.78",
+        "AU2 26 l.79",
+        "AU2 26 l.80",
+        "AU2 26 l.81"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un chat tigré grassouillet qui observe les Personnages puis file vers le nord du Grand Temple.",
+      "ref": [
+        "AU2 26 l.87",
+        "AU2 26 l.93"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Rêve de Wanda : mausolée à cinq alcôves occupées et une sixième vide, pluie rouge sur les temples, musique infernale.",
+      "ref": [
+        "AU2 27 l.49"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Wanda : les victimes avaient des défauts (Yan sectaire, Klein sévère, Klep ranaldien douteux).",
+      "ref": [
+        "AU2 27 l.63"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Wanda a vu un chien noir qui l'observait, et pense l'avoir déjà vu en rêve.",
+      "ref": [
+        "AU2 27 l.75",
+        "AU2 27 l.79"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Gorge de Katherine tranchée de l'oreille gauche vers l'avant : mort sur le coup, main experte.",
+      "ref": [
+        "AU2 28 l.31",
+        "AU2 28 l.55"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Cartes à jouer de grande valeur dans la poche intérieure d'une veste de l'armoire ; quelques dés dans les tiroirs de la commode ; deux doses de mystracine et une sacoche de 3 CO derrière un double fond de la commode.",
+      "ref": [
+        "AU2 28 l.33",
+        "AU2 28 l.35"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Chiffon taché de sang sous le lit, marqué de dix lignes parallèles (touche d'un cistre à dix cordes).",
+      "ref": [
+        "AU2 28 l.37"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Fenêtre non verrouillée et traînée de sang dans la ruelle, vers le nord, sur cinquante mètres.",
+      "ref": [
+        "AU2 28 l.39"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Möhren : Klein Calvin tué dans son sommeil, gorge tranchée, méthodes « vieille école » ; Yan Traum haïssait les sigmarites.",
+      "ref": [
+        "AU2 29 l.53",
+        "AU2 29 l.59",
+        "AU2 29 l.67"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Fête à l'orphelinat le jour du meurtre, financée par La Maison du Pont, avec une joueuse de cistre et deux halflings.",
+      "ref": [
+        "AU2 30 l.27",
+        "AU2 30 l.39"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Description de la cistre : environ vingt-cinq ans, longs cheveux auburn pas coiffés, robe brodée de qualité.",
+      "ref": [
+        "AU2 30 l.51"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Le chat est vu presque tous les jours à l'orphelinat.",
+      "ref": [
+        "AU2 30 l.55"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Klein Calvin endormi dans un fauteuil près d'une fenêtre ouverte, alors qu'il ne dormait jamais ailleurs que dans sa chambre ; cannes et cravache dans son armoire.",
+      "ref": [
+        "AU2 30 l.67",
+        "AU2 30 l.71",
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Les enfants : Klein Calvin enfermait et frappait.",
+      "ref": [
+        "AU2 30 l.87"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Un habitant des quais oriente vers le Marteau Tordu, où Klep pariait, puis peut raconter sa déchéance.",
+      "ref": [
+        "AU2 31 l.23",
+        "AU2 31 l.25"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Gert : Klep, resté à la taverne jusqu'à minuit, a été trouvé vers deux heures du matin, mort depuis peu, à même pas trois mètres de la porte ; Gert pense que le tueur l'a approché par-derrière et lui a tranché la gorge.",
+      "ref": [
+        "AU2 32 l.46",
+        "AU2 32 l.50"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "La femme de l'alcôve est Béatrice, venue quelques fois ces deux derniers mois ; elle semble parler seule à chaque sort.",
+      "ref": [
+        "AU2 32 l.32",
+        "AU2 32 l.72"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Un chien noir à quelques mètres du corps de Werner, qui a décampé.",
+      "ref": [
+        "AU2 32 l.88"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Gouttes de sang le long des quais en direction du pont, puis dans une ruelle.",
+      "ref": [
+        "AU2 32 l.96"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Serveur du Marteau Tordu : la traînée ancienne n'est plus visible mais avait été notée.",
+      "ref": [
+        "AU2 25 l.61"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Jared : Patti Durst égorgée la nuit du Aubentag 16 Sigmarzeit au relais de Geissbach ; présence d'une dame en robe violette.",
+      "ref": [
+        "AU2 33 l.15",
+        "AU2 33 l.23",
+        "AU2 33 l.27"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Jared : jeune femme rousse mal coiffée, bien habillée, beaucoup de bagages, venue par la diligence de Wurtbad, descendue à La Maison du Pont.",
+      "ref": [
+        "AU2 33 l.31",
+        "AU2 33 l.35",
+        "AU2 33 l.39"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "Arnulf : fatigue subite, puis une femme en cape sombre près du corps de Yan, frottant un objet avec un chiffon.",
+      "ref": [
+        "AU2 34 l.40"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Béatrice loge à la Pension de Rugger et sort toutes les deux heures faire le point avec Blixa.",
+      "ref": [
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "ind28",
+      "texte": "Registres de Schtupp : Frauline Stein, virtuose du cistre, arrivée le 17 sigmarzeit, bagages portés au Théâtre des Variétés.",
+      "ref": [
+        "AU2 36 l.9"
+      ]
+    },
+    {
+      "id": "ind29",
+      "texte": "Liste des présents à la fête et alibis : seule Lena Stein correspond au profil.",
+      "ref": [
+        "AU2 36 l.11",
+        "AU2 36 l.23"
+      ]
+    },
+    {
+      "id": "ind30",
+      "texte": "Sabrina confirme : Lena a la vingtaine, des cheveux roux mal peignés, sort beaucoup le soir, arrivée le 17 sigmarzeit après une tournée dans le Stirland.",
+      "ref": [
+        "AU2 37 l.46",
+        "AU2 37 l.48",
+        "AU2 37 l.50"
+      ]
+    },
+    {
+      "id": "ind31",
+      "texte": "Liste de neuf éléments à charge, dont au moins cinq font céder Sabrina.",
+      "ref": [
+        "AU2 37 l.54",
+        "AU2 37 l.56",
+        "AU2 37 l.59",
+        "AU2 37 l.64"
+      ]
+    },
+    {
+      "id": "ind32",
+      "texte": "Ottokar insinue que Katherine empoche l'argent de ses miracles et qu'elle pourrait le dépenser en mystracine, en boisson ou au jeu ; accuser Katherine de jeu et de drogue fait aussi conduire les Personnages jusqu'à elle.",
+      "ref": [
+        "AU2 26 l.32",
+        "AU2 26 l.36",
+        "AU2 28 l.19"
+      ]
+    },
+    {
+      "id": "ind33",
+      "texte": "Selon Jared, Patti Durst affirmait avoir elle-même brandi le couteau lors de rites sanglants dans le Stirland : elle aussi avait un défaut grave.",
+      "ref": [
+        "AU2 33 l.15"
+      ]
+    },
+    {
+      "id": "ind34",
+      "texte": "Möhren est un pénitent : bandeau de fer clouté, aveu « Je me suis surestimé, et d'autres en ont payé le prix ». Il a le profil des victimes de Lena.",
+      "ref": [
+        "AU2 29 l.15",
+        "AU2 29 l.73"
+      ]
+    },
+    {
+      "id": "ind35",
+      "texte": "Fausse piste : Béatrice peut être identifiée et la durée de son séjour peut correspondre à la période d'activité du meurtrier, mais elle n'a pas été aperçue la nuit du meurtre de Werner.",
+      "ref": [
+        "AU2 32 l.72",
+        "AU2 32 l.78",
+        "AU2 32 l.104",
+        "AU2 32 l.105"
+      ]
+    },
+    {
+      "id": "ind36",
+      "texte": "Loge de Lena : des valises de belles robes sont restées, mais tous les autres objets de valeur ont été emportés, alors que l'affiche l'annonce en soirée à 23h.",
+      "ref": [
+        "AU2 37 l.68",
+        "AU2 37 l.36",
+        "AU2 37 l.38"
+      ]
+    },
+    {
+      "id": "ind37",
+      "texte": "Si le corps de Katherine est déplacé : une traînée de sang pointe sur quelques mètres en direction du Théâtre des Variétés, et le chiffon ensanglanté gît à côté du corps.",
+      "ref": [
+        "AU2 28 l.59"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Lena Stein a pactisé avec un étranger androgyne à Erengrad : le cistre joue pour elle contre le sang de six fervents adeptes des dieux avant Geheimnisnacht.",
+      "ref": [
+        "AU2 24 l.5"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Lena est la tueuse en série et choisit des victimes qu'elle juge dignes de mourir.",
+      "ref": [
+        "AU2 23 l.5",
+        "AU2 24 l.11"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Lena est venue à Ubersreik pour les foules et l'instabilité politique, afin de trouver des religieux corrompus.",
+      "ref": [
+        "AU2 24 l.15"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Trois démons rendus demi-mortels (Béatrice, Ingwer, Blixa) protègent Lena et égarent les enquêteurs ; Slaanesh leur promet la réintégration.",
+      "ref": [
+        "AU2 24 l.13",
+        "AU2 24 l.33",
+        "AU2 24 l.35"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Blixa est une ancienne démonette sous la forme d'un gros chien noir flatulent.",
+      "ref": [
+        "AU2 24 l.67",
+        "AU2 24 l.69"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Ingwer est un ancien garde démoniaque sous la forme d'un chat tigré obèse aux six tétons violets.",
+      "ref": [
+        "AU2 24 l.106",
+        "AU2 24 l.108"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Béatrice est un ancien Héraut démoniaque sous la forme d'une femme bohème, sa corne cachée sous la coiffure.",
+      "ref": [
+        "AU2 24 l.121",
+        "AU2 24 l.123"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Lena n'a jamais interagi avec le Trio, qui pousse les dévots déviants vers elle par magie et réseau d'influence.",
+      "ref": [
+        "AU2 24 l.136"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "La nuit du meurtre, Ingwer avait endormi Klein Calvin par magie pour le rendre vulnérable.",
+      "ref": [
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Lena s'est servie du chiffon pour polir la touche ensanglantée de son cistre.",
+      "ref": [
+        "AU2 28 l.37"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Katherine sollicitait des clients aisés pour financer le temple ; Altenblum s'en sent coupable et cherche à apaiser les soupçons.",
+      "ref": [
+        "AU2 28 l.43"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Möhren porte la honte d'une expédition dont il est revenu seul.",
+      "ref": [
+        "AU2 29 l.19",
+        "AU2 29 l.73"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Wanda est suspendue du culte de Morr pour avoir interrompu un rite funéraire.",
+      "ref": [
+        "AU2 27 l.7",
+        "AU2 27 l.69"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Werner Klep, prêtre élu de Ranald, a perdu ses pouvoirs après, selon la rumeur, le meurtre d'un témoin.",
+      "ref": [
+        "AU2 31 l.13",
+        "AU2 31 l.15"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Ottokar est secrètement rémunéré par le propriétaire du Loup et le Hobgobelyn.",
+      "ref": [
+        "AU2 26 l.5"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "La véritable dernière cible de Lena est Jacob Möhren ; ses objets de valeur attendent en consigne à La Maison du Pont avant sa fuite par la première diligence.",
+      "ref": [
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "Quand il fuit la Marktplatz, Ingwer se dirige en fait vers le Théâtre des Variétés.",
+      "ref": [
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "La Pension de Rugger est le point de ralliement de Béatrice et Blixa : les patrouilles de Blixa y commencent et s'y terminent, et le pot de chambre de Béatrice n'est qu'un prétexte.",
+      "ref": [
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "Le Marteau Tordu sert de façade à un tripot tenu par les Croix, représentants du culte de Ranald, dont les bénéfices financent une soupe populaire.",
+      "ref": [
+        "AU2 32 l.5"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Blixa apparaît devant ou derrière le groupe (et peut le suivre).",
+      "condition": "« lancez 1d10 chaque fois que leurs chemins se croisent » : 1 devant, 10 derrière avec Test de Perception de Blixa",
+      "ref": [
+        "AU2 25 l.63",
+        "AU2 25 l.68",
+        "AU2 25 l.70"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Ingwer surveille la taverne depuis le Grand Temple et guette les Personnages à leur sortie.",
+      "condition": "« Depuis la publication du pamphlet d'Ottokar » ; « Lorsque les Personnages quittent la taverne »",
+      "ref": [
+        "AU2 26 l.85"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Wanda approche les Personnages et demande à leur parler.",
+      "condition": "« Si le groupe éprouve des difficultés à mener l'enquête »",
+      "ref": [
+        "AU2 27 l.9"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "La nouvelle du meurtre de Katherine se répand.",
+      "condition": "« Si les Personnages ne se rendent pas rapidement au Temple de Shallya », « en fin d'après-midi »",
+      "ref": [
+        "AU2 28 l.53"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Wanda recontacte les Personnages pour qu'ils aillent se renseigner sur le meurtre, et offre 20 pistoles par jour s'ils avaient refusé.",
+      "condition": "« S'ils sont occupés à mener l'enquête ailleurs » après la mort de la prêtresse",
+      "ref": [
+        "AU2 28 l.53"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "D'autres soignants arrivent et font sortir les Personnages de la chambre.",
+      "condition": "« Au bout de quelques minutes »",
+      "ref": [
+        "AU2 28 l.29",
+        "AU2 28 l.41"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Ingwer lance Torpeur soporifique ou Consentement sur les enquêteurs à l'orphelinat.",
+      "condition": "« Ingwer attend d'abord que les Personnages aient posé quelques questions aux sœurs » ; « S'il n'a pas déjà été éliminé »",
+      "ref": [
+        "AU2 30 l.11",
+        "AU2 30 l.17"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "La clique de Klep suit les Personnages, les coince et menace de les rouer de coups.",
+      "condition": "« À moins que les Personnages ne fassent preuve de beaucoup de discrétion » ; elle tente de tuer faute de réponses satisfaisantes",
+      "ref": [
+        "AU2 32 l.17"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Béatrice entre dans la taverne, puis provoque des bagarres et gêne les Personnages par ses sorts.",
+      "condition": "« À un moment donné, pendant que les Personnages discutent avec Gert »",
+      "ref": [
+        "AU2 32 l.28",
+        "AU2 32 l.30"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Gert met fin à la conversation et fait jeter les Personnages dehors.",
+      "condition": "« Si les Personnages lui posent trop de questions indiscrètes sans faire preuve d'une extrême diplomatie »",
+      "ref": [
+        "AU2 32 l.40"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Blixa arrive à la chapelle et lance Excrétions incontrôlables sur le Personnage qui mène la conversation.",
+      "condition": "« au cours de la conversation avec les gardes »",
+      "ref": [
+        "AU2 34 l.28",
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Grand-mère Rugger réprimande les guetteurs, puis revient avec une bande de bateliers bagarreurs.",
+      "condition": "Plus de deux Personnages montent la garde ; « Si les Personnages refusent de se disperser »",
+      "ref": [
+        "AU2 35 l.7"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Béatrice descend faire le point avec Blixa derrière la pension.",
+      "condition": "« Toutes les deux heures »",
+      "ref": [
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Lena attend devant le Grand Temple, suit Möhren et lui tranche la gorge.",
+      "condition": "« à 20h, elle suit Jacob alors qu'il quitte le temple et, si personne ne l'arrête »",
+      "ref": [
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Lena erre en ville puis récupère ses affaires et quitte Ubersreik.",
+      "condition": "« jusqu'à l'aube », puis première diligence",
+      "ref": [
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Le Trio survivant enfreint ses règles pour aider Lena.",
+      "condition": "« S'ils pensent qu'elle risque de mourir »",
+      "ref": [
+        "AU2 37 l.87"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Lena change de cible et s'attaque au premier religieux vulnérable, devenant une véritable adepte de Slaanesh.",
+      "condition": "« Si Lena ne peut pas s'approcher de Möhren »",
+      "ref": [
+        "AU2 37 l.104",
+        "AU2 37 l.106"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Ottokar mène une manifestation contre le Temple de Shallya (annoncée par son trakt).",
+      "condition": "« le soir de GEHEIMNISNACHT »",
+      "ref": [
+        "AU2 25 l.120"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Hans fait sonner une petite cloche ; sœur Keller s'approche du groupe et demande ce qu'elle peut faire pour lui.",
+      "condition": "« Tandis que les Personnages entrent dans le parc »",
+      "ref": [
+        "AU2 30 l.15"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Ingwer tente de prendre la fuite.",
+      "condition": "« Dès qu'Ingwer est repéré »",
+      "ref": [
+        "AU2 30 l.19"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Les gardes de la chapelle d'Ulric interpellent les Personnages et leur demandent ce qu'ils veulent.",
+      "condition": "« À peine les Personnages ont-ils fait un pas sur les marches de la chapelle »",
+      "ref": [
+        "AU2 34 l.26"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Les deux Chevaliers du Loup Blanc renvoient les Personnages de force.",
+      "condition": "« Si, à la suite des effets du sort, l'un des gardes se trouve souillé », « à moins que ces derniers ne s'excusent rapidement et le plus platement possible »",
+      "ref": [
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Möhren est tué, mais Lena est blessée et appréhendée par la milice.",
+      "condition": "Un seul membre du Trio restant",
+      "ref": [
+        "AU2 37 l.74",
+        "AU2 37 l.80"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Lena Stein",
+      "role": "Meurtrière recherchée, joueuse de cistre (virtuose) au Théâtre des Variétés. Sa dernière cible est Jacob Möhren. Profil Troubadour (Argent 3).",
+      "motivation": "Liée à Slaanesh par un pacte : oindre le cistre du sang de six fervents adeptes des dieux pour continuer à en jouer et retrouver gloire et fortune. Elle tient à ce que ses victimes méritent de mourir et en veut aux dévots pour l'hypocrisie qu'elle croit voir chez eux.",
+      "ref": [
+        "AU2 24 l.5",
+        "AU2 24 l.9",
+        "AU2 24 l.11",
+        "AU2 24 l.15",
+        "AU2 37 l.72",
+        "AU2 37 l.89"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Étranger à l'allure androgyne et inquiétante",
+      "role": "Antécédent : à Erengrad, offre le cistre à Lena et conclut le pacte.",
+      "motivation": "Le livre ne la donne pas ; il dit seulement le marché proposé.",
+      "ref": [
+        "AU2 24 l.5"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Blixa",
+      "role": "Membre du Trio de démons devenus demi-mortels, sous l'apparence d'un gros chien noir ; patrouille la ville et gêne les Personnages (chapelle d'Ulric).",
+      "motivation": "Veiller sur Lena en secret et divertir Slaanesh pour être réintégrée à sa cour ; le Trio affaiblit, distrait ou discrédite les enquêteurs par ses sorts, fuit s'il est repéré et ne se bat qu'en dernier recours.",
+      "ref": [
+        "AU2 24 l.35",
+        "AU2 24 l.69",
+        "AU2 24 l.138",
+        "AU2 25 l.63",
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Ingwer",
+      "role": "Membre du Trio, sous l'apparence d'un chat tigré obèse ; surveille la taverne d'Ottokar et l'orphelinat, a endormi Klein Calvin la nuit du meurtre.",
+      "motivation": "Être réintégré à la cour de Slaanesh en accomplissant la mission ; particulièrement irrité d'avoir été rétrogradé.",
+      "ref": [
+        "AU2 24 l.35",
+        "AU2 24 l.108",
+        "AU2 26 l.85",
+        "AU2 30 l.17",
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Béatrice Mittelmäss",
+      "role": "Membre du Trio sous l'apparence d'une femme d'âge mûr à l'air bohème ; sème le chaos au Marteau Tordu, loge à la Pension de Rugger où elle fait le point avec Blixa.",
+      "motivation": "Être réintégrée à la cour de Slaanesh en aidant Lena et en la poussant à de nouvelles dépravations.",
+      "ref": [
+        "AU2 24 l.35",
+        "AU2 24 l.123",
+        "AU2 32 l.30",
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "L'Onnête Ottokar Johanson",
+      "role": "Démagogue et fauteur de troubles, auteur du trakt ; première source sur les meurtres.",
+      "motivation": "Vit pour l'art de la dispute ; rémunéré en secret par le tavernier ; laisse les autres enquêter à sa place et fait promettre aux Personnages de lui rapporter les nouvelles.",
+      "ref": [
+        "AU2 26 l.5",
+        "AU2 26 l.7",
+        "AU2 26 l.9",
+        "AU2 26 l.72"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Propriétaire de la taverne Le Loup et le Hobgobelyn",
+      "role": "Accueille les conférences d'Ottokar et le rémunère en secret.",
+      "motivation": "Que les participants continuent d'acheter bière et Fleur de lune.",
+      "ref": [
+        "AU2 26 l.5"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Wanda Grimmig",
+      "role": "Laïque du culte de Morr suspendue, accroche d'enquête ; engage les Personnages comme enquêteurs et gardes du corps.",
+      "motivation": "Ses rêves prémonitoires la terrifient ; elle a peur d'être la prochaine victime et est en pénitence pour avoir troublé des rites funéraires.",
+      "ref": [
+        "AU2 27 l.7",
+        "AU2 27 l.9",
+        "AU2 27 l.11",
+        "AU2 27 l.57",
+        "AU2 27 l.69"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Katherine Hartung",
+      "role": "Prêtresse de Shallya, victime de la nuit précédant l'aventure ; visée par le trakt d'Ottokar.",
+      "motivation": "Selon Altenblum : s'occupait de ceux qui venaient à elle et sollicitait des clients aisés pour récolter des fonds pour le temple ; elle avait des défauts et faisait pénitence.",
+      "ref": [
+        "AU2 24 l.27",
+        "AU2 25 l.120",
+        "AU2 28 l.31",
+        "AU2 28 l.43",
+        "AU2 28 l.47"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Marianne Altenblum",
+      "role": "Grande Prêtresse, dirigeante du culte de Shallya à Ubersreik.",
+      "motivation": "Apaiser les soupçons des Personnages ; dit se sentir coupable d'avoir voulu des fonds pour racheter le bâtiment voisin.",
+      "ref": [
+        "AU2 28 l.15",
+        "AU2 28 l.43"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Deux soignants du Temple de Shallya au physique impressionnant",
+      "role": "Escortent les Personnages jusqu'à la chambre de Katherine et découvrent le corps.",
+      "motivation": "Le personnel du temple protège les prêtres, Katherine en particulier, contre toute attention indésirable.",
+      "ref": [
+        "AU2 28 l.17",
+        "AU2 28 l.19",
+        "AU2 28 l.27"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Vagabonds de l'immeuble abandonné",
+      "role": "Occupants du bâtiment voisin du temple ; n'ont rien remarqué.",
+      "motivation": "Quémander nourriture, argent et boisson.",
+      "ref": [
+        "AU2 28 l.49"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Jacob Möhren",
+      "role": "Prêtre guerrier de Sigmar chargé de la récompense ; dernière cible réelle de Lena.",
+      "motivation": "Trouver des candidats sérieux à la récompense ; accablé de honte et en pénitence après une expédition désastreuse dont il est rentré seul.",
+      "ref": [
+        "AU2 29 l.13",
+        "AU2 29 l.17",
+        "AU2 29 l.19",
+        "AU2 29 l.45",
+        "AU2 29 l.73",
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Père Emming",
+      "role": "Grand Prêtre de Sigmar, prononce un sermon au Grand Temple.",
+      "motivation": "Appeler les fidèles à la solidarité et à la vigilance contre les forces obscures à l'approche de la Nuit des Mystères.",
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Sœur Wilhemina Keller",
+      "role": "Codirectrice de l'orphelinat ; témoin principale sur Klein Calvin et la fête.",
+      "motivation": "Le livre ne donne pas de but explicite ; elle partage les opinions de Möhren, juge la discipline de Klein rétrograde mais efficace et se méfie de qui succombe à la magie d'Ingwer.",
+      "ref": [
+        "AU2 30 l.7",
+        "AU2 30 l.17",
+        "AU2 30 l.21",
+        "AU2 30 l.89"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Sœur Astrid Krause",
+      "role": "Codirectrice de l'orphelinat ; fait cours dehors aux enfants.",
+      "motivation": "Le livre ne la donne pas en propre ; les sœurs n'autorisent l'interrogatoire des enfants qu'en présence d'au moins l'une d'elles.",
+      "ref": [
+        "AU2 30 l.7",
+        "AU2 30 l.15",
+        "AU2 30 l.77"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Hans Ershopf",
+      "role": "Vétéran de l'Ordre des Chevaliers Griffons, gardien du Parc de la Victoire.",
+      "motivation": "Ne laisse entrer que les enquêteurs sur la mort de Klein, sans leurs armes (sauf dagues et bâtons).",
+      "ref": [
+        "AU2 30 l.9",
+        "AU2 30 l.15"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Les neuf enfants de l'orphelinat (cités : Alexandra, Rudolf, Jochen)",
+      "role": "Témoins de la sévérité de Klein et de la fête.",
+      "motivation": "Réticents à parler ; préfèrent sucer leur pouce ou se distraire plutôt que parler à des inconnus.",
+      "ref": [
+        "AU2 30 l.15",
+        "AU2 30 l.77",
+        "AU2 30 l.87"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Klein Calvin",
+      "role": "Victime sigmarite, catéchiste de l'orphelinat.",
+      "motivation": "Très dévoué à son travail ; adepte d'une discipline à l'ancienne, sévère avec les enfants.",
+      "ref": [
+        "AU2 24 l.26",
+        "AU2 29 l.49",
+        "AU2 30 l.21",
+        "AU2 30 l.87"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Yan Traum",
+      "role": "Victime, zélote ulricain tué devant la chapelle d'Ulric.",
+      "motivation": "Selon Möhren : haïssait les sigmarites et ranimait les querelles anciennes, contrit le lendemain de ses soûleries.",
+      "ref": [
+        "AU2 24 l.24",
+        "AU2 26 l.50",
+        "AU2 29 l.67",
+        "AU2 34 l.36"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Werner Klep",
+      "role": "Victime, ancien prêtre élu de Ranald devenu scélérat, chef d'une bande.",
+      "motivation": "Jadis charmante fripouille ; aurait préféré tuer un témoin gênant plutôt que respecter le code ranaldien.",
+      "ref": [
+        "AU2 24 l.25",
+        "AU2 31 l.13",
+        "AU2 31 l.15",
+        "AU2 32 l.11"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Patti Durst",
+      "role": "Victime, adepte de Rhya égorgée au relais.",
+      "motivation": "Prêchait le retour aux rites, jusqu'à réclamer des labours arrosés du sang des aînés et des plus jeunes contre une famine à venir.",
+      "ref": [
+        "AU2 24 l.23",
+        "AU2 33 l.13",
+        "AU2 33 l.15"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Gert Hunder",
+      "role": "Serveur au comptoir du Marteau Tordu ; l'un des premiers à avoir découvert le corps de Klep, il n'a pas vu le meurtre.",
+      "motivation": "Assurer la sécurité des Croix et la prospérité de leur entreprise ; tient à sa réputation de discrétion.",
+      "ref": [
+        "AU2 32 l.7",
+        "AU2 32 l.36",
+        "AU2 32 l.40"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "La clique de Klep : Brun, Heiro, Kat, Hilde",
+      "role": "Anciens complices de Werner, attablés au Marteau Tordu ; peuvent agresser les Personnages.",
+      "motivation": "Craignent d'être incriminés à cause de leurs liens avec Klep ; font profil bas.",
+      "ref": [
+        "AU2 32 l.11",
+        "AU2 32 l.15",
+        "AU2 32 l.17"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Les Croix",
+      "role": "Représentants du culte de Ranald tenant la salle de jeux du Marteau Tordu.",
+      "motivation": "Les bénéfices du tripot financent une soupe populaire.",
+      "ref": [
+        "AU2 32 l.5"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Habitant des docks interrogé (anonyme)",
+      "role": "Oriente les Personnages vers le Marteau Tordu et raconte le parcours de Werner.",
+      "motivation": "Les gens du quartier veulent oublier Klep et accueillent les questions avec suspicion.",
+      "ref": [
+        "AU2 31 l.19",
+        "AU2 31 l.23",
+        "AU2 31 l.25"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Jared",
+      "role": "Négociant en bière, informateur d'Ottokar, logé à La Lune Rouge ; témoin de la nuit de la mort de Patti.",
+      "motivation": "Fervent admirateur d'Ottokar ; désagréable tant qu'un pot-de-vin ou le nom d'Ottokar ne le rend pas désireux de plaire.",
+      "ref": [
+        "AU2 33 l.9",
+        "AU2 33 l.11"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Propriétaire du relais de Geissbach",
+      "role": "Figure du récit de Jared : met fin à la dispute et envoie chacun se coucher.",
+      "motivation": "Couper court aux propos de Patti.",
+      "ref": [
+        "AU2 33 l.15"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Nain crasseux à la grosse barbe noire et dame étrange en robe violette",
+      "role": "Voyageurs présents au relais la nuit du meurtre de Patti, cités par Jared.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "AU2 33 l.27"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Arnulf Sosna",
+      "role": "Chevalier du Loup Blanc gardant la chapelle ; a aperçu la meurtrière de Yan.",
+      "motivation": "Méfiant envers les étrangers et peu enclin à souffrir les importuns ; plus convivial si l'on enquête sur Yan.",
+      "ref": [
+        "AU2 34 l.9",
+        "AU2 34 l.26",
+        "AU2 34 l.40"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Gunther Meifert",
+      "role": "Second Chevalier du Loup Blanc gardant la chapelle.",
+      "motivation": "Même méfiance qu'Arnulf ; se met sur la défensive sur l'attitude de Yan envers les sigmarites.",
+      "ref": [
+        "AU2 34 l.9",
+        "AU2 34 l.11",
+        "AU2 34 l.36"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Grand-mère Rugger",
+      "role": "Tenancière de la Pension de Rugger.",
+      "motivation": "Ne veut pas qu'on effraie la clientèle ; bien disposée envers qui prend une chambre.",
+      "ref": [
+        "AU2 35 l.5",
+        "AU2 35 l.7",
+        "AU2 35 l.9"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Karsten",
+      "role": "Chef de la Guilde des bateliers, mari de Grand-mère Rugger.",
+      "motivation": "Le livre ne la donne pas ; causer des ennuis à la tenancière attire une bande de gros durs.",
+      "ref": [
+        "AU2 35 l.5"
+      ]
+    },
+    {
+      "id": "pnj34",
+      "nom": "Gustav Schtupp",
+      "role": "Receveur des postes à La Maison du Pont ; identifie Frauline Stein par ses registres.",
+      "motivation": "Homme discret qui s'applique beaucoup dans son travail.",
+      "ref": [
+        "AU2 36 l.9"
+      ]
+    },
+    {
+      "id": "pnj35",
+      "nom": "Gertie Gudrun",
+      "role": "Nordlander cogérante de La Maison du Pont ; donne les noms des présents à la fête.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "AU2 36 l.11"
+      ]
+    },
+    {
+      "id": "pnj36",
+      "nom": "Gunther Abend",
+      "role": "Propriétaire de La Maison du Pont, a financé la fête de l'orphelinat.",
+      "motivation": "Selon sœur Keller : aider ceux qui ont moins de chance que lui avec une partie de sa fortune.",
+      "ref": [
+        "AU2 30 l.27",
+        "AU2 30 l.31",
+        "AU2 30 l.35"
+      ]
+    },
+    {
+      "id": "pnj37",
+      "nom": "Théo Lafossette et Rudi (sans nom de famille donné)",
+      "role": "Saltimbanques halflings du Théâtre des Variétés, présents à la fête, suspects mis en balance.",
+      "motivation": "Le livre ne la donne pas ; un halfling a donné un coup de ballon à Klein qui tirait l'oreille de Rudolf.",
+      "ref": [
+        "AU2 36 l.21",
+        "AU2 36 l.22",
+        "AU2 30 l.47",
+        "AU2 30 l.93"
+      ]
+    },
+    {
+      "id": "pnj38",
+      "nom": "Katerina Proll, Kurdt Weiss, Hans (tourne-broche) et Trudi Weiss",
+      "role": "Employés de La Maison du Pont figurant au tableau des alibis.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "AU2 36 l.17",
+        "AU2 36 l.18",
+        "AU2 36 l.19",
+        "AU2 36 l.20"
+      ]
+    },
+    {
+      "id": "pnj39",
+      "nom": "Sabrina Ghurst",
+      "role": "Videuse gardant l'entrée du Théâtre des Variétés ; peut mener à la loge de Lena.",
+      "motivation": "Protéger la tranquillité de Lena ; se bat si elle pense qu'on ne vient que chercher des ennuis.",
+      "ref": [
+        "AU2 37 l.11",
+        "AU2 37 l.52",
+        "AU2 37 l.54",
+        "AU2 37 l.66"
+      ]
+    },
+    {
+      "id": "pnj40",
+      "nom": "Bande de bateliers bagarreurs",
+      "role": "Gros durs que Grand-mère Rugger ramène contre les Personnages qui refusent de se disperser devant la pension.",
+      "motivation": "Le livre ne la donne pas en propre ; ils répondent aux problèmes causés à Grand-mère Rugger, épouse du chef de la Guilde des bateliers.",
+      "ref": [
+        "AU2 35 l.5",
+        "AU2 35 l.7"
+      ]
+    },
+    {
+      "id": "pnj41",
+      "nom": "Les Ménestrels du Mootland et l'Ensemble d'Erengrad",
+      "role": "Troupes à l'affiche du Théâtre des Variétés avec Lena Stein (14h et 18h).",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "AU2 25 l.152",
+        "AU2 37 l.28",
+        "AU2 37 l.34"
+      ]
+    },
+    {
+      "id": "pnj42",
+      "nom": "La milice d'Ubersreik",
+      "role": "Appréhende Lena blessée si un seul membre du Trio a survécu.",
+      "motivation": "Le livre ne la donne pas.",
+      "ref": [
+        "AU2 37 l.80"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Taverne La Croisée des chemins, à Erengrad (antécédent : le pacte).",
+      "ref": [
+        "AU2 24 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Marktplatz d'Ubersreik : foule, marches du Grand Temple, filature d'Ingwer.",
+      "ref": [
+        "AU2 26 l.5",
+        "AU2 26 l.87",
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Le Sprichstumpf, souche servant de tribune aux agitateurs sur la Marktplatz.",
+      "ref": [
+        "AU2 26 l.5",
+        "AU2 25 l.148"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Taverne Le Loup et le Hobgobelyn, coin sud-ouest de la Marktplatz : comptoir, blasons et portraits militaires.",
+      "ref": [
+        "AU2 26 l.5"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Ruelle menant de la Marktplatz au quartier de Teübrucke (perte de la trace d'Ingwer).",
+      "ref": [
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Grand Temple de Sigmar : sermon du père Emming.",
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Bureau de Jacob Möhren, pièce exiguë à l'écart du hall du Grand Temple.",
+      "ref": [
+        "AU2 29 l.11"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Temple de Shallya, sur la Marktplatz : espaces aérés, alcôves de soins.",
+      "ref": [
+        "AU2 28 l.15"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Couloir aux petites chambres et chambre de Katherine Hartung (scène du crime : armoire, commode, lit, fenêtre).",
+      "ref": [
+        "AU2 28 l.19",
+        "AU2 28 l.25",
+        "AU2 28 l.39"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Ruelle étroite sous la fenêtre de Katherine, avec la traînée de sang vers le nord.",
+      "ref": [
+        "AU2 28 l.39",
+        "AU2 28 l.55",
+        "AU2 25 l.59"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Immeuble d'habitation délabré et abandonné à côté du temple.",
+      "ref": [
+        "AU2 28 l.39",
+        "AU2 28 l.49"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Bureau de la Grande Prêtresse du Temple de Shallya.",
+      "ref": [
+        "AU2 28 l.41"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Lieux de repli pour le corps de Katherine : chambre de pension, recoin de taverne ou ruelle (interceptée lors d'une virée en salle de jeux).",
+      "ref": [
+        "AU2 28 l.59"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Parc de la Victoire : jardin mémorial clos aux monolithes à crânes d'orcs, pelouse où se fait la classe, arbres.",
+      "ref": [
+        "AU2 30 l.5",
+        "AU2 30 l.11",
+        "AU2 30 l.15"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Guérite de briques de Hans, à côté de l'entrée principale du parc.",
+      "ref": [
+        "AU2 30 l.9"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Orphelinat : bâtiment de briques à deux ailes et tour centrale ; pièce commune du rez-de-chaussée (fauteuil près de la grande fenêtre).",
+      "ref": [
+        "AU2 30 l.13",
+        "AU2 30 l.67"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Chambre de Klein Calvin à l'orphelinat (cannes et cravache dans l'armoire).",
+      "ref": [
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Quartier de Teübrucke (docks, quais) ; un recoin sombre où la clique de Klep coince les Personnages.",
+      "ref": [
+        "AU2 31 l.7",
+        "AU2 31 l.9",
+        "AU2 32 l.17"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Taverne Le Marteau Tordu : comptoir, tables, alcôves privées, tripot.",
+      "ref": [
+        "AU2 32 l.5",
+        "AU2 32 l.28",
+        "AU2 32 l.38"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Devant Le Marteau Tordu et le long des quais vers le pont (lieu de la mort de Klep et traînée de sang).",
+      "ref": [
+        "AU2 32 l.50",
+        "AU2 32 l.96"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Auberge La Lune Rouge sur les quais : bar sombre et chambre de Jared.",
+      "ref": [
+        "AU2 33 l.5",
+        "AU2 33 l.9"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Relais de Geissbach, à une journée de route au nord d'Ubersreik (récit de Jared ; la liste de preuves nomme « La Maison à Mi-Chemin » pour le relais du meurtre de Patti).",
+      "ref": [
+        "AU2 33 l.13",
+        "AU2 37 l.59"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Chapelle d'Ulric, quartier du Bastion : marches gardées, statue d'Ulric et flamme éternelle, coin où dormait Yan.",
+      "ref": [
+        "AU2 34 l.5",
+        "AU2 34 l.26",
+        "AU2 34 l.40"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Pension de Rugger : salle commune à paillasses, chambres doubles, devant de l'auberge (garde de nuit), arrière du bâtiment.",
+      "ref": [
+        "AU2 35 l.5",
+        "AU2 35 l.7",
+        "AU2 35 l.9",
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "La Maison du Pont, grande auberge et relais de diligences près de l'extrémité nord du pont (consigne de Lena).",
+      "ref": [
+        "AU2 36 l.5",
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Imprimerie Engbart, dans la ruelle derrière La Maison du Pont.",
+      "ref": [
+        "AU2 25 l.150"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Théâtre des Variétés, quartier de la Marktplatz : façade à enseigne d'ardoise, billetterie, porte étroite gardée.",
+      "ref": [
+        "AU2 37 l.9",
+        "AU2 37 l.11"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Loge de Lena au Théâtre des Variétés (valises de robes, objets de valeur emportés).",
+      "ref": [
+        "AU2 37 l.68"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Petite ruelle peu fréquentée près de la Marktplatz, où Lena égorge Möhren si nul ne l'arrête.",
+      "ref": [
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Carte de l'enquête : onze points d'intérêt, traînées de sang et itinéraire de Blixa.",
+      "ref": [
+        "AU2 25 l.27",
+        "AU2 25 l.57",
+        "AU2 25 l.63"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "Chambre privée de Béatrice, au dernier étage de la Pension de Rugger.",
+      "ref": [
+        "AU2 35 l.11"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Affiche « RECHERCHÉ ! » du Grand Temple de Sigmar (Klein Calvin, 60 couronnes d'or).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 25 l.94",
+        "AU2 25 l.96",
+        "AU2 25 l.98",
+        "AU2 25 l.100",
+        "AU2 25 l.102"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Trakt de la Vérité Totale de l'Onnête Ottokar, Numéro XII, Volume IV (en entier, du numéro à l'annonce du Théâtre des Variétés).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 25 l.104",
+        "AU2 25 l.108",
+        "AU2 25 l.120",
+        "AU2 25 l.128",
+        "AU2 25 l.138",
+        "AU2 25 l.152"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Affiche « SPECTACLES DU JOUR » du Théâtre des Variétés.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 37 l.24",
+        "AU2 37 l.28",
+        "AU2 37 l.34",
+        "AU2 37 l.38",
+        "AU2 37 l.40"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Règle du sort Excrétions incontrôlables.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 24 l.80",
+        "AU2 24 l.90"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Règle du sort Torpeur soporifique.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 24 l.92",
+        "AU2 24 l.102"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Règle du Cistre de Slaanesh.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 37 l.102"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Le pacte d'Erengrad et la déchéance de Lena (fond d'histoire).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 24 l.5",
+        "AU2 24 l.9",
+        "AU2 24 l.11"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Présentation du Trio et des restrictions de Slaanesh.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 24 l.33",
+        "AU2 24 l.43",
+        "AU2 24 l.47",
+        "AU2 24 l.63"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Apparences de Blixa, Ingwer et Béatrice.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 24 l.69",
+        "AU2 24 l.108",
+        "AU2 24 l.123"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Description d'Ottokar et de l'intérieur du Loup et le Hobgobelyn.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 26 l.5",
+        "AU2 26 l.7",
+        "AU2 26 l.9"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Ottokar insulte les Personnages contre lesquels il a des préjugés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 26 l.9"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Ottokar, sur Drachenfels et les agents de Kislev.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.22",
+        "AU2 26 l.24"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Ottokar, sur la Fleur de lune.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.26",
+        "AU2 26 l.28"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Ottokar, sur Katherine Hartung.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.30",
+        "AU2 26 l.32"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Ottokar, sur le besoin d'argent de la prêtresse.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.34",
+        "AU2 26 l.36"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Ottokar, sur les sorciers assassins de prêtres.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.38",
+        "AU2 26 l.40"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Ottokar, sur Patti.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.44",
+        "AU2 26 l.46"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Ottokar, sur Yan.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.48",
+        "AU2 26 l.50"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Ottokar, sur Klein.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.52",
+        "AU2 26 l.54"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Ottokar, sur l'adepte de Ranald.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.56",
+        "AU2 26 l.58"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Ottokar, sur la preuve contre les sorciers.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.60",
+        "AU2 26 l.62"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Ottokar, sur Wurtbad.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.64",
+        "AU2 26 l.66"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Ottokar, sur la récompense.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.68",
+        "AU2 26 l.70"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Ottokar fait promettre aux Personnages de lui rapporter leurs découvertes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 26 l.72"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Texte à lire au retour sur la Marktplatz (cloches, chat tigré sur le seuil).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.87"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Sermon du père Emming (vigilance ; l'exclamation sur la Nuit des Mystères est donnée) et regards réprobateurs si l'on part.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Texte à lire si l'on observe le chat.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 26 l.93"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Description de Wanda et de sa suspension.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 27 l.5",
+        "AU2 27 l.7"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Wanda aborde le groupe et propose son contrat (10 pistoles par jour, enquête le jour, garde la nuit).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 27 l.9",
+        "AU2 27 l.11"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Wanda : « Pourquoi nous ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.41",
+        "AU2 27 l.43"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Wanda : « C'est tout ? » puis le rêve du mausolée (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.45",
+        "AU2 27 l.47",
+        "AU2 27 l.49"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Wanda : la cinquième victime et le sixième meurtre.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.51",
+        "AU2 27 l.53"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Wanda : pourquoi une protection.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.55",
+        "AU2 27 l.57"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Wanda : le lien entre les victimes (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.59",
+        "AU2 27 l.61",
+        "AU2 27 l.63"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Wanda : son propre lien (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.65",
+        "AU2 27 l.67",
+        "AU2 27 l.69"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Wanda : autre chose, le chien noir (échec, succès et relance sur les rêves).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 27 l.71",
+        "AU2 27 l.73",
+        "AU2 27 l.75",
+        "AU2 27 l.77",
+        "AU2 27 l.79"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Soignant frappant à la porte puis exclamation « Par Shallya ! » à la découverte du corps.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 28 l.21",
+        "AU2 28 l.27"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Scène du crime : chambre et corps de Katherine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 28 l.25",
+        "AU2 28 l.31"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Indices de la chambre : armoire, commode, drap aux dix lignes, fenêtre et gouttes de sang.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 28 l.33",
+        "AU2 28 l.35",
+        "AU2 28 l.37",
+        "AU2 28 l.39"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Altenblum explique la réputation de Katherine et ses collectes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 28 l.43"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Altenblum : « Katherine avait ses défauts... »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 28 l.45",
+        "AU2 28 l.47"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Nouvelle de la mort de la prêtresse : rumeurs, relance de Wanda (20 pistoles), récit d'un soignant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 28 l.53",
+        "AU2 28 l.55"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Corps de Katherine découvert ailleurs, en habits civils.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 28 l.59"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Portrait de Jacob Möhren et de son bureau, bandeau de fer, expédition perdue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 29 l.11",
+        "AU2 29 l.13",
+        "AU2 29 l.15",
+        "AU2 29 l.17",
+        "AU2 29 l.19"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Möhren : la récompense.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.43",
+        "AU2 29 l.45"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Möhren : Klein Calvin.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.47",
+        "AU2 29 l.49"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Möhren : comment Klein est mort.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.51",
+        "AU2 29 l.53"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Möhren : la sévérité de Klein (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.55",
+        "AU2 29 l.57",
+        "AU2 29 l.59"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Möhren : le lien entre les meurtres.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.61",
+        "AU2 29 l.63"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Möhren : Yan Traum.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.65",
+        "AU2 29 l.67"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Möhren : est-il pénitent (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 29 l.69",
+        "AU2 29 l.71",
+        "AU2 29 l.73"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Möhren raconte son expédition si on le persuade gentiment.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 29 l.73",
+        "AU2 29 l.19"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Description du Parc de la Victoire, des sœurs et de la classe en plein air.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 30 l.5",
+        "AU2 30 l.7",
+        "AU2 30 l.13",
+        "AU2 30 l.15"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Sœur Keller demande ce qu'elle peut faire pour le groupe.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 30 l.15"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Sœur Keller : le jour du meurtre, la fête.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.25",
+        "AU2 30 l.27"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Sœur Keller : l'organisateur.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.29",
+        "AU2 30 l.31"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Sœur Keller : l'intérêt de Gunther.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.33",
+        "AU2 30 l.35"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Sœur Keller : les employés et les musiciens.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.37",
+        "AU2 30 l.39"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Sœur Keller : où sont-ils.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.41",
+        "AU2 30 l.43"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Sœur Keller : leurs noms.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.45",
+        "AU2 30 l.47"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Sœur Keller : leur apparence.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.49",
+        "AU2 30 l.51"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Sœur Keller : le chat pendant la fête.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.53",
+        "AU2 30 l.55"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Sœur Keller montre le fauteuil et la fenêtre ouverte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 30 l.67"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Sœur Keller : Klein ne s'endormait jamais hors de sa chambre.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.71"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Chambre de Klein : robes, cannes, cravache.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 30 l.73"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Enfants : Klein vous traitait-il bien (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.83",
+        "AU2 30 l.85",
+        "AU2 30 l.87"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Les sœurs, embarrassées, relativisent les châtiments.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 30 l.89"
+      ]
+    },
+    {
+      "id": "txt68",
+      "texte": "Enfants : souvenir de la fête.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 30 l.91",
+        "AU2 30 l.93"
+      ]
+    },
+    {
+      "id": "txt69",
+      "texte": "Ambiance des docks et réputation qui s'y fait.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 31 l.7",
+        "AU2 31 l.9"
+      ]
+    },
+    {
+      "id": "txt70",
+      "texte": "Rebuffades des habitants interrogés sur Werner.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 31 l.19"
+      ]
+    },
+    {
+      "id": "txt71",
+      "texte": "Habitant : Klep pariait au Marteau Tordu.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 31 l.23"
+      ]
+    },
+    {
+      "id": "txt72",
+      "texte": "Parcours de Werner, de charmant filou à crapule, raconté par l'interlocuteur.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 31 l.25",
+        "AU2 31 l.13",
+        "AU2 31 l.15"
+      ]
+    },
+    {
+      "id": "txt73",
+      "texte": "Description du Marteau Tordu, de Gert et de la clique.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 32 l.5",
+        "AU2 32 l.7",
+        "AU2 32 l.11",
+        "AU2 32 l.15"
+      ]
+    },
+    {
+      "id": "txt74",
+      "texte": "Menaces de la clique de Klep.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.17"
+      ]
+    },
+    {
+      "id": "txt75",
+      "texte": "Entrée de Béatrice, bagarres, femme qui semble parler seule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 32 l.28",
+        "AU2 32 l.30",
+        "AU2 32 l.32"
+      ]
+    },
+    {
+      "id": "txt76",
+      "texte": "Gert demande de parler bas, invite dans une alcôve ou fait jeter dehors.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 32 l.36",
+        "AU2 32 l.38",
+        "AU2 32 l.40"
+      ]
+    },
+    {
+      "id": "txt77",
+      "texte": "Gert : comment Werner a été tué.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.44",
+        "AU2 32 l.46"
+      ]
+    },
+    {
+      "id": "txt78",
+      "texte": "Gert : quand et où.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.48",
+        "AU2 32 l.50"
+      ]
+    },
+    {
+      "id": "txt79",
+      "texte": "Gert : les ennemis.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.52",
+        "AU2 32 l.54"
+      ]
+    },
+    {
+      "id": "txt80",
+      "texte": "Gert : un suspect (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.56",
+        "AU2 32 l.58",
+        "AU2 32 l.60"
+      ]
+    },
+    {
+      "id": "txt81",
+      "texte": "Gert : les quatre personnes au bar (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.62",
+        "AU2 32 l.64",
+        "AU2 32 l.66"
+      ]
+    },
+    {
+      "id": "txt82",
+      "texte": "Gert : la femme dans l'alcôve (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.68",
+        "AU2 32 l.70",
+        "AU2 32 l.72"
+      ]
+    },
+    {
+      "id": "txt83",
+      "texte": "Gert : présence de cette femme la nuit du meurtre (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.74",
+        "AU2 32 l.76",
+        "AU2 32 l.78"
+      ]
+    },
+    {
+      "id": "txt84",
+      "texte": "Gert : personne louche cette nuit-là (échec et succès).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.80",
+        "AU2 32 l.82",
+        "AU2 32 l.84"
+      ]
+    },
+    {
+      "id": "txt85",
+      "texte": "Gert : le chien noir.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.86",
+        "AU2 32 l.88"
+      ]
+    },
+    {
+      "id": "txt86",
+      "texte": "Gert : objets sur les lieux.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.90",
+        "AU2 32 l.92"
+      ]
+    },
+    {
+      "id": "txt87",
+      "texte": "Gert : les traces de sang.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.94",
+        "AU2 32 l.96"
+      ]
+    },
+    {
+      "id": "txt88",
+      "texte": "Gert : destination des traces.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 32 l.98",
+        "AU2 32 l.100"
+      ]
+    },
+    {
+      "id": "txt89",
+      "texte": "Description de La Lune Rouge et de Jared.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 33 l.5",
+        "AU2 33 l.9"
+      ]
+    },
+    {
+      "id": "txt90",
+      "texte": "Jared, réveillé, rabroue le groupe puis devient mielleux au nom d'Ottokar ou contre pot-de-vin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 33 l.11"
+      ]
+    },
+    {
+      "id": "txt91",
+      "texte": "Récit de Jared sur la nuit de Patti au relais.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.13",
+        "AU2 33 l.15"
+      ]
+    },
+    {
+      "id": "txt92",
+      "texte": "Jared : la date.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.21",
+        "AU2 33 l.23"
+      ]
+    },
+    {
+      "id": "txt93",
+      "texte": "Jared : les autres présents.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.25",
+        "AU2 33 l.27"
+      ]
+    },
+    {
+      "id": "txt94",
+      "texte": "Jared : la fille.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.29",
+        "AU2 33 l.31"
+      ]
+    },
+    {
+      "id": "txt95",
+      "texte": "Jared : d'où elle venait.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.33",
+        "AU2 33 l.35"
+      ]
+    },
+    {
+      "id": "txt96",
+      "texte": "Jared : où elle allait.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 33 l.37",
+        "AU2 33 l.39"
+      ]
+    },
+    {
+      "id": "txt97",
+      "texte": "Description de la chapelle et de ses gardes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 34 l.5",
+        "AU2 34 l.9",
+        "AU2 34 l.11"
+      ]
+    },
+    {
+      "id": "txt98",
+      "texte": "Interpellation des gardes, convivialité au nom de Yan, renvoi brutal si souillés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 34 l.26",
+        "AU2 34 l.30",
+        "AU2 34 l.32"
+      ]
+    },
+    {
+      "id": "txt99",
+      "texte": "Chevaliers : réplique sur les insultes de Yan, Emming et Möhren.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 34 l.36"
+      ]
+    },
+    {
+      "id": "txt100",
+      "texte": "Témoignage d'Arnulf sur la nuit du meurtre.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 34 l.38",
+        "AU2 34 l.40"
+      ]
+    },
+    {
+      "id": "txt101",
+      "texte": "Description de la pension, avertissements de Grand-mère, tarifs, piqûres au réveil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 35 l.5",
+        "AU2 35 l.7",
+        "AU2 35 l.9"
+      ]
+    },
+    {
+      "id": "txt102",
+      "texte": "Manège de Béatrice au pot de chambre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 35 l.11"
+      ]
+    },
+    {
+      "id": "txt103",
+      "texte": "Gustav Schtupp identifie Frauline Stein.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 36 l.9"
+      ]
+    },
+    {
+      "id": "txt104",
+      "texte": "Gertie Gudrun donne les noms et alibis des présents à la fête.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 36 l.11"
+      ]
+    },
+    {
+      "id": "txt105",
+      "texte": "Tableau des noms, rôles et alibis (« Découvertes suspectes »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 36 l.13",
+        "AU2 36 l.15",
+        "AU2 36 l.23"
+      ]
+    },
+    {
+      "id": "txt106",
+      "texte": "Description du Théâtre des Variétés et de Sabrina.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.9",
+        "AU2 37 l.11"
+      ]
+    },
+    {
+      "id": "txt107",
+      "texte": "Sabrina confirme âge, cheveux, sorties, date d'arrivée et tournée de Lena.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 37 l.46",
+        "AU2 37 l.48",
+        "AU2 37 l.50"
+      ]
+    },
+    {
+      "id": "txt108",
+      "texte": "Sabrina refuse l'accès, puis doute de l'accusation (deux répliques).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 37 l.52"
+      ]
+    },
+    {
+      "id": "txt109",
+      "texte": "Sabrina cède et mène à la loge après cinq preuves.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 37 l.54"
+      ]
+    },
+    {
+      "id": "txt110",
+      "texte": "Liste des neuf éléments de preuve contre Lena.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.56",
+        "AU2 37 l.60",
+        "AU2 37 l.64"
+      ]
+    },
+    {
+      "id": "txt111",
+      "texte": "Loge vide de Lena.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.68"
+      ]
+    },
+    {
+      "id": "txt112",
+      "texte": "Traque de Möhren par Lena, meurtre dans la ruelle et fuite ; issues selon les survivants du Trio.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.78",
+        "AU2 37 l.81"
+      ]
+    },
+    {
+      "id": "txt113",
+      "texte": "Confrontation avec Lena devant le Grand Temple.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.85",
+        "AU2 37 l.87"
+      ]
+    },
+    {
+      "id": "txt114",
+      "texte": "Pire fin : Lena change de cible et devient Championne du Chaos en puissance.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 37 l.104",
+        "AU2 37 l.106"
+      ]
+    },
+    {
+      "id": "txt115",
+      "texte": "Légende de la carte « Points d'intérêt pour l'enquête » : onze lieux numérotés, traînée de sang, itinéraire de patrouille de Blixa.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 25 l.27",
+        "AU2 25 l.29",
+        "AU2 25 l.49",
+        "AU2 25 l.51",
+        "AU2 25 l.53"
+      ]
+    },
+    {
+      "id": "txt116",
+      "texte": "Hans Ershopf accepte de laisser entrer les enquêteurs s'ils lui laissent leurs armes, sauf dagues et bâtons.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 30 l.9"
+      ]
+    },
+    {
+      "id": "txt117",
+      "texte": "Effets des sorts d'Ingwer à l'orphelinat : fatigue soudaine, ou lamentation involontaire et impolie sur la futilité de l'existence ; les sœurs se méfient.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 30 l.17"
+      ]
+    },
+    {
+      "id": "txt118",
+      "texte": "Les vagabonds somnolents de l'immeuble abandonné quémandent nourriture, argent et boisson et ne se souviennent de rien d'inhabituel.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 28 l.49"
+      ]
+    },
+    {
+      "id": "txt119",
+      "texte": "Le personnel du Temple de Shallya se méfie de qui demande Katherine, puis suggère de quitter les lieux à qui l'accuse d'être véreuse ou toxicomane.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 28 l.17",
+        "AU2 28 l.41"
+      ]
+    },
+    {
+      "id": "txt120",
+      "texte": "Les Chevaliers, sur la défensive, minimisent la place de Yan : jamais un membre important du culte, plutôt un moine ermite qu'un prêtre ordonné.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 34 l.36"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Apercevoir Blixa juste devant le groupe (résultat 1 sur d10 à chaque croisement de sa patrouille).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 25 l.68"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Prendre Blixa en filature : Test opposé, puis nouveau Test de Discrétion toutes les 5 minutes.",
+      "competence": "Discrétion (opposée à la Perception de Blixa)",
+      "difficulte": "Test opposé à la Perception 30 de Blixa ; aucun modificateur écrit",
+      "ref": [
+        "AU2 25 l.68"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Blixa, arrivée derrière le groupe (résultat 10), les repère et les suit à distance.",
+      "competence": "Perception (Blixa)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 25 l.70"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Se rendre compte que Blixa suit le groupe (Test possible toutes les 5 minutes).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 25 l.70"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Règle générale d'interrogatoire des PNJ : un succès fait avancer la conversation, un échec la dévie ou la clôt. Un Succès Impressionnant obtenu tôt dispense des Tests suivants. Après deux approches ratées, le PNJ refuse de parler à ce Personnage.",
+      "competence": "Charme ou Ragot",
+      "difficulte": "Non précisée dans la règle générale",
+      "ref": [
+        "AU2 25 l.76",
+        "AU2 25 l.80",
+        "AU2 25 l.88"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Intimidation à la place du Charme ou du Ragot : difficulté supérieure d'un niveau à celle du Test équivalent.",
+      "competence": "Intimidation",
+      "difficulte": "Un niveau de difficulté de plus (ex. : Charme Accessible (+20) devient Intimidation Intermédiaire (+0))",
+      "ref": [
+        "AU2 25 l.82"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Le MJ récompense l'usage judicieux de Prière avec les PNJ religieux ou de Commandement avec les PNJ chevaliers.",
+      "competence": "Prière ou Commandement",
+      "difficulte": "Non précisée",
+      "ref": [
+        "AU2 25 l.86"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "En quittant la taverne Le Loup et le Hobgobelyn, remarquer Ingwer qui surveille.",
+      "competence": "Perception",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 26 l.85"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Wanda : « C'est tout ? » après sa demande d'aide, pour obtenir le récit de son rêve. Seul l'interrogateur teste ; un échec ferme le sujet pendant 24 heures.",
+      "competence": "Charme",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 27 l.45",
+        "AU2 27 l.15",
+        "AU2 27 l.17"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Wanda : pourquoi a-t-elle besoin de protection (lien entre les meurtres).",
+      "competence": "Charme",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 27 l.59"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Wanda : son propre lien avec l'affaire (sa pénitence).",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 27 l.65"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Wanda : autre chose à savoir (le chien noir).",
+      "competence": "Charme",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 27 l.71"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Examiner le corps de Katherine pour déduire le geste de la lame.",
+      "competence": "Savoir (Science)",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 28 l.31"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Fouiller l'armoire de Katherine (cartes à jouer de grande valeur).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 28 l.33"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Chercher des compartiments secrets dans la commode (mystracine, 3 CO).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 28 l.35"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Apercevoir les gouttes de sang dans la ruelle.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 28 l.39"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Reconnaître le bandeau clouté de Möhren comme une pénitence sigmarite.",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 29 l.15"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Diagnostiquer et tenter de résoudre la dépression de Möhren (longue convalescence nécessaire).",
+      "competence": "Guérison",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 29 l.32"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Möhren : Klein Calvin était-il sévère avec les enfants ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 29 l.55"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Möhren : est-il lui-même un pénitent ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 29 l.69"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Repérer Ingwer caché dans un arbre du Parc de la Victoire, si les Personnages scrutent le jardin.",
+      "competence": "Perception",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 30 l.11"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Distinguer les miaulements d'incantation d'Ingwer parmi les bruits du jardin.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 30 l.19"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Persuader les sœurs d'autoriser l'interrogatoire des enfants (avec des arguments convaincants).",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 30 l.75"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Encourager les enfants à parler.",
+      "competence": "Charme",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 30 l.77"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Enfants : Klein Calvin les traitait-il bien ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 30 l.83"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Persister à questionner les habitants de Teübrucke sur Werner Klep (piste du Marteau Tordu).",
+      "competence": "Ragot",
+      "difficulte": "Complexe (–10) ; Facile (+40) avec le Langage des voleurs",
+      "ref": [
+        "AU2 31 l.21"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Obtenir de l'interlocuteur le parcours de Werner.",
+      "competence": "Charme",
+      "difficulte": "Complexe (–10) ; Facile (+40) avec le Langage des voleurs",
+      "ref": [
+        "AU2 31 l.25"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Remarquer que la femme de l'alcôve (Béatrice) semble parler seule à chaque sort.",
+      "competence": "Perception",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 32 l.32"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "La clique de Klep entend le nom de Werner à chaque mention au Marteau Tordu.",
+      "competence": "Perception (profil de la clique)",
+      "difficulte": "Intermédiaire (+0) à voix normale ; Difficile (–20) en chuchotant ; réussite automatique à voix haute",
+      "ref": [
+        "AU2 32 l.36"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Gert : quelqu'un en particulier pourrait-il avoir tué Werner ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 32 l.56"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Gert : qui sont les quatre personnes au bar, qui est la femme de l'alcôve ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 32 l.62",
+        "AU2 32 l.68"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Gert : la femme était-elle là la nuit du meurtre, a-t-il vu quelqu'un de louche ?",
+      "competence": "Charme",
+      "difficulte": "Très Difficile (–30)",
+      "ref": [
+        "AU2 32 l.74",
+        "AU2 32 l.80"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Voir Blixa arriver à la Chapelle d'Ulric.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20) si à l'affût ; Difficile (–20) sinon",
+      "ref": [
+        "AU2 34 l.28"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "S'apercevoir que Blixa gémit et grogne une incantation.",
+      "competence": "Perception",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Subornation pour faire parler les PNJ récalcitrants : la plupart sont incorruptibles, mais on peut les amadouer par un don à l'œuvre caritative, l'orphelinat ou la soupe populaire de leur temple.",
+      "competence": "Subornation",
+      "difficulte": "Non précisée",
+      "ref": [
+        "AU2 25 l.84"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Trio de démons demi-mortels : Blixa (chien, B 11, Arme +5, sorts Consentement et Excrétions incontrôlables), Ingwer (chat, B 9, Arme +5, sorts Consentement et Torpeur soporifique), Béatrice Mittelmäss (B 15, Arme +5, cinq sorts). Ils affaiblissent, distraient ou discréditent les Personnages, fuient s'ils sont repérés et ne se battent qu'en dernier recours.",
+      "ref": [
+        "AU2 24 l.71",
+        "AU2 24 l.76",
+        "AU2 24 l.110",
+        "AU2 24 l.115",
+        "AU2 24 l.125",
+        "AU2 24 l.132",
+        "AU2 24 l.138"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Poursuite de Blixa en ville (1) : ses sorts gênent les poursuivants ; acculée, elle se bat férocement.",
+      "ref": [
+        "AU2 25 l.72"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Poursuite d'Ingwer (1) à travers la foule de la Marktplatz : il sème de toute façon les Personnages dans une ruelle.",
+      "ref": [
+        "AU2 26 l.95"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Ingwer (1) à l'orphelinat : Torpeur soporifique ou Consentement pour mettre le groupe en difficulté devant les sœurs ; il fuit dès qu'il est repéré.",
+      "ref": [
+        "AU2 30 l.17",
+        "AU2 30 l.19"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Clique de Klep, quatre voleurs (Brun, Heiro, Kat, Hilde), Arme +7, Armure 1, B 12 : si l'enquête sur Werner manque de discrétion, ils suivent les Personnages, les coincent et, faute de réponses satisfaisantes, tentent de les tuer à coups.",
+      "ref": [
+        "AU2 32 l.15",
+        "AU2 32 l.17",
+        "AU2 32 l.22",
+        "AU2 32 l.24"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Béatrice (1) au Marteau Tordu : sorts pour provoquer des bagarres dans le bar et gêner les Personnages.",
+      "ref": [
+        "AU2 32 l.28",
+        "AU2 32 l.30"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Arnulf Sosna et Gunther Meifert, deux Chevaliers du Loup Blanc (Arme +8, Armure 3, B 16) gardant la chapelle : opposition sociale, ils renvoient les Personnages de force si l'un des gardes est souillé et qu'aucune excuse rapide ne suit.",
+      "ref": [
+        "AU2 34 l.9",
+        "AU2 34 l.16",
+        "AU2 34 l.22",
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Blixa (1) à la chapelle : Excrétions incontrôlables sur le meneur de la conversation ; rattrapée après fuite, elle se bat avec férocité.",
+      "ref": [
+        "AU2 34 l.28",
+        "AU2 34 l.30"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Pension de Rugger : si plus de deux gardes du corps refusent de se disperser, Grand-mère revient avec une bande de bateliers bagarreurs (effectif et profil non donnés).",
+      "ref": [
+        "AU2 35 l.7"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Sabrina Ghurst (1), videuse du Théâtre des Variétés (Arme +8, Armure 2, B 16) : elle se bat si elle pense que les Personnages ne viennent que chercher des ennuis.",
+      "ref": [
+        "AU2 37 l.11",
+        "AU2 37 l.16",
+        "AU2 37 l.22",
+        "AU2 37 l.66"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Affrontement final avec Lena Stein (1), Arme +6, B 17, dague et trois couteaux de lancer : elle se bat férocement ; les survivants du Trio l'aident, quitte à enfreindre leurs règles si elle risque de mourir.",
+      "ref": [
+        "AU2 37 l.87",
+        "AU2 37 l.92",
+        "AU2 37 l.98",
+        "AU2 37 l.100"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Lena Stein (1) contre Jacob Möhren (1, B 12, deux États Exténué, Talent Béni inutilisable) dans une ruelle près de la Marktplatz, si personne n'intervient : issue fixée par le nombre de membres du Trio restants.",
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.74",
+        "AU2 37 l.78",
+        "AU2 37 l.79",
+        "AU2 37 l.80",
+        "AU2 37 l.81",
+        "AU2 29 l.26",
+        "AU2 29 l.32",
+        "AU2 29 l.34"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "60 couronnes d'or du Grand Temple de Sigmar à qui livre l'assassin de Klein Calvin à la justice (s'adresser à Jacob Möhren).",
+      "ref": [
+        "AU2 25 l.100",
+        "AU2 26 l.70",
+        "AU2 29 l.45"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Wanda Grimmig engage le groupe (enquête le jour, garde du corps la nuit) pour 10 pistoles par jour.",
+      "ref": [
+        "AU2 27 l.11"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Si l'offre avait été refusée, Wanda propose 20 pistoles par jour après le meurtre de Katherine.",
+      "ref": [
+        "AU2 28 l.53"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Boisson gratuite au bar du Théâtre des Variétés sur présentation du trakt à l'achat d'un billet.",
+      "ref": [
+        "AU2 25 l.152"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Trouvailles chez Katherine : cartes à jouer de grande valeur, deux doses de mystracine, sacoche de 3 CO.",
+      "ref": [
+        "AU2 28 l.33",
+        "AU2 28 l.35"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Possessions de Lena : dague, trois couteaux de lancer, environ 3 couronnes d'or, cistre de Slaanesh (+3 DR aux Tests de Musicien (Luth) s'il a été oint ; source mineure de Corruption).",
+      "ref": [
+        "AU2 37 l.100",
+        "AU2 37 l.102"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Les bonnes grâces de Grand-mère Rugger, en réservant à la pension : 3 sc la nuit en pièce commune ou 6 sc la chambre double privée.",
+      "ref": [
+        "AU2 35 l.9"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les nobles Jungfreud ont été chassés du pouvoir à Ubersreik ; l'instabilité politique sert de toile de fond et de couverture à Lena.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 26 l.40",
+        "AU2 24 l.15"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Chronologie héritée des meurtres : Patti Durst, Yan Traum, Werner Klep, Klein Calvin, puis Katherine Hartung la nuit précédant le début.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 24 l.23",
+        "AU2 24 l.24",
+        "AU2 24 l.25",
+        "AU2 24 l.26",
+        "AU2 24 l.27"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Les Personnages acceptent ou refusent l'engagement de Wanda (conditionne la garde de nuit et le salaire proposé ensuite).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 27 l.11",
+        "AU2 28 l.53",
+        "AU2 35 l.7"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Sujet fermé avec Wanda pendant 24 heures après un Test raté.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 27 l.15"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Promesse faite à Ottokar de lui rapporter les nouvelles informations.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 26 l.72"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Quitter le sermon avant la fin donne une pénalité de –20 à tous les Tests futurs avec Jacob Möhren.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 26 l.89"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Moment et lieu de la découverte du corps de Katherine : avant les autres (scène de crime et indices accessibles) ou appris plus tard (chiffon et traînée seulement) ; le MJ peut aussi déplacer le corps.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 28 l.7",
+        "AU2 28 l.9",
+        "AU2 28 l.55",
+        "AU2 28 l.59"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Indices réunis, pesés par Sabrina : au moins cinq éléments de la liste (sang au temple, sang au Marteau Tordu, témoin chez Yan, présence au relais de Patti, alibis, chien noir, chiffon et cistre, fête de l'orphelinat, meurtres du Stirland) ouvrent la loge de Lena. La liste nomme le relais « La Maison à Mi-Chemin », alors que Jared parle du relais de Geissbach.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 37 l.54",
+        "AU2 37 l.56",
+        "AU2 37 l.59",
+        "AU2 37 l.64",
+        "AU2 33 l.13"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Nombre de membres du Trio survivants (3, 2, 1, 0) : décide si Lena tue Möhren et s'échappe, le tue avec deux Blessures critiques, le tue puis est appréhendée, ou est tuée par lui.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 37 l.74",
+        "AU2 37 l.78",
+        "AU2 37 l.79",
+        "AU2 37 l.80",
+        "AU2 37 l.81"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Möhren averti et placé sous protection : Lena change de cible et devient une véritable adepte de Slaanesh ; les Personnages pourraient avoir fait émerger un nouveau Champion du Chaos (pire fin).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 37 l.104",
+        "AU2 37 l.106"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Sort final de Lena et de Möhren : mort, arrestation ou fuite par la première diligence.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 37 l.72",
+        "AU2 37 l.80",
+        "AU2 37 l.81"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Réputation des Personnages à Teübrucke : amicaux, discrets et humbles, ils sont probablement respectés ; snobs, injurieux ou réprobateurs, ils risquent une douche froide dans tout le quartier des docks.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 31 l.9"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Confiance de sœur Keller : une conversation sans trop d'embarras ouvre sans problème l'accès aux enfants et à l'orphelinat ; succomber à la magie d'Ingwer éveille la méfiance des sœurs. Le livre exige par ailleurs un Test de Charme Très Difficile pour interroger les enfants.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 30 l.17",
+        "AU2 30 l.65",
+        "AU2 30 l.75"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "PNJ fermé à un Personnage après deux approches différentes ratées ; un autre membre du groupe peut reprendre en désapprouvant son ami.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 25 l.88"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Aventure en boîte à outils : la plupart des épisodes se jouent dans n'importe quel ordre, selon les recherches des Personnages ou les interventions du MJ.",
+      "ref": [
+        "AU2 25 l.5",
+        "AU2 25 l.17"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Durée en temps de jeu interne : début le Marktag 31 Vorgeheim 2512, Lena n'a plus que deux jours pour sa dernière victime (dates ajustables). Aucun nombre de séances ni niveau de dangerosité relevé à la lecture intégrale des fichiers 22 à 37.",
+      "ref": [
+        "AU2 24 l.19"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Après trois points d'intérêt visités, la journée touche à sa fin (seuls tavernes et gardes répondent encore) ; au bout de toutes les pistes, la nuit de Geheimnisnacht est toute proche.",
+      "ref": [
+        "AU2 29 l.7"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Le final : Lena attend devant le Grand Temple, puis suit Möhren à 20h, et erre jusqu'à l'aube avant de quitter la ville par la première diligence.",
+      "ref": [
+        "AU2 37 l.72"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Opposition peu martiale : le Trio ne se bat qu'en dernier recours, et Lena est habile à la dague sans être une guerrière.",
+      "ref": [
+        "AU2 24 l.138",
+        "AU2 37 l.87"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

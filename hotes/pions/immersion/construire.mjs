@@ -9,6 +9,6 @@ const ici = dirname(fileURLToPath(import.meta.url));
 if (import.meta.main) {
   const villes = villesDImmersion();
   const sortie = join(ici, '../../../dist/immersion');
-  await construireUnePlanche({ racine: ici, sortie, entree: '../immersion.ts', feuilles: ['../../kit/page.css', 'immersion.css'] });
+  await construireUnePlanche({ racine: ici, sortie, entree: '../immersion.ts', feuilles: ['../../kit/page.css', 'immersion.css', '../../kit/piecesDeScene.css', '../../kit/devantLaScene.css', '../../kit/guideDeVille.css'] });
   await deposerLesRessourcesDImmersion(sortie, villes);
 }

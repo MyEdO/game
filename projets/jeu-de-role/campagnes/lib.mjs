@@ -12,15 +12,17 @@
  * l'architecture, les murs, les couches et les rencontres passent par ce contrat. L'auteur écrit des IDS ; ce fichier ne fait
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
-import { buildScene, documentDeProjet, effetDArgentDuGroupe, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
 import {
+  buildScene,
+  documentDeProjet,
+  effetDArgentDuGroupe,
+  emptyNarratif,
+  entreeDe,
   especeDApparenceSchema,
-  messageDEspeceInconnue,
-  messageDeTenueInconnue,
+  idDuCorps,
+  parserSousCatalogue,
   tenueFermeeSchema,
-} from '../../../src/data/schemas/grammaire/valeurs/objets.ts';
-import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
-import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
+} from '../../../src/noyau/index.ts';
 import { composerLeJeu } from '../../../src/hote/catalogue.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
@@ -54,17 +56,21 @@ function spellId(id) {
   if (entreeDe('spells', id, CATALOGUE())) return id;
   throw new Error(`campagne : sort introuvable « ${id} » — attendu un id de spells.json (Compendium → Sorts).`);
 }
+/** La valeur `id` du champ `champ` d'une apparence, jugée par son `schema` ; refusée, le mot du schéma. */
+function valeurDApparence(schema, champ, id) {
+  const lu = parserSousCatalogue(schema, id, CATALOGUE());
+  if (lu.success) return id;
+  throw new Error(`campagne : appearance.${champ} — ${lu.error.issues.map((i) => i.message).join(' ')}`);
+}
 /** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`), jugée sous le catalogue de l'outil. Valide →
  *  passe ; tout le reste → throw. */
 function speciesId(id) {
-  if (parserSousCatalogue(especeDApparenceSchema, id, CATALOGUE()).success) return id;
-  throw new Error(`campagne : appearance.species — ${messageDEspeceInconnue(id)}`);
+  return valeurDApparence(especeDApparenceSchema, 'species', id);
 }
 /** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`), jugée sous le catalogue de l'outil.
  *  Valide → passe ; tout le reste → throw (Compendium → Carrières). */
 function tenueId(id) {
-  if (parserSousCatalogue(tenueFermeeSchema, id, CATALOGUE()).success) return id;
-  throw new Error(`campagne : appearance.tenue — ${messageDeTenueInconnue(id)}`);
+  return valeurDApparence(tenueFermeeSchema, 'tenue', id);
 }
 /** `inventaire` d'entité de scène : chaque clé est un `trappingId` STABLE du catalogue. Valide → passe ; tout le
  *  reste → throw (chercher au Compendium → Objets). */

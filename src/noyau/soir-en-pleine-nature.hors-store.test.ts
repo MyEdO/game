@@ -181,6 +181,6 @@ it('le journal tenu en route ouvre la planification du retour sur cette route, D
 
 it('le banc du tour s’arrête en nommant la main qui manque au Destin', () => {
   const c = tour.enMarche(['naviguer', tour.A_L_EAU]);
-  garanti(jeuBranche(), 'jeu', 'jeu branché').set({ pendingFateSave: { heroId: 'ga', source: 'slow', cause: { genre: 'agonie' } } as never });
+  garanti(jeuBranche(), 'jeu', 'jeu branché').set({ pendingFateSave: { heroId: 'ga', source: 'slow', cause: { genre: 'agonie' } } });
   expect(() => draineLeTour(c.r, 10)).toThrow(/Destin de ga revient au siège 1 \(Anna\)/);
 });

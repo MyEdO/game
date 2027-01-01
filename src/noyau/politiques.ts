@@ -27,7 +27,7 @@ export const moisPasse = (s: Jeu & Partial<CatalogueDeLaPartie>): boolean => {
 
 /** Un hostile est-il à une place de l'une des compagnies en lice de la faction `faction`, ou y marche-t-il, à ce qu'elle voit
  *  (`forcesHostiles`, `aSaPlaceAuLieu`) ? PUR. */
-const estMenacee = (s: Jeu, faction: Id<'faction'>): boolean =>
+const estMenacee = (s: Jeu & CatalogueDeLaPartie, faction: Id<'faction'>): boolean =>
   s.compagnies.some((c) => c.faction === faction && enLice(s, c) && [...forcesHostiles(s, c).compagnies.keys()].some((lieu) => aSaPlaceAuLieu(s, c, lieu)));
 
 /** Chaque faction à politique qui a une compagnie en lice, ou dont la levée attend une Condition (`LeveeDeFaction.when`), prend le premier choix recevable de la sienne quand elle n'en a pas, qu'un

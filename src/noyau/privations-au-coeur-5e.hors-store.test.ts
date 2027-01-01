@@ -23,7 +23,8 @@ import { buildStageSteps } from './travelPostes';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
-import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
+import { deferredUpkeepSteps } from './restFlow';
+import { etapesDuCamp } from './nuitAuCamp';
 import { openSequence, rollStep } from './rollSeam';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
@@ -32,7 +33,7 @@ import { fixtureText } from '../i18n/fixtureText';
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.137 ; CRB 021 l.620 */
 const BROUET = {
-  id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, test: null, specs: [],
+  id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, specs: [],
   passive: [{ op: 'subsisterAvecPeu' }],
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 126 }, test: null, passive: [{ op: 'nourriParLeFourrage' }] }],
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];
@@ -146,7 +147,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
     const catalogue = sous(coeur);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     set({ party: [porteur()], battle: null, scene: null });
-    openSequence(get, set, { title: fixtureText('Camp'), purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, get(), catalogue)) });
+    openSequence(get, set, { title: fixtureText('Camp'), purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, rudesse: 'clement', cueilleurs: [], milieux: [] }, catalogue)) });
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
     return vivres(get().party[0], catalogue);
   };

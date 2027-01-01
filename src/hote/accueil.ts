@@ -36,6 +36,7 @@ export interface ZonesDeLEcranTitre {
 const LIBELLES = {
   jouer: 'ecran.accueil.jouer',
   observer: 'ecran.accueil.observer',
+  visiter: 'ecran.accueil.visiter',
   reprendre: 'ecran.accueil.reprendre',
   salon: 'coop.title.local',
   combat: 'ecran.accueil.combat',
@@ -48,6 +49,7 @@ const LIBELLES = {
 export const ICONES_DE_L_ACCUEIL = {
   jouer: 'navigation/nouvelle-partie',
   observer: 'expedition/cartographie',
+  visiter: 'interface/oeil',
   reprendre: 'navigation/charger',
   salon: 'navigation/en-ligne',
   combat: 'navigation/scenarios-de-test',
@@ -74,8 +76,8 @@ export function zonesDeLEcranTitre(stockage: Stockage | null, jeu: JeuQuiRelitSe
   };
 }
 
-/** Les entrées d'un accueil qui n'en choisit pas : « Observer le monde » n'est qu'aux jeux de campagne. MyEdO/game#7541 */
-const ENTREES = (Object.keys(LIBELLES) as EntreeDeLAccueil[]).filter((e) => e !== 'observer');
+/** Les entrées d'un accueil qui n'en choisit pas : « Observer le monde » et « Visiter en 3D » ne sont qu'aux jeux de campagne. MyEdO/game#7541, #7254 */
+const ENTREES = (Object.keys(LIBELLES) as EntreeDeLAccueil[]).filter((e) => e !== 'observer' && e !== 'visiter');
 
 /** La zone de l'accueil sur `stockage`, ses `entrees`, que « Reprendre » lit aux sauvegardes du jeu `jeu`. */
 export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, entrees: readonly EntreeDeLAccueil[] = ENTREES): ZonesDeLAccueil {

@@ -37,7 +37,7 @@ describe('niveaux d’une carrière', () => {
 
 describe('la Taille d’un Talent', () => {
   const source = { book: 'livre-de-test', page: 1 };
-  const talent = { id: 'menu-de-test', type: 'talents' as const, label: 'Menu de test', source, max: 1, test: null, size: 'petite' as const, variants: [{ when: { coeur: '5e' as const }, source, size: 'moyenne' as const }] };
+  const talent = { id: 'menu-de-test', type: 'talents' as const, label: 'Menu de test', source, max: 1, size: 'petite' as const, variants: [{ when: { coeur: '5e' as const }, source, size: 'moyenne' as const }] };
 
   it.each([['4e', 'petite'], ['5e', 'moyenne']] as const)('au cœur %s, elle suit sa variante : %s', (coeur, taille) => {
     const cat = catalogueDeTest({ 'talents.json': [talent], coeur } as unknown as LivreDeTest);

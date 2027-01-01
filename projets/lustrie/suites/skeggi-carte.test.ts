@@ -28,13 +28,13 @@ const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
 describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
 
-  it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
+  it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie sans trait (MyEdO/game#5629)', () => {
     const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
       const bout = plan.lieux.find((l) => l.id === PISTE.b.id)!;
       expect([DE_LA_VILLE.includes(PISTE.a.id), DE_L_ISTHME.includes(PISTE.b.id)], 'la piste part de la ville et mène à l’isthme').toEqual([true, true]);
-      expect(plan.routes.filter((r) => r.route === PISTE.id).map((r) => [r.de, r.vers])).toEqual([[PISTE.a.id, PISTE.b.id]]);
+      expect(plan.routes.filter((r) => r.route === PISTE.id).map((r) => [r.de, r.vers])).toEqual([]);
       expect(bout.y, 'au bord haut du plan').toBe(0);
       expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
       expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);
@@ -74,21 +74,21 @@ describe('la carte de Skeggi et Pahuax', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))].sort();
-    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.gs-carte-vive .gs-barre [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire(), () => 1);
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
-      expect([lieux(), sortie()?.ariaLabel], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+      expect([lieux(), sortie()?.textContent?.trim()], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       const connus = (ids: readonly string[]) => ids.filter((id) => !ANNONCES.some((c) => c === id));
       const ouvrir = (id: string) => page.querySelector(`.lieu[data-lieu="${id}"][data-jeu] .prise`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       sortie()!.click();
-      expect([lieux(), sortie()?.ariaLabel], 'l’isthme, la ville en un symbole').toEqual([[...connus(DE_L_ISTHME), VILLE.id].sort(), 'Sortir de l’isthme de Lustrie']);
+      expect([lieux(), sortie()?.textContent?.trim()], 'l’isthme, la ville en un symbole').toEqual([[...connus(DE_L_ISTHME), VILLE.id].sort(), 'Sortir de l’isthme de Lustrie']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le continent, l’isthme en un symbole').toEqual([[...connus(DU_MONDE), ISTHME.id].sort(), null]);
       ouvrir(ISTHME.id);
       expect(lieux(), 'l’isthme rouvert').toContain(VILLE.id);
       ouvrir(VILLE.id);
-      expect([lieux(), sortie()?.ariaLabel], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+      expect([lieux(), sortie()?.textContent?.trim()], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
     } finally {
       page.remove();
     }

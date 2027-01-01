@@ -4,7 +4,7 @@
   display: grid; grid-template-columns: 100% max-content 100%; grid-template-rows: 100% max-content 100%;
 }
 .champ-de-la-scene > .cadre-de-la-scene { grid-area: 2 / 2; position: relative; }
-:is(.surface-de-l-ecran, .carte-d-edition) > .ronds-du-zoom {
+.surface-de-l-ecran > .ronds-du-zoom {
   position: absolute;
   left: calc(var(--droite-du-plan) - 8px); top: calc(var(--bas-du-plan) - 8px);
   transform: translate(-100%, -100%);

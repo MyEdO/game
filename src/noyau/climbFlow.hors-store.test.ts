@@ -4,6 +4,7 @@ import { emptyScene, type Scene, type WallClimb } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { ItemInstance } from '../engine/types';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
@@ -96,6 +97,17 @@ describe('franchirLArete, escalade — exploration', () => {
     banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
   });
+
+  it.each([['le grappin et sa corde, sur deux porteurs', ['grappin', 'corde'], true], ['le grappin sans la corde', ['grappin'], false], ['la corde sans le grappin', ['corde'], false]] as const)(
+    'paroi exigeant Grimpeur, Talent absent : %s', (_cas, portes, ouvre) => {
+      const objet = (id: string): ItemInstance => ({ uid: id, trappingId: id, label: id, kind: 'misc', qualities: [], equipped: false, enc: 1, ...(id === 'grappin' ? { capabilities: { accrocheAvec: { id: 'corde' } } } : {}) }) as ItemInstance;
+      const [meneur] = banc.getState().party, second = structuredClone(meneur);
+      second.id = 'second';
+      [meneur.items, second.items] = [portes.slice(0, 1).map(objet), portes.slice(1).map(objet)];
+      banc.setState({ party: [meneur, second], scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }), partyPos: foot });
+      banc.getState().franchirLArete(top, 'escalade');
+      expect([banc.getState().refus?.raison ?? null, !!banc.getState().pendingCascade]).toEqual(ouvre ? [null, true] : [{ motif: 'paroiTropDifficile', qui: meneur.label }, false]);
+    });
 
   it('arête non grimpable : aucune capacité, le refus du pas est NOMMÉ, aucun effet', () => {
     const s = cliffScene({ kind: 'ladder' });

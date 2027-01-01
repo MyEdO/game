@@ -513,8 +513,9 @@ describe('le trajet hors-piste (`MapRoute.horsPiste`), MyEdO/game#5702', () => {
   };
 
   it('n’est pas tracé sur le plan de la carte, mais reste offert parmi les trajets', () => {
-    expect(vu(map())).toEqual({ dessinees: ['r1'], offerts: ['r1'] });
-    expect(vu(map({ horsPiste: true }))).toEqual({ dessinees: [], offerts: ['r1'] });
+    const points = [{ x: 45, y: 45 }];
+    expect(vu(map({ points }))).toEqual({ dessinees: ['r1'], offerts: ['r1'] });
+    expect(vu(map({ points, horsPiste: true }))).toEqual({ dessinees: [], offerts: ['r1'] });
   });
 
   it('dure ce que dure le même trajet sur route, divisé par le facteur hors-piste de la carte (défaut maison)', () => {

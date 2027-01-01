@@ -73,6 +73,7 @@ describe('le document', () => {
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'serrure' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', qualite: 'loquet' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde' }] })).toEqual([]);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', crochetage: { difficulty: 'complexe', drCible: 3 } }] })).toEqual(['verrous.0.crochetage']);
   });
   it('`WallSpec.verrous` compile en porte fermée ; ses clés de drapeau sont aux fabriques d’arête', () => {
     const s = buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, verrous: [SERRURE] }] });
@@ -115,6 +116,17 @@ describe('la porte verrouillée', () => {
     jouerLeRound(banc, 5);
     expect([mis(g), testEtendu(g())]).toEqual([0, null]);
   });
+  it('le `crochetage` qu’écrit le livre passe avant la ligne de sa qualité ; une corde n’en a pas (EDO 51 l.25)', () => {
+    const deux = [undefined, { difficulty: 'difficile' as const, drCible: 4 }].map((crochetage) => {
+      const { g } = devant(piece([{ ...SERRURE, ...(crochetage ? { crochetage } : {}) }]), [heros([], true)]);
+      g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+      const { drCible, target } = garanti(testEtendu(g()), 'crochetage', 'Test étendu');
+      return { drCible, target };
+    });
+    expect(deux[1]).toEqual({ drCible: 4, target: deux[0].target - 10 });
+    const juge = (v: unknown) => parserSousCatalogue(wallSegSchema, PORTE([v as Verrou]), catalogueDuProcessus()).success;
+    expect([juge({ genre: 'corde' }), juge({ genre: 'corde', crochetage: { difficulty: 'difficile', drCible: 4 } })]).toEqual([true, false]);
+  });
   it('les crochets improvisés ôtent 10 au Test', () => {
     const cible = (items: string[]) => {
       const { g } = devant(piece([SERRURE]), [heros(items, true)]);
@@ -144,6 +156,11 @@ describe('la porte verrouillée', () => {
     frapperLaPorte(banc, 20);
     const scene = g().scene!;
     expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(g)]).toEqual([true, true, 0]);
+  });
+  it('un verrou qui dit sa solidité la donne à qui l’enfonce, au lieu de sa Structure (EDO 39 l.55)', () => {
+    const { g } = devant(piece([{ ...SERRURE, solidite: { BE: 2, B: 6 } }]), [heros()]);
+    g().actionnerLaPorte(porteDe(g).id, 'force');
+    expect(porteFrappee(g())).toMatchObject({ doorBE: 2, doorB: 6 });
   });
   /** Le groupe devant la porte à `n` runes de Verrouillage gravées par `h-graveur` sur une relique posée à `x`. */
   const sousLaRune = (n: number, party: Combatant[], { coeur, qualite = 'securisee', x = 1 }: { coeur?: '5e'; qualite?: 'securisee' | 'classique'; x?: number } = {}) => {

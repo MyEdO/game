@@ -438,7 +438,7 @@ describe('rangerLObjet — ranger l’arme TENUE dans un sac', () => {
 // Un objet mis en main sort de son contenant : l'arme achetée (rangée d'office, `autoStowNewItem`) se choisit au set.
 describe('garnirLaPanoplie — une arme ACHETÉE, rangée dans un sac, choisie au set', () => {
   it('elle est en main, et n’est plus dans le sac', () => {
-    const base = blessuresSurLeProfil({ id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10) }) as unknown as Combatant;
+    const base = blessuresSurLeProfil({ id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac-a-dos', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10) }) as unknown as Combatant;
     recomputeLoadout(base, CAT);
     const hero = avecObjet(base, itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, CAT);
     const achat = hero.items!.find((i) => i.kind === 'melee')!;

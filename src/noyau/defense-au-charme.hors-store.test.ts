@@ -147,7 +147,7 @@ describe('la défense dans une Compétence sociale', () => {
     jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
     frappeDe(E, H, 1);
     defendre(INTIMIDATION, 99);
-    expect([peurs(E), estDetourne(F, H), vif(H).influencesDeRencontre]).toEqual([[], true, { charmer: 'ceRound' }]);
+    expect([peurs(E), estDetourne(F, H), vif(H).influencesDeRencontre, [E, F].map((c) => vif(c).neCraintPlus)]).toEqual([[], true, { charmer: 'ceRound' }, [[{ de: H.id, action: 'intimider', ceRound: true }], undefined]]);
   });
 
   it('égalité parfaite : ni détourné, ni levé, ni Avantage (LDB 12 l.160)', () => {

@@ -10,7 +10,8 @@ import type { ImmersionMontee, Reglages, Servis, Ville } from './immersion/contr
 import { respiration } from './respiration';
 import { lireLeLieu } from './immersion/lieu';
 import { monterLeMonde } from './immersion/monde';
-import { Vector2, WebGLRenderer } from 'three';
+import { Matrix4, Vector2, WebGLRenderer } from 'three';
+import { suivreLaCadence } from './cadence';
 import { type Immersion, instantDuCiel } from './immersion/vivante';
 import { ajuster, demonter, dessiner, image, montrerLesProches, reglerLImage } from './immersion/image';
 import { accorderLesPortes, meublerLesMaisons, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
@@ -18,18 +19,30 @@ import { suivreLesNavettes } from './passeurs';
 import { auSol, libreDansLaRue } from './immersion/marche';
 import { adressesDevantLesSeuils } from './adresses';
 import type { EtatDesPortes } from './portes';
-import { ouEstLOeil, plonger, portesDuRez, poser, poserAdresse, survoler } from './immersion/regard';
+import type { Parole } from './habitants';
+import {
+  ouEstLOeil,
+  place,
+  plonger,
+  portesDuRez,
+  poser,
+  poserAdresse,
+  reprendre,
+  survoler,
+} from './immersion/regard';
 import { prechauffer } from './prechauffe';
 import { imagesCompressees } from './texturesCompressees';
-import { accueillirLesHabitants } from './immersion/foule';
+import { accueillirLesHabitants, attendre, converser } from './immersion/foule';
 
-export { COURBES, type ImmersionMontee, type ModeleServi, type Reglages, type Servis } from './immersion/contrat';
+export { COURBES, type ImmersionMontee, type ModeleServi, type PlaceDuVisiteur, type Reglages, type Servis, type Ville } from './immersion/contrat';
 export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
-export type { Habitant, Modele, PresenceAuPoste, ServiceDeVisite } from './habitants';
+export type { Habitant, Modele, Presence, PresenceAuPoste } from './habitants';
 export { gardeRobeDuModele, modelesDesHabitants, verifierHabitant } from './habitants';
+export { auxHeuresDe, lireLesEvenements, type EvenementDeVille, type EvenementEnVue } from './evenements';
+export { lireAuReleve } from './releve';
 export type { InstantDuCiel } from './atmosphere';
 export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
 
@@ -58,7 +71,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     ...lieu, ...monde, racine, reglages, ville, toile, rendu, rendre, respirer, vie, indications: document.createElement('div'),
     taille: new ResizeObserver(() => ajuster(im)), tampon: new Vector2(), jouee: scene3d, espace: espaceDeLaScene(scene3d, cat),
     instantFixe: { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
-    demonte: false, discussions: 0, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
+    demonte: false, discussions: 0, enParole: false, aDessiner: true, temps: 0, cadence: suivreLaCadence(), regardVu: new Matrix4(), oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
     await poserLesBattants(im);
@@ -90,17 +103,17 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
 /** Ce que tient au moins (s) une immersion remontée que l'appareil peut porter. */
 const TENUE_S = 60;
 /** Monte dans `racine` l'immersion de la scène de `etat`, ses textures et ses kits lus de `servis`, sous `reglages`. Quand l'appareil
- *  reprend sa carte graphique, elle se remonte légère, l'œil et les portes où ils étaient. MyEdO/game#7374 */
+ *  reprend sa carte graphique, elle se remonte légère, l'œil, les portes et ce qui suspend la marche où ils étaient. MyEdO/game#7374 */
 export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
   const document = racine.ownerDocument, avis = document.createElement('p');
   Object.assign(avis.style, {
     position: 'absolute', zIndex: '3', top: '40%', left: '50%', transform: 'translateX(-50%)', margin: '0', padding: '8px 14px',
     width: 'max-content', maxWidth: '90%', textAlign: 'center', background: 'var(--chene-nuit)', color: 'var(--ivoire)',
   });
-  let coupee = false, prete = false, finie = false, remontee = false, portes: EtatDesPortes | undefined, regard: ((im: Immersion) => void) | undefined;
+  let coupee = false, prete = false, finie = false, remontee = false, attentes = 0, parole: Parole | null = null, portes: EtatDesPortes | undefined, regard: ((im: Immersion) => void) | undefined;
   async function ouvrir(leger = reglages.leger, depart = reglages.depart) {
     coupee = prete = false;
-    const montee = await monter(racine, etat, servis, { ...reglages, leger, depart }, ville, avancer, () => { coupee = true; if (prete) void reprendre(); });
+    const montee = await monter(racine, etat, servis, { ...reglages, leger, depart }, ville, avancer, () => { coupee = true; if (prete) void remonter(); });
     prete = true;
     return montee;
   }
@@ -114,7 +127,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
     avis.textContent = texte;
     racine.append(avis);
   }
-  async function reprendre(): Promise<void> {
+  async function remonter(): Promise<void> {
     const debout = im.oeil && ouEstLOeil(im), tenait = !remontee || im.temps > TENUE_S;
     remontee = true;
     if (!im.survol) regard = undefined;
@@ -127,23 +140,30 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
       ({ im } = await ouvrir(true, debout ?? undefined));
       if (finie) return demonter(im);
       if (portes) accorderLesPortes(im, portes);
-      if (debout) poserAdresse(im, debout, undefined, debout);
+      if (debout) reprendre(im, debout);
       regard?.(im);
+      for (let i = 0; i < attentes; i++) attendre(im, true);
+      if (parole) converser(im, parole);
       avis.remove();
-      if (coupee) await reprendre();
+      if (coupee) await remonter();
     } catch (erreur) {
       if (finie || ville?.signal.aborted) return;
       console.error('L’immersion ne s’est pas remontée.', erreur);
       dire('alert', 'La ville n’a pas pu se redessiner. Rechargez la page pour réessayer.');
     }
   }
-  if (coupee) void reprendre();
+  if (coupee) void remonter();
   const mener = (geste: (im: Immersion) => void) => { regard = geste; geste(im); };
   return {
     get rendu() { return im.rendu; }, get scene() { return im.scene; }, get camera() { return im.camera; },
     adresses: premiere.adresses, dessiner: () => dessiner(im), poser: (vue) => mener((im) => poser(im, vue)),
     poserAdresse: (arrivee, emprise, vue) => mener((im) => poserAdresse(im, arrivee, emprise, vue)), survoler: (vue) => mener((im) => survoler(im, vue)),
     plonger: (centre, hauteurM, coupe) => mener((im) => plonger(im, centre, hauteurM, coupe)),
+    place: () => place(im), reprendre: (ici) => mener((im) => reprendre(im, ici)),
+    habitants: () => im.habitants?.presences() ?? [], evenements: () => im.habitants?.evenements() ?? [],
+    attendre: (pause) => { attentes = Math.max(0, attentes + (pause ? 1 : -1)); attendre(im, pause); },
+    converser: (suivante) => { parole = suivante; converser(im, suivante); },
+    pousser: (droite, avant) => im.oeil?.pousser(droite, avant),
     accorderLesPortes: (suivantes) => { portes = suivantes; accorderLesPortes(im, suivantes); },
     demonter: () => { finie = true; avis.remove(); demonter(im); },
   };

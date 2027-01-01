@@ -4,7 +4,7 @@
  */
 import type { Combatant } from '../engine/types';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bonus, caracDeProfil, effectiveChar } from '../engine/characteristics';
+import { bonusDe, bonus, caracDeProfil } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
 import { bonusDInitiativeDeLArme, comparerEn4e, initiativeEnCombat } from '../engine/combat';
 import { strikesLast } from '../engine/qualities/dispatch';
@@ -31,7 +31,7 @@ export function initiativeDue(c: Combatant, tous: readonly Combatant[], cat: Cat
     case 'test-i':
       return { par: 'test', ajout: initiative - caracDeProfil(c, 'initiative', cat) };
     case 'roll-bi':
-      return { par: 'de', mod: bonus(initiative) + bonus(effectiveChar(c, 'agilite', cat)) };
+      return { par: 'de', mod: bonus(initiative) + bonusDe(c, 'agilite', undefined, cat) };
     default: // 'roll-i'
       return { par: 'de', mod: initiative };
   }

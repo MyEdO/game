@@ -5,9 +5,9 @@
  *
  * Sites, dans l'ordre du document :
  *  - scène : `when` des déclencheurs, des choix de dialogue et des évènements de Round (`auRound`) ; chaque RACINE de Flow (`racinesDeFlow` :
- *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, évènements de Round) et l'arbre entier par `walkFlow` —
+ *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `onDefeat`, évènements de Round) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
- *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
+ *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` et `roundTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci, des routes et de leurs péripéties, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
  *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
@@ -137,7 +137,7 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
     if (isFlowNode(r.flow)) sitesDeFlow(r.flow, [...chemin, ...r.chemin], { lieu: `${nom} › ${NOM_DE_RACINE[r.porteur.genre]} ${r.porteur.id}`, porteur: { liste: LISTE_DE_RACINE[r.porteur.genre], id: r.porteur.id } }, out);
   liste(sc.effectZones).forEach((z, i) => {
     const id = idDe(objet(z));
-    sitesDeTest(objet(z).crossTest, [...chemin, 'effectZones', i, 'crossTest'], { lieu: `${nom} › zone ${id}`, porteur: { liste: 'effectZones', id } }, out);
+    for (const champ of ['crossTest', 'roundTest']) sitesDeTest(objet(z)[champ], [...chemin, 'effectZones', i, champ], { lieu: `${nom} › zone ${id}`, porteur: { liste: 'effectZones', id } }, out);
   });
   return out;
 }

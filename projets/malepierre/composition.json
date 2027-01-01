@@ -511,6 +511,22 @@
     "embauche": {
      "semaines": 60
     }
+   },
+   "chimere": {
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 65,
+     "capacite-de-tir": 55,
+     "force": 63,
+     "endurance": 52,
+     "initiative": 50,
+     "agilite": 54,
+     "dexterite": null,
+     "intelligence": 24,
+     "force-mentale": 40,
+     "sociabilite": null,
+     "B": 40
+    }
    }
   },
   "factions": {
@@ -584,7 +600,17 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": {
+     "voies": [
+      "mise-a-mort",
+      "vente-aux-esclavagistes"
+     ]
+    },
+    "usages": [
+     "detruire-la-pierre"
+    ],
+    "couleur": "#d9621f"
    },
    "morts-sans-repos": {
     "couleur": "#8a5a2a",
@@ -773,9 +799,27 @@
      "gold": 12,
      "silver": 0,
      "brass": 0
-    }
+    },
+    "passive": [
+     {
+      "op": "incomingAttackMod",
+      "mode": "distance",
+      "amount": -20
+     },
+     {
+      "op": "incomingTestMod",
+      "skills": [
+       {
+        "id": "perception"
+       }
+      ],
+      "amount": -20
+     }
+    ],
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
    },
    "amulette-d-argent-vertueux": {
+    "icon": "objet/amulette",
     "price": {
      "gold": 15,
      "silver": 0,
@@ -833,6 +877,316 @@
     "horsCommerce": true
    },
    "boulet": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
+   },
+   "porte-bonheur": {
+    "price": {
+     "gold": 10,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "mitigateIncoming",
+      "mode": "blessures",
+      "dice": {
+       "n": 1,
+       "sides": 6
+      }
+     }
+    ],
+    "recharge": {
+     "heures": 24
+    }
+   },
+   "relique": {
+    "price": {
+     "gold": 15,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "premierEvite",
+      "quoi": "testDePsy",
+      "psychType": {
+       "id": "peur"
+      },
+      "periode": "rencontre"
+     },
+     {
+      "op": "premierEvite",
+      "quoi": "testDePsy",
+      "psychType": {
+       "id": "terreur"
+      },
+      "periode": "rencontre"
+     }
+    ]
+   },
+   "etendard": {
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "aura",
+      "rangeM": 12,
+      "affects": "allies",
+      "porteurCompris": true,
+      "passive": [
+       {
+        "op": "testMod",
+        "amount": 20,
+        "contexte": "psych"
+       }
+      ]
+     }
+    ]
+   },
+   "crampons": {
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "grantReverseToken",
+      "skill": {
+       "id": "escalade"
+      }
+     }
+    ]
+   },
+   "biere-de-bugman-xxxxxx-pinte": {
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "horsCommerce": true,
+    "consumable": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "ops": [
+       {
+        "op": "immunitePsy",
+        "psychTypes": [
+         "peur"
+        ]
+       }
+      ]
+     }
+    },
+    "consumableDuration": {
+     "heures": {
+      "dice": {
+       "n": 1,
+       "sides": 10
+      }
+     }
+    }
+   },
+   "chausse-trappes": {
+    "categorie": "distance",
+    "subType": {
+     "id": "lancer"
+    },
+    "range": {
+     "bf": 1
+    },
+    "damage": {
+     "aucun": true
+    },
+    "capabilities": {
+     "detruitAuLancer": true
+    },
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "sequence",
+       "etapes": [
+        {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "athletisme"
+          },
+          "difficulty": "difficile",
+          "label": "Chausse-trappes"
+         },
+         "reussite": {
+          "kind": "sequence",
+          "etapes": []
+         },
+         "echec": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "target",
+           "ops": [
+            {
+             "op": "wounds",
+             "amount": {
+              "dice": {
+               "n": 1,
+               "sides": 10
+              }
+             },
+             "ignoreTB": false,
+             "ignoreAP": false
+            },
+            {
+             "op": "condition",
+             "id": {
+              "id": "surpris"
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+           {
+            "op": "zone",
+            "shape": "disc",
+            "radiusM": 1,
+            "durationRounds": 100,
+            "franchit": "entree",
+            "onCross": {
+             "kind": "test",
+             "test": {
+              "skill": {
+               "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "label": "Chausse-trappes"
+             },
+             "reussite": {
+              "kind": "sequence",
+              "etapes": []
+             },
+             "echec": {
+              "kind": "effet",
+              "effet": {
+               "type": "ops",
+               "on": "target",
+               "ops": [
+                {
+                 "op": "wounds",
+                 "amount": {
+                  "dice": {
+                   "n": 1,
+                   "sides": 10
+                  }
+                 },
+                 "ignoreTB": false,
+                 "ignoreAP": false
+                },
+                {
+                 "op": "condition",
+                 "id": {
+                  "id": "surpris"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "anneau-de-coups": {
+    "icon": "objet/anneau",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "massue-brise-tibias": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "couronne-de-commandement": {
+    "icon": "objet/couronne",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "anneau-de-protection": {
+    "icon": "objet/anneau",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "amulette-d-opale": {
+    "icon": "objet/amulette",
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "egorgeuse": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "filet-eshin": {
     "price": {
      "gold": 3,
      "silver": 0,
@@ -903,7 +1257,8 @@
      "cape-2",
      "calotte-de-cuir",
      "veste-de-cuir",
-     "jambieres-en-cuir"
+     "jambieres-en-cuir",
+     "patte-de-lapin"
     ]
    },
    "avitailleur": {
@@ -929,7 +1284,8 @@
      "rapiere",
      "fleuret",
      "main-gauche",
-     "brise-epee"
+     "brise-epee",
+     "etendard"
     ]
    }
   },
@@ -972,6 +1328,14 @@
       }
      }
     ]
+   }
+  },
+  "qualities": {
+   "gromril": {
+    "capabilities": {
+     "facteurDePrix": 4,
+     "alliage": "gromril"
+    }
    }
   },
   "gardeRobe": {
@@ -1038,14 +1402,14 @@
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
     "die": {
      "n": 1,
-     "sides": 100
+     "sides": 6
     },
     "borneHauteOuverte": true,
     "entries": [
      {
       "id": "pierres-nues",
       "min": 1,
-      "max": 10,
+      "max": 20,
       "label": "Pierres nues",
       "desc": "D’autres sont passés avant vous.",
       "vaine": "Pas un éclat, pas un clou.",
@@ -1055,21 +1419,20 @@
       ]
      },
      {
-      "id": "demeure-effondree",
-      "min": 11,
-      "max": 35,
-      "label": "Demeure effondrée",
-      "desc": "Le toit a cédé, l’escalier ne mène plus à rien.",
-      "vaine": "Vos gens retournent les gravats jusqu’au soir, pour rien.",
-      "gravure": "fouille-demeure-effondree",
+      "id": "lueur-verte",
+      "min": 21,
+      "max": 21,
+      "label": "Puits qui luit",
+      "desc": "Quelque chose brille au fond du puits.",
+      "gravure": "fouille-lueur-verte",
       "fouilles": [
-       "fouiller-la-demeure"
+       "ramasser-l-eclat"
       ]
      },
      {
       "id": "echoppe-abandonnee",
-      "min": 36,
-      "max": 60,
+      "min": 22,
+      "max": 22,
       "label": "Échoppe abandonnée",
       "desc": "Le marchand a fui sans fermer sa porte.",
       "vaine": "Les étagères sont vides jusqu’à la dernière.",
@@ -1079,9 +1442,106 @@
       ]
      },
      {
+      "id": "cadavre",
+      "min": 23,
+      "max": 23,
+      "label": "Cadavre",
+      "desc": "Un aventurier de la semaine passée. Personne n’est venu le chercher.",
+      "gravure": "fouille-pierres-nues",
+      "fouilles": [
+       "depouiller-le-cadavre"
+      ]
+     },
+     {
+      "id": "vagabond",
+      "min": 24,
+      "max": 24,
+      "label": "Vagabond",
+      "desc": "Il vit ici depuis la comète, et il parle aux murs.",
+      "gravure": "fouille-demeure-effondree",
+      "fouilles": [
+       "sacrifice-a-l-ombre",
+       "reveil-en-zombie",
+       "interroger-le-vagabond",
+       "vente-aux-esclavagistes"
+      ]
+     },
+     {
+      "id": "carrosse-renverse",
+      "min": 25,
+      "max": 25,
+      "label": "Carrosse renversé",
+      "desc": "Il fuyait la ville. Les chevaux sont partis sans lui.",
+      "vaine": "Les coussins sont éventrés, et le coffre aussi.",
+      "gravure": "fouille-pierres-nues",
+      "fouilles": [
+       "fouiller-le-carrosse"
+      ]
+     },
+     {
+      "id": "demeure-effondree",
+      "min": 26,
+      "max": 30,
+      "label": "Demeure effondrée",
+      "desc": "Le toit a cédé, l’escalier ne mène plus à rien.",
+      "vaine": "Vos gens retournent les gravats jusqu’au soir, pour rien.",
+      "gravure": "fouille-demeure-effondree",
+      "fouilles": [
+       "fouiller-la-demeure"
+      ]
+     },
+     {
+      "id": "taverne",
+      "min": 31,
+      "max": 31,
+      "label": "Taverne",
+      "desc": "La cave est pleine, et la porte tient encore.",
+      "vaine": "Au matin, les tonneaux sont vides et vos gens ronflent.",
+      "gravure": "fouille-cave-muree",
+      "fouilles": [
+       "vendre-les-tonneaux"
+      ]
+     },
+     {
+      "id": "forge",
+      "min": 32,
+      "max": 32,
+      "label": "Forge",
+      "desc": "Les outils pendent toujours au-dessus du foyer froid.",
+      "gravure": "fouille-echoppe-abandonnee",
+      "fouilles": [
+       "piller-la-forge"
+      ]
+     },
+     {
+      "id": "prisonniers",
+      "min": 33,
+      "max": 33,
+      "label": "Prisonniers",
+      "desc": "On les a enfermés là, et on les a oubliés.",
+      "gravure": "fouille-cave-muree",
+      "fouilles": [
+       "sacrifice-a-l-ombre",
+       "reveil-en-zombie",
+       "escorter-les-prisonniers",
+       "vente-aux-esclavagistes"
+      ]
+     },
+     {
+      "id": "atelier-de-l-archer",
+      "min": 34,
+      "max": 34,
+      "label": "Atelier de l’archer",
+      "desc": "Des arcs sèchent au plafond depuis des années.",
+      "gravure": "fouille-echoppe-abandonnee",
+      "fouilles": [
+       "vider-l-archerie"
+      ]
+     },
+     {
       "id": "cave-muree",
-      "min": 61,
-      "max": 75,
+      "min": 35,
+      "max": 35,
       "label": "Cave murée",
       "desc": "On a muré cette porte de l’intérieur.",
       "vaine": "La voûte s’effondre avant qu’ils n’atteignent le coffre.",
@@ -1091,9 +1551,54 @@
       ]
      },
      {
+      "id": "debiteur-reconnaissant",
+      "min": 36,
+      "max": 40,
+      "label": "Débiteur reconnaissant",
+      "desc": "Il vous doit la vie, dit-il. Il insiste pour payer.",
+      "gravure": "fouille-demeure-effondree",
+      "fouilles": [
+       "saluer-le-debiteur"
+      ]
+     },
+     {
+      "id": "atelier-a-poudre",
+      "min": 41,
+      "max": 42,
+      "label": "Atelier à poudre",
+      "desc": "Un armurier de Nuln tenait boutique ici.",
+      "gravure": "fouille-echoppe-abandonnee",
+      "fouilles": [
+       "vider-l-atelier-a-poudre"
+      ]
+     },
+     {
+      "id": "chapelle",
+      "min": 43,
+      "max": 44,
+      "label": "Chapelle de Sigmar",
+      "desc": "L’autel est debout. Le tronc aussi.",
+      "gravure": "fouille-maison-noble",
+      "fouilles": [
+       "sauver-les-reliques",
+       "piller-la-chapelle"
+      ]
+     },
+     {
+      "id": "armurerie",
+      "min": 45,
+      "max": 50,
+      "label": "Armurerie du guet",
+      "desc": "Le râtelier est fermé à clé. La porte, non.",
+      "gravure": "fouille-echoppe-abandonnee",
+      "fouilles": [
+       "vider-l-armurerie"
+      ]
+     },
+     {
       "id": "maison-noble",
-      "min": 76,
-      "max": 90,
+      "min": 51,
+      "max": 52,
       "label": "Maison noble",
       "desc": "Les tapisseries pourrissent sur les murs.",
       "vaine": "Tout ce qui brille est peint sur du plâtre.",
@@ -1103,19 +1608,20 @@
       ]
      },
      {
-      "id": "lueur-verte",
-      "min": 91,
-      "max": 97,
-      "label": "Lueur verte",
-      "desc": "Quelque chose luit sous les gravats.",
-      "gravure": "fouille-lueur-verte",
+      "id": "laboratoire",
+      "min": 53,
+      "max": 54,
+      "label": "Laboratoire d’alchimiste",
+      "desc": "Les fioles bouillent encore, sans feu.",
+      "vaine": "Tout éclate au premier geste.",
+      "gravure": "fouille-cave-muree",
       "fouilles": [
-       "ramasser-l-eclat"
+       "fouiller-le-laboratoire"
       ]
      },
      {
       "id": "filon",
-      "min": 98,
+      "min": 55,
       "max": null,
       "label": "Filon",
       "desc": "La rue entière luit sous la suie.",
@@ -1124,7 +1630,22 @@
        "vider-le-filon"
       ]
      }
-    ]
+    ],
+    "main": {
+     "max": 6,
+     "objet": {
+      "id": "malepierre-brute"
+     },
+     "seuils": [
+      1,
+      6,
+      12,
+      18,
+      25,
+      31,
+      36
+     ]
+    }
    }
   ],
   "activities.json": [
@@ -1751,13 +2272,1598 @@
      }
     ],
     "stakeForm": "descripteur"
+   },
+   {
+    "id": "vente-aux-esclavagistes",
+    "type": "activities",
+    "label": "Vente aux esclavagistes",
+    "icon": "ressource/bourse",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 86
+    },
+    "maison": "Sort des captifs de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "money",
+        "montant": {
+         "brass": {
+          "times": {
+           "of": {
+            "dice": {
+             "n": 1,
+             "sides": 6
+            }
+           },
+           "facteur": 120
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "1d6 × 10 pistoles d’argent."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "reveil-en-zombie",
+    "type": "activities",
+    "label": "Réveil en zombie",
+    "icon": "journal/mort",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 86
+    },
+    "maison": "Sort des captifs de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "effet",
+     "effet": {
+      "type": "engagerAGages",
+      "personne": {
+       "profil": {
+        "id": "zombie"
+       },
+       "carriere": {
+        "id": "zombie"
+       },
+       "niveau": 1,
+       "sansGages": true
+      }
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Un zombie rejoint votre bande."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "morts-vivants"
+     }
+    },
+    "refus": {
+     "texte": "Il faut un nécromancien."
+    }
+   },
+   {
+    "id": "sacrifice-a-l-ombre",
+    "type": "activities",
+    "label": "Sacrifice à l’Ombre",
+    "icon": "journal/mort",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 86
+    },
+    "maison": "Sort des captifs de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "px",
+        "amount": {
+         "bareme": "survie"
+        }
+       }
+      ]
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "50 PX pour votre chef."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "culte-des-possedes"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les Possédés servent l’Ombre."
+    }
+   },
+   {
+    "id": "mise-a-mort",
+    "type": "activities",
+    "label": "Mise à mort",
+    "icon": "journal/mort",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 86
+    },
+    "maison": "Sort des captifs de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Il ne parlera plus."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "depouiller-le-cadavre",
+    "type": "activities",
+    "label": "Dépouiller le cadavre",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 2,
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "dice": {
+               "n": 1,
+               "sides": 10
+              }
+             },
+             "facteur": 24
+            }
+           }
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "dague"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "hache-d-armes"
+          }
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "epee"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "veste-de-cuir"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Une bourse ou l’arme du mort."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "interroger-le-vagabond",
+    "type": "activities",
+    "label": "Interroger le vagabond",
+    "icon": "journal/dialogue",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "malepierre-brute"
+      }
+     }
+    ],
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "any",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "culte-des-possedes"
+        }
+       },
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "clan-eshin"
+        }
+       },
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "morts-vivants"
+        }
+       }
+      ]
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Il montre où luit un éclat de Malepierre."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "refus": {
+     "texte": "Votre bande a un autre usage d’un vagabond."
+    }
+   },
+   {
+    "id": "fouiller-le-carrosse",
+    "type": "activities",
+    "label": "Fouiller le carrosse",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "accessible"
+    },
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "carte-de-mordheim"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 4,
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "dice": {
+               "n": 5,
+               "sides": 10
+              }
+             },
+             "facteur": 12
+            }
+           }
+          }
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "joyau"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Une carte de Mordheim, une bourse ou un joyau."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "vendre-les-tonneaux",
+    "type": "activities",
+    "label": "Vendre les tonneaux",
+    "icon": "ressource/bourse",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "test": {
+     "skill": {
+      "id": "commandement"
+     },
+     "difficulty": "intermediaire"
+    },
+    "reussite": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 6,
+           "sides": 10
+          }
+         },
+         "facteur": 12
+        }
+       }
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "6d10 pistoles d’argent, si vos gens ne les boivent pas."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "piller-la-forge",
+    "type": "activities",
+    "label": "Piller la forge",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 1,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "epee-batarde"
+          }
+         }
+        ]
+       },
+       {
+        "min": 2,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "grande-hache"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleau-d-armes"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "hallebarde"
+          },
+          "count": 2
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "marteau-de-guerre"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "dice": {
+               "n": 6,
+               "sides": 10
+              }
+             },
+             "facteur": 12
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Une arme forgée, ou du métal à vendre."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "escorter-les-prisonniers",
+    "type": "activities",
+    "label": "Escorter les prisonniers",
+    "icon": "journal/reddition",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": {
+            "times": {
+             "of": {
+              "dice": {
+               "n": 6,
+               "sides": 10
+              }
+             },
+             "facteur": 12
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "px",
+          "amount": {
+           "bareme": "survie"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "any",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "culte-des-possedes"
+        }
+       },
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "clan-eshin"
+        }
+       },
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "morts-vivants"
+        }
+       }
+      ]
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "6d10 pistoles d’argent et 50 PX pour chacun des vôtres."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "refus": {
+     "texte": "Votre bande a un autre usage de prisonniers."
+    },
+    "temps": {
+     "activites": 0
+    }
+   },
+   {
+    "id": "vider-l-archerie",
+    "type": "activities",
+    "label": "Vider l’atelier de l’archer",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arc-court"
+          },
+          "count": 2
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleche"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arc"
+          },
+          "count": 2
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleche"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arc-long"
+          },
+          "count": 2
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleche"
+          },
+          "count": 2
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleche-bodkin"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arbalete"
+          },
+          "count": 2
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "carreau"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Des arcs ou des arbalètes, et de quoi tirer."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "saluer-le-debiteur",
+    "type": "activities",
+    "label": "Saluer un débiteur",
+    "icon": "journal/dialogue",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 5,
+           "sides": 10
+          }
+         },
+         "facteur": 12
+        }
+       }
+      }
+     },
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "potion-de-guerison"
+      },
+      "count": 3
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "5d10 pistoles d’argent et trois potions de guérison."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "vider-l-atelier-a-poudre",
+    "type": "activities",
+    "label": "Vider l’atelier à poudre",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 1,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "tromblon"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "ferraille-et-poudre"
+          }
+         }
+        ]
+       },
+       {
+        "min": 2,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "pistolet"
+          },
+          "count": 2
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "balle-et-poudre"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arquebuse"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "balle-et-poudre"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Une arme à poudre et ses munitions."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "sauver-les-reliques",
+    "type": "activities",
+    "label": "Sauver les reliques",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "relique"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "px",
+          "amount": {
+           "bareme": "survie"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "when": {
+     "kind": "any",
+     "of": [
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "soeurs-de-sigmar"
+       }
+      },
+      {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "repurgateurs"
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Une relique et 50 PX pour chacun des vôtres."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "refus": {
+     "texte": "Il faut servir Sigmar."
+    },
+    "temps": {
+     "activites": 0
+    }
+   },
+   {
+    "id": "piller-la-chapelle",
+    "type": "activities",
+    "label": "Piller la chapelle",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 10,
+           "sides": 10
+          }
+         },
+         "facteur": 12
+        }
+       }
+      }
+     }
+    ],
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "any",
+      "of": [
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "soeurs-de-sigmar"
+        }
+       },
+       {
+        "kind": "factionDuGroupe",
+        "faction": {
+         "id": "repurgateurs"
+        }
+       }
+      ]
+     }
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "10d10 pistoles d’argent."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "refus": {
+     "texte": "On ne pille pas la maison de Sigmar."
+    }
+   },
+   {
+    "id": "vider-l-armurerie",
+    "type": "activities",
+    "label": "Vider l’armurerie",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "reussite": [
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 6
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "bouclier"
+          },
+          "count": 2
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "heaume-ouvert"
+          },
+          "count": 2
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "chemise-de-mailles"
+          },
+          "count": 2
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "plastron"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "plastron-en-ithilmar"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "Des boucliers, des casques ou une armure."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "fouiller-le-laboratoire",
+    "type": "activities",
+    "label": "Fouiller le laboratoire",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+     "book": "lustria",
+     "page": 208
+    },
+    "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
+    "test": {
+     "skill": {
+      "id": "perception"
+     },
+     "difficulty": "accessible"
+    },
+    "reussite": [
+     {
+      "op": "money",
+      "montant": {
+       "brass": {
+        "times": {
+         "of": {
+          "dice": {
+           "n": 6,
+           "sides": 10
+          }
+         },
+         "facteur": 12
+        }
+       }
+      }
+     },
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "potion-de-vitalite"
+      }
+     },
+     {
+      "op": "giveTrapping",
+      "objet": {
+       "id": "potion-de-guerison"
+      }
+     }
+    ],
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "6d10 pistoles d’argent et deux potions."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "tailler-des-etoiles",
+    "type": "activities",
+    "label": "Tailler des étoiles de jet",
+    "icon": "objet/cristal",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -2
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "etoile-de-malepierre"
+          },
+          "count": 3
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Trois étoiles de jet à malepierre."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "offrir-a-l-ombre",
+    "type": "activities",
+    "label": "L’offrir à l’Ombre",
+    "icon": "objet/cristal",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -2
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "px",
+          "amount": {
+           "bareme": "survie"
+          }
+         },
+         {
+          "op": "corruptionExposure",
+          "niveau": "moderee",
+          "nature": "physique"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "50 PX pour votre chef, et une Exposition modérée à la Corruption."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "lever-un-mort",
+    "type": "activities",
+    "label": "Lever un mort",
+    "icon": "journal/mort",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -3
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "engagerAGages",
+        "personne": {
+         "profil": {
+          "id": "zombie"
+         },
+         "carriere": {
+          "id": "zombie"
+         },
+         "niveau": 1,
+         "sansGages": true
+        }
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Un zombie rejoint votre bande."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "detruire-la-pierre",
+    "type": "activities",
+    "label": "La détruire par le feu",
+    "icon": "objet/cristal",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -2
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "px",
+          "amount": {
+           "bareme": "objectifMineur",
+           "value": 10
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "10 PX pour chacun des vôtres."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "payer-un-gobelin",
+    "type": "activities",
+    "label": "Payer un gobelin",
+    "icon": "action/commander",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -2
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "engagerAGages",
+        "personne": {
+         "profil": {
+          "id": "gobelin"
+         },
+         "carriere": {
+          "id": "gobelin"
+         },
+         "niveau": 1,
+         "sansGages": true
+        }
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Un gobelin rejoint votre bande."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "distiller-une-potion",
+    "type": "activities",
+    "label": "Distiller une potion",
+    "icon": "objet/cristal",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -2
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "potion-de-vitalite"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "potion-de-puissance"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "Une potion de vitalité et une potion de puissance."
+     }
+    ],
+    "stakeForm": "descripteur"
+   },
+   {
+    "id": "livrer-les-princes-marchands",
+    "type": "activities",
+    "label": "Livrer les princes marchands",
+    "icon": "ressource/bourse",
+    "contexts": [],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Usages de la Malepierre, coûts et effets, valeurs d’adaptation MyEdO/game#5215.",
+    "temps": {
+     "activites": 0
+    },
+    "flow": {
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "changerLeCoffre",
+        "objet": {
+         "id": "malepierre-brute"
+        },
+        "count": -3
+       }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 2400
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "",
+      "effet": "10 couronnes d’or."
+     }
+    ],
+    "stakeForm": "descripteur"
    }
   ],
   "factions.json": [
    {
     "id": "bande-de-mordheim",
     "type": "factions",
-    "label": "La bande de Mordheim",
+    "label": "Les mercenaires de Mordheim",
     "source": {
      "book": "altdorf-couronne-de-l-empire",
      "page": 114
@@ -1843,6 +3949,15 @@
       },
       "attitude": "hostile"
      }
+    ],
+    "captifs": {
+     "voies": [
+      "vente-aux-esclavagistes"
+     ],
+     "renvoie": true
+    },
+    "usages": [
+     "distiller-une-potion"
     ]
    },
    {
@@ -1939,7 +4054,16 @@
      "nonne-5e": {
       "id": "habit-de-nonne-de-sigmar"
      }
-    }
+    },
+    "captifs": {
+     "voies": [
+      "vente-aux-esclavagistes"
+     ],
+     "renvoie": true
+    },
+    "usages": [
+     "detruire-la-pierre"
+    ]
    },
    {
     "id": "culte-des-possedes",
@@ -2039,6 +4163,15 @@
       },
       "attitude": "hostile"
      }
+    ],
+    "captifs": {
+     "voies": [
+      "sacrifice-a-l-ombre",
+      "vente-aux-esclavagistes"
+     ]
+    },
+    "usages": [
+     "offrir-a-l-ombre"
     ]
    },
    {
@@ -2138,6 +4271,14 @@
       },
       "attitude": "hostile"
      }
+    ],
+    "captifs": {
+     "voies": [
+      "vente-aux-esclavagistes"
+     ]
+    },
+    "usages": [
+     "tailler-des-etoiles"
     ]
    },
    {
@@ -2252,7 +4393,16 @@
       "attitude": "hostile"
      }
     ],
-    "richesseDeDepartPct": 20
+    "richesseDeDepartPct": 20,
+    "captifs": {
+     "voies": [
+      "vente-aux-esclavagistes"
+     ],
+     "renvoie": true
+    },
+    "usages": [
+     "livrer-les-princes-marchands"
+    ]
    },
    {
     "id": "morts-vivants",
@@ -2353,6 +4503,15 @@
       },
       "attitude": "hostile"
      }
+    ],
+    "captifs": {
+     "voies": [
+      "reveil-en-zombie",
+      "vente-aux-esclavagistes"
+     ]
+    },
+    "usages": [
+     "lever-un-mort"
     ]
    },
    {
@@ -2453,6 +4612,14 @@
       },
       "attitude": "hostile"
      }
+    ],
+    "captifs": {
+     "voies": [
+      "vente-aux-esclavagistes"
+     ]
+    },
+    "usages": [
+     "payer-un-gobelin"
     ]
    },
    {
@@ -3218,7 +5385,7 @@
       "clan-eshin"
      ],
      "weekly": {
-      "gold": 6,
+      "gold": 12,
       "silver": 0,
       "brass": 0
      }
@@ -3597,7 +5764,7 @@
       "peaux-vertes"
      ],
      "weekly": {
-      "gold": 6,
+      "gold": 12,
       "silver": 0,
       "brass": 0
      }
@@ -4289,8 +6456,8 @@
       "morts-vivants"
      ],
      "weekly": {
-      "gold": 4,
-      "silver": 16,
+      "gold": 9,
+      "silver": 12,
       "brass": 0
      }
     },
@@ -4711,8 +6878,8 @@
       "peaux-vertes"
      ],
      "weekly": {
-      "gold": 4,
-      "silver": 16,
+      "gold": 9,
+      "silver": 12,
       "brass": 0
      }
     },
@@ -4815,6 +6982,1245 @@
       "morts-vivants",
       "peaux-vertes"
      ]
+    },
+    "named": true
+   },
+   {
+    "id": "vieux-prospecteur",
+    "type": "creatures",
+    "label": "Vieux prospecteur",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "sans-peur",
+      "spec": "tout"
+     },
+     {
+      "id": "flair-du-prospecteur"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "tromblon"
+     },
+     {
+      "id": "balle-et-poudre",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "pioche-a-deux-mains"
+     },
+     {
+      "id": "lanterne"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-mineur"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 2,
+     "refuse": [],
+     "weekly": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   },
+   {
+    "id": "pilleur-de-tombes-a-louer",
+    "type": "creatures",
+    "label": "Pilleur de tombes",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "id": "pelle"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-pilleur-de-tombes"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "bande-de-mordheim",
+      "mercenaires-de-marienburg",
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "garde-noir-a-louer",
+    "type": "creatures",
+    "label": "Garde noir de Morr",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "sans-peur",
+      "spec": "mort-vivant"
+     },
+     {
+      "id": "imperturbable"
+     },
+     {
+      "id": "discret"
+     },
+     {
+      "id": "coup-puissant"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "hallebarde"
+     },
+     {
+      "id": "arbalete"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "plastron"
+     },
+     {
+      "id": "brassards"
+     },
+     {
+      "id": "jambieres-d-acier"
+     },
+     {
+      "id": "heaume"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "armure-de-garde-noir-de-morr"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "barde-a-louer",
+    "type": "creatures",
+    "label": "Barde",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "chant-de-guerre"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "instrument"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-d-artiste"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "tireur-d-elite-tileen",
+    "type": "creatures",
+    "label": "Tireur d’élite tiléen",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "tireur-d-elite"
+     },
+     {
+      "id": "tireur-embusque"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "arbalete"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "voleur-a-louer",
+    "type": "creatures",
+    "label": "Voleur",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "discret"
+     },
+     {
+      "id": "maniement-de-deux-armes"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "cape"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-voleur"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "morts-vivants"
+     ]
+    }
+   },
+   {
+    "id": "pyromane-a-louer",
+    "type": "creatures",
+    "label": "Pyromane",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "artilleur"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "bombe-incendiaire",
+      "count": {
+       "fixed": 4
+      }
+     },
+     {
+      "id": "bombe"
+     },
+     {
+      "id": "dague"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "marquand",
+    "type": "creatures",
+    "label": "Marquand Volker",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "pas-de-cote"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     },
+     {
+      "id": "tireur-de-precision"
+     },
+     {
+      "id": "combat-deloyal"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "couteau-de-lancer",
+      "count": {
+       "fixed": 4
+      }
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M",
+     "habit": {
+      "id": "habit-de-spadassin"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs"
+     ],
+     "sansRenouvellement": true
+    },
+    "named": true
+   },
+   {
+    "id": "ulli",
+    "type": "creatures",
+    "label": "Ulli Leitpold",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "tres-fort"
+     },
+     {
+      "id": "coup-puissant"
+     },
+     {
+      "id": "assaut-feroce"
+     },
+     {
+      "id": "combat-instinctif"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "marteau-de-guerre"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs"
+     ],
+     "sansRenouvellement": true
+    },
+    "named": true
+   },
+   {
+    "id": "nicodemus",
+    "type": "creatures",
+    "label": "Nicodemus, l’éternel vagabond",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "grand"
+     },
+     {
+      "id": "peur",
+      "value": 1
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "menacant"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "baton-de-combat"
+     }
+    ],
+    "spells": [
+     "choc",
+     "flechette",
+     "sommeil",
+     "eblouissant",
+     "flamme-magique",
+     "coup-de-vent"
+    ],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M",
+     "habit": {
+      "id": "robe-de-sorcier"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 1,
+     "refuse": [
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants"
+     ],
+     "weekly": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+     }
+    },
+    "named": true
+   },
+   {
+    "id": "comtesse-marianna",
+    "type": "creatures",
+    "label": "La comtesse Marianna Chevaux",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 40,
+     "capacite-de-tir": 40,
+     "force": 50,
+     "endurance": 40,
+     "initiative": 40,
+     "agilite": 50,
+     "dexterite": 40,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "immunite-psychologique"
+     },
+     {
+      "id": "immunite",
+      "arg": "poison"
+     },
+     {
+      "id": "insensible-a-la-douleur"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "peur",
+      "value": 1
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "combat-instinctif"
+     },
+     {
+      "id": "pas-de-cote"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     },
+     {
+      "id": "grimpeur"
+     },
+     {
+      "id": "saut-carpe"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "rapiere"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "couteau-de-lancer",
+      "count": {
+       "fixed": 4
+      }
+     },
+     {
+      "id": "arbalete-de-poing"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "noctu"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "F",
+     "habit": {
+      "id": "habit-de-noble"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "morts-vivants"
+     ],
+     "weekly": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+     },
+     "sansRenouvellement": true
     },
     "named": true
    },
@@ -9659,6 +13065,10 @@
      {
       "id": "projectiles",
       "spec": "fronde"
+     },
+     {
+      "id": "projectiles",
+      "spec": "entraves"
      }
     ],
     "talents": [
@@ -9684,6 +13094,9 @@
      },
      {
       "id": "veste-de-cuir"
+     },
+     {
+      "id": "filet-eshin"
      }
     ],
     "characteristics": [
@@ -17071,6 +20484,114 @@
     }
    },
    {
+    "id": "pilleur-de-tombes",
+    "type": "plans-de-carriere",
+    "label": "Pilleur de tombes",
+    "maison": "Plan de la recrue pilleur-de-tombes de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "pilleur-de-tombes"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "infatigable"
+      }
+     ],
+     "2": [
+      {
+       "id": "tres-fort"
+      }
+     ],
+     "3": [
+      {
+       "id": "coup-puissant"
+      }
+     ],
+     "4": [
+      {
+       "id": "obstine"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "resistance"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "force",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "initiative"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "dague"
+      }
+     ],
+     "2": [
+      {
+       "id": "pelle"
+      }
+     ],
+     "3": [
+      {
+       "id": "plastron-de-cuir"
+      }
+     ],
+     "4": [
+      {
+       "id": "heaume"
+      }
+     ]
+    }
+   },
+   {
     "id": "capitaine-mercenaire",
     "type": "plans-de-carriere",
     "label": "Capitaine mercenaire",
@@ -18254,11 +21775,31 @@
      "2": [
       {
        "id": "eclair-fracassant"
+      },
+      {
+       "id": "passage-flottant"
       }
      ],
      "3": [
       {
        "id": "pattes-gluantes"
+      },
+      {
+       "id": "etoiles-impregnees-de-malepierre"
+      },
+      {
+       "id": "fourrure-assassine"
+      }
+     ],
+     "4": [
+      {
+       "id": "vermintide"
+      },
+      {
+       "id": "trepas-invisible"
+      },
+      {
+       "id": "tourbillon-noir"
       }
      ]
     }
@@ -18434,6 +21975,10 @@
       {
        "id": "projectiles",
        "spec": "lancer"
+      },
+      {
+       "id": "projectiles",
+       "spec": "entraves"
       }
      ],
      "3": [
@@ -18485,6 +22030,9 @@
      "2": [
       {
        "id": "veste-de-cuir"
+      },
+      {
+       "id": "filet-eshin"
       }
      ],
      "3": [
@@ -20662,7 +24210,6 @@
     "type": "talents",
     "label": "Vue bénie",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Aveugle aux choses de ce monde, l’Augure voit par la grâce de Sigmar.",
     "source": {
@@ -20670,7 +24217,7 @@
      "page": 125,
      "note": "CRB 021 l.570"
     },
-    "maison": "Talent de la campagne de Mordheim : une attaque ou une défense manquée se relance, et le dé de la fouille monte de 10, ce que vaut la Seconde vue à la prospection (Salzenmund 65 l.44). MyEdO/game#5215",
+    "maison": "Talent de la campagne de Mordheim : une attaque ou une défense manquée se relance, et la fouille gagne un dé, ce que vaut la Seconde vue à la prospection (Salzenmund 65 l.44). MyEdO/game#5215",
     "codexOnly": true,
     "passive": [
      {
@@ -20682,7 +24229,61 @@
      },
      {
       "op": "decalageDeSite",
-      "mod": 10
+      "mod": 1
+     }
+    ]
+   },
+   {
+    "id": "flair-du-prospecteur",
+    "type": "talents",
+    "label": "Flair du prospecteur",
+    "max": 1,
+    "specs": [],
+    "desc": "Il gratte la suie de l’ongle, renifle, et tend le doigt vers la bonne cave.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125,
+     "note": "CRB 021 l.570"
+    },
+    "maison": "Talent de la campagne de Mordheim : la fouille gagne un dé, ce que vaut la Seconde vue à la prospection (Salzenmund 65 l.44). MyEdO/game#5215",
+    "codexOnly": true,
+    "passive": [
+     {
+      "op": "decalageDeSite",
+      "mod": 1
+     }
+    ]
+   },
+   {
+    "id": "chant-de-guerre",
+    "type": "talents",
+    "label": "Chant de guerre",
+    "max": 1,
+    "specs": [],
+    "desc": "Il chante faux, il chante fort, et personne n’ose fuir avant la fin du couplet.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125,
+     "note": "CRB 021 l.570"
+    },
+    "maison": "Talent de la campagne de Mordheim : tant qu’il chante, ses alliés à douze mètres tiennent mieux leurs nerfs, +10 aux Tests de Calme. MyEdO/game#5215",
+    "codexOnly": true,
+    "passive": [
+     {
+      "op": "aura",
+      "rangeM": 12,
+      "affects": "allies",
+      "porteurCompris": true,
+      "sourceUnique": true,
+      "passive": [
+       {
+        "op": "skillMod",
+        "skill": {
+         "id": "calme"
+        },
+        "mod": 10
+       }
+      ]
      }
     ]
    }
@@ -21457,7 +25058,20 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "hache-naine-en-gromril",
+       "epee-en-gromril",
+       "marteau-nain-en-gromril",
+       "grande-hache-naine-en-gromril",
+       "pierre-de-serment",
+       "biere-de-bugman-xxxxxx-pinte"
+      ]
+     }
+    ]
    },
    {
     "id": "armurier-des-corbeaux",
@@ -21594,7 +25208,9 @@
      "pied-de-biche",
      "patte-de-lapin",
      "cordes-d-ail",
-     "symbole-religieux"
+     "symbole-religieux",
+     "chausse-trappes",
+     "crampons"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -21603,7 +25219,18 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "camouflarbre",
+       "feu-liquide",
+       "empennage-de-griffon",
+       "pointes-barbelees"
+      ]
+     }
+    ]
    },
    {
     "id": "empoisonneur",
@@ -21628,7 +25255,84 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "long-sommeil",
+       "baiser-de-la-vouivre",
+       "furie-du-preyton"
+      ]
+     },
+     {
+      "count": 1,
+      "parmi": [
+       "potion-de-puissance",
+       "potion-de-vol",
+       "potion-d-invisibilite",
+       "nectar-de-vitalite",
+       "panacea-universalis"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "potion-de-puissance"
+      },
+      "price": {
+       "gold": 15,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "potion-de-vol"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "potion-d-invisibilite"
+      },
+      "price": {
+       "gold": 25,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "nectar-de-vitalite"
+      },
+      "price": {
+       "gold": 25,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "panacea-universalis"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "receleur",
@@ -21688,7 +25392,43 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "epee-en-ithilmar",
+       "dague-en-ithilmar",
+       "lame-epineuse",
+       "arbalete-de-poing-a-repetition",
+       "lames-de-brassard"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "lames-de-brassard"
+      },
+      "price": {
+       "gold": 6,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "lame-epineuse"
+      },
+      "price": {
+       "gold": 3,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "libraire-des-ruines",
@@ -21714,7 +25454,42 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "baton-enchante",
+       "baguette-de-jade",
+       "baguette-tellurique",
+       "relique"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "baguette-de-jade"
+      },
+      "price": {
+       "gold": 40,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "baguette-tellurique"
+      },
+      "price": {
+       "gold": 50,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "forge-du-cloitre",
@@ -21832,7 +25607,10 @@
      "veste-de-cuir",
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
-     "plastron-de-cuir"
+     "plastron-de-cuir",
+     "filet-eshin",
+     "sarbacane-eshin",
+     "flechette-eshin"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -21872,7 +25650,10 @@
      "veste-de-cuir",
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
-     "plastron-de-cuir"
+     "plastron-de-cuir",
+     "epee-en-obsidienne",
+     "masse-en-obsidienne",
+     "plastron-du-chaos"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -22007,6 +25788,133 @@
      "page": 290,
      "note": "LDB 59 l.15-50"
     }
+   },
+   {
+    "id": "marchand-de-curiosites",
+    "type": "merchants",
+    "label": "Marchand de curiosités",
+    "categorie": {
+     "categories": [
+      "trapping",
+      "melee",
+      "distance",
+      "armor"
+     ]
+    },
+    "rayon": [
+     "patte-de-lapin",
+     "medaille-magique"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    },
+    "raretes": [
+     {
+      "count": 2,
+      "parmi": [
+       "anneau-de-coups",
+       "coiffe-de-maille-silencieuse",
+       "cotte-de-maille-silencieuse",
+       "chausses-de-maille-silencieuse",
+       "pierre-assoiffee",
+       "bottes-du-remords-soudain"
+      ]
+     },
+     {
+      "count": 1,
+      "parmi": [
+       "porte-bonheur",
+       "cor-de-guerre",
+       "sable-de-projection"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "anneau-de-coups"
+      },
+      "price": {
+       "gold": 40,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "coiffe-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 15,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "cotte-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 30,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "chausses-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "sable-de-projection"
+      },
+      "price": {
+       "gold": 5,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "pierre-assoiffee"
+      },
+      "price": {
+       "gold": 8,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique",
+      "nonIdentifie": true
+     },
+     {
+      "objet": {
+       "id": "bottes-du-remords-soudain"
+      },
+      "price": {
+       "gold": 6,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique",
+      "nonIdentifie": true
+     }
+    ]
    }
   ],
   "lieux-services.json": [
@@ -22014,7 +25922,7 @@
     "id": "armurerie-naine",
     "type": "lieux-services",
     "label": "Armurerie naine",
-    "desc": "mailles, plaques, armes naines",
+    "desc": "mailles, plaques, armes naines, une ou deux en gromril",
     "metier": "Armurier nain",
     "metierF": "Armurière naine",
     "icon": "objet/arme",
@@ -22107,7 +26015,7 @@
     "id": "atelier-de-pieges",
     "type": "lieux-services",
     "label": "Atelier de pièges",
-    "desc": "filets, pièges, cordes, lanternes",
+    "desc": "filets, pièges, chausse-trappes, crampons, munitions rares",
     "metier": "Piégeur",
     "metierF": "Piégeuse",
     "icon": "navigation/atelier",
@@ -22134,10 +26042,10 @@
     "id": "empoisonneuse",
     "type": "lieux-services",
     "label": "Officine de poisons",
-    "desc": "poisons pour les lames",
+    "desc": "poisons pour les lames, potions rares",
     "metier": "Empoisonneur",
     "metierF": "Empoisonneuse",
-    "icon": "marchand/panier",
+    "icon": "etat/empoisonne",
     "merchantArchetype": {
      "id": "empoisonneur"
     },
@@ -22191,7 +26099,7 @@
     "id": "pieces-elfiques",
     "type": "lieux-services",
     "label": "Pièces elfiques",
-    "desc": "armures d’ithilmar, arcs et capes elfiques",
+    "desc": "arcs, capes, armures et lames d’ithilmar",
     "metier": "Contrebandier",
     "metierF": "Contrebandière",
     "icon": "objet/arme",
@@ -22221,7 +26129,7 @@
     "id": "cabinet-de-l-erudit",
     "type": "lieux-services",
     "label": "Cabinet de l’érudit",
-    "desc": "cartes de la cité, grimoires, livres saints",
+    "desc": "cartes de la cité, grimoires, reliques et bâtons de sorcier",
     "metier": "Érudit",
     "metierF": "Érudite",
     "icon": "fichier/document",
@@ -22477,6 +26385,33 @@
     "ateliers": [
      "atelier-forgeron"
     ]
+   },
+   {
+    "id": "cabinet-de-curiosites",
+    "type": "lieux-services",
+    "label": "Cabinet de curiosités",
+    "desc": "objets magiques et porte-bonheur, un de chaque",
+    "metier": "Marchand de curiosités",
+    "metierF": "Marchande de curiosités",
+    "icon": "objet/amulette",
+    "merchantArchetype": {
+     "id": "marchand-de-curiosites"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ]
    }
   ],
   "trappings.json": [
@@ -22511,11 +26446,10 @@
       "bonus": 1
      },
      {
-      "op": "skillDRBonus",
+      "op": "grantReverseToken",
       "skill": {
        "id": "escalade"
-      },
-      "bonus": 2
+      }
      }
     ],
     "source": {
@@ -22548,11 +26482,8 @@
     "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
     "passive": [
      {
-      "op": "skillDRBonus",
-      "skill": {
-       "id": "perception"
-      },
-      "bonus": 1
+      "op": "decalageDeSite",
+      "mod": 1
      }
     ],
     "source": {
@@ -23244,6 +27175,634 @@
      "page": 306,
      "note": "Repère de l’effet et du prix, sans l’objet"
     }
+   },
+   {
+    "id": "hache-naine-en-gromril",
+    "type": "trappings",
+    "label": "Hache naine en gromril",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "taille"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "guide-des-nains",
+     "page": 93,
+     "note": "DPG 25 l.20"
+    },
+    "shape": {
+     "id": "hache"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "typesDeDegats": [
+     "hache"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "epee-en-gromril",
+    "type": "trappings",
+    "label": "Épée en gromril",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "marteau-nain-en-gromril",
+    "type": "trappings",
+    "label": "Marteau nain en gromril",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "assommante"
+     },
+     {
+      "id": "perforante"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 4,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "archives-de-l-empire-1",
+     "page": 94,
+     "note": "ADE I 41 l.141"
+    },
+    "shape": {
+     "id": "marteau_guerre"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "typesDeDegats": [
+     "contondant"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "grande-hache-naine-en-gromril",
+    "type": "trappings",
+    "label": "Grande hache naine en gromril",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+     "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 6
+    },
+    "qualities": [
+     {
+      "id": "taille"
+     },
+     {
+      "id": "percutante"
+     },
+     {
+      "id": "epuisante"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "guide-des-nains",
+     "page": 93,
+     "note": "DPG 25 l.25"
+    },
+    "shape": {
+     "id": "grande_hache"
+    },
+    "rangement": {
+     "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "typesDeDegats": [
+     "hache"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "epee-en-ithilmar",
+    "type": "trappings",
+    "label": "Épée en ithilmar",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "rapide"
+     }
+    ],
+    "price": {
+     "gold": 9,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "dague-en-ithilmar",
+    "type": "trappings",
+    "label": "Dague en ithilmar",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": "Très courte",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 2
+    },
+    "qualities": [
+     {
+      "id": "rapide"
+     }
+    ],
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 294,
+     "note": "LDB 62 l.37"
+    },
+    "shape": {
+     "id": "dague"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "cor-de-guerre",
+    "type": "trappings",
+    "label": "Cor de guerre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "consumable": {
+     "kind": "si",
+     "condition": {
+      "kind": "roundDeCombat"
+     },
+     "alors": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": 20,
+         "skills": [
+          {
+           "id": "commandement"
+          }
+         ],
+         "durationRounds": 1
+        }
+       ]
+      }
+     }
+    },
+    "recharge": {
+     "heures": 24
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 308,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "sarbacane-eshin",
+    "type": "trappings",
+    "label": "Sarbacane d’Eshin",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "range": 16,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "aucun": true
+    },
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "munitions": [
+     "flechette-eshin"
+    ],
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 295,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "fronde"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "test",
+       "test": {
+        "characteristic": "endurance",
+        "skill": {
+         "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "when": {
+         "kind": "not",
+         "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+           "id": "poison"
+          }
+         }
+        },
+        "menace": "poison"
+       },
+       "reussite": {
+        "kind": "sequence",
+        "etapes": []
+       },
+       "echec": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "target",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empoisonne"
+           },
+           "value": 1
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "flechette-eshin",
+    "type": "trappings",
+    "label": "Fléchettes de sarbacane",
+    "accord": "femininPluriel",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 296,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "epee-en-obsidienne",
+    "type": "trappings",
+    "label": "Épée en obsidienne",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "devastatrice"
+     },
+     {
+      "id": "desequilibree"
+     }
+    ],
+    "price": {
+     "gold": 12,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "masse-en-obsidienne",
+    "type": "trappings",
+    "label": "Masse en obsidienne",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "devastatrice"
+     },
+     {
+      "id": "desequilibree"
+     }
+    ],
+    "price": {
+     "gold": 12,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "masse"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "plastron-du-chaos",
+    "type": "trappings",
+    "label": "Plastron du Chaos",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+     "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": "Corps",
+    "pa": 3,
+    "damage": null,
+    "qualities": [
+     {
+      "id": "impenetrable"
+     }
+    ],
+    "price": {
+     "gold": 40,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 300,
+     "note": "LDB 63 l.56"
+    },
+    "shape": {
+     "id": "plastron"
+    },
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "noctu",
+    "type": "trappings",
+    "label": "Le Noctu",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Gemme noire de la campagne de Mordheim : son ombre gêne qui tire sur son porteur, −10 pour le toucher, valeur d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "incomingAttackMod",
+      "mode": "distance",
+      "amount": -10
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 308,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
    }
   ],
   "groups.json": [
@@ -23256,6 +27815,80 @@
      "book": "livre-de-base",
      "page": 333
     }
+   }
+  ],
+  "reglesOptionnelles.json": [
+   {
+    "id": "seul-contre-plusieurs",
+    "type": "reglesOptionnelles",
+    "label": "Seul contre plusieurs",
+    "citation": "MyEdO/game#5215",
+    "maison": "Dans Mordheim, qui se bat seul contre plusieurs, sans ami près de lui, éprouve son courage à chaque tour. Test de Calme Intermédiaire, à plus de 10 mètres de tout allié : valeurs du projet, MyEdO/game#5215",
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": true,
+    "chezTous": true,
+    "effects": [
+     {
+      "trigger": "onTurnStart",
+      "on": "soi",
+      "flow": {
+       "kind": "si",
+       "condition": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "engaged",
+          "parAuMoins": 2
+         },
+         {
+          "kind": "nearestAlly",
+          "op": ">",
+          "value": 5
+         },
+         {
+          "kind": "not",
+          "of": {
+           "kind": "immunitePsychologique",
+           "who": "target"
+          }
+         }
+        ]
+       },
+       "alors": {
+        "kind": "test",
+        "test": {
+         "label": "Garder son courage",
+         "skill": {
+          "id": "calme"
+         },
+         "difficulty": "intermediaire"
+        },
+        "reussite": {
+         "kind": "sequence",
+         "etapes": []
+        },
+        "echec": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+           {
+            "op": "condition",
+            "id": {
+             "id": "brise"
+            },
+            "value": 1
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ],
+    "hint": "Activée, un combattant qu’au moins deux adversaires Engagent, sans allié à moins de 10 mètres, fait un Test de Calme au début de son Tour ; raté, il est Brisé. Désactivée, il tient sans Test."
    }
   ]
  }

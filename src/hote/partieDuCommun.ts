@@ -13,11 +13,15 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 export function preparerVilleDuCommun(brut: unknown) {
   const ville = lireVille(brut, catalogueDuProcessus());
   const scenario = scenarioDeVille(ville);
-  const catalogue = [scenario];
   return {
     ville,
     depart: ville.scene.heroStart,
-    ouvrir() {
+    /** Une partie dans la ville, ses portes dans l'état `portes` (`Scene.flags`). */
+    ouvrir(portes: Scene['flags'] = {}) {
+      const catalogue = [{ ...scenario, construire(...entrees: Parameters<typeof scenario.construire>) {
+        const { scene, ...reste } = scenario.construire(...entrees);
+        return { ...reste, scene: { ...scene, flags: { ...scene.flags, ...portes } } };
+      } }];
       const entete = nouvelEntete(catalogue, scenario.id, { graine: 1 });
       return ouvrirLaPartie(catalogue, contenu, entete, () => {}).partie;
     },

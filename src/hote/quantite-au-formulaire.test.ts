@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { dotationDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { champsOfferts } from '../noyau/codex/editFields';
 import { avecLaValeur } from '../noyau/edition/formulaire';
-import { elementsDuFormulaireTire, type EcrivainDuFormulaire } from './formulaire';
+import { elementsDuFormulaireTire, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import type { GesteDuCompendium } from '../noyau/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -62,4 +62,11 @@ it('un nombre absent s’ouvre dans ses bornes', () => {
   const schema = z.strictObject({ diviseur: z.number().int().min(2).optional(), malus: z.number().int().max(-1).optional(), ajout: z.number().int().optional() });
   const saisies = saisiesParChemin({ diviseur: undefined, malus: undefined, ajout: undefined }, schema);
   expect(['diviseur', 'malus', 'ajout'].map((c) => saisies.get(c))).toMatchObject([{ valeur: 2 }, { valeur: -1 }, { valeur: 0 }]);
+});
+
+it('un geste `valeur` ne se lit qu’au porteur et au chemin d’une saisie offerte, ou s’il est celui d’un choix', () => {
+  const offerts = elements(fixe), joue = (...args: unknown[]) => valeurDuFormulaire(offerts, { type: 'valeur', args });
+  expect(joue('dotation', ['count', 'fixed'], 3)).toEqual({ geste: 'valeur', porteur: 'dotation', chemin: ['count', 'fixed'], valeur: 3 });
+  expect(joue('dotation', ['count'], { roll: { n: 1, sides: 1 } })).toMatchObject({ geste: 'valeur', chemin: ['count'] });
+  expect([joue('autre', ['count', 'fixed'], 3), joue('dotation', ['count', 'roll', 'n'], 3), joue('dotation', ['count'], { roll: { n: 2, sides: 1 } }), joue('dotation', 'count', 3)]).toEqual([undefined, undefined, undefined, undefined]);
 });

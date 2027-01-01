@@ -79,6 +79,7 @@ import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDuSiege } from './siegesDuTour';
+import { creerActionsDuCoffre } from './affairesDuCoffre';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDesChefs } from './chefs';
 import { creerActionsDesAccords } from './accords';
@@ -235,6 +236,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuConseil(get, set),
     ...creerActionsDuSiege(get, set),
     ...creerActionsDesCaptifs(get, set),
+    ...creerActionsDuCoffre(get, set),
     ...creerActionsDesChefs(get, set),
     ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),

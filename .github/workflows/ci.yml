@@ -104,7 +104,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -121,8 +120,6 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: node scripts/guards/ouvertures-des-projets.mjs
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
@@ -245,7 +242,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: read
     steps:
       - id: depot
         uses: actions/checkout@v7
@@ -260,10 +256,6 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: node scripts/guards/ouvertures-des-projets.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:agents ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:agents
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' deps:unused ') && !cancelled() && steps.prologue.outcome == 'success' }}

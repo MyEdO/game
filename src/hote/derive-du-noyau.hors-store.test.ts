@@ -2,8 +2,7 @@
  * LES HÔTES DÉRIVENT DU NOYAU (#2898 lot D, #2928). laurent, 2026-10-21 13:06Z : « Ce qui est vital pour moi c est que si
  * je modifie le moteur, je n ai pas à toucher ni au mcp, ni à l hôte, sauf si je dois inventer des nouveaux tools ». Garde
  * de classe : aucun id d'une chaîne (`idsDe`, `nommes` : un verbe à toute place, une fenêtre après le `@` d'un id de geste) du code d'un hôte du noyau (le dossier de chaque zone de `HOTES_DU_NOYAU`, bâtie sur les droits d'un hôte ou d'un
- * projet, `scripts/guards/lib/couches.mjs`, hors d'une zone dont la ligne ouvre le noyau hors de sa porte : `derivantes`,
- * `ouvertures` dans `COUCHES`), hors tests et cibles générées) ne nomme
+ * projet, `scripts/guards/lib/couches.mjs`), hors tests et cibles générées, ne nomme
  * un verbe de la partie (`VERBES`, lus du type du noyau) ni une clé de fenêtre (`CLES_DE_FENETRE`). Un hôte les lit du
  * noyau, le verbe d'une offre compris (`OffreEnVue.geste`). Tous les projets et hôtes lisent les gestes du brouillon
  * dans les offres de la création.
@@ -15,7 +14,7 @@ import type { Expression, Node } from 'typescript/ast';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
-import { COUCHES, HOTES_DU_NOYAU, dossierDe, ligneDeProjet } from '../../scripts/guards/lib/couches.mjs';
+import { HOTES_DU_NOYAU, dossierDe } from '../../scripts/guards/lib/couches.mjs';
 import { analyserCorpus, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import { GENERATORS, estCiblePure } from '../../scripts/docs/build-all.mjs';
 import { VERBES } from './verbes.generated';
@@ -23,22 +22,14 @@ import { CLES_DE_FENETRE, nomsDesGestesDuBrouillon } from '../noyau/index';
 
 const RACINE = new URL('../../', import.meta.url);
 
-/** Les hôtes de `zones` qui dérivent du noyau selon la table `couches` : ceux dont la ligne n'ouvre pas le noyau hors de
- *  sa porte (`ouvertures`). */
-const derivantes = (zones: readonly string[], couches: Readonly<Record<string, { ouvertures?: Readonly<Record<string, number>> }>>): string[] =>
-  zones.filter((z) => couches[z].ouvertures?.noyau === undefined);
-
 /** Les dossiers des hôtes jugés que l'arbre porte. */
-const dossiersPresents = (zones: readonly string[]): string[] => zones.map(dossierDe).filter((d) => existsSync(new URL(d, RACINE)));
-const DOSSIERS = dossiersPresents(derivantes(HOTES_DU_NOYAU, COUCHES));
+const DOSSIERS = HOTES_DU_NOYAU.map(dossierDe).filter((d) => existsSync(new URL(d, RACINE)));
 
 /** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript, ni test, ni table de test, ni
- *  cible générée, ni cible de design (`cibles/` du commun ou d'un projet, #4411 : des maquettes qui écrivent leurs gestes
- *  en donnée, pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
+ *  cible générée. La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
  *  précis dont elle vérifie le parcours. */
-const fichiersDesHotes = (dossiers = DOSSIERS): string[] =>
-  dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.tsx?$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
-    .filter((f) => !/^(?:hotes\/godot|projets\/[^/]+)\/cibles\//.test(f));
+const fichiersDesHotes = (): string[] =>
+  DOSSIERS.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.tsx?$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)));
 
 /** Un id d'une chaîne, et s'il suit un `@` : la fenêtre d'un id de geste (`'<verbe>@<clé>#axe'`). */
 interface IdDeChaine { mot: string; ligne: number; fenetre: boolean }
@@ -128,11 +119,6 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
     ]);
   });
 
-  it('témoin : un hôte dont la ligne ouvre le noyau hors de sa porte est hors de portée ; un projet sans cette ouverture et un hôte y sont', () => {
-    const table = { ouvert: { ouvertures: { noyau: 1 } }, ferme: ligneDeProjet('projets/ferme'), hote: COUCHES.hote };
-    expect(derivantes(['ouvert', 'ferme', 'hote'], table)).toEqual(['ferme', 'hote']);
-  });
-
   it('aucun fichier de code d’un hôte', () => {
     const fichiers = fichiersDesHotes();
     for (const d of DOSSIERS) expect(fichiers.some((f) => f.startsWith(`${d}/`)), `témoin : la garde lit ${d}`).toBe(true);
@@ -145,7 +131,7 @@ describe('l’hôte ne nomme aucun verbe ni aucune fenêtre en dur', () => {
   });
 
   it('les hôtes et projets jouent les gestes offerts par le brouillon de création', () => {
-    const fichiers = fichiersDesHotes(dossiersPresents(HOTES_DU_NOYAU)).map((rel) => ({ rel, text: readFileSync(new URL(rel, RACINE), 'utf8') }));
+    const fichiers = fichiersDesHotes().map((rel) => ({ rel, text: readFileSync(new URL(rel, RACINE), 'utf8') }));
     expect(gestesDuBrouillonNommes(fichiers), 'un geste du brouillon construit en dur : jouer une offre du noyau').toEqual([]);
   });
 

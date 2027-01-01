@@ -22,7 +22,7 @@ import type { WorldMap } from './worldMap';
 import type { Compagnie, Jeu } from './etat';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne/ordres';
-import type { ChoixDePolitique } from './tourDeCampagne/etat';
+import type { PolitiqueDeFaction } from './tourDeCampagne/etat';
 import type { SorteDePreparatif } from './preparatifs';
 
 /** Une recrue de la création, sans dire ce qui la porte : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit
@@ -63,6 +63,9 @@ export type RecrueDuProfil<L extends Livre = LivreVide> = (RecrueDeCarriere<L> |
  *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
 export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
 
+/** La taille d'une menace (`ProfilDeCompagnie.menace`). */
+export type TailleDeMenace = 1 | 2 | 3;
+
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
 export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
@@ -72,6 +75,9 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recompense: TermeDeBareme;
   /** Les recrues que la compagnie engage au plus à une période (`jouerLesToursDesCompagnies`) ; absent : une. MyEdO/game#5215 */
   renforts?: number;
+  /** Une menace, de cette taille, la plus petite d'abord : elle se bat jusqu'au dernier, ni fuite ni sortie du combat, son lieu ne se prend qu'à l'abattre tout entière
+   *  (`SituationDeBataille` `gardee`), et vaincue elle n'a plus un vivant (`acheverLesVaincus`) ; absent : une bande comme une autre. MyEdO/game#5215 */
+  menace?: TailleDeMenace;
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
@@ -103,7 +109,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
 export type ButsDuProfil = NonNullable<ProfilDeCompagnie['ordres']>['buts'];
 
 /** Le choix de politique en cours de la faction de la compagnie `c` (`ReglageDuTour.politiques`) ; `undefined` : elle n'en a pas. PUR. MyEdO/game#8124 */
-export function choixDePolitiqueDe(s: Pick<Jeu, 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'faction'>): ChoixDePolitique | undefined {
+export function choixDePolitiqueDe(s: Pick<Jeu, 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'faction'>): PolitiqueDeFaction[number] | undefined {
   const choix = c.faction === undefined ? undefined : s.reglageDuTour?.politiques?.[c.faction];
   const etat = choix && etatDePolitique(s.campaignNarratif?.etats, c.faction!);
   return etat && choix.find(({ valeur }) => valeur === s.etats[etat.id]);
@@ -130,7 +136,7 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
   if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
-  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction }, carriere, cat);
+  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction, deLaCampagne: true }, carriere, cat);
   if (faction !== undefined && r.espece !== undefined && !admetLEspece(faction, r.espece, cat)) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: r.espece } };
   if (faction !== undefined && offrent.length === 0) return { motif: 'aucuneEspeceAdmise', faction: { id: faction }, carriere: { id: r.carriere } };
   if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };

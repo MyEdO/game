@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
-import { emptyScene } from '../../src/noyau/monde/scene';
+import { emptyScene, type Scene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import type { WorldMap } from '../../src/noyau/worldMap';
 import { enScene } from '../../src/hote/enScene';
@@ -40,11 +40,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** L'écran monté sur un groupe de deux héros au port, montré une première fois si `montre` ; `montrer` le montre à la case `x`, au bout
+/** L'écran monté sur un groupe de deux héros au port, montré une première fois si `montre`, le port bâti de `bati` ; `montrer` le montre à la case `x`, au bout
  *  du chemin qui y mène, sa scène dite par `scene`. */
-function aLEcran(montre = true) {
+function aLEcran(montre = true, bati: Partial<Scene> = {}) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
-  const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 } };
+  const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 }, ...bati };
   port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 5 } });
   banc.getState().chargerLeProjet({ scenes: [port, emptyScene('ruine', 6, 6)], entryId: 'port', worldMap: CARTE, narratif: emptyNarratif(), projet: null });
   for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id));
@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, bourse: null }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-groupe')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -145,7 +145,7 @@ it.each([860, 519])('les sorties se tiennent au-dessus de la frise du groupe et 
   });
   const { racine, montrer } = aLEcran();
   racine.style.fontSize = '21px';
-  const porte = (x: number, y: number): Porteur => ({ id: `porte-${x}-${y}`, nom: 'Porte', role: 'Entrer', personne: false, cle: false, pos: { x, y, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  const porte = (x: number, y: number): Porteur => ({ id: `porte-${x}-${y}`, nom: 'Porte', role: 'Entrer', personne: false, cle: false, pos: { x, y, z: 0 }, cases: [{ x, y }], jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [[0, 11], [1, 11], [2, 11], [11, 11], [11, 10]].map(([x, y]) => porte(x, y)) });
   const places = [...racine.querySelectorAll<HTMLElement>('.gs-sortie')].map((e) => /translate\((.+)px, (.+)px\) translate/.exec(e.style.transform)!.slice(1).map(Number));
   const sur = ({ left, right }: typeof FRISE) => places.filter(([x]) => x + 120 > left && x - 120 < right);
@@ -189,7 +189,7 @@ it('une sortie neuve naît à sa place ; la même, redessinée, part d’où ell
 
 it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre ouverte la retire avec les sorties', () => {
   const { racine, montrer, clics } = aLEcran();
-  const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } };
+  const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, cases: [{ x: 5, y: 2 }], jeu: { type: 'fenetreFermer', args: ['carte'] } };
   montrer(2, { porteurs: [porte] });
   const bouton = racine.querySelector<HTMLElement>('.gs-sortie.porte')!;
   expect([bouton.querySelector('b')!.textContent, bouton.querySelector('small')!.textContent, bouton.classList.contains('cle')]).toEqual(['L’Atelier', 'Entrer', true]);
@@ -199,10 +199,29 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
   expect(racine.querySelectorAll('.gs-sortie')).toHaveLength(0);
 });
 
+it('la porte fermée toute proche s’offre au clic, sans déplacer le groupe ; loin d’elle, en conversation ou sous une fenêtre, elle se tait', () => {
+  const piece: Partial<Scene> = {
+    effectZones: [{ id: 'piece', label: 'Pièce', presentation: 'interior', area: { kind: 'rect', x: 1, y: 5, w: 10, h: 6 } }],
+    walls: [{ x: 2, y: 5, side: 'N', door: true, closed: true }, { x: 9, y: 5, side: 'N', door: true }],
+  };
+  const { racine, montrer, clics } = aLEcran(true, piece);
+  const portes = () => [...racine.querySelectorAll<HTMLElement>('.pions > .gestes-d-arete [data-jeu]')].map((el) => (JSON.parse(el.dataset.jeu!) as { type: string }).type);
+  expect(portes()).toEqual(['actionnerLaPorte']);
+  racine.querySelector<HTMLElement>('.gestes-d-arete [data-jeu]')!.click();
+  expect(clics, 'le champ ne prend pas ce clic').toEqual([]);
+  montrer(2, {}, true);
+  expect(portes()).toEqual([]);
+  montrer(2, { conversation: { orateur: null, replique: 'Halte.', reponses: [] } });
+  expect(portes()).toEqual([]);
+  montrer(8);
+  vi.advanceTimersByTime(20_000);
+  expect(portes()).toEqual([]);
+});
+
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
   const { racine, montrer, clics } = aLEcran();
   expect(racine.classList.contains('noms'), 'à l’ouverture, la scène seule').toBe(false);
-  const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, cases: [{ x, y: 5 }], jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
   const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;
   const toucher = (id: string) => {
@@ -243,8 +262,8 @@ const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] =>
 });
 /** La page du groupe, hors du départ d'un voyage. */
 const page: VueDeLaCompagnie = {
-  nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
-  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', mesures: [{ nom: 'Test', valeur: '45' }] }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
+  nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 } }, outils: [], gestes: [], suite: null, refus: null,
+  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', valeur: 'Dégâts +6' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
 };
 
 it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; fermer ce qui n’est pas ouvert ne pose rien', () => {
@@ -270,7 +289,7 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
   expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
-  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Dague', 'Test 45', 'Encombrement3 / 9', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
+  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'DagueDégâts +6', 'Encombrement3 / 9', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);

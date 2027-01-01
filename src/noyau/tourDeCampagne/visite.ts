@@ -3,7 +3,7 @@ import type { Jeu } from '../etat';
 import type { IdDeCompagnie } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import { compagnieParId } from '../compagnies';
+import { compagnieParId, menaceDe } from '../compagnies';
 import { placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
 import { sansLeSite } from '../sites';
@@ -22,12 +22,12 @@ export const seFouilleALaBataille = (s: Jeu, lieu: IdDeLieu): boolean =>
   !!s.reglageDuTour!.fouille && placeById(garanti(s.worldMap, lieu, 'carte du tour'), lieu)?.site !== undefined;
 
 /** Les compagnies que l'issue de la rencontre `r`, de camps vainqueurs `partage` (`null` : une impasse), laisse fouiller sous le réglage `fouille` (`ReglageDuTour`), sur
- *  un lieu à site, le vainqueur d'abord : la première de chaque camp à membre debout (`aUnMembreDebout`) à cette issue ;
+ *  un lieu à site, le vainqueur d'abord : la première de chaque camp, hors des menaces (`menaceDe`), à membre debout (`aUnMembreDebout`) à cette issue ;
  *  `undefined` : elle n'ouvre aucun site. PUR. MyEdO/game#5215 */
 export function fouillesDeLIssue(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, partage: PartageDeLIssue | null): IdDeCompagnie[] | undefined {
   if (!('lieu' in r) || !seFouilleALaBataille(s, r.lieu.lieu)) return undefined;
   const camps = partage ? [...partage.gagnants, ...partage.battus].map((rang) => r.camps[rang]) : r.camps;
-  return [...camps, ...r.vaincus ?? []].flatMap((camp) => camp.find((id) => aUnMembreDebout(s, id)) ?? []);
+  return [...camps, ...r.vaincus ?? []].flatMap((camp) => camp.find((id) => !menaceDe(s, compagnieParId(s, id)) && aUnMembreDebout(s, id)) ?? []);
 }
 
 /** Ouvre les fouilles `fouilles` (`fouillesDeLIssue`) d'une rencontre au lieu `ou`, d'issue au rang `fait` : la visite

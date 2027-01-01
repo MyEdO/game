@@ -23,8 +23,11 @@ import type { CascadeStep } from './pendings/cascade';
 import { cibleDuTest, contexteTenu, evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyOps } from '../engine/ops';
+import { estUneVraieArme } from '../engine/items/armesDuPorteur';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { bonusDeForce } from '../engine/characteristics';
+import { COND, stacks } from '../engine/conditions';
+import { passerLeRoundDesInfluences } from '../engine/influence';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { openSkillTest } from './effets/testDuFlux';
@@ -33,7 +36,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { IdDIntimidation } from './designations';
-import { startIntimider } from './combatManeuvers';
+import { startIntimider } from './influenceAuCombat';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, monterLaDefense, jouerLaDefense } from './defenseReactive.testkit';
@@ -45,7 +48,7 @@ afterEach(() => { vi.restoreAllMocks(); });
  *  résistée par le Commandement du chef à son cœur 5e. LDB 10 l.1081 ; CRB 021 l.720 */
 const SEIGNEUR = idDeFixture('talent', 'seigneur-de-la-fixture');
 const TALENT_SEIGNEUR = {
-  id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3, test: null,
+  id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3,
   chefDeGuerre: { kind: 'niveauAuDR', niveauAuDR: 'force-mentale' },
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { kind: 'resiste', resiste: { id: 'peur' }, valideSi: { kind: 'not', of: { kind: 'any', of: [] } } } }],
 };
@@ -55,12 +58,12 @@ const SEIGNEUR_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TAL
 /** Un Talent de fixture qui décide une fois par séance l'issue d'un Test contre un Trait Psychologique. HEPG 17 l.21 */
 const IMPERTURBABLE = idDeFixture('talent', 'imperturbable');
 const TALENT_IMPERTURBABLE = {
-  id: IMPERTURBABLE, type: 'talents', label: 'Imperturbable de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: IMPERTURBABLE, type: 'talents', label: 'Imperturbable de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   passive: [{ op: 'issueDeSeance', issues: ['reussite', 'echec'], moment: 'toutMoment', contexte: 'psych' }],
 };
 const SENSIBLE = idDeFixture('talent', 'sensible');
 const TALENT_SENSIBLE = {
-  id: SENSIBLE, type: 'talents', label: 'Sensible de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: SENSIBLE, type: 'talents', label: 'Sensible de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }],
 };
 const IMPERTURBABLE_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_IMPERTURBABLE, TALENT_SENSIBLE] });
@@ -361,6 +364,87 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     });
   });
 
+  describe('Ordonner à qui a peur (LDB 09 l.204-209, l.287-289 ; LDB 16 l.50)', () => {
+    const contexte = (c: Combatant) => {
+      const s = banc.getState();
+      return { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif, state: s };
+    };
+    const ouverte = (c: Combatant, action: IdDIntimidation, cible: Combatant): boolean =>
+      offresDeLActif(contexte(c)).some((o) => o.actionId === action) && actionGate(action, { ...contexte(c), args: { targetId: cible.id } }).ok;
+    const brise = (c: Combatant): number => stacks(vif(c), COND.brise, banc.getState().catalogue);
+    /** Les armes tenues de `c`, et les objets posés au sol. */
+    const armement = (c: Combatant) => [vif(c).weapons.filter(estUneVraieArme).length, Object.values(banc.getState().objetsAuSol).flat().length];
+
+    it('4e : offert contre les seuls effrayés ; fermé la règle optionnelle éteinte', () => {
+      for (const cat of [DUEL_4E, catalogueDuDuel({ regles: { 'combat-ordres-aux-effrayes': false } })]) {
+        const { H: [H], E: [E1, E2] } = combat([herosDeLElan()], 2, cat);
+        effrayerPar(E1, H, 'intimider', 1);
+        for (const ordre of ['ordre-de-lacher', 'ordre-de-fuir'] as const) expect([E1, E2].map((e) => ouverte(H, ordre, e)), ordre).toEqual([cat === DUEL_4E, false]);
+      }
+    });
+
+    it('5e témoin : jamais offert', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      effrayerPar(E, H, 'intimider', 1);
+      expect(ouverte(H, 'ordre-de-lacher', E) || ouverte(H, 'ordre-de-fuir', E)).toBe(false);
+    });
+
+    it('4e : « lâche ton arme », gagné contre le meilleur Calme des effrayés : chacun la laisse à ses pieds et garde sa peur', () => {
+      const { H: [H], E: [E1, E2, E3] } = combat([herosDeLElan()], 3);
+      for (const e of [E1, E2]) effrayerPar(e, H, 'intimider', 1);
+      vif(E2).skills = [...vif(E2).skills, { id: 'calme', characteristic: 'force-mentale', advances: 20 }];
+      const avant = [E1, E2, E3].map((e) => armement(e)[0]);
+      expect(avant.every((n) => n > 0), 'prémisse : tous armés').toBe(true);
+      imposerLesD100(96, 1);
+      const { opposant, cibles } = intimider(E1.id, 'ordre-de-lacher');
+      expect([opposant, cibles]).toEqual([E2.id, [E1.id, E2.id]]);
+      expect([E1, E2, E3].map((e) => armement(e)[0])).toEqual([avant[0] - 1, avant[1] - 1, avant[2]]);
+      expect(armement(E1)[1]).toBe(2);
+      expect([E1, E2].map(peurs)).toEqual([[[H.id, 1]], [[H.id, 1]]]);
+      expect(elanDe(vif(H))).toBe(1);
+    });
+
+    it('4e : « dégage de là », gagné : Brisé ; déjà Brisé, l’ordre ne le vise plus', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      effrayerPar(E, H, 'intimider', 1);
+      imposerLesD100(96, 1);
+      intimider(E.id, 'ordre-de-fuir');
+      expect(brise(E)).toBe(1);
+      banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
+      expect(ouverte(H, 'ordre-de-fuir', E)).toBe(false);
+    });
+
+    it('4e : raté, qui la craignait ne craint plus son Intimidation ; elle se reprend contre eux à un prochain Round, à un Test Complexe', () => {
+      const { H: [H], E: [E1, E2, E3] } = combat([herosDeLElan()], 3);
+      for (const e of [E1, E2]) effrayerPar(e, H, 'intimider', 1);
+      effrayer(E3, H);
+      imposerLesD100(1, 96);
+      intimider(E1.id, 'ordre-de-fuir');
+      expect([[E1, E2, E3].map(peurs), brise(E1)]).toEqual([[[], [], [[H.id, 2]]], 0]);
+      banc.setState({ battle: { ...banc.getState().battle!, acted: false } });
+      const gate = (cible: Combatant) => actionGate('intimider', { ...contexte(H), args: { targetId: cible.id } });
+      expect([E1, E2, E3].map((e) => gate(e).ok), 'le même Round, seul qui ne la craignait pas').toEqual([false, false, true]);
+      expect(gate(E1)).toEqual({ ok: false, reason: { motif: 'neCraintPlusCeRound' } });
+      for (const e of [E1, E2]) passerLeRoundDesInfluences(vif(e));
+      expect(gate(E1).ok).toBe(true);
+      imposerLesD100(96, 1);
+      expect(intimider(E1.id).difficulty).toBe('complexe');
+      expect(peurs(E1)).toEqual([[H.id, 1]]);
+    });
+
+    it.each([['gagné, il fuit', [96, 1], 1], ['raté, il garde sa peur', [1, 96], 0]] as const)('4e : à l’animal que son Dressage effraie : %s', (_issue, des, attendu) => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      vif(H).skills = [...vif(H).skills, { id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 20 }];
+      vif(E).porteurDeFiche = { statblock: { ...vif(E).porteurDeFiche!.statblock!, specialisationDeDressage: 'chien' } };
+      expect(ouverte(H, 'ordre-a-l-animal', E), 'sans peur').toBe(false);
+      effrayerPar(E, H, 'dresser');
+      expect(ouverte(H, 'ordre-a-l-animal', E)).toBe(true);
+      imposerLesD100(...des);
+      intimider(E.id, 'ordre-a-l-animal');
+      expect([brise(E), causes(E)]).toEqual([attendu, [[H.id, 'dresser', undefined]]]);
+    });
+  });
+
   describe('Encourager (LDB 09 l.124-126 ; LDB 13 l.106, l.118 ; LDB 21 l.9)', () => {
     it('4e : l’Action, +10 aux Tests de Psychologie de l’allié choisi puis des plus proches, Bonus de Sociabilité + DR en tout', () => {
       const { H: [M, A, B, C] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B'), herosDeLElan('C')], 1);
@@ -404,8 +488,8 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     it('4e : l’ennemi sans frappe à porter ce tour encourage de son Action l’allié à portée de voix qui a Peur', () => {
       const { H: [H], E: [C, R] } = combat([herosDeLElan()], 2);
       effrayer(R, H);
-      effrayer(H, C);
       vif(H).pos = { x: 0, y: 0 };
+      vif(C).influencesDeRencontre = { intimider: 'sansIncidence' };
       Object.assign(vif(C), { movement: 0, skills: [{ id: 'commandement', advances: 60 }] });
       Object.assign(vif(R).characteristics, { 'capacite-de-combat': 80, force: 90 });
       tourDeLIA(C, 1);

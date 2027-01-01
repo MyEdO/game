@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { classerValeur, listerDocuments, posesDesObjets, scanDuCorpus } from '../../../scripts/docs/lib/structures-scan.mjs';
 import { CONCEPT_DE_LA_POSE, signature, type IdConceptPose } from '../../../scripts/docs/lib/structures-lexique.mjs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { annonceDEvenementSchema } from '../../../src/data/schemas/grammaire/evenementDeRound';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -49,13 +50,13 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire — paquets l
 
 describe('les concepts d’ENVELOPPE — paquets livrés', () => {
   // #2001
-  it('les porteurs bruts de texte des paquets livrés sont des proses sans concept concurrent', () => {
+  it('les porteurs bruts de texte des paquets livrés, annonces de Round (`annonceDEvenementSchema`) exceptées, sont des proses sans concept concurrent', () => {
     const champsDeReference = new Set(scan.champsDeReference);
     const porteurs: { site: string; declare: string; objet: Record<string, unknown> }[] = [];
     const marche = (v: unknown, dataset: string, champ: string, site: string): void => {
       if (Array.isArray(v)) { v.forEach((e, i) => marche(e, dataset, champ, `${site}[${i}]`)); return; }
       if (!estObjet(v)) return;
-      if (Object.prototype.hasOwnProperty.call(v, 'texte') && !champsDeReference.has(champ)) porteurs.push({ site, declare: `${dataset} › ${champ}`, objet: v });
+      if (Object.prototype.hasOwnProperty.call(v, 'texte') && !champsDeReference.has(champ) && !annonceDEvenementSchema.safeParse(v).success) porteurs.push({ site, declare: `${dataset} › ${champ}`, objet: v });
       for (const [k, e] of Object.entries(v)) marche(e, dataset, k, `${site}.${k}`);
     };
     for (const d of listerDocuments(ROOT, PAQUETS).filter((x) => PAQUETS.includes(x.chemin))) marche(JSON.parse(readFileSync(join(ROOT, d.chemin), 'utf8')), d.nom, '', d.chemin);
@@ -63,7 +64,7 @@ describe('les concepts d’ENVELOPPE — paquets livrés', () => {
     expect(porteurs.length, 'aucun porteur brut de texte : la sonde ne mesurerait rien.').toBeGreaterThan(0);
     for (const { site, declare, objet } of porteurs) {
       expect(typeof objet.texte, site).toBe('string');
-      expect(Object.keys(objet).filter((k) => !['texte', 'source', 'adapteDe', 'when'].includes(k)), site).toEqual([]);
+      expect(Object.keys(objet).filter((k) => !['texte', 'source', 'adapteDe', 'when', 'cas'].includes(k)), site).toEqual([]);
       expect(declares.has(declare), site).toBe(true);
       expect(classerValeur(signature(Object.keys(objet)), Object.keys(objet)), site).toBeNull();
     }

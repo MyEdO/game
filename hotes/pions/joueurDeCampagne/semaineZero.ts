@@ -3,13 +3,11 @@
 import { factionARouvrir } from '../../../src/hote/groupe';
 import type { LancementDePartie } from '../../../src/hote/joueurDeCampagne';
 import { momentsDeLaSemaine } from '../../../src/hote/momentsDeLaSemaine';
-import { choixGarde } from '../../../src/hote/stockageWeb';
 import { laisserLeCombat } from '../ecranDeCombat';
+import { semaineZeroDue, vecue } from '../guide';
 import { etat, etatDeDepart, remplacer, type Seance } from './seance';
 import { poserLeCoup } from './tour';
 
-/** La semaine 0 déjà vécue ou passée sur cette machine : une autre partie commence au choix du niveau, d'où elle se rejoue. */
-export const vecue = choixGarde('wfrp4.semaineZero', ['due', 'faite'], 'due');
 
 /** Ferme la partie de la séance et y ouvre `lancement` à neuf, ce qu'elle tenait du guide gardé. */
 function remettreANeuf(seance: Seance, lancement: LancementDePartie): void {
@@ -24,14 +22,15 @@ const laVraie = ({ depart, semaineZero }: Seance, niveau?: string): LancementDeP
   return { depart, graine, coeur, factions: [faction], niveau, pretes };
 };
 
-/** Le joueur a choisi la faction `faction` : sa semaine 0, ou, l'ayant déjà vécue, le choix de son niveau. */
-export function choisirLaFaction(seance: Seance, faction: string): void {
+/** Le joueur a choisi la faction `faction` : sa semaine 0, ou, l'ayant déjà vécue ou n'en voulant pas, le choix de son niveau. À la table d'une partie en ligne, dont l'hôte tient le
+ *  niveau, la semaine 0 finie rend la main par `aLaTable`. */
+export function choisirLaFaction(seance: Seance, faction: string, aLaTable?: () => void): void {
   const demande = factionARouvrir(etat(seance), faction);
   if (!demande) return;
   if ('refus' in demande) throw new Error(demande.refus);
   const { campagne, roster, fond } = seance;
-  seance.semaineZero = { campagne, roster, fond, faction, graine: demande.graine, coeur: seance.joueur.coeur(), pretes: undefined, enCours: null, issue: null };
-  if (vecue.lire() === 'faite') {
+  seance.semaineZero = { campagne, roster, fond, faction, graine: demande.graine, coeur: seance.joueur.coeur(), pretes: undefined, enCours: null, issue: null, aLaTable };
+  if (!semaineZeroDue()) {
     remettreANeuf(seance, laVraie(seance));
     seance.niveauTenu = seance.campagne.guide!.conseiller(null).niveau;
   } else vivreLaSemaineZero(seance);
@@ -57,8 +56,9 @@ export function finirLaSemaineZero(seance: Seance, passee = false): void {
     tenue.issue = { pris: momentsDeLaSemaine(etat(seance), seance.vecue).some((m) => m.genre === 'prise'), morts: tenue.pretes.filter((p) => !p.engagement).length };
   }
   tenue.enCours = null;
-  seance.niveauTenu = tenue.campagne.guide!.conseiller(tenue.issue).niveau;
   vecue.choisir('faite');
+  if (tenue.aLaTable) return queueMicrotask(tenue.aLaTable);
+  seance.niveauTenu = tenue.campagne.guide!.conseiller(tenue.issue).niveau;
 }
 
 /** Rend à la séance `seance` la vraie campagne, à neuf sous `lancement`, la semaine 0 quittée. */

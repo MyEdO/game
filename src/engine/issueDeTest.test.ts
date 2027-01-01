@@ -13,6 +13,10 @@ const cat = catalogueDuProcessus();
 const jet = (roll: number, target: number) => jetPose(evaluateTest(roll, cibleBrute({ roll, target }), undefined, undefined, cat));
 
 describe('issueDeTest', () => {
+  it('une réussite sur un double est Critique, un échec ou un autre dé non', () => {
+    expect([[33, 40], [66, 40], [32, 40]].map(([roll, valeur]) => issueDeTest(jet(roll, valeur), { requis: 0 }, cat).critique)).toEqual([true, undefined, undefined]);
+  });
+
   it('un 11 réussi au DR 0 sous un DR exigé de 1 échoue SANS Maladresse', () => {
     expect(issueDeTest(jet(11, 15), { requis: 1 }, cat)).toEqual({ reussi: false, sl: 0, maladresse: false, double: true });
   });

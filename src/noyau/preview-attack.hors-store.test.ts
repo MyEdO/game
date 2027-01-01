@@ -18,7 +18,8 @@ import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/ape
 import { defenseEnv } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
-import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
+import { bestRangedDefense } from '../engine/meilleureDefense';
+import { attackModifiers, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { volatileCharLines } from '../engine/characteristics';
@@ -424,7 +425,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
   it('MODS AU JET : la 2ᵉ frappe subit la somme ENTIÈRE des pénalités du jeteur (−40)', () => {
     // État Aveuglé ×2 (−20, `LDB 16`) + Maladresse du Round précédent (`LDB 14 l.26` ; −20 en fixture) : deux
     // modificateurs du JETEUR, hors table des Difficultés de Combat — rien à plafonner (l.48/93).
-    const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, nextActionPenalty: -20, weapons: [
+    const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, activeEffects: [{ label: 'Maladresse', testMod: -20, duration: { scale: 'tours', par: 'A', left: 1 } }] as never, weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never } as never);

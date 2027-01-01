@@ -4,7 +4,7 @@ import { editer, emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noy
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
 import type { PionDuPlacement } from '../../src/hote/editeur/placement';
 import type { DessinsDeLHote } from '../kit/elements';
-import { centre, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
+import { centre, pointer, poserLePointeurDeJsdom } from './surfaceDEdition.testkit';
 import { monterLaSceneDEdition } from './sceneDEdition';
 import { planDeLEditeur } from './surfaceDEdition';
 

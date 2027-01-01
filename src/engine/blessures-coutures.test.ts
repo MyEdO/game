@@ -32,7 +32,7 @@ const cat = catalogueDeTest({
   ],
   'talents.json': [
     ...porteurs['talents.json'],
-    { id: 'plus-cinq-endurance', type: 'talents', label: 'Plus cinq en Endurance', source, max: 1, test: null, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] },
+    { id: 'plus-cinq-endurance', type: 'talents', label: 'Plus cinq en Endurance', source, max: 1, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] },
   ],
   'traits.json': [
     ...porteurs['traits.json'],

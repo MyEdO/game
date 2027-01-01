@@ -15,7 +15,7 @@ import { coeurDuMonde } from '../../src/hote/bandesEnLigne';
 import { lireDictionnaire } from '../../src/lib/stockage';
 import { gestesDuClic } from './gestesDuClic';
 import { jouerLeGeste, salonDe } from './enLigne/salon';
-import { quitter } from './enLigne/monde';
+import { niveauDeLaTable, quitter } from './enLigne/monde';
 import { montrerLaTable, rendre } from './enLigne/rendu';
 
 /** La partie en ligne de la campagne `campagne`, sous `salle`, l'élément de la page qui la montre le temps de `vie` ; `duGroupe` y ouvre la
@@ -28,8 +28,8 @@ export function partieEnLigne({ vie: page, poser, ...accueil }: Accueil): void {
   const { afficher, brancher } = monterLaGestion(salle, dessinsDeLaPage(neutre.etat), AbortSignal.any([page, controle.signal]), poser);
   const cle = `wfrp4.en-ligne.${jeu.id}`;
   const etat: EtatDeLaLigne = {
-    ecran: 'salon', ouverture: null, table: null, avis: null, courante: neutre, desabonner: null, monde: null, sienne: null,
-    coeur: coeurDuMonde(neutre), bandes: new Map(), pretes: new Set(), tropGrosses: new Set(), enCite: false, ordonnee: 0, resolue: 0, enService: false,
+    ecran: 'salon', ouverture: null, table: null, avis: null, courante: neutre, desabonner: null, monde: null, sienne: null, semaineZero: null,
+    coeur: coeurDuMonde(neutre), niveau: niveauDeLaTable(campagne), bandes: new Map(), pretes: new Set(), tropGrosses: new Set(), enCite: false, ordonnee: 0, resolue: 0, enService: false,
     chez: null, bataille: null, reflet: null, attendusEncore: new Set(), mondeDeLaSemaine: null, gardiens: new Set(),
   };
   const ligne: PartieEnLigne = {
@@ -44,9 +44,9 @@ export function partieEnLigne({ vie: page, poser, ...accueil }: Accueil): void {
     const cible = e.target as Element;
     if (cible.closest('[data-geste="quitter"]')) return quitter(ligne);
     if (cible.closest('[data-geste="table"]')) return montrerLaTable(ligne);
-    const ecu = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"]');
+    const ecu = cible.closest<HTMLElement>('[data-regarde]');
     if (!ecu) return;
-    ligne.regardee = ecu.dataset.id;
+    ligne.regardee = ecu.dataset.regarde;
     rendre(ligne);
   });
   rendre(ligne);

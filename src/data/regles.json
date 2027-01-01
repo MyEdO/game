@@ -703,6 +703,33 @@
         "value": 10,
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "grappling",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "03b33e23113695f0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.223-229"
+        },
+        "rangees": []
+      }
     ]
   },
   {
@@ -1325,6 +1352,7 @@
       "parDRApresLePremier": 0,
       "maison": "L’Indice de la Peur d’Intimidation n’est pas chiffré (LDB 09 l.287) : 1, le plus bas que le livre pose (Sort Peur, Indice 1) ; la cible en sort par le Test étendu de Calme de LDB 21 l.25."
     },
+    "difficulteDeReprise": "complexe",
     "variants": [
       {
         "when": {
@@ -1382,6 +1410,97 @@
     "peurInfligee": {
       "jusquALaFinDuProchainTour": true,
       "maison": "La Peur de Dresser n’a pas d’Indice : la règle spécifique prime, elle dure jusqu’à la fin du prochain Tour du dresseur, sans Test étendu de Calme (M1, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576)."
+    }
+  },
+  {
+    "id": "ordre-de-lacher",
+    "type": "regles",
+    "label": "Ordonner de lâcher son arme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "26c5d464c3933995"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "ordre": {
+      "skill": {
+        "id": "intimidation"
+      },
+      "effet": "lacherLArme"
+    }
+  },
+  {
+    "id": "ordre-de-fuir",
+    "type": "regles",
+    "label": "Ordonner de partir",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-monde-est-une-scene",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "26c5d464c3933995"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "ordre": {
+      "skill": {
+        "id": "intimidation"
+      },
+      "effet": "fuir"
+    }
+  },
+  {
+    "id": "ordre-a-l-animal",
+    "type": "regles",
+    "label": "Ordonner à l’animal de fuir",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dressage-int-avancee-groupee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "63e4d0ab9a3bc442"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.207-209"
+    },
+    "ordre": {
+      "skill": {
+        "id": "dressage"
+      },
+      "aUnAnimal": true,
+      "effet": "fuir"
     }
   },
   {
@@ -1598,6 +1717,78 @@
         }
       }
     ]
+  },
+  {
+    "id": "camper",
+    "type": "regles",
+    "label": "Camper",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survie-en-exterieur-int-de-base",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "811d642717944332"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 131,
+      "note": "LDB 09 l.552"
+    },
+    "camp": {
+      "difficulties": {
+        "difficile": "intermediaire",
+        "extreme": "difficile"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "030",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "camping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "00c3329f0d2f578e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.31"
+        },
+        "camp": {
+          "difficulties": {
+            "clement": "intermediaire",
+            "difficile": "difficile",
+            "extreme": "tresDifficile"
+          },
+          "materielCompense": {
+            "aLaReussite": 0,
+            "parDR": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le livre 5e donne deux bornes à la Difficulté du camp et de la cueillette : +0 DR par beau temps sur une route fréquentée, −3 DR dans un marais après une crue (CRB 030 l.25, l.31). La rudesse du temps choisit : +0 DR par temps clément, −2 DR par temps difficile, −3 DR par temps extrême. Un campeur a son matériel sous une tente ou avec un sac de couchage ; chaque DR après le premier en compense un qui n’a rien, dans l’ordre du groupe. Le camp mieux caché n’a pas d’effet. La recrue d’une compagnie que mène l’ordinateur apporte son sac de couchage, et cette compagnie cueille chaque nuit avant d’entamer ses sacs ; au camp du groupe, seul qui n’a pas de vivres cueille."
   },
   {
     "id": "faim-et-soif",
@@ -1937,7 +2128,33 @@
       "book": "livre-de-base",
       "page": 160,
       "note": "LDB 14 « Maladresses » — Tableau des Oups ! (41-60)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fumbles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "ddeca496dc8910eb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 165,
+          "note": "CRB 036 l.76-92"
+        }
+      }
+    ]
   },
   {
     "id": "portee-d-une-arme",
@@ -3710,7 +3927,86 @@
         },
         "test": "s-accrocher"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "desarconnement": {
+          "metres": 2,
+          "auDelaDe": "grande",
+          "metresParCran": 1,
+          "causes": [
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "inconscient"
+              }
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "a-terre"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "inconscient"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "a-terre"
+              }
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "surpris"
+              },
+              "test": "cavalier-surpris"
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "sonne"
+              },
+              "test": "cavalier-sonne"
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "surpris"
+              },
+              "test": "monture-surprise",
+              "montureAuTrait": {
+                "id": "nerveux"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "empetre"
+              },
+              "test": "monture-empetree",
+              "montureAuTrait": {
+                "id": "nerveux"
+              },
+              "saufPartage": true
+            }
+          ],
+          "accroche": {
+            "etat": {
+              "id": "empetre"
+            },
+            "test": "s-accrocher"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "traine-au-sol",
@@ -5872,7 +6168,7 @@
   {
     "id": "remedes-du-commerce",
     "type": "regles",
-    "label": "Remèdes du commerce",
+    "label": "Remèdes",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "039",
@@ -5892,35 +6188,106 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 182,
-      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17"
+      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17 ; CRB 031 l.24-64"
     },
     "groupesDeSymptomes": [
       {
         "id": "groupe-1",
-        "price": {
-          "gold": 0,
-          "silver": 2,
-          "brass": 0
-        },
-        "difficulty": "accessible"
+        "symptomes": [
+          "malaise",
+          "nausee",
+          "demangeaisons",
+          "blesse"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "accessible",
+            "price": {
+              "gold": 0,
+              "silver": 2,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "accessible"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "accessible",
+            "price": {
+              "gold": 0,
+              "silver": 5,
+              "brass": 0
+            }
+          }
+        ]
       },
       {
         "id": "groupe-2",
-        "price": {
-          "gold": 0,
-          "silver": 3,
-          "brass": 0
-        },
-        "difficulty": "complexe"
+        "symptomes": [
+          "touxEternuements",
+          "fievre",
+          "intoxication"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "complexe",
+            "price": {
+              "gold": 0,
+              "silver": 3,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "complexe"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "intermediaire",
+            "price": {
+              "gold": 0,
+              "silver": 10,
+              "brass": 0
+            }
+          }
+        ]
       },
       {
         "id": "groupe-3",
-        "price": {
-          "gold": 0,
-          "silver": 4,
-          "brass": 0
-        },
-        "difficulty": "difficile"
+        "symptomes": [
+          "toxine",
+          "bubons",
+          "convulsions",
+          "gangrene"
+        ],
+        "objets": [
+          {
+            "id": "remede",
+            "difficulty": "difficile",
+            "price": {
+              "gold": 0,
+              "silver": 4,
+              "brass": 0
+            }
+          },
+          {
+            "id": "herbes-a-remede",
+            "difficulty": "difficile"
+          },
+          {
+            "id": "ingredients-de-remede",
+            "difficulty": "complexe",
+            "price": {
+              "gold": 1,
+              "silver": 0,
+              "brass": 0
+            }
+          }
+        ]
       }
     ]
   },
@@ -6411,7 +6778,16 @@
           },
           "plafond": 3,
           "plusDurJusqua": 3,
-          "plusFacileDes": 5
+          "plusFacileDes": 5,
+          "rattrapage": {
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "maison": "Le livre laisse à quelqu’un une chance de rattraper le sauteur sur un échec marginal, sans dire comment : un Test d’Athlétisme Intermédiaire d’un allié à portée de bras (CRB 032 l.21)."
+          }
         }
       }
     ]
@@ -6423,7 +6799,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 165,
-      "note": "LDB 15 l.53-57 ; CRB 032 l.13-17"
+      "note": "LDB 15 l.53-57"
     },
     "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour.",
     "descRef": {
@@ -6447,7 +6823,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 165,
-          "note": "LDB 15 l.55 ; CRB 032 l.13"
+          "note": "LDB 15 l.55"
         },
         "test": {
           "skill": {
@@ -6460,7 +6836,257 @@
     "lachePrise": [
       "a-terre",
       "inconscient"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "climbing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7069ec3695700635"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.13-17"
+        },
+        "tests": [
+          {
+            "id": "echelle",
+            "label": "Grimper plus vite à une échelle",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.13"
+            },
+            "test": {
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "accessible"
+            }
+          }
+        ]
+      }
     ]
+  },
+  {
+    "id": "nage",
+    "type": "regles",
+    "label": "Nage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "natation-f-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8956688ecc2b6d09"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 126,
+      "note": "LDB 09 l.370-374"
+    },
+    "nage": {
+      "skill": {
+        "id": "natation"
+      },
+      "remplace": [
+        "athletisme"
+      ],
+      "coutDuPas": 2
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swimming",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "32af6cff65a9fda0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 157,
+          "note": "CRB 032 l.45-49"
+        },
+        "nage": {
+          "skill": {
+            "id": "natation"
+          },
+          "remplace": [
+            "athletisme",
+            "esquive"
+          ],
+          "coutDuPas": 2,
+          "sauvetage": {
+            "calme": {
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "maison": "Le livre demande un Test de Calme à la victime sans en donner la Difficulté : Intermédiaire (CRB 032 l.49)."
+            },
+            "sauver": {
+              "test": {
+                "skill": {
+                  "id": "natation"
+                },
+                "difficulty": "complexe"
+              }
+            },
+            "resister": {
+              "test": {
+                "characteristic": "force",
+                "difficulty": "intermediaire"
+              },
+              "maison": "Le livre oppose le sauvetage à la Force de la victime sans en donner la Difficulté : Intermédiaire (CRB 032 l.49)."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "courant-des-rivieres",
+    "type": "regles",
+    "label": "Courant des rivières",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "temps-de-voyage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9f0e595e92f0c265"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 262,
+      "note": "LDB 51 l.197"
+    },
+    "courant": {
+      "aval": 30,
+      "amont": 30,
+      "maison": "Le livre dit « jusqu’à 30 % », si l’on juge que c’est approprié (LDB 51 l.197) : le jeu prend tout le taux sur une rivière, et rien sur une eau sans courant."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "travel-times",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "adcff9e248bdc903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 269,
+          "note": "CRB 076 l.175 ; CRB 032 l.69"
+        },
+        "courant": {
+          "aval": 35,
+          "amont": 50,
+          "surcharge": {
+            "parPalier": 10,
+            "plafond": 50
+          },
+          "maison": "Le livre donne à la barge 40 milles par jour vers l’aval et 15 au plus vers l’amont (CRB 076 l.175), et à la barque « as much as half » en moins, vers l’amont ou surchargée, ou en plus (CRB 032 l.69) : ces taux mènent la barge, 48 km par jour en eau morte, à 65 et 24 km. La surcharge prend 10 % par palier, 50 % au plus ; vers l’amont, seule compte la plus grande des deux pertes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "forcer-la-rame",
+    "type": "regles",
+    "label": "Forcer la rame",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "row",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a1e94dbf68a46314"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.69"
+    },
+    "tests": [
+      {
+        "id": "forcer",
+        "label": "Forcer la rame",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 158,
+          "note": "CRB 032 l.69"
+        },
+        "test": {
+          "skill": {
+            "id": "ramer"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "mouvementForce": {
+      "reussite": 1,
+      "stupefiante": 2,
+      "etat": {
+        "id": "extenue"
+      }
+    }
   },
   {
     "id": "chute",
@@ -8974,6 +9600,195 @@
       "page": 157,
       "note": "LDB 13 l.67-71 « Surprise »"
     }
+  },
+  {
+    "id": "se-cacher",
+    "type": "regles",
+    "label": "Se cacher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surprise",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9d1252115d0d2726"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.53, l.57"
+    },
+    "maison": "Le livre laisse au MJ quand se cacher en plein combat : là où nul adversaire ne vous voit, sans être Engagé, au prix de l’Action. Un allié Engagé fait la distraction. Une attaque ou un bruit fort trahit la cachette ; l’adversaire qui l’a sous les yeux au début de son Tour la perce par un Test de Perception Accessible.",
+    "geste": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "engaged"
+            }
+          },
+          {
+            "kind": "hiddenFromFoes"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "tapi"
+            }
+          }
+        ]
+      },
+      "flow": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "engaged",
+              "allie": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantReverseToken",
+                    "sens": "avantage",
+                    "skill": {
+                      "id": "discretion"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": {
+                  "id": "perception"
+                },
+                "face": "adversaires"
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "tapi",
+                    "finDeRencontre": true,
+                    "passive": [
+                      {
+                        "op": "inapercu",
+                        "forme": "tapi",
+                        "reperage": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "accessible"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "tapi",
+                    "effects": [
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onBruit",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sneaking-around",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "2dae8899cce30768"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 134,
+          "note": "CRB 027 l.31, l.33"
+        }
+      }
+    ]
   },
   {
     "id": "combiner-les-difficultes",
@@ -14865,7 +15680,7 @@
       "page": 173,
       "note": "LDB 18 l.46"
     },
-    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines enrôle ou renvoie, selon sa conduite ; celle qui vend les siens ne demande pas rançon, et les vend au bout du même temps au prix de leur rançon : le personnage d’un joueur sert alors un maître jusqu’à avoir rendu ce prix, tout autre quitte le jeu (Lustria 39 l.49). Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
+    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq par défaut, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines par défaut enrôle, renvoie ou finit la captivité par l’une de ses Activités, selon sa conduite ; celle qui vend les siens ne demande pas rançon, et les vend au bout du même temps au prix de leur rançon : le personnage d’un joueur sert alors un maître jusqu’à avoir rendu ce prix, tout autre quitte le jeu (Lustria 39 l.49). Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
     "tests": [
       {
         "id": "enroler",

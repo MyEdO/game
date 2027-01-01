@@ -3,17 +3,11 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { encDeLObjet } from '../qualities/dispatch';
+import { containerFillEnc } from './contenants';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import { objetsDeLInventaire, equipConflicts } from './armesDuPorteur';
 import { trappingDuCatalogue } from './naissance';
 import { auPort, estPorte } from './gabarit';
-
-/** Remplissage actuel d'un contenant (LDB 64) : somme de l'Enc des objets rangés DEDANS (`inside === containerUid`). PUR. */
-export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return (c.items ?? [])
-    .filter((i) => i.inside === containerUid)
-    .reduce((s, i) => s + encDeLObjet(i, cat), 0);
-}
 
 /** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
  *  `it` n'est ni le contenant lui-même ni un contenant (pas d'imbrication) ; le Contenu restant suffit. PUR. */
@@ -49,13 +43,13 @@ export function inventaireApres(
 /** Rangement PAR DÉFAUT d'un objet nouvellement acquis (#204, retour playtest) : uid du contenant avec le
  *  PLUS de place LIBRE (capacité − `containerFillEnc`) parmi ceux où `canStow(c, it, uid)` l'autorise —
  *  `canStow` écarte déjà l'auto-rangement/l'imbrication, donc un objet qui EST lui-même un contenant ne
- *  reçoit jamais de cible. `null` = aucun contenant compatible → `it` reste porté/en vrac. Départage
+ *  reçoit jamais de cible. Un contenant qui prend une main (`mains`) n'en est jamais un : le joueur seul le garnit. `null` = aucun contenant compatible → `it` reste porté/en vrac. Départage
  *  déterministe : premier contenant rencontré (ordre de `c.items`) à égalité de place libre. PUR. */
 export function defaultContainerFor(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): string | null {
   let best: string | null = null;
   let bestFree = -Infinity;
   for (const cand of c.items ?? []) {
-    if (!cand.container) continue;
+    if (!cand.container || cand.container.mains) continue;
     if (!canStow(c, it, cand.uid, cat)) continue;
     const free = cand.container.capacity - containerFillEnc(c, cand.uid, cat);
     if (free > bestFree) { bestFree = free; best = cand.uid; }

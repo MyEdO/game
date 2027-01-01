@@ -5,6 +5,7 @@
  */
 import type { Jeu } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
+import type { ChampTransitoire } from './stateFields';
 
 /** Le `get` d'un flux du noyau : l'état, les verbes et la machinerie (`JeuDuNoyau`). Un hôte lit `Get<Jeu>`. */
 export type Get<E = JeuDuNoyau> = () => E;
@@ -20,6 +21,9 @@ export type PatchDeFlux<E = Jeu> = Partial<Omit<E, CleReservee>> & { [K in CleRe
 /** Un patch ou un updater qui écrit une clé hors de `K` devient `never`, littéral ou non : le compilateur
  *  refuse alors l'appel (#2817 D5). */
 type DansLEtat<P, K> = [Exclude<keyof P, K>] extends [never] ? unknown : never;
-export type Set<E = Jeu> = <P extends PatchDeFlux<E>>(partial: (P | ((s: E) => P)) & NoInfer<DansLEtat<P, keyof PatchDeFlux<E>>>) => void;
+/** Un patch qui vide à la main un champ transitoire (`null`, `false`, liste vide, sous condition ou non) devient `never` : il se ferme par `refermer`
+ *  (`stateFields.ts`). MyEdO/game#6815 */
+type SansVidageALaMain<P> = true extends { [K in keyof P & ChampTransitoire]: [P[K]] extends [null | undefined | false | readonly never[]] ? true : false }[keyof P & ChampTransitoire] ? never : unknown;
+export type Set<E = Jeu> = <P extends PatchDeFlux<E>>(partial: (P | ((s: E) => P)) & NoInfer<DansLEtat<P, keyof PatchDeFlux<E>> & SansVidageALaMain<P>>) => void;
 /** Le `set` d'un écrivain d'une clé réservée : `Set`, plus les clés `CleReservee`. */
 export type SetDesClesReservees<E = Jeu> = <P extends Partial<E>>(partial: (P | ((s: E) => P)) & NoInfer<DansLEtat<P, keyof E>>) => void;

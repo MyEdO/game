@@ -31,9 +31,12 @@ export const arrondi = (m: number) => Math.round(m * 100) / 100;
 const surLArete = (patch: PatchDArete | null, brouillon?: BrouillonDArete | null): GesteDEdition =>
   ({ geste: 'arete', ...(patch ? { patch } : {}), ...(brouillon !== undefined ? { brouillon } : {}) });
 
+/** Les crans de la solidité d'un verrou, et leur plancher (`verrouSchema`). */
+const CRANS_DE_SOLIDITE = [{ champ: 'BE', pas: -1, min: 0 }, { champ: 'BE', pas: 1, min: 0 }, { champ: 'B', pas: -1, min: 1 }, { champ: 'B', pas: 1, min: 1 }] as const;
+
 /** Les verrous `verrous` de la porte sélectionnée : de chacun, son genre, sa qualité hors d'une corde, d'une serrure sa clé
- *  parmi les objets du projet et si elle est magique, le retirer ; en ajouter un, une serrure de porte classique. */
-function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (Choix | Bouton)[] {
+ *  parmi les objets du projet et si elle est magique, sa solidité, le retirer ; en ajouter un, une serrure de porte classique. */
+function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (Choix | Ligne | Bouton)[] {
   const ecrire = (suite: readonly Verrou[]) => surLArete({ verrous: suite.length ? [...suite] : null, ...(suite.length ? { closed: true } : {}) });
   const { genre: genres, qualite: qualites } = verrouSchema.shape;
   const objets = objetsInstanciablesDuProjet(projetEdite(s).narratif, s.catalogue);
@@ -41,11 +44,11 @@ function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (
     ...verrous.flatMap((v, rang) => {
       const id = `arete/verrou/${rang}`;
       const avec = (suite: Verrou) => ecrire(verrous.map((x, i) => (i === rang ? suite : x)));
-      const { qualite = 'classique', cle, genre: _genre, ...reste } = v;
+      const { qualite = 'classique', crochetage, cle, genre: _genre, ...reste } = v;
       return [
         choix(`${id}/genre`, t('ecran.editeur.inspecteur.verrou', { n: rang + 1 }), [
           ...genres.options.map((g) => boutonDEdition(`${id}/genre/${g}`, libelleDeValeur(genres, g),
-            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
+            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite, ...(crochetage ? { crochetage } : {}) }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
           boutonDEdition(`${id}/magique`, t('ecran.editeur.inspecteur.verrou.magique'), avec(v.magique ? sansMagie(v) : { ...v, magique: true }), !!v.magique),
           boutonDEdition(`${id}/retirer`, t('ecran.editeur.inspecteur.verrou.retirer'), ecrire(verrous.filter((_, i) => i !== rang))),
         ]),
@@ -55,12 +58,21 @@ function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (
           boutonDEdition(`${id}/cle/aucune`, t('ecran.editeur.inspecteur.verrou.cle.aucune'), avec(sansCle(v)), !cle),
           ...objets.map((o) => boutonDEdition(`${id}/cle/${o.id}`, o.label, avec({ ...v, cle: { id: o.id } }), cle?.id === o.id)),
         ], 'liste')] : []),
+        ligne(`${id}/solidite`, v.solidite ? t('ecran.editeur.inspecteur.verrou.solidite', v.solidite) : t('ecran.editeur.inspecteur.verrou.solidite.structure')),
+        ...(v.solidite
+          ? [...CRANS_DE_SOLIDITE.map(({ champ, pas, min }) => {
+            const vise = v.solidite![champ] + pas;
+            return boutonDEdition(`${id}/solidite/${champ}/${pas > 0 ? 'plus' : 'moins'}`, t(`ecran.editeur.inspecteur.verrou.solidite.${champ}`, { pas: pas > 0 ? '+1' : '−1' }),
+              avec({ ...v, solidite: { ...v.solidite!, [champ]: Math.max(min, vise) } }), false, vise < min ? t('ecran.editeur.inspecteur.auPlancher') : null);
+          }), boutonDEdition(`${id}/solidite/aucune`, t('ecran.editeur.inspecteur.aucune'), avec(sansSolidite(v)))]
+          : [boutonDEdition(`${id}/solidite/dire`, t('ecran.editeur.inspecteur.verrou.solidite.dire'), avec({ ...v, solidite: { BE: 2, B: 8 } }))]),
       ];
     }),
     ...(verrous.length < VERROUS_AU_PLUS ? [boutonDEdition('arete/verrou/ajouter', t('ecran.editeur.inspecteur.verrou.ajouter'), ecrire([...verrous, { genre: 'serrure', qualite: 'classique' }]))] : []),
   ];
 }
 const sansCle = ({ cle: _cle, ...reste }: Verrou): Verrou => reste;
+const sansSolidite = ({ solidite: _solidite, ...reste }: Verrou): Verrou => reste;
 const sansMagie = ({ magique: _magique, ...reste }: Verrou): Verrou => reste;
 
 /** Les Blessures que la Structure de `seg` a perdues, jusqu'à toutes celles de sa fiche ; vide sans Structure. AA 77 l.38-41 */

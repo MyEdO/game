@@ -23,7 +23,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
+import {
+  type Combatant,
+  type EffectSource,
+} from '../engine/types';
+import type { RaisonDuRetrait } from '../engine/raisonsDePresence';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';

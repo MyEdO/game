@@ -16,7 +16,7 @@ const BANDE = [
   ...['s1', 's2', 's3', 's4', 's5'].map((id, i) => homme(id, 'Skaven', [i ? 10 : 4, 10])), ...['r1', 'r2'].map((id) => homme(id, 'Rat géant')),
 ];
 const VUE: VueDeLaCompagnie = {
-  nom: 'Le clan', membres: BANDE, choisi: 'chef', troupe: null, renvoyer: false, route: false, faits: [], bourse: { argent: { gold: 1, silver: 0, brass: 0 }, precision: null },
+  nom: 'Le clan', membres: BANDE, choisi: 'chef', troupe: null, renvoyer: false, route: false, faits: [], bourse: { argent: { gold: 1, silver: 0, brass: 0 } },
   commun: { scores: [], porte: [], sac: [], distingue: [] }, outils: [], gestes: [], suite: null, refus: null,
 };
 const lire = (v: Partial<VueDeLaCompagnie>): HTMLElement => Object.assign(document.createElement('div'), { innerHTML: compagnieDeScene({ ...VUE, ...v }, DESSINS) });
@@ -49,12 +49,12 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     expect([rang.textContent, rang.dataset.bulle]).toEqual(['Chef', 'Il mène la bande.']);
   });
 
-  it('l’Encombrement de chacun sous ses Blessures : rouge et ce qu’il coûte quand il déborde, en bulle sinon ; une troupe additionne et compte qui porte trop', () => {
+  it('l’Encombrement de chacun sous ses Blessures : rouge quand il déborde, ce qu’il coûte en bulle, écrit au panneau de qui est choisi ; une troupe additionne et compte qui porte trop', () => {
     const lourd: MarcheurEnScene['charge'] = { porte: 14, limite: 9, cout: '−1 en Mouvement', bulle: '−1 en Mouvement', immobile: false };
     const membres = BANDE.map((m) => (['chef', 's2', 's4'].includes(m.id) ? { ...m, charge: lourd } : m));
     const lus = (page: ParentNode, ou: string) => [...page.querySelectorAll<HTMLElement>(`${ou} .gs-mesure`)].map((e) => [e.querySelector('em')!.textContent, e.classList.contains('passee'), e.querySelector('small')?.textContent ?? null, e.dataset.bulle ?? null]);
     const page = lire({ membres });
-    expect(lus(page, '.gs-rang')).toEqual([['14 / 9', true, '−1 en Mouvement', '−1 en Mouvement'], ['3 / 9', false, null, LEGER.bulle]]);
+    expect(lus(page, '.gs-rang')).toEqual([['14 / 9', true, null, '−1 en Mouvement'], ['3 / 9', false, null, LEGER.bulle]]);
     expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux portent trop', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
     expect(lus(page, '.gs-panneau'), 'et au panneau de qui est choisi').toEqual([['14 / 9', true, '−1 en Mouvement', '−1 en Mouvement']]);
     const troupe = lire({ membres, troupe: 'Skaven' });

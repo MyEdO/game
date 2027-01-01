@@ -2,7 +2,7 @@
  * GARDE ABSOLUE (#1869) — tout dialogue d'une scène a un OUVREUR dans cette scène.
  *
  * Un dialogue s'ouvre par la capacité « parler » d'une entité (`dialogueId`, `noyau/interactionsDExploration.ts`) ou par un
- * effet dont le handler déclare `ouvreDialogue` (`effets/`) ; le runtime le cherche dans la
+ * effet dont le handler déclare `ouvreDialogues` (`effets/`) ; le runtime le cherche dans la
  * scène COURANTE. Un dialogue qu'aucun ouvreur ne cite est injouable : `validateScene` en avertit
  * l'éditeur, et aucun contenu n'en porte (chaque projet le prouve sur ses paquets dans sa suite).
  *
@@ -53,5 +53,11 @@ describe('#1869 — un dialogue sans ouvreur est injouable', () => {
     const accueil = { id: 'a', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'suite', label: 'Suite', flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id: 'd' } }]) }] }] };
     const entities: Scene['entities'] = [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, dialogueId: { id: 'a' } }];
     expect(jamaisOuverts(validateScene(projet({ entities, dialogues: [accueil, dialogue('d')] })))).toEqual([]);
+  });
+
+  it('une poursuite ouvre les deux dialogues de son issue', () => {
+    const accueil = { id: 'a', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'courir', label: 'Courir', flow: flowFromEffects([{ type: 'startPursuit', partyRole: 'pursuing', distance: 2, skill: { id: 'athletisme' }, foes: [{ id: 'humain' }], recit: { rejoints: { id: 'd' }, semes: { id: 'e' } } }]) }] }] };
+    const entities: Scene['entities'] = [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, dialogueId: { id: 'a' } }];
+    expect(jamaisOuverts(validateScene(projet({ entities, dialogues: [accueil, dialogue('d'), dialogue('e'), dialogue('f')] })))).toEqual(['jouet › f']);
   });
 });

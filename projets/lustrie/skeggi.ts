@@ -110,7 +110,7 @@ const PROFILS_DES_EQUIPAGES: Profils = {
 /** L'armée de Luthor Harkon, deux Chevaliers mort-vivants et douze squelettes à bord du premier navire de sa flotte (Lustria 29 l.19-21) : elle garde le quai jusqu'à ce que sa politique la mène à une cité
  *  (Lustria 29 l.33-37), attaque jusqu'à trois hommes contre deux, et n'emporte ni vivres ni Bandages. Valeur d'adaptation MyEdO/game#8124 */
 const PROFILS_DE_HARKON: Profils = {
-  'armee-de-harkon': { ...profil({ defendre: 1 }, [...creatures(2, 'chevalier-mort-vivant-revenant'), ...creatures(12, 'squelette')], [], [], { portee: 500, jours: 8, rapportMin: 2 / 3 }), vehicules: ['knarr'] },
+  'armee-de-harkon': { ...profil({ defendre: 1 }, [...creatures(1, 'chevalier-mort-vivant-revenant'), ...creatures(13, 'squelette')], [], [], { portee: 500, jours: 8, rapportMin: 2 / 3 }), vehicules: ['knarr'] },
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six

@@ -1,0 +1,16 @@
+/* Le choix pas à pas de l'ancien kit, et le champ sur son bois. */
+.fond.bois .champ>.rubrique{color:var(--creme-2)}
+.fond.bois .champ>input,.fond.bois .champ>textarea{color:var(--ivoire);caret-color:var(--ivoire);background:var(--lit);box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
+.fond.bois .champ>input::placeholder,.fond.bois .champ>textarea::placeholder{color:var(--eteint)}
+.fond.bois .champ>.valeur-saisie{color:var(--ivoire)}
+.fond.bois .curseur-texte{background:var(--ivoire)}
+.fond.bois .case-a-cocher{color:var(--creme-3)}
+.fond.bois .case-a-cocher>input:not(:checked)+.trou{background:#150c07;box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
+/* le choix pas à pas (`pasAPas`) : la valeur tenue entre deux flèches, dont la prise déborde le dessin */
+.pas-a-pas.choix{display:inline-flex;align-items:center;gap:6px;padding:2px 5px 3px;border-radius:3px;box-shadow:0 0 0 1px var(--trait-encre);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 60%,#9a7830)}
+.pas-a-pas.choix .pas{position:relative;display:flex;margin:0;padding:0;border:0;background:none}
+.pas-a-pas.choix .pas:disabled{cursor:default}
+.pas-a-pas.choix:has(.pas:enabled) .pas:disabled{opacity:.35}
+.pas-a-pas.choix b{font-weight:400;font-size:13px;color:#2a1a08;white-space:nowrap;min-width:92px;text-align:center}
+.pas-a-pas.choix svg{stroke:#2a1a08}
+.pas-a-pas.choix .pas::after{content:"";position:absolute;inset:-9px -6px}
