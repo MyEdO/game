@@ -196,6 +196,9 @@ describe('la fenêtre où un dé se joue', () => {
   it.each([['une frappe', { id: 'jet' }, [ligne('cible', 'Cible : Ratichon')], true], ['une Défense', { id: 'defense/jet' }, [ligne('cible', 'Cible : Anna')], false], ['un Test de Résistance', { id: 'jet' }, [], false]])('%s : le jet se dit celui d’un coup porté, ou non', (_quoi, leJet, lignesDuCoup, auCoup) => {
     auDe(leJet, { 'fenetre.corps': [jet(leJet), ...lignesDuCoup] });
     expect(document.querySelector('.gs-jet')!.classList.contains('au-coup')).toBe(auCoup);
+    const oppose = { ...leJet, chances: { pourcent: 39, dit: '', oppose: 'connu' as const } };
+    auDe(oppose, { 'fenetre.corps': [jet(oppose), jet({ id: 'defense', qui: 'Ratichon', chances: undefined }), ...lignesDuCoup] });
+    expect(document.querySelector('.gs-duel')!.classList.contains('au-coup'), 'en face-à-face aussi').toBe(auCoup);
   });
   it('plusieurs au même Test : l’origine et les issues une fois, une ligne chacun avec sa Chance, un seul geste pour tous les dés', () => {
     const rangees = [jet({ id: 'jets/0/0', reserves: [] }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', reserves: [{ id: 'chance', libelle: 'Chance', valeur: '2' }] as never })];

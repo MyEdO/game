@@ -237,7 +237,7 @@ export {
   type VerdictDuJet,
 } from '../engine/tests';
 export { chancesDuJet } from './soldeDuJet';
-export { chancesEnVue, emporterSous, reglageAChances, type ChancesEnVue } from './chancesEnVue';
+export { chancesDuCoupVise, chancesEnVue, chancesSous, pourcentDit, reglageAChances, type ChancesDuJet, type ChancesEnVue } from './chancesEnVue';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';

@@ -47,7 +47,7 @@ import {
   humanizeRefus,
   relanceGratuiteDeLaFenetre,
   chancesEnVue,
-  emporterSous,
+  chancesSous,
   reglageAChances,
   VERBE_DE_REGLAGE,
 } from '../../noyau/index';
@@ -133,14 +133,14 @@ export const visage = (etat: Jeu, id: string): Portrait[] =>
   porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
 
 /** Le choix `e` qui règle un coup ou sa défense : chaque valeur chiffrée dit ses chances de l'emporter quand le jeu les dit, celles de son propre
- *  jet sinon (`emporterSous`). */
+ *  jet sinon (`chancesSous`). */
 function valeursAuxChances<E extends Element>(etat: Jeu, e: E): E {
   if ((e.type !== 'choix' && e.type !== 'liste') || !etat.scene) return e;
   const reglageDu = (b: Bouton): readonly unknown[] => ('args' in b.jeu && b.jeu.type === VERBE_DE_REGLAGE && reglageAChances(b.jeu.args[1]) ? b.jeu.args : []);
-  if (!e.valeurs.some((b) => b.detail && reglageDu(b).length) || chancesEnVue(etat)?.jet?.emporter == null) return e;
+  if (!e.valeurs.some((b) => b.detail && reglageDu(b).length) || !chancesEnVue(etat)?.jet) return e;
   return { ...e, valeurs: e.valeurs.map((b) => {
     const [, reglage, valeur] = b.detail ? reglageDu(b) : [];
-    const chances = reglageAChances(reglage) ? emporterSous(etat, reglage, valeur as string | null) : null;
+    const chances = reglageAChances(reglage) ? chancesSous(etat, reglage, valeur as string | null) : null;
     return chances === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances }) };
   }) };
 }

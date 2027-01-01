@@ -641,6 +641,10 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 export const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], spell: SpellData, composant: boolean, cat: Catalogue) =>
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
+/** L'élan que sa Charge donne à `chargeur`, `adv` = l'Avantage de sa course : celui de ses Traits, à défaut sa course, hors Avantage de groupe.
+ *  LDB 15 l.37 ; LDB 85 l.83 ; AA 84 l.89 */
+export const elanDeLaCharge = (chargeur: Combatant, adv: number, cat: Catalogue): number => avantageDeCharge(chargeur.traits, cat) || (groupAdvantage(cat) ? 0 : adv);
+
 /** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
  *  premier Test de Corps à corps (`elanDeCharge`, AA 84 l.89) et que remplace celui de ses Traits (`avantageDeCharge`) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
@@ -648,7 +652,7 @@ export const regimeDuSort = (caster: Combatant, contrecoups: readonly Contrecoup
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
   const enGroupe = groupAdvantage(get().catalogue);
   const duTrait = avantageDeCharge(chargeur.traits, get().catalogue);
-  const elan = duTrait || (enGroupe ? 0 : adv);
+  const elan = elanDeLaCharge(chargeur, adv, get().catalogue);
   const gain = elan ? campGain(get, chargeur, elan, 'charge') : null;
   if (enGroupe && adv) chargeur.elanDeCharge = true;
   if (adv || duTrait) {

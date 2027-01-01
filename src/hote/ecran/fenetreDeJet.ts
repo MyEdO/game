@@ -37,11 +37,13 @@ import {
   offresDuLot,
   chancesDeLaLigne,
   chancesEnVue,
+  pourcentDit,
   poursuiteEnVue,
 } from '../../noyau/index';
 import type {
   BatailleEnVue,
   Catalogue,
+  ChancesDuJet,
   CourseEnPoints,
   EffetDeScene,
   FenetreDAttaque,
@@ -254,11 +256,16 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
 function chancesDites(etat: Jeu & { readonly catalogue?: Catalogue }, l: Extract<LigneDeJet, { genre: 'test' }>, cat: Catalogue): NonNullable<Jet['chances']> | null {
   const deLaLigne = chancesDeLaLigne(l, cat);
   if (deLaLigne === null) return null;
-  const { siennes = deLaLigne, emporter = null, oppose = false } = chancesEnVue(etat, l.qui ?? undefined)?.jet ?? {};
-  const inversees = l.sources?.some((x) => x.sens === 'avantage');
-  if (emporter !== null) return { pourcent: emporter, dit: t(inversees ? 'ecran.jet.chances.emporter.avantage' : 'ecran.jet.chances.emporter', { chances: emporter }), oppose: 'connu' };
-  if (oppose) return { pourcent: siennes, dit: t('ecran.jet.chances.inconnues', { chances: siennes }), oppose: 'inconnu' };
-  return { pourcent: siennes, dit: t(inversees ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances: siennes }) };
+  return chancesEnMots(chancesEnVue(etat, l.qui ?? undefined)?.jet ?? { siennes: deLaLigne, emporter: null, oppose: false }, !!l.sources?.some((x) => x.sens === 'avantage'));
+}
+
+/** Les chances `c` d'un jet, en pour cent et en phrase : de l'emporter sur un adversaire connu, de réussir sinon, l'adversaire dit inconnu s'il
+ *  s'y oppose ; `inversees` : une source d'Avantage laisse inverser son dé. */
+export function chancesEnMots(c: ChancesDuJet, inversees: boolean): NonNullable<Jet['chances']> {
+  const pourcent = pourcentDit(c);
+  if (c.emporter !== null) return { pourcent, dit: t(inversees ? 'ecran.jet.chances.emporter.avantage' : 'ecran.jet.chances.emporter', { chances: pourcent }), oppose: 'connu' };
+  if (c.oppose) return { pourcent, dit: t('ecran.jet.chances.inconnues', { chances: pourcent }), oppose: 'inconnu' };
+  return { pourcent, dit: t(inversees ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances: pourcent }) };
 }
 
 /** Une ligne de jet d'une fenêtre (`jetsEnVue`) : qui jette, le Test, la table ou le dé, et ce qui est tombé : le dé

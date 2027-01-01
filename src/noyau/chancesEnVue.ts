@@ -12,6 +12,7 @@ import {
   jetDAttaque,
   testDuDefenseur,
   type CampDuCoup,
+  type DefenseDuDepartage,
 } from '../engine/combat';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -33,12 +34,14 @@ import {
   type TestResult,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { Combatant, LigneDeDR, LigneDeSource } from '../engine/types';
+import { gagnerLElan } from '../engine/elan';
+import type { Combatant, HitLocation, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
-import { previewAttack, reactionSous } from './combat/apercu';
+import { previewAttack, reactionSous, type AttackPreview } from './combat/apercu';
+import { elanDeLaCharge } from './combat/gratuites';
 import { reglagesDuCombat } from './combat/fenetres';
-import { attackWeaponOf } from './combat/arme';
+import { activeCombatant, attackWeaponOf } from './combat/arme';
 import { distanceDeLAttaque } from './combat/environnement';
 import { cibleDeLaDefense, defenseDeLEtape, defenseSubOf, parryWeaponOf, porteeDuCoup } from './combat/oppositionDuCoup';
 import { drDuJetDeCascade, jetDeLEtape, jetDeLaRangee, jetDeLOpposition, opposedCascadeRoll, stepOpposedFreeze } from './cascade';
@@ -59,6 +62,7 @@ import type { CascadeRollStep } from './pendings/etape';
 import { FLOWS } from './rollFlowSpecs';
 import { compagnieDuCombattant } from './sieges';
 import { modulationDuJet } from './soldeDuJet';
+import { apercuSurLaCible } from './targetingModes';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -97,8 +101,8 @@ function attaqueComptee(s: Partie, step: CascadeStep): JetCompte | null {
   const fenetre = fenetreDAttaque(s);
   if (!pa || !attaquant || !cible || !fenetre?.jet) return null;
   const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
-  const bouclierDuBinome = bouclierDuBinomeEnJeu(s, cible, cat);
   if (pa.result) {
+    const bouclierDuBinome = bouclierDuBinomeEnJeu(s, cible, cat);
     const { attackerDetail: ad, defenderDetail: dd, parryWeapon = defaultParryWeapon(cible, cat), opposant } = pa.result;
     if (!ad) return null;
     const attaque: CampDuCoup = { issues: issuesDuRejet(hydrateAttackTR(ad, cat), cat), modsDR: frozenDifficulty(ad)?.modsDR };
@@ -114,24 +118,28 @@ function attaqueComptee(s: Partie, step: CascadeStep): JetCompte | null {
   }
   if (!('pending' in fenetre.jet)) return null;
   const apercu = previewAttack(() => s, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement });
-  const distanceTiles = apercu.kind === 'distance' ? distanceDeLAttaque(s, attaquant, cible, arme, cat) : undefined;
-  const jet = { ...jetDAttaque(attaquant, arme, apercu.kind, cat), attaque: attaqueDuTest(porteeDuCoup(s, attaquant, cible, { distanceTiles }, arme, cat), cible, pa.location) };
   const nue = (fenetre.jet.pending.sources ?? []).reduce(avecSource, cibleDe({ ...cibleMesuree(apercu), combat: true }));
   const reaction = fenetre.defense ? reactionAttendue(s, attaquant, cible, arme, feinteImposee(s, pa, attaquant, cible)) : undefined;
-  return {
-    adverse: reaction?.defenseur.id ?? null, tombe: false,
-    compter: (prises) => {
-      const visee = prises.reduce(avecSource, nue);
-      const modulation = modulationDuJet(s, jet, visee);
-      if (!modulation) return { siennes: 0, ...(reaction ? { emporter: 0 } : {}) };
-      const attaque: CampDuCoup = { issues: issuesPesees(visee, modulation, apercu.base, cat), modsDR: apercu.modsDR };
-      const siennes = siennesDuCamp(attaque, cat);
-      if (!reaction) return { siennes };
-      const { defenseur, ctx } = reaction, { arme: parade, armee } = reactionSous(defenseur, ctx, cat), mode = ctx.sub ? 'substituee' : armee;
-      const d = testDuDefenseur(defenseur, mode, ctx.defenseEnv, parade, ctx.vsWeapon, ctx.sub, cat);
-      const adverse = modulationDuJet(s, d.jet, d.cible);
-      return { siennes, emporter: adverse && chancesDuCoupOppose(attaquant, cible, arme, attaque, { issues: issuesPesees(d.cible, adverse, d.base, cat), modsDR: d.modsDR, jeteur: defenseur, mode, parryWeapon: parade, bouclierDuBinome }, cat).attaquant };
-    },
+  return { adverse: reaction?.defenseur.id ?? null, tombe: false, compter: compterLeCoup(s, attaquant, cible, apercu, pa.location ?? undefined, nue, reaction) };
+}
+
+/** Le compte du coup de `attaquant` sur `cible` avant son dé, tel que `apercu` le prépare : sa cible `nue`, et la `reaction` qui s'y oppose. */
+function compterLeCoup(s: Partie, attaquant: Combatant, cible: Combatant, apercu: AttackPreview, location: HitLocation | undefined, nue: Cible, reaction: ReturnType<typeof reactionAttendue>): JetCompte['compter'] {
+  const cat = catalogueDu(s), arme = apercu.weapon;
+  const distanceTiles = apercu.kind === 'distance' ? distanceDeLAttaque(s, attaquant, cible, arme, cat) : undefined;
+  const jet = { ...jetDAttaque(attaquant, arme, apercu.kind, cat), attaque: attaqueDuTest(porteeDuCoup(s, attaquant, cible, { distanceTiles }, arme, cat), cible, location) };
+  return (prises) => {
+    const visee = prises.reduce(avecSource, nue);
+    const modulation = modulationDuJet(s, jet, visee);
+    if (!modulation) return { siennes: 0, ...(reaction ? { emporter: 0 } : {}) };
+    const attaque: CampDuCoup = { issues: issuesPesees(visee, modulation, apercu.base, cat), modsDR: apercu.modsDR };
+    const siennes = siennesDuCamp(attaque, cat);
+    if (!reaction) return { siennes };
+    const { defenseur, ctx } = reaction, { arme: parade, armee } = reactionSous(defenseur, ctx, cat), mode = ctx.sub ? 'substituee' : armee;
+    const d = testDuDefenseur(defenseur, mode, ctx.defenseEnv, parade, ctx.vsWeapon, ctx.sub, cat);
+    const adverse = modulationDuJet(s, d.jet, d.cible);
+    const defense: (CampDuCoup & DefenseDuDepartage) | null = adverse && { issues: issuesPesees(d.cible, adverse, d.base, cat), modsDR: d.modsDR, jeteur: defenseur, mode, parryWeapon: parade, bouclierDuBinome: bouclierDuBinomeEnJeu(s, cible, cat) };
+    return { siennes, emporter: defense && chancesDuCoupOppose(attaquant, cible, arme, attaque, defense, cat).attaquant };
   };
 }
 
@@ -209,6 +217,12 @@ function connues(s: Partie, adverse: string | null): boolean {
   return regle === 'toujours' || (!!porteur && dejaVuSeBattre(s, porteur));
 }
 
+/** Les `parts` d'un jet contre `adverse`, en pour cent et telles que le jeu les dit (`connues`). */
+const dites = (s: Partie, adverse: string | null, parts: Parts | null): ChancesDuJet | null => parts && {
+  siennes: Math.round(100 * parts.siennes), oppose: parts.emporter !== undefined,
+  emporter: parts.emporter != null && connues(s, adverse) ? Math.round(100 * parts.emporter) : null,
+};
+
 /** L'incantation de l'étape courante avant son dé, à la ligne que sa fenêtre en montre ; `null` sans Test à jeter. LDB 46 l.22 */
 function incantationEnVue(s: Partie): ChancesEnVue | null {
   const cat = catalogueDu(s);
@@ -233,16 +247,29 @@ export function chancesEnVue(s: Partie, pid?: string): ChancesEnVue | null {
     : step.participants ? rangee && rangee.refus == null ? testCompte(s, step, rangee) : null
       : step.target != null && step.refus == null ? testCompte(s, step, step as CascadeRollStep) : null;
   if (!compte) return null;
-  const dire = (prises: readonly LigneDeSource[]): ChancesDuJet | null => {
-    const parts = compte.compter(prises);
-    return parts && {
-      siennes: Math.round(100 * parts.siennes), oppose: parts.emporter !== undefined,
-      emporter: parts.emporter != null && connues(s, compte.adverse) ? Math.round(100 * parts.emporter) : null,
-    };
-  };
+  const dire = (prises: readonly LigneDeSource[]) => dites(s, compte.adverse, compte.compter(prises));
   if (compte.tombe) return { jet: null, avantage: null, relance: dire([]) };
   const prises = FLOWS[step.participants ? 'cascadeEnBande' : 'cascade'].prisesEnAttente(() => s, rangee?.id ?? step.id)?.sources ?? [];
   return { jet: dire(prises), avantage: dire([...prises, sourceDeLAvantageAchete(catalogueDu(s))]), relance: null };
+}
+
+/** La partie `s` où l'actif a fini l'approche qu'il prépare vers `cible` : à sa case d'arrivée, sa Charge et son élan comptés. LDB 15 l.35-37 */
+function auBoutDeLApproche(s: Partie, cible: string): Partie {
+  const { battle } = s, pv = battle?.preview, actif = battle && activeCombatant(battle);
+  if (!battle || !actif || !pv || !('dest' in pv) || !('targetId' in pv) || pv.targetId !== cible) return s;
+  const arrive: Combatant = { ...actif, pos: pv.dest }, cat = catalogueDu(s);
+  const elan = pv.kind === 'charge' ? elanDeLaCharge(arrive, pv.adv, cat) : 0;
+  if (elan) gagnerLElan(arrive, elan, 'charge', cat);
+  return { ...s, battle: { ...battle, combatants: battle.combatants.map((c) => (c === actif ? arrive : c)) } };
+}
+
+/** Les chances de l'attaque armée de l'actif sur `cible`, avant que sa fenêtre s'ouvre ; `null` sans attaque qui la tienne à portée. */
+export function chancesDuCoupVise(partie: Partie, cible: string): ChancesDuJet | null {
+  const s = auBoutDeLApproche(partie, cible), { battle } = s;
+  const attaquant = battle && activeCombatant(battle), visee = porteurParId(s, cible), apercu = apercuSurLaCible(() => s, cible);
+  if (!attaquant || !visee || !apercu?.inRange || apercu.blocked) return null;
+  const reaction = reactionAttendue(s, attaquant, visee, apercu.weapon);
+  return dites(s, reaction?.defenseur.id ?? null, compterLeCoup(s, attaquant, visee, apercu, undefined, cibleDe({ ...cibleMesuree(apercu), combat: true }), reaction)([]));
 }
 
 /** Les réglages d'un coup ou de sa défense dont chaque valeur a ses chances. */
@@ -250,12 +277,16 @@ const REGLAGES_A_CHANCES = ['arme', 'localisation', 'reaction'] as const;
 type ReglageAChances = (typeof REGLAGES_A_CHANCES)[number];
 export const reglageAChances = (reglage: unknown): reglage is ReglageAChances => (REGLAGES_A_CHANCES as readonly unknown[]).includes(reglage);
 
-/** Les chances de l'emporter du coup ou de la défense de l'étape courante, son réglage `reglage` posé à `valeur` sur une copie de la partie par
- *  le geste même qui le règle (`reglagesDuCombat`) ; `null` quand le jeu ne les dit pas. */
-export function emporterSous(s: Partie, reglage: ReglageAChances, valeur: string | null): number | null {
+/** Le pour cent que la fenêtre écrit de `c` : de l'emporter quand le jeu le dit, de réussir son jet sinon. */
+export const pourcentDit = (c: ChancesDuJet): number => c.emporter ?? c.siennes;
+
+/** Les chances du coup ou de la défense de l'étape courante (`pourcentDit`), son réglage `reglage` posé à `valeur` sur une copie de la partie
+ *  par le geste même qui le règle (`reglagesDuCombat`) ; `null` quand elles ne se comptent pas. */
+export function chancesSous(s: Partie, reglage: ReglageAChances, valeur: string | null): number | null {
   let essai = { ...s, catalogue: catalogueDu(s) } as JeuDuNoyau;
   const poser = ((patch: Partial<Jeu> | ((e: Jeu) => Partial<Jeu>)) => { essai = { ...essai, ...(typeof patch === 'function' ? patch(essai) : patch) }; }) as Poser;
-  const regler = reglagesDuCombat(() => essai, poser).cascade[reglage] as (v: string | null) => void;
-  regler(valeur);
-  return chancesEnVue(essai)?.jet?.emporter ?? null;
+  const regler = reglagesDuCombat(() => essai, poser).cascade[reglage] as (v: string | null, pid?: string) => void;
+  regler(valeur, s.pendingCascade?.participants[s.pendingCascade.cursor]?.id);
+  const jet = chancesEnVue(essai)?.jet;
+  return jet ? pourcentDit(jet) : null;
 }

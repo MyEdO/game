@@ -1696,7 +1696,7 @@ function drDeLaDefense(
 }
 
 /** Ce que le départage d'un coup lit de l'échange, hors des jets : qui se défend (`jeteur`), comment et de quoi. */
-interface DefenseDuDepartage { jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined }
+export interface DefenseDuDepartage { jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined }
 
 /** Le jet `atk` d'un coup et sa ligne, les DR de l'échange comptés (`drDeLAttaque`). */
 const attaqueComptee = (attacker: Combatant, defender: Combatant, weapon: Weapon, atk: TestResult, atkBd: RollBreakdown, cat: Catalogue) =>

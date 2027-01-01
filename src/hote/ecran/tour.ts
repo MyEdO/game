@@ -48,6 +48,8 @@ import {
   humanizeRefus,
   libelleDElan,
   ligneDeLApercu,
+  chancesDuCoupVise,
+  pourcentDit,
   depenseOfferteDe,
   faitsDeLancement,
   verbeDeJetDe,
@@ -57,7 +59,7 @@ import {
   shipOfCrew,
   ficheDeLaCoque,
 } from '../../noyau/index';
-import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb, ChancesEnVue } from '../../noyau/index';
+import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb, ChancesDuJet, ChancesEnVue } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -73,7 +75,7 @@ import { ligneDeLEvenement, lignesDeLObjectif } from '../objectif';
 import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
-import { jetDuDuel, estDuGroupe } from './fenetreDeJet';
+import { jetDuDuel, chancesEnMots, estDuGroupe } from './fenetreDeJet';
 import type { ZonesDeLEcran } from './zones';
 
 /** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste ; sur un
@@ -207,10 +209,11 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const attaque = apercuDuPreview(() => etat);
   const actif = c.actif && porteurParId(etat, c.actif.id);
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
-  const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
+  const chances = attaque && a.cible !== null ? chancesDuCoupVise(etat, a.cible) : null;
+  const page = attaque && actif && sujet && { ...jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
     cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
-  });
+  }), ...(chances ? { chances: chancesEnMots(chances, !!attaque.sources?.some((x) => x.sens === 'avantage')) } : {}) };
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
   const atteints = !victime ? [] : attaque && actif ? atteintsDuCoup(() => etat, actif, victime, attaque.weapon, { dansLeTas: etat.battle?.stances?.[actif.id]?.dansLeTas }) : [victime];
@@ -489,7 +492,7 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
 /** L'influence `verbe` et les chances qu'elle donne, de l'emporter si le jeu les dit, de réussir le jet sinon (`chancesEnVue`) ; `null` quand ses
  *  chances ne se comptent pas. CRB 025 l.9-10 */
 function ceQueDonneLInfluence(verbe: RollVerb, c: ChancesEnVue | null): string[] | null {
-  const dites = (x: ChancesEnVue['jet']): number | null => x && (x.emporter ?? x.siennes);
+  const dites = (x: ChancesDuJet | null): number | null => x && pourcentDit(x);
   const [de, vers, relance] = [dites(c?.jet ?? null), dites(c?.avantage ?? null), dites(c?.relance ?? null)];
   if (verbe === 'gagnerUnAvantage' && de !== null && vers !== null) return [t('ecran.jet.influence.avantage'), t('ecran.jet.influence.avantage.chances', { de, vers })];
   return verbe === 'relancer' && relance !== null ? [t('verbe.relancer'), t('ecran.jet.influence.relance.chances', { chances: relance })] : null;

@@ -8,12 +8,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, endTurnArmed, offresDeLActif, offresParPorteur,
-  type ActionCtx, type EntreesDeLaPartie, type Jeton, type Partie, type ResultatDeLAppel,
+  type ActionCtx, type EntreesDeLaPartie, type Jeton, type LancementDeScenario, type Partie, type ResultatDeLAppel,
 } from './index';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueDuBanc } from './banc.testkit';
+import { buildEncounter } from './monde/encounterAuthoring';
 
 const CAT = catalogueDuBanc();
 
@@ -22,16 +23,24 @@ const PASTILLES = testScenarios.find((s) => s.id === 'pastilles-entite')!;
 
 const emis = ({ evenements }: ResultatDeLAppel) => evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
 
-/** La partie au tour d'un héros : le lancement, puis les débuts de Round confirmés, chaque jeton programmé repris
+/** Le lancement des pastilles, un adversaire à portée de charge du Soldat. */
+function lancementAvecAdversaire(): LancementDeScenario {
+  const l = lancementDuScenario(PASTILLES, idsDeTest, CAT);
+  const { entities, encounter } = buildEncounter({ id: 'adversaire', enemies: [{ creature: { id: 'brute' }, pos: { x: 1, y: 8 } }] });
+  const encounters = l.scene.encounters.map((e) => ({ ...e, members: [...(e.members ?? []), ...(encounter.members ?? [])] }));
+  return { ...l, scene: { ...l.scene, entities: [...l.scene.entities, ...entities], encounters } };
+}
+
+/** La partie de `lancement` au tour d'un héros : le lancement, puis les débuts de Round confirmés, chaque jeton programmé repris
  *  dans l'ordre d'arrivée. */
-function auTourDUnHeros(): Partie {
+function auTourDUnHeros(lancement = lancementDuScenario(PASTILLES, idsDeTest, CAT)): Partie {
   const partie = creerPartie(etatInitialDuJeu(), ENTREES);
   const file: Jeton[] = [];
   const jouer = (r: ResultatDeLAppel): void => {
     for (const e of r.evenements) if (e.type === 'programme') file.push(e.jeton);
     for (let pas = 0; file.length && pas < 500; pas++) jouer(partie.reprendre(file.shift()!));
   };
-  jouer(partie.lancer(lancementDuScenario(PASTILLES, idsDeTest, CAT)));
+  jouer(partie.lancer(lancement));
   for (let pas = 0; pas < 20 && activeCombatant(partie.etat().battle!)?.camp !== 'groupe'; pas++) jouer(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
   expect(activeCombatant(partie.etat().battle!)?.camp, 'témoin : aucun héros n’est venu au tour').toBe('groupe');
   return partie;
@@ -39,7 +48,7 @@ function auTourDUnHeros(): Partie {
 
 const contexte = (partie: Partie): ActionCtx => {
   const s = partie.etat();
-  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime };
+  return { scene: s.scene, active: activeCombatant(s.battle!)!, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s };
 };
 
 describe('Partie.lancer — le lancement d’un scénario est un appel de la partie', () => {
@@ -63,7 +72,7 @@ describe('Partie.lancer — le lancement d’un scénario est un appel de la par
 
 describe('les verbes des offres, en intention', () => {
   it('une Charge jouée arme l’intention locale ; au nom d’un siège, elle ne voyage pas', () => {
-    const partie = auTourDUnHeros();
+    const partie = auTourDUnHeros(lancementAvecAdversaire());
     try {
       expect(actionGate('charge', contexte(partie)), 'témoin : la Charge est fermée').toEqual({ ok: true });
       expect(partie.etat().localIntent).toBeNull();

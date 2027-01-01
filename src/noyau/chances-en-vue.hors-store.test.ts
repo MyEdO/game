@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { chancesEnVue } from './chancesEnVue';
+import { chancesDuCoupVise, chancesEnVue } from './chancesEnVue';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -25,8 +25,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 
 const DES = Array.from({ length: 100 }, (_, i) => i + 1);
 
-/** H, à 1 Point de Chance, sur le point de frapper E au contact. */
-function frappe(achete = false): { b: Banc; vif: (c: 'H' | 'E') => Combatant } {
+/** H, à 1 Point de Chance, son tour venu : E au contact, ou à `cases` de lui. */
+function enMain(cases?: number): { b: Banc; vif: (c: 'H' | 'E') => Combatant } {
   const b = ouvrirLeBanc({ catalogue: DUEL_5E });
   b.getState().ensemencerLeTirage(3);
   const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
@@ -35,9 +35,17 @@ function frappe(achete = false): { b: Banc; vif: (c: 'H' | 'E') => Combatant } {
   b.setState({ battle: { ...b.getState().battle!, order, baseOrder: order, turn: 0 } });
   vif('H').fortune = 1;
   vif('H').weapons = [MELEE];
-  setEngaged(vif('H'), vif('E'));
-  cliquerSurLeCombattant(b.getState, E.id, { confirm: true });
-  expect(attaqueEnCours(b.getState())?.targetId, 'prémisse : l’attaque de E').toBe(E.id);
+  if (cases === undefined) setEngaged(vif('H'), vif('E'));
+  else vif('E').pos = { x: vif('H').pos!.x + cases, y: vif('H').pos!.y };
+  return { b, vif };
+}
+
+/** H sur le point de frapper E au contact. */
+function frappe(achete = false): ReturnType<typeof enMain> {
+  const { b, vif } = enMain();
+  const { id } = vif('E');
+  cliquerSurLeCombattant(b.getState, id, { confirm: true });
+  expect(attaqueEnCours(b.getState())?.targetId, 'prémisse : l’attaque de E').toBe(id);
   if (achete) b.getState().jetGagnerUnAvantage('cascade', idDeLAttaque(b.getState()));
   return { b, vif };
 }
@@ -78,6 +86,23 @@ describe('les chances de l’emporter (CRB 024 l.81-83)', () => {
     }).length;
     expect([dit.jet, dit.relance!.emporter]).toEqual([null, gagnes]);
     expect(gagnes).toBeGreaterThan(0);
+  });
+});
+
+describe('avant la fenêtre, la cible visée', () => {
+  it('au contact, dit les chances que dira sa fenêtre', () => {
+    const { b, vif } = enMain();
+    expect(chancesDuCoupVise(b.getState(), vif('E').id)).toEqual(chancesEnVue(frappe().b.getState())!.jet);
+  });
+  it('au bout d’une Charge, celles de sa fenêtre, l’élan gagné compris (LDB 15 l.35-37)', () => {
+    const { b, vif } = enMain(2), { id } = vif('E');
+    cliquerSurLeCombattant(b.getState, id, { intentionId: 'charge' });
+    expect(b.getState().battle!.preview, 'prémisse : l’aperçu d’une Charge').toMatchObject({ kind: 'charge', adv: 1 });
+    const vise = chancesDuCoupVise(b.getState(), id)!;
+    cliquerSurLeCombattant(b.getState, id, { intentionId: 'charge' });
+    b.reprendreLesEnAttente();
+    expect(vise).toEqual(chancesEnVue(b.getState())!.jet);
+    expect(vise.siennes).toBeGreaterThan(chancesEnVue(frappe().b.getState())!.jet!.siennes);
   });
 });
 
@@ -134,5 +159,7 @@ describe('ce que l’écran en écrit', () => {
     expect(connus).toEqual(poses.map((c) => `${c.emporter} %`));
     b.setState(reglage('jamais'));
     expect(dits()).toEqual(poses.map((c) => `${c.siennes} %`));
+    b.getState().jetGagnerUnAvantage('cascade', idDeLAttaque(b.getState()));
+    expect(dits()[0], 'l’Avantage compte aux valeurs comme au jet').toBe(`${chancesEnVue(b.getState())!.jet!.siennes} %`);
   });
 });

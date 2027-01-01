@@ -57,7 +57,6 @@ export const ecran = {
   'ecran.sol.horsDePortee': 'Hors de portée · {distance}',
   'ecran.sol.encore': 'touchez encore pour confirmer',
   'ecran.sol.impossible': 'Hors d’atteinte ce tour',
-  'ecran.combat.toucher': '{chances} % de réussir',
   'ecran.pose.touche': 'Touche {noms}',
   'ecran.pose.personne': 'Ne touche personne en vue',
   'ecran.jauge.blessures': 'Blessures',

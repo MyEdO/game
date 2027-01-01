@@ -756,7 +756,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   // LDB 10 l.711 ; ADE3 53 l.13 ; LRCC 23 l.37
   const sortsChoisis = opts.sortsChoisis ?? [];
-  const ouverts = choixDeSorts(heroSoFar, [], cat).flatMap((l) => l.offerts);
+  const ouverts = choixDeSorts(heroSoFar, sortsChoisis, cat).flatMap((l) => l.offerts);
   const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
   if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.711 ; LRCC 23 l.37).`);
 

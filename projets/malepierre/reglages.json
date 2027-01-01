@@ -1783,6 +1783,10 @@
     {
      "nom": "Attaques contre vous",
      "valeur": "après la semaine 3"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "toujours montrées"
     }
    ],
    "rivaux": {
@@ -1816,6 +1820,10 @@
     {
      "nom": "Attaques contre vous",
      "valeur": "à tout moment"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "montrées face à qui vous avez déjà vu se battre"
     }
    ],
    "rivaux": {
@@ -1843,6 +1851,10 @@
      "nom": "Bourse de départ",
      "valeur": "réduite",
      "auDepart": true
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "inconnues, votre jet seulement"
     }
    ],
    "rivaux": {
@@ -1953,7 +1965,7 @@
    {
     "id": "attaquer",
     "serie": "combat",
-    "cible": ".gs-jet.au-coup .gs-chances",
+    "cible": ".au-coup .gs-chances",
     "texte": "Avant de frapper, lisez **vos chances**, et ce que le coup peut faire. Puis lancez."
    },
    {
