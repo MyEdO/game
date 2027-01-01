@@ -14,7 +14,7 @@ import {
   entreeDe,
   sourceDuDecor,
 } from '../../../src/noyau/index';
-import { boiteDe } from '../../../src/geometry/indexDeBoites';
+import { boiteDe, indexDeBoites } from '../../../src/geometry/indexDeBoites';
 import type { Respirer, Servis, SurfaceDeKit } from './contrat';
 import { preparerParTranches } from '../respiration';
 import {
@@ -24,6 +24,7 @@ import {
   Euler,
   Group,
   InstancedMesh,
+  LoadingManager,
   type Material,
   Matrix4,
   Mesh,
@@ -75,47 +76,75 @@ export interface GroupeDePoses {
 
 /** Vrai d'un point, en cases, sous une maison très délabrée ou devant elle. */
 export function pauvreteDe(emprises: NonNullable<NonNullable<Jeu['scene']>['emprises']>, mpc: number): (p: Pt) => boolean {
-  const devant = 3 / mpc, maisons = emprises.flatMap((e) => (e.batisseur?.type === 'maisonMarchande' && e.batisseur.delabrement === 'forte' ? [{ contour: e.contour, boite: boiteDe(e.contour) }] : []));
-  return (p) => maisons.some(({ contour, boite: { x0, x1, y0, y1 } }) => p.x > x0 - devant && p.x < x1 + devant && p.y > y0 - devant && p.y < y1 + devant
-    && (dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < devant * devant)));
+  const devant = 3 / mpc;
+  const maisons = indexDeBoites(emprises.flatMap(({ batisseur, contour }) =>
+    batisseur?.type === 'maisonMarchande' && batisseur.delabrement === 'forte' ? [[boiteDe(contour, devant), contour] as const] : []), 16 / mpc);
+  return (p) => maisons(p, p, (contour) => dansLeContour(p, contour)
+    || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < devant * devant));
 }
 
 /** Ce que la crasse et la fumée laissent de la couleur d'un décor vieilli. */
 const VIEILLI = new Color(0.46, 0.42, 0.38);
 
+let visite = 0;
+
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. Un véhicule remisé (`PropData.vehicule`) prend le modèle de sa coque, sa quille ou ses roues au pied du décor. */
-export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean) {
+export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis,
+  abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean, ouverture?: { depart: Pt; respirer: Respirer; signal: AbortSignal }) {
+  const signal = ouverture?.signal;
+  signal?.throwIfAborted();
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
   const modeleDe = (prop: string) => {
     const vehicule = entreeDe('props', prop, cat)?.vehicule;
     return vehicule ? servis.vehicules.get(vehicule.id) : servis.decors.get(prop);
   };
-  const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'vieilli' | 'poses'>>>();
+  const parProp = new Map<string, { distance: number; etats: Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'vieilli' | 'poses'>> }>();
   for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire, entId } of posesDuMonde) {
+    if (ouverture) await ouverture.respirer();
     if (!modeleDe(prop)) continue;
-    const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
+    const groupe = parProp.get(prop) ?? parProp.set(prop, { distance: Infinity, etats: new Map() }).get(prop)!;
+    const { etats } = groupe;
+    if (ouverture) groupe.distance = Math.min(groupe.distance, Math.hypot(ancre.x - ouverture.depart.x, ancre.y - ouverture.depart.y));
     const couleurDuFeu = luminaire && entId !== undefined ? couleurs.get(`posee/${entId}`) : undefined;
     const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel', vieilli: pauvre(ancre) }, cle = JSON.stringify(etat);
     const { poses } = etats.get(cle) ?? etats.set(cle, { ...etat, poses: [] }).get(cle)!;
     poses.push(new Matrix4().makeRotationY(-angleDuDecor({ facing: cap, biaisDeg })).scale(new Vector3(echelle, echelle, echelle)).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
   }
-  const chargeur = new GLTFLoader();
+  const gestion = new LoadingManager();
+  if (signal) {
+    // FileLoader partage ses requêtes par URL entre chargeurs. Le fragment distingue les visites sans modifier la requête HTTP.
+    const fragment = '#visite-' + ++visite;
+    gestion.setURLModifier((url) => url.startsWith('blob:') || url.startsWith('data:') ? url : url + fragment);
+  }
+  const chargeur = new GLTFLoader(gestion);
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
-  await Promise.all([...parProp].map(async ([prop, etats]) => {
-    const manifeste = modeleDe(prop)!;
-    const { modele, surfaces } = manifeste;
-    const caches = noeudsCachesSelon([manifeste], [saison]);
-    const palette = paletteSelon(manifeste, saison);
-    try {
-      const { scene } = await chargeur.loadAsync(manifeste.fichier);
-      const piedM = servis.decors.has(prop) ? 0 : new Box3().setFromObject(scene).min.y;
-      for (const { poses } of piedM ? etats.values() : []) for (const pose of poses) pose.multiply(new Matrix4().makeTranslation(0, -piedM, 0));
-      for (const etat of etats.values()) decors.push({ racine: scene, surfaces, noeud: modele, palette, caches, ...etat });
-      decorsServis.add(prop);
-    } catch (erreur) {
-      console.warn(`Décor ${modele} indisponible, conservation du volume.`, erreur);
-    }
-  }));
+  const groupes = [...parProp].sort(([, a], [, b]) => a.distance - b.distance);
+  const interrompre = () => gestion.abort();
+  signal?.addEventListener('abort', interrompre, { once: true });
+  try {
+    await preparerParTranches(groupes, ouverture?.respirer, async ([prop, { etats }]) => {
+      signal?.throwIfAborted();
+      const manifeste = modeleDe(prop)!;
+      const { modele, surfaces } = manifeste;
+      const caches = noeudsCachesSelon([manifeste], [saison]);
+      const palette = paletteSelon(manifeste, saison);
+      try {
+        const { scene } = await chargeur.loadAsync(manifeste.fichier);
+        signal?.throwIfAborted();
+        const piedM = servis.decors.has(prop) ? 0 : new Box3().setFromObject(scene).min.y;
+        for (const { poses } of piedM ? etats.values() : []) for (const pose of poses) pose.multiply(new Matrix4().makeTranslation(0, -piedM, 0));
+        for (const etat of etats.values()) decors.push({ racine: scene, surfaces, noeud: modele, palette, caches, ...etat });
+        decorsServis.add(prop);
+      } catch (erreur) {
+        signal?.throwIfAborted();
+        if (erreur instanceof DOMException && erreur.name === 'AbortError') throw erreur;
+        console.warn(`Décor ${modele} indisponible, conservation du volume.`, erreur);
+      }
+    });
+    signal?.throwIfAborted();
+  } finally {
+    signal?.removeEventListener('abort', interrompre);
+  }
   return { decors, decorsServis };
 }
 

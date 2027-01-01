@@ -11,6 +11,7 @@
     "hotes/immersion/filDesDessins.ts",
     "hotes/immersion/filDesEbauches.ts",
     "hotes/immersion/filDuBati.ts",
+    "hotes/immersion/filDuSol.ts",
     "hotes/texte/serveur.ts",
     "hotes/pions/plancheDuKit.ts",
     "projets/roguelite/src/main.ts",
