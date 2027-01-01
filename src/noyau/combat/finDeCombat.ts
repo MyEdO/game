@@ -518,15 +518,20 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const sansLeGroupe = !!sortie && seFinitSansLeGroupe(get(), battle, adverses, get().catalogue);
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
   if (!sortie && !adverses.length && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
-  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que le groupe sorti ne remplit plus.
-  const deLaRencontre = (): FinDeLObjectif | null => (battle.groupeSorti || sansLeGroupe ? null
-    : issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sortie, adverses: adverses.length > 0 }, get().catalogue) ?? (sortie === 'fuite' ? { issue: sortie } : null));
+  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que les blocs restés sans le groupe
+  // se disputent encore, et que lui ne remplit plus. MyEdO/game#5215
+  const deLaRencontre = (): FinDeLObjectif | null => {
+    if (battle.groupeSorti && !sansLeGroupe) return null;
+    const remplie = issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sansLeGroupe ? null : sortie, adverses: adverses.length > 0 }, get().catalogue);
+    if (sansLeGroupe) return remplie?.gagnant === 'groupe' ? null : remplie;
+    return remplie ?? (sortie === 'fuite' ? { issue: sortie } : null);
+  };
   const rendue = grappins.echappee ? finSi('groupe') : finDUnCamp(get(), battle, get().catalogue) ?? deLaRencontre();
   const fin = rendue && sortie && rendue.issue === 'defaite' ? { ...rendue, issue: sortie } : rendue;
   const issuesDe = (f: FinDeLObjectif): IssuesDesCamps => issuesDesCamps(get(), battle, f, adverses, get().catalogue);
   if (fin) {
     // LDB 15 l.88-108 ; CRB 032 l.79-126 ; #511
-    if (fin.issue === 'fuite' && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
+    if (fin.issue === 'fuite' && !sansLeGroupe && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de fin (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
     // l'issue, que sa borne porte — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`.

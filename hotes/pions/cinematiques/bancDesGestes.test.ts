@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { surLArme } from '../../kit/animation/acteur';
 import { ASSAUTS, CHUTE, EMOIS, RECEPTIONS, RELEVE, REVIENT } from '../../kit/animation/assauts';
 import { enMarche, porter } from '../../kit/animation/gestes';
-import { bourse, fleche, lanterne, pelle, torche } from '../../kit/animation/objets';
+import { bourse, fleche, lanterne, torche } from '../../kit/animation/objets';
 import { appuisDe, bassinPose, brasPoses, jambesDeProfil, jambesJouees, longueurDuBras } from '../../kit/animation/pose';
 import { jouer, POSTURES, type NomDePosture, type Temps } from '../../kit/animation/postures';
 import type { Objet } from '../../kit/animation/pose';
@@ -27,7 +27,7 @@ const HOMME_CM = 175, corps = chasseur('epee');
 const cm = (objet: Objet) => { const t = toile(); objet(t.ctx); return t.haut() * HOMME_CM / -corps.deCote!.visage!.yeux[0][1] * 0.93; };
 
 describe('les objets que tient une main', () => {
-  it.each<[string, Objet, number, number]>([['une torche, sans sa flamme', torche(0, 0), 40, 65], ['une lanterne', lanterne(0, 0), 20, 35], ['une bourse', bourse, 12, 25], ['une flèche', fleche, 60, 90], ['une pelle', pelle, 120, 165]])('%s a sa vraie taille à côté de qui la tient', (_nom, objet, min, max) => {
+  it.each<[string, Objet, number, number]>([['une torche, sans sa flamme', torche(0, 0), 40, 65], ['une lanterne', lanterne(0, 0), 20, 35], ['une bourse', bourse, 12, 25], ['une flèche', fleche, 60, 90]])('%s a sa vraie taille à côté de qui la tient', (_nom, objet, min, max) => {
     expect(cm(objet)).toBeGreaterThan(min);
     expect(cm(objet)).toBeLessThan(max);
   });

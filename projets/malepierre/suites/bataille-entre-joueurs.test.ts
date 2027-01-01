@@ -125,10 +125,10 @@ import {
   MARC,
   membres,
   ouvrirAuRepos,
-  pareils,
   passerEnAuto,
   phrasesDe,
 } from './bataille-entre-joueurs.testkit';
+import { pareils } from './vueDeSiege.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const SCENARIOS = REGLAGES.tour.scenarios!;
