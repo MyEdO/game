@@ -785,7 +785,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'avantage':
       if (f.valeur < 0) return f.total === 0 ? libelleDeLUnite('faitToutPerdu', { name }, f.unite) : libelleDeLUnite('faitPerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total }, f.unite);
       return f.complete ? libelleDeLUnite('faitComplete', { name, n: f.total }, f.unite) : libelleDeLUnite('faitGain', { name, n: f.valeur, s: pluriel(f.valeur) }, f.unite);
-    case 'etat': return texteDEtat(f, name, source);
+    case 'etat': return texteDEtat(f, name, source, lot?.entite?.kind === 'etat' && lot.entite.id === f.id);
     case 'corruption':
       if ('contre' in f) return t('journal.corruption.ecartee', { name });
       return f.valeur <= 0

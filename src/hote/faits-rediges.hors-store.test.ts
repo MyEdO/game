@@ -57,7 +57,6 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
-  [{ genre: 'etat', ...sur, id: 'extenue', valeur: -1 }, 'Cobaye retire 1 État Exténué.', 'Exténué'],
   [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Points de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
@@ -112,6 +111,11 @@ const PHRASES: [FaitApplique, string, string?][] = [
 ];
 
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
+  it('un État qui se retire de lui-même ne se dit pas sa propre source', () => {
+    const entree: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'etat', ...sur, id: 'extenue', valeur: -1 }, nom: fixtureText('Cobaye'), source: { entite: { kind: 'etat', id: 'extenue' } } };
+    expect(redigerLEntree(entree)).toBe('Cobaye retire 1 État Exténué.');
+  });
+
   it.each(PHRASES.map(([f, phrase, source]) => [phrase, f, source] as const))('« %s »', (phrase, f, source) => {
     expect(redigerLEntree(fait(f, source))).toBe(phrase);
   });

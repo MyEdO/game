@@ -239,7 +239,9 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const nus = !f.possessions.some((p) => p.etat?.sorte === 'portee');
   expect(nus ? tus.filter((n) => n.startsWith('Armure')) : [], 'une armure naturelle que rien ne dit').toEqual([]);
   expect(tus, 'un Talent, un Trait ou une mutation que la fiche tait').toEqual(noms(f.traits.filter((x) => TRAITS_D_EQUIPEMENT.includes(x.renvoi?.id ?? ''))).filter((n) => tus.includes(n)));
-  for (const n of [...noms(f.possessions), ...f.mentions.map((m) => sansInsecables(m.titre))]) expect(texteDe(possessions)).toContain(n);
+  // Une pièce d'armure dit sa précision à part, sans parenthèses.
+  const serre = (texte: string | undefined) => texte?.replace(/[\s()]+/g, '');
+  for (const n of [...noms(f.possessions), ...f.mentions.map((m) => sansInsecables(m.titre))]) expect(serre(texteDe(possessions)), n).toContain(serre(n));
   expect(!!sorts).toBe(f.sorts.length + f.prieres.length > 0);
   for (const n of noms([...f.sorts, ...f.prieres])) expect(texteDe(sorts)).toContain(n);
 }

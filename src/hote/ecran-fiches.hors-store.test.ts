@@ -312,7 +312,8 @@ describe('la fiche d’un sort au survol de sa case (`combat.rapides`, `Bouton.d
     const cout = fait('codex.fiche.cout2', t('ecran.economie.action'));
     expect(cases.map((b) => b.detail), 'chaque case, au détail de son sort').toEqual([
       ['Projectile de zone', cout, fait('codex.fiche.ni', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
-        fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!))].join('\n'),
+        fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!)),
+        fait('codex.fiche.projectile', t('codex.fiche.degatsDrBfm', { v: '', v2: '', v3: '' }))].join('\n'),
       ['Sort sans Niveau', cout, fait('codex.fiche.duree', formatSpellDuration(SANS_NI.duration!))].join('\n'),
     ]);
     expect(cases.map((b) => [b.page?.nom, ...(b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n')), 'sa page, les mêmes faits')

@@ -3,9 +3,8 @@
  * de son entrée de la table du noyau (#2404), une valeur non conforme est ignorée ; un réglage écrit la valeur et la
  * persiste. Un stockage absent ou qui lève ne casse aucun geste.
  */
-import { describe, it, expect, beforeEach } from 'vitest';
-import { chargerLesPreferences, gainDuSon, poserLaCadenceDuJeu, reglerUnePreference } from './preferences';
-import { entreesDuJeu } from './partie';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { chargerLesPreferences, gainDuSon, reglerUnePreference } from './preferences';
 import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { desFixes, setDesFixes, DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
@@ -29,7 +28,9 @@ beforeEach(() => {
 });
 
 describe('la cadence d’un jeu (#7875)', () => {
-  it('se pose au joueur qui n’en a choisi aucune, et cède à celle qu’il a réglée, même au défaut', () => {
+  it('se pose au joueur qui n’en a choisi aucune, et cède à celle qu’il a réglée, même au défaut', async () => {
+    vi.resetModules(); // un joueur neuf : le choix d'un autre essai vit dans le module
+    const [{ poserLaCadenceDuJeu, reglerUnePreference }, { entreesDuJeu }, { cadence }] = await Promise.all([import('./preferences'), import('./partie'), import('../engine/cadence')]);
     const entree = () => entreesDuJeu(1, {}, undefined, undefined, 'essentiel').cadence;
     poserLaCadenceDuJeu('rapide');
     expect([cadence(), entree()]).toEqual(['rapide', 'essentiel']);
