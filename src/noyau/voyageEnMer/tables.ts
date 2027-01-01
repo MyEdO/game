@@ -113,6 +113,7 @@ import { CREW_TEST_SUCCESS_RULE, SEA_PERIL_INTERRUPT } from './etat';
 import { cloreLesTravaux, compterLUsure, resolveBoardEvent, subirLePeril, passerLesTravaux } from './perils';
 import { ECHOUE, EMPETRE_NAVIRE } from './etatDePeril';
 import { jouerLeReperage, jouerLEvitement } from './gestionDesPerils';
+import { accompagneALaBarre } from '../testDeBarre';
 import { jouerLEvenementDePort } from './escale';
 import {
   acheverLeVoyageRapide,
@@ -263,7 +264,7 @@ export const TABLES = {
       set({ scheduledEffects: [...scheduledEffects.filter((e) => !e.evenementDePort), { executeAt: gameTime + step.de.result.total * 60, evenementDePort }] });
     },
     [REPERAGE_DU_PERIL]: jouerLeReperage,
-    [EVITEMENT_DU_PERIL]: jouerLEvitement,
+    [EVITEMENT_DU_PERIL]: accompagneALaBarre(jouerLEvitement),
     [CHANCE_D_EMPETREMENT]: (get, set, step) => subirLePeril(get, set, step, EMPETRE_NAVIRE),
     [CHANCE_D_ECHOUAGE]: (get, set, step) => subirLePeril(get, set, step, ECHOUE),
     /** Forcer le rythme (MDG 61 l.58-68) : pose `paceToday`, le +M du jour se lit ensuite par
@@ -458,12 +459,12 @@ export const TABLES = {
     'equipage-affaler': entrepris(affalerConsequence),
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
      *  (`purpose:'test'`), dont la branche du verdict se joue ici ; la suite du Flow est celle confiée à l'étape. MDG 72 l.9 */
-    testDEquipage: (get, set, step) => {
+    testDEquipage: accompagneALaBarre((get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
       jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: rompreEnMer(get, set, step) };
-    },
+    }),
     /** Orientation quotidienne (« un Test par jour de voyage », MDG 64 l.7) → Repères / Changement de cap. */
     'equipage-orientation': entrepris((get, set, step) => {
       if (!step.result) return;
@@ -614,7 +615,7 @@ export const TABLES = {
     [VOILE_ADVERSE]: (get, set, step) => (step.result
       ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: Number(step.meta?.drDeLEquipage), rate: step.meta?.equipageRate === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
     /** Manche d'Évasion du Tourbillon (MDG 67 l.57-71) : chaque manche coûte des Dégâts de collision. */
-    'equipage-tourbillon': (get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] }),
+    'equipage-tourbillon': accompagneALaBarre((get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] })),
     /** Extermination des nuisibles : MDG 73 l.43-49 ; MDG 79 l.65, l.69 */
     'equipage-extermination': entrepris((get, set, step) => {
       if (!step.result) return;

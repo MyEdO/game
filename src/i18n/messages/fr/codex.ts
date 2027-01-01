@@ -3380,6 +3380,7 @@ export const codex = {
   'codex.fiche.longueur': 'Longueur',
   'codex.fiche.capacite': 'Capacité',
   'codex.fiche.testDeNavigation': 'Test de Navigation',
+  'codex.fiche.testDeBarre': 'Test de barre',
   'codex.fiche.belier': 'Bélier',
   'codex.fiche.belierValeur': '{ic} au Critique, {ap} PA',
   'codex.fiche.traitsDeVitesseConstructionNavale': 'Traits de vitesse (Construction navale)',

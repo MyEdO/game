@@ -1904,7 +1904,9 @@ export type RaisonDuRetrait =
   /** VDM 45 l.25 ; VDM 57 l.148-154 */
   | 'horsDuMonde'
   /** EER 014 l.109 */
-  | 'perche';
+  | 'perche'
+  /** MSRC 39 l.57 */
+  | 'parDessusBord';
 
 /** Ce que l'incantation donne à son op `summon` : sa durée en Rounds (`null` : aucune échéance par Round), sa fin à l'horloge
  *  (`gameTime`), la divinité de la Prière (absente : le culte du lanceur), le libellé du sort et son id (absent pour un trait). LDB 40 l.84 */

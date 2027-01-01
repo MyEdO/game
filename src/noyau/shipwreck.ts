@@ -35,8 +35,8 @@ import type { Applique } from '../engine/faits';
 export const swimTestLabel = (diff: Difficulty): PlayerText =>
   t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, catalogueDuProcessus()), precision: libelleDeDifficulte(diff, coeurDeLaPartie(catalogueDuProcessus())) });
 
-// LDB 09 l.370-374
-const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
+/** Le Test de Natation de qui est à l'eau, que la Force joue sans la Compétence. LDB 09 l.370-374 */
+export const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
 
 // LDB 18 l.342-344
 export type IssueDuNaufrage =
