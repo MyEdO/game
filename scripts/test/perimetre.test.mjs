@@ -687,7 +687,7 @@ test('gates déléguées (#3145) : un fichier sous le `lit` d’une gate marqué
 const lancerPrincipal = (racine, options = [], platform = process.platform) => {
   const module = pathToFileURL(join(import.meta.dirname, 'perimetre.mjs')).href
   const code = `import { principal } from ${JSON.stringify(module)}; process.exitCode = await principal(['--base', 'HEAD~1', '--tete', 'HEAD', ...${JSON.stringify(options)}], ${JSON.stringify(racine)}, { platform: ${JSON.stringify(platform)} })`
-  return spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), NODE_TEST_CONTEXT: undefined } })
+  return spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), NODE_TEST_CONTEXT: undefined, CI: undefined } })
 }
 
 /** Le lint d'un dépôt forgé : le script `lint` de son `package.json` (`appelDuLint`), un lanceur au rapport vide. */
