@@ -66,7 +66,7 @@ export function installerLeSignalement(dessins: DessinsDeLHote): void {
   ecouterLesPressions((pression) => garder(pressions, pression, PRESSIONS_AU_PLUS));
   let ouverte = false;
   document.addEventListener('click', (ev) => {
-    if (ouverte || !(ev.target instanceof Element && ev.target.closest(`[data-geste="${SIGNALER}"]`))) return;
+    if (ouverte || !(ev.target as Element).closest?.(`[data-geste="${SIGNALER}"]`)) return;
     ouverte = true;
     ouvrirLeSignalement(dessins, () => { ouverte = false; });
   });
