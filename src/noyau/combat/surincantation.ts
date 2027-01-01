@@ -13,7 +13,7 @@ import { avecLArgument, spellOps, reecrireLesOps, type Flow as FlowDe } from '..
 import type { faitsDuLieu } from '../faitsDuLieu';
 import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
-import { auDomaineDuLancement, carriedGrimoire } from '../../engine/grimoire';
+import { auDomaineDuLancement, carriedGrimoire, niModsAuLivre } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { effectiveCastingNumber } from '../../engine/castingNumber';
 import { sortInscrit } from '../reglagesDIncantation';
@@ -138,7 +138,7 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 }
 
 /** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
- *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 76 l.23`,
+ *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niModsAuLivre` ; LDB 47 l.21 ; `VDM 76 l.23`,
  *  `VDM 12 l.11` ; `CRB 070 l.123`), NI réduit compris (`VDM 12 l.40`), lu sur
  *  son parchemin (ADE II 21 l.418), sans cible ni effet quand il s'inscrit sur un écrit (VDM 74 l.27). */
 export function effectiveSpellOf(
@@ -158,15 +158,16 @@ export function effectiveSpellOf(
   const spell = support?.inscription ? sortInscrit(lu, support.uid) : joue;
   if (!support?.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domain: spell.domain?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
-  const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, politiqueDIncantation('niDuGrimoire', cat));
   const reduit = spell.ritual?.reduced;
-  const grimoire = support.inscription ? lanceur && carriedGrimoire(lanceur, pc.spellId)?.uid : support.uid;
+  const grimoire = support.inscription ? lanceur && carriedGrimoire(lanceur, pc.spellId, cat)?.uid : support.uid;
+  const auLivre = niModsAuLivre(lanceur?.items?.find((i) => i.uid === grimoire), cat);
+  const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, auLivre);
   return { ...spell, ...(grimoire ? { grimoire } : {}), cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
 
 /** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 12 l.11, l.207 */
 export const sortLu = (lanceur: Combatant, sort: SpellData, rituel: RituelEnCours, cat: Catalogue) =>
-  garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
+  garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id, cat)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
 
 /** L'option `o` une fois son Test tranché : les valeurs et les effets de sa réussite, ou ceux de son échec. HEPG 42 l.247 ; TOS 28 l.97 */
 const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): OptionDuLancement & { dAbord?: SpellData['effects'] } => (!o.epreuve || reussie === undefined ? o

@@ -27,7 +27,7 @@ import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
-import { canCastFromGrimoire, casterTalents, grimoiresPortes, sortDeLEdition, ventQuiManqueAuLivre } from './grimoire';
+import { canCastFromGrimoire, casterTalents, grimoiresPortes, sortsLisibles, sortDeLEdition, ventQuiManqueAuLivre } from './grimoire';
 import type { MagicEnvironment } from './magicEnvironment';
 import { copieDeSort } from './politiqueDIncantation';
 import { itemCapability } from './capabilities';
@@ -185,8 +185,8 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
  *  de ses grimoires, à NI imprimé, ni Prière ni rune, hors de ceux déjà écrits ; aucun sans les règles de la copie. VDM 76 l.30-31, l.66 */
 export function sortsACopier(c: Combatant, livre: ItemInstance, lieu: () => MagicEnvironment, cat: Catalogue): EntreeDuDataset<'spells'>[] {
   if (!itemCapability(livre, 'isGrimoire') || livre.destroyed || !copieDeSort(cat)) return [];
-  const autres = grimoiresPortes(c).filter((i) => i.uid !== livre.uid && i.sortsEcrits?.length && ventQuiManqueAuLivre(i, lieu, cat) === null);
-  const sources = new Set([...sortsConnus(c, cat), ...autres.flatMap((i) => i.sortsEcrits ?? [])]);
+  const autres = grimoiresPortes(c).filter((i) => i.uid !== livre.uid && ventQuiManqueAuLivre(i, lieu, cat) === null);
+  const sources = new Set([...sortsConnus(c, cat), ...autres.flatMap((i) => sortsLisibles(i, cat))]);
   return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && sources.has(s.id) && !livre.sortsEcrits?.includes(s.id) && !castInfoIsPrayer(s) && !estUneRune(s));
 }
 

@@ -101,6 +101,8 @@ export const objets = {
   'mf.irreparable': '{objet} · {qui}',
   'essayage.titre': 'Essayer {objet}',
   'reparation.titre': 'Réparer {objet}',
+  'dechiffrement.titre': 'Rendre {sort} lisible dans {objet}',
+  'dechiffrement.sort': '{sort} ({competence}, {dr} DR, {n} {n:heure|heures} par Test)',
   'copieDeSort.titre': 'Copier {sort} dans {objet}',
   'copieDeSort.pleine': '{sort} ({n} {n:heure|heures})',
   'copieDeSort.enHate': '{sort}, en hâte ({n} {n:heure|heures} au plus)',

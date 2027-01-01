@@ -259,7 +259,7 @@ const NOMMES = [
   'bois|pierre',
   // `kitDeToitSchema` (#4471) : la famille du kit 3D de toit d'une couverture (`materials.json`).
   'ardoise|tuile|chaume',
-  'armeVisee|objetUtilise',
+  'armeVisee|objetUtilise|grimoire',
   'arme|armure|objet|particularite|boisson',
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
@@ -882,7 +882,7 @@ const NOMMES = [
   // `posteDuLieuSchema` (#7672) : le poste d'un homme dans l'effectif d'un lieu.
   'garnison|guet|milice',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.60 ; LDB 40 l.54 ; TOS 27 l.19.
-  'mineure|majeure|colere|complication',
+  'mineure|majeure|colere|complication|grimoire',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',

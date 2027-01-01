@@ -22,7 +22,7 @@ import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
-import type { CastingNumberMod } from './castingNumber';
+import { effectiveCastingNumber, type CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
@@ -34,8 +34,13 @@ import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
+import { maxBy } from './pick';
 import { ventsDominants, type MagicEnvironment } from './magicEnvironment';
-import { copieDeSort } from './politiqueDIncantation';
+import { copieDeSort, politiqueDIncantation } from './politiqueDIncantation';
+import { resolveQualities } from './qualities/dispatch';
+import { avecSesParticularites } from './items/connaissance';
+import { findTableEntry } from './tables';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
 import { memeSpecialisation, refCouvre, type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
@@ -498,11 +503,11 @@ export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDes
   return max === undefined ? null : Math.min(max, maitre?.careerLevel ?? 1);
 }
 
-/** Le coût en PX d'apprendre `spell` maintenant (`prixDuSort`) ; `null` si `verdictApprentissage` n'est pas `eligible`. */
+/** Le coût en PX d'apprendre `spell` maintenant (`prixDuSort`), payant depuis le livre porté qui le contient (`pxDuLivre`) ; `null` si `verdictApprentissage` n'est pas `eligible`. */
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), conditions: ApprentissageDuSort = {}): number | null {
   if (verdictApprentissage(c, spell, cat, conditions) !== 'eligible') return null;
   const px = prixDuSort(c, spell, sortsRetenus(c), cat, conditions.domaine);
-  return px === null ? null : prixRemise(c, px, (o) => o.spells === true, cat); // HEPG 19 l.23
+  return px === null ? null : prixRemise(c, px > 0 ? Math.max(0, px + pxDuLivre(c, spell.id, cat)) : px, (o) => o.spells === true, cat); // HEPG 19 l.23 ; VDM 76 l.88, l.90
 }
 
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
@@ -554,11 +559,43 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
 export const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 
-/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`, un livre lisible partout d'abord (`lisibleSousLeVent`).
- *  LDB 47 l.19-21 ; VDM 76 l.21-29, l.66 */
-export function carriedGrimoire(c: Combatant, sortId: string): ItemInstance | undefined {
-  const livres = grimoiresPortes(c).filter((i) => i.sortsEcrits?.includes(sortId));
-  return livres.find((i) => !i.capabilities?.lisibleSousLeVent) ?? livres[0];
+/** Les Qualités de `livre` qui ont la capacité `cle`, aucune sans les règles des grimoires de VDM 76 (`copieDeSort`). */
+const qualitesDuLivre = (livre: ItemInstance | undefined, cle: 'niDesSorts' | 'pxDesSorts' | 'sortsFermes', cat: Catalogue) =>
+  (livre?.qualities.length && copieDeSort(cat) ? resolveQualities(livre, cat).filter((q) => q.caps?.[cle] !== undefined) : []);
+
+/** Les modificateurs du NI d'un Sort lu dans `livre` : ceux de sa graphie de part et d'autre de celui de la lecture (`niDuGrimoire`).
+ *  LDB 47 l.21 ; VDM 76 l.22-23, l.87-89 */
+export function niModsAuLivre(livre: ItemInstance | undefined, cat: Catalogue): CastingNumberMod[] {
+  const deltas = (quand: 'avant' | 'apres') => qualitesDuLivre(livre, 'niDesSorts', cat)
+    .flatMap(({ caps, data }) => { const delta = caps?.niDesSorts?.[quand]; return delta && data ? [{ delta, source: data.source }] : []; });
+  return [...deltas('avant'), ...politiqueDIncantation('niDuGrimoire', cat), ...deltas('apres')];
+}
+
+/** Le Test étendu qui ouvre un à un les Sorts de `livre`, `undefined` d'un livre ouvert. VDM 76 l.92, l.94 */
+export const fermetureDuLivre = (livre: ItemInstance, cat: Catalogue) => qualitesDuLivre(livre, 'sortsFermes', cat)[0]?.caps?.sortsFermes;
+
+/** Les Sorts de `livre` qui s'y lisent : tous, ou ceux qu'a ouverts le Test d'un livre fermé (`fermetureDuLivre`). VDM 76 l.92, l.94 */
+export const sortsLisibles = (livre: ItemInstance, cat: Catalogue): string[] => {
+  const ecrits = livre.sortsEcrits ?? [];
+  return ecrits.length && fermetureDuLivre(livre, cat) ? ecrits.filter((id) => livre.sortsDechiffres?.includes(id)) : ecrits;
+};
+
+/** Ce qu'ajoute aux PX d'un Sort le grimoire de `c` où il se lit, le moins cher de tous ; rien sans un tel livre. VDM 76 l.88, l.90 */
+function pxDuLivre(c: Combatant, sortId: string, cat: Catalogue): number {
+  const ecarts = grimoiresPortes(c).filter((i) => sortsLisibles(i, cat).includes(sortId))
+    .map((i) => qualitesDuLivre(i, 'pxDesSorts', cat).reduce((n, { caps }) => n + (caps?.pxDesSorts ?? 0), 0));
+  return ecarts.length ? Math.min(...ecarts) : 0;
+}
+
+/** Le grimoire du paquetage de `c` où se lit le Sort `sortId` (`sortsLisibles`) : un livre lisible partout d'abord (`lisibleSousLeVent`),
+ *  puis celui au NI le plus bas (`niModsAuLivre`). LDB 47 l.19-21 ; VDM 76 l.21-29, l.66, l.87-89 */
+export function carriedGrimoire(c: Combatant, sortId: string, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  const livres = grimoiresPortes(c).filter((i) => sortsLisibles(i, cat).includes(sortId));
+  if (livres.length < 2) return livres[0];
+  const partout = livres.filter((i) => !i.capabilities?.lisibleSousLeVent);
+  const sort = entreeDe('spells', sortId, cat);
+  const ni = (i: ItemInstance): number => effectiveCastingNumber(sort?.cn ?? 0, { kind: sort?.isRitual ? 'rituel' : 'sort' }, niModsAuLivre(i, cat));
+  return maxBy(partout.length ? partout : livres, (i) => -ni(i))?.item;
 }
 
 /** Le Domaine dont le Vent manque au lieu `lieu` pour lire le grimoire `livre`, `null` s'il s'y lit. VDM 76 l.66 */
@@ -574,11 +611,14 @@ const SORTS_D_UN_GRIMOIRE = 4;
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
   .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
-/** Les jets qui écrivent un grimoire. VDM 76 l.21-29 */
-export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}`;
+/** Les jets qui écrivent un grimoire : `rangee-…`, l'étape de son tirage composé, et sa relance. VDM 76 l.21-29, l.81-95 */
+export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}` | `rangee-${string}`;
 
-/** La face du jet `champ` au dé `de`, `undefined` tant qu'il n'est pas tombé. */
-type LancerDuGrimoire = (champ: ChampDuGrimoire, de: DiceSpec) => number | undefined;
+/** La face du jet `champ` au dé `de`, sur la table `table` s'il en tire une ; `undefined` tant qu'il n'est pas tombé. */
+type LancerDuGrimoire = (champ: ChampDuGrimoire, de: DiceSpec, table?: string) => number | undefined;
+
+/** Ce qu'écrivent les jets d'un grimoire : ses Sorts, et ses Particularités s'il est d'un tirage composé. */
+interface ContenuDeGrimoire { sorts: string[]; qualities?: string[] }
 
 /** L'élément de `liste` que désigne le jet `champ`, le seul sans jet ; `undefined` tant qu'il n'est pas tombé. */
 function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerDuGrimoire): T | undefined {
@@ -586,9 +626,9 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** `nombre` Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54 */
-function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue, nombre = SORTS_D_UN_GRIMOIRE): string[] | undefined {
-  const reste = sortsDeGrimoire(domaine, cat);
+/** `nombre` Sorts distincts de `fonds`, un jet chacun, ou tous s'ils sont moins ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54 */
+function sortsTires(fonds: readonly string[], lancer: LancerDuGrimoire, nombre = SORTS_D_UN_GRIMOIRE): string[] | undefined {
+  const reste = [...fonds];
   const ecrits: string[] = [];
   while (ecrits.length < nombre && reste.length) {
     const sort = designe(reste, `ecrit${ecrits.length + 1}`, lancer);
@@ -599,20 +639,63 @@ function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue, n
   return ecrits;
 }
 
-/** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon quatre Sorts d'un Domaine à
- *  Vent ; `undefined` tant qu'un jet manque. VDM 76 l.21-29 ; VDM 10 l.23 */
-function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
+type SortieDeGrimoire = Extract<EntreeDuDataset<'generateurs'>['sortie'], { genre: 'grimoire' }>;
+type FondsDeSorts = SortieDeGrimoire['fonds']['parRangee'][string];
+
+/** Les Sorts du fonds `fonds`, hors Rituel, au NI `niMax` au plus, que n'importe quel lanceur peut apprendre (`sortAccessible`). VDM 76 l.85-95 */
+const sortsDuFonds = ({ domains = [], communs, mineurs }: FondsDeSorts, niMax: number, cat: Catalogue): string[] => {
+  const duDomaine = new Set(domains.flatMap((d) => sortsDeGrimoire(d.id, cat)));
+  return collectionDuCatalogue('spells', cat).filter((sp) => sp.cn != null && sp.cn <= niMax && !sp.ritual && sortAccessible([], sp, cat)
+    && (duDomaine.has(sp.id) || (communs && sp.famille === 'arcane' && sp.commun) || (mineurs && sp.famille === 'mineure'))).map((sp) => sp.id);
+};
+
+/** Le contenu que tirent les étapes `etapes` et que lit `sortie` : chaque étape à son dé, les jets de plus d'une relance, qui n'en
+ *  rouvrent aucune, le Domaine parmi ceux du fonds qui ont un Sort à ce NI, puis les Sorts ; `undefined` tant qu'un jet manque. VDM 76 l.81-95 */
+function contenuTire(etapes: EntreeDuDataset<'generateurs'>['etapes'], sortie: SortieDeGrimoire, lancer: LancerDuGrimoire, cat: Catalogue): ContenuDeGrimoire | undefined {
+  const rangeeDe = (etape: string, champ: ChampDuGrimoire = `rangee-${etape}`): string | undefined => {
+    const tirage = etapes.find((e) => e.id === etape)?.tirage;
+    const table = garanti(tirage?.sur === 'table' ? tirage.table.id : undefined, etape, 'table de l’étape');
+    const jet = lancer(champ, effectTableDie(table, cat), table);
+    return jet === undefined ? undefined : garanti(findTableEntry(findEffectTableById(table, cat).entries, jet).id, table, 'rangée tirée');
+  };
+  const tirees = new Map(etapes.map((e) => [e.id, rangeeDe(e.id)]));
+  const lue = <V>({ etape, parRangee }: { etape: { id: string }; parRangee: Readonly<Record<string, V>> }): V | undefined => parRangee[tirees.get(etape.id) ?? ''];
+  const [nombre, niMax, fonds, apports] = [lue(sortie.nombre), lue(sortie.niMax), lue(sortie.fonds), sortie.apports.map(lue)];
+  if (nombre === undefined || niMax === undefined || !fonds || apports.includes(undefined)) return undefined;
+  const relances = sortie.apports.flatMap(({ etape, parRangee }, i) => Array.from({ length: apports[i]?.relances ?? 0 }, (_, n) => {
+    const rangee = rangeeDe(etape.id, `rangee-${etape.id}-${n + 1}`);
+    return rangee === undefined ? undefined : parRangee[rangee];
+  }));
+  if (relances.includes(undefined)) return undefined;
+  const recus = [...apports, ...relances].flatMap((a) => a ?? []);
+  const qualities = [...new Set(recus.flatMap((a) => a.qualities?.map((q) => q.id) ?? []))];
+  if (qualities.some((id) => entreeDe('qualities', id, cat)?.capabilities?.sansSort)) return { sorts: [], qualities };
+  const domaines = (fonds.domains ?? []).filter((d) => sortsDuFonds({ domains: [d] }, niMax, cat).length);
+  const domaine = designe(domaines, 'domaine', lancer);
+  if (domaines.length && !domaine) return undefined;
+  const ecrivables = new Set([{ ...fonds, domains: domaine && [domaine] }, ...recus.flatMap((a) => a.ajoute ?? [])].flatMap((f) => sortsDuFonds(f, niMax, cat)));
+  const sorts = sortsTires([...ecrivables], lancer, nombre);
+  return sorts && { sorts, qualities };
+}
+
+/** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon celui du générateur de grimoires
+ *  (`contenuTire`) sous les règles de VDM 76, ou quatre Sorts d'un Domaine à Vent ; `undefined` tant qu'un jet manque.
+ *  VDM 76 l.21-29, l.81-95 ; VDM 10 l.23 */
+function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): ContenuDeGrimoire | undefined {
   const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
   const jet = lancer('grimoire', { n: 1, sides: 100 });
   if (jet === undefined) return undefined;
   if (jet <= regle('grimoire-rituel-pourcent', cat) && rituels.length) {
     const rituel = designe(rituels, 'rituel', lancer);
-    return rituel === undefined ? undefined : [rituel];
+    return rituel === undefined ? undefined : { sorts: [rituel] };
   }
+  const [compose] = copieDeSort(cat) ? collectionDuCatalogue('generateurs', cat).flatMap(({ etapes, sortie }) => (sortie.genre === 'grimoire' ? [{ etapes, sortie }] : [])) : [];
+  if (compose) return contenuTire(compose.etapes, compose.sortie, lancer, cat);
   const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id);
-  if (!domaines.length) return [];
+  if (!domaines.length) return { sorts: [] };
   const domaine = designe(domaines, 'domaine', lancer);
-  return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);
+  const sorts = domaine === undefined ? undefined : sortsTires(sortsDeGrimoire(domaine, cat), lancer);
+  return sorts && { sorts };
 }
 
 /** Les Sorts que dit la fiche de `objet` : ceux de tout exemplaire, ou ceux du Domaine qu'elle nomme, aux jets de `lancer`
@@ -620,17 +703,17 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
 function sortsDeLaFiche({ trappingId }: Pick<ItemInstance, 'trappingId'>, lancer: LancerDuGrimoire, cat: Catalogue): string[] | null | undefined {
   const fiche = entreeDe('trappings', trappingId, cat);
   if (fiche?.sortsEcrits) return fiche.sortsEcrits;
-  return fiche?.contenuDuGrimoire ? sortsTires(fiche.contenuDuGrimoire.domain.id, lancer, cat, fiche.contenuDuGrimoire.nombre) : null;
+  return fiche?.contenuDuGrimoire ? sortsTires(sortsDeGrimoire(fiche.contenuDuGrimoire.domain.id, cat), lancer, fiche.contenuDuGrimoire.nombre) : null;
 }
 
-/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés,
- *  ou des Sorts de sa fiche (`sortsDeLaFiche`).
- *  VDM 76 l.21-29 */
-export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
+/** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés, avec
+ *  les Particularités de son tirage, ou des Sorts de sa fiche (`sortsDeLaFiche`).
+ *  VDM 76 l.21-29, l.81-95 */
+export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'> & Partial<Pick<ItemInstance, 'qualities' | 'identified'>>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
   const siens = sortsDeLaFiche(objet, lancer, cat);
-  const sortsEcrits = siens === null ? contenuDeGrimoire(lancer, cat) : siens;
-  return sortsEcrits?.length ? { ...objet, sortsEcrits } : objet;
+  const contenu = siens === null ? contenuDeGrimoire(lancer, cat) : siens && { sorts: siens };
+  return contenu && (contenu.sorts.length || contenu.qualities) ? avecSesParticularites({ ...objet, sortsEcrits: contenu.sorts }, contenu.qualities ?? [], cat) : objet;
 }
 
 /** Les jets d'un grimoire que fixe son `identite` : le même livre s'écrit toujours pareil. */
@@ -645,16 +728,17 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = sortsDeLaFiche(it, fixe, cat) ?? (domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat));
-    if (ecrits?.length) it.sortsEcrits = ecrits;
+    const siens = sortsDeLaFiche(it, fixe, cat) ?? (domaine ? sortsTires(sortsDeGrimoire(domaine, cat), fixe) : c.camp === 'groupe' ? [] : null);
+    if (siens === null) Object.assign(it, ecrireLeGrimoire(it, fixe, cat));
+    else if (siens?.length) it.sortsEcrits = siens;
   }
 }
 
 /** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
- *  imprimé, qu'un de ses grimoires contient (`ItemInstance.sortsEcrits`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  imprimé, qui se lit dans un de ses grimoires (`sortsLisibles`), hors de ceux qu'il lance sans livre (`sortsDisponibles`) ou qu'il a oubliés (`sortsOublies`), qu'un de ses Talents ouvre (`talentOuvre`).
  *  LDB 46 l.98-100 ; LDB 47 l.19-21 ; VDM 76 l.20-28 ; CRB 070 l.123 */
 function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
-  const ecrits = new Set(grimoiresPortes(c).flatMap((i) => i.sortsEcrits ?? []));
+  const ecrits = new Set(grimoiresPortes(c).flatMap((i) => sortsLisibles(i, cat)));
   if (!ecrits.size) return () => false;
   const disponibles = new Set(sortsDisponibles(c, cat));
   const oublies = sortsOublies(c);
@@ -680,7 +764,7 @@ export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProces
 export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, lieu: () => MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const set = enCombat ? activeLoadout(c) : null;
   const mainsPrises = !!set?.main || !!set?.secondaire || !deuxMainsUtilisables(c, cat);
-  const vent = ventQuiManqueAuLivre(carriedGrimoire(c, spell.id), lieu, cat);
+  const vent = ventQuiManqueAuLivre(carriedGrimoire(c, spell.id, cat), lieu, cat);
   if ((!mainsPrises && vent === null) || !canCastFromGrimoire(c, spell, cat)) return null;
   const quoi = { qui: nomDe(c), sort: { id: spell.id } };
   return mainsPrises ? { motif: 'grimoireMainsPrises', ...quoi } : { motif: 'grimoireIllisible', ...quoi, domaine: { id: garanti(vent, spell.id, 'Vent du grimoire') } };

@@ -424,7 +424,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   libererLOccupant: (uid: IdDObjet) => void;
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 74 l.19-27. Ou le copie dans son grimoire `uid`, le temps
-   *  passant : sans Test pour un lanceur d'Arcane, `enHate` sur un Test qui l'abrège, au Test étendu pour un autre. VDM 76 l.30-31 */
+   *  passant : sans Test pour un lanceur d'Arcane, `enHate` sur un Test qui l'abrège, au Test étendu pour un autre. VDM 76 l.30-31.
+   *  Ou y rend lisible, au Test étendu du livre, un Sort encore fermé. VDM 76 l.92, l.94 */
   ecrireLeSort: (uid: IdDObjet, spellId: IdDeSort, enHate?: boolean) => void;
   /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 21 l.154-166 */
   poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;

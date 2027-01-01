@@ -191,6 +191,16 @@ export const copieDeSortSchema = nommerChamps(z.strictObject({
   profane: { label: 'Copie par un profane', hint: 'Le Test étendu de qui ne lance aucun Sort d’Arcane' },
   source: { label: 'Source' },
 });
+/** Le Test étendu qui ouvre un à un les Sorts fermés d'un grimoire. VDM 76 l.92, l.94 */
+export const sortsFermesSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  drParSort: z.number().int().positive(),
+  minutesParTest: z.number().int().positive(),
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test étendu' },
+  drParSort: { label: 'DR à atteindre par Sort' },
+  minutesParTest: { label: 'Durée de chaque Test, en minutes' },
+});
 /** L'effet déclenché d'une manœuvre (`effetDeclencheHorsSourcesSchema`), dont l'auteur peut jeter le Test, et dont les ops de
  *  crochet se jouent par le walker de combat. #7491 #7526 */
 export const effetDeclencheDeManoeuvreSchema: ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeManoeuvreAuteur>>> = mecaniqueDe(REGIMES_DE_MANOEUVRE).triggeredEffect;

@@ -97099,5 +97099,493 @@
         "ops": []
       }
     ]
+  },
+  {
+    "id": "grimoire-type",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Type d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-livre",
+        "min": 1,
+        "max": 80,
+        "label": "Livre",
+        "ops": []
+      },
+      {
+        "id": "grimoire-feuilles",
+        "min": 81,
+        "max": 85,
+        "label": "Feuilles volantes dans une boîte ou un sac",
+        "ops": []
+      },
+      {
+        "id": "grimoire-rouleau-long",
+        "min": 86,
+        "max": 90,
+        "label": "Rouleau de parchemin (en longueur)",
+        "ops": []
+      },
+      {
+        "id": "grimoire-rouleau-large",
+        "min": 91,
+        "max": 95,
+        "label": "Rouleau de parchemin (en largeur)",
+        "ops": []
+      },
+      {
+        "id": "grimoire-boite",
+        "min": 96,
+        "max": 100,
+        "label": "Boîte à parchemins (1 par Sort) avec ceinture",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "grimoire-nombre-de-sorts",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Nombre de Sorts d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-sorts-3",
+        "min": 1,
+        "max": 40,
+        "label": "3",
+        "ops": []
+      },
+      {
+        "id": "grimoire-sorts-4",
+        "min": 41,
+        "max": 80,
+        "label": "4",
+        "ops": []
+      },
+      {
+        "id": "grimoire-sorts-5",
+        "min": 81,
+        "max": 95,
+        "label": "5",
+        "ops": []
+      },
+      {
+        "id": "grimoire-sorts-6",
+        "min": 96,
+        "max": 100,
+        "label": "6",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "grimoire-ni-maxi",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "NI maxi d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-ni-3",
+        "min": 1,
+        "max": 30,
+        "label": "3",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-4",
+        "min": 31,
+        "max": 50,
+        "label": "4",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-5",
+        "min": 51,
+        "max": 60,
+        "label": "5",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-6",
+        "min": 61,
+        "max": 70,
+        "label": "6",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-7",
+        "min": 71,
+        "max": 80,
+        "label": "7",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-8",
+        "min": 81,
+        "max": 85,
+        "label": "8",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-9",
+        "min": 86,
+        "max": 90,
+        "label": "9",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-10",
+        "min": 91,
+        "max": 95,
+        "label": "10",
+        "ops": []
+      },
+      {
+        "id": "grimoire-ni-12",
+        "min": 96,
+        "max": 100,
+        "label": "12",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "grimoire-domaine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Domaine d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-domaine-arcane",
+        "min": 1,
+        "max": 20,
+        "label": "Arcane",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-mineur",
+        "min": 21,
+        "max": 30,
+        "label": "Sort Mineur",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-lumiere",
+        "min": 31,
+        "max": 40,
+        "label": "Lumière",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-metal",
+        "min": 41,
+        "max": 50,
+        "label": "Métal",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-vie",
+        "min": 51,
+        "max": 60,
+        "label": "Vie",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-cieux",
+        "min": 61,
+        "max": 70,
+        "label": "Cieux",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-ombres",
+        "min": 71,
+        "max": 80,
+        "label": "Ombres",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-mort",
+        "min": 81,
+        "max": 85,
+        "label": "Mort",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-feu",
+        "min": 86,
+        "max": 90,
+        "label": "Feu",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-bete",
+        "min": 91,
+        "max": 95,
+        "label": "Bête",
+        "ops": []
+      },
+      {
+        "id": "grimoire-domaine-noire",
+        "min": 96,
+        "max": 100,
+        "label": "Magie noire ou du Chaos",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "grimoire-particularite-1",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Particularité 1 d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-inclut",
+        "min": 1,
+        "max": 30,
+        "label": "Inclut des Sorts d’Arcane et/ou Mineurs",
+        "ops": []
+      },
+      {
+        "id": "grimoire-mal-ecrit",
+        "min": 31,
+        "max": 40,
+        "label": "Mal écrit",
+        "ops": []
+      },
+      {
+        "id": "grimoire-terriblement-mal-ecrit",
+        "min": 41,
+        "max": 50,
+        "label": "Terriblement mal écrit",
+        "ops": []
+      },
+      {
+        "id": "grimoire-clair",
+        "min": 51,
+        "max": 60,
+        "label": "Écrit avec clarté et élégance",
+        "ops": []
+      },
+      {
+        "id": "grimoire-notes-soignees",
+        "min": 61,
+        "max": 70,
+        "label": "Notes soignées sur l’apprentissage des Sorts",
+        "ops": []
+      },
+      {
+        "id": "grimoire-autres-notes",
+        "min": 71,
+        "max": 80,
+        "label": "Beaucoup d’autres notes",
+        "ops": []
+      },
+      {
+        "id": "grimoire-code",
+        "min": 81,
+        "max": 85,
+        "label": "Codé",
+        "ops": []
+      },
+      {
+        "id": "grimoire-faux",
+        "min": 86,
+        "max": 90,
+        "label": "Faux",
+        "ops": []
+      },
+      {
+        "id": "grimoire-incomplet",
+        "min": 91,
+        "max": 95,
+        "label": "Incomplet",
+        "ops": []
+      },
+      {
+        "id": "grimoire-abime",
+        "min": 96,
+        "max": 100,
+        "label": "Abîmé",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "grimoire-particularite-2",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Particularité 2 d’un grimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-generateur"
+      }
+    },
+    "entries": [
+      {
+        "id": "grimoire-cuir",
+        "min": 1,
+        "max": 20,
+        "label": "Enroulé dans du cuir traité",
+        "ops": []
+      },
+      {
+        "id": "grimoire-serrure",
+        "min": 21,
+        "max": 30,
+        "label": "Verrouillé",
+        "ops": []
+      },
+      {
+        "id": "grimoire-serrure-et-alarme",
+        "min": 31,
+        "max": 40,
+        "label": "Verrouillé et protégé par une alarme magique",
+        "ops": []
+      },
+      {
+        "id": "grimoire-decore",
+        "min": 41,
+        "max": 50,
+        "label": "Couverture richement décorée",
+        "ops": []
+      },
+      {
+        "id": "grimoire-recherche",
+        "min": 51,
+        "max": 60,
+        "label": "Volé",
+        "ops": []
+      },
+      {
+        "id": "grimoire-materiau",
+        "min": 61,
+        "max": 70,
+        "label": "Enveloppé dans un matériau inhabituel",
+        "ops": []
+      },
+      {
+        "id": "grimoire-autre-matiere",
+        "min": 71,
+        "max": 80,
+        "label": "Feuilles d’une matière autre que du papier",
+        "ops": []
+      },
+      {
+        "id": "grimoire-connu",
+        "min": 81,
+        "max": 85,
+        "label": "Réputé",
+        "ops": []
+      },
+      {
+        "id": "grimoire-corrupteur",
+        "min": 86,
+        "max": 90,
+        "label": "Influence corruptrice",
+        "ops": []
+      },
+      {
+        "id": "grimoire-a-aiguilles",
+        "min": 91,
+        "max": 95,
+        "label": "Piégé",
+        "ops": []
+      },
+      {
+        "id": "grimoire-relance",
+        "min": 96,
+        "max": 100,
+        "label": "Relancez deux fois",
+        "ops": []
+      }
+    ]
   }
 ]

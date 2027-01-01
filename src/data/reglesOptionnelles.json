@@ -2300,7 +2300,7 @@
     "min": 0,
     "max": 100,
     "step": 5,
-    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine."
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que des Sorts."
   },
   {
     "id": "grimoire-sorts-max",

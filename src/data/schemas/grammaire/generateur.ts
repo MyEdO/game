@@ -74,9 +74,31 @@ const apportDeRangeeSchema = nommerChamps(z.strictObject({
   prixPct: { label: 'Prix des offres (%)', hint: 'La variation signée du prix des offres, jamais des couchages' },
 });
 
+/** Les Sorts parmi lesquels se tire un grimoire. VDM 76 l.85-95 */
+const fondsDeSortsSchema = nommerChamps(z.strictObject({
+  domains: z.array(ref('domain')).min(1).optional(),
+  communs: z.literal(true).optional(),
+  mineurs: z.literal(true).optional(),
+}).refine(({ domains, communs, mineurs }) => domains || communs || mineurs, 'un fonds nomme au moins une sorte de Sorts'), {
+  domains: { label: 'Domaines', hint: 'De plusieurs, un dé en désigne un' },
+  communs: { label: 'Sorts d’Arcane communs' },
+  mineurs: { label: 'Sorts mineurs' },
+});
+
+/** Ce qu'une rangée tirée donne au grimoire. VDM 76 l.83-95 */
+const apportAuGrimoireSchema = nommerChamps(z.strictObject({
+  qualities: z.array(ref('quality')).min(1).optional(),
+  ajoute: fondsDeSortsSchema.optional(),
+  relances: z.number().int().positive().optional(),
+}), {
+  qualities: { label: 'Qualités' },
+  ajoute: { label: 'Sorts ajoutés', hint: 'Ceux qui se tirent aussi, à côté de ceux du Domaine' },
+  relances: { label: 'Relances', hint: 'Les jets de plus sur la table de l’étape ; une relance n’en rouvre aucune' },
+});
+
 /** Ce que rend un générateur : un PNJ de carrière (EDO 79 l.13-17), une affaire, ce qu'un héros garde sur sa fiche sous la
  *  règle optionnelle `rule`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
- *  `sorte`, composé dans l'ordre de ses `apports`. */
+ *  `sorte`, composé dans l'ordre de ses `apports` ; ou le contenu d'un grimoire, lu à la naissance de l'objet (VDM 76 l.81-95). */
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   nommerChamps(z.strictObject({
     genre: z.literal('pnj'),
@@ -118,6 +140,19 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
     offres: { label: 'Répertoire d’offres' },
     apports: { label: 'Apports', hint: 'Appliqués dans l’ordre, chacun sur le résultat des précédents' },
   }, { label: 'Établissement' }),
+  nommerChamps(z.strictObject({
+    genre: z.literal('grimoire'),
+    nombre: lectureDEtape(z.number().int().positive()),
+    niMax: lectureDEtape(z.number().int().nonnegative()),
+    fonds: lectureDEtape(fondsDeSortsSchema),
+    apports: listeSansCle(z.array(lectureDEtape(apportAuGrimoireSchema))),
+  }), {
+    genre: { label: 'Sorte' },
+    nombre: { label: 'Nombre de Sorts' },
+    niMax: { label: 'NI maximal' },
+    fonds: { label: 'Sorts du grimoire' },
+    apports: { label: 'Apports', hint: 'Les Particularités de l’objet, et ce qu’elles changent à son contenu' },
+  }, { label: 'Grimoire' }),
 ]);
 
 /** Les champs d'un tirage durable, et leurs libellés. */

@@ -572,7 +572,7 @@ export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: Sp
   const sansTest = sortSansTest(lanceur, spell.id, uid, catalogueDu(s));
   if (sansTest) return { support: { sansTest: true, ...sansTest } };
   if (uid === undefined) {
-    const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id) : undefined;
+    const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id, catalogueDu(s)) : undefined;
     return grimoire ? { support: { uid: grimoire.uid, grimoire: true } } : {};
   }
   const lu = supportDuSort(s, lanceur, spell, uid);

@@ -854,6 +854,7 @@ export const ecran = {
   'ecran.objet.verser': 'Y verser une dose',
   'ecran.objet.lier': 'Lier à',
   'ecran.objet.ecrire': 'Y écrire un Sort',
+  'ecran.objet.dechiffrer': 'Rendre un Sort lisible',
   'ecran.objet.savoir.nonIdentifie': 'Non identifié : il peut cacher des Qualités.',
   'ecran.objet.savoir.cachees': 'Des Particularités ont pu échapper à l’examen.',
   'ecran.objet.savoir.magie': 'Magique',
