@@ -9,10 +9,10 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';
 
-/** Sommet des masses opaques de chaque colonne, lu en O(1) par la vision et le tir. */
+/** Hauteurs (m) des masses opaques de chaque colonne, `[pied, sommet]`, lues par la vision et le tir : `-Infinity` au pied de
+ *  celle qui tient au sol, le plancher de son étage à celui d'un décor. */
 export interface GrilleDesMasses {
-  g: Uint8Array;
-  topH: Float64Array;
+  masses: (readonly (readonly [pied: number, sommet: number])[] | undefined)[];
   w: number;
   h: number;
 }
@@ -23,15 +23,12 @@ export function caseDansGrille({ w, h }: Scene['dimensions'], x: number, y: numb
 
 function calculerGrilleDesMasses(scene: Scene, cat: Catalogue): GrilleDesMasses {
   const { w, h } = scene.dimensions;
-  const g = new Uint8Array(w * h);
-  const topH = new Float64Array(w * h);
+  const masses: [number, number][][] = new Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const terrain = tileAt(scene, x, y, 0, cat);
       if (!terrainOpaque(terrain, cat)) continue;
-      const i = y * w + x;
-      g[i] = 1;
-      topH[i] = heightAt(scene, x, y) + (terrainSolidHeightM(terrain, cat) || METRES_PER_LEVEL);
+      masses[y * w + x] = [[-Infinity, heightAt(scene, x, y) + (terrainSolidHeightM(terrain, cat) || METRES_PER_LEVEL)]];
     }
   }
   const mpt = sceneMetresPerTile(scene);
@@ -39,13 +36,11 @@ function calculerGrilleDesMasses(scene: Scene, cat: Catalogue): GrilleDesMasses 
     if (e.kind !== 'prop' || !e.decor || !entreeDe('props', e.decor.id, cat)?.opaque) continue;
     for (const { x, y } of propFootTiles(e.decor.id, e.pos, e, mpt, cat)) {
       if (!caseDansGrille(scene.dimensions, x, y)) continue;
-      const i = y * w + x;
-      const sommet = heightAt(scene, x, y) + METRES_PER_LEVEL;
-      topH[i] = g[i] ? Math.max(topH[i], sommet) : sommet;
-      g[i] = 1;
+      const sol = heightAt(scene, x, y, e.z);
+      (masses[y * w + x] ??= []).push([e.z ? sol : -Infinity, sol + METRES_PER_LEVEL]);
     }
   }
-  return { g, topH, w, h };
+  return { masses, w, h };
 }
 
 const grilleRetenue = memoByRefDeps<Scene, GrilleDesMasses>();
@@ -59,7 +54,12 @@ export function grilleDesMasses(scene: Scene, cat: Catalogue = catalogueDuProces
 export const solDuRegard = (scene: Scene, de: Pt, vers: Pt): number => Math.max(hauteurDe(scene, de), hauteurDe(scene, vers));
 
 export function masseOcculte(grille: GrilleDesMasses, index: number, hauteur: number): boolean {
-  return !!grille.g[index] && hauteur < grille.topH[index];
+  return !!grille.masses[index]?.some(([pied, sommet]) => pied <= hauteur && hauteur < sommet);
+}
+
+/** Le sommet (m) de la masse opaque qui tient au sol de la colonne `index`, `-Infinity` sans elle. */
+export function sommetAuSol(grille: GrilleDesMasses, index: number): number {
+  return grille.masses[index]?.reduce((haut, [pied, sommet]) => (pied === -Infinity ? Math.max(haut, sommet) : haut), -Infinity) ?? -Infinity;
 }
 
 function caseAuDepart(coord: number, pas: number): number {
@@ -213,15 +213,16 @@ export function regardSurLaGrille(
   colonnesDuRayon(occ, de, vers, (x, y, index, tIn, tOut, extremite) => {
     const ax = px, ay = py;
     px = x; py = y;
-    const sommet = !extremite && occ.g[index] ? occ.topH[index] : -Infinity;
+    const masses = extremite ? undefined : occ.masses[index];
     for (let i = 0; i < visees.length; i++) {
       const hauteur = 1 << i;
       if (parLaMasse & hauteur) continue;
-      const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil), bas = Math.min(hIn, hOut) + TOLERANCE_M;
+      const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil);
+      const bas = Math.min(hIn, hOut) + TOLERANCE_M, haut = Math.max(hIn, hOut) - TOLERANCE_M;
       if (!(arretees & hauteur) && (plancherFranchi(occ.planchers, index, hIn, hOut)
         || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors)))) arretees |= hauteur;
       if (bas < occ.sols[index]) parLaMasse |= hauteur;
-      else if (bas < sommet) {
+      else if (masses?.some(([pied, sommet]) => pied <= haut && bas < sommet)) {
         if (chebyshev({ x, y }, vers) > 1) parLaMasse |= hauteur;
         else {
           auContact |= hauteur;

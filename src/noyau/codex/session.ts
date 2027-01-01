@@ -2,7 +2,7 @@
  * LA SESSION DU COMPENDIUM (#4020), PURE : la consultation du Codex (famille, catégorie, recherche, facettes, entrée
  * montrée et son instance, renvoi suivi) et l'atelier d'une entrée d'une catégorie éditable (modifier, créer, écrire une
  * valeur, monter un élément de liste, resceller une adresse de prose, identifier, écrire le dé d'en-tête, abandonner, enregistrer, supprimer). Elle
- * lit le registre et les entrées BRUTES de la bibliothèque de son catalogue (`catalogue`, que l'hôte lui remet), n'en
+ * lit le registre et les entrées BRUTES des documents de son catalogue (`catalogue`, que l'hôte lui remet), n'en
  * montre que ce qui est offert à son édition (`edition`, `entreeOfferte`), et
  * DÉCRIT la transaction demandée (`transactionDemandee`) ; l'hôte la joue (`jouerLaTransaction`, `src/hote/compendium.ts`)
  * et en rapporte l'issue (`enregistrement`). Le formulaire de l'atelier est
@@ -18,12 +18,13 @@ import {
   entreesDeLaCategorie,
   isEditableCategory,
   objetDeLaCategorie,
+  refusHorsDuLivre,
   validateEntry,
   type EcritureDEnTete,
   type PaquetLu,
 } from '../../data/schemas/catalogue/atelier';
 import {
-  bibliothequeDe,
+  documentsDe,
   entreeDe,
   entreeDeLaCollection,
   entreeDeLEdition,
@@ -186,8 +187,8 @@ export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonl
   return cible ? compendium(ouverte, { geste: 'suivre', ...cible }) : ouverte;
 }
 
-/** La paire du registre du Codex de `s` : la bibliothèque de son catalogue, et son catalogue. */
-export const paireDuCompendium = (s: SessionDuCompendium): PaireDuCodex => [bibliothequeDe(s.catalogue), s.catalogue];
+/** La paire du registre du Codex de `s` : les documents de son catalogue (`documentsDe`), et lui. */
+export const paireDuCompendium = (s: SessionDuCompendium): PaireDuCodex => [documentsDe(s.catalogue), s.catalogue];
 
 /** La clé du dataset de la catégorie éditable `categorie` : son dataset-liste, ou son dataset-objet. */
 const datasetDe = (categorie: string): string => editableDataset(categorie) ?? editableObjectDataset(categorie)!.ds;
@@ -215,10 +216,10 @@ function formeDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): FormeDuFormula
 /** Les choix que le contexte de l'atelier `a`, de nœud `noeud`, pose sous `cat` à un chemin de son brouillon : sous une adresse de
  *  prose, ceux du `Source/` `source` (`choixSousUneAdresse`) ; sous une apparence d'objets, ceux des armes de l'entrée
  *  (`choixSousLesApparencesDObjets`) ; d'une référence locale, ceux de la portée que l'entrée ou la racine de son fichier
- *  ouvre dans la bibliothèque de `cat` (`choixDeLaReferenceLocale`) ; sinon ceux du nœud. */
+ *  ouvre dans les documents de `cat` (`choixDeLaReferenceLocale`) ; sinon ceux du nœud. */
 function choixDeLAtelier(a: AtelierDuCompendium, noeud: unknown, source: SourceServie, cat: Catalogue): ChoixDuFormulaire {
   const fichier = DATASET_FICHIER_DERIVE[datasetDe(a.categorie)];
-  const ouvreurs = [[noeud, a.entree], [schemaForFile(fichier), bibliothequeDe(cat)[fichier]]] as const;
+  const ouvreurs = [[noeud, a.entree], [schemaForFile(fichier), documentsDe(cat)[fichier]]] as const;
   const lire = lecteurDesPoints(noeud, a.entree);
   return (chemin) =>
     choixSousUneAdresse(lire, chemin, source) ??
@@ -269,10 +270,10 @@ export function transactionDemandee(s: SessionDuCompendium): TransactionDuCompen
 /** L'entrée de l'atelier `a` porte-t-elle un identifiant : une entrée d'un dataset-liste, jamais une configuration unique. */
 export const atelierIdentifiable = (a: AtelierDuCompendium): boolean => editableDataset(a.categorie) !== undefined;
 
-/** Le dé d'en-tête de la table de l'atelier `a` dans la bibliothèque de `cat` (`ancetreDeSonDe`), saisi sinon imprimé ;
+/** Le dé d'en-tête de la table de l'atelier `a` dans les documents de `cat` (`ancetreDeSonDe`), saisi sinon imprimé ;
  *  `undefined` si sa table n'en porte pas. */
 export function deDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): DiceSpec | undefined {
-  const bib = bibliothequeDe(cat);
+  const bib = documentsDe(cat);
   const ancetre = ancetreDeSonDe(a.categorie, bib);
   if (ancetre === undefined) return undefined;
   const saisi = a.enTete.find((e) => e.champ === 'die');
@@ -496,19 +497,22 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
   }
 }
 
-/** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, BRUTE, de la bibliothèque de son
+/** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, BRUTE, des documents de son
  *  catalogue, ou une entrée neuve, valeur neuve du nœud du premier cas de ses entrées (`noeudsDesEntrees`,
- *  `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, ou d'une entrée montrée à modifier. */
+ *  `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, d'une entrée montrée à modifier, ou du livre que l'atelier
+ *  écrit (`refusHorsDuLivre`). */
 function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): SessionDuCompendium {
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   const categorie = s.categorie;
   if (categorie === null) return refusee(s, tr('ecran.compendium.refus.sansCategorie'));
   if (!isEditableCategory(categorie)) return refusee(s, tr('ecran.compendium.refus.lectureSeule', { categorie }));
   const ds = editableDataset(categorie);
-  const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium =>
-    ({ ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } });
+  const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium => {
+    const hors = refusHorsDuLivre(categorie, index, s.catalogue);
+    return hors ? refusee(s, hors) : { ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } };
+  };
   if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0], s.catalogue) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
-  const bib = bibliothequeDe(s.catalogue);
+  const bib = documentsDe(s.catalogue);
   if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
   const entrees = entreesDeLaCategorie(categorie, bib);
   const id = s.montree?.id;
@@ -557,7 +561,7 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
   if (a.enCours) return refusee(s, tr('ecran.compendium.refus.enCours'));
   const avec = (atelier: Partial<AtelierDuCompendium>): SessionDuCompendium => ({ ...s, atelier: { ...a, ...atelier } });
   const ds = editableDataset(a.categorie);
-  const bib = bibliothequeDe(s.catalogue);
+  const bib = documentsDe(s.catalogue);
   switch (g.geste) {
     case 'valeur':
     case 'monter':

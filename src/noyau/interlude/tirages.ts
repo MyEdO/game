@@ -29,7 +29,7 @@ import { modeleDe } from '../../engine/modeleDeProgression';
 import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { choiceStep, pushDie } from '../rollSeam';
+import { choiceStep, dieStep } from '../rollSeam';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { entreeDeDonnee } from '../../engine/journal';
 import { INTERLUDE_PURPOSE } from './budget';
@@ -50,7 +50,7 @@ export function eventStep(hero: Combatant, tableId: string, cat: Catalogue | und
 
 /** L'étape de l'Événement de `hero` dans l'état `s`, jugée à son rang : le choix de sa table quand plus d'une s'offre
  *  (`tablesOffertes`, la sienne par défaut), sinon le tirage sur la sienne. ADE3 09 l.5 */
-export function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
+function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
   const [sienne, ...autres] = tablesOffertes(hero, s);
   const choix = autres.length ? choiceStep({
     id: `interlude-table-${hero.id}`, kind: 'tableDEvenement', actorId: hero.id, icon: 'navigation/des',
@@ -59,20 +59,6 @@ export function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeL
     defaultChoice: sienne,
   }) : undefined;
   return choix ?? eventStep(hero, sienne, s.catalogue);
-}
-
-/** Pousse, derrière ce que le dénouement d'un Événement a poussé, l'étape de l'Événement du premier participant qui n'en a
- *  pas tiré, dans l'ordre du groupe puis des détenus (`etapeDeLEvenement`), jugée au lieu du groupe et non à celui du bien en
- *  jeu (`InterludeState.bienEnJeu`) ; après le dernier, la première table du groupe à tirer (`tablesDuGroupe`). ADE3 09 l.5 ;
- *  DSLF 060 l.5 ; LSS 48 l.39 */
-function pousserLeHerosSuivant(get: Get, set: Set): void {
-  const etat = get();
-  if (!etat.interlude) return;
-  const { bienEnJeu: _, ...interlude } = etat.interlude;
-  const suivant = herosDeLInterlude(etat).find((h) => !h.dead && interlude.perHero[h.id] && !interlude.perHero[h.id].evenement);
-  const [table] = suivant ? [] : tablesDuGroupe({ ...etat, interlude });
-  if (suivant) pushStep(set, etapeDeLEvenement(suivant, { ...etat, interlude }), INTERLUDE_PURPOSE);
-  else if (table) pushStep(set, etapeDuGroupe(table, etat.catalogue), INTERLUDE_PURPOSE);
 }
 
 /** Étape à TABLE du groupe après les Événements (`tablesDuGroupe`), sans acteur. LSS 48 l.39-48 */
@@ -94,7 +80,7 @@ export function denouerLaTableDuGroupe(get: Get, set: Set, { tableId }: { tableI
   set({ interlude: { ...itl, tablesTirees: [...(itl.tablesTirees ?? []), tableId] } });
   const rangee = garanti(tableDIntermede(tableId, get().catalogue).entries.find((r) => r.id === tire.id), tire.id, 'rangée de la table du groupe');
   const lignes = jouerLEvenement(get, set, rangee, herosDeLInterlude(get()).filter((h) => !h.dead));
-  pousserLeHerosSuivant(get, set);
+  pousserLEvenementSuivant(get, set);
   return [entreeDeDonnee({ category: 'effectTableRows', id: tire.id }, { nature: 'rangeeCommune', jet: tire.die, libelle: dataLabel(rangee.label) }), ...lignes];
 }
 
@@ -120,12 +106,12 @@ const biensATirer = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string) => b
   return !!evenement && (evenement.tousLes ? (service.tiragesDus ?? 0) > 0 : !s.interlude?.biensTires?.includes(cleDuNoeud(ref)));
 });
 
-/** Pousse l'étape de l'exploitation du bien `bien` de `hero` : le dé d'un de ses comptes, sinon son règlement. Salzenmund 65 l.74-90 */
-function pousserLExploitation(set: Set, hero: Combatant, { ref, service }: ReturnType<typeof biensDesHeros>[number], cat: Catalogue): void {
+/** L'étape de l'exploitation du bien `bien` de `hero`, au rang `rang` de la séquence : le dé d'un de ses comptes, sinon son règlement. Salzenmund 65 l.74-90 */
+function etapeDeLExploitation(hero: Combatant, { ref, service }: ReturnType<typeof biensDesHeros>[number], rang: number, cat: Catalogue): CascadeStep | undefined {
   const de = deDeLExploitation(service, cat);
   const commun = { kind: EXPLOITATION, actorId: hero.id, icon: 'ressource/bourse', label: t('step.exploitationDuBien', { sorte: refLabel('lieuxServices', service.kind, undefined, cat) }) } as const;
-  if (!de) return pushStep(set, { ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}`, meta: { bien: ref } }, INTERLUDE_PURPOSE);
-  pushDie(set, { ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}-${de.rang}`, spec: de.spec, worldOwner: true, meta: { bien: ref, compte: de.rang, heroId: hero.id } }, INTERLUDE_PURPOSE);
+  if (!de) return { ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}`, meta: { bien: ref } };
+  return dieStep({ ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}-${de.rang}-${rang}`, spec: de.spec, worldOwner: true, meta: { bien: ref, compte: de.rang, heroId: hero.id } });
 }
 
 /** L'étape de l'évolution du Contact `c` de `hero`, tirée sur la table de sa sorte. DSLF 053 l.9 */
@@ -147,30 +133,50 @@ function etapeDuContact(hero: Combatant, c: Contact, s: Jeu & Partial<CatalogueD
 export function denouerLEvolutionDuContact(get: Get, set: Set, hero: Combatant, ref: RefDeContact, rangee: ReturnType<typeof rangeesNommees>[number]['rangee']): Applique {
   if (!get().interlude) return [];
   if (!membreParId(get(), hero.id)?.contacts?.some((c) => memeContact(c, ref) && contactPresent(c, get().gameTime))) {
-    pousserLEvenementSuivant(get, set, hero);
+    pousserLEvenementSuivant(get, set);
     return [];
   }
   const { bienEnJeu: _, ...itl } = get().interlude!;
   set({ interlude: { ...itl, contactEnJeu: ref, contactsTires: [...(itl.contactsTires ?? []), cleDuContact(hero.id, ref)] } });
   ecrireLeContact(get, set, hero.id, ref, (c) => contactSuivi(c, get().gameTime));
   const lignes = jouerLEvenement(get, set, rangee, [hero]);
-  pousserLEvenementSuivant(get, set, hero);
+  pousserLEvenementSuivant(get, set);
   return [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('contacts', { id: ref.sorte }, undefined, get().catalogue) }), ...lignes];
 }
 
-/** Pousse, derrière ce qu'un Événement de `hero` a poussé, les comptes du premier de ses établissements qui en a à régler
- *  (`pousserLExploitation`), sinon l'Événement du premier à qui il en reste un (`etapeDuBien`), sinon l'évolution du premier
- *  de ses Contacts qui ne l'a pas tirée (`etapeDuContact`), sinon l'Événement du héros suivant (`pousserLeHerosSuivant`).
- *  DSLF 053 l.9 ; DSLF 060 l.5 ; Salzenmund 65 l.74-95 */
-export function pousserLEvenementSuivant(get: Get, set: Set, hero: Combatant): void {
-  const aRegler = biensDesHeros(get()).find((b) => b.heroId === hero.id && b.service.exploitation);
-  if (aRegler) return pousserLExploitation(set, hero, aRegler, get().catalogue);
-  const [bien] = biensATirer(get(), hero.id);
-  const contact = bien ? undefined : contactsATirer(get(), garanti(membreParId(get(), hero.id), hero.id, 'héros de l’interlude'))[0];
-  if (bien) pushStep(set, etapeDuBien(hero, bien, get().catalogue), INTERLUDE_PURPOSE);
-  else if (contact) pushStep(set, etapeDuContact(hero, contact, get()), INTERLUDE_PURPOSE);
-  else pousserLeHerosSuivant(get, set);
+/** Ce que la période laisse à `hero` après son Événement : les comptes du premier de ses établissements qui en a à régler
+ *  (`etapeDeLExploitation`), sinon l'Événement du premier à qui il en reste un (`etapeDuBien`), sinon l'évolution du premier de
+ *  ses Contacts qui ne l'a pas tirée (`etapeDuContact`). DSLF 053 l.9 ; DSLF 060 l.5 ; Salzenmund 65 l.74-95 */
+function etapeApresSonEvenement(s: Jeu & CatalogueDeLaPartie, hero: Combatant, rang: number): CascadeStep | undefined {
+  const aRegler = biensDesHeros(s).find((b) => b.heroId === hero.id && b.service.exploitation);
+  if (aRegler) return etapeDeLExploitation(hero, aRegler, rang, s.catalogue);
+  const [bien] = biensATirer(s, hero.id);
+  if (bien) return etapeDuBien(hero, bien, s.catalogue);
+  const [contact] = contactsATirer(s, hero);
+  return contact && etapeDuContact(hero, contact, s);
 }
+
+/** L'étape suivante des Événements de l'interlude ouvert, au rang `rang` de sa séquence, dans l'ordre du groupe puis des détenus :
+ *  ce qui reste à chaque héros qui a tiré le sien (`etapeApresSonEvenement`), puis l'Événement du premier qui ne l'a pas tiré
+ *  (`etapeDeLEvenement`), jugé au lieu du groupe et non à celui du bien en jeu (`InterludeState.bienEnJeu`), puis la première
+ *  table du groupe à tirer (`tablesDuGroupe`) ; `undefined` : tout est tiré. ADE3 09 l.5 ; DSLF 060 l.5 ; LSS 48 l.39 */
+export function etapeSuivante(etat: Jeu & CatalogueDeLaPartie, rang: number): CascadeStep | undefined {
+  if (!etat.interlude) return undefined;
+  const { bienEnJeu: _, ...interlude } = etat.interlude;
+  const s = { ...etat, interlude };
+  const heros = herosDeLInterlude(etat).filter((h) => !h.dead && interlude.perHero[h.id]);
+  for (const h of heros) {
+    const reste = interlude.perHero[h.id].evenement && etapeApresSonEvenement(etat, h, rang);
+    if (reste) return reste;
+  }
+  const suivant = heros.find((h) => !interlude.perHero[h.id].evenement);
+  if (suivant) return etapeDeLEvenement(suivant, s);
+  const [table] = tablesDuGroupe(s);
+  return table && etapeDuGroupe(table, etat.catalogue);
+}
+
+/** Pousse l'étape suivante (`etapeSuivante`) derrière ce que le dénouement en cours a poussé. */
+export const pousserLEvenementSuivant = (get: Get, set: Set): void => pushStep(set, (rang) => etapeSuivante(get(), rang), INTERLUDE_PURPOSE);
 
 /** Dénoue l'Événement de l'établissement `bien` de `hero` : la rangée `rangee` se joue pour lui, l'établissement mis en jeu
  *  (`InterludeState.bienEnJeu`) jusqu'à l'Événement suivant. DSLF 060 l.5 */
@@ -181,7 +187,7 @@ export function denouerLEvenementDuBien(get: Get, set: Set, hero: Combatant, bie
   set({ interlude: { ...itl, bienEnJeu: bien, biensTires: [...(itl.biensTires ?? []), cleDuNoeud(bien)] } });
   if (service?.tiragesDus) ecrireLEtablissement(get, set, bien, ({ tiragesDus = 1, ...sans }) => (tiragesDus > 1 ? { ...sans, tiragesDus: tiragesDus - 1 } : sans));
   const lignes = service ? jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') : [];
-  pousserLEvenementSuivant(get, set, hero);
+  pousserLEvenementSuivant(get, set);
   return service ? [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('lieuxServices', service.kind, undefined, get().catalogue) }), ...lignes] : [];
 }
 

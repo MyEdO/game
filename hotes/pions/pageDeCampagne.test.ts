@@ -3,9 +3,10 @@
  *  ville demande à la partie sa carte au cadre de la ville (`{ cadre }`), que la page montre au rendu, ses lieux et le
  *  geste qui en sort ; ce geste la ramène à la carte du monde. Fixture : le paquet de test du commun, ses lieux B et C
  *  réunis dans une ville à plan, le groupe au lieu A, hors d'elle, chaque lieu et chaque route à une rencontre de sa scène B, sous un tour d'un jour. Sans `Worker` (jsdom), la partie se sert sur-le-champ. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { pageDeCampagne } from './pageDeCampagne';
+import { entreeDeLAccueil } from './accueil.testkit';
+import { explorer, pageDeCampagne } from './pageDeCampagne';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { campagneDuPaquet } from '../../src/noyau';
@@ -98,4 +99,52 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     expect(neuve.tour()).toBe('Tour 1');
     expect(ouvertes, 'une graine par monde neuf, aucune à la reprise').toEqual([1, 2]);
   }, 60_000);
+});
+
+describe('une visite de la ville en 3D (MyEdO/game#7254)', () => {
+  poserLEcranDeJsdom();
+  it('« Visiter en 3D », seule à l’écran titre, ouvre la visite ; son retour rend l’écran titre, et `?jeu` ses autres entrées', () => {
+    const accueil = { scenario: 'ville', vue: '' };
+    const ouvrirLaPage = () => {
+      const page = document.createElement('main');
+      document.body.replaceChildren(page);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', enScene, adresse: import.meta.url, survol: { accueil, arrivee: accueil, vues: ['pont'] }, seuleEntree: 'visiter' })(page, null, () => 1);
+      return page;
+    };
+    const entrees = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.accueil-de-campagne [data-id]')].map((b) => b.dataset.id);
+    const page = ouvrirLaPage();
+    expect([entrees(page), entreeDeLAccueil(page, 'visiter')!.textContent]).toEqual([['visiter'], 'EntréeVisiter en 3D']);
+    entreeDeLAccueil(page, 'visiter')!.click();
+    const retour = page.querySelector<HTMLElement>('.visite-de-campagne [data-retour-carte]')!;
+    expect([retour.textContent, page.querySelector<HTMLElement>('.accueil-de-campagne')!.hidden]).toEqual(['Retour au titre', true]);
+    retour.click();
+    expect([page.querySelector('.visite-de-campagne'), page.querySelector<HTMLElement>('.accueil-de-campagne')!.hidden, entrees(page)]).toEqual([null, false, ['visiter']]);
+    expect(document.activeElement, 'le bouton reprend la main').toBe(entreeDeLAccueil(page, 'visiter'));
+
+    history.replaceState(null, '', '?jeu');
+    try {
+      expect(entrees(ouvrirLaPage())).toEqual(['jouer', 'observer', 'visiter', 'reglages']);
+    } finally {
+      history.replaceState(null, '', location.pathname);
+    }
+  }, 60_000);
+  it('l’Échap qui referme la fenêtre ouverte devant elle ne la quitte pas ; le suivant la quitte', () => {
+    const page = document.createElement('main'), retour = vi.fn(), vie = new AbortController();
+    document.body.replaceChildren(page);
+    let fenetre = true;
+    addEventListener('keydown', (e) => {
+      if (!fenetre) return;
+      fenetre = false;
+      e.preventDefault();
+      visite.suspendre(false);
+    }, { signal: vie.signal });
+    const visite = explorer(page, { scenario: 'ville', vue: '' }, retour);
+    const echap = () => page.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    visite.suspendre(true);
+    echap();
+    expect([retour.mock.calls.length, page.querySelector<HTMLElement>('.visite-de-campagne')?.hidden]).toEqual([0, false]);
+    echap();
+    vie.abort();
+    expect([retour.mock.calls.length, page.querySelector('.visite-de-campagne')]).toEqual([1, null]);
+  });
 });

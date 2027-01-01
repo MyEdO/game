@@ -54,12 +54,16 @@ const colonneDe = (espece: string): string[] => colonneNommee(espece).flatMap((i
 const offertesDuLivre = (cat: Catalogue): string[] =>
   especesOffertes(newDraft(0, cat), cat).map((e): string => e.id).filter((id) => ESPECES_DU_LIVRE.includes(id));
 
-/** Le brouillon `d` après le tirage `id` de sa page de l'identité, que la page doit offrir, levé dans la partie de `o`
- *  (`leverLeTirage`). */
+/** Les traits du physique que le joueur choisit à la page de l'identité. CRB 006 l.21 */
+const PHYSIQUE = ['reglerLAge', 'reglerLaTaille', 'choixYeux', 'choixCheveux'];
+
+/** Le brouillon `d` après le geste ou la première option du choix `id` de sa page de l'identité, que la page doit offrir,
+ *  levé dans la partie de `o` (`leverLeTirage`). */
 function presser(o: ReturnType<typeof ouvrir>, d: CreatorDraft, id: string): CreatorDraft {
   const r = rubriquesDeLaPage(d, 'details', {}, o.partie.etat().catalogue).find((x) => x.id === id);
-  if (r?.genre !== 'geste') throw new Error(`La page de l’identité doit offrir le geste « ${id} »`);
-  return o.partie.leverLeTirage(d, r.geste);
+  const geste = r?.genre === 'geste' ? r.geste : r?.genre === 'choix' ? r.options[0]?.geste : undefined;
+  if (!geste) throw new Error(`La page de l’identité doit offrir « ${id} »`);
+  return o.partie.leverLeTirage(d, geste);
 }
 
 describe('les espèces du livre Peuples du bestiaire', () => {
@@ -69,7 +73,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     const o = ouvrir(5216);
     try {
       const cat = o.partie.etat().catalogue;
-      const brouillon = ['nom', 'physique'].reduce((d, id) => presser(o, d, id), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
+      const brouillon = ['nom', ...PHYSIQUE].reduce((d, id) => presser(o, d, id), brouillonLeve(o, withSpecies(newDraft(5216, cat), espece)));
       expect(brouillon.procedure).toBe('5e');
       expect(brouillon.speciesId).toBe(espece);
       leverLeMembre(o, brouillon);

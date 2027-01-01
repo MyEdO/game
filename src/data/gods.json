@@ -1481,7 +1481,8 @@
         },
         "chaosSpells": [
           "flot-de-corruption",
-          "festering-inflammation"
+          "festering-inflammation",
+          "miasma-of-pestilence"
         ],
         "effects": [
           {

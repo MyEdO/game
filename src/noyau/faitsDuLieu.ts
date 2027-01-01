@@ -57,7 +57,7 @@ import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 import { surLeTerrain } from './monde/combatants';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'vessel' | 'serieSubie'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'vessel' | 'regionsCorrompues' | 'serieSubie'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */

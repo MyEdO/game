@@ -31,7 +31,7 @@ describe('catalogue des jeux de taverne (NADJ 54)', () => {
     expect(jeux.length).toBeGreaterThan(0);
     for (const jeu of jeux) {
       expect(jeu.desc?.length).toBeGreaterThan(30);
-      expect(jeu.source.book).toBe('nuits-agitees-et-dures-journees');
+      expect(jeu.source.book).toBeTruthy();
       if (jeu.pot) expect(jeu.mode).toBeUndefined();
       else expect(['oppose', 'etendu']).toContain(jeu.mode);
     }

@@ -1,3 +1,4 @@
+import { tirerEnPremier } from '../tirRapide.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeCombat, heroDuDuel } from '../combatDeTest.testkit';
@@ -146,7 +147,7 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     const { H, coque } = combatContreLaCoque(pos);
     for (let i = 0; i < 8 && !g().pendingRoundStart; i++) advanceTurn(g, banc.setState);
     expect(g().pendingRoundStart).toBeTruthy();
-    g().declencherLeTirPreventif(H.id, coque.id);
+    tirerEnPremier(g, H.id, coque.id);
     expect(g().refus?.raison).toBeUndefined();
     expect(attaqueEnCours(g())?.targetId).toBe(coque.id);
   });

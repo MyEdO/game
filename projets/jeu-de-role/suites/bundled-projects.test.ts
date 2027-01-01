@@ -4,7 +4,7 @@ import { assert, describe, it, expect } from 'vitest';
 import { cheminDe, fautesDeProvenance, proseSourcees, type ProseSourcee } from '../../../src/noyau/provenanceDuPaquet.testkit';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
-import { catalogueDuPaquet } from './projetsLivres.testkit';
+import { catalogueDuPaquet, paquetsJuges } from './projetsLivres.testkit';
 import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
 import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
@@ -65,7 +65,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * le rouge dit laquelle, à charge de retirer la garde ou de rendre son sujet.
    */
   it('chaque famille de garde a au moins un sujet dans les paquets livrés', () => {
-    const docs = bundledFiles.map((f) => parseProject(lireProjetLivre(f), catalogueDuPaquet(f)));
+    const docs = bundledFiles.map((f) => paquetsJuges(lireProjetLivre)(f));
     const entites = docs.flatMap((d) => d.scenes.flatMap((sc) => sc.entities));
     const rencontres = docs.flatMap((d) => d.scenes.flatMap((sc) => sc.encounters));
     const muettes = Object.entries({
@@ -82,8 +82,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
   });
 
   it.each(bundledFiles.map((f) => [f] as const))('%s : parseProject ne lève pas et porte une identité valide', (file) => {
-    const raw = lireProjetLivre(file);
-    const doc = parseProject(raw, catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     expect(doc.id, `${file} : identité absente — régénérer via projectDoc()`).toBeTruthy();
     expect(typeof doc.id).toBe('string');
     expect(doc.id!.length).toBeGreaterThan(0);
@@ -100,7 +99,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * Le `label` d'entité, lui, est facultatif : les ennemis de rencontre n'en portent pas.
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : toute entité PERSONNAGE porte un nom résoluble (réf, preset, ou label de statbloc)', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     const presets = new Map((doc.narratif?.presetsPnj ?? []).map((p) => [p.id, p.profil]));
     const anonymes: string[] = [];
     for (const sc of doc.scenes)
@@ -114,7 +113,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
   /** Et le CustomStatblock d'auteur porte SON label : `statblockToCombatant` le lit sans repli — le `label`
    *  d'entité ne le sauve pas, il n'est jamais consulté par ce chemin. */
   it.each(bundledFiles.map((f) => [f] as const))('%s : tout CustomStatblock d’auteur porte son label', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     const fautifs = doc.scenes.flatMap((sc) => sc.entities.filter((e) => e.statblock && !e.statblock.label).map((e) => `${sc.id}:${e.id}`));
     expect(fautifs).toEqual([]);
   });
@@ -126,22 +125,22 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * ne nomme ni scène ni contenu, elle relit le verdict du moteur sur ce que le glob trouve.
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : validateScene ne rend AUCUNE erreur', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     expect(erreursDe(doc, catalogueDuPaquet(file))).toEqual([]);
   });
 
   /**
    * EFFETS DE CAMPAGNE, relus par glob — chacun est une RÉFÉRENCE, jamais une valeur devinée :
-   * l'op `jauge` un facteur, jamais une variation brute,
+   * l'op `jauge` un facteur ou un score atteint, jamais une variation brute,
    * `setVessel` un véhicule du catalogue et un roster de rôles réels en effectif non nul,
    * `setObjective` un id d'objectif non vide (la pile est keyée par id STABLE).
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : tout Effect de campagne référence du catalogue (facteur de jauge, navire, rôles d’équipage, objectif)', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     const fautifs: string[] = [];
     for (const { sceneId, eff } of effetsDuProjet(doc)) {
       if (eff.type === 'ops') {
-        for (const o of eff.ops) if (o.op === 'jauge' && !('facteur' in o && o.facteur)) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
+        for (const o of eff.ops) if (o.op === 'jauge' && o.delta !== undefined) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
       }
       if (eff.type === 'setVessel') {
         if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
@@ -157,7 +156,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /** Une condition de victoire par seuil de Blessures porte un seuil utile ; sa cible, le parse la juge parmi les membres. */
   it.each(bundledFiles.map((f) => [f] as const))('%s : toute victoire par seuil de Blessures porte un seuil dans ]0,100]', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     const fautifs: string[] = [];
     for (const sc of doc.scenes) {
       for (const enc of sc.encounters) {
@@ -174,7 +173,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
    * le nom d'une op, d'un champ d'état ou d'une réf de folio n'a rien à faire sous les yeux du joueur.
    */
   it.each(bundledFiles.map((f) => [f] as const))('%s : aucun jargon technique dans les textes joueur', (file) => {
-    const doc = parseProject(lireProjetLivre(file), catalogueDuPaquet(file));
+    const doc = paquetsJuges(lireProjetLivre)(file);
     const jargon = /`|INEXPRIMABLE|CONTOURN|\bstate\.|\bvessel\.|\bTODO\b|voyageEnMer\/|op:'testMod'|engine\/ops\.ts|adjustVessel|setVessel|setObjective|saboteurDR|factorId|woundsThreshold|[A-Z]{2,4} \d+ l\.\d/;
     const fautifs: string[] = [];
     for (const sc of doc.scenes)
@@ -196,7 +195,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
   it('CONTRE-PREUVE : une réf de créature inexistante glissée dans une COPIE d’un paquet livré rougit la garde, en nommant la scène et l’entité', () => {
     // ⚠ copie EN MÉMOIRE — aucun fichier touché.
     const trouve = bundledFiles
-      .map((file) => ({ file, doc: parseProject(lireProjetLivre(file), catalogueDuPaquet(file)) }))
+      .map((file) => ({ file, doc: paquetsJuges(lireProjetLivre)(file) }))
       .flatMap(({ file, doc }) =>
         doc.scenes.flatMap((sc) =>
           sc.entities
@@ -221,7 +220,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     // projet, qui juge la cible au parse : `validateScene` la juge pour lui.
     const CIBLE = 'scene-qui-n-existe-pas';
     const trouve = bundledFiles
-      .map((file) => parseProject(lireProjetLivre(file), catalogueDuPaquet(file)))
+      .map((file) => structuredClone(paquetsJuges(lireProjetLivre)(file)))
       .flatMap((doc) => effetsDuProjet(doc).filter(({ eff }) => eff.type === 'transition').map(({ eff }) => ({ doc, eff })))[0];
     expect(trouve, 'aucun paquet livré ne porte de transition — la contre-preuve n’a plus de sujet').toBeTruthy();
     const { doc, eff } = trouve!;
@@ -250,7 +249,7 @@ const absentsDeLeurLivre = (citations: Citation[]): string[] =>
 
 const prosesSourcees = bundledFiles.flatMap((file) => {
   const out: ProseSourcee[] = [];
-  proseSourcees(parseProject(lireProjetLivre(file), catalogueDuPaquet(file)), file, out);
+  proseSourcees(paquetsJuges(lireProjetLivre)(file), file, out);
   return out;
 });
 
@@ -300,7 +299,7 @@ describe('prose de campagne SOURCÉE — copiée À L’OCTET du livre déclaré
 
 describe('provenance locale, références présentes résolubles et régime documentaire canonique (#2001)', () => {
   it.each(bundledFiles.map((f) => [f] as const))('%s : provenance locale, références présentes résolubles et régime documentaire canonique', (file) => {
-    expect(fautesDeProvenance(parseProject(lireProjetLivre(file), catalogueDuPaquet(file)), file)).toEqual([]);
+    expect(fautesDeProvenance(paquetsJuges(lireProjetLivre)(file), file)).toEqual([]);
   });
 });
 
@@ -340,7 +339,7 @@ function fautesDeDesignation(projet: ProjectDoc, fichier: string): string[] {
 }
 
 describe('identité d’un état `heros` dans les paquets livrés (EDO 16 l.37-52, #686)', () => {
-  const projets = bundledFiles.map((f) => ({ f, p: parseProject(lireProjetLivre(f), catalogueDuPaquet(f)) }));
+  const projets = bundledFiles.map((f) => ({ f, p: paquetsJuges(lireProjetLivre)(f) }));
   const identites = projets.flatMap(({ f, p }) => p.narratif.etats.flatMap((e) => (e.forme.kind === 'membre' && e.forme.identite ? [{ f, p, etat: e.id, identite: e.forme.identite }] : [])));
 
   it('au moins une identité livrée (la garde couvre réellement quelque chose)', () => {
@@ -372,7 +371,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 16 l.37-5
     const fichier = 'jeu-de-role/campagnes/diligence/diligence-projet.json';
     const id = 'edo-fhluger-dagh';
     const label = 'Kastor Lieberung';
-    const projet = parseProject(lireProjetLivre(fichier), catalogueDuPaquet(fichier));
+    const projet = structuredClone(paquetsJuges(lireProjetLivre)(fichier));
     const profil = projet.narratif.presetsPnj.find((pnj) => pnj.id === id)?.profil;
     assert(profil, `Profil de ${id} dans ${fichier}`);
     profil.label = label;

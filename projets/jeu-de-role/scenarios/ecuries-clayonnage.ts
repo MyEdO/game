@@ -22,9 +22,8 @@ import {
   type FabriqueDId,
   type Scene,
 } from '../../../src/noyau';
-import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { batimentDeLaDiligence } from './_batiment';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /** Départ du groupe : allée EST des écuries — cale les héros en (32,37)/(32,38) au démarrage du combat. */
 const DEPART = { x: 33, y: 37 };
@@ -37,16 +36,14 @@ function poserDepart(base: Scene): Scene {
   };
 }
 
-/** Le Chasseur l'arc EN MAIN et son carquois — le pré-tiré ne porte qu'une fronde rangée, et
+/** Met au Chasseur `h` l'arc EN MAIN et son carquois — le pré-tiré ne porte qu'une fronde rangée, et
  *  le set d'armes par défaut (`ensureDefaultLoadout`) tient sa mêlée : on rend ACTIF un set à l'arc. */
-function chasseurArme(idNeuf: FabriqueDId): Combatant {
-  const h = herosDeScenario(idNeuf, 'chasseur');
+function armerLeChasseur(h: Combatant, idNeuf: FabriqueDId): void {
   const arc = itemFromTrappingById('arc', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   const fleches = itemFromTrappingById('fleche', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   h.items = [...(h.items ?? []), arc, fleches];
   loadoutSetSlot(h, loadoutCreate(h), 'main', arc.uid);
   recomputeLoadout(h);
-  return h;
 }
 
 function construireScene(): Scene {
@@ -73,7 +70,7 @@ function construireScene(): Scene {
   return scene;
 }
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'ecuries-clayonnage',
   order: 44,
   category: 'combat',
@@ -86,6 +83,10 @@ export const scenario: TestScenario = {
     'voit le groupe et tire ; à distance comparable, un ennemi derrière un mur à ossature en bois est ' +
     'REFUSÉ (pas de Ligne de Vue) — l’arête de clayonnage restant INFRANCHISSABLE au déplacement.',
   partyNote: 'Chasseur (arc en main) + Soldat — départ dans l’allée est des écuries.',
-  construire: (idNeuf) => ({ party: [chasseurArme(idNeuf), herosDeScenario(idNeuf, 'soldat')], scene: construireScene() }),
+  heros: ['chasseur', 'soldat'],
+  construire: ([chasseur], _cat, idNeuf) => {
+    armerLeChasseur(chasseur, idNeuf);
+    return { scene: construireScene() };
+  },
   autoCombat: 'enc-clayonnage',
-};
+});

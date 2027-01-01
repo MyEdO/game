@@ -28,6 +28,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus, effectiveChar } from '../engine/characteristics';
+import { testValue } from '../engine/skills';
 import {
   resolveSequenceThrow,
   sequenceThrowGain,
@@ -40,7 +41,7 @@ import {
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { type SequenceThrowTurn, type SequenceVolleyRules } from '../engine/sequenceVocab';
 import { resolveTavernRound } from '../engine/tavernGame';
-import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
+import { HABITUE, TAVERN_SEQUENCE, tavernGameValue, type TavernPayload } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
@@ -227,6 +228,25 @@ describe('La Bête parmi les Tailleurs — l’écrêtage aux quilles restantes 
     get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { nature: 'profil', id: 'humain' } });
     poseLancer(11, 0); // double sur une réussite = Critique (l.7), DR nul
     expect(get().tavernGames!.result!.resultat.dr.joueur).toBe(16);
+  });
+
+  it('le lancer se joue à la Capacité de Tir nue : les Augmentations de Projectiles n’y entrent pas (NADJ 58 l.9)', () => {
+    const a = seul();
+    a.skills = [{ id: 'projectiles', spec: 'lancer', characteristic: 'capacite-de-tir', advances: 23 }];
+    banc.setState({ party: [a] });
+    get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { nature: 'profil', id: 'humain' } });
+    const tireur = get().party[0];
+    const rangee = get().pendingCascade!.participants.find((s) => s.kind === 'taverneLancer')!.participants!.find((r) => r.id === a.id)!;
+    expect(rangee).toMatchObject({ teste: { characteristic: 'capacite-de-tir' }, base: testValue(tireur, { characteristic: 'capacite-de-tir' }) });
+    expect(testValue(tireur, { skill: { id: 'projectiles', spec: 'lancer' } }), 'témoin : le tireur a des Augmentations').toBe(rangee.base! + 23);
+  });
+
+  it('le Pari du Cerevis se joue sur sa Caractéristique, l’Initiative ne sert qu’à la seconde lecture (NADJ 61 l.9)', () => {
+    const a = seul();
+    a.characteristics = { ...a.characteristics, intelligence: 30, initiative: 60 };
+    const jeu = findTavernGameById('cerevis')!;
+    expect(tavernGameValue(a, jeu)).toBe(testValue(a, { skill: { id: 'pari' } }));
+    expect(jeu.combined!.second).toEqual({ characteristic: 'initiative' });
   });
 });
 

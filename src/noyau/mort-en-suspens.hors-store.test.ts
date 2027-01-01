@@ -150,6 +150,14 @@ describe('la fin de partie attend le choix', () => {
     choisir(banc, 'survivre');
     expect([lu(banc).fate, banc.getState().partyWiped]).toEqual([1, false]);
   });
+
+  it.each([[[], true], [[compagnon()], false]] as const)('le dernier héros debout qui accepte la sienne finit la partie, pas à côté de %j', (autres, finie) => {
+    const banc = installer([combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', fate: 2, mortEnSuspens: { cause: { genre: 'effet' }, auteur: null } }), ...autres]);
+    constater(banc);
+    balayer(banc);
+    choisir(banc, 'accepter');
+    expect([lu(banc).dead, banc.getState().partyWiped]).toEqual([true, finie]);
+  });
 });
 
 describe('où qu’il soit, et qui que ce soit qui le tienne', () => {

@@ -87,18 +87,19 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
       expect(cavalier.pos).not.toEqual(monture.pos);
     });
 
-  it('la hauteur est de 2 m, et d’un mètre de plus par cran au-delà de Moyenne (AA 69 l.9)', () => {
+  const HAUTEURS = coeur === '4e' ? [2, 2, 3, 4, 5] : [2, 2, 2, 3, 4];
+  it('la hauteur est de 2 m, et d’un mètre de plus par cran au-delà de Moyenne, de Grande au 5e (AA 69 l.9 ; CRB 032 l.53)', () => {
     const tailles: SizeCategory[] = ['petite', 'moyenne', 'grande', 'enorme', 'monstrueuse'];
-    expect(tailles.map((t) => hauteurDeSelle(t, cat))).toEqual([2, 2, 3, 4, 5]);
+    expect(tailles.map((t) => hauteurDeSelle(t, cat))).toEqual(HAUTEURS);
   });
 
   it('la chute inflige ses Dégâts par la règle de la chute, à la hauteur de la monture (AA 69 l.9)', () => {
     const { cavalier } = couple({ taille: 'enorme' });
     const avant = cavalier.wounds.current;
     subir(cavalier, 'a-terre');
-    expect(chutes()).toMatchObject([{ genre: 'chute', valeur: 4 }]);
+    expect(chutes()).toMatchObject([{ genre: 'chute', valeur: HAUTEURS[3] }]);
     const be = Math.floor(cavalier.characteristics.endurance / 10);
-    expect(avant - cavalier.wounds.current).toBeGreaterThanOrEqual(Math.min(avant, 12 - be));
+    expect(avant - cavalier.wounds.current).toBeGreaterThanOrEqual(Math.min(avant, 3 * HAUTEURS[3] - be));
   });
 
   it('un héros tombe d’abord, puis lance le dé de sa chute à la porte (4e), ou la subit sans dé (5e)', () => {
@@ -176,6 +177,7 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
   });
 
   it.each([['remarque', 200, false], ['ne remarque pas', -200, true]] as const)('la monture qui %s la chute de son cavalier : reste ou s’éloigne (AA 69 l.11)', (_n, perception, partie) => {
+    seedBattleRng(9);
     const { cavalier, monture } = couple({ perception });
     subir(cavalier, 'a-terre');
     journal();

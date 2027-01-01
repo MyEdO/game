@@ -45,7 +45,7 @@ import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
 import { EVT, bus } from '../bus';
 import { aiDriven } from '../netOwnership';
 import { regle } from '../../data/schemas/catalogue/catalogue';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { contexteDesCoups } from './vueIA';
@@ -117,7 +117,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
   if (tir.depense?.firedAmmo) res.munition = { ...tir.depense.firedAmmo, qty: 1 };
   if (isOutOfAction(cible, cat)) {
-    // LDB 47 l.24
+    // LDB 47 l.28
     const { sansPrise } = toucheAuJet(get(), { attacker: tireur, target: cible, weapon, attaque: 'distance', res, differe: false }).res;
     journaliser(get, set, encaisserLAire(get, set, bordee.passe, tireur, cible, weapon, { ...res, ...(sansPrise ? { sansPrise } : {}) }, tir.depense), 'tir', { actorId: tireur.id, targetId: cible.id });
     checkBattleOver(get, set);
@@ -197,7 +197,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
   // Frappe Mortelle (option, hors Taille) : enchaîner seulement après avoir TUÉ en un coup (LDB 14 l.9).
   const fm = !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && estTue(primaryTarget, get().catalogue, res);
   if ((!sizeCleave && !fm) || ouvrirLeBalayageDuTour(get, attacker)) return false;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   if (bcc < 1) return false;
   // Cible primaire tuée → l'attaquant se déplace sur sa case avant d'enchaîner (l.10).
   if (estTue(primaryTarget, get().catalogue, res) && primaryTarget.pos) placerSurLaCaseLiberee(get, set, attacker, primaryTarget.pos);

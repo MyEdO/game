@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
 } from '../engine/psychology';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { applyOps } from '../engine/ops';
 import { socialPsychMod } from '../engine/skills';
 import { encounterPsych } from '../engine/encounterPsych';
@@ -29,7 +29,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { ficheDEntite, nomDIndividu } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { validateScene } from './validateScene';
-import type { Combatant, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
 import { SCHEMA_DEFS } from '../data/schemas/_registry.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
@@ -100,8 +100,8 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
 
   it('+DR d’attaque contre l’individu seul (LDB 21 l.41)', () => {
     const att = mk('a', 'ennemis', { psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('p'), active: true }] });
-    expect(psychDRAdjust(att, mk('p', 'groupe'))).toBe(pulsion!.attackDR!.amount);
-    expect(psychDRAdjust(att, mk('q', 'groupe'))).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk('p', 'groupe')))).toBe(pulsion!.attackDR!.amount);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk('q', 'groupe')))).toBe(0);
   });
 
   it('immunité causée par l’individu seul (LDB 21 l.41)', () => {

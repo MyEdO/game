@@ -22,7 +22,7 @@ export function jouerLEssai(page: HTMLElement, plateau: HTMLElement, s: Paramete
       plateau.hidden = false;
     }, SORTIES.essai);
   };
-  page.dataset.theme = 'gestion';
+  page.dataset.theme = 'campagne';
   plateau.hidden = true;
   jouer(essai.reprise);
   return null;

@@ -11,10 +11,11 @@ import { isConsumable } from '../engine/consumables';
 import { modeleSu } from '../engine/items/connaissance';
 import { careerSkillAdditions } from '../engine/talentEffects';
 import { parcheminsSus } from '../engine/lecture';
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
 import { saitLeGeste } from './gestesDeTalent';
 
 /** Les rangs des emplacements rapides, dans leur ordre (variante B de #3935, 2026-11-15). */
@@ -43,17 +44,16 @@ export function poserDansBarre(c: Combatant, rang: RangRapide, entree: EntreeBar
   };
 }
 
-/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une attaque de
+/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une Compétence de défense, d'une attaque de
  *  trait, d'une manœuvre sur soi et d'un geste offert (`EntreeBarre.cle`). */
 export const CLE_DE_SORT = 'sort-';
 export const CLE_D_OBJET = 'q-objet-';
 export const CLE_DE_PARCHEMIN = 'q-parchemin-';
 export const CLE_DE_COMPETENCE = 'avantage-';
+export const CLE_DE_DEFENSE = 'defense-';
 export const CLE_D_ATTAQUE = 'attaque-';
 export const CLE_DE_MANOEUVRE = 'soi-';
 export const CLE_DE_GESTE = 'geste-';
-/** La case de « Sur la défensive » : l'id de son action (`actions.json`), quelle que soit la Compétence. */
-export const CLE_DE_LA_GARDE = 'defensive';
 
 /** Le modèle d'un parchemin : son objet du catalogue et le Sort qu'il porte, en une clé (`modeleDeParchemin`) et de la
  *  clé (`parcheminDuModele`). */
@@ -79,14 +79,20 @@ export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver
 
 /** Les actions que la déduction range d'avance derrière ce que `c` possède (`ActionDef.rangeDAvance`), et les gestes des règles (`regles.geste.rangeDAvance`, sous
  *  l'action qui joue un geste offert de leur coût), dans leur ordre : celles dont il a l'arme en main, l'une des
- *  Compétences, augmentée ou ajoutée à sa carrière par un Talent (`careerSkillAdditions`), et le savoir qu'elles demandent (`saitLeGeste`). MyEdO/game#7778 */
+ *  Compétences, augmentée ou ajoutée à sa carrière par un Talent (`careerSkillAdditions`), et le savoir qu'elles demandent (`saitLeGeste`) ; « Sur la défensive », sur
+ *  la Compétence dont il se défend le mieux (`cleDeLaMeilleureDefense`). MyEdO/game#7778 */
 function gestesHabituels(c: Combatant, cat: Catalogue): EntreeBarre[] {
   const tire = c.weapons.some((w) => w.type === 'distance');
   const enMain = { distance: tire, melee: !tire, recharge: c.weapons.some((w) => (w.reload ?? 0) > 0) };
   const competences = new Set<string>([...c.skills.filter((s) => s.advances > 0), ...careerSkillAdditions(c, cat)].map((s) => s.id));
   const actions = collectionDuCatalogue('actions', cat);
+  const defense = cleDeLaMeilleureDefense(c, cat);
+  const cleDe = (def: EntreeDuDataset<'actions'>) => (def.candidates === 'competences-de-defense' ? defense && `${CLE_DE_DEFENSE}${defense}` : def.id);
   return [
-    ...actions.flatMap((def) => (def.rangeDAvance && saitLeGeste(def, c, cat) ? [{ ...def.rangeDAvance, entree: { actionId: def.id, cle: def.id } }] : [])),
+    ...actions.flatMap((def) => {
+      const cle = def.rangeDAvance && saitLeGeste(def, c, cat) ? cleDe(def) : undefined;
+      return cle ? [{ ...def.rangeDAvance!, entree: { actionId: def.id, cle } }] : [];
+    }),
     ...collectionDuCatalogue('regles', cat).flatMap(({ id, geste }) => (geste?.rangeDAvance
       ? [{ ...geste.rangeDAvance, entree: { actionId: garanti(actions.find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === (geste.cout ?? 'action')), id, 'action du geste offert').id, cle: `${CLE_DE_GESTE}${id}` } }] : [])),
   ]
@@ -101,10 +107,12 @@ function gestesHabituels(c: Combatant, cat: Catalogue): EntreeBarre[] {
  *  quel quand rien ne s'écrit. */
 export function materialiserLaBarre(c: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue): Combatant {
   let porteur = c;
+  const connue = (e: EntreeBarre, connues: readonly string[]) => connues.includes(cleEntree(e))
+    || (e.cle.startsWith(CLE_DE_DEFENSE) && connues.some((k) => k.startsWith(cleEntree({ ...e, cle: CLE_DE_DEFENSE }))));
   const aManger = (e: EntreeBarre) => e.cle.startsWith(CLE_D_OBJET) && !!resolveTrapping(e.cle.slice(CLE_D_OBJET.length))?.aliment;
   for (const e of [...entreesPossedees(c, resolveTrapping).filter((x) => !aManger(x)), ...gestesHabituels(c, cat)]) {
     const { rangs, connues } = porteur.barre ?? BARRE_VIERGE;
-    if (connues.includes(cleEntree(e))) continue;
+    if (connue(e, connues)) continue;
     const libre = RANGS_RAPIDES.find((r) => rangs[r] === undefined);
     if (libre === undefined) break;
     porteur = poserDansBarre(porteur, libre, e);

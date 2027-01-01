@@ -164,7 +164,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chrome .gs-onglets > button > svg { width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; color: var(--gs-or); }
 .gs-chrome .gs-onglets > button:is(.tenu, :hover) { color: var(--gs-os); }
 .gs-chrome .gs-onglets > .tenu { border-bottom-color: var(--gs-or); background: rgba(var(--gs-fond), .95); }
-.gs-modes { display: flex; }
+.gs-modes { display: flex; flex-wrap: wrap; }
 .gs-chrome .gs-modes > button { min-height: 40px; padding: calc(7 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); border: 1px solid var(--gs-rond); background: rgba(var(--gs-fond), .85); font: 700 max(14px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chrome .gs-modes > button:not(.tenu):hover { color: var(--gs-os); }
 .gs-chrome :is(.gs-px-et-modes, .gs-besoins > header, .gs-compagnie > header) > .gs-modes > .tenu { border-color: transparent; background: none; color: var(--gs-or); box-shadow: inset 0 calc(-4 * var(--u)) 0 var(--gs-or); }

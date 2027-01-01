@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tilesBetween, lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
+import { tilesBetween } from './path';
+import { lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { cranDeCouvertEnMoins } from '../../engine/cover';
 import {
@@ -13,6 +14,7 @@ import {
   tileAt,
 } from './scene';
 import { grilleDesPlanchers } from './opacite';
+import { METRES_PER_LEVEL } from './relief';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -99,7 +101,7 @@ describe('lineOfSightCover', () => {
     // la case 4,0 fait partie de l'empreinte → couvert moyen sur la ligne 0,0 → 5,0
     expect(lineOfSightCover(s, { x: 0, y: 0 }, { x: 5, y: 0 }, [], undefined, CAT)).toEqual({ blocked: false, cover: 'moyenne' });
   });
-  it('créature intercalée → couvert imparfait (extrapolation 14 l.75)', () => {
+  it('créature intercalée → couvert imparfait (extrapolation LDB 14 l.72)', () => {
     const occ = [{ x: 2, y: 0 }];
     expect(lineOfSightCover(scene(5, 1), { x: 0, y: 0 }, { x: 4, y: 0 }, occ, undefined, CAT)).toEqual({ blocked: false, cover: 'imparfaite' });
   });
@@ -353,5 +355,23 @@ describe('planchers qui séparent des couches', () => {
     const rez = emptyScene('balcon', 3, 1, CAT);
     const balcon = paintHeight(paintTiles(addLayer(rez, 1, CAT), { x: 1, y: 0 }, tileAt(rez, 1, 0, 0, CAT), 1, 1), { x: 1, y: 0 }, 2, 1, 1);
     expect(grilleDesPlanchers(balcon, CAT).hauteurs).toEqual([undefined, [2], undefined]);
+  });
+});
+
+describe('un décor couvre et cache à son étage', () => {
+  const cat = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...decorBoiteDeTest('statue'), opaque: true }, { ...decorBoiteDeTest('tonneau'), cover: 'moyenne' }] });
+  const vues = (decor: string, z: number) => {
+    const rez = emptyScene('deux-etages', 7, 1, cat);
+    const s: Scene = { ...addLayer(rez, 1, cat), entities: [{ id: 'd', kind: 'prop', pos: { x: 3, y: 0 }, z, decor: { id: decor } }] };
+    const deuxEtages: Scene = { ...s, layers: [s.layers[0], { ...s.layers[0], z: 1, height: new Array(7).fill(METRES_PER_LEVEL) }] };
+    return [0, 1].map((etage) => lineOfSightCover(deuxEtages, { x: 0, y: 0, z: etage }, { x: 6, y: 0, z: etage }, [], undefined, cat));
+  };
+  const degage = { blocked: false, cover: 'none' }, bouche = { blocked: true, cover: 'totale' }, abrite = { blocked: false, cover: 'moyenne' };
+
+  it.each([
+    ['statue', 0, [bouche, degage]], ['statue', 1, [degage, bouche]],
+    ['tonneau', 0, [abrite, degage]], ['tonneau', 1, [degage, abrite]],
+  ])('%s à l’étage %i', (decor, z, attendu) => {
+    expect(vues(decor, z)).toEqual(attendu);
   });
 });

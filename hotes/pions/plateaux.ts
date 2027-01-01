@@ -45,9 +45,6 @@ function carte({ scene, lieux, routes }: PlateauDuProjet, projet: string, design
 const sections = (projets: readonly ProjetDesPlateaux[], designe: boolean): string => projets.map((p) =>
   sectionDeLaPlanche({ titre: p.libelle, attrs: `data-projet="${esc(p.id)}"`, groupes: [{ titre: designe ? 'Terrains' : 'Scènes', cartes: p.plateaux.map((s) => carte(s, p.id, designe)) }] })).join('');
 
-/** Vrai si la scène n'est qu'un sol nu, une seule couche d'une seule tuile : une étape où l'on passe, pas un terrain. */
-const solNu = ({ scene: { layers } }: PlateauDuProjet): boolean => layers.length === 1 && new Set(layers[0].tiles).size === 1;
-
 /** Les images des plateaux des `projets`, à fabriquer pour le site : le nom de chacune et ce qui dessine son terrain
  *  (`terrainDuPlateau`), à la largeur d'une carte. */
 export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fichier: string; dessiner: () => string }[] =>
@@ -59,12 +56,11 @@ export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fich
     },
   })));
 
-/** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », elle ne montre que de vrais terrains
- *  (`solNu`), et presser une carte passe son plateau à `designer`. */
+/** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », presser une carte passe son
+ *  plateau à `designer`. */
 export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetDesPlateaux[], designer?: (plateau: PlateauDuProjet) => void): void {
-  const montres = designer ? projets.map((p) => ({ ...p, plateaux: p.plateaux.filter((s) => !solNu(s)) })) : projets;
-  racine.innerHTML = designer ? chercherSurLaPlanche('un marché, une cave, un pont…', AUCUN) + sections(montres, true)
-    : plancheDeScene({ titre: 'Plateaux de combat', outils: chercherSurLaPlanche('Chercher un plateau', AUCUN), corps: sections(montres, false) });
+  racine.innerHTML = designer ? chercherSurLaPlanche('un marché, une cave, un pont…', AUCUN) + sections(projets, true)
+    : plancheDeScene({ titre: 'Plateaux de combat', outils: chercherSurLaPlanche('Chercher un plateau', AUCUN), corps: sections(projets, false) });
   const plateaux = new Map(projets.flatMap((p) => p.plateaux.map((s) => [`${p.id}/${s.scene.id}`, s] as const)));
   brancherLaRecherche(racine);
   if (!designer) return;

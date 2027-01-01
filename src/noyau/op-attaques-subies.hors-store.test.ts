@@ -22,9 +22,9 @@ describe('op `attaquesSubies`', () => {
     expect(parserSousCatalogue(gameOpSchema, attaques, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('la grammaire refuse une op sans `nombre`, ou un `nombre` en chaîne (« 1d10 ») au lieu d’un Tirage', () => {
-    const { count: _n, ...sansNombre } = attaques;
-    expect(parserSousCatalogue(gameOpSchema, sansNombre, catalogueDuProcessus()).success).toBe(false);
+  it('la grammaire admet une op sans `count`, une seule attaque, et refuse un `count` en chaîne (« 1d10 ») au lieu d’un Tirage', () => {
+    const { count: _n, ...seule } = attaques;
+    expect(humanizeOp(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(seule)) as GameOp)).toBe(t('codex.op.attaquesSubies.une', { assaillant: 'Rats géants' }));
     expect(parserSousCatalogue(gameOpSchema, { ...attaques, count: '1d10' }, catalogueDuProcessus()).success).toBe(false);
   });
 

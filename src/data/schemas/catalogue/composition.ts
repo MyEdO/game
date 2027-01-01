@@ -195,12 +195,11 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
  * catalogue composé (`modification-invalide`) : un document modifié se juge une fois, directement.
  */
 export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger, dire?: DireLaVO): Resultat {
-  const { modifications } = composition;
+  const { modifications, livre } = composition;
   const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}) };
   const parCle = Object.entries(modifications ?? {})
     .map(([cle, parId]) => ({ cle: cle as CleModifiable, parId: new Map(Object.entries(parId as Readonly<Record<string, object>>)) }))
     .filter(({ parId }) => parId.size > 0);
-  const livre = composition.livre && Object.keys(composition.livre).length ? composition.livre : undefined;
 
   const refusDuLivreSeul = livre ? refusDuLivre(bibliotheque, livre) : [];
   if (refusDuLivreSeul.length) return { ok: false, refus: refusDuLivreSeul };

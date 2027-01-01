@@ -20,7 +20,7 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { maladieDeclaree } from '../engine/passifsDeMaladie';
-import { bibliothequeDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
@@ -333,7 +333,7 @@ const entreesDeSorts = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDe
   sortsConnus(c, cat).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.famille) === priere
-      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
+      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, documentsDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
@@ -354,7 +354,7 @@ export function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur
 }
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
-export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
+export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, documentsDe(cat), cat) });
 /** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
 export const mauxDe = (c: Combatant, cat: Catalogue) => [
   ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
@@ -363,7 +363,7 @@ export const mauxDe = (c: Combatant, cat: Catalogue) => [
 
 /** Le terme `libelle` d'une instance de l'entrée `id` de `categorie` (Spécialisation, Indice, niveau, page), qui la
  *  renvoie sous son nom. */
-const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, bibliothequeDe(cat), cat) });
+const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, documentsDe(cat), cat) });
 
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;

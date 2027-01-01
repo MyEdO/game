@@ -81,6 +81,15 @@ describe('le passage payé en mer', () => {
     expect(lieuDuGroupe(get())?.id).toBe(lieuDeTest('pb'));
   });
 
+  it('la nuit, chacun dort à bord : nul ne monte de camp, ni ne souffre d’une nuit sans abri (MDG 15 l.9)', () => {
+    auPort(10);
+    get().partirEnVoyage('mer', MARCHAND);
+    draineCascade(get);
+    const jets = get().journal.flatMap((e) => (e.sorte === 'jet' && 'camp' in e && e.camp && 'sujet' in e.camp ? [JSON.stringify(e.camp.sujet)] : []));
+    expect(jets.filter((s) => /survie-en-exterieur|resistance/.test(s))).toEqual([]);
+    expect(get().party.map((h) => h.conditions)).toEqual([[], []]);
+  });
+
   it('sans de quoi payer, sans navire marchand sur la route, ou par un port bloqué, on ne part pas', () => {
     auPort(0);
     expect(refusDeDepart(get(), 'mer', MARCHAND)).toMatchObject({ motif: 'bourseInsuffisante' });

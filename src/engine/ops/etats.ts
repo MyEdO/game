@@ -1,6 +1,7 @@
 
 import {
   aUneHorloge,
+  dureeDeclaree,
   durationFromCtx,
   durationFromOp,
   dureePortee,
@@ -28,7 +29,9 @@ import {
   hasCondition,
   pionsPortes,
   porteUnPionDe,
+  porteursDeLEtat,
   poserLEtat,
+  removeActiveEffects,
   retirerLEtat,
   retirerLesPions,
 } from '../conditions';
@@ -41,6 +44,7 @@ import { nomDeSource, sourceDuLot, type Applique } from '../faits';
 import { garanti } from '../../lib/garanti';
 import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
+import { armeTenueDe } from '../items/lots';
 import type { JoueursDOps } from './application';
 
 /** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même. */
@@ -110,7 +114,7 @@ export const OPS_DES_ETATS = {
       // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
       // — qui pousse AUSSI la ligne de journal et la notification de l'État.
       target.activeEffects = [...(target.activeEffects ?? []), {
-        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: dureePortee(o, ctx, sujets),
+        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: o.jusquALaFinDuProchainTour ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : dureePortee(o, ctx, sujets),
         passive: [{ op: 'condition', id: o.id, value: v, ...(o.resolveWindow ? { resolveWindow: o.resolveWindow } : {}), ...(o.sansSuite ? { sansSuite: true as const } : {}) }],
       }];
       return;
@@ -131,7 +135,7 @@ export const OPS_DES_ETATS = {
       ...((reserve || blesseParMagie()) && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domain.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
       escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id,
       // LDB 62 l.256 ; CRB 086 l.238
-      armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
+      armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? armeTenueDe(ctx.weapon, ctx.caster?.weapons ?? []).uid : undefined,
       causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
       lockedUntil: o.lockedUntil, unlockBy: o.unlockBy,
     };
@@ -174,7 +178,10 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
+    const siens = porteursDeLEtat(target, id, sourceDuCtx(ctx)); // LDB 47 l.275
+    const suites: Applique = [];
+    if (siens.length) removeActiveEffects(target, (e) => siens.includes(e), suites, cat);
+    absorber(siens.length ? suites : retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },
@@ -192,7 +199,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 41 l.93 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.97 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });

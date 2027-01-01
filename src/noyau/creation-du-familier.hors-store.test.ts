@@ -161,7 +161,7 @@ describe('les Traits du Rituel (VDM 12 l.160-173)', () => {
     expect(porte!.value).toBe(value);
   });
 
-  it.each(['minuscule', 'tresPetite', undefined] as const)('Taille %s : prime sur Petit, ses Blessures à la table des Tailles (VDM 83 l.56 ; LDB 85 l.393-401)', (taille) => {
+  it.each(['minuscule', 'tresPetite', undefined] as const)('Taille %s : prime sur Petit, ses Blessures à la table des Tailles (VDM 83 l.54 ; LDB 85 l.393-401)', (taille) => {
     const banc = naitre(SORTS, 'feu', taille ? [{ id: 'taille', arg: taille }] : []);
     const c = projete(banc);
     const { catalogue: cat } = banc.getState();

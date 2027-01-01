@@ -14,7 +14,6 @@ import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { testScene } from '../scenes/test-fixture';
 import { FLOWS } from './rollFlowSpecs';
-import { etapeDActivite } from './interlude/activite';
 import { pratiquer, idDeLActivite } from './interlude.testkit';
 
 /** Le Test de Revenus d'un héros dont chaque Caractéristique vaut `valeur`, sans Augmentation de Compétence, Exténué de
@@ -34,7 +33,7 @@ function revenusAuDe(valeur: number, extenue: number, de: number) {
   pratiquer(banc.getState, h.id, 'revenus');
   banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
   banc.getState().jetImposerLeResultat('cascade', de, idDeLActivite(banc.getState()));
-  return FLOWS.cascade.outcomeOf(banc.getState, etapeDActivite(banc.getState())!.etape.id);
+  return FLOWS.cascade.outcomeOf(banc.getState, idDeLActivite(banc.getState()));
 }
 
 describe('flux `activite` : l’issue d’un Test simple suit les bandes automatiques (LDB 12 l.25-28)', () => {

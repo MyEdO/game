@@ -28,7 +28,7 @@ import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { rareteDeLaCreature } from '../../catalogue/porteurs';
-import { bibliothequeDe, coeurDeLEntree, regleActive, type EntreeDuDataset } from '../../catalogue/catalogue';
+import { documentsDe, coeurDeLEntree, regleActive, type EntreeDuDataset } from '../../catalogue/catalogue';
 import type { Coeur } from '../../../../engine/modeleDeProgression';
 import { entreeEffective, sousLaVariante, type VarianteReglee } from '../../../../engine/variantes';
 
@@ -94,7 +94,7 @@ const raffineLesIncompatibilites = (lire: LecturesDuRaffinement) => {
     const coeur = coeurDeLaForme ?? coeurDeLEntree(e, cat());
     if (!coeur) return;
     for (const cle of ['traits', 'talents'] as const) for (const { id } of e[cle]) {
-      const fiche = (bibliothequeDe(cat())[`${cle}.json`] as readonly EntreeDuDataset<typeof cle>[]).find((x) => x.id === id);
+      const fiche = (documentsDe(cat())[`${cle}.json`] as readonly EntreeDuDataset<typeof cle>[]).find((x) => x.id === id);
       const exclu = entreeEffective(fiche, (regle) => regleActive(regle, cat()), coeur)?.incompatible?.find((x) => e[x.type === 'skill' ? 'skills' : 'talents'].some((r) => r.id === x.id));
       if (exclu) ctx.addIssue({ code: 'custom', path: [...chemin, cle], message: `${e.id} : « ${id} » exclut « ${exclu.id} », que la créature porte.` });
     }
@@ -296,7 +296,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
-    variantes: VARIANT_RESOLVED_FIELDS,
+    variantes: VARIANT_RESOLVED_FIELDS, nullables: ['titre'],
     // `harvest` : pool de la source `creatures` (`grammaire/sourcesDeSpecs.ts`).
     espace: { marqueurs: ['harvest'] },
     /** #2993 */

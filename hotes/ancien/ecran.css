@@ -3,8 +3,6 @@
    sur un écran étroit, les cadres s'empilent. */
 .ecran-plein { position: fixed; inset: 0; z-index: 20; font-family: "Spectral", serif; background: radial-gradient(120% 90% at 50% 30%, #2a1d14, #0d0907 70%); }
 .ecran-plein.lieu { background: none; pointer-events: none; }
-/* le dialogue posé sur le jeu, qu'il voile : flouté, assombri, plus sombre à gauche sous la colonne des entrées */
-.ecran-plein.sur-le-jeu { background: radial-gradient(74% 74% at 50% 44%, transparent 50%, rgba(0,0,0,.28) 82%, rgba(0,0,0,.56)), linear-gradient(90deg, rgba(4,3,10,.94), rgba(4,3,10,.78) 30%, rgba(4,3,10,.3) 62%, rgba(4,3,10,.12)); -webkit-backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); }
 .ecran-plein.lieu :is([data-rect], [data-mobile]:is([data-jeu], [data-bulle], [data-apercu]), .scene-fixe > :is(.croix, .coins-de-l-ecran)) { pointer-events: auto; }
 .ecran-a-surface { position: fixed; inset: 0; overflow: hidden; background: var(--chene-nuit); }
 .ecran-a-surface .ecran-plein { position: absolute; }
@@ -37,7 +35,7 @@
 .socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
 .socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { display: none; }
 /* un état sur une carte serrée : une ligne, que l'ellipse finit, à la place de la carrière */
-.socle-compagnie .rang-heros.serre .carte:has(:is(.etiquette, .en-cours)) .c { display: none; }
+.socle-compagnie .rang-heros.serre .carte:has(.etiquette) .c { display: none; }
 .socle-compagnie .rang-heros.serre .carte .etiquette { display: block; max-width: 100%; height: auto; min-height: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 15px; letter-spacing: 0; }
 @media (max-width: 899px) {
   .ecran-plein { overflow-y: auto; scroll-padding-top: 20px; }
@@ -53,14 +51,12 @@
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .colonne-de-panneau > .place,
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > form .colonne-de-panneau > .place { position: static !important; width: auto !important; height: auto !important; }
   :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"] > .defile { height: auto; overflow: clip visible; }
-  /* la sortie, croix ou retour, au coin haut-droit de la scène, sur un rang qu'elle seule tient, et qui reste à l'écran
+  /* la croix, au coin haut-droit de la scène, sur un rang qu'elle seule tient, et qui reste à l'écran
      quand la page défile */
-  .scene-fixe:has(> :is(.croix, .retour)) { padding-top: 66px; }
-  .scene-fixe > :is(.croix, .retour) { position: fixed; right: 16px; top: 12px !important; z-index: 3; background: rgba(10, 20, 24, .92); }
-  .scene-fixe > .retour { left: auto !important; bottom: auto; width: auto !important; margin: 0; padding-right: 12px; flex-direction: row; align-items: center; border-radius: 6px; }
-  .scene-fixe > .retour > span:not(.bouton-rond) { width: auto; height: auto; }
+  .scene-fixe:has(> .croix) { padding-top: 66px; }
+  .scene-fixe > .croix { position: fixed; right: 16px; top: 12px !important; z-index: 3; background: rgba(10, 20, 24, .92); }
   .scene-fixe:has(> .coins-de-l-ecran) { display: flex; flex-direction: column; }
-  .scene-fixe > .coins-de-l-ecran, .scene-fixe > .parcours-par-etapes > .coins-de-l-ecran { position: static; order: -99; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
+  .scene-fixe > .coins-de-l-ecran { position: static; order: -99; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
   /* les onglets d'un cadre posé, au-dessus de sa page, à la ligne quand le rang ne les tient pas */
   :is(.place-cadre, .lieu > .scene-fixe) > .cadre:has(> .onglets) { display: flex; flex-direction: column; }
   :is(.place-cadre, .lieu > .scene-fixe) > .cadre > .onglets { position: relative; left: auto; right: auto; top: auto; order: -1; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -18px 0 6px; }
@@ -82,12 +78,7 @@
 /* Les deux barres du gabarit d'édition laissent le centre du plateau au pointeur ; la barre d'outils tient sur sa
    hauteur, sans défiler. */
 .edition .place-cadre > .edition-barre-d-outils > .fond { padding: 3px 55px 3px 6px; overflow: visible; }
-.edition .place-cadre > .edition-pied { padding-block: 4px; }
-.edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
-.edition .edition-pied .glose { margin: 0; line-height: 21px; }
-.edition .edition-pied .glose:not(.avertissement) { color: var(--parchemin); }
-.edition .edition-pied .gestes { gap: 0 10px; }
-.edition .edition-volets [data-element="choix"], .edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
+.edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
 .edition .place-cadre .champ { min-width: 0; max-width: 100%; }
 .edition .place-cadre :is(input, textarea, select) { box-sizing: border-box; max-width: 100%; }
 @media (max-width: 899px) {
@@ -134,4 +125,4 @@
   .edition .pied-du-plan { flex-wrap: wrap; padding-block: 6px; }
 }
 /* sous la pause, rien d'autre que le lieu */
-:is(.accueil-de-campagne, body):has(> .gs-pause) :is(.scene-fixe, .enseigne), main:has(> .gs-pause) > .navigation-colonie { visibility: hidden; }
+:is(.accueil-de-campagne, body):has(> .gs-pause) :is(.scene-fixe, .enseigne) { visibility: hidden; }

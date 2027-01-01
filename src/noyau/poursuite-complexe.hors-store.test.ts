@@ -485,7 +485,7 @@ describe('à l’attelage (AA 83 l.25 ; EDOC 044 l.72-105)', () => {
     cocherEndommage();
     const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
-    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 044 l.87)')
+    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 044 l.91)')
       .toEqual([[['a', { skill: { id: 'athletisme' } }, 'intermediaire']]]);
   });
 

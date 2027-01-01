@@ -38,7 +38,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
-import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
+import { noeudsDeTest, KIND_PAR_FICHIER, VOIES_DU_KIT } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
@@ -140,7 +140,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`. La `consequence` d'une bande, elle, porte l'enjeu authoré (DSLF 118 l.69).
   'activities.json': () => ACTIVITIES.flatMap((a) => [...[a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
-    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined, undefined, { voies: VOIES_DU_KIT })).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
     ...(a.issues ?? []).flatMap((i) => noeudsTestDe(i.consequence)).map((n) => ({ entryId: a.id, stake: n.test.stake }))]),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
   // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
@@ -279,7 +279,7 @@ const LOC_PAR_TABLE: Record<string, HitLocation> = { tete: 'tete', bras: 'brasD'
 /**
  * Les enjeux RÉELLEMENT posés par `resolveCritique` sur les nœuds `test` de `criticals.json` : ceux de
  * la rangée et de son/ses Test(s) d'Amputation (dé FORCÉ sur son propre `min` → c'est bien SA ligne qui
- * sort), celui du nœud ARMÉ sur le marqueur d'amputation DIFFÉRÉE (`Trauma.pendingAmputation`), et ceux
+ * sort), celui du nœud ARMÉ dans l'amputation DIFFÉRÉE (`CriticalResolved.amputationsDues`), et ceux
  * des nœuds d'escalade armés sur la séquelle (`Trauma.critTrigger` et `perRound.testAuCumul`,
  * posés par `stampCriticalEscalation`).
  * Un nœud produit SANS enjeu est un jet muet : il rougit ici, quelle que soit sa place dans le Flow.
@@ -292,7 +292,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
       const cumul = e.escalation?.perRound?.testAuCumul;
       if (!e.test && !e.amputation && !e.escalation?.onNextCritWhileCondition && !cumul) continue;
       const crit = resolveCritique(doc.jeu, hero(), loc, { forcedRoll: e.min ?? 1 });
-      const differee = crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation;
+      const differee = crit.amputationsDues?.[0].flow;
       // La perte de la main au dernier doigt arme un second Test sur la plaie (CRB 038 l.144).
       const seuil = crit.traumas.flatMap((t) => noeudsTestDe(t.perRound?.testAuCumul));
       expect(seuil.length, `${e.id} : Tests armés au seuil du cumul`).toBe(noeudsTestDe(cumul).length);
@@ -308,7 +308,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, compagnie: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, gameTime: 0, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ seul: false, eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], dansLaBrume: false, saturation: undefined, enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, allieEngage: false, engagePar: 0, nearestFoeDist: Infinity, nearestAllyDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
+const LIEU_NU = { monde: undefined, compagnie: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, gameTime: 0, facing: {}, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ seul: false, eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], dansLaBrume: false, saturation: undefined, enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, allieEngage: false, engagePar: 0, nearestFoeDist: Infinity, nearestAllyDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', camp: 'groupe',

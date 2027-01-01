@@ -309,7 +309,7 @@ describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
     expect(get().pendingSeaActivities).toBeNull();
   });
 
-  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 80 l.21)', () => {
+  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 80 l.19)', () => {
     const [a, b] = get().party;
     set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } }, journal: [] });
     fund(a.id, { gold: 6, silver: 0, brass: 0 });

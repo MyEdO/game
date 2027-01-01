@@ -36,7 +36,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'magic', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'movement', 'delaiHeures', 'cout'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'magic', 'stat', 'statParDefaut', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'movement', 'delaiHeures', 'cout'] as const;
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
@@ -74,6 +74,8 @@ const doc = document(
       variante('Caractéristique', enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' })),
       variante('Compétence', refOuSpec('skill')),
     ]).optional(),
+    /** CRB 115 l.41 */
+    statParDefaut: z.number().int().positive().optional(),
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
@@ -82,7 +84,7 @@ const doc = document(
     blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
-    /** LDB 85 l.170 ; Middenheim 38 l.22 ; CRB 115 l.198 */
+    /** LDB 85 l.170 ; MCLB 38 l.22 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
     /** CRB 115 l.118 */
     localisationDuCritique: hitLocationSchema.optional(),
@@ -91,6 +93,8 @@ const doc = document(
     /** LDB 85 l.318 */
     trajet: z.literal(true).optional(),
     magic: z.boolean().optional(),
+    /** EW 19 l.66 */
+    sansElan: z.literal(true).optional(),
     /** LDB 85 l.387 */
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
@@ -99,7 +103,8 @@ const doc = document(
     surLAttaque: surLAttaqueSchema.optional(),
     effects: z.array(effetDeclencheDeManoeuvreSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
-     *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
+     *  Codex). `{consequence}` et `{fumee}` y reçoivent ce que la touche fait à sa cible (`valeursDeLEnjeu`,
+     *  `noyau/combatManeuvers.ts`). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
     stake: z.string().optional(),
     stakeForm: stakeFormSchema.optional(),
     rendu: ref('rendu').nullable(),
@@ -114,6 +119,7 @@ const doc = document(
     delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu entre deux emplois' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },
     stat: { label: 'Test de l’attaquant', hint: 'La Caractéristique ou la Compétence qu’il jette une seule fois ; vide : aucun Test' },
+    statParDefaut: { label: 'Caractéristique par défaut', hint: 'Valeur de la Caractéristique de test pour un attaquant qui n’en a pas' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test de l’attaquant, à défaut Intermédiaire' },
     defense: { label: 'Défense opposée' },
     ciblage: { label: 'Ciblage' },
@@ -125,6 +131,7 @@ const doc = document(
     rayonDeLaCible: { label: 'Rayon de la cible', hint: 'Le bonus qui mesure la zone est celui de la cible visée, pas celui de l’attaquant' },
     trajet: { label: 'Entre l’attaquant et la cible', hint: 'La zone touche aussi les créatures entre l’attaquant et la cible visée' },
     magic: { label: 'Magique' },
+    sansElan: { label: 'Sans Avantage', hint: 'Celui qui la porte n’y gagne ni n’y perd d’Avantage' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
     subType: { label: 'Groupe d’armes', hint: 'Spécialisation de Corps à corps du jet d’attaque' },
     damage: { label: 'Dégâts', hint: 'Dégâts de l’attaque, à défaut l’Indice du trait qui l’octroie' },

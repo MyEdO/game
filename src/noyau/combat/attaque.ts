@@ -1,4 +1,5 @@
 import type { PlayerText } from '../../i18n/playerText';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
 import type { Jeu, BattleState } from '../etat';
@@ -24,7 +25,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar, bonus } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../registresDuBord';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -73,6 +74,7 @@ import { distanceDeLAttaque } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
 import { jouerSousLePiloteIA, jouerLOffre, offreDuGeste, frappePiloteeEnAttente } from './tourPilote';
 import { aiCreatureFreeAttacks } from './vueIA';
+import { refermer } from '../stateFields';
 
 /**
  * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test que la cible d'un Tir rapide exige avant un acte
@@ -157,7 +159,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const target = inBattleId(battle, targetId);
   if (!attacker || !target) return;
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!off) { fermerLEnchainement(get, set, refermer('pendingDualStrike')); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
@@ -173,12 +175,12 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
 export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: PlayerText, icon?: IconId): void {
   // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
   // séquence d'accueil (#1852).
-  openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });
+  openSequence(get, set, { title, icon, purpose: 'combat', steps: [{ ...etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId), ...chargeDuCoup(pa, get().catalogue) }] });
 }
 
-/** L'étape d'attaque `id` de `acteurId`, qui joue `coup` ; sans lui, l'offre de frappe suivante. */
-const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCascadeStep =>
-  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {}, ...(coup ? { meta: chargeDuCoup(coup) } : {}) });
+/** L'étape d'attaque `id` de `acteurId`, sans attaque due : l'offre de frappe suivante. */
+const etapeDAttaque = (id: string, acteurId: string): BuiltCascadeStep =>
+  displayStep({ id, kind: 'jetDAttaque', label: tr('jet.attaque'), actorId: acteurId, annulable: {} });
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
@@ -214,20 +216,22 @@ export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Comb
 /** La cible de la série d'attaques subies : un héros du groupe, ou le `membre` du bord tiré. */
 export type CibleDeLaSerie = { heros: Combatant } | { membre: MembreEmbarque };
 
-/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
- *  `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
+/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`), ou l'étape sans dé d'une
+ *  attaque seule : l'op voyage dans le `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
  *  MDG 79 l.65, l.69 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
-  pushDie(set, {
+  const attaquesSubies: [typeof op] = [op];
+  const etape = {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
-    kind: 'nombreDAttaquesSubies',
-    label: tr('step.nombreDAttaquesSubies'),
-    icon: 'action/attaquer',
-    spec: op.count.dice,
-    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
-    meta: { differeLaSuite: true, attaquesSubies: [op], ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
-  }, revealPurpose('sequence', false));
+    kind: 'nombreDAttaquesSubies' as const,
+    icon: 'action/attaquer' as const,
+    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true as const }),
+    meta: { differeLaSuite: true as const, attaquesSubies, ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
+  };
+  const purpose = revealPurpose('sequence', false);
+  if (op.count) pushDie(set, { ...etape, label: tr('step.nombreDAttaquesSubies'), spec: op.count.dice }, purpose);
+  else pushStep(set, displayStep({ ...etape, label: tr('step.attaqueSubie', { assaillant: dataLabel(op.assaillant.statblock.label) }) }), purpose);
 }
 
 /** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc
@@ -314,7 +318,7 @@ export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> &
 export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
-  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
   return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
@@ -350,7 +354,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   // est une FENÊTRE qui appartient à ce siège (`pendingCleave` → `modalArbiter`). Les deux chemins du
   // balayage se PARTAGENT tous les porteurs sans trou : ici ceux qu'un siège humain tient, `autoCleave`
   // (gaté `aiDriven`) ceux qu'un automate conduit — un prédicat seat-local laisserait un porteur entre
-  // les deux, donc un enchaînement dû (LDB 14 l.9 / 85 l.362) jamais offert ni résolu.
+  // les deux, donc un enchaînement dû (LDB 14 l.9 / LDB 85 l.362) jamais offert ni résolu.
   const enAction = !isOutOfAction(attacker, get().catalogue);
   const pc = get().pendingCleave;
   if (enAction && !pc && !tenuParUnHumain(get(), attacker.id)) return false;
@@ -363,7 +367,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
   if (enAction && estTue(target, get().catalogue, res) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? estTue(target, get().catalogue, res) : res.hit);
@@ -374,7 +378,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
     set({ pendingCleave: { attackerId: attacker.id, hitIds, count, fm, ...(portee ? { restitution: portee } : {}) }, battle: { ...battle } });
     return true;
   }
-  set({ pendingCleave: null, battle: { ...battle } });
+  set({ ...refermer('pendingCleave'), battle: { ...battle } });
   return false;
 }
 

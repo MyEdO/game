@@ -43,7 +43,7 @@ describe('les dés d’une Blessure critique', () => {
     expect(cannotWieldTwoHanded(s.lu(), s.get().catalogue)).toBe(true);
   });
 
-  it('« Commotion cérébrale » : les États sans dé tombent aussitôt, Sonné et Exténué attendent les leurs. LDB 18 l.80', () => {
+  it('« Commotion cérébrale » : les États sans dé tombent aussitôt, Sonné et Exténué attendent les leurs. LDB 18 l.74', () => {
     const s = situation();
     expect(subir(s, 'tete', 78).critique.rangee.id).toBe('commotion-cerebrale');
     const etats = () => ['assourdi', 'hemorragique', 'sonne', 'extenue'].map((id) => stacks(s.lu(), id));

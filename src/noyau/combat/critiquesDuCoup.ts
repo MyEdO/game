@@ -102,6 +102,7 @@ import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { ouvrirAuSlotLibre } from '../cascade';
 import { TABLES_DE_MEMBRE } from '../tablesDeLocalisation';
+import { refermer } from '../stateFields';
 
 
 /** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
@@ -132,7 +133,7 @@ export function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { 
   const attaque = attaqueEnCours(get());
   if (incantation?.zone && incantation.casterId === auteur.id) renoncerAuLancement(get, set);
   if (attaque && !attaque.result && attaque.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => { if (etapeDAttaqueCourante(get())) get().jetAnnuler('cascade'); });
-  if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
+  if (pendingSiegeAim?.gunnerId === auteur.id) set(refermer('pendingSiegeAim'));
 }
 
 /** Triptyque PARTAGÉ d'application d'un Critique (mêlée/opposé/magie) : applique la table puis finalise
@@ -525,7 +526,7 @@ export function recompterLeCoupDevie(get: Get, set: SetFn, porteur: Combatant, l
 }
 
 /** La Blessure critique que `voulu` impose à `porteur` à `lieu`, nommée ou tirée à son tableau modifié, sauf si l'armure
- *  l'ignore. ADE II 21 l.341 ; AA 85 l.56 ; AA 83 l.89 */
+ *  l'ignore. ADE II 21 l.341 ; AA 85 l.58 ; AA 83 l.87 */
 export function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, { illusion, ...voulu }: CritiqueVoulu, log: EntreeDuJournal[]): void {
   const cat = get().catalogue;
   if (illusion) return ouvrirLaSeverite(get, set, { mode: 'self', attackerId: '', targetId: porteur.id, location: lieu, overkill: 0, origine: 'imposee', ctx: {}, illusion }, false, instantaneAvantLeCoup(porteur));
@@ -536,7 +537,7 @@ export function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu
 /** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation, à une Localisation imposée ou
  *  tirée (une jambe, un membre, ou toute la table), son tableau modifié de sa `severite` ; la séquence qu'elle ouvre hors
  *  combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). CRB 037 l.45 ; DSLF 090 l.11,
- *  l.31 ; LDB 63 l.30 ; AA 85 l.56 */
+ *  l.31 ; LDB 63 l.30 ; AA 85 l.58 */
 export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, { lieu, severite, entree, sansFracture, illusoire }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[], sort: SortDeLIllusion,
 ): void {

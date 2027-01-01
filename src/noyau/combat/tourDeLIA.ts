@@ -271,11 +271,12 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
-  const effort = effortDeLIA(get, acteur, cible, firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur)));
+  const frappante = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur));
+  const effort = effortDeLIA(get, acteur, cible, frappante);
   poserLesReglages(get, acteur, [
     ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),
     ...(geste.deuxArmes ? [['cascade', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
-    ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
+    ...(feinteDeLIA(get(), acteur, cible, frappante) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
     ...(effort ? [['cascade', 'effort', effort] satisfies ArgumentsDuReglage] : []),
   ]);
   jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);
@@ -402,7 +403,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
     : (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
   const reserve = isCritical ? focusCriticalDR(caster, total, ni, cat) : total;
   // LDB 46 l.133, l.139
-  caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}), ...(!get().battle && roundsDeReserveAboutie(cat) === undefined ? { tenue: true } : {}) };
+  caster.focus = echoue && !total ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}), ...(!get().battle && roundsDeReserveAboutie(cat) === undefined ? { tenue: true } : {}) };
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem && !maitriseLaMalepierre(caster, get().catalogue)) runConsumable(get, set, caster, malepierreItem);

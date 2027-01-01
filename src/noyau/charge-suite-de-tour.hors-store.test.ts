@@ -3,7 +3,7 @@
  * geste différé — décidé par l'IA (frappe, poursuivre, sort, zone, déplacer) ou frappe pilotée du joueur — part au plus
  * une fois ; un tour suspendu se reprend par SA suite, jamais par un rejeu ni par un second armement.
  *
- * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.496), dont la riposte
+ * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.498), dont la riposte
  * ouvre sa fenêtre sur le chargeur pendant le télégraphe de la charge. Chaque test épingle sa
  * graine et AFFIRME le chemin qu'il prend.
  */
@@ -274,7 +274,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     passerEnManuel();
     reglerLaPartie('combat-sur-la-defensive', true);
     try {
-      g().prendreLaDefensive(); // une Action hors attaque : aucune frappe pilotée ne devance la suite (LDB 13 l.118)
+      g().prendreLaDefensive(); // une Action hors attaque : aucune frappe pilotée ne devance la suite (LDB 13 l.108-110)
     } finally { retablirLaPartie('combat-sur-la-defensive'); }
     remettreLAutoCombat();
     ouvrirUneFenetreNeutre('h');
@@ -293,6 +293,7 @@ function approche(banc: Banc, depart: { x: number; y: number }): void {
   h.psychState = [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }];
   const e = mk('e', 'ennemis', depart);
   e.movement = 2;
+  e.traits = [{ id: 'bestial' }]; // sans langage, il ne dicte rien à qui le craint. LDB 85 l.57
   poser(banc, 4, [e, h]);
 }
 const bandeOuverte = () => !!g().pendingCascade?.participants.some((s) => s.kind === 'testDeclencheEnBande');

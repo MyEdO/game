@@ -977,9 +977,7 @@
                   "id": {
                     "id": "inconscient"
                   },
-                  "durationRounds": {
-                    "bonusOf": "force-mentale"
-                  },
+                  "carried": true,
                   "onlyIfCondition": {
                     "id": "a-terre"
                   }
@@ -3201,7 +3199,7 @@
         ]
       },
       "desc": "Vous trempez votre lame favorite dans le sang d'un ennemi fraîchement tombé, ce qui vous donne plus de puissance et éveille la soif de sang chez vos alliés. Toutes les créatures de votre choix dans la Zone d'Effet gagnent le Trait de Créature Vampirique (**WFJDR** p. 343) pour la durée de ce sort. La cible n'a pas besoin de mordre ses adversaires pour bénéficier des avantages de ce Trait, il lui suffit de les blesser au corps à corps. Elle peut également bénéficier de soins provenant d'autres sources. Si une créature souhaite résister à ce sort, elle peut tenter un Test de **Résistance Difficile (-20)** pour en ignorer les effets.\n\nPendant la durée de ce sort, le sang des ennemis jaillit vers les personnes affectées, coulant le long de leurs lames, sur leurs bras et dans leurs bouches. Les ogres ne sont pas gênés par cet effet (la plupart s'en délectent), mais les autres créatures trouvent généralement cette situation fort déstabilisante. Lorsque le sort prend fin, les non-ogres qui ont blessé au moins un adversaire au corps à corps tandis qu'ils étaient sous l'effet du sort doivent réussir un Test de **Calme Intermédiaire (+0)** ou gagner l'État *Assommé*. De plus, s'ils blessent un adversaire qui possède les Traits de créature Infecté ou Maladie, tout Test effectué pour en éviter les effets négatifs subit une pénalité de -30.",
-      "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 13 l.55), #5332.",
+      "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE II 13 l.52), #5332.",
       "target": {
         "kind": "area",
         "span": "diameter",
@@ -3258,7 +3256,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "sbBonus",
+                  "op": "bonusMod",
+                  "characteristic": "force",
                   "amount": 2
                 },
                 {
@@ -3331,7 +3330,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "sbBonus",
+                "op": "bonusMod",
+                "characteristic": "force",
                 "amount": 2
               },
               {
@@ -3397,7 +3397,7 @@
           }
         }
       },
-      "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 13 l.74), #5332.",
+      "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE II 13 l.71), #5332.",
       "range": {
         "kind": "distance",
         "value": {
@@ -5252,6 +5252,10 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "effetDurable",
+                    "effet": "dans-le-miasme"
+                  },
+                  {
                     "op": "condition",
                     "id": {
                       "id": "aveugle"
@@ -5350,6 +5354,155 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "who": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "magie-des-arcanes",
+                        "spec": "ombres"
+                      }
+                    }
+                  },
+                  "franchit": "entree",
+                  "vapeur": true,
+                  "onCross": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "effet",
+                        "effet": "dans-le-miasme"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "dans-le-miasme"
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "aveugle"
+                            },
+                            "carried": true,
+                            "vapeur": true
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "assourdi"
+                            },
+                            "carried": true
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "carried": true
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onDeplacement",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "roundDeCombat"
+                                  },
+                                  "alors": {
+                                    "kind": "test",
+                                    "test": {
+                                      "skill": {
+                                        "id": "perception"
+                                      },
+                                      "difficulty": "intermediaire",
+                                      "menace": "magie"
+                                    },
+                                    "reussite": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    },
+                                    "echec": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "condition",
+                                            "id": {
+                                              "id": "a-terre"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "atExpiry",
+                            "surDissipation": true,
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "characteristic": "initiative",
+                                "difficulty": "facile",
+                                "menace": "magie"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "sonne"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
             }
           }
         ]
@@ -6525,9 +6678,7 @@
                               "id": {
                                 "id": "inconscient"
                               },
-                              "durationRounds": {
-                                "bonusOf": "force-mentale"
-                              }
+                              "carried": true
                             }
                           ]
                         }
@@ -6769,6 +6920,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
+                            "partieDeJambe": "jambe",
                             "localisation": "jambeG",
                             "passagere": true
                           }
@@ -6856,6 +7008,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
+                            "partieDeJambe": "jambe",
                             "localisation": "jambeD",
                             "passagere": true
                           }
@@ -7231,6 +7384,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeG",
                                       "passagere": true
                                     }
@@ -7328,6 +7482,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeD",
                                       "passagere": true
                                     }
@@ -11195,7 +11350,8 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "sansEcheance": true
                 }
               ]
             }
@@ -11599,6 +11755,7 @@
                               "id": {
                                 "id": "inconscient"
                               },
+                              "carried": true,
                               "jusquALAube": true
                             },
                             {
@@ -11614,6 +11771,12 @@
                                       "type": "ops",
                                       "on": "target",
                                       "ops": [
+                                        {
+                                          "op": "removeCondition",
+                                          "id": {
+                                            "id": "inconscient"
+                                          }
+                                        },
                                         {
                                           "op": "leverLEffetDurable",
                                           "spell": {
@@ -11675,6 +11838,7 @@
                             "id": {
                               "id": "inconscient"
                             },
+                            "carried": true,
                             "jusquALAube": true
                           },
                           {
@@ -11690,6 +11854,12 @@
                                     "type": "ops",
                                     "on": "target",
                                     "ops": [
+                                      {
+                                        "op": "removeCondition",
+                                        "id": {
+                                          "id": "inconscient"
+                                        }
+                                      },
                                       {
                                         "op": "leverLEffetDurable",
                                         "spell": {
@@ -13145,7 +13315,7 @@
                             "who": "target",
                             "what": "group",
                             "ref": {
-                              "id": "peau-verte"
+                              "id": "orcs-et-gobelins"
                             }
                           },
                           {
@@ -20605,7 +20775,8 @@
                 },
                 {
                   "op": "severiteSubie",
-                  "amount": -10
+                  "amount": -10,
+                  "coupCritique": true
                 }
               ]
             }
@@ -21918,6 +22089,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
+                    "partieDeJambe": "jambe",
                     "localisation": "jambeG",
                     "passagere": true
                   }
@@ -21939,6 +22111,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
+                    "partieDeJambe": "jambe",
                     "localisation": "jambeD",
                     "passagere": true
                   }
@@ -22018,6 +22191,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeG",
                                         "passagere": true,
                                         "durationDays": {
@@ -22035,6 +22209,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeD",
                                         "passagere": true,
                                         "durationDays": {
@@ -23268,19 +23443,43 @@
                         "on": "target",
                         "ops": [
                           {
-                            "op": "removeCondition",
-                            "id": {
-                              "id": "sonne"
-                            },
-                            "all": true
-                          },
-                          {
                             "op": "leverLEffetDurable",
                             "spell": {
                               "id": "flamme-fascinante"
                             }
                           }
                         ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "parCeSort",
+                          "etat": {
+                            "id": "sonne"
+                          }
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "spell": {
+                                "id": "flamme-fascinante"
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   }

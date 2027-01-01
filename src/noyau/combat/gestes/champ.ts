@@ -12,13 +12,16 @@ import {
   raisonDuMouvementRefuse,
   segmentJoue,
   testDuCavalier,
+  enLAir,
 } from '../../mount';
+import { placeCombatant } from '../../monde/spawn';
+import { changerDeVol, refusDeChangerDeVol } from '../vol';
 import { captureMoveSnapshot } from '../../monde/combatGeometry';
 import { echelleDe } from '../../../geometry/grid';
 import { menerLeCouple } from '../crochets';
 import { EVT, bus } from '../../bus';
 import type { SautDuTour } from '../../saut';
-import { tilesBetween } from '../../monde/lineOfSight';
+import { tilesBetween } from '../../monde/path';
 import { clearApproachMoves, markActed, sealApproachMoves } from '../tourPilote';
 import { openSkillTest } from '../../effets/testDuFlux';
 import { combatConditionCtx } from '../flowEval';
@@ -49,7 +52,7 @@ import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
 import type { BattleState, Jeu } from '../../etat';
 import { inBattleId } from '../../monde/combatants';
-import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
+import { refusAuContact, refusDEmpoignade } from '../../combatManeuvers';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
@@ -168,7 +171,8 @@ export function gestesDuChamp(get: Get, set: Set) {
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue) ?? refusDAttaquer(active, 'all', get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
+      const refusDuFoe: RaisonDuRefus | null = foe ? refusAuContact(active, foe, get().catalogue) : { motif: 'sansCandidatDuContexte' };
+      if (!foe || refusDuFoe) return void refuserGesteDuSiege(get, set, refusDuFoe ?? { motif: 'sansCandidatDuContexte' });
       const passe = franchirLaPorte(get, set, active, [agressionDe(foe)], { verbe: 'ouvrirLAuContact', args: [targetId] });
       if (passe) startAuContact(get, set, passe, active, foe);
     },
@@ -271,7 +275,7 @@ export function gestesDuChamp(get: Get, set: Set) {
         : [];
       for (const c of battle.combatants) {
         const p = snap.pos[c.id];
-        if (p) c.pos = { ...p }; // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
+        if (p) placeCombatant(c, get().scene, p, get().catalogue, battle); // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
@@ -300,11 +304,10 @@ export function gestesDuChamp(get: Get, set: Set) {
     cliquerLeCombattant: (id: string, opts?: BattleClickOpts) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
-      // Tir rapide ARMÉ (pause de début de Round, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
-      // de frise, tous deux passent ICI — déclenche l'interruption hors du tour (le tireur n'est pas l'actif).
+      // Tir rapide ARMÉ (rang du tireur venu, LDB 11 l.97-103) : cliquer un adversaire — token de carte OU portrait
+      // de frise, tous deux passent ICI — donne sa cible au tireur, qui n'est pas l'actif ; un refus laisse la visée armée.
       const aiming = get().preemptAiming;
       if (aiming) {
-        set({ preemptAiming: null }); // désarme avant d'ouvrir la modale de tir
         get().declencherLeTirPreventif(aiming, id);
         return;
       }
@@ -359,6 +362,18 @@ export function gestesDuChamp(get: Get, set: Set) {
       if (!regle) return;
       const [tombe, ...suites] = seMettreATerreAuPassage(active, regle, catalogue);
       set({ battle: { ...battle, reachable: new Map(), log: prolonger(get(), battle.log, [evDAction('deplacement', 'mise-a-terre', tombe, active.id), ...evLines(suites, 'deplacement', active.id)]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // LDB 85 l.433-435 ; CRB 115 l.108
+    basculerLeVol: () => {
+      const { battle, scene, catalogue } = get();
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      const enVol = !enLAir(battle, active), refus = refusDeChangerDeVol(battle, active, enVol, catalogue);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const tour = changerDeVol(scene, battle, active, enVol, catalogue);
+      set({ battle: { ...battle, ...tour, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'voler', suite: enVol ? 'enLAir' : 'pose' }, entiteDAction(enVol ? 'rester-en-vol' : 'fin-de-vol'))]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Retire l'aperçu armé par un premier clic (`battle.preview`), celui que le second clic commettrait. */

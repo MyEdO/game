@@ -48,7 +48,7 @@ const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
 };
 
 /** La carte `carte`, chacune de ses routes au fil d'un fleuve, en bateau de fixture seulement. */
-const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' } })) });
+const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' }, sansCourant: true, provenances: { ...r.provenances, courant: { maison: 'Eau morte de fixture.' } } })) });
 
 /** Le jeu dont le tour d'un jour résume ses rencontres. */
 const jeuResume = jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, rencontres: 'resumees' });

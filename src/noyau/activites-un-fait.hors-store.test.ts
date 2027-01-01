@@ -61,7 +61,7 @@ describe('une rangée d’intermède qui ôte une Activité : le fait du budget,
     draineCascade(banc.getState);
     const h = banc.getState().party[0];
     expect(journal).toEqual([
-      entreeDeDonnee({ category: 'effectTableRows', id: FESTIVITES }, { nature: 'evenementDuHeros', nom: nomDe(h) }),
+      entreeDeDonnee({ category: 'effectTableRows', id: FESTIVITES }, { nature: 'evenementDuHeros', nom: nomDe(h), heros: h.id }),
       entreeDeFait(h, { genre: 'activites', ...sur(h), valeur: -1 }, { libelle: dataLabel(LIBELLE_DE_LA_RANGEE) }),
     ]);
     expect(redigerLEntree(journal[1]!), 'la phrase de l’hôte').toBe('Hardi : Activités −1 (Festivités de fixture).');
@@ -102,7 +102,7 @@ describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB
     const journal = capterLesEntrees(banc);
     draineCascade(banc.getState);
     expect(journal).toEqual([
-      entreeDeDonnee({ category: 'effectTableRows', id: VIDE }, { nature: 'evenementDuHeros', nom: nomDe(h0) }),
+      entreeDeDonnee({ category: 'effectTableRows', id: VIDE }, { nature: 'evenementDuHeros', nom: nomDe(h0), heros: h0.id }),
       expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'bourseIntacte' } }),
     ]);
   });

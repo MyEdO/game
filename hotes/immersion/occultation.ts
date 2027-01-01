@@ -24,6 +24,8 @@ export const OCCULTATION = {
   imagesDUneCachee: { pres: 3, tousLesM: 30 },
   /** De combien (cosinus) l'œil se tourne avant qu'une cellule qui débordait du cadre ne reparaisse. */
   tour: Math.cos(3 * Math.PI / 180),
+  /** L'œil qui saute de tant (m) d'une image à l'autre n'est plus où ses questions ont été posées. */
+  sautM: 3,
 };
 
 interface Suivi { question?: WebGLQuery; image: number; entiere: boolean; vers: Vector3 }
@@ -37,7 +39,7 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
   }));
   sonde.frustumCulled = false;
   sonde.renderOrder = Infinity;
-  const place = new Vector3(), sens = new Vector3(), centre = new Vector3(), taille = new Vector3(), grossie = new Box3(), sphere = new Sphere();
+  const place = new Vector3(), avant = new Vector3(), sens = new Vector3(), centre = new Vector3(), taille = new Vector3(), grossie = new Box3(), sphere = new Sphere();
   const cachees = OCCULTATION.imagesDUneCachee;
   let image = 0;
 
@@ -54,7 +56,10 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
     image++;
     camera.getWorldDirection(sens);
     cellules.oeil.copy(regardDe(camera));
+    const saute = avant.distanceTo(place.setFromMatrixPosition(camera.matrixWorld)) > OCCULTATION.sautM;
+    avant.copy(place);
     for (const [cellule, s] of suivis) {
+      if (saute) { oublier(cellule, s); continue; }
       if (s.question && gl.getQueryParameter(s.question, gl.QUERY_RESULT_AVAILABLE)) {
         cellule.cachee = !gl.getQueryParameter(s.question, gl.QUERY_RESULT);
         libres.push(s.question);

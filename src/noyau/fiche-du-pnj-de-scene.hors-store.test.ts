@@ -278,7 +278,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
     expect(s().fichesDesPnj.map((g) => g.fiche.id), 'la brute, debout, garde la sienne').toEqual(['brute']);
   });
 
-  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 69 l.29)', () => {
+  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 69 l.31)', () => {
     monte();
     combat('enc-adverse');
     frapper('brute', [{ op: 'effetDurable', effet: 'bete-en-fuite' }]);

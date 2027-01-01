@@ -38,7 +38,7 @@ export const MOTS_DES_BLESSURES = {
     const pa = o.ignoreAP ? t('codex.fiche.ignorePa') : o.bypassArmour === undefined ? '' : t('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(o.bypassArmour) });
     return t('codex.op.blessures.projectile', { n: humanizeFormula(o.amount, cat), pa, be: o.ignoreTB ? t('codex.fiche.ignoreBe') : '', lieu: o.localisation ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation] }) : o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : '' });
   }
-    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : o.epargneLeMembrePerdu ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation!] }) + t('codex.op.blessures.membrePerdu') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
+    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.parDR ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.parDR) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : o.epargneLeMembrePerdu ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation!] }) + t('codex.op.blessures.membrePerdu') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
   },
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
@@ -48,9 +48,9 @@ export const MOTS_DES_BLESSURES = {
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
   aideMedicale: () => t('codex.op.aideMedicale'),
-  kill: (o) => o.survie
-    ? t('codex.op.mort.survie', { carac: CHAR_LABELS[o.survie.characteristic], valeur: o.survie.value, blessures: o.survie.blessures })
-    : t('codex.op.mort'),
+  kill: ({ survie }) => !survie ? t('codex.op.mort')
+    : survie.characteristic === undefined || survie.value === undefined ? t('codex.op.mort.survie.blessures', { blessures: survie.blessures })
+      : t('codex.op.mort.survie', { carac: CHAR_LABELS[survie.characteristic], valeur: survie.value, blessures: survie.blessures }),
   ranimer: (o, cat) => t('codex.op.ranimer', { minutes: o.depuis.minutes, n: humanizeFormula(o.blessures, cat) }),
   blessureCritique: (o) => {
     if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });

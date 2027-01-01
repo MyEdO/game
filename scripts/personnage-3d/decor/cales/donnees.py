@@ -1,12 +1,12 @@
 """Données de la Guilde des Constructeurs de Bateaux d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.102 : les cales sèches (`coque-en-chantier`, `tins-de-cale`), les accastilleurs (`poulies-pendues`,
+D'après le BIU 12 l.60 : les cales sèches (`coque-en-chantier`, `tins-de-cale`), les accastilleurs (`poulies-pendues`,
 `etagere-d-accastillage`), les essais de leur maître (`banc-d-epreuve`). La maquette sur ses plans (`maquette-de-coque`) et les gabarits
 (`gabarits-de-membrures`) suivent l'étude des Constructeurs de Bateaux."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.102",)
+REFERENCES = ("BIU 12 l.60",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

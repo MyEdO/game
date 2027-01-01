@@ -377,7 +377,7 @@ export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confe
 
 /**
  * Le Trait posé. Son Indice (`value`) est une formule sans tirage, lue sur le profil du porteur au statbloc
- * (« Arme (BF +4) », Middenheim 39 l.18) ou sur le lanceur à l'octroi (LDB 47 l.439).
+ * (« Arme (BF +4) », MCLB 39 l.18) ou sur le lanceur à l'octroi (LDB 47 l.439).
  */
 const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
   const pose: z.ZodType<TraitPose> = marquerProduit(nommerChamps(z.strictObject({

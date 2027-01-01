@@ -82,7 +82,168 @@
           "id": "talents-aleatoires-crb"
         }
       }
-    ]
+    ],
+    "physique": {
+      "age": {
+        "dice": {
+          "n": 2,
+          "sides": 10,
+          "plus": 14
+        }
+      },
+      "taille": {
+        "dice": {
+          "n": 2,
+          "sides": 10,
+          "fois": 2.5,
+          "plus": 145
+        }
+      },
+      "yeux": [
+        {
+          "id": "bleu-glace",
+          "label": "Bleu glace",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          }
+        },
+        {
+          "id": "vert",
+          "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          }
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          }
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          }
+        },
+        {
+          "id": "gris-pale",
+          "label": "Gris pâle",
+          "couleur": {
+            "id": "yeux-gris-pale"
+          }
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "couleur": {
+            "id": "yeux-gris"
+          }
+        },
+        {
+          "id": "marron",
+          "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          }
+        },
+        {
+          "id": "noisette",
+          "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          }
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          }
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "couleur": {
+            "id": "yeux-noirs"
+          }
+        }
+      ],
+      "cheveux": [
+        {
+          "id": "blond-blanc",
+          "label": "Blond blanc",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          }
+        },
+        {
+          "id": "blond-dore",
+          "label": "Blond doré",
+          "couleur": {
+            "id": "cheveux-blonds"
+          }
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond roux",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          }
+        },
+        {
+          "id": "brun-dore",
+          "label": "Brun doré",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "brun-clair",
+          "label": "Brun clair",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          }
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          }
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          }
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          }
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "nains",
@@ -191,7 +352,168 @@
       {
         "id": "costaud"
       }
-    ]
+    ],
+    "physique": {
+      "age": {
+        "dice": {
+          "n": 10,
+          "sides": 10,
+          "plus": 15
+        }
+      },
+      "taille": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "fois": 2.5,
+          "plus": 130
+        }
+      },
+      "yeux": [
+        {
+          "id": "houille",
+          "label": "Houille",
+          "couleur": {
+            "id": "yeux-noirs"
+          }
+        },
+        {
+          "id": "plomb",
+          "label": "Plomb",
+          "couleur": {
+            "id": "yeux-gris"
+          }
+        },
+        {
+          "id": "acier",
+          "label": "Acier",
+          "couleur": {
+            "id": "yeux-gris"
+          }
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          }
+        },
+        {
+          "id": "brun-terre",
+          "label": "Brun terre",
+          "couleur": {
+            "id": "yeux-marron"
+          }
+        },
+        {
+          "id": "bronze",
+          "label": "Bronze",
+          "couleur": {
+            "id": "yeux-cuivre"
+          }
+        },
+        {
+          "id": "noisette",
+          "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          }
+        },
+        {
+          "id": "vert",
+          "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          }
+        },
+        {
+          "id": "cuivre",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          }
+        },
+        {
+          "id": "or",
+          "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          }
+        }
+      ],
+      "cheveux": [
+        {
+          "id": "blanc",
+          "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          }
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          }
+        },
+        {
+          "id": "blond-pale",
+          "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          }
+        },
+        {
+          "id": "dore",
+          "label": "Doré",
+          "couleur": {
+            "id": "cheveux-blonds"
+          }
+        },
+        {
+          "id": "cuivre",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          }
+        },
+        {
+          "id": "bronze",
+          "label": "Bronze",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          }
+        },
+        {
+          "id": "brun",
+          "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          }
+        },
+        {
+          "id": "brun-roux",
+          "label": "Brun roux",
+          "couleur": {
+            "id": "cheveux-auburn"
+          }
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "halflings",
@@ -283,7 +605,161 @@
           "id": "talents-aleatoires-crb"
         }
       }
-    ]
+    ],
+    "physique": {
+      "age": {
+        "dice": {
+          "n": 5,
+          "sides": 10,
+          "plus": 15
+        }
+      },
+      "taille": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "fois": 2.5,
+          "plus": 94
+        }
+      },
+      "yeux": [
+        {
+          "id": "gris-clair",
+          "label": "Gris clair",
+          "couleur": {
+            "id": "yeux-gris-pale"
+          }
+        },
+        {
+          "id": "gris",
+          "label": "Gris",
+          "couleur": {
+            "id": "yeux-gris"
+          }
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          }
+        },
+        {
+          "id": "bleu",
+          "label": "Bleu",
+          "couleur": {
+            "id": "yeux-bleus"
+          }
+        },
+        {
+          "id": "vert",
+          "label": "Vert",
+          "couleur": {
+            "id": "yeux-verts"
+          }
+        },
+        {
+          "id": "noisette",
+          "label": "Noisette",
+          "couleur": {
+            "id": "yeux-noisette"
+          }
+        },
+        {
+          "id": "marron",
+          "label": "Marron",
+          "couleur": {
+            "id": "yeux-marron"
+          }
+        },
+        {
+          "id": "cuivre",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          }
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          }
+        }
+      ],
+      "cheveux": [
+        {
+          "id": "gris",
+          "label": "Gris",
+          "couleur": {
+            "id": "cheveux-gris"
+          }
+        },
+        {
+          "id": "paille",
+          "label": "Paille",
+          "couleur": {
+            "id": "cheveux-paille"
+          }
+        },
+        {
+          "id": "roussatre",
+          "label": "Roussâtre",
+          "couleur": {
+            "id": "cheveux-roux"
+          }
+        },
+        {
+          "id": "miel",
+          "label": "Miel",
+          "couleur": {
+            "id": "cheveux-miel"
+          }
+        },
+        {
+          "id": "chataigne",
+          "label": "Châtaigne",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "gingembre",
+          "label": "Gingembre",
+          "couleur": {
+            "id": "cheveux-roux"
+          }
+        },
+        {
+          "id": "moutarde",
+          "label": "Moutarde",
+          "couleur": {
+            "id": "cheveux-paille"
+          }
+        },
+        {
+          "id": "amande",
+          "label": "Amande",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "chocolat",
+          "label": "Chocolat",
+          "couleur": {
+            "id": "cheveux-bruns"
+          }
+        },
+        {
+          "id": "reglisse",
+          "label": "Réglisse",
+          "couleur": {
+            "id": "cheveux-noirs"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "hauts-elfes",
@@ -392,7 +868,168 @@
       {
         "id": "lire-ecrire"
       }
-    ]
+    ],
+    "physique": {
+      "age": {
+        "dice": {
+          "n": 10,
+          "sides": 10,
+          "plus": 30
+        }
+      },
+      "taille": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "fois": 2.5,
+          "plus": 180
+        }
+      },
+      "yeux": [
+        {
+          "id": "jais",
+          "label": "Jais",
+          "couleur": {
+            "id": "yeux-noirs"
+          }
+        },
+        {
+          "id": "amethyste",
+          "label": "Améthyste",
+          "couleur": {
+            "id": "yeux-violets"
+          }
+        },
+        {
+          "id": "aigue-marine",
+          "label": "Aigue-marine",
+          "couleur": {
+            "id": "yeux-turquoise"
+          }
+        },
+        {
+          "id": "saphir",
+          "label": "Saphir",
+          "couleur": {
+            "id": "yeux-bleu-profond"
+          }
+        },
+        {
+          "id": "turquoise",
+          "label": "Turquoise",
+          "couleur": {
+            "id": "yeux-turquoise"
+          }
+        },
+        {
+          "id": "emeraude",
+          "label": "Émeraude",
+          "couleur": {
+            "id": "yeux-verts"
+          }
+        },
+        {
+          "id": "ambre",
+          "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          }
+        },
+        {
+          "id": "cuivre",
+          "label": "Cuivre",
+          "couleur": {
+            "id": "yeux-cuivre"
+          }
+        },
+        {
+          "id": "citrine",
+          "label": "Citrine",
+          "couleur": {
+            "id": "yeux-ambre"
+          }
+        },
+        {
+          "id": "or",
+          "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          }
+        }
+      ],
+      "cheveux": [
+        {
+          "id": "argent",
+          "label": "Argent",
+          "couleur": {
+            "id": "cheveux-argent"
+          }
+        },
+        {
+          "id": "blanc",
+          "label": "Blanc",
+          "couleur": {
+            "id": "cheveux-blancs"
+          }
+        },
+        {
+          "id": "blond-pale",
+          "label": "Blond pâle",
+          "couleur": {
+            "id": "cheveux-blond-pale"
+          }
+        },
+        {
+          "id": "blond",
+          "label": "Blond",
+          "couleur": {
+            "id": "cheveux-blonds"
+          }
+        },
+        {
+          "id": "blond-jaune",
+          "label": "Blond jaune",
+          "couleur": {
+            "id": "cheveux-blonds"
+          }
+        },
+        {
+          "id": "blond-cuivre",
+          "label": "Blond cuivré",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          }
+        },
+        {
+          "id": "blond-roux",
+          "label": "Blond roux",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          }
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "couleur": {
+            "id": "cheveux-auburn"
+          }
+        },
+        {
+          "id": "roux",
+          "label": "Roux",
+          "couleur": {
+            "id": "cheveux-roux"
+          }
+        },
+        {
+          "id": "noir",
+          "label": "Noir",
+          "couleur": {
+            "id": "cheveux-noirs"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "elfes-sylvains",
@@ -500,7 +1137,161 @@
       {
         "id": "nomade"
       }
-    ]
+    ],
+    "physique": {
+      "age": {
+        "dice": {
+          "n": 10,
+          "sides": 10,
+          "plus": 30
+        }
+      },
+      "taille": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "fois": 2.5,
+          "plus": 180
+        }
+      },
+      "yeux": [
+        {
+          "id": "ivoire",
+          "label": "Ivoire",
+          "couleur": {
+            "id": "yeux-laiteux"
+          }
+        },
+        {
+          "id": "anthracite",
+          "label": "Anthracite",
+          "couleur": {
+            "id": "yeux-gris-sombre"
+          }
+        },
+        {
+          "id": "vert-lierre",
+          "label": "Vert lierre",
+          "couleur": {
+            "id": "yeux-verts"
+          }
+        },
+        {
+          "id": "vert-mousse",
+          "label": "Vert mousse",
+          "couleur": {
+            "id": "yeux-vert-mousse"
+          }
+        },
+        {
+          "id": "chataigne",
+          "label": "Châtaigne",
+          "couleur": {
+            "id": "yeux-marron"
+          }
+        },
+        {
+          "id": "marron-fonce",
+          "label": "Marron foncé",
+          "couleur": {
+            "id": "yeux-marron-fonce"
+          }
+        },
+        {
+          "id": "ocre",
+          "label": "Ocre",
+          "couleur": {
+            "id": "yeux-noisette"
+          }
+        },
+        {
+          "id": "chatain-clair",
+          "label": "Châtain clair",
+          "couleur": {
+            "id": "yeux-noisette"
+          }
+        },
+        {
+          "id": "violet",
+          "label": "Violet",
+          "couleur": {
+            "id": "yeux-violets"
+          }
+        }
+      ],
+      "cheveux": [
+        {
+          "id": "bouleau-argente",
+          "label": "Bouleau argenté",
+          "couleur": {
+            "id": "cheveux-argent"
+          }
+        },
+        {
+          "id": "blond-cendre",
+          "label": "Blond cendré",
+          "couleur": {
+            "id": "cheveux-blond-cendre"
+          }
+        },
+        {
+          "id": "or-rose",
+          "label": "Or rose",
+          "couleur": {
+            "id": "cheveux-blond-roux"
+          }
+        },
+        {
+          "id": "blond-miel",
+          "label": "Blond miel",
+          "couleur": {
+            "id": "cheveux-miel"
+          }
+        },
+        {
+          "id": "brun",
+          "label": "Brun",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "brun-acajou",
+          "label": "Brun acajou",
+          "couleur": {
+            "id": "cheveux-auburn"
+          }
+        },
+        {
+          "id": "brun-fonce",
+          "label": "Brun foncé",
+          "couleur": {
+            "id": "cheveux-bruns"
+          }
+        },
+        {
+          "id": "terre-de-sienne",
+          "label": "Terre de Sienne",
+          "couleur": {
+            "id": "cheveux-chatains"
+          }
+        },
+        {
+          "id": "ebene",
+          "label": "Ébène",
+          "couleur": {
+            "id": "cheveux-noirs"
+          }
+        },
+        {
+          "id": "noir-bleute",
+          "label": "Noir bleuté",
+          "couleur": {
+            "id": "cheveux-noir-bleute"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "gobelins",

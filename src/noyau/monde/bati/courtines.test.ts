@@ -59,9 +59,9 @@ describe('les courtines d’une tour', () => {
 
   it('ne peignent de porte, de près comme de loin, qu’à l’entrée tracée d’une tour', () => {
     const scene = sceneDe(60, [{ ...tour('seule', 20, 20, undefined, { genre: 'bastion' }), ajouts: [porte] }]), decors = decorsDuBati(scene, cat);
-    const peintes = (lots: ReturnType<typeof ebaucheDuMorceau>) => new Set(lots.filter((l) => l.mat === 'door').flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => Math.round(p[3 * i + 2]))));
+    const peintes = (lots: ReturnType<typeof ebaucheDuMorceau>['ebauche']) => new Set(lots.filter((l) => l.mat === 'door').flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => Math.round(p[3 * i + 2]))));
     expect(peintes(atelierDuMorceau([scene, decors]).lots)).toEqual(new Set());
-    expect(peintes(ebaucheDuMorceau([scene, decors], []))).toEqual(new Set([27]));
+    expect(peintes(ebaucheDuMorceau([scene, decors], []).ebauche)).toEqual(new Set([27]));
   });
 
   it('dressent au-dessus d’un haut passage deux tourelles sous leurs flèches, et rien sur une arche basse', () => {

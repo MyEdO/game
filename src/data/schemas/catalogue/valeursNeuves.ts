@@ -8,6 +8,7 @@ import type { Id } from '../grammaire/ref';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs/armure';
 import { ouvrageSchema } from '../grammaire/valeurs/enums';
+import { saisonSchema } from '../grammaire/valeurs/meteo';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,
@@ -48,6 +49,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
+    case 'testReussi': return { kind: 'testReussi' };
     case 'maladresse': case 'double': return { kind };
     case 'incantationCritique': return { kind: 'incantationCritique' };
     case 'touches': return cond.kind === 'touches' ? cond : { kind: 'touches', op: '>=', value: 1 };
@@ -87,6 +89,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return terrain && { kind, who: ACTEUR, est: [terrain.id] };
     }
     case 'pleinAir': case 'dansLaBrume': case 'calculDHumeur': case 'seul': return { kind };
+    case 'saison': return cond.kind === kind ? cond : { kind, parmi: [saisonSchema.options[0]] };
     case 'milieu': {
       if (cond.kind === kind) return cond;
       const [milieu] = collectionDuCatalogue('milieux', cat);
@@ -227,6 +230,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'intrigue': return { kind };
     case 'ouvrageSansDefaut': case 'brassageSansAtelier': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
+    case 'ruineAnnoncee': return cond.kind === kind ? cond : { kind };
     case 'terreTenue': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };

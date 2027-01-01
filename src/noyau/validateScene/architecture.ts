@@ -66,10 +66,9 @@ function validerLaFacade(v: SceneValidee, corps: Corps, facade: Corps['facades']
   validerLEtage(e);
   for (const arete of facade.edges) validerLArete(e, facade.id, arete);
   validerLesPieces(e, facade.roomZoneIds ?? []);
-  for (const { id, edge, offset, width } of facade.features ?? []) {
+  for (const { id, edge, offset } of facade.features ?? []) {
     validerLArete(e, id, edge);
     if (offset !== undefined && (offset < 0 || offset > 1)) signaler(e, id, `Feature « ${id} » : offset hors 0-1`);
-    if (width !== undefined && width <= 0) signaler(e, id, `Feature « ${id} » : largeur invalide`);
   }
 }
 

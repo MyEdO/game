@@ -28,13 +28,13 @@ const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
 describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
 
-  it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
+  it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie sans trait (MyEdO/game#5629)', () => {
     const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
       const bout = plan.lieux.find((l) => l.id === PISTE.b.id)!;
       expect([DE_LA_VILLE.includes(PISTE.a.id), DU_MONDE.includes(PISTE.b.id)], 'la piste part de la ville et mène au monde').toEqual([true, true]);
-      expect(plan.routes.filter((r) => r.route === PISTE.id).map((r) => [r.de, r.vers])).toEqual([[PISTE.a.id, PISTE.b.id]]);
+      expect(plan.routes.filter((r) => r.route === PISTE.id).map((r) => [r.de, r.vers])).toEqual([]);
       expect(bout.y, 'au bord haut du plan').toBe(0);
       expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
       expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);

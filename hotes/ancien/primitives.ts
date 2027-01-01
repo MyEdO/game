@@ -65,10 +65,6 @@ export const croix = (dessin: DessinDIcone, attrs: string, taille: 'petit' | 'mo
  *  ceux de la pile. */
 export const actionDeCoin = (plaques: string, attrs: string): string => `<div class="action-de-coin" ${attrs} data-primitive="actionDeCoin">${plaques}</div>`;
 
-/** Quitter un lieu ou un écran : le grand rond du coin bas-gauche, son libellé au-dessus dit où l'on retourne. */
-export const retour = (libelle: string, dessin: DessinDIcone, attrs: string): string =>
-  `<button type="button" class="retour" ${attrs} data-primitive="retour">${rondDuGeste(dessin, 'grand')}<span class="rubrique ombre">${libelle}</span></button>`;
-
 /** Une case d'objet : son pictogramme (`picto`), son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
  *  le ferme et se dit au survol. Sans icône, la case est vide. */
 export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
@@ -82,9 +78,9 @@ export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Aperc
 }
 
 /** Les onglets du kit sur le bord haut d'un cadre, chacun son id, son nom et son compte s'il en a un : l'actif est le
- *  ruban, les autres des plaques ; `place`, chacun dans sa place, nommée par son id ; `geste`, celui que leurs plaques
- *  jouent (`data-a`). */
-export const onglets = (noms: [id: string, nom: string, compte?: number][], actif: string, { place, geste = 'onglet' }: { place?: Place; geste?: string } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme, compte]) => {
+ *  ruban, les autres des plaques ; `place`, chacun dans la place que ses attributs nomment ; `geste`, celui que leurs
+ *  plaques jouent (`data-a`). */
+export const onglets = (noms: [id: string, nom: string, compte?: number][], actif: string, { place, geste = 'onglet' }: { place?: (id: string) => string; geste?: string } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme, compte]) => {
   const libelle = compte == null ? nomme : `${nomme} <em class="chiffres">${compte}</em>`;
   const onglet = id === actif ? ruban(libelle) : plaque(libelle, `data-a="${geste}" data-k="${id}"`, { taille: 'petite' });
   return place ? `<div class="place" ${place(id)}>${onglet}</div>` : onglet;
@@ -139,19 +135,10 @@ export const rangDePas = ({ pleins, total, taille = 'moyen', teinte = '', forme 
 export const clouer = (cases = 0) => (cases ? [0, 1].map(() => [0.05, ...Array.from({ length: cases - 1 }, (_, k) => (k + 1) / cases), 0.945]) : [[0.0593, 0.2797, 0.7203, 0.9407], [0.0593, 0.2797, 0.5, 0.7203, 0.9407]])
   .map((rangee, k) => rangee.map((t) => `<i class="clou" data-primitive="clouer" style="left:${(100 * t).toFixed(2)}%;${k ? 'bottom' : 'top'}:3px"></i>`).join('')).join('');
 
-/** Les attributs de la place d'une part, de son nom : l'hôte qui pose chaque part à son rect la nomme à sa table. */
-export type Place = (nom: string) => string;
-
-/** La place d'une part nommée par son seul nom. */
-const placeNommee: Place = (nom) => `data-place="${nom}"`;
-
-/** Les parts d'une colonne (`colonne`), en HTML. */
-export interface PartsDeLaColonne { tete?: string; corps?: string; pied?: string; geste?: string; liste?: boolean }
-
 /** La colonne d'un panneau : sa tête, son corps qui défile et prend la hauteur laissée (`liste` : une liste longue par
- *  nature), ce qui décide au pied du corps (`pied`) et son geste au pied ; `place` nomme la place de chaque part. */
-export const colonne = ({ tete = '', corps = '', pied = '', geste = '', liste = false, place = placeNommee }: PartsDeLaColonne & { place?: Place }) =>
-  `<div class="colonne-de-panneau" data-primitive="colonne">${Object.entries({ tete, corps: corps && defile(corps, { liste }), pied, geste }).filter(([, html]) => html).map(([nom, html]) => `<div class="place" ${place(nom)}>${html}</div>`).join('')}</div>`;
+ *  nature), ce qui décide au pied du corps (`pied`). */
+export const colonne = ({ tete = '', corps = '', pied = '', liste = false }: { tete?: string; corps?: string; pied?: string; liste?: boolean }) =>
+  `<div class="colonne-de-panneau" data-primitive="colonne">${Object.entries({ tete, corps: corps && defile(corps, { liste }), pied }).filter(([, html]) => html).map(([nom, html]) => `<div class="place" data-place="${nom}">${html}</div>`).join('')}</div>`;
 
 /** La bannière d'issue d'un combat (`texte`, que `cle` nomme au relevé), et sous elle ce que l'issue laisse (`suite`) et
  *  sa sortie (`geste`, une plaque d'appel) ; `attrs` la nomme à sa place. */
@@ -180,9 +167,6 @@ export function garderLeFocus(el: HTMLElement, refaire: () => void): void {
   refaire();
   if (cle !== undefined) retrouver(el, cle)?.focus({ preventScroll: true });
 }
-
-/** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe », « Test d’Intuition »). */
-export const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);
 
 /** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre) ; `cle` : son rôle au
  *  relevé. */

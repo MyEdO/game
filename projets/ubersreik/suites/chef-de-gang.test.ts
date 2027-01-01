@@ -3,8 +3,7 @@
  *  DSLF 059 l.23-35 ; DSLF 060 l.49 ; DSLF 084 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { constaterLesMisesHorsDeCombat } from '../../../src/noyau/combat/finDeCombat';
@@ -36,7 +35,7 @@ function chef(graine = 7): Banc {
   const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const voleur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'voleur', label: 'Chef', seed: 1 });
   banc.actions.fixerLeGroupe([withBourseMoney(voleur, fromBrass(100_000), idsDeTest)]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(ubersreik))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   interludeAuLieu(banc, REPAIRE, 3);
   pratiquer(banc.getState, lui(banc).id, 'fonder-un-gang', { batiment: 'gang' });

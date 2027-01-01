@@ -216,7 +216,7 @@ export function traitsAccordesPar(c: Combatant, traitId: string, src?: EffectSou
 const octroisDe = (c: Combatant, source: CodexTarget): TraitInstance[] =>
   (c.activeEffects ?? []).flatMap((e) => (e.grantedTrait && memeEntite(effectRef(e), source) ? [e.grantedTrait] : []));
 
-/** Les Traits accordés à `c` par `source` le quittent le temps qu'elle est suspendue ; l'effet qui les accorde reste, et court. HEPG 42 l.79 */
+/** Les Traits accordés à `c` par `source` le quittent le temps qu'elle est suspendue ; l'effet qui les accorde reste, et court. HEPG 42 l.81 */
 export function suspendreLesOctrois(c: Combatant, source: CodexTarget, cat: Catalogue): void {
   for (const t of octroisDe(c, source)) removeGrantedTrait(c, t, cat);
 }

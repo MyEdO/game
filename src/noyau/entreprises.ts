@@ -67,6 +67,7 @@ import { actorStatus, statusMeets } from '../engine/social';
 import { type Creance, creanceApresLEcheance, creanceDiminuee, creanceMajoree, creanceRefusee, type RefusDeLaDette } from '../engine/dettes';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { ModificateurDIntermede } from './opsDIntermede';
+import { ravitaillementApporte } from './recoltes';
 import { t } from '../i18n';
 
 /** La dette d'une Entreprise, en sous de cuivre, le créancier qui l'a prêtée, les intérêts manqués depuis qu'elle
@@ -140,7 +141,7 @@ export interface Entreprise {
 export type EtatDesEntreprises = Pick<Jeu, 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
 
 /** Ce que lisent les lectures de l'atelier d'une Entreprise : elle, et le lieu où se tient chaque héros. */
-export type EtatDeLAtelier = EtatDesEntreprises & Pick<Jeu, 'possessions' | 'party' | 'detenus' | 'compagnies' | 'compagnieDuGroupe' | 'ravitaillementEchange'>;
+export type EtatDeLAtelier = EtatDesEntreprises & Pick<Jeu, 'possessions' | 'party' | 'detenus' | 'compagnies' | 'compagnieDuGroupe' | 'ravitaillementEchange' | 'postesDesLieux'>;
 
 /** Ce qu'investissent des héros dans une Entreprise, en sous de cuivre, par héros, le créancier qui prête le reste
  *  d'un coût qu'ils ne paient pas en entier, et la Compétence qu'ils choisissent pour son atelier. ADE3 06 l.24 ;
@@ -273,10 +274,10 @@ export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> 
 interface EntrepriseEnFonction { ref: RefDeLieu; service: PlaceService; niveaux: readonly NiveauDEtablissement[]; atteint: number; prete: number }
 
 /** L'Entreprise de l'établissement `ref` quand il est en fonction (`enFonction`) ; `undefined` sinon. PUR. Lustria 86 l.30 */
-export function entrepriseEnFonction(s: EtatDesEntreprises & Pick<Jeu, 'ravitaillementEchange'>, ref: RefDeLieu): EntrepriseEnFonction | undefined {
+export function entrepriseEnFonction(s: EtatDesEntreprises & Pick<Jeu, 'ravitaillementEchange' | 'postesDesLieux'>, ref: RefDeLieu): EntrepriseEnFonction | undefined {
   const place = s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
   const service = etablissementDe(s.worldMap, ref);
-  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), colonie: (lieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
+  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), colonie: (lieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementApporte: ravitaillementApporte(s), niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
   const { niveaux, atteint, prete } = niveauxDe(s, ref);
   return { ref, service, niveaux, atteint, prete };
 }

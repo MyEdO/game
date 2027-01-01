@@ -62,7 +62,7 @@ it('la Pierre des Hardes porte les Sorts du Chaos, et eux seuls, DSLF 114 l.57',
   const { consequence } = garanti(lue('effectTables', 'monolithes').entries.find((e) => e.id === 'monolithe-herde'), 'monolithe-herde', 'rangée');
   const ops = (consequence as { etapes: { effet: { ops: GameOp[] } }[] }).etapes[0].effet.ops;
   const mage = combattantDeTest({ id: 'mage', label: 'Mage' });
-  applyOps(mage, ops, { idNeuf: idsDeTest, auteurId: null, catalogue: cat } as never);
+  applyOps(mage, ops, { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: cat } as never);
   const bonus = (skill: { id: string; spec?: string }, chaosMagic?: true) => skillDRBonus(mage, skill as never, chaosMagic ? { chaosMagic } : {}, cat);
   expect([bonus({ id: 'langue', spec: 'magick' }, true), bonus({ id: 'focalisation', spec: 'aqshy' }, true), bonus({ id: 'langue', spec: 'magick' })]).toEqual([1, 1, 0]);
 });

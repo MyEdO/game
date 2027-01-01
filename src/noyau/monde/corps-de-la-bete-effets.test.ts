@@ -28,7 +28,7 @@ afterEach(() => brancherLeCatalogue(avant ? () => avant! : null));
 const bete = () => beteDeTest('h');
 
 const poser = (x: Combatant, ops: GameOp[]) =>
-  applyOps(x, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Effet de la fixture', defaultUntilTime: 600, catalogue: cat });
+  applyOps(x, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Effet de la fixture', now: 0, defaultUntilTime: 600, catalogue: cat });
 
 const etat = (c: Combatant) => ({
   activeEffects: c.activeEffects, traits: c.traits, liveTraits: c.liveTraits, psychTraits: c.psychTraits,

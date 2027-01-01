@@ -14,9 +14,6 @@ import {
 
 /** Les sommets d'une réserve : la moitié de ce qui est déjà versé avant elle, entre ces deux bornes. */
 const SOMMETS = { auMoins: 1 << 16, auPlus: 1 << 20 };
-/** Les indices d'une réserve par sommet : ceux d'un pan de quatre sommets, et un tiers de marge. */
-const INDICES_PAR_SOMMET = 2;
-
 /** Une place dans un tampon. */
 interface Plage { debut: number; taille: number }
 /** Partage `taille` éléments en plages, rendues puis reprises. */
@@ -86,8 +83,8 @@ export type Reserve = ReturnType<typeof uneReserve>;
 
 /** Ce que rend un versement dans `reserve`. Rien n'y retient ses tableaux, que la carte graphique a pris. */
 const verse = <T>({ reserve, dessin }: { reserve: Reserve; dessin: T }, occupe: Occupe) => ({ occupe, dessin, rendre: () => reserve.rendre(occupe) });
-/** Des réserves de mêmes `champs`, chacune au dessin que lui fait `dessiner`. */
-export function creuserDesReserves<T>(rendu: WebGLRenderer, champs: readonly Champ[], dessiner: (reserve: Reserve) => T) {
+/** Des réserves de mêmes `champs`, qui tiennent `indicesParSommet` indices par sommet, chacune au dessin que lui fait `dessiner`. */
+export function creuserDesReserves<T>(rendu: WebGLRenderer, champs: readonly Champ[], indicesParSommet: number, dessiner: (reserve: Reserve) => T) {
   const reserves: { reserve: Reserve; dessin: T }[] = [];
   let creuses = 0;
   return {
@@ -95,7 +92,7 @@ export function creuserDesReserves<T>(rendu: WebGLRenderer, champs: readonly Cha
       for (const r of reserves) { const occupe = r.reserve.verser(versement); if (occupe) return verse(r, occupe); }
       const taille = Math.max(versement.sommets, Math.min(SOMMETS.auPlus, Math.max(SOMMETS.auMoins, creuses / 2)));
       creuses += taille;
-      const reserve = uneReserve(rendu, champs, taille, Math.max(versement.indices.length, INDICES_PAR_SOMMET * taille)), neuve = { reserve, dessin: dessiner(reserve) };
+      const reserve = uneReserve(rendu, champs, taille, Math.max(versement.indices.length, Math.ceil(indicesParSommet * taille))), neuve = { reserve, dessin: dessiner(reserve) };
       reserves.push(neuve);
       return verse(neuve, reserve.verser(versement)!);
     },

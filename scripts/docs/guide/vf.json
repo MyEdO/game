@@ -1019,7 +1019,50 @@
     "fievre-du-ventre-noir": "Une arme du clan Morbidus. Le ventre gonfle et noircit, la fièvre monte, le souffle manque.\n\n- **Une fiole** reste active 13 mois. Versée dans un puits ou une mare, elle rend l'eau dangereuse à boire pendant 6 mois.\n- **Les guérisseurs ne la connaissent pas** : −3 DR pour la reconnaître ou la soigner. Les sorts et Miracles qui guérissent les maladies n'ont pas ce malus.",
     "poumon-ecumant": "Une création du clan Morbidus, affaiblie depuis. Poumons, gorge et palais s'enflamment, et le malade crache de l'écume. Elle touche aussi les Skavens et les rats, moins fort : eux n'ont pas le Symptôme *Blessé*.",
     "fievre-des-yeux-suintants": "**On l'attrape** à moins de 2 mètres d'un malade : Test de Résistance Accessible (+20), Intermédiaire (+0) pour un nain, Facile (+40) pour un elfe. Toucher ce qui coule de ses yeux ajoute −20 ; un bandeau sur ses yeux l'évite.\n\n**Si la fièvre se prolonge**, la victime perd ses cheveux par touffes et pâlit. Après deux prolongations, elle perd **5 en Endurance**, pour toujours.",
-    "peste-bilieuse": "La *Fièvre des yeux suintants*, changée par le champignon *Nez de moine* : elle se transmet et se prolonge de la même façon. La victime gagne en plus un *Préjugé*, qui devient *Animosité* à la première prolongation, puis *Haine* à la suivante."
+    "peste-bilieuse": "La *Fièvre des yeux suintants*, changée par le champignon *Nez de moine* : elle se transmet et se prolonge de la même façon. La victime gagne en plus un *Préjugé*, qui devient *Animosité* à la première prolongation, puis *Haine* à la suivante.",
+    "verole-des-goules": "Rare depuis qu'un médecin du Nordland a trouvé son remède : peu d'apothicaires savent encore la soigner. La peau pâlit et grisonne, des cloques infectées couvrent tout le corps, la toux siffle. Elle ronge les os et laisse maigre et grêlé."
+  },
+  "mutations": {
+    "pattes-d-animaux": "",
+    "corpulent": "",
+    "doigts-distendus": "",
+    "emacie": "",
+    "oeil-enorme": "",
+    "articulation-supplementaire-aux-jambes": "",
+    "bouche-supplementaire": "Lance sur la table des Localisations pour savoir où elle s'ouvre.",
+    "tentacule-epais": "",
+    "peau-brillante": "Tu éclaires autant qu'une bougie.",
+    "beaute-surnaturelle": "",
+    "visage-inverse": "",
+    "peau-d-acier": "",
+    "langue-pendante": "**−10** à tes Tests de Langue quand tu parles.",
+    "plumes-eparses": "Lance deux fois sur la table des Localisations pour savoir où elles poussent.",
+    "court-sur-pattes": "",
+    "ecailles-epineuses": "",
+    "cornes-asymetriques": "",
+    "groin-poilu": "",
+    "atroces-desirs": "",
+    "bete-interieure": "",
+    "reves-chaotiques": "",
+    "formication": "",
+    "imprevisible-fantaisiste": "",
+    "terrible-inquietude": "",
+    "pulsions-de-haine": "",
+    "coeur-desseche": "",
+    "pensees-envieuses": "",
+    "esprit-solitaire": "",
+    "blocage-mental": "",
+    "urgence-profanatoire": "",
+    "morale-douteuse": "",
+    "esprit-suspicieux": "",
+    "accro-a-l-adrenaline": "",
+    "visions-torturees": "",
+    "totalement-desequilibre": "",
+    "infinie-malveillance": "",
+    "colere-impie": "",
+    "affreusement-nerveux": "",
+    "protuberances-epineuses": "Lance sur la table des Localisations pour savoir où elles poussent.",
+    "pieds-palmes-5e": ""
   },
   "symptoms": {
     "fievre": "**−2 DR** aux Tests d'Agilité, de Dextérité et de Psychologie.",
@@ -1370,6 +1413,10 @@
     "besicles": "**+2 DR** pour déchiffrer une écriture minuscule ou illisible, et pour chercher de fins détails, comme une porte secrète.",
     "sac-de-couchage": "**+2 DR** aux Tests de Résistance contre le froid quand tu te reposes.",
     "remede": "Soulage le symptôme pendant 24 heures. **Dose :** 1 par jour.",
+    "remede-alchimique": "Le DR de sa préparation dit ce qu’il fait.",
+    "remede-d-herbes": "Le DR de sa préparation dit ce qu’il fait.",
+    "herbes-a-remede": "De quoi préparer 1 dose de remède contre le symptôme, par un Test de Métier (Herboriste). Elles se cueillent, ou s’achètent dans bien des villages et quelques villes.",
+    "ingredients-de-remede": "De quoi préparer un remède contre le symptôme, par un Test de Métier (Apothicaire) : 1 dose par DR, au moins 1.",
     "baril": 308,
     "besace": 308,
     "bourse": 308,
@@ -1695,7 +1742,8 @@
         "Enc": null
       }
     ],
-    "bombe-fumigene-dslf": "Un pot de métal ou de terre cuite bourré d'un mélange d'alchimiste, qu'une mèche allume. Elle se lance comme une bombe incendiaire et remplit de fumée une grande pièce, ou 10 mètres de large dehors.\n\n- **La fumée** dure 2d10 Rounds, le double dans un lieu fermé.\n- **On ne voit pas** à travers, et à 1 mètre seulement dedans.\n- **On n'y respire pas** : les règles de la *Suffocation* s'appliquent."
+    "bombe-fumigene-dslf": "Un pot de métal ou de terre cuite bourré d'un mélange d'alchimiste, qu'une mèche allume. Elle se lance comme une bombe incendiaire et remplit de fumée une grande pièce, ou 10 mètres de large dehors.\n\n- **La fumée** dure 2d10 Rounds, le double dans un lieu fermé.\n- **On ne voit pas** à travers, et à 1 mètre seulement dedans.\n- **On n'y respire pas** : les règles de la *Suffocation* s'appliquent.",
+    "schlaff": "Poison qui endort, souvent mêlé aux repas : parole lente, somnolence, yeux rougis, plus aucune curiosité.\n\n**Par dose avalée :** **Test de Résistance Difficile (-20)**, ou 1 État *Exténué*.\n\n**Le reconnaître sur un malade :** Test de Savoir (Médecine) Difficile (-20). Son antidote est rare ; à défaut, quelques jours au lit."
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -1826,6 +1874,7 @@
     "sanglier": 325,
     "bete-des-marais": 331,
     "demigriffon": 329,
+    "dragon": 330,
     "geant": 332,
     "griffon": 332,
     "manticore": 333,
@@ -3948,6 +3997,11 @@
     "festering-inflammation": [
       "",
       "Une des plaies de la cible devient une *Blessure Purulente*.",
+      259
+    ],
+    "miasma-of-pestilence": [
+      "",
+      "Une brume légère t'entoure. Chaque être vivant dans la zone passe un **Test de Résistance Difficile (-2 DR)** ou souffre de *Nausée*. Les fidèles de Nurgle et les moines de la peste skavens n'en craignent rien.",
       259
     ],
     "plaisir-dans-la-douleur": [

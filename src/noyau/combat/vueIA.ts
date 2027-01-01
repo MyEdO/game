@@ -78,7 +78,7 @@ import { preparerPoussee } from '../pousseeDeCombat';
 import { ciblesDePulsion } from '../../engine/psychology';
 import { voileDuLieu } from '../meteoDuLieu';
 import { magieDuLieu } from '../magieDuLieu';
-import { tileKey } from '../monde/path';
+import { tileKey, traverseeDuSaut } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { decisionNotee } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
@@ -425,7 +425,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const env = moveEnv(scene, battle, geom, get().catalogue);
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env, movement, spells,
-    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), env, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), { ...env, traverse: traverseeDuSaut(geom, get().catalogue) }, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
@@ -442,7 +442,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       const offre = offreDuGeste(get, enemy, w.uid);
       const piece = offre?.def?.arme === undefined ? undefined : attaqueDeCle(traitsPortes(enemy, get().catalogue), offre.id, get().catalogue, enemy);
       return (interdites.size > 0 && !epargnerLesInterdites(atteintsDuCoup(get, enemy, cible, w)).length) || !!firedAttackBlock(get, enemy, cible, offre?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid)
-      || (!!piece && (!!refusDeCibleDeManoeuvre(scene, battle, voile, get().possessions, enemy, piece.def, cible, get().catalogue) || (valeurDeLaZone(scene, battle, voile, get().possessions, enemy, piece.def, piece.indice, cible, get().catalogue, faitsDuLieu(get)) ?? -1) < 0))
+      || (!!piece && (!!refusDeCibleDeManoeuvre(scene, battle, voile, get().possessions, enemy, piece.def, cible, get().catalogue) || (valeurDeLaZone(get(), enemy, piece.def, piece.indice, cible, faitsDuLieu(get)) ?? -1) < 0))
       || (w.type === 'distance' && horsDuTirEnSelle(get(), battle, enemy, cible, w, get().catalogue) && !peutTournerSaMonture(battle, enemy, echelleDe(scene), false, get().catalogue));
     },
     cibleImposee: imposee,

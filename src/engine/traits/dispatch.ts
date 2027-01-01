@@ -41,7 +41,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
+/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -460,6 +460,11 @@ export function flyMeters(traits: TraitList | undefined, cat: Catalogue = catalo
  *  `engine/movement.ts`). LDB 85 l.63 ; CRB 115 l.37 */
 export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
+}
+
+/** Éthéré : le corps passe au travers des murs, des portes et des décors. LDB 85 l.134 ; CRB 115 l.100 */
+export function traverseLesSolides(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'traverseLesSolides', cat);
 }
 
 /** Trait Nuée (LDB 85 l.251-253) : SOURCE UNIQUE de la détection d'amas — pilote le gabarit « swarm » et le

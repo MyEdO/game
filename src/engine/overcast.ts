@@ -99,7 +99,7 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * les réglages `incantation.surincantation…` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
- * `LDB 41 l.21-27` ; `VDM 10 l.198-199` ; `CRB 070 l.77-79` ; `CRB 071 l.63`. Un Sort lu au grimoire : `castOvercastAxes`. Sous option, un axe que la valeur initiale ferme reste
+ * `LDB 41 l.21-27` ; `VDM 10 l.198-199` ; `CRB 070 l.77-79`, `l.555` ; `CRB 071 l.63` ; `CRB 072 l.154`. Un Sort lu au grimoire : `castOvercastAxes`. Sous option, un axe que la valeur initiale ferme reste
  * fermé (LDB 47 l.15), sauf sous une table (`VDM 10 l.203`). Aucun pour une rune frappée (`DPG 34 l.443`).
  */
 export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
@@ -110,8 +110,8 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
   const mur = murDuSort(spell);
   const murAllonge = !!mur && !mur.longueurParDR && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
-    range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
-    zone: target?.kind === 'area' || murAllonge,
+    range: (range?.kind === 'distance' && !range.maximum) || (range?.kind === 'touch' && source === 'blessing'),
+    zone: (target?.kind === 'area' && !target.maximum) || murAllonge,
     duration: duration?.kind === 'rounds' || duration?.kind === 'clock',
     targets: range?.kind !== 'self' && (target?.kind === 'count' ? !target.maximum : target?.kind === 'decor' && !!target.entreLesCibles), // Lustria 53 l.162
   });
@@ -196,6 +196,11 @@ export function overcastDurationParts(source: OvercastSource, steps: number, cat
   if (mult !== undefined) return { mult, bonusRounds: 0 };
   return source === 'blessing' ? { mult: 1, bonusRounds: BLESSING_STEP * steps } : { mult: 1 + steps, bonusRounds: 0 };
 }
+
+/** Les jets supplémentaires sur le Tableau du sort que donnent `steps` pas alloués à la Durée : un pour chaque +2 DR.
+ *  EDOC 103 l.15 */
+export const jetsSurLeTableauPermis = (source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  Math.floor(steps * overcastStepCost(source, cat) / 2);
 
 /** Portée EFFECTIVE (mètres) après `steps` pas de Portée. Arcane/Miracle : base × (1 + pas), ou base + `initiale` × pas
  *  quand une option a changé la base (`valeurSurincantee`) ;

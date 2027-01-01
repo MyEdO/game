@@ -6,7 +6,7 @@ import { echelleDe } from '../../../geometry/grid';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
 import { poseEn } from '../poseDuCorps';
 import { franchissementsDeLaScene, type Franchissement } from '../../aretes';
-import { approcheUtile, distancesDeTirVers, manhattan, placesAPortee, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from '../path';
+import { aLaNage, approcheUtile, auSec, distancesDeTirVers, manhattan, placesAPortee, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from '../path';
 import { casesDansLaPortee, distanceEntre } from '../../../engine/grid';
 import { corpsDe, distanceDeContact, rayonDuCorps, pointsDuCorps } from '../footprint';
 import { casesTenues } from '../combatGeometry';
@@ -186,7 +186,7 @@ const sansLesSiens = (ia: Marche): MoveEnv => {
   const autresCorps = (corps?: readonly CorpsEnPlace[]) => corps?.filter(({ p }) => !ia.placesDesSiens.has(p));
   return { ...ia.envDeMarche, blocked: autres(ia.envDeMarche.blocked), noStop: autres(ia.envDeMarche.noStop), corps: autresCorps(ia.envDeMarche.corps), corpsTraverses: autresCorps(ia.envDeMarche.corpsTraverses) };
 };
-const routeVers = (ia: Marche, target: Combatant): Approche | null => {
+const routeAuTravers = (ia: Marche, target: Combatant): Approche | null => {
   const t = target.pos!;
   let contacts: Pt[] | undefined;
   const places = (): Pt[] => contacts ??= placesAPortee(ia.scene, ia.corps, corpsDe(target)!, ia.mr, ia.cat).filter((a) => withinMelee(ia, a, target));
@@ -205,6 +205,9 @@ const routeVers = (ia: Marche, target: Combatant): Approche | null => {
   } else approche = aPied(ia, ia.scene, places()) ?? parLesPortes() ?? (ia.squad.length ? aPied(ia, ia.scene, places(), sansLesSiens(ia)) : null);
   return approche;
 };
+// Il ne nage que faute de route au sec, quitte à y attendre derrière les siens.
+const routeVers = (ia: Marche, target: Combatant): Approche | null =>
+  (ia.envDeMarche.nage && !ia.flying ? routeAuTravers({ ...ia, envDeMarche: auSec(ia.envDeMarche) }, target) : null) ?? routeAuTravers(ia, target);
 /** La route jusqu'à `target` : celle qui contourne les zones où passer blesse (`perils`), sinon celle qui les traverse. */
 export const approcheVers = (ia: Marche, target: Combatant): Approche | null => {
   const vue = ia.memo.approches.get(target.id);
@@ -245,7 +248,7 @@ export const gestesDArete = (ia: Marche): { action: GesteDArete; arrivee: Pt; mo
 /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
  *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
  *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
- *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
+ *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée), mais il ne nage que faute de pas au sec qui rapproche. */
 export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
   const ici = mesure(ia.hereKey);
   const pas: { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] = [];
@@ -275,7 +278,8 @@ export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne
     if (reste === undefined || (action.kind === 'saut' ? reste >= auMieux : ici !== undefined && reste >= ici)) continue;
     pas.push({ action: { ...action, thenTargetId: target.id }, arrivee, reste, mouvement });
   }
-  return pas;
+  const nage = (p: { arrivee: Pt }) => aLaNage(ia.scene, p.arrivee, ia.envDeMarche, ia.cat);
+  return ia.isShooterOrCaster && pas.some((p) => !nage(p) && (ici === undefined || p.reste < ici)) ? pas.filter((p) => !nage(p)) : pas;
 };
 /** Le couvert de l'acteur posé en `to` contre le tir de `h`. */
 export const couvertDuTireur = (ia: Marche, h: Combatant, to: Pt): CoverClass => {
@@ -369,6 +373,6 @@ export const meleeReachableNow = (ia: Marche, h: Combatant): boolean => {
   }
   return false;
 };
-/** L'acteur est-il Engagé ? LDB 14 l.32 */
+/** L'acteur est-il Engagé ? LDB 13 l.171 */
 export const engage = (ia: Tour): boolean => isEngaged(ia.enemy, ia.input.combatants ?? ia.input.heroes, ia.cat);
 export const permise = (ia: Tour, t: Combatant): boolean => !ia.input.cibleInterdite?.(t.id);

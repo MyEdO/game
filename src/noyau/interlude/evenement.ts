@@ -16,6 +16,7 @@ import { pertesDArgentDuTirage, activitesDeLaPeriode, activitesNettes, verificat
 import type { EvenementSubi } from '../verdictsDInterlude/tirage';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
@@ -58,13 +59,16 @@ export function jouerLEvenementTire(get: Get, set: Set, ev: ReturnType<typeof ev
 
 /** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
  *  garder ou inverser, le garder par défaut ; l'étape porte le jet tombé. Lustria 86 l.100 */
-export function choixDInverser(hero: Combatant, evenement: { tableId: string; roll: number }, inverse: number): ReturnType<typeof choiceStep> {
+export function choixDInverser(
+  hero: Combatant, evenement: { tableId: string; roll: number }, inverse: number, cat: Catalogue,
+): ReturnType<typeof choiceStep> {
+  const annonce = (roll: number) => ({ roll, evenement: evenementDuJet(evenement.tableId, roll, cat).label });
   return choiceStep({
     id: `interlude-inversion-${hero.id}`, kind: 'inversionDEvenement', actorId: hero.id, icon: 'navigation/des',
     label: t('step.inversionDEvenement'),
     options: [
-      { key: 'garder', label: t('if.inversion.garder', { roll: evenement.roll }) },
-      { key: 'inverser', label: t('if.inversion.inverser', { roll: inverse }) },
+      { key: 'garder', label: t('if.inversion.garder', annonce(evenement.roll)) },
+      { key: 'inverser', label: t('if.inversion.inverser', annonce(inverse)) },
     ],
     defaultChoice: 'garder',
     meta: { tableDInterlude: evenement.tableId, jetDInterlude: evenement.roll },

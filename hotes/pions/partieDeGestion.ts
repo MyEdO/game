@@ -45,7 +45,7 @@ function departDuGroupe(etat: Etat, { 'fenetre.corps': corps, 'fenetre.gestes': 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
  *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
-export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: (etat: Etat, jeu: Jeu) => string | null, montrerGroupe = false) {
+export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: (etat: Etat, jeu: Jeu) => string | null) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
   const disposition = !panneau ? fenetre?.disposition : undefined;
@@ -55,7 +55,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: (et
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
-    if (disposition !== 'repos' && disposition !== 'jeuxDeTaverne') zones['groupe.heros'] = lieu || montrerGroupe || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
+    if (disposition !== 'repos' && disposition !== 'jeuxDeTaverne') zones['groupe.heros'] = lieu || disposition === 'marchand' || disposition === 'marcheDeTerre' || disposition === 'port'
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter(dansLaCarte) }))
       : [];
   }

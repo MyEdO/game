@@ -30,7 +30,9 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
-import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemFromTrappingRef } from '../engine/items/gabarit';
+import { specPoolOf } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -42,6 +44,7 @@ import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -108,6 +111,8 @@ const lignesDeJournal = (): number => get().journal.length;
 /** DR injecté à la résolution du jet, par issue — le MÊME pour la porte, le témoin et l'oracle ; l'échec tient contre un
  *  opposant au pire de ses dés. */
 const slDe = (issue: boolean): number => (issue ? 2 : -14);
+/** Le dé injecté avec lui, ni Critique ni Maladresse : l'oracle n'a pas de dé. */
+const deDe = (issue: boolean): number => (issue ? 1 : 98);
 
 /** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
 const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
@@ -242,6 +247,9 @@ function noeudDeLaPrise(n: Noeud): Noeud {
 }
 /** Le nœud vit-il sous une quantité à choisir, que le seul combat joue (`HoteDeFlow.quantite`) ? */
 const sousUneQuantite = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'quantite');
+/** Le nœud suit-il l'issue d'un Test que l'objet tient d'ailleurs (`testReussi`, #7360) ? Il se joue à l'acte de soin, après lui
+ *  (`preparer-un-remede.hors-store.test.ts`). CRB 031 l.72-83 */
+const sousLIssueDuSoin = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'si' && o.condition.kind === 'testReussi');
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.options\[\d+]\.flow\b/.test(n.chemin);
 
@@ -324,7 +332,7 @@ function imposerLIssue(issue: boolean): void {
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
   if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);
   set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
-    ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
+    ? { ...s, result: { roll: deDe(issue), target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
   draineCascade(get);
 }
 
@@ -356,7 +364,7 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       pushCombatStep(set, {
         ...etape,
         participants: etape.participants!.map((p) => ({
-          ...p, result: { roll: issue ? 1 : 99, target: p.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)), crit: false, fumble: false },
+          ...p, result: { roll: deDe(issue), target: p.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)), crit: false, fumble: false },
         })),
       });
       draineCascade(get);
@@ -400,7 +408,9 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
     case 'consommable': {
       // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
       if (testDeSoinDe(n.node as Parameters<typeof testDeSoinDe>[0])) return { jouee: false, poses };
-      const it = itemFromTrappingById(n.entryId, idsDeTest);
+      const def = entreeDe('trappings', n.entryId, catalogueDuProcessus());
+      const [spec] = def ? specPoolOf(def) : [];
+      const it = itemFromTrappingRef({ id: n.entryId, ...(spec && { spec }) } as Parameters<typeof itemFromTrappingRef>[0], idsDeTest);
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
@@ -429,7 +439,7 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
   if (crit.critique.rangee.id !== rangee.id) throw new Error(`Critique « ${crit.critique.rangee.id} » produit pour la rangée « ${rangee.id} »`);
   const testFlow = crit.testFlow;
   const flow = rangee.amputation.timing === 'postEncounter'
-    ? crit.traumas.find((t) => t.pendingAmputation)?.pendingAmputation
+    ? crit.amputationsDues?.[0].flow
     : rangee.test && testFlow?.kind === 'sequence' ? testFlow.etapes[1] : testFlow;
   let node: Noeud['node'] | undefined;
   if (flow) {
@@ -463,6 +473,12 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
 const nommerLAuteurOublie = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'detourneDeLAuteur' && o.connu === undefined ? { ...o, connu: 'h1' } : o)) } })) as Noeud['node'] });
 
+/** Les branches nomment ce que le Test a jeté (`avecLaTestee`) avant de passer à la porte. LDB 23 l.203-207 */
+const nommerLaTestee = (n: Noeud): Noeud => {
+  const { skill } = n.node.test;
+  return skill ? { ...n, node: { ...n.node, reussite: avecLaTestee(n.node.reussite, { skill }), echec: avecLaTestee(n.node.echec, { skill }) } } : n;
+};
+
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
@@ -477,7 +493,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
   if (testOuvert(get())) {
-    set({ pendingCascade: testAvec(get(), { roll: issue ? 1 : 99, success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
+    set({ pendingCascade: testAvec(get(), { roll: deDe(issue), success: verdictFixe(issue), sl: drFixe(slDe(issue)) },
       opts?.branchesVides ? { branches: { onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW } } : {}) });
     get().jetValider('cascade');
     tomberLesDes(get, poseLeMaximum);
@@ -495,7 +511,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
   // Le Test que chaque cavalier passe pour sa bête se joue au marcheur de scène, son Étape ouverte : hors de la classe
   // (`voyage-par-etapes.hors-store.test.ts`).
-  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n));
+  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n) && !sousLIssueDuSoin(n));
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];
@@ -514,7 +530,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(nommerLAuteurOublie(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))))));
+          const n = noeudDeLaPrise(nommerLaTestee(nommerLAuteurOublie(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))))))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

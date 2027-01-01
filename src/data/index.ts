@@ -840,8 +840,6 @@ export const findMutationById = (id: string): MutationData | undefined => entree
 /** AA 78 l.41-59 ; ADE II 29 l.126-138. */
 export const siegeEngines = () => catalogueDesEngins;
 
-/** AA 04 l.7, l.11 */
-export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
@@ -1093,7 +1091,7 @@ const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** Une table par saison ou par lieu, `entries` = plages de son dé `die` → les axes qu'elle tire (`src/noyau/tirageDuCiel.ts`). */
 export const weather = weatherData.saisons;
 /**
- * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
+ * Libellé d'affichage d'une SAISON (`Season`, `src/engine/saisons.ts`) — SOURCE UNIQUE, keyée par
  * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › saisons[].label`), jamais en
  * table d'écran. Même patron que `specLabel`/`refLabel` ci-dessous. Une saison sans fiche météo n'a
  * pas de nom à afficher : elle est NOMMÉE par sa clé plutôt que passée sous silence.
@@ -1250,7 +1248,7 @@ export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>
 export function tableDeCarrieres(colonne: string | undefined, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
-/** ADE I 40 l.9-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
+/** ADE I 40 l.9-23 ; MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
 export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
   return carrieresSousCatalogue.substitutionsDe(tiree, sp, catalogueDuProcessus());
 }

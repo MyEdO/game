@@ -128,7 +128,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(hauteurDe(de(gabier.id)), 'gréement d’une coque Moyenne = 2d10 m (MDG 70 l.37)').toBeGreaterThanOrEqual(2);
     expect(hauteurDe(de(gabier.id))).toBeLessThanOrEqual(20);
     expect(hauteurDe(de(vigie.id)), 'nid-de-pie d’une coque Moyenne = 25 m, hauteur FIXE (MDG 70 l.36)').toBe(25);
-    expect(hauteurDe(de(vigie.id)), 'MDG 70 l.31 : le nid-de-pie tombe de plus haut').toBeGreaterThan(hauteurDe(de(gabier.id)));
+    expect(hauteurDe(de(vigie.id)), 'MDG 70 l.29 : le nid-de-pie tombe de plus haut').toBeGreaterThan(hauteurDe(de(gabier.id)));
     expect(perte(gabier.id), 'le gabier n’est pas tombé').toBeGreaterThan(0);
     expect(perte(vigie.id), 'la vigie n’est pas tombée').toBeGreaterThan(0);
     // 3 × 25 + 1d10 dépasse tout Bonus d'Endurance : la vigie est À Terre (LDB 15 l.84).

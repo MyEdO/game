@@ -25,7 +25,7 @@ export const op = {
   'op.montureEnFuite.de': 'Monture en fuite',
   'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
   'op.occupantEnMain': '{objet} : {bruit} se fait entendre',
-  'op.fretApporte': '{enc} points d’Encombrement de {cargo} apportés au fret du lieu.',
+  'op.fretApporte': '{enc} points d’Encombrement de {cargo} apportés au fret : {lieu}.',
   'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.blessures.de': 'Dégâts de l’effet',
@@ -113,6 +113,7 @@ export const op = {
   'op.paSansLocalisation': '{name} : aucune Localisation touchée — les Points d’Armure sont inchangés.',
   'op.corruptionRetiree': '{name} : {delta} Point{s} de Corruption (total {total}).',
   'op.corruptionAjoutee': '{name} : +{amount} Point{s} de Corruption (total {total}).',
+  'op.teinte': '{name} change de couleur : {couleur}.',
   'op.pecheAjoute': '{name} a péché contre son dieu : +{n} Point{s} de Péché (total {total}).',
   'op.pecheRetire': '{name} : −{n} Point{s} de Péché (total {total}).',
   'op.ressourceGagnee': '{name} : +{n} Point{s} de {res}{duree}{src} (total {total}).',

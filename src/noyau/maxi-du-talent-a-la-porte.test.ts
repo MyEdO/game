@@ -9,7 +9,7 @@ import { profilDeTest } from '../engine/combattantDeTest.testkit';
 
 const TALENT = 'talent-a-maxi-de-la-fixture';
 const source = { book: 'livre-de-base', page: 1 } as const;
-const livre = (max: { bonusOf: 'force' } | number) => catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent à Maxi', source, max, test: null }] });
+const livre = (max: { bonusOf: 'force' } | number) => catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent à Maxi', source, max }] });
 const porteur = (force: number): PorteurDeTalents => ({ characteristics: profilDeTest({ force }) });
 
 describe('le Maxi d’un Talent à la porte', () => {

@@ -18,7 +18,8 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { recomputeLoadout, armesDuSet, setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
-import { loadoutSetActive } from '../../engine/items/lots';
+import { loadoutSetActive, loadoutVide } from '../../engine/items/lots';
+import { isUnarmed } from '../../engine/items/arme';
 import { objetTenu } from '../../engine/items/gabarit';
 import { isOutOfAction } from '../../engine/conditions';
 import { serveAtPoste, tenirLaPiece } from '../monde/shipPostes';
@@ -79,28 +80,29 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
 }
 
 /** Le set d'armes que l'IA veut en main (`prendreLaPanoplie`), s'il n'y est pas, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
- *  meilleur de son genre, celui en main à valeur égale ; le genre est celui de la première arme que le set donne, les mains nues
+ *  meilleur de son genre, à valeur égale une arme avant les mains nues, puis celui en main ; le genre est celui de la première arme que le set donne, les mains nues
  *  comprises, et sa valeur, le coup espéré sur l'adversaire le plus proche moins celui qu'il laisse recevoir. Entre un set de tir et
  *  un set de mêlée, la mêlée au contact, en Frénésie ou quand la porte du joueur refuse l'arme de tir pour une raison que recharger
- *  ne lève pas (`refusDeLArmeSansCible`), ou quand il retient son tir sur tous ceux qu'il a en vue (`tirRetenu`), le tir sinon. Sans dé. MyEdO/game#7417 ; #5042 ; LDB 40 l.25-31 */
+ *  ne lève pas (`refusDeLArmeSansCible`), ou quand il retient son tir sur tous ceux qu'il a en vue (`tirRetenu`), le tir sinon.
+ *  Sans set de mêlée, en Frénésie ou devant ce refus, le set sans arme (`setAMainsNues`). Sans dé. MyEdO/game#7417 ; #5042 ; LDB 40 l.25-31 ; LDB 14 l.153 */
 export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): string | undefined {
   const { scene, catalogue: cat, gameTime } = get();
   const sets = enemy.loadouts ?? [];
-  if (sets.length < 2 || !enemy.pos || refusSetDejaChange(battle)) return undefined;
+  if (!sets.length || (sets.length < 2 && enemy.weapons[0]?.type !== 'distance') || !enemy.pos || refusSetDejaChange(battle)) return undefined;
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, cat) && c.pos);
   const proche = maxBy(foes, (f) => -distanceDeContact(scene, enemy, f, cat))?.item;
   if (!proche) return undefined;
-  const enMain = (lo: WeaponLoadout): Combatant => {
-    const clone = structuredClone(enemy);
+  const enMain = (lo: WeaponLoadout, clone = structuredClone(enemy)): Combatant => {
     loadoutSetActive(clone, lo.id);
     recomputeLoadout(clone, cat);
     return clone;
   };
+  const estDesarme = (porteur: Combatant): boolean => porteur.weapons.every(isUnarmed);
   const tenus = new Set(enemy.weapons.map((w) => w.uid));
   const port = (id: string) => [portDe(objetsPrisEnMain(enemy, id, tenus))];
   const prises = sets.filter((lo) => setCompatibleAvecSangle(enemy, lo, cat) && !enfreint(enemy, port(lo.id), gameTime, cat))
-    .sort((a, b) => Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId))
-    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }));
+    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }))
+    .sort((a, b) => Number(estDesarme(a.porteur)) - Number(estDesarme(b.porteur)) || Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId));
   const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
     bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
   const [tir, melee] = [meilleure('distance'), meilleure('melee')];
@@ -110,7 +112,12 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
     const enVue = foes.filter((f) => !ctx.environ(tireur, f, arme).blocked);
     return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat, voileDuLieu(get(), tireur)), cat));
   };
-  const auCorpsACorps = foes.some((f) => auContact(scene, enemy, f, cat)) || isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger') || (!!tir && !!melee && retientSesTirs(tir.porteur));
-  const voulue = auCorpsACorps ? melee ?? tir : tir ?? melee;
+  const setAMainsNues = (): WeaponLoadout | undefined => {
+    const clone = structuredClone(enemy), vide = loadoutVide(clone);
+    return setCompatibleAvecSangle(enemy, vide, cat) && enMain(vide, clone).weapons.slice(0, 1).some(isUnarmed) ? loadoutVide(enemy) : undefined;
+  };
+  const sansTir = isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger');
+  const auCorpsACorps = sansTir || foes.some((f) => auContact(scene, enemy, f, cat)) || (!!tir && !!melee && retientSesTirs(tir.porteur));
+  const voulue = auCorpsACorps ? melee ?? (sansTir ? setAMainsNues() : undefined) ?? tir : tir ?? melee;
   return voulue?.id === enemy.activeLoadoutId ? undefined : voulue?.id;
 }

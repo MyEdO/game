@@ -80,7 +80,7 @@ export const MOTS_DES_OBJETS = {
         : t('codex.op.remiseDObjet.sortDeLaTable', { table: refLabel('effectTables', o.sortTire.table, undefined, cat) }))
       + cibleLisible(o.target && { pick: 1, table: o.target }) + terme;
   },
-  confisquer: (o) => t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer') + (o.magiquesParPenitence ? t('codex.op.confisquer.magiques') : ''),
+  confisquer: (o) => t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer') + (o.magiquesParPenitence ? t('codex.op.confisquer.magiques') : '') + (o.enDepot ? t('codex.op.confisquer.enDepot') : ''),
   augmentationsPerdues: (o, cat) => t('codex.op.augmentationsPerdues', { skill: refLabel('skills', o.skill, undefined, cat) }),
   ecouler: (o, cat) => {
     const pourcent = humanizeFormula(o.pct, cat);

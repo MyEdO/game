@@ -141,8 +141,9 @@ export interface CascadeStepMeta {
     | GameOp[]
     | GesteRetenu
     | import('../reparationEnRoute').GesteDeReparation
+    | import('../corruptionDesRegions').RegionEprouvee
     | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
+    | import('../influenceAuCombat').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
@@ -199,6 +200,8 @@ export interface CascadeStepMeta {
   sortGaranti?: SortGaranti;
   /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
   sansAction?: true;
+  /** La région dont l'étape `corruptionDeRegion` tire la chance de se corrompre. VDM 85 l.29 */
+  regionEprouvee?: import('../corruptionDesRegions').RegionEprouvee;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */
@@ -209,9 +212,9 @@ export interface CascadeStepMeta {
   acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
-  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.58 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
@@ -397,6 +400,8 @@ export interface CascadeStepMeta {
   ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 43 l.72-74 */
   bande?: import('../../engine/relations').Camp;
+  /** L'État que l'échec de ce Test donne à chacun de ses hommes. EDO 36 l.27 */
+  etatDeLEchec?: string;
   /** Ce qui a admis le geste dont l'étape jette le Test ou choisit l'issue. LDB 40 l.25-31 */
   passe?: LaissezPasser;
   /** Le geste que retient l'étape `infraction`, et ce que persister consent (`cleDuConsentement`). LDB 40 l.25-31 */
@@ -437,7 +442,7 @@ export interface CascadeStepMeta {
   testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
-  /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
+  /** Ce que porte le Test d'une Activité dont une séance avance un ouvrage (`ouvrirLeTestDeLOuvrage`). LDB 23 l.5 */
   activiteEnCours?: import('../interlude/activite').ActiviteEnCours;
   malus?: number;
   /** Le compte de l'exploitation du bien que l'étape chiffre (`deDeLExploitation`). Salzenmund 65 l.76 */
@@ -655,7 +660,7 @@ export interface CascadeStepMeta {
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  intimidation?: import('../influenceAuCombat').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
@@ -778,7 +783,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Le Statut de qui jette le Test adverse, et la Compétence de ce Test (`JetDeTest`). DSLF 024 l.27 */
   vsStatus?: Status;
   competenceAdverse?: string;
-  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.200 */
+  /** L'autre partie du Test (`JetDeTest.autrePartie`). LDB 43 l.204 */
   autrePartie?: string;
   /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];
@@ -914,7 +919,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  — type psy + source + cible + Indice — face à laquelle les héros appelés à l'entrée de scène sont
    *  les RANGÉES (`participants`, `aggregate:'none'`). L'applier 'psychologieDeRencontre' pose le `psychState`
    *  RANGÉE PAR RANGÉE ; Détermination (LDB 17 l.59) jouée par rangée (`BatchParticipant.immune`). */
-  psychologieDeRencontre?: { kind: string; sourceId: string; sourceName: PlayerText; indice: number; cible?: CiblePsy };
+  psychologieDeRencontre?: { kind: string; sourceId: string; sourceName: PlayerText; indice: number; cible?: CiblePsy } & Pick<Extract<Effect, { type: 'inflictPsychology' }>, 'difficulty' | 'echec'>;
   /** DÉCLARATION d'une BANDE de Psychologie EN COMBAT (LDB 21) : l'entrée de règle mise en jeu — type
    *  psy + source + cause + cible + Indice — face à laquelle les héros appelés sont les RANGÉES
    *  (`participants`, `aggregate:'none'`), et le Round que sa passe concerne (`round`, repère de

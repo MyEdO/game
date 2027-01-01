@@ -5,18 +5,15 @@ import type { LancementDePartie } from '../../../src/hote/joueurDeCampagne';
 import { momentsDeLaSemaine } from '../../../src/hote/momentsDeLaSemaine';
 import { laisserLeCombat } from '../ecranDeCombat';
 import { semaineZeroDue, vecue } from '../guide';
-import { etat, etatDeDepart, type Seance } from './seance';
+import { etat, etatDeDepart, remplacer, type Seance } from './seance';
 import { poserLeCoup } from './tour';
 
 
 /** Ferme la partie de la séance et y ouvre `lancement` à neuf, ce qu'elle tenait du guide gardé. */
 function remettreANeuf(seance: Seance, lancement: LancementDePartie): void {
-  seance.balade?.controle.fermer();
-  seance.semaine?.page.fermer();
-  seance.carte?.controle.abort();
   seance.o.partie.fermer();
   const { semaineZero, regardee } = seance;
-  Object.assign(seance, etatDeDepart(seance, lancement, seance.retour, seance.sortie), { semaineZero, regardee, balade: undefined, chapitreLu: undefined, sceneVue: undefined });
+  remplacer(seance, { ...etatDeDepart(seance, lancement, seance.retour, seance.sortie), semaineZero, regardee });
 }
 
 /** Le lancement de la vraie partie, au niveau `niveau`, les hommes de sa semaine 0 parmi ses premières recrues. */

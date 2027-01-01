@@ -1,8 +1,9 @@
-import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
+import { nommerChamps, nommerNoeud, metaDesChamps } from '../../grammaire/meta';
 /** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
-import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { jugerLaNature } from '../../grammaire/etatMagique';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../../grammaire/sort';
@@ -165,7 +166,14 @@ const doc = document(
       effectsMin: z.number(),
       effectsMax: z.number(),
 
-      corrupts: z.boolean().optional(),
+      /** Le palier se corrompt : chaque nuit où `astre` est plein, une région au plus haut des autres paliers a `chance` % d'y passer, sous la
+       *  nature `nature` que sa région ne dit pas (`Region.magie.corruption`). VDM 85 l.29, l.31 */
+      corruption: nommerChamps(affinerAvecCatalogues(z.strictObject({
+        astre: ref('astre'), chance: z.number().int().min(1).max(100), nature: ref('phenomeneArcanique'), maison: maisonSchema, source: sourceRefSchema,
+      }), jugerLaNature('nature')), {
+        astre: { label: 'astre' }, chance: { label: 'chance (%)', hint: 'À chaque nuit où cet astre est plein' }, nature: { label: 'nature à défaut', hint: 'Quand la région ne dit pas la sienne' },
+        maison: { label: 'arbitrage maison' }, source: { label: 'source' },
+      }).optional(),
       testMods: z.array(testMod).optional(),
       source: sourceRefSchema,
     }), PROSE), {
@@ -175,7 +183,7 @@ const doc = document(
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le palier ne joue que si cette règle optionnelle est active' },
       effectsMin: { label: 'nombre minimal d’effets' },
       effectsMax: { label: 'nombre maximal d’effets' },
-      corrupts: { label: 'corruption' },
+      corruption: { label: 'corruption' },
       testMods: { label: 'modificateurs de Test' },
       source: { label: 'source' },
       ...META_PROSE,
@@ -224,6 +232,11 @@ const doc = document(
       saturation: saturationEffect.optional(),
       /** LDB 19 l.25-31. */
       influenceMalveillante: z.boolean().optional(),
+
+      /** Le phénomène qu'il devient : les nuits où `astre` est plein, et pour toujours après `ans` années de calendrier. VDM 87 l.57, l.75 */
+      devient: ref('phenomeneArcanique', {
+        astre: nommerNoeud(ref('astre'), { nom: 'Astre' }), ans: nommerNoeud(z.number().int().min(1), { nom: 'Années' }), maison: nommerNoeud(maisonSchema, { nom: 'Arbitrage maison' }), source: nommerNoeud(sourceRefSchema, { nom: 'Source' }),
+      }).optional(),
 
       critOnTens: z.boolean().optional(),
 
@@ -275,6 +288,7 @@ const doc = document(
       chiffres: { label: 'chiffres du dé', hint: 'Ce que coûtent certains résultats d’un Test d’Incantation ou de Focalisation' },
       saturation: { label: 'saturation' },
       influenceMalveillante: { label: 'influence malveillante' },
+      devient: { label: 'devient', hint: 'Les nuits où l’astre est plein, et pour toujours au bout du nombre d’années' },
       critOnTens: { label: 'critiques sur les dizaines' },
       daemonsDoubled: { label: 'démons doublés' },
       singleWind: { label: 'Vent unique' },

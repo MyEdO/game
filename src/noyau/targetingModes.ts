@@ -130,7 +130,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import {
   selectedAttackOption,
   freeAttackTargetOk,
-  auContactEligible,
+  refusAuContact,
   refusDEmpoignade,
   ciblesDeManoeuvre,
   refusDeCibleDeManoeuvre,
@@ -154,7 +154,7 @@ export type HoverTargeting =
    *  qui la dit par `refuserGeste`. `engaged` = mêlée verrouillée par l'Engagement (Désengagement
    *  requis) ; `unloaded` = arme à Recharge non chargée (recharger d'abord) ; `noammo` = plus de
    *  munition ; `sous-effectif` = machine de guerre ADE II sous la moitié de l'Équipe requise
-   *  (ch.08 l.233) ; `entrave` = l'arme entrave un combattant (LDB 62 l.256) ; `approche-non-armee` = hors de
+   *  (ADE II 29 l.124) ; `entrave` = l'arme entrave un combattant (LDB 62 l.256) ; `approche-non-armee` = hors de
    *  portée ET la Charge n'est pas armée (spec HUD § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
    *  permanent (LDB 46 l.161-165) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
    *  verrouille son Action (LDB 16 l.52) ; `cible-imposee` = la Frénésie ou un effet impose une autre cible
@@ -534,7 +534,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
     return { kind: 'ok', line: route ? 'solid' : 'dashed', title: dataLabel(option.label), ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
   }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.174) : Test opposé de Corps à corps, pas une frappe
-    return auContactEligible(active, target)
+    return !refusAuContact(active, target, cat)
       ? { kind: 'ok', line: 'dashed', title: t('fenetre.auContact'), skill: testSkillLabel({ skill: { id: 'corps-a-corps' } }, cat), base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   if (option.targeting === 'grapple') // Empoignade (LDB 14 l.159) : Test opposé de Force, pas une frappe ; par la gratuite du Tentacule qui tient la cible (LDB 85 l.405)

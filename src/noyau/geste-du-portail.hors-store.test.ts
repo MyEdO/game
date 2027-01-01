@@ -14,7 +14,7 @@ import type { RoomPortal } from './monde/roomPortals';
 import { aretesUtilisables } from './aretes';
 import { computeStateVisible } from './visionState';
 import { gesteDuPortail, portesDuMobile } from './marcheDuGroupe';
-import { gestesDExploration, gestesDuMobileDuTour } from './gestesDExploration';
+import { gestesDesPortes, gestesDExploration, gestesDuMobileDuTour } from './gestesDExploration';
 import { combatReduit } from './combatDeTest.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
@@ -70,6 +70,19 @@ describe('le geste d’un accès : une source pour le noyau et l’écran', () =
     const gestes = gestesDExploration(g()).flatMap((x) => x.gestes);
     expect(gestes).toContainEqual({ verbe: 'actionnerLaPorte', args: [fermee.id] });
     expect(gestes).toContainEqual({ verbe: 'cliquerLaCase', args: [ouverte.to] });
+  });
+
+  it('l’offre des portes, hors combat : la fermée à son arête, pas l’ouverte ; verrouillée, un geste par moyen ; rien en dialogue', () => {
+    const { fermee } = enExploration();
+    const arete = { de: fermee.from, vers: fermee.to };
+    expect(gestesDesPortes(g())).toEqual([{ libelle: t('arete.porteFermee'), gestes: [{ verbe: 'actionnerLaPorte', args: [fermee.id] }], arete }]);
+    const [porte, ...murs] = g().scene!.walls!;
+    banc.setState({ scene: { ...g().scene!, walls: [{ ...porte, verrous: [{ genre: 'serrure', qualite: 'loquet' }] }, ...murs] } });
+    const offerts = gestesDesPortes(g());
+    expect(offerts.flatMap((o) => o.gestes.map((x) => [x.verbe, x.args[1]]))).toEqual([['actionnerLaPorte', 'dexterite'], ['actionnerLaPorte', 'force']]);
+    expect(offerts.every((o) => o.arete?.de === offerts[0].arete!.de)).toBe(true);
+    banc.setState({ dialogue: { dialogue: DIALOGUE, nodeId: 'n', session: 1 } });
+    expect(gestesDesPortes(g())).toEqual([]);
   });
 
   it('en dialogue la marche est fermée : aucun geste d’accès, ni au lecteur ni aux gestes d’exploration', () => {

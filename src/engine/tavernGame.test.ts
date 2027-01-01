@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { makeRNG } from './dice';
-import { rollTest, extendedTestStep, type TestResult } from './tests';
+import { rollTest, type TestResult } from './tests';
+import { extendedTestStep } from './testEtendu';
 import { getTestPolicy } from './testPolicy';
 import {
   findTavernGameById, resolveTavernRound, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,
@@ -48,7 +49,7 @@ describe('Jeux de taverne (NADJ 54)', () => {
   });
 
   /** NADJ 57 l.7 ; LDB 12 l.174 */
-  it('mode ÉTENDU (Bras de fer, l.34) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
+  it('mode ÉTENDU (Bras de fer, NADJ 57 l.7) : le DR de chaque manche s’AJOUTE AVEC SON SIGNE, le TOTAL est planché (LDB 12 l.174)', () => {
     const bras = findTavernGameById('bras-de-fer', catalogue)!;
     expect(bras.mode).toBe('etendu');
     expect(bras.drCible).toBe(10);

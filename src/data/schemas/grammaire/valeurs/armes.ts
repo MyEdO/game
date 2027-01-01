@@ -38,7 +38,7 @@ export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ facteur
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   preventForcedDrop: z.boolean().optional(),
   weatherProtection: z.boolean().optional(),
-  isShelter: z.boolean().optional(),
+  placesDAbri: z.number().int().min(1).optional(),
   couchage: z.boolean().optional(),
   isRations: z.boolean().optional(),
   isGrimoire: z.boolean().optional(),
@@ -56,10 +56,13 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: z.boolean().optional(),
   improvisedWithoutCharge: z.boolean().optional(),
   irreparable: z.boolean().optional(),
+  accrocheAvec: ref('trapping').optional(),
+  /** AA 62 l.11, l.40 */
+  dechargeSurMaladresse: enumNomme({ porteur: 'dans le corps du porteur', derriere: 'sur qui se tient derrière lui' }).optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
-  isShelter: { label: 'Abri' },
+  placesDAbri: { label: 'Places d’abri', hint: 'Dormeurs que l’objet abrite au camp' },
   couchage: { label: 'Couchage contre le froid' },
   isRations: { label: 'Rations' },
   isGrimoire: { label: 'Grimoire' },
@@ -77,7 +80,9 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: { label: 'Récipient d’eau' },
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
   irreparable: { label: 'Dégâts irréparables' },
+  accrocheAvec: { label: 'Accroche avec', hint: 'L’objet qui, porté avec celui-ci, ouvre l’escalade d’une paroi fermée à qui n’a pas le Talent Grimpeur' },
+  dechargeSurMaladresse: { label: 'Se décharge sur une Maladresse', hint: 'Maniée en mêlée, chargée' },
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

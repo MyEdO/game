@@ -77,8 +77,7 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * Ce qui vit HORS de l'arbre n'est pas déclaré : `node_modules/.cache/…` est nommé par PID, et les
  * fixtures de test se fabriquent sous `os.tmpdir()`. `dist/` est ignoré par git mais un sous-dossier
  * qu'une gate lit se déclare : `dist/malepierre/` en `ecritFerme` de `malepierre:construire`, lu par
- * `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
- * de `dist/` n'est lu par aucune gate.
+ * `malepierre:recette` ; le reste de `dist/` n'est lu par aucune gate.
  *
  * `prerequis` (optionnel) dit ce que la gate exige d'AVOIR sous la racine pour mesurer quoi que ce
  * soit, et la commande qui le pose : sans lui, elle rend l'erreur brute de son outil, qui ne nomme
@@ -163,7 +162,7 @@ export const ECRIT_LU = {
         'node_modules/ est gitignoré et reste hors des clés de contenu, mais les gates natives lisent ce SDK',
     },
     lit: [
-      '.claude/', '.codex/', '.github/workflows/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
+      '.claude/', '.codex/', '.github/', 'docs/', 'patches/', 'public/', 'scripts/', 'server/', ...DOSSIERS_DES_ZONES, 'Source/',
       'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'vitest.config.ts', '.mcp.json',
     ],
@@ -240,10 +239,6 @@ export const ECRIT_LU = {
       '`mods/verifier.mjs`, qu’il importe, copie sous un `mkdtempSync` de os.tmpdir() effacé en finally ; ' +
       '`scripts/guards/budget-contexte.test.mjs` forge ses fixtures avec instanceDeDepot sous os.tmpdir(), ' +
       'écrit son evenement.json sous cette racine temporaire et la nettoie par rmSync en finally ; ' +
-      '`scripts/guards/ouvertures-des-projets.test.mjs` (#5198) écrit sa fixture de COUCHES et ses refs dans le dépôt ' +
-      'jetable d’instanceDeDepot, et son evenement.json dans un autre mkdtempSync de os.tmpdir(). Les deux dossiers ' +
-      'sont retirés par t.after. La sonde strace du 2026-11-28 confirme les écritures sous TMPDIR, vide à la sortie, ' +
-      'avec `git status --porcelain` identique avant et après. Le blob de l’arbre réel est lu par contenuDuBlob ; ' +
       '`mods/murDeMod.test.mjs` crée ses fichiers de sélection native par mkdirSync/writeFileSync ' +
       'sous mkdtempSync(join(os.tmpdir(), "lint-mod-perimetre-")), puis rmSync en finally ; ' +
       'lancerLint y crée sa configuration temporaire .lint- et la retire en finally ; +1 écrivain le 2026-10-07 (#2187) : ' +
@@ -282,7 +277,7 @@ export const ECRIT_LU = {
       '`node_modules` lié (`lierDependances`), celui de l’arbre ou, quand le verrou du commit en diffère, celui que `npm ci --ignore-scripts` installe sous un autre `mkdtempSync` effacé avec les images (`dependancesDe`), et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
       'puis, son `scripts/` retiré, la mesure deux fois : avec une COPIE de `scripts/`, `package.json` et `tsconfig.json` de l’arbre (le détecteur de la tête), ' +
       'puis avec ceux du commit de base lus par git (`detecteurDuCommit`), les déclarations `scripts/raw/decoupes/` de l’image reposées par-dessus chaque détecteur (`poserLesDeclarations`) ; une mesure en échec se rejoue sur une image neuve, effacée en finally, ' +
-      'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils ; ' +
+      'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils, les deux bornes en même temps sous `superviserProcessus.mjs`, dont le dossier de supervision est un `mkdtempSync` d’os.tmpdir() effacé (#6282) ; ' +
       'puis l’inventaire de la dette de l’arbre (#3021, scripts/guards/lib/inventaireDeDette.mts) se rend sur la sortie et, ' +
       'en CI, au résumé du job (`GITHUB_STEP_SUMMARY`, hors de l’arbre) ; aucune écriture dans l’arbre',
   },
@@ -388,7 +383,8 @@ export const ECRIT_LU = {
       '(node_modules/.cache/docs-fraicheur.json) que depuis `executer` sous la porte `import.meta.main` de build-all.mjs, ' +
       'que les bancs de la gate n’appellent pas ; +1 le 2026-10-15 (#2603) : `purgerPerimes.mjs`, atteint par `perimetre.mjs` → ' +
       '`memosDAnalyse.mjs`, ne purge que le dossier de mémos de son appelant (node_modules/.cache/perimetre, ou un ' +
-      '`mkdtempSync` d’os.tmpdir() des bancs)',
+      '`mkdtempSync` d’os.tmpdir() des bancs) ; +1 le 2026-12-31 (#8108) : `scripts/test/fileCommune.test.mjs` pose ses ' +
+      'fichiers d’essai et le cache de Vitest sous un `mkdtempSync` d’os.tmpdir(), retiré par t.after',
   },
   'noyau:chargement': {
     ecrit: [],
@@ -492,26 +488,12 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/lustrie/':
-        'la page de Lustrie et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
-        '`lustrie:recette`, le suit dans le job `lustrie-recette` de ci.yml, une SÉRIE',
+        'la page de Lustrie et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
     ...lectureDesZones(['lustrie', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
-      'vite (scripts/web/construire-une-page.mjs, lu par projets/lustrie/construire.mjs, #5582, #7006) empaquette la façade du noyau de Lustrie (`partie.ts`) et sa page, ' +
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/lustrie/construire.mjs, #5582, #7006) empaquette la façade du noyau de Lustrie (`skeggi.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/lustrie/ (`ecritFerme`)',
-  },
-  'lustrie:recette': {
-    ecrit: [],
-    ...lectureDesZones(['lustrie'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
-    raison:
-      'Le lot (projets/lustrie/recette/lot.mjs, #7006) joue chaque recette dans son processus : le navigateur épinglé ' +
-      '(scripts/recette/navigateur.mjs, #5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf ' +
-      'par page, son profil sous os.tmpdir(), la construction de dist/lustrie/ servie par interception (`route`), ' +
-      'polices du kit commun comprises, sous le rendu de texte de scripts/recette/polices.conf (FONTCONFIG_FILE, ' +
-      'polices DejaVu du système) ; la recette de commerce tire ses parties (`halle.ts`, par tsx, qui lit les ' +
-      'zones). Les captures vont sous dist/lustrie-recette/, que git ignore et qu’aucune gate ne lit. Il LIT aussi ' +
-      'dist/lustrie/, absent d’un checkout propre : c’est l’`ecritFerme` de `lustrie:construire`, qui le précède dans ' +
-      'le job `lustrie-recette` de ci.yml, une SÉRIE',
   },
   'chroniques:construire': {
     ecrit: [],

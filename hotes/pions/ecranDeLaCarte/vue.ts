@@ -1,5 +1,5 @@
 /** La vue sur la carte du monde : son dessin au cran, son glisser et son zoom. */
-import { piedsDesPions, pointDeLaCompagnie } from '../../../src/hote/pionsDeLaCarte';
+import { piedsDesPions, pointDeLaCompagnie, resteDuTrajet } from '../../../src/hote/pionsDeLaCarte';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from '../carte';
 import { dessinerLesCompagnies } from '../compagnies';
 import { compagnieChoisie, poserLesCrans } from './hud';
@@ -121,6 +121,14 @@ export const zoomer = (s: CarteOuverte, pas: number, p = s.vue.centre) => {
   poserLaCarte(s);
   glisser(s, de);
   poserLesCrans(s);
+};
+
+/** Rapproche la vue de la compagnie en marche `id`, au cran le plus proche où ce qui lui reste de route tient autour d'elle. */
+export const rapprocherDeLaMarche = (s: CarteOuverte, id: string) => {
+  const { monde } = s.m, compagnie = monde.compagnies.find((c) => c.id === id)!, centre = pointDeLaCompagnie(monde, compagnie);
+  const loin = (axe: 'x' | 'y') => Math.max(0, ...resteDuTrajet(monde, compagnie).map((p) => Math.abs(p[axe] - centre[axe])));
+  const tient = (z: number) => loin('x') <= monde.emprise.largeur / z / 3 && loin('y') <= monde.emprise.hauteur / z / 3;
+  s.vue = bornerLaVue(monde, { niveau: Math.max(0, monde.niveaux.map(tient).lastIndexOf(true)), centre });
 };
 
 /** Centre la vue sur le point `p` du plan, glissée. */

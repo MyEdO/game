@@ -3,9 +3,8 @@
  *  du calendrier (`toDate`), et jugé ligne par ligne : tenue ou hors borne. Commande : `npm run lustrie:mesure
  *  -- --graines <multiple de 5> --mois <n>`, vingt graines et dix mois par défaut ; code de sortie 1 tant qu'une ligne n'est
  *  pas tenue. */
-import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { quiComprime, type Stockage } from '../../src/lib/stockage';
 import {
@@ -24,6 +23,7 @@ import {
   toDate,
 } from '../../src/noyau';
 import type { CatalogueDeLaPartie, EtatDeJeu, FaitDuTour } from '../../src/noyau';
+import { enFils } from './enFils';
 import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
@@ -306,26 +306,6 @@ export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: ty
   });
 }
 
-/** Les relevés des graines 1 à `graines` sur `mois` mois, rangés par graine : chaque graine jouée par
- *  `mesurerLaTranche` dans son propre fil (`Worker` sur ce fichier, la partie ouverte par `partie.ouvrir` tenant un état
- *  de module), `availableParallelism()` à la fois. Rejette à l'erreur de la première graine qui lève. MyEdO/game#7007 */
-async function mesurerLesGraines(graines: number, mois: number): Promise<ReleveDeLaTranche[]> {
-  const releves: ReleveDeLaTranche[] = [];
-  let suivante = 1;
-  const fil = async () => {
-    for (let graine = suivante++; graine <= graines; graine = suivante++) {
-      releves[graine - 1] = await new Promise<ReleveDeLaTranche>((resolve, reject) => {
-        const w = new Worker(new URL(import.meta.url), { workerData: { graine, mois } });
-        w.once('message', resolve);
-        w.once('error', reject);
-        w.once('exit', (code) => reject(new Error(`graine ${graine} : fil sorti (code ${code}) sans relevé`)));
-      });
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(availableParallelism(), graines) }, fil));
-  return releves;
-}
-
 if (import.meta.main && !isMainThread) {
   const { graine, mois } = workerData as { graine: number; mois: number };
   parentPort!.postMessage(mesurerLaTranche(graine, mois));
@@ -335,7 +315,7 @@ if (import.meta.main && !isMainThread) {
   const mois = Number(values.mois);
   refuserLesGraines(graines);
   if (!Number.isSafeInteger(mois) || mois < 1) throw new Error(`${values.mois} mois : un entier positif attendu`);
-  const releves = await mesurerLesGraines(graines, mois);
+  const releves = await enFils<{ graine: number; mois: number }, ReleveDeLaTranche>(import.meta.url, Array.from({ length: graines }, (_, i) => ({ graine: i + 1, mois })));
   for (const releve of releves) console.log(JSON.stringify(releve));
   const nombre = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
   console.log(`\n${graines} graines, ${mois} mois\n\n| Ligne | Borne | Lu | Graines tenues | État |\n|---|---|---|---|---|`);

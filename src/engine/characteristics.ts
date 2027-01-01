@@ -32,7 +32,7 @@ import { liveMorphRef } from './formeDEmprunt';
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
- *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 69 l.180 ; VDM 57 l.262 */
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 69 l.180 ; VDM 57 l.264 */
 export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
   if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
   return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));
@@ -53,7 +53,7 @@ export function caracDeProfil(
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
-/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.303 */
+/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.301 */
 export function solderLesPertes(c: Combatant, key: CharKey, rendu: number): void {
   let solde = rendu;
   const restantes = (c.caracteristiquesPerdues ?? []).flatMap((perte) => {
@@ -178,23 +178,17 @@ export function caracteristiquesEffectives(c: Combatant, cat: Catalogue): Record
   return tableTotale(CHAR_KEYS, (k) => charRetenue(c, k, () => true, cat, mods));
 }
 
-/** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
-export function bonusPassifDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeSbBonus(passiveMods(c, cat));
+/** Part PASSIVE du Bonus de la Caractéristique `k` de `c` : Σ des passifs `bonusMod`. LDB 21 l.33 ; LDB 48 l.733 ; CRB 071 l.305 */
+export function bonusPassif(c: Combatant, k: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return sommeBonusMod(passiveMods(c, cat), k);
 }
 
-/** `bonusPassifDeForce` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
-function sommeSbBonus(mods: readonly PassiveMod[]): number {
-  return mods.reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+/** `bonusPassif` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+function sommeBonusMod(mods: readonly PassiveMod[], k: CharKey): number {
+  return mods.reduce((n, m) => n + (m.op.op === 'bonusMod' && m.op.characteristic === k ? m.op.amount : 0), 0);
 }
 
-/** Bonus de la Caractéristique `k` de valeur `valeur`, plus `passifDeForce()` pour la Force (`bonusDe`). LDB 21 l.33 */
-function bonusAvecPassifDeForce(k: CharKey, valeur: number, passifDeForce: () => number): number {
-  return bonus(valeur) + (k === 'force' ? passifDeForce() : 0);
-}
-
-/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`) ; la Force y ajoute sa
- *  part passive (`bonusPassifDeForce`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
+/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`), et sa part passive (`bonusPassif`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
  *  combattant. LDB 21 l.33 */
 export function bonusDe(
   c: Combatant,
@@ -202,7 +196,8 @@ export function bonusDe(
   lire: ((k: CharKey) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return bonusAvecPassifDeForce(k, lire ? lire(k) : effectiveChar(c, k, cat), () => bonusPassifDeForce(c, cat));
+  const mods = passiveMods(c, cat);
+  return bonus(lire ? lire(k) : charRetenue(c, k, () => true, cat, mods)) + sommeBonusMod(mods, k);
 }
 
 /** Bonus de Force de `c` (`bonusDe`) : Dégâts, Portée `{bf}`, fiche, IA. LDB 21 l.33 */
@@ -213,7 +208,7 @@ export function bonusDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** Le Bonus de Force de `c` tel que les Dégâts d'une arme le lisent (`effectiveWeaponDamage`) : total, et
  *  part passive pour un Indice qui inclut déjà le BF. LDB 21 l.33 ; LDB 85 l.35 */
 export function forceDuPorteur(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { bf: number; passif: number } {
-  return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c, cat) };
+  return { bf: bonusDeForce(c, cat), passif: bonusPassif(c, 'force', cat) };
 }
 
 /** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060).
@@ -273,7 +268,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
   const mods = passiveMods(c, cat);
   const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
-  const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
+  const bonusDuPorteur = (k: CharKey): number => bonus(lire(k)) + sommeBonusMod(mods, k);
   const effets = effetsAgissants(c).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),

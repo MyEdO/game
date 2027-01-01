@@ -4,6 +4,7 @@
  * paie par `bourseFlow`, sur la bourse du héros qui pratique ; refusé, l'Activité n'est pas consommée.
  * LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 ; CRB 046 l.13 ; LDB 22 l.135
  */
+import { joue } from '../engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -32,16 +33,18 @@ const APPRENDRE_5E = idDeFixture('activity', 'tuteur-apprendre-5e');
 const ENTRAINER_4E = idDeFixture('activity', 'tuteur-entrainer-4e');
 const ENTRAINER_5E = idDeFixture('activity', 'tuteur-entrainer-5e');
 
-const activite = (id: string, resolver: 'learnTalent' | 'entrainement', source: typeof source4e, plus: Partial<ActivityDef> = {}) =>
-  ({ id, type: 'activities', label: id, icon: 'navigation/compendium', contexts: ['interlude'], source, resolver, ...plus }) as ActivityDef;
+const activite = (id: string, source: typeof source4e, flow: NonNullable<ActivityDef['flow']>) =>
+  ({ id, type: 'activities', label: id, icon: 'navigation/compendium', contexts: ['interlude'], source, temps: { activites: 1 }, flow }) as ActivityDef;
+const APPRENTISSAGE = { kind: 'effet', effet: { type: 'apprendreLeTalent' } } as const;
+const ENTRAINEMENT = { kind: 'effet', effet: { type: 'sEntrainer' } } as const;
 poserLeDataset('activities', (livre) => [
-  ...livre.filter((a) => a.resolver !== 'learnTalent' && a.resolver !== 'entrainement'),
-  activite(APPRENDRE_4E, 'learnTalent', source4e, { difficulty: 'difficile' }),
-  activite(APPRENDRE_5E, 'learnTalent', source5e),
-  activite(ENTRAINER_4E, 'entrainement', source4e),
-  activite(ENTRAINER_5E, 'entrainement', source5e),
+  ...livre.filter((a) => !joue('apprendreLeTalent')(a) && !joue('sEntrainer')(a)),
+  activite(APPRENDRE_4E, source4e, { kind: 'test', test: { aComposer: 'talent', difficulty: 'difficile' }, reussite: APPRENTISSAGE, echec: { kind: 'effet', effet: { type: 'apprendreLeTalent', enVain: true } } }),
+  activite(APPRENDRE_5E, source5e, APPRENTISSAGE),
+  activite(ENTRAINER_4E, source4e, ENTRAINEMENT),
+  activite(ENTRAINER_5E, source5e, ENTRAINEMENT),
 ]);
-poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, test: null, specs: [], source: source4e }]);
+poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, specs: [], source: source4e }]);
 poserLeDataset('skills', (livre) => [
   ...livre,
   { id: COMPETENCE, type: 'skills', label: 'Compétence du tuteur', characteristic: 'intelligence', acces: 'base', specs: [], source: source4e },
@@ -82,10 +85,10 @@ describe('T4 — Apprentissage 4e : le dé du tuteur à la porte, le prix au Tes
       .toEqual([[{ kind: 'valeurLieeDe', worldOwner: true, spec: { n: 2, sides: 10 } }], null, 5000, 2]);
   });
 
-  it('(b) le dé posé à 7, le Test s’ouvre au prix de 84 sous', () => {
+  it('(b) le dé posé à 7, le Test s’ouvre, 84 sous payés au tuteur', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 7 });
-    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(84);
+    expect([activiteOuverte(banc.getState())?.talentId, bourse(banc)]).toEqual([TALENT, 5000 - 84]);
   });
 
   it('(c) Test raté : le tuteur est payé quand même, la tentative comptée', () => {
@@ -153,7 +156,7 @@ describe('T7 — la période ajuste le prix du tuteur, au tirage comme au refus 
   it('−20 % : une tranche posée à 10 coûte 96 sous', () => {
     const banc = ouvrir('4e', 5000, { modificateurs: rabais });
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT, tuteur: 10 });
-    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(96);
+    expect([activiteOuverte(banc.getState())?.talentId, bourse(banc)]).toEqual([TALENT, 5000 - 96]);
   });
 
   it('une bourse de 20 sous passe le refus avant le tirage (au plus bas, 19 sous)', () => {
@@ -164,11 +167,11 @@ describe('T7 — la période ajuste le prix du tuteur, au tirage comme au refus 
 });
 
 describe('T8 — sauvegardée pendant que le dé du tuteur attend, la partie reprend l’Activité', () => {
-  it('chargée puis posée à 7 : le Test s’ouvre au prix tiré', () => {
+  it('chargée puis posée à 7 : le Test s’ouvre, le prix tiré payé', () => {
     const banc = ouvrir('4e', 5000);
     pratiquer(banc.getState, HEROS, APPRENDRE_4E, { talentId: TALENT });
     banc.setState(chargerLaSave(JSON.parse(JSON.stringify(snapshotSave(banc.getState(), 'x')))).etat);
     poser(banc, 7);
-    expect(activiteOuverte(banc.getState())?.prixDuChoix).toBe(84);
+    expect([activiteOuverte(banc.getState())?.talentId, bourse(banc)]).toEqual([TALENT, 5000 - 84]);
   });
 });

@@ -81,6 +81,8 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 | Fonderie | Collège Doré, Altdorf | cinq étages, forges et laboratoires ; hautes cheminées ; eau du Reik pour refroidir les fourneaux et mouvoir les roues hydrauliques |
 | Université | Altdorf | complexe fortifié à cinq portes : amphithéâtres, dortoirs, bureaux |
 | Théâtre | Temple du drame, Altdorf | haute et large bâtisse de briques rouges ; accueille les compagnies en tournée |
+| Opéra | Staatsoper, Nuln | façade incurvée ; hall, guichets et auditorium au rez-de-chaussée ; deux couloirs latéraux vers les coulisses ; tribune et loges à l'étage |
+| Temple de village | Sigmar, Wallen | forme de marteau ; murs hauts et épais, premier point de repli en cas d'attaque ; clocher branlant sur un temple en pierre |
 | Marché | grande place d'Altdorf | étals chaque jour : poisson au sud, fruits et légumes au centre, bric-à-brac au nord |
 | Scierie | Hohenfahrt | entourée d'une palissade de planches de 1,80 m ; le village vit du bois et de l'ardoise |
 | Brasserie | Pendersen, Altdorf | deux étages, porte à charrettes ; bockbière bon marché, imprimerie cachée au sous-sol |
@@ -102,6 +104,10 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 
 > « La haute et large bâtisse de briques rouges a pour enseigne deux grands masques suspendus côte à côte » — `ACE 62 l.91`
 
+> « Un couloir dans les coulisses mène de la porte de la scène à une coursive adjacente qui s'étend sur toute la longueur du mur arrière du bâtiment » — `NADJ 28 l.15`
+
+> « Ses murs sont hauts et épais, faisant du bâtiment un sanctuaire tant spirituel que physique, et le premier point de repli en cas d'attaque sur le village. » — `BDR 09 l.15`
+
 > « Chaque jour, la plus grande place du marché d'Altdorf se remplit d'étals surmontés d'auvents aux couleurs vives. » — `ACE 63 l.13`
 
 > « Les bâtiments importants le long de la rue principale comprennent une scierie entourée d'une palissade de planches mesurant 1,80 m » — `LRC 080 l.21`
@@ -110,6 +116,8 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 - `ACE 55 l.93-95` — la fonderie du Collège Doré
 - `ACE 56 l.9-11` — l'université d'Altdorf
 - `ACE 62 l.89-91` — le théâtre du Temple du drame
+- `NADJ 28 l.5-21` — le Staatsoper de Nuln, façade, rez-de-chaussée et étage
+- `BDR 09 l.11-15` — le temple de Sigmar de Wallen
 - `ACE 63 l.9-13` — Fischemarkt et le marché d'Altdorf
 - `LRC 080 l.21` — la scierie de Hohenfahrt
 - `ACE 53 l.9-13` — la brasserie de Pendersen

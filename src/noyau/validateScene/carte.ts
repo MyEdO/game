@@ -96,10 +96,20 @@ function validerLEnceinteBatie(p: ProjetValide, carte: WorldMap, signaler: Signa
   if (carte.enceinteBatie && !p.sceneIds.has(carte.enceinteBatie.id)) signaler('carte', `Carte → scène des enceintes bâties inexistante « ${carte.enceinteBatie.id} »`);
 }
 
+/** Les hommes en armes qu'un lieu porte dès l'ouverture servent son tenant d'auteur ; en cours de partie, `EtatDeJeu.tenants` dit le sien. MyEdO/game#7672 */
+function validerLesHommesDArmes({ id, label, tenant, guet, effectif: { guet: _, ...duTenant } = {} }: MapPlace, signaler: Signaler): void {
+  if (tenant === undefined && (Object.keys(duTenant).length > 0 || (guet && guet.faction === undefined)))
+    signaler(id, `Lieu « ${label} » → des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.`);
+}
+
 function validerLeLieu(p: ProjetValide, carte: WorldMap, lieu: MapPlace, signaler: Signaler): void {
   if (!p.sceneIds.has(lieu.scene.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène inexistante « ${lieu.scene.id} »`);
   if (lieu.assaut && !p.sceneIds.has(lieu.assaut.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène d’assaut inexistante « ${lieu.assaut.id} »`);
+  const { scenesSelonSesHabitants: selon } = lieu;
+  if (selon && lieu.scene.id !== selon.peuple.id && lieu.scene.id !== selon.desert.id) signaler(lieu.id, `Lieu « ${lieu.label} » → sa scène « ${lieu.scene.id} » n’est ni celle du lieu peuplé, ni celle du lieu désert`);
+  for (const { id } of selon ? [selon.peuple, selon.desert] : []) if (!p.sceneIds.has(id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène inexistante « ${id} »`);
   for (const svc of lieu.services ?? []) validerLEtablissement(p, carte, lieu, svc, signaler);
+  validerLesHommesDArmes(lieu, signaler);
   validerLeRepos(p, lieu);
   validerLesServices(p, lieu, signaler);
 }

@@ -37,7 +37,7 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 const PROFONDEUR = 4;
 
 /** Le déploiement est-il ouvert : la pause du premier Round d'une bataille à scénario, avant tout Tir rapide (`payerLeTirRapide`). PUR. LDB 11 l.103 ; CRB 021 l.254 */
-const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
+const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.preemptAiming && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
 
 /** `c` se place-t-il lui-même : debout sur le plateau, ni en selle, ni monté, ni à son poste sur une pièce ou un véhicule. */
 const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
@@ -81,7 +81,7 @@ function poserEn(get: Get, set: SetFn, id: string, vers: Pt): void {
   set({ battle: { ...battle, combatants: battle.combatants.map((x) => {
     if (x.id !== id) return x;
     const place = { ...x };
-    placeCombatant(place, s.scene, vers, catalogueDu(s));
+    placeCombatant(place, s.scene, vers, catalogueDu(s), battle);
     return place;
   }) } });
 }

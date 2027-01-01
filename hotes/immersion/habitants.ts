@@ -5,18 +5,18 @@ import {
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces, lireLesHorairesDeVille,
-  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
+  carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces,
+  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete,
   type Palette, type Portee,
 } from '../../src/noyau/index';
 import { hash32 } from '../../src/lib/hash';
 import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { dialogue } from '../kit/dialogues';
-import { esc } from '../kit/kit';
-import { ligneDeScene, outilDeScene } from '../kit/piecesDeScene';
+import { outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
-import { lireLeReleve } from './releve';
+import { entendreLesAppels } from './appels';
+import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille, type Moment } from './evenements';
+import { lireAuReleve, lireLeReleve } from './releve';
 
 type Point = { x: number; z: number };
 type Pose = Point & { lacet?: number };
@@ -36,6 +36,8 @@ export interface Habitant extends CoiffureEtPieces {
   service?: string;
   emploi?: EmploiEnArmes;
   repliques: string[];
+  /** Ce qu'il crie à qui passe. */
+  appel?: string;
 }
 export interface Modele {
   id: string;
@@ -46,9 +48,11 @@ export interface Modele {
   hauteur: number;
   distanceParCycle: number;
 }
-export type ServiceDeVisite = (lieu: string, service: string) =>
-  | { refus: string }
-  | { offres: { id: string; libelle: string; refus: string | null; prendre: () => void }[] };
+/** Ce que le visiteur écoute : l'habitant `avec` qui lui parle, ou un récit que nul ne dit. */
+export interface Parole { avec?: string }
+
+/** Un habitant de la ville montée : ses heures, et où il se tient, `null` hors d'elles. */
+export interface Presence { fiche: Habitant; horaires: readonly Moment[]; ici: Point | null }
 
 /** Le `rang`-ième habitant en armes d'un poste y est-il encore (`tientSonPoste`). MyEdO/game#7672 */
 export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
@@ -73,14 +77,22 @@ interface Options {
   altitude: (x: number, z: number) => number;
   /** Les murs cachent à `regard` ce qui se tient autour de `point`. */
   cachent: (point: Vector3, regard: Frustum) => boolean;
-  suspendre: (pause: boolean) => void;
-  service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
+  /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
+  aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;
+  /** Ce que l'on peut faire à cette adresse sans y trouver personne : vrai s'il y a quoi que ce soit. */
+  sOffre?: (adresse: AdresseDeVille) => boolean;
 }
 
+/** À quelle distance (m) de son arrivée une adresse que nul ne tient s'aborde. */
+const DEVANT_L_ADRESSE_M = 4;
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
 /** L'écart (m) au-delà duquel la cote d'un poste n'est pas celle du sol où l'on marche : les planches d'un échafaudage. */
 const ECART_DU_PLANCHER_M = 0.6;
+/** L'allure (m/s) d'un habitant qui marche. */
+const VITESSE_M_S = 1.28;
+/** L'écart (m) d'une file, d'un marcheur au suivant, et celui au-delà duquel il cherche son chemin pour la rejoindre. */
+const ECART_DE_LA_FILE_M = 1.2, RATTRAPAGE_M = 2;
 const RECHERCHE_PAR_IMAGE_MS = 2;
 /** Un point, la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue, et l'assise si l'on s'y assied. */
 type Lieu = Point & { solM?: number; assise?: Assise };
@@ -108,12 +120,12 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
     }
     return undefined;
   }
-  return (i: number, horaires: readonly HoraireDeVille[]) => {
+  return (i: number, horaires: readonly Moment[]) => {
     for (const { tournee } of horaires) for (const pose of tournee) {
       if (pose.poste) reserves.push(pose);
     }
     const parcours = new Map<string, Point & { cap: number }>();
-    return ({ tournee }: HoraireDeVille, disponible: (p: Lieu) => boolean) => {
+    return ({ tournee }: Moment, disponible: (p: Lieu) => boolean) => {
       const etapes: (Lieu & { cap: number })[] = [];
       const fixe = tournee.length === 1;
       for (const [j, pose] of tournee.entries()) {
@@ -135,6 +147,42 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
       }
       return etapes;
     };
+  };
+}
+
+/** L'écart (m) de deux pas retenus. */
+const PAS_M = 0.2;
+
+/** Les pas de qui mène une file, du plus ancien au dernier ; vides tant qu'il n'en a pas fait. */
+function suivreLaTrace({ libre, passe }: Pick<Options, 'libre' | 'passe'>) {
+  let pas: Point[] = [];
+  return {
+    /** Il se tient en `ici` ; `longueurM` : ce que la file couvre derrière lui, d'abord rangée en ligne droite où la rue le permet. */
+    noter(ici: Point & { cap: number }, longueurM: number) {
+      const dernier = pas[pas.length - 1];
+      if (!dernier) {
+        for (let k = 0; k < 16 && !pas.length; k++) {
+          const a = ici.cap + Math.PI + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 8;
+          const queue = { x: ici.x + Math.sin(a) * longueurM, z: ici.z + Math.cos(a) * longueurM };
+          if (libre(queue.x, queue.z) && passe(queue, ici)) pas = [queue];
+        }
+      }
+      if (dernier && distance(dernier, ici) < PAS_M) return;
+      pas.push({ x: ici.x, z: ici.z });
+      if (pas.length > 2 + 2 * longueurM / PAS_M) pas.shift();
+    },
+    /** Le point de ses pas à `d` mètres derrière `ici`. */
+    derriere(ici: Point, d: number): Point | undefined {
+      let avant = ici, reste = d;
+      for (let i = pas.length - 1; i >= 0; i--) {
+        const l = distance(avant, pas[i]);
+        if (l >= reste) return { x: avant.x + (pas[i].x - avant.x) * reste / (l || 1), z: avant.z + (pas[i].z - avant.z) * reste / (l || 1) };
+        reste -= l;
+        avant = pas[i];
+      }
+      return undefined;
+    },
+    oublier() { pas = []; },
   };
 }
 
@@ -543,6 +591,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
   signal.throwIfAborted();
   const adresses = new Map(options.adresses.map((a) => [a.id, a]));
+  const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], adresses);
+  signal.throwIfAborted();
   const modeles = modelesDesHabitants(population, catalogue, options.cat);
   const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
@@ -560,22 +610,26 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   };
   const voisins = population.map((fiche, i) => {
     const { modele, portees } = verifierHabitant(fiche, modeles, cat);
-    const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
+    const horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, adresses, evenements));
     return {
       fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
-      horaire: undefined as HoraireDeVille | undefined,
+      horaire: undefined as Moment | undefined,
       adresse: undefined as AdresseDeVille | undefined,
       etapes: [] as (Lieu & { cap: number })[],
       place: false, orientation: 0, recherche: undefined as ReturnType<Options['chemin']> | undefined,
       position: { x: 0, z: 0, cap: 0 } as Lieu & { cap: number }, arret: -1, but: 0, reprise: 0,
-      chemin: [] as Point[], attente: i % 7, charge: false, bloque: 0,
+      chemin: [] as Point[], trace: suivreLaTrace(options), attente: i % 7, charge: false, bloque: 0,
       acteur: undefined as ReturnType<typeof incarner> | undefined,
     };
   });
   type Voisin = typeof voisins[number];
   function occupeParUnAutre(v: Voisin, p: Point) {
-    return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74);
+    return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74
+      && !(v.horaire?.enFile && autre.horaire?.enFile && autre.horaire.evenement === v.horaire.evenement));
   }
+  /** Ceux qui vont la même tournée que `v` en ce moment, dans l'ordre du relevé : le premier mène. */
+  const file = (v: Voisin): Voisin[] => !v.horaire?.enFile ? [v]
+    : voisins.filter((autre) => autre.horaire?.enFile && autre.horaire.evenement === v.horaire!.evenement);
   function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
     return (p.solM !== undefined || p.assise !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
   }
@@ -627,88 +681,44 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     });
   }
 
-  const invitation = document.createElement('div'), fenetre = document.createElement('div');
+  const invitation = document.createElement('div');
   Object.assign(invitation.style, { position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', zIndex: '2', whiteSpace: 'nowrap' });
   invitation.className = 'en-scene gs-commandes';
-  racine.append(invitation, fenetre);
-  let proche: Voisin | undefined, interlocuteur: Voisin | undefined;
-  let service: ReturnType<ServiceDeVisite> | undefined;
-  let page = 0;
-  function proposer(v?: Voisin) {
-    if (proche === v) return;
+  racine.append(invitation);
+  const tenues = new Set(population.map((h) => h.service));
+  const sansTenancier = options.sOffre ? options.adresses.filter((a) => a.service !== undefined && !tenues.has(a.service)) : [];
+  let proche: Voisin | undefined, devant: AdresseDeVille | undefined, interlocuteur: Voisin | undefined, enParole = false;
+  /** L'adresse que nul ne tient et devant laquelle se tient le visiteur, la plus proche de `oeil`. */
+  const adresseDevant = (oeil: Point) => sansTenancier.filter(({ arrivee: a }) => distance(a, oeil) < DEVANT_L_ADRESSE_M && Math.abs(camera.position.y - sol(a.x, a.z) - 1.55) < 1.3)
+    .sort((a, b) => distance(a.arrivee, oeil) - distance(b.arrivee, oeil))[0];
+  /** Propose de parler à `v`, sinon de s'arrêter à l'adresse `a` si elle s'offre. */
+  function proposer(v?: Voisin, a?: AdresseDeVille) {
+    if (proche === v && devant === a) return;
+    const offerte = !v && !!a && options.sOffre!(a);
     proche = v;
-    invitation.innerHTML = v ? outilDeScene({ nom: 'Parler à ' + v.fiche.nom, touche: 'T', attrs: 'data-parler' }) : '';
+    devant = a;
+    invitation.innerHTML = v ? outilDeScene({ nom: 'Parler à ' + v.fiche.nom, touche: 'T', attrs: 'data-parler' }) : offerte ? outilDeScene({ nom: a.nom, touche: 'T', attrs: 'data-approcher' }) : '';
   }
-  function fermer() {
-    if (!interlocuteur) return;
-    interlocuteur = undefined;
-    service = undefined;
-    fenetre.replaceChildren();
-    options.suspendre(false);
-    racine.querySelector('canvas')?.focus({ preventScroll: true });
-  }
-  function afficher(v: Voisin) {
-    const { fiche } = v;
-    const suite = page + 1 < fiche.repliques.length;
-    const choix = !service ? '' : 'refus' in service ? '<p>' + esc(service.refus) + '</p>'
-      : service.offres.map(({ id, libelle, refus }) => ligneDeScene({ nom: libelle, attrs: `data-offre="${esc(id)}"`, fermee: refus })).join('');
-    fenetre.innerHTML = dialogue({
-      titre: fiche.nom, fermer: 'data-quitter',
-      corps: '<p><em>' + esc(fiche.metier) + '</em></p><p>' + esc(fiche.repliques[page]) + '</p>' + choix,
-      pied: (suite ? outilDeScene({ nom: 'Suite', attrs: 'data-suite' }) : '') + outilDeScene({ nom: 'Quitter', attrs: 'data-quitter' }),
-    });
-    fenetre.querySelector<HTMLButtonElement>('.pied button')?.focus({ preventScroll: true });
+  /** Garde devant le visiteur l'habitant à qui il parle, et n'en propose pas d'autre. */
+  function tenir(parole: Parole | null) {
+    enParole = !!parole;
+    interlocuteur = parole?.avec === undefined ? undefined : voisins.find((v) => v.fiche.id === parole.avec);
+    if (enParole) proposer();
   }
   function parler() {
-    if (interactionsSuspendues || !proche || interlocuteur || !invitation.getClientRects().length) return;
-    const v = proche;
-    const { adresse } = v;
-    service = adresse?.lieu && adresse.service ? options.service?.(adresse.lieu, adresse.service) : undefined;
-    interlocuteur = v;
-    page = 0;
-    proposer();
+    if (interactionsSuspendues || enParole || !invitation.firstElementChild || !invitation.getClientRects().length) return;
     if (document.pointerLockElement) document.exitPointerLock();
-    options.suspendre(true);
-    afficher(v);
+    options.aborder(proche && { ...proche.fiche, repliques: proche.horaire?.repliques ?? proche.fiche.repliques }, proche ? proche.adresse : devant);
   }
   invitation.onclick = parler;
-  fenetre.onclick = (event) => {
-    const v = interlocuteur;
-    if (!v || !(event.target instanceof Element)) return;
-    const bouton = event.target.closest('button');
-    if (bouton?.hasAttribute('data-suite')) {
-      page++;
-      afficher(v);
-    } else if (bouton?.hasAttribute('data-offre') && service && 'offres' in service) {
-      const offre = service.offres.find((o) => o.id === bouton.dataset.offre);
-      if (!offre || offre.refus !== null) return;
-      fermer();
-      offre.prendre();
-    } else if (bouton?.hasAttribute('data-quitter') || event.target.classList.contains('voile-du-dialogue')) fermer();
-  };
-  for (const zone of [invitation, fenetre]) {
-    zone.onpointerdown = zone.onpointerup = (e) => e.stopPropagation();
-  }
+  invitation.onpointerdown = invitation.onpointerup = (e) => e.stopPropagation();
   window.addEventListener('keydown', (event) => {
     if (interactionsSuspendues || !racine.isConnected || !racine.getClientRects().length) return;
-    if (interlocuteur) {
-      event.stopImmediatePropagation();
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        fermer();
-      }
-      if (event.key === 'Tab') {
-        const boutons = [...fenetre.querySelectorAll<HTMLButtonElement>('button:enabled')];
-        const rang = boutons.findIndex((b) => b === document.activeElement);
-        event.preventDefault();
-        boutons[(rang + (event.shiftKey ? -1 : 1) + boutons.length) % boutons.length]?.focus();
-      }
-    } else if (event.code === 'KeyT' && proche && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey
-        && !(event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]'))) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      parler();
-    }
+    if (event.code !== 'KeyT' || !invitation.firstElementChild || event.repeat || event.ctrlKey || event.metaKey || event.altKey
+        || (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    parler();
   }, { capture: true, signal: vie.signal });
 
   let curseur = 0;
@@ -731,6 +741,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function actualiserLesHoraires(minute: number, dt: number, oeil: Point, portee: number) {
     let prochain: Voisin | undefined, prioritaire = false;
     for (const v of voisins) {
+      if (v === interlocuteur) continue;
       const { emploi } = v.fiche;
       const horaire = emploi && options.auPoste?.(emploi, v.rang) === false ? undefined : horaireDeVilleActif(v.horaires, minute);
       if (v.horaire !== horaire) {
@@ -741,6 +752,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         v.etapes = [];
         v.chemin = [];
         v.bloque = v.reprise = 0;
+        v.trace.oublier();
         if (!horaire) v.place = false;
       }
       if (!horaire || v.etapes.length) continue;
@@ -753,7 +765,12 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       }
     }
     if (!prochain?.horaire) return;
-    const v = prochain, horaire = prochain.horaire;
+    const v = prochain, horaire = prochain.horaire, [chef] = file(v);
+    if (chef !== v) {
+      v.etapes = chef.etapes;
+      v.reprise = v.etapes.length ? 0 : 1;
+      return;
+    }
     const etapes = v.arrets(horaire, (p) => posteLibre(v, p, oeil));
     if (!etapes || (!v.place && occupeParUnAutre(v, etapes[v.i % etapes.length]))) {
       v.reprise = 5;
@@ -768,17 +785,44 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       if (v.arret >= 0) rejoindreEtape(v, v.arret);
     }
   }
-  const buste = new Vector3();
+  /** Met `v` dans les pas de qui mène sa file : à sa place dès qu'il y en a une, sinon en marche vers elle ; rend ce qu'il avance. */
+  function suivreLaFile(v: Voisin, chef: Voisin, rang: number, dt: number, oeil: Point): number {
+    const but = chef.place ? chef.trace.derriere(chef.position, rang * ECART_DE_LA_FILE_M) : undefined, { position } = v;
+    if (!but) return 0;
+    if (!v.place) {
+      if (!posteLibre(v, but, oeil)) return 0;
+      Object.assign(position, but, { cap: Math.atan2(chef.position.x - but.x, chef.position.z - but.z), assise: undefined, solM: undefined });
+      v.place = true;
+      v.orientation = position.cap;
+      return 0;
+    }
+    const d = distance(position, but);
+    if (d > RATTRAPAGE_M || (d && !passe(position, but))) {
+      if (!v.recherche && !v.chemin.length && !v.attente) v.recherche = options.chemin(position, but);
+      return 0;
+    }
+    v.recherche = undefined;
+    v.chemin = [];
+    const montant = Math.min(d, dt * 1.6 * VITESSE_M_S);
+    const suivant = { x: position.x + (but.x - position.x) * montant / (d || 1), z: position.z + (but.z - position.z) * montant / (d || 1) };
+    if (montant < 0.002 || distance(oeil, suivant) < Math.min(distance(oeil, position), ECART_PIETONS_M)) return 0;
+    Object.assign(position, suivant, { cap: Math.atan2(but.x - position.x, but.z - position.z) });
+    return montant;
+  }
+  const buste = new Vector3(), rue = entendreLesAppels(racine, camera);
   function avancer(delta: number) {
-    if (vie.signal.aborted || interlocuteur) return false;
+    if (vie.signal.aborted) return false;
     const dt = Math.min(0.1, delta);
     const oeil = { x: camera.position.x + origine.x, z: camera.position.z + origine.z };
     const portee = Math.min(300, Math.max(75, 6 * camera.position.y));
     actualiserLesHoraires(options.minute(), dt, oeil, portee);
     let candidat: Voisin | undefined, rayon = 3.5, modifier = false;
+    const crieurs: Parameters<typeof rue.avancer>[1][number][] = [];
     if (!interactionsSuspendues) camera.updateMatrixWorld();
     for (const v of voisins) {
       const { fiche, position, etapes } = v;
+      const [chef, ...suite] = v.horaire && etapes.length ? file(v) : [v], enSuite = chef !== v;
+      let pas = enSuite && v !== interlocuteur ? suivreLaFile(v, chef, 1 + suite.indexOf(v), dt, oeil) : 0;
       if (!v.place || !v.horaire) {
         if (v.acteur?.corps.visible) {
           v.acteur.corps.visible = false;
@@ -787,19 +831,19 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         continue;
       }
       v.attente = Math.max(0, v.attente - dt);
-      if (etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
+      const enParole = v === interlocuteur;
+      if (!enParole && !enSuite && etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
         v.but = (v.arret + 1) % etapes.length;
         v.recherche = options.chemin(position, etapes[v.but]);
       }
       const d = distance(position, oeil);
       const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - solSous(position) - 1.55) < 1.3;
-      let pas = 0;
-      const cible = v.chemin[0];
+      const cible = enParole ? undefined : v.chemin[0];
       if (cible) {
         const dx = cible.x - position.x, dz = cible.z - position.z;
         const longueur = Math.hypot(dx, dz);
         position.cap = Math.atan2(dx, dz);
-        const montant = Math.min(longueur, dt * 1.28 * Math.max(0, Math.cos(position.cap - v.orientation)));
+        const montant = Math.min(longueur, dt * VITESSE_M_S * Math.max(0, Math.cos(position.cap - v.orientation)));
         const suivant = { x: position.x + dx * montant / (longueur || 1), z: position.z + dz * montant / (longueur || 1) };
         const occupe = (p: Point) => (aPortee && distance(oeil, p) < Math.min(d, ECART_PIETONS_M)) ||
           occupeParUnAutre(v, p);
@@ -826,14 +870,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
           Object.assign(position, suivant);
           if (longueur - montant < 0.001) {
             v.chemin.shift();
-            if (!v.chemin.length) {
+            if (!v.chemin.length && !enSuite) {
               rejoindreEtape(v, v.but);
               v.attente = 8;
             }
           }
         }
       }
-      const cap = aPortee && etapes.length && !cible && !v.horaire.tournee[v.arret]?.poste
+      if (suite.length && !enSuite) v.trace.noter(position, suite.length * ECART_DE_LA_FILE_M);
+      const cap = aPortee && etapes.length && !cible && !pas && !v.horaire.tournee[v.arret]?.poste
         ? Math.atan2(oeil.x - position.x, oeil.z - position.z) : position.cap;
       const angle = cap - v.orientation;
       v.orientation += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 8));
@@ -864,25 +909,24 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
           rayon = actuel;
         }
       }
+      if (fiche.appel && !interactionsSuspendues) crieurs.push({ id: fiche.id, appel: fiche.appel, tete: corps.position.clone().setY(corps.position.y + (fiche.hauteur ?? v.modele.hauteur) + 0.2), distance: actuel });
       v.acteur.jouer(dt, pas, position.assise);
     }
     avancerUneRecherche();
-    proposer(candidat);
+    rue.avancer(dt, crieurs);
+    if (!enParole) proposer(candidat, interactionsSuspendues || candidat ? undefined : adresseDevant(oeil));
     return modifier;
   }
   function suspendre(suspendu: boolean) {
     interactionsSuspendues = suspendu;
-    if (interactionsSuspendues) {
-      proposer();
-      fermer();
-    }
+    if (interactionsSuspendues) proposer();
   }
   function demonter() {
     if (vie.signal.aborted) return;
     vie.abort();
     signal.removeEventListener('abort', demonter);
     invitation.remove();
-    fenetre.remove();
+    rue.demonter();
     scene.removeFromParent();
     for (const v of voisins) {
       v.acteur?.demonter();
@@ -904,5 +948,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     return true;
   }
-  return { avancer, suspendre, demonter, occupe, passageLibre };
+  const presences = (): Presence[] => voisins.map(({ fiche, horaires, horaire, place, position: { x, z } }) => ({ fiche, horaires, ici: horaire && place ? { x, z } : null }));
+  const aLHeure = () => [...evenements.values()].map((e) => ({ ...e, enCours: seTient(e, options.minute()) }));
+  return { avancer, suspendre, tenir, demonter, occupe, passageLibre, presences, evenements: aLHeure };
 }

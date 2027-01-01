@@ -1,6 +1,6 @@
 /** Les coups que l'IA propose, par famille. */
 import { Combatant, Weapon } from '../../../engine/types';
-import { Pt, tileFromKey } from '../path';
+import { aLaNage, Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
 import { harmOfOps, opValue, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
@@ -226,7 +226,8 @@ export function proposerLesDeuxArmes(ia: Choix): void {
  *  GARDE « un coup jouable prime » (plan §6) : elle ne fait FEU sur RIEN ce tour. Son utilité est une échelle de POSITION
  *  (couvert/danger), incommensurable avec l'échelle Blessures d'une attaque ; le seul biais `TIER` ne suffit pas (il ne
  *  départage qu'à utilité ÉGALE). Elle attend donc qu'aucune attaque jouable d'utilité > 0 n'existe : un Carreau à 29 %
- *  vaut mieux qu'un repli pour un cran de couvert. Son Action prise, plus rien ne l'attend : il se replace, arme vide comprise. */
+ *  vaut mieux qu'un repli pour un cran de couvert. Son Action prise, plus rien ne l'attend : il se replace, arme vide comprise.
+ *  Nul ne se jette à l'eau pour une meilleure place : hors de combat, il s'y noierait. CRB 032 l.47 */
 export function proposerLaReposition(ia: Choix): void {
   const { refEnemy, input: { sansAction } } = ia;
   const hasPlayableAttack = !sansAction && ia.candidates.some(
@@ -238,6 +239,7 @@ export function proposerLaReposition(ia: Choix): void {
   for (const k of ia.reach.keys()) {
     if (k === ia.hereKey) continue;
     const to = tileFromKey(k);
+    if (aLaNage(ia.scene, to, ia.envDeMarche, ia.cat)) continue;
     const gain = positionValue(ia, to, refEnemy) - posHere;
     if (gain > 0) ia.candidates.push({ action: { kind: 'deplacement', to, thenTargetId: refEnemy.id }, kind: 'deplacement', utility: gain, targetId: refEnemy.id, coord: to });
   }

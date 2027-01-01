@@ -40,6 +40,7 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   E.size = 'enorme'; poserLElan(E, 3); E.pendingFreeAttacks = fileEpuisee ? [] : undefined;
   E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 };
   heros.wounds = blessuresDeBase(200, 200, heros);
+  heros.characteristics.agilite = 1; // il pare, l'Avantage de la créature paie sa file
   E.engagedWith = [heros.id]; heros.engagedWith = [E.id];
   const agi = tourDe === 'creature';
   banc.setState({ battle: { ...b, turn: b.order.indexOf(agi ? E.id : heros.id), acted: agi } });

@@ -59,8 +59,8 @@
           "sec": "l-al-zahr",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
-          "sum": "9674e888dda7d875"
+          "b1": 2,
+          "sum": "9076d6338e80b3be"
         }
       ]
     },
@@ -187,9 +187,6 @@
     "id": "bete-tailleurs",
     "type": "tavernGames",
     "label": "La Bête parmi les Tailleurs",
-    "skill": {
-      "id": "projectiles"
-    },
     "characteristic": "capacite-de-tir",
     "mode": "oppose",
     "drBonus": "capacite-de-tir",
@@ -257,8 +254,8 @@
           "sec": "la-bete-parmi-les-tailleurs",
           "secOcc": 1,
           "b0": 2,
-          "b1": 2,
-          "sum": "7885d71660bc3741"
+          "b1": 3,
+          "sum": "75547e2a92ece031"
         }
       ]
     },
@@ -311,7 +308,6 @@
     "skill": {
       "id": "pari"
     },
-    "characteristic": "initiative",
     "mode": "oppose",
     "difficulty": "accessible",
     "combined": {
@@ -399,8 +395,8 @@
           "sec": "les-flechettes",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
-          "sum": "bdd1a9631b869d16"
+          "b1": 2,
+          "sum": "9badf4d42b64a94f"
         }
       ]
     },
@@ -647,8 +643,8 @@
           "sec": "l-arene",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
-          "sum": "2c6a31d8fa1d67f1"
+          "b1": 3,
+          "sum": "8c283111942d59fc"
         }
       ]
     },
@@ -717,8 +713,8 @@
           "sec": "l-imperatrice-ecarlate",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
-          "sum": "c5cee7a0431da59f"
+          "b1": 2,
+          "sum": "90c57ef73daa5f0c"
         }
       ]
     },
@@ -772,5 +768,193 @@
       "page": 95
     },
     "esprit": true
+  },
+  {
+    "id": "course-a-pied",
+    "type": "tavernGames",
+    "label": "La course à pied",
+    "skill": {
+      "id": "athletisme"
+    },
+    "difficulty": "accessible",
+    "mode": "etendu",
+    "drCible": 15,
+    "drBonus": "mouvement",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "retournement-d-ancre",
+    "type": "tavernGames",
+    "label": "Le retournement d’ancre",
+    "characteristic": "force",
+    "difficulty": "presqueImpossible",
+    "mode": "etendu",
+    "drCible": 3,
+    "scoreUnit": "tours d’ancre",
+    "scoreUnitSingular": "tour d’ancre",
+    "table": [
+      {
+        "min": 0,
+        "max": null,
+        "points": 1,
+        "label": "L’ancre se retourne"
+      }
+    ],
+    "roundOps": {
+      "echec": {
+        "dr": -4,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      "effondrement": {
+        "etat": "extenue",
+        "charBonus": "endurance"
+      }
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "poteau-graisse",
+    "type": "tavernGames",
+    "label": "Le poteau graissé",
+    "skill": {
+      "id": "escalade"
+    },
+    "difficulty": "presqueImpossible",
+    "mode": "etendu",
+    "drCible": 8,
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "lancer-de-marteau",
+    "type": "tavernGames",
+    "label": "Le lancer de marteau",
+    "skill": {
+      "id": "projectiles",
+      "spec": "lancer"
+    },
+    "difficulty": "accessible",
+    "mode": "oppose",
+    "drBonus": "force",
+    "tieBreak": "nul",
+    "campScore": "max",
+    "roundShape": "volley",
+    "volley": {
+      "throws": 3,
+      "gain": "dr",
+      "manches": 1
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "tir-a-la-corde",
+    "type": "tavernGames",
+    "label": "Le tir à la corde",
+    "characteristic": "force",
+    "difficulty": "facile",
+    "mode": "oppose",
+    "drBonus": "force",
+    "team": {
+      "size": 4
+    },
+    "campScore": "sum",
+    "phases": {
+      "count": 1,
+      "rounds": 1
+    },
+    "roundShape": "team",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
   }
 ]

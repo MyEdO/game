@@ -68,7 +68,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const { cat, sortie, preEffects } = a;
   for (const [rang, o] of a.ops.entries()) {
     if (o.op !== 'giveTrapping') a.lot = [];
-    if (opSansObjet(target, o, ctx) || !aSonJoueur(o)) continue;
+    if (opSansObjet(target, o, { ...ctx, objet: a.uidsEnJeu() }) || !aSonJoueur(o)) continue;
     if (jouerLOp(o.op, o, a, rang) === 'finDuLot') break;
   }
   if (preEffects) attribuerLesEffetsPoses(target, preEffects, ctx);

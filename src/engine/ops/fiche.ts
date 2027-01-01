@@ -36,7 +36,7 @@ export const OPS_DE_LA_FICHE = {
   charMod: (o, { target, ctx, cat, sujets, source, appliquer, absorber, blessuresAuTotal }) => {
     const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const pertes: Applique = [];
-    const { min, max, ...charge } = sansDuree(o);
+    const { min, max, plus = 0, ...charge } = sansDuree(o);
     const effet: ActiveEffect = {
       label: nomDeSource(ctx), characteristic: o.characteristic, bonus: 0, duration: dur,
       ...(blessuresAuTotal ? { blessuresAuTotal } : {}),
@@ -45,7 +45,7 @@ export const OPS_DE_LA_FICHE = {
       ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
       ...(source ? { source } : {}),
     };
-    const mod = modEntreBornes(formuleDuCtx(o.mod, sujets, ctx), { min, max }, caracHorsDuPool(target, o.characteristic, effectPool(effet, cat), cat));
+    const mod = modEntreBornes(formuleDuCtx(o.mod, sujets, ctx) + formuleDuCtx(plus, sujets, ctx), { min, max }, caracHorsDuPool(target, o.characteristic, effectPool(effet, cat), cat));
     applyActiveEffect(target, { ...effet, bonus: mod }, pertes, cat, o.sansCumul);
     appliquer({ ...charge, mod }, dur);
     absorber(pertes);
@@ -242,13 +242,13 @@ export const OPS_DE_LA_FICHE = {
     });
     appliquer(pose, duree);
   },
-  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.77/85) :
+  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.81/85) :
   // porté par `ActiveEffect.drBonus`, lu par `skillDRBonusLines`/`charDRBonusOf`.
   skillDRBonus: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const bonus = formuleDuCtx(o.bonus, sujets, ctx);
     target.activeEffects = target.activeEffects ?? [];
-    // MDG 50 l.35
+    // MDG 50 l.37-39
     if ('crewTestType' in o && o.crewTestType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
     else target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0, duration: duree,
@@ -299,7 +299,7 @@ export const OPS_DE_LA_FICHE = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
     appliquer(o, duree);
   },
-  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.73).
+  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.77).
   crewTestMod: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];

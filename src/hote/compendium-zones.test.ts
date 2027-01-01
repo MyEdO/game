@@ -28,7 +28,7 @@ const CAT = catalogueDeTest({
   'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
   'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' }, donne: 'drParNiveau' }] } }],
   [fichierDesCompetences]: [
-    competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
+    competence('calibrage', 'Calibrage', 'livre-de-test'), { ...competence('arrimage', 'Arrimage', 'livre-de-test'), maison: 'Note de mainteneur.' },
     competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),
   ],
 });
@@ -64,6 +64,12 @@ describe('les zones du Compendium', () => {
     expect(tete.elements.find((x) => x.id === 'genre')).toMatchObject({ type: 'ligne', texte: 'Caractéristique' });
     expect(fiche.filter((e) => e.id.startsWith('section/')).flatMap(boutons)).toEqual([]);
     expect(boutons(fiche.find((e) => e.id === 'renvoi/skills')).map((b) => [b.libelle, b.detail])).toEqual([['Arrimage', null], ['Calibrage', null], ['Marchandage', 'AL']]);
+  });
+
+  it('la fiche d’une valeur maison le dit, sans la note de qui l’a posée', () => {
+    const fiche = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'skills', id: 'arrimage' }))['compendium.fiche'];
+    expect(fiche.flatMap((e) => e.elements).find((x) => x.id === 'maison')).toMatchObject({ texte: 'Valeur maison' });
+    expect(JSON.stringify(fiche)).not.toContain('Note de mainteneur.');
   });
 
   it('chaque référence porte l’entrée qu’elle suit en aperçu ; un fait lié dit sa rubrique et sa valeur à part', () => {

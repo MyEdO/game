@@ -8,6 +8,7 @@ import { degreDuCiel } from '../engine/ciel';
 import { refusCandidatActivite } from '../engine/activities';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
+import { placesDAbriDe } from '../engine/exposure';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
 import { unitesDuTrapping } from '../engine/items/inventaire';
@@ -25,6 +26,7 @@ import type { VoyageursDuTrajet } from './compagnies';
 import {
   lignee,
   regionDe,
+  routeEnMer,
   routeSansEtape,
   type MapRoute,
 } from './worldMap';
@@ -92,6 +94,16 @@ function pourChacun(sorte: SorteDePreparatif, voies: Preparatif['voies'], voyage
 const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageurs: readonly Combatant[], tenu: (h: Combatant) => boolean): Preparatif =>
   ({ sorte, voies, requis: 1, present: voyageurs.some(tenu) ? 1 : 0, duGroupe: true, manques: {} });
 
+/** Une tente de plus tant que les voyageurs n'y tiennent pas tous (`placesDAbri`) : celles qui logent qui reste dehors, à
+ *  défaut les plus grandes. LDB 74 l.62 ; CRB 100 l.62 */
+function abriPourTous(voyageurs: readonly Combatant[], cat: Catalogue): Preparatif {
+  const places = (o: Trapping): number => o.capabilities?.placesDAbri ?? 0;
+  const plusGrande = Math.max(...collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat)).map(places));
+  const dehors = voyageurs.length - placesDAbriDe(voyageurs);
+  const voies = voiesDuCommerce(cat, (o) => places(o) > 0 && places(o) >= Math.min(dehors, plusGrande));
+  return { sorte: 'abri', voies, requis: 1, present: dehors > 0 ? 0 : 1, duGroupe: true, manques: {} };
+}
+
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
 /** Les vivres des `jours` jours de route, les sacs mis en commun ; aucun quand ils sont tous assurés. LDB 18 l.336 */
@@ -138,7 +150,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly Saison
   const capables = (cap: CapaciteDObjet) => voiesDuCommerce(cat, (o) => o.capabilities?.[cap] === true);
   return [
     ...capacites.map((cap) => pourChacun('vetement', capables(cap), voyageurs, (h) => porteLaCapacite(h, cap))),
-    ...(abri ? [pourTous('abri', capables('isShelter'), voyageurs, (h) => porteLaCapacite(h, 'isShelter'))] : []),
+    ...(abri ? [abriPourTous(voyageurs, cat)] : []),
     ...(couchage ? [pourChacun('couchage', capables('couchage'), voyageurs, (h) => porteLaCapacite(h, 'couchage'))] : []),
   ];
 }
@@ -203,7 +215,7 @@ const pourLesActivites = (voyageurs: readonly Combatant[], profils: readonly Pro
   });
 
 /** Les préparatifs des `voyageurs` qui suivent le `trajet`, tronçon après tronçon, ceux de survie d'abord ; une route à
- *  auberges nourrit et loge, et sans le voyage par Étapes, ou sur une route sans Étape,
+ *  auberges nourrit et loge, une route de mer loge à bord (MDG 15 l.9), et sans le voyage par Étapes, ou sur une route sans Étape,
  *  seuls les vivres et les Bandages se lisent. PUR. */
 export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, trajet: readonly Troncon[]): Preparatif[] {
   const cat = catalogueDu(s);
@@ -216,10 +228,11 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const parEtapes = trajet.filter(({ route }) => !routeSansEtape(s.worldMap, route.id));
   const tous = [...new Set(parEtapes.map(profilDe))];
   const parEtapesDehors = parEtapes.filter(({ route }) => !route.inns);
+  const nuits = parEtapesDehors.filter(({ route }) => !routeEnMer(route, cat)).reduce((n, troncon) => n + troncon.jours, 0) > 1;
   const saisons = [...new Map(parEtapesDehors.map(({ route }) => saisonDeLaRoute(s, route.id, cat)).map((saison) => [saison.id, saison])).values()];
   return [
     ...survie,
-    ...contreLeTemps(membres, saisons, parEtapesDehors.reduce((n, troncon) => n + troncon.jours, 0) > 1, cat),
+    ...contreLeTemps(membres, saisons, nuits, cat),
     ...reunirLesCartes(parEtapes.flatMap((troncon) => cartesDeLaRoute(s, membres, troncon.route.id, profilDe(troncon)))),
     ...pourSOrienter(membres, tous, cat),
     ...pourLesActivites(membres, tous, cat),

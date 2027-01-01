@@ -9,9 +9,9 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, t
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
-import { extendedTestStep } from './tests';
+import { extendedTestStep } from './testEtendu';
 import { getTestPolicy } from './testPolicy';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -581,7 +581,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
  * dans les modificateurs purs (attackModifiers). Futurs Talents/effets d'immunité psy : ajouter ICI.
  */
 export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  // Belliqueux (LDB 85 l.49) : « Tant qu'elle a plus d'Avantages que son adversaire, elle gagne
+  // Belliqueux (LDB 85 l.51) : « Tant qu'elle a plus d'Avantages que son adversaire, elle gagne
   // Immunité Psychologique » — `foesMaxAdvantage` = le meilleur Avantage de ses adversaires ENGAGÉS
   // (fourni par les appelants qui ont le contexte de bataille ; absent ⇒ trait inerte).
   if (foesMaxAdvantage != null && bellicosePsychImmune(c, foesMaxAdvantage, cat)) return true;
@@ -674,7 +674,7 @@ export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 }
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR` ; la tentative qui `echoue` laisse la
- *  Peur et repart de 0. LDB 21 l.25 ; LDB 10 l.1047 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
+ *  Peur. LDB 21 l.25 ; LDB 10 l.1047 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
  *  arithmétique de la Peur (`resolveCombatPsychRow`, `resolvePsychRow`). */
 export function pasDePeur(
   prevDR: number,
@@ -685,7 +685,7 @@ export function pasDePeur(
 ): { calmeDR: number; surmontee: boolean; echoue: boolean } {
   if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true, echoue: false };
   const step = extendedTestStep(prevDR, r, indice, getTestPolicy(cat));
-  return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done, echoue: step.echoue };
+  return { calmeDR: step.total, surmontee: step.done, echoue: step.echoue };
 }
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1047 ; fiche `user-doctrine-ids-stables-labels-affichage` */
@@ -938,7 +938,7 @@ export const ciblesDeRancune = (c: Combatant, cat: Catalogue): CiblePsy[] =>
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 31 l.5 ; #3045 */
 export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {
-  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonus(effectiveChar(c, 'force-mentale', cat))) return undefined;
+  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonusDe(c, 'force-mentale', undefined, cat)) return undefined;
   const frequence = new Map<string, number>();
   for (const s of terreurs) for (const g of selonLOrdreDesGroupes(s.groupes, cat)) frequence.set(g, (frequence.get(g) ?? 0) + 1);
   const max = Math.max(0, ...frequence.values());

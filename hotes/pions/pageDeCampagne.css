@@ -17,7 +17,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .film-du-jeu [data-passer] { position: absolute; right: 24px; bottom: max(24px, env(safe-area-inset-bottom, 0px)); z-index: 1; }
 .page-de-campagne .monde > [data-panorama] { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); }
 .barre-de-la-visite > [data-retour-carte] { position: absolute; bottom: 24px; left: 24px; z-index: 3; }
-.visite-de-campagne:has(.sans-commandes) > .barre-de-la-visite { display: none; }
+.visite-de-campagne:has(.sans-commandes, .paroles-en-ville:not([hidden])) > .barre-de-la-visite { display: none; }
 @media (max-width: 899px) {
   .page-de-campagne .monde > [data-panorama] { inset: auto 70px 142px auto; transform: none; }
   .page-de-campagne .monde:has(.panneau-de-la-carte, .panneau-a-gauche) > [data-panorama] { display: none; }

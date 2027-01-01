@@ -19,6 +19,12 @@ import { journaliser } from './tourDeCampagne/journal';
 import { aSaPlaceAuLieu } from './tourDeCampagne/presence';
 import { politiquesDu } from './tourDeCampagne/reglage';
 
+/** Un premier du mois est-il passé depuis le début du tour de `s`. PUR. */
+export const moisPasse = (s: Jeu & Partial<CatalogueDeLaPartie>): boolean => {
+  const { debut } = garanti(s.tourDeCampagne, 'tour', 'tour de campagne');
+  return echeancesFranchies(debut, s.gameTime, { mois: 1 }, debut, catalogueDu(s)).length > 0;
+};
+
 /** Un hostile est-il à une place de l'une des compagnies en lice de la faction `faction`, ou y marche-t-il, à ce qu'elle voit
  *  (`forcesHostiles`, `aSaPlaceAuLieu`) ? PUR. */
 const estMenacee = (s: Jeu & CatalogueDeLaPartie, faction: Id<'faction'>): boolean =>
@@ -29,11 +35,11 @@ const estMenacee = (s: Jeu & CatalogueDeLaPartie, faction: Id<'faction'>): boole
  *  un choix qui change relâche le motif gardé de ses compagnies, et s'écrit au journal, sauf ceux du premier tour. Valeur maison.
  *  MyEdO/game#8011 */
 export function suivreLesPolitiques(get: Get, set: Set): void {
-  const { reglageDuTour, tourDeCampagne, gameTime } = get();
+  const { reglageDuTour, tourDeCampagne } = get();
   if (!reglageDuTour?.politiques) return;
   const cat = catalogueDu(get());
-  const { debut, numero } = garanti(tourDeCampagne, 'tour', 'tour de campagne');
-  const nouveauMois = echeancesFranchies(debut, gameTime, { mois: 1 }, debut, cat).length > 0;
+  const { numero } = garanti(tourDeCampagne, 'tour', 'tour de campagne');
+  const nouveauMois = moisPasse(get());
   for (const [faction, choix] of politiquesDu(reglageDuTour)) {
     const s = get();
     if (!s.compagnies.some((c) => c.faction === faction && enLice(s, c))) continue;

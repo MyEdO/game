@@ -22,7 +22,7 @@ import { COMBAT_EN_PANNEAUX } from './combat';
 const ouvrirEnPanneaux = (cadence: Entete['cadence'], graine?: number, variante?: Variante, scenario?: string) => ouvrirLaRencontre(cadence, graine, variante, scenario, COMBAT_EN_PANNEAUX);
 
 describe('la rencontre ouverte à l’écran de combat en panneaux', () => {
-  beforeAll(tenirLaScene);
+  beforeAll(() => tenirLaScene(document.documentElement));
 
   sousLaCadence();
   poserLEcranDeJsdom();

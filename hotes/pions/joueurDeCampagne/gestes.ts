@@ -13,9 +13,11 @@ import {
   table,
 } from './seance';
 import type { Jeu } from '../../../src/hote/elements';
-import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { composer, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { ouvrirLaPromenade } from './gestesDePromenade';
 import { rendre } from './rendu';
 import { projeterLeFilm } from '../film';
+import { composerLaSuite, entrerALaSuite, renoncerALaSuite } from './heritier';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { calculer, commencerLaSemaine, ordonner, ouvrirLaSemaine, poserLeCoup, prendre, repartir, resoudre, tenter } from './tour';
@@ -30,7 +32,6 @@ import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
 import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
 import { combatOuvert } from '../combatALEcran';
-import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
@@ -61,6 +62,7 @@ function preparerAuDomaine(seance: Seance, jeu: Jeu): boolean {
 }
 /** Joue le geste `jeu` d'un élément de la page. */
 const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, jeu) ? undefined : 'quitter' in jeu ? laisser(seance)
+  : 'heritier' in jeu ? tenter(seance, () => composerLaSuite(seance, jeu.heritier))
   : 'roster' in jeu && 'importer' in jeu.roster ? importer(seance) : 'roster' in jeu && 'exporter' in jeu.roster ? exporter(seance, jeu.roster.exporter) : seance.semaine && !seance.panneau && !seance.semaine.page.lancee() && seance.semaine.page.prendre(jeu, seance.semaine.choisis) ? rendre(seance) : 'type' in jeu && jeu.type === NOM_DE_VERBE.cliquerLaCase ? marcher(seance, ...(jeu.args as [Parameters<typeof marcher>[1], string?]))
   : seJoueEnScene(seance) && !seance.visite && 'type' in jeu && jeu.type === NOM_DE_VERBE.fenetreValider && etat(seance).preparation ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau)))
   : seJoueEnScene(seance) && 'type' in jeu && jeu.type === NOM_DE_VERBE.ordonner && (!auJourLeJour(seance) || seance.joueur.prendLeTour(jeu.args as Parameters<typeof seance.joueur.prendLeTour>[0])) ? ordonnerLeGroupe(seance, () => poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau))) : tenter(seance, () => {
@@ -78,7 +80,9 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, je
   if (choixAborde(etat(seance), seance.aborde)) seance.aborde = null;
   const la = seance.joueur.lieu();
   if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') seance.joueur.ouvrirLaCreation(seance.panneau).forEach((c) => poserLeCoup(seance, c));
+  const brouillon = 'creation' in jeu && jeu.creation?.geste === 'engager' ? etat(seance).creation?.brouillon : undefined;
   poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau));
+  if (seance.heritage && brouillon && !etat(seance).creation) seance.heritage.brouillon = brouillon;
   if (!seance.visite) seance.refus = seance.joueur.suivre(jeu, seance.panneau, (c) => poserLeCoup(seance, c));
   if (seance.ouvert === 'pistes' || (seJoueEnScene(seance) && seance.joueur.lieu() !== la)) seance.ouvert = null;
   if (seance.semaine && 'type' in jeu && jeu.type === NOM_DE_VERBE.designerLeLieutenant) seance.semaine = { ...seance.semaine, choisis: [String(jeu.args[0])], volet: 'ordre' };
@@ -94,21 +98,7 @@ const jouerLeReglageDuMenu = (seance: Seance, reglage: Parameters<typeof jouerLe
 /** La page elle-même : la promenade, le départ, la fermeture. Rend `true` si le clic y a servi. */
 const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-detail]:not([data-jeu], [aria-disabled])')) { rendre(seance); return true; }
-  if (cible.closest('[data-parcourir]') && seance.destination && seance.promenade && !seance.balade && !combatOuvert()) {
-    const lieu = seance.joueur.lieu();
-    if (!lieu) { return true; }
-    // Un marchand de la ville sert à l'écran du lieu, ouvert derrière la promenade.
-    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
-    seance.section.hidden = true;
-    const controle = seance.promenade.ouvrir({ ...seance.destination, climat: seance.joueur.climat, service: (lieu, service) => consulter(seance, lieu, service), auPoste: presenceAuPoste(() => etat(seance)) }, () => {
-      seance.balade = undefined;
-      seance.section.hidden = false;
-      tenter(seance, () => {});
-      seance.section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
-    });
-    seance.balade = { controle, lieu, marchand: false };
-    return true;
-  }
+  if (cible.closest('[data-parcourir]')) { ouvrirLaPromenade(seance, jouerLeGeste); return true; }
   if (cible.closest('[data-geste="continuer"]')) {
     seance.abandon = false;
     rendre(seance);
@@ -131,6 +121,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-geste="semaine-zero"]')) { tenter(seance, () => vivreLaSemaineZero(seance)); return true; }
   if (cible.closest('[data-geste="titre"]')) { quitter(seance); return true; }
   if (cible.closest('[data-geste="laisser"]')) { laisser(seance); return true; }
+  if (cible.closest('[data-geste="renoncer"]')) { tenter(seance, () => renoncerALaSuite(seance)); return true; }
   if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => (seance.semaineZero ? revenirAuxFactions(seance) : rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined))); return true; }
   if (cible.closest('[data-geste="recrues-vues"]')) {
     seance.sujet = null;
@@ -153,7 +144,8 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (commence) { tenter(seance, () => {
     const non = seance.joueur.refusDuDepart();
     if (non) throw new Error(non);
-    seance.joueur.commencer((c) => poserLeCoup(seance, c), commence);
+    if (seance.heritage) entrerALaSuite(seance, commence);
+    else seance.joueur.commencer((c) => poserLeCoup(seance, c), commence);
   }); return true; }
   if (cible.closest('[data-geste="scene"]')) {
     seance.ouvert = null;
@@ -320,7 +312,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     seance.origineDite = dite !== '';
     if (seance.enComposition) seance.enComposition = { ...seance.enComposition, ouvert: false };
     const tenue = seance.o.partie.etat().party.length > 0 && !seance.joueur.devantLOrigine(seance.origine!).refus;
-    const premier = seance.origineDite && !tenue && seance.campagne.prets.find((p) => !seance.joueur.devantLOrigine(seance.origine!, p).refus);
+    const premier = seance.origineDite && !tenue && seance.joueur.personnagesPrets().find((p) => !seance.joueur.devantLOrigine(seance.origine!, p).refus);
     if (premier) prendreLePret(seance, premier.id);
     else rendre(seance);
     return true;

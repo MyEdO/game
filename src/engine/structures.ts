@@ -82,7 +82,7 @@ export const toucheeDOffice = (cible: Combatant, emplacement: object | undefined
   isInanimate(cible) && !defenseurImmobile(cible, cat) && (estNavire(cible, cat) || (!seDeplace(cible) && !emplacement));
 
 /** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
- *  LDB 85 l.170 ; Middenheim 38 l.11 ; CRB 115 l.96, l.198 */
+ *  LDB 85 l.170 ; MCLB 38 l.11 ; CRB 115 l.96, l.198 */
 export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, cat: Catalogue): boolean {
   return !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 }

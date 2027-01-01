@@ -3,10 +3,10 @@
  *  bandits ; délaissé, son fief dépérit. Ses coups sur les routes ont leurs complications, jusqu'au chasseur de primes.
  *  Les brigands de l'IA guettent les routes où passe une proie.
  *  DSLF 098 l.5-7 ; DSLF 099 l.3-51 ; DSLF 100 l.5-9 */
+import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
@@ -34,7 +34,7 @@ function ouvrir(graine = 7): Banc {
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
   Object.assign(h, withBourseMoney(h, fromBrass(4800), idsDeTest)); // de quoi payer son gîte jusqu'au dernier interlude
   banc.actions.fixerLeGroupe([h]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, chroniques)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   return banc;
 }
@@ -56,7 +56,7 @@ function reussir(banc: Banc, activite: string): void {
   draineCascade(banc.getState, 50, undefined, () => 'oui');
 }
 
-const revenus = (banc: Banc) => activiteDuVerbe(lui(banc), 'income', banc.getState().catalogue)!.id;
+const revenus = (banc: Banc) => activiteDuVerbe(lui(banc), prendLesRevenus, banc.getState().catalogue)!.id;
 const refusDesRevenus = (banc: Banc) => refusDuChoix(banc.getState(), 'interlude', 'activite', revenus(banc), lui(banc).id)?.motif ?? null;
 /** Il gagne ses Revenus, son jet réussi, et tente un coup sur les routes, la complication tirée au dé `de`, s'il en est un ;
  *  `tribut` tranche celui du Roi des bandits. Rend les Activités qui lui restent. */
@@ -66,7 +66,7 @@ function gagner(banc: Banc, de?: number, tribut: 'oui' | 'non' = 'oui'): number 
   banc.setState((s) => issueDActivite(s, { roll: 10, success: verdictFixe(true), sl: drFixe(1) }));
   banc.actions.jetValider('cascade');
   const [reponses, des] = [[de === undefined ? 'non' : 'oui', tribut], [de]];
-  draineCascade(banc.getState, 50, () => des.shift(), () => reponses.shift());
+  draineCascade(banc.getState, 50, (etape) => (etape.kind === 'gainDesRevenus' ? undefined : des.shift()), () => reponses.shift());
   return banc.getState().interlude!.perHero[lui(banc).id].left;
 }
 

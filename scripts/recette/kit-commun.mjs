@@ -11,7 +11,6 @@ function lancer(script, ...args) {
 for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite', 'lustrie']) {
   lancer(`projets/${projet}/construire.mjs`)
 }
-for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'pages-de-campagne', 'malepierre', 'gestion-domaines']) {
+for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'pages-de-campagne', 'malepierre']) {
   lancer(`scripts/recette/${recette}.mjs`)
 }
-lancer('projets/lustrie/recette/lot.mjs')

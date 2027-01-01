@@ -19,7 +19,9 @@ import { paIgnoresParLaTouche } from '../items/armure';
 import { membrePerdu } from '../bras';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
-import { effectiveArmourAt } from '../characteristics';
+import {
+  effectiveArmourAt,
+} from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';
@@ -161,7 +163,7 @@ export const OPS_DE_BLESSURES = {
     absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.306-309
   },
   guerisonComplete: (o, { target, ctx, cat, sortie }) => {
-    if (o.releve && target.dead && !minutesDuCorpsPerdu(target, ctx.now ?? 0)) {
+    if (o.releve && target.dead && !minutesDuCorpsPerdu(target, garanti(ctx.now, o.op, 'heure de jeu'))) {
       releverDesMorts(target, sortie, cat);
       poserUnPorteur(target, { effectId: o.releve }, ctx);
     }
@@ -355,9 +357,8 @@ export const OPS_DE_BLESSURES = {
   },
   // ADE II 21 l.501 ; RM 48 l.153
   premierEvite: (o, { target, ctx, source, appliquer }) => {
-    const now = ctx.now ?? 0;
     const portee = durationFromCtx(ctx);
-    const duree: Duration = o.periode === 'jour' && portee.scale === 'permanent' ? { scale: 'clock', until: (dayIndex(now) + 1) * MINUTES_PER_DAY } : portee;
+    const duree: Duration = o.periode === 'jour' && portee.scale === 'permanent' ? { scale: 'clock', until: (dayIndex(garanti(ctx.now, o.op, 'heure de jeu')) + 1) * MINUTES_PER_DAY } : portee;
     target.activeEffects = target.activeEffects ?? [];
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o], ...(source ? { source } : {}) });
     appliquer(o, duree);

@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estDistrait } from './effetsActifs';
 import { afflictionsDe, isPsychAfflictionActive } from './psychology';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
 import { traitCapability } from './traits/dispatch';
 import { t, type MsgKey } from '../i18n';
@@ -83,16 +83,15 @@ export const elanLu = (v: unknown): Elan => (Number.isInteger(v) && (v as number
 const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
+  defenseContreUnTir: ['5e'], // LDB 13 l.125 ; CRB 037 l.11
   toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.207
   victoire: ['4e'], // LDB 14 l.205 ; AA 84 l.23
   charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
   fuiteAdverse: ['4e'], // LDB 15 l.63
   fuiteAdversesEngages: ['5e'], // CRB 035 l.57
-  desengagementAdverseRate: ['4e'], // LDB 15 l.49
   desengagementAdversesRate: ['5e'], // CRB 035 l.51
-  desengagementReussi: ['4e'], // LDB 15 l.49
   sortDuMemeDomaine: ['4e'], // LDB 46 l.128
-  testOpposeGagne: ['4e'], // LDB 14 l.206
+  testOpposeGagne: ['4e'], // LDB 14 l.206 ; LDB 15 l.49
   contenu: ['4e', '5e'], // CRB 116 l.15
   completeSansPlafond: ['4e'], // MDG 82 l.11
   opposeDeMeleePerdu: ['4e'], // LDB 14 l.217
@@ -110,6 +109,7 @@ const REGLES_DE_L_ELAN = {
   desengagementParMomentum: ['5e'], // CRB 035 l.47
   desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
   brisDEmpoignadeParAvantageSuperieur: ['4e'], // LDB 14 l.159 ; CRB 036 l.225
+  priseDuTentaculeParLAction: ['4e'], // LDB 85 l.405 ; CRB 115 l.316
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
@@ -184,11 +184,11 @@ const PLAFOND_SANS_REGLE = 1;
 /** Le plafond d'élan de `c`, le plus haut des deux corps d'une réserve partagée en selle ; sans porteur à fiche, le plafond fixe. LDB 14 l.195-196 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = c && [c, partenaireDElan(c)].filter((x) => x !== undefined);
-  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
+  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonusDe(x, 'initiative', undefined, cat))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
 /** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 67 l.42 ; AA 84 l.35, l.37 ; LDB 10 l.362 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 57 l.197 */
+ *  fiche (`undefined`) le peut. AA 67 l.42 ; AA 84 l.35, l.37 ; LDB 10 l.362 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 57 l.199 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
   return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));

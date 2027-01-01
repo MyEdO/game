@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Jeu } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
+import { refermer } from './stateFields';
 
 describe('Set des flux : les clés réservées hors du patch (#319, #2724, #2817 D7)', () => {
   it('refuse journal, gameTime, la recopie de l’état et un Partial<Jeu> brut', () => {
@@ -23,6 +24,24 @@ describe('Set des flux : les clés réservées hors du patch (#319, #2724, #2817
     set(patch);
 
     expect(recus).toHaveLength(6);
+  });
+
+  it('refuse de vider à la main un champ transitoire, que `refermer` ferme (#6815)', () => {
+    const recus: unknown[] = [];
+    const set: Set = (partial) => { recus.push(partial); };
+    // @ts-expect-error un pending ne se ferme que par `refermer`
+    set({ pendingRest: null });
+    // @ts-expect-error ni mêlé à un champ de jeu, ni par updater
+    set((s) => ({ party: s.party, pendingRest: null }));
+    // @ts-expect-error ni une file rendue vide
+    set({ pendingLogQueue: [] });
+    // @ts-expect-error ni un drapeau éteint
+    set({ cargoRaid: false });
+    // @ts-expect-error ni sous condition
+    set({ party: [], ...(recus.length ? { pendingRest: null } : {}) });
+    set(refermer('pendingRest', 'pendingLogQueue'));
+
+    expect(recus[recus.length - 1]).toEqual({ pendingRest: null, pendingLogQueue: [] });
   });
 });
 

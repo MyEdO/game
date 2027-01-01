@@ -47,6 +47,7 @@ import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../po
 import { applyActiveEffect } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
 import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
+import { rendreLesRetenus } from '../items/saisie';
 import { itemCapability } from '../capabilities';
 import { remettreEnEtat } from '../repair';
 import { estLEffet } from '../cibleDesignee';
@@ -65,7 +66,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { oublierLeSort, sortsDeToutDomaine } from '../grimoire';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 
-type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'sbBonus' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
+type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {
   const bornee = o.op === 'tourImpose' && o.geste !== 'fuir' ? o : undefined;
   const duree: Duration = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
@@ -234,7 +235,7 @@ export const OPS_DE_LA_DUREE = {
   psychDevient: porterLePassif,
   gainMultiplie: porterLePassif,
   visionNocturne: porterLePassif,
-  sbBonus: porterLePassif,
+  bonusMod: porterLePassif,
   grantCareerTalent: porterLePassif,
   fuiteSansRiposte: porterLePassif,
   retraitDiffere: porterLePassif,
@@ -327,7 +328,7 @@ export const OPS_DE_LA_DUREE = {
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
   // CRB 047 l.89 ; ZI 47 l.85
-  leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
+  leverLEffetDurable: (o, { target, ctx, cat, sortie, emettre, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
     if (o.effet && o.objetVise) {
       const { effet } = o;
       for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => leverDeLExemplaire(i, effet))) appliquer(o, undefined, objetTenu(it));
@@ -341,6 +342,7 @@ export const OPS_DE_LA_DUREE = {
     for (const e of leves) sortie.push(o.effet
       ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}), ...(o.groupe ? { groupe: o.groupe } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
       : finDEffet(target, e));
+    rendreLesRetenus(target, leves.flatMap((e) => e.objetsRetenus ?? []), ctx.idNeuf, cat, emettre);
     const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
     if (contrecoups.length) {
       target.castPenalties = target.castPenalties!.filter((p) => !contrecoups.includes(p));

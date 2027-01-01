@@ -151,13 +151,9 @@ describe('les pièces de base de l’ancien kit', () => {
     expect([...o.querySelectorAll<HTMLButtonElement>('button.plaque')].map((b) => [b.dataset.a, b.dataset.k])).toEqual([['lieu', 'pnj'], ['lieu', 'autres']]);
   });
 
-  it('les onglets et la colonne posent chaque part dans la place que `place` nomme, par son id', () => {
-    const place = (nom: string) => `data-place="panneau/${nom}"`;
-    const o = poser(onglets([['talents', 'Talents'], ['sorts', 'Sorts']], 'talents', { place })).querySelector('.onglets')!;
-    expect([...o.querySelectorAll<HTMLElement>(':scope > .place')].map((p) => [p.dataset.place, p.firstElementChild?.className.split(' ')[0]])).toEqual([['panneau/talents', 'ruban'], ['panneau/sorts', 'plaque']]);
-    const c = poser(colonne({ tete: 'Titre', corps: 'Corps', place })).querySelector('.colonne-de-panneau')!;
-    expect([...c.querySelectorAll<HTMLElement>(':scope > .place')].map((p) => p.dataset.place)).toEqual(['panneau/tete', 'panneau/corps']);
-    expect([...poser(colonne({ tete: 'Titre' })).querySelectorAll<HTMLElement>('.place')].map((p) => p.dataset.place)).toEqual(['tete']);
+  it('la colonne pose chaque part dans sa place, celle qui manque absente', () => {
+    const places = (html: string) => [...poser(html).querySelectorAll<HTMLElement>('.colonne-de-panneau > .place')].map((p) => p.dataset.place);
+    expect([places(colonne({ tete: 'Titre', corps: 'Corps' })), places(colonne({ tete: 'Titre' }))]).toEqual([['tete', 'corps'], ['tete']]);
   });
 
   it('le fond du carton pose sa vignette, sa tête, son texte et ses gestes à leurs places', () => {

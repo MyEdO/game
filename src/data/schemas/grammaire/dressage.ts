@@ -1,6 +1,6 @@
 /**
- * LE DRESSAGE DES BÊTES : la voie qu'une Activité de Dressage ouvre aux bêtes d'un Groupe (`activities.json ›
- * voiesParGroupe`), l'harmonie qui apprend un Trait à une bête (`traits.json › harmonie`), et ce qui fait d'un Trait une
+ * LE DRESSAGE DES BÊTES : la voie qu'une Activité de Dressage ouvre aux bêtes d'un Groupe (Effet `dresserLaBete`,
+ * `voiesParGroupe`), l'harmonie qui apprend un Trait à une bête (`traits.json › harmonie`), et ce qui fait d'un Trait une
  * discipline de chasse (`traits.json › disciplineDeChasse`). ADE3 70 l.5, l.7 ; DSLF 126 l.45 ; #7465 ; #7466
  */
 import { z } from 'zod';

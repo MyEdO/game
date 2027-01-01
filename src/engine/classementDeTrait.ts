@@ -173,7 +173,7 @@ export function lireAspectIndice(texte: string): { aspect: string; indice: numbe
   return m ? { aspect: m[1], indice: Number(m[2]) } : undefined;
 }
 
-/** Indice relatif imprimé (« BF +4 », Middenheim 39 l.18 ; « BF +3 », VDM 12 l.119) : « B » suivi du sigle
+/** Indice relatif imprimé (« BF +4 », MCLB 39 l.18 ; « BF +3 », VDM 12 l.119) : « B » suivi du sigle
  *  d'une Caractéristique, puis un nombre signé facultatif ; `undefined` sinon. */
 export function lireIndiceRelatif(texte: string, caracs: CaracDuSigle): IndiceRelatif | undefined {
   const m = /^B(\S+?)\s*(?:([+\-–−])\s*(\d+))?$/.exec(texte.trim());

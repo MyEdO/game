@@ -115,24 +115,10 @@
     "bloque": "Sièges/chargement (EDOC 047 l.38) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
-    "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
-    "type": "raw.manifest",
-    "label": "Colonie : Fortifications, Ports, Monuments, Venues, Capitols",
-    "ticket": "#7026",
-    "bloque": "Lustria 86 l.72 et 88 l.35 : le bateau bâti au chantier d'une colonie ne sert à aucune descente, aucune route de rivière ne partant d'un Port de colonie des cartes du jeu, avant la colonie du groupe (#7026)."
-  },
-  {
     "id": "4e/lustrie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Campagne en Lustrie (Lustria)",
     "ticket": "#5358"
-  },
-  {
-    "id": "5e/deplacement#city-life-table-d10",
-    "type": "raw.manifest",
-    "label": "CITY LIFE — table d10",
-    "ticket": "#6597",
-    "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
   },
   {
     "id": "4e/chasse#chasse-noble-a-noble-pursuit",

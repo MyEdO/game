@@ -138,8 +138,6 @@ export const TYPES = {
   tableDImparfaite: { espace: 'miscast.json', catalogue: 'tables d’Incantation Imparfaite' },
   // VDM 10 l.205-215 ; CRB 070 l.81-91 : la règle « Surincantation » nomme sa table en vigueur.
   tableDeSurincantation: { espace: 'surincantation.json', catalogue: 'tables de Surincantation' },
-  // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
-  groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
   // LDB 47 l.97 ; RM 48 l.179
   etatDObjet: { espace: 'etats-d-objet.json', catalogue: 'états d’un objet' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
@@ -199,7 +197,7 @@ export const TYPES = {
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
   // Catalogue des cargaisons (#1684) : sous-listes `mer`/`terre` par le discriminant `voie` de son def.
   cargo: { espace: 'cargoes.json', catalogue: 'cargaisons' },
-  // Salzenmund 69 l.37-42, 71 l.73-79 ; MyEdO/game#7473
+  // Salzenmund 69 l.37-42, Salzenmund 71 l.73-79 ; MyEdO/game#7473
   natureDeContrebande: { espace: 'contrebande.json#natures', catalogue: 'natures de contrebande' },
   statutDeContrebande: { espace: 'contrebande.json#generateur.entries', catalogue: 'statuts de contrebande' },
   merchant: { espace: 'merchants.json', catalogue: 'archétypes de marchand' },
@@ -1280,6 +1278,7 @@ function noeudASpecialisation<T extends TypeEntite>(
   extra: Record<string, z.ZodType> | undefined,
   regime: RegimeDeSpec,
   feuille: z.ZodType<string, string> = idDe(type),
+  specReservee?: string,
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
   const espace = espaceDe(type);
   const catalogue = TYPES[type].catalogue;
@@ -1317,7 +1316,7 @@ function noeudASpecialisation<T extends TypeEntite>(
         ctx.addIssue({ code: 'custom', message: unRegime(v.id) });
         return;
       }
-      const candidats = aSpec ? [v.spec as string] : Array.isArray(v.choix) ? (v.choix as string[]) : [];
+      const candidats = aSpec ? [v.spec as string].filter((c) => c !== specReservee) : Array.isArray(v.choix) ? (v.choix as string[]) : [];
       const refus = candidats.map((c) => [c, specs.refus(String(v.id), c)] as const);
       // Une sentinelle masque le reste : l'auteur a écrit un emplacement là où il désignait.
       const sentinelle = refus.some(([, r]) => r === 'sentinelle');
@@ -1356,6 +1355,7 @@ type ExtraDe<E extends Record<string, z.ZodType>> = [keyof E] extends [never] ? 
  * seul nœud par site (jamais une union de deux graphies du même emplacement) : c'est la forme à
  * écrire dès qu'une donnée désigne une entrée « toute spécialisation comprise » aussi bien qu'une spécialisation précise.
  * `feuille` : la feuille d'id du porteur qui désigne aussi hors du catalogue de `type` (un objet de la campagne).
+ * `specReservee` : le mot qu'il admet à la place d'une spécialisation, interprété à l'application (`ouReserve`).
  */
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
@@ -1366,6 +1366,7 @@ export function refOuSpec<T extends TypeEntite>(
   extra: undefined,
   regime: 'specSeule',
   feuille: z.ZodType<string, string>,
+  specReservee?: string,
 ): z.ZodType<RefDesignee> & z.core.$ZodTypeDiscriminable;
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
@@ -1382,8 +1383,9 @@ export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodTy
   extra?: E,
   regime: RegimeDePorteur | 'question' = 'specSeule',
   feuille?: z.ZodType<string, string>,
+  specReservee?: string,
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
-  return noeudASpecialisation(type, extra, regime, feuille);
+  return noeudASpecialisation(type, extra, regime, feuille, specReservee);
 }
 
 /** Une issue zod, et, d'une union, celles de chacune de ses branches. */

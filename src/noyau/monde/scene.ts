@@ -148,8 +148,7 @@ export interface SceneEntity {
    *  s'ajoutent aux Traits du TYPE et modifient ce navire-ci (PA de coque, M, couvert…). Posées au spawn. */
   upgrades?: NavalTraitRef[];
   dialogueId?: { id: string };
-  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison
-   *  (ACE 93 l.60-62). */
+  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison (ACE 93 l.60-62). */
   amateur?: import('../../engine/types').Amateur;
   /** Apparence d'auteur (`EntityAppearance`). */
   appearance?: EntityAppearance;
@@ -206,6 +205,8 @@ export interface SceneEntity {
   usable?: { assise?: true; actions?: ActionAuthoree[] };
   /** DÉCOR : ses verrous d'auteur (`verrousDe`). LDB 09 l.166-176 */
   verrous?: Verrou[];
+  /** DÉCOR : l'établissement du lieu avec lequel il paraît et disparaît (`auxBatisDuLieu`). MyEdO/game#7026 */
+  batiAvec?: { id: IdDEtablissement };
   /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
    *  fait sinon (`consulter`). MyEdO/game#7827 */
   etablissement?: { id: IdDEtablissement };
@@ -300,7 +301,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
- *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
+ *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`roundTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
  *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
@@ -321,10 +322,14 @@ export interface SceneEffectZone {
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
   /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
+  /** Le Test de chaque Round, dont l'échec joue `perRound` (`sceneZonesToBattle`). EDO 32 l.89 */
+  roundTest?: z.output<typeof sceneEffectZoneSchema.shape.roundTest>;
   /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
   franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
+  /** L'État d'où viennent ses effets (cf. `BattleZone.source`). */
+  etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
@@ -380,8 +385,7 @@ export interface Scene {
   metresPerTile?: number;
   /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
   deplacement?: 'libre';
-  /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur'
-   *  (jour/nuit = horloge). Absent = extérieur. */
+  /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur' (jour/nuit = horloge). Absent = extérieur. */
   ambiance?: z.infer<typeof ambianceSchema>;
   /** Rectangle de cases où se joue la scène, contenu dans `dimensions` ; absent = toute la grille. La grille reste le
    *  monde bâti et rendu ; le jeu se borne à ce rectangle (`rectJouable`, `dansLaZoneJouable`). #4392 */
@@ -1209,7 +1213,7 @@ export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, s
 }
 
 /** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
-function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+export function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__volets_${x}_${y}_${side}_${z}`;
 }
 
@@ -1219,10 +1223,6 @@ export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shutt
 /** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
 export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
   !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
-
-/** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
-export const basculerLesVolets = <S extends Pick<Scene, 'flags'>>(scene: S, seg: WallSeg): S =>
-  ({ ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: !croiseeOuverte(scene, seg) } });
 
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */

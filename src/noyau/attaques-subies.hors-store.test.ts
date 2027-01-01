@@ -110,6 +110,20 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(banc.getState().party[0]).toBe(H);
   });
 
+  it('sans `count`, une attaque seule s’annonce sans dé, puis la suite attend sa fin', () => {
+    const { count: _sansNombre, ...seule } = op as Extract<typeof op, { op: 'attaquesSubies' }>;
+    const { banc, H, etape } = deOuvert((id) => [troisBlessures(id)], undefined, seule);
+    expect(etape).toMatchObject({ kind: 'nombreDAttaquesSubies', actorId: H.id });
+    expect(etape.de).toBeUndefined();
+    imposerLesD100(99, 23);
+    banc.getState().jetValider('cascade');
+    expect(banc.getState().serieSubie).toMatchObject({ cibleId: H.id, restantes: 1 });
+    expect(banc.getState().party[0].wounds.current).toBe(H.wounds.current);
+    draineCascade(banc.getState, 40);
+    expect(banc.getState().serieSubie).toBeNull();
+    expect(banc.getState().party[0].wounds.current).toBeLessThanOrEqual(H.wounds.current - 3);
+  });
+
   it('hors bataille, le Charme ne remplace pas la Parade (LDB 09 l.103-105)', () => {
     const { banc, H } = serieOuverte();
     const s = banc.getState();
@@ -369,7 +383,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const test = pc.participants[pc.cursor];
     expect(test).toMatchObject({ kind: 'testDeclenche', actorId: H.id, difficulty: 'intermediaire', rollLabel: 'Résistance' });
     expect(testOuvert(s)).toBeNull();
-    expect(s.party[0].traumas?.some((t) => t.pendingAmputation)).toBe(false);
+    expect(s.party[0].amputationsDues).toBeUndefined();
     expect(s.party[0].traumas?.find((t) => t.traumaId === 'orteil-ampute')).toBeUndefined();
     lancerLEtape(banc, test.id, 99);
     const suite = banc.getState().pendingCascade!;

@@ -25,7 +25,7 @@ function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
     }],
     'talents.json': [{
       id: ID_DE_TALENT, type: 'talents', label: 'Talent du banc', source: SOURCE,
-      max: 1, test: null, size,
+      max: 1, size,
     }],
   });
 }

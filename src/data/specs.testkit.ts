@@ -26,7 +26,7 @@ const DECLARATIONS = [
 ] as const;
 
 const COMPETENCES = DECLARATIONS.map((d) => ({ ...d, type: 'skills' as const, label: d.id, characteristic: 'dexterite' as const, acces: 'base' as const, source: SOURCE }));
-const TALENTS = DECLARATIONS.map((d) => ({ ...d, type: 'talents' as const, label: d.id, max: null, test: null, source: SOURCE }));
+const TALENTS = DECLARATIONS.map((d) => ({ ...d, type: 'talents' as const, label: d.id, max: null, source: SOURCE }));
 
 /** La base vivante augmentée d'une Compétence et d'un Talent de chaque id de la fixture. */
 export const CATALOGUE_DES_SPECS: Catalogue = catalogueAvec({ 'skills.json': COMPETENCES, 'talents.json': TALENTS });

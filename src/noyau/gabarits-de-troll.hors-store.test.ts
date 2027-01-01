@@ -31,7 +31,7 @@ const sage = {
   alors: { kind: 'si', condition: { kind: 'not', of: aLeTrait('stupide') }, alors: ops([{ op: 'grantTrait', trait: { id: 'stupide' } }]) },
   sinon: ops([{ op: 'removeTrait', trait: { id: 'stupide' } }]),
 };
-/** LDB 85 l.300 (Régénération), à la forme de sa donnée. */
+/** LDB 85 l.296 (Régénération), à la forme de sa donnée. */
 const regeneration = {
   kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
   alors: ops([{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
@@ -91,7 +91,7 @@ describe('Vomi corrupteur — le Trait que l’attaque de zone confère tire à 
   });
 });
 
-describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé (TT 10 l.167 ; LDB 85 l.300)', () => {
+describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé (TT 10 l.167 ; LDB 85 l.296)', () => {
   /** Les Blessures que la Régénération rend au porteur sur le dé `n`, posé à la porte des jets (porteur tenu par un joueur,
    *  cadence manuelle), et ses Blessures critiques restantes. */
   const regenerer = (traits: Combatant['traits'], n: number, blessures = 5) => {

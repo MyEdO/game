@@ -254,19 +254,19 @@ describe('la page Rencontres', () => {
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
       await jouerJusquALaMain();
-      ranger(6, 'Défensive');
-      expect(cases()[5]).toBe('Défensive');
+      ranger(6, 'Défensive (Esquive)');
+      expect(cases()[5]).toBe('Défensive (Esquive)');
       jouerAuClic(ecran, () => !combatOuvert());
       const barreDe = (x?: SceneEntity) => x?.combat?.barre?.rangs[5];
-      const rangee = { actionId: 'defensive', cle: 'defensive' };
+      const rangee = { actionId: 'defensive', cle: 'defense-esquive' };
       expect([barreDe(rencontresGardees()[0].scene.entities.find((x) => x.label === CARRIERE.label)), barreDe(gardes()[0].entite)]).toEqual([rangee, rangee]);
       expect(lignes(racine, 'groupe')).toEqual([['Carrière de test', 1]]);
       await jouerJusquALaMain();
-      expect(cases()[5]).toBe('Défensive');
+      expect(cases()[5]).toBe('Défensive (Esquive)');
       ranger(5, 'Course');
       quitter(ecran);
       await jouerJusquALaMain();
-      expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive']);
+      expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive (Esquive)']);
     }, 120_000);
   });
 

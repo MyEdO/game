@@ -40,7 +40,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { evaluee: { porteurs: [], bourse: {}, lieuxDits: [] }, worldMap: CARTE, compagnies: [], auCoffre: () => 0, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, ententes: {}, reputations: {}, accords: [], cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, colonie: () => [], mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, jungle: {}, pays: () => ({ richesse: 0, habitants: 100, price: 0 }), intrigues: [], jauges: {}, faveurs: [], continentDe: () => undefined, terreTenue: () => false, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined, savoirs: () => [] };
+const MONDE: MondeEnLecture = { evaluee: { porteurs: [], bourse: {}, lieuxDits: [] }, worldMap: CARTE, compagnies: [], auCoffre: () => 0, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, ententes: {}, reputations: {}, accords: [], cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementApporte: {}, colonie: () => [], mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, ruinesAnnoncees: {}, jungle: {}, pays: () => ({ richesse: 0, habitants: 100, price: 0 }), intrigues: [], jauges: {}, faveurs: [], continentDe: () => undefined, terreTenue: () => false, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined, savoirs: () => [] };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -183,6 +183,11 @@ describe('`memeTenant` et `tenantDesigne`', () => {
 describe('Conditions de campagne — `evalCondition` sur la vue du monde (`ConditionCtx.monde`)', () => {
   const ctx: ConditionCtx = { flags: {}, gameTime: 0, etats: { elu: 'hero-1' }, monde: MONDE };
   const vraie = (c: Condition) => evalCondition(c, ctx, MONDE.cat);
+
+  it('`tenant` sans personne : vraie du nœud que nul ne tient, posé `null` ou jamais, fausse hors du monde (MyEdO/game#7026)', () => {
+    const libre = (tenants: object, c: ConditionCtx = ctx) => evalCondition({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: null }, c.monde ? { ...c, monde: { ...MONDE, tenants } as typeof MONDE } : c, MONDE.cat);
+    expect([libre(MONDE.tenants), libre({ [BOURG]: null }), libre({}, { ...ctx, monde: undefined })]).toEqual([false, true, false]);
+  });
 
   it('`tenant` : le tenant du nœud désigné (`tenantDe`), d’un lieu comme d’un établissement', () => {
     expect(vraie({ kind: 'tenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: GUILDE } } })).toBe(true);

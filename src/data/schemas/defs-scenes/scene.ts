@@ -106,7 +106,7 @@ import { estUnAeronef } from '../../../engine/airNavigation';
 import { voieDePlongee } from '../../../engine/coque';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
-import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
 import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
@@ -345,8 +345,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
-const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), ce qui le tient fermé, et
+ *  l'établissement du lieu avec lequel il paraît, bâti, et disparaît, détruit (`auxBatisDuLieu`). MyEdO/game#7026 */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional(), batiAvec: ref(idDEtablissementSchema).optional() }, { ...META_DE_POSE, verrous: { label: "verrous" }, batiAvec: { label: "établissement dont il fait partie", texte: { regime: "technique"} } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 
@@ -448,13 +449,10 @@ export const architectureStoreySchema = nommerChamps(z.strictObject({
   parts: listeCle(architecturePartSchema, 'id'),
   roomZoneIds: refs(PIECES_DE_LA_SCENE),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, parts: { label: "parties" }, roomZoneIds: { label: "pièces" , texte: { regime: "technique"} } });
-/** Nature d'un ornement de façade — les trois `KINDS_DE_DECOR` (`noyau/monde/facades`) portent le libellé
- *  du prop que le catalogue de façades leur pose par défaut (`data/props.json`). */
+/** Nature d'un ornement de façade : chacune nomme son décor par défaut (`VIGNETTES_D_ORNEMENT`,
+ *  `noyau/monde/facades`), dont elle porte le libellé (`data/props.json`). */
 export const facadeFeatureKindSchema = enumNomme({
-  gable: 'Pignon',
-  'stone-entry': 'Entrée de pierre',
   sign: 'Enseigne',
-  'window-band': 'Bande de fenêtres',
   belfry: 'Clocheton',
   faitage: 'Épi de faîtage',
 });
@@ -464,9 +462,8 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   kind: facadeFeatureKindSchema,
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
-  width: z.number().optional(),
   appearance: z.string().optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
 /** `FacadeSection` — pan de façade d'un étage. */
 export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -797,6 +794,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  Aplati en `Effect[]` par `finishVictory` (la déférence transition/dialogue + la mesure de récompense
    *  restent sur la séquence plate). */
   onVictory: sceneFlowSchema.optional(),
+  /** Ce qui se joue quand le groupe quitte le terrain battu ou en fuite, son écran d'issue fermé (`issueDeCombat.quitterLeTerrain`). MyEdO/game#687 */
+  onDefeat: sceneFlowSchema.optional(),
   /** Ce que joue l'ouverture d'un Round (`declencheurs.jouerLesEvenementsDuRound`). MyEdO/game#5211 */
   auRound: listeSansCle(z.array(evenementDeRoundSchema)).optional(),
   /** Objectif de victoire (#197). Absent = `allEnemiesDead` (défaut historique). */
@@ -841,6 +840,10 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  coop, `noyau/netOwnership.ts`), le décor `siege` (fauteuil), l'Atout d'arme `siege`
    *  (`ADE II 29 l.183`). MyEdO/game#7566 */
   siege: campSchema.optional(),
+  /** Le meneur du groupe s'y bat seul, ses compagnons regardent. EDO 44 l.21 ; NADJ 21 l.125 */
+  seulMeneur: z.literal(true).optional(),
+  /** Chacun y retient ses coups, sans tir (`BattleState.coupsRetenus`). LDB 18 l.30 */
+  rixe: z.literal(true).optional(),
   couvre: couvreSchema.optional(),
   /** LDB 75 l.7 ; MyEdO/game#5222 */
   dangereuse: z.literal(true).optional(),
@@ -860,7 +863,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis' && camp !== 'neutre');
   if (r.surprise && !r.embuscade && tiers) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'à plus de deux camps, le camp embusqueur se nomme' });
   if (r.embuscade && r.embuscade === r.surprise) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'un camp ne se surprend pas lui-même' });
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, onDefeat: { label: 'sans la victoire du groupe' }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, seulMeneur: { label: 'le meneur seul' }, rixe: { label: 'rixe à coups retenus' }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 
@@ -892,8 +895,11 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   onCross: executeesDe().optional(),
   perRound: executeesDe().optional(),
   crossTest: testDeSceneSansVoiesSchema.optional(),
+  roundTest: testDeSceneSansVoiesSchema.optional(),
   franchit: franchissementDeZoneSchema.optional(),
   barriere: barriereDeSceneSchema.optional(),
+  /** L'État d'où viennent les effets de la zone, et la fiche du geste qu'elle offre (`BattleZone.source`). EDO 32 l.89 */
+  etat: ref('etat').optional(),
   who: conditionSurLaVue('Zone de scène').optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
@@ -901,9 +907,10 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   rendu: ref('rendu').optional(),
 }).superRefine((zone, ctx) => {
   for (const champ of ['onCross', 'perRound'] as const) {
-    for (const n of lecturesDuDR(zone[champ], champ === 'onCross' && zone.crossTest !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+    for (const n of lecturesDuDR(zone[champ], zone[champ === 'onCross' ? 'crossTest' : 'roundTest'] !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
   }
   for (const branche of ['reussite', 'echec'] as const) for (const n of lecturesDuDR(zone.barriere?.[branche], true)) ctx.addIssue({ code: 'custom', path: ['barriere', branche], message: `zone de scène « ${zone.id} » : le Test de la barrière ne donne pas ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+  if (zone.roundTest !== undefined && !zone.perRound) ctx.addIssue({ code: 'custom', path: ['roundTest'], message: `zone de scène « ${zone.id} » : « roundTest » décide de « perRound », l’écrire.` });
   if (zone.franchit !== undefined && !zone.onCross) ctx.addIssue({ code: 'custom', path: ['franchit'], message: `zone de scène « ${zone.id} » : « franchit » dit le sens de « onCross », l’écrire.` });
   // Une PIÈCE vit à l'étage `zone.z` (`noyau/monde/rooms.ts`, `roomTiles`) : une case d'un autre étage est refusée.
   if (zone.presentation !== 'interior') return;
@@ -911,7 +918,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   (zone.tiles ?? []).forEach((t, i) => {
     if (t.z !== undefined && t.z !== etage) ctx.addIssue({ code: 'custom', path: ['tiles', i, 'z'], message: `zone intérieure « ${zone.id} » : la case (${t.x},${t.y}) est à l'étage ${t.z}, la pièce à l'étage ${etage} (\`z\`) — une pièce vit à un seul étage` });
   });
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, roundTest: { label: "Test de chaque Round", hint: "Son échec joue les effets par Round" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, etat: { label: "État qu’elle donne", hint: "Le geste qu’elle offre en porte la fiche" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
 
 /** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé, que la scène compose. */
@@ -1100,8 +1107,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       const refuser = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `${message} : une scène au déplacement libre n’en porte pas` });
       if (scene.walls?.length) refuser(['walls'], '`walls` pose des murs ou des structures de siège');
       if (scene.architecture?.length) refuser(['architecture'], '`architecture` pose des corps d’architecture');
-      const passage = (scene.layers ?? []).flatMap((l) => l.tiles).find((t) => entreeDe('terrains', t, cat())?.passage);
+      const pose = (a: (t: EntreeDuDataset<'terrains'>) => boolean) => (scene.layers ?? []).flatMap((l) => l.tiles).find((id) => { const t = entreeDe('terrains', id, cat()); return !!t && a(t); });
+      const passage = pose((t) => !!t.passage), profonde = pose((t) => !!t.eau && !t.walkable);
       if (passage) refuser(['layers'], `\`layers\` pose le passage « ${passage} »`);
+      if (profonde) refuser(['layers'], `\`layers\` pose l’eau profonde « ${profonde} »`);
       if (scene.effectZones?.length) refuser(['effectZones'], '`effectZones` pose des zones d’effet');
       (scene.layers ?? []).forEach((l, i) => { if (l.z > 0) refuser(['layers', i, 'z'], `\`layers\` pose la couche ${l.z} au-dessus du sol`); });
       (scene.entities ?? []).forEach((e, i) => {

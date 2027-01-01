@@ -15,6 +15,9 @@ import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
+beforeAll(() => history.replaceState(null, '', '?jeu'));
+afterAll(() => history.replaceState(null, '', location.pathname));
+
 verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire', 'La Marktplatz');
 
 describe('La ville en guerre ouverte', () => {
