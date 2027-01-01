@@ -15,7 +15,7 @@
  */
 import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import { decalageDuCalage, empreinteDuProp, offsetAncre, type OrientationDeDecor } from '../../data/schemas/props.types';
-import { effectiveSize, type SizeCategory } from '../../engine/size';
+import { effectiveSize, tailleCourante, type SizeCategory } from '../../engine/size';
 import { pireExposition, type ExposureLevel } from '../../engine/corruption';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
@@ -40,27 +40,30 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
   return cat['sizes.json']?.footprintSide[effectiveSize(size)] ?? 1;
 }
 
+/** Ce qui mesure un corps : son empreinte propre, sinon sa Taille courante (`tailleCourante`). LDB 15 l.12 ; LDB 85 l.342-344 */
+export type CorpsMesure = Parameters<typeof tailleCourante>[0] & { footprint?: number };
+
 /** Côté de l'empreinte ENTIÈRE d'une ENTITÉ, là où rien ne la serre — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille
  *  de la Taille créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 54-58, qui occupe N cases sans
- *  être une créature) prime ; sinon dérivée de la Taille créature (`size`). Un navire n'a donc PAS de `size`
+ *  être une créature) prime ; sinon dérivée de la Taille courante (`tailleCourante`). Un navire n'a donc PAS de `size`
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
-export const coteEntier = (c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number =>
-  c.footprint ?? sizeFootprint(c.size, cat);
+export const coteEntier = (c: CorpsMesure, cat: Catalogue = catalogueDuProcessus()): number =>
+  c.footprint ?? sizeFootprint(tailleCourante(c), cat);
 
 /** Côté N des cases que l'entité occupe où elle est posée : `coteEntier`, au plus celui où l'on s'y serre (`Combatant.pos.cote`). */
-export const footprintN = (c: { size?: SizeCategory; footprint?: number; pos?: { cote?: number } }, cat: Catalogue = catalogueDuProcessus()): number =>
+export const footprintN = (c: CorpsMesure & { pos?: { cote?: number } }, cat: Catalogue = catalogueDuProcessus()): number =>
   Math.min(coteEntier(c, cat), c.pos?.cote ?? Infinity);
 
 /** Rayon en mètres du corps sur une scène au déplacement libre, `mpt` mètres par unité : la moitié du côté d'une empreinte
  *  explicite, sinon celui de la Taille (`sizes.json::rayonM`). LDB 15 l.12 */
-export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.radiusM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
+export function rayonDuCorps(c: CorpsMesure, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.radiusM?.[tailleCourante(c)], 'sizes.json', 'rayon du corps');
 }
 
 /** Le plus petit côté, en cases de `mpt` mètres, où passe le corps : celui de son diamètre (`rayonDuCorps`), au plus le sien ;
  *  une empreinte explicite et un catalogue sans rayon ne se serrent pas. ADE II 11 l.29 ; LRCC 80 l.53 */
-export function coteSerre(c: { size?: SizeCategory; footprint?: number }, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const entier = coteEntier(c, cat), rayon = cat['sizes.json']?.radiusM?.[effectiveSize(c.size)];
+export function coteSerre(c: CorpsMesure, mpt: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const entier = coteEntier(c, cat), rayon = cat['sizes.json']?.radiusM?.[tailleCourante(c)];
   return c.footprint !== undefined || rayon === undefined ? entier : Math.min(entier, Math.ceil(2 * rayon / mpt));
 }
 
@@ -280,12 +283,12 @@ export function directionDesCorps(scene: Parameters<typeof echelleDe>[0], de: Co
 }
 
 /** Les points du plan que tient le corps `c` ancré en `pos` : les cases de son empreinte, son centre au déplacement libre. */
-export const pointsDuCorps = (scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
+export const pointsDuCorps = (scene: Scene | null, c: CorpsMesure, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
   scene?.deplacement === 'libre' ? [pos] : footprintTiles(pos, footprintN(c, cat)).map((p) => ({ x: p.x, y: p.y, z: pos.z }));
 
 /** Le corps d'un combattant posé, `undefined` sans `pos`. */
-export const corpsDe = (c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): Corps | undefined =>
-  c.pos && { pos: c.pos, size: c.size, footprint: c.footprint };
+export const corpsDe = (c: CorpsMesure & Pick<Combatant, 'pos'>): Corps | undefined =>
+  c.pos && { pos: c.pos, size: tailleCourante(c), footprint: c.footprint };
 
 /** Toutes les paires (case de `a`, case de `b`) de deux empreintes, avec leur distance de Chebyshev. */
 function pairesDeCases(aPos: Pt, an: number, bPos: Pt, bn: number): { ta: Pt; tb: Pt; d: number }[] {

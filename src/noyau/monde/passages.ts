@@ -7,7 +7,7 @@ import { COND, conditionGating, hasCondition, isOutOfAction, poserLEtat } from '
 import { conditionLockCtx } from '../../engine/actorView';
 import { evalCondition } from '../../engine/flowCore';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
-import { effectiveSize, SIZE_ORDER } from '../../engine/size';
+import { SIZE_ORDER, tailleCourante } from '../../engine/size';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -32,8 +32,8 @@ function passageDuTerrain(terrain: string, cat: Catalogue): PassageDeRegle | und
 export const passageDeLaCase = (scene: Scene, { x, y, z = 0 }: { x: number; y: number; z?: number }, cat: Catalogue): PassageDeRegle | undefined =>
   scene.deplacement === 'libre' ? undefined : passageDuTerrain(tileAt(scene, x, y, z, cat), cat);
 
-const tientDebout = (c: Combatant, { debout }: Passage): boolean => SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[debout];
-const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant || SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[rampant];
+const tientDebout = (c: Combatant, { debout }: Passage): boolean => SIZE_ORDER[tailleCourante(c)] <= SIZE_ORDER[debout];
+const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant || SIZE_ORDER[tailleCourante(c)] <= SIZE_ORDER[rampant];
 
 /** Les terrains où `c` ne tient pas (`MoveEnv.terrainsFermes`), dans la posture que ses statuts lui laissent
  *  (`conditionGating`) ou `aTerre` : trop grand pour s'y tenir debout, il n'y entre qu'À Terre, si sa Taille l'y admet ; `undefined` quand aucun ne lui est fermé. LSS 38 l.15, l.25 */

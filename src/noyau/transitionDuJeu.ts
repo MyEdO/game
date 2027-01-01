@@ -24,7 +24,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
+import type { BattleState, EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -36,6 +36,10 @@ import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } fro
 import { poseEn } from './monde/poseDuCorps';
 import { coteEntier, porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
+import { effectiveSize, tailleCourante } from '../engine/size';
+import { caseLibreAutourDe, occupantsDeLArrivee } from './combatPlacement';
+import { placerLeCouple } from './monde/spawn';
+import { mountOf } from './mount';
 import { passifsDesPassages } from './monde/passages';
 import { avecLesGensDuBord } from './voyageEnMer/bord';
 import { passifsDuSeulPorteur } from './tenebres';
@@ -133,10 +137,15 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
 }
 
 /** Repose le corps `c` où il est : à la hauteur que ses passifs lui donnent, ou l'en redescend, et au côté que le lieu lui laisse
- *  (`serreEn`) ; rend s'il a bougé. VDM 39 l.150 ; LDB 15 l.12 */
-function reposerLeCorps(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
+ *  (`serreEn`) ; grandi sur un autre, à la place libre la plus proche (`caseLibreAutourDe`) ; rend s'il a bougé. VDM 39 l.150 ; LDB 15 l.12 ; LDB 85 l.342-344 */
+function reposerLeCorps(scene: EtatDeJeu['scene'], battle: BattleState, c: Combatant, cat: Catalogue): boolean {
   const { pos } = c, altitude = altitudeDe(c, cat);
   if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h && coteEntier(c, cat) === 1)) return false;
+  const libre = tailleCourante(c) !== effectiveSize(c.size) && occupantsDeLArrivee(scene, battle, c, pos, cat).length ? caseLibreAutourDe(scene, battle, mountOf(battle, c) ?? c, pos, cat) : undefined;
+  if (libre) {
+    placerLeCouple(battle, scene, c, libre, cat);
+    return true;
+  }
   const voulue = poseEn(scene, c, pos, cat, altitude).pos;
   if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9 && voulue.cote === pos.cote) return false;
   c.pos = voulue;
@@ -282,7 +291,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       const quittes = traitsPsyProjetes(c.passifsProjetes);
       if (!inchange) c.passifsProjetes = structuredClone(voulus); // #2097
       for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
-      change = reposerLeCorps(s.scene, c, cat) || change;
+      change = reposerLeCorps(s.scene, battle, c, cat) || change;
       if (inchange && sansPret(c)) continue;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;
       etats.push(...syncDerivedConditions(c, cat, s.gameTime).map((entree) => ({ entree, cid: c.id })));
