@@ -16,7 +16,7 @@ const pont = (w: number) => ['+' + ' +'.repeat(w), ' ' + 'c '.repeat(w), '+' + '
 
 /** L'entrée du véhicule `id` sans ponts, à coque maritime d'empreinte 3. */
 export const vehiculeDuLivreDeTest = (id: string): Vehicule => ({
-  id, type: 'vehicles', label: id, source: { book: 'livre-du-navire-de-test', page: 1 },
+  id, type: 'vehicles', label: id, source: { book: 'livre-du-navire-de-test', page: 1 }, enc: 35,
   hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'maritime' } }],
 });
 

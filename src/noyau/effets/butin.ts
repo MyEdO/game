@@ -28,7 +28,7 @@ import { harvestProfileFor } from '../recolteDeLaCreature';
 import { qualitesSues, resteAApprendre } from '../../engine/items/connaissance';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
-import { toBrass, fromBrass } from '../../engine/money';
+import { toBrass, formatMoney, fromBrass } from '../../engine/money';
 import { porteursDeLaCotisation, faitsDuMouvement, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
 import { verrousDe, verrousMis } from '../monde/scene';
 import { flowEffects } from '../../engine/flowCore';
@@ -45,7 +45,7 @@ import type { Scene, SceneEntity } from '../monde/scene';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from '../compagnies';
 import { estHommeDeMain } from '../lieutenants';
 import type { LotAPrendre } from '../lieutenants';
-import { entreeDeConsequencePerdue } from '../../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeNarration } from '../../engine/journal';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { jouerLaDepouille } from '../triggeredEffects';
 import { choisirHeros, makeEffectEnv } from './environnement';
@@ -119,9 +119,10 @@ export function butinDesVaincus(vaincus: readonly Combatant[], idNeuf: FabriqueD
   });
 }
 
-/** Vide les Bourses de `vaincus` dans celles de la compagnie `compagnie` (`mouvementDeLaBourseDuGroupe`), le journal les dit, et
- *  rend la somme, en sous de cuivre. DPG 34 l.313 ; MyEdO/game#7875 */
-export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combatant[], compagnie: IdDeCompagnie): number {
+/** Vide les Bourses de `vaincus` dans celles de la compagnie `compagnie` (`mouvementDeLaBourseDuGroupe`), moins les centièmes `equipage`
+ *  que l'équipage embauché y prend, le journal les dit, et rend la somme versée, en sous de cuivre. DPG 34 l.313 ; MDG 77 l.9 ;
+ *  MyEdO/game#7875 */
+export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combatant[], compagnie: IdDeCompagnie, equipage = 0): number {
   const sommes = new Map(vaincus.map((c) => [c.id, (c.items ?? []).reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)]));
   const total = [...sommes.values()].reduce((n, x) => n + x, 0);
   if (!total) return 0;
@@ -131,9 +132,10 @@ export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combata
   const source = { libelle: t('fenetre.butin') };
   const pris = tableTotale(vides.filter((id) => membreParId(get(), id)), (id) => fromBrass(sommes.get(id)!));
   const [preneur] = porteursDeLaCotisation(get(), { compagnie }).filter((h) => !h.dead);
-  const verses = mouvementDeLaBourseDuGroupe(get, set, total, { compagnie });
-  get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...faitsDuMouvement(get(), verses, 1, source), ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : [])]);
-  return total;
+  const part = Math.round(total * equipage / 100);
+  const verses = mouvementDeLaBourseDuGroupe(get, set, total - part, { compagnie });
+  get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...faitsDuMouvement(get(), verses, 1, source), ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : []), ...(part ? [entreeDeNarration(t('sv.partsDuButin', { montant: formatMoney(fromBrass(part)) }))] : [])]);
+  return total - part;
 }
 
 /** Les objets de la ligne de butin `g`, celui qu'elle nomme en tête, tels qu'un sac les reçoit. PUR. */

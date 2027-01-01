@@ -99,6 +99,8 @@ import {
 } from './orientation';
 import {
   VOILE_ADVERSE,
+  LEVER_L_ANCRE,
+  tournerLeCabestan,
   affalerConsequence,
   rompreEnMer,
   issueDeCrise,
@@ -152,7 +154,7 @@ export const GENRES_D_ETAPE = [
   TEST_DE_REPARATION_PERMANENTE, DEGATS_DE_REPARATION_PERMANENTE, DUREE_DE_REPARATION_PERMANENTE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', TEST_DE_LA_ZONE, PREALABLE_DE_LA_ZONE, ATTENTE_DANS_LA_ZONE, ECART_DE_LA_ZONE, 'equipage-phare', 'equipage-embuscade',
-  ANCRE_OU_DERIVE, 'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
+  ANCRE_OU_DERIVE, 'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, LEVER_L_ANCRE, 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merPiratesMarin', 'merDesertion', ETATS_DU_JOUR,
 ] as const;
@@ -620,8 +622,9 @@ export const TABLES = {
       const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step));
       return voile && { insert: [voile] };
     },
+    [LEVER_L_ANCRE]: tournerLeCabestan,
     [VOILE_ADVERSE]: (get, set, step) => (step.result
-      ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: Number(step.meta?.drDeLEquipage), rate: step.meta?.equipageRate === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
+      ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: Number(step.meta?.drDeLEquipage), rate: step.meta?.equipageRate === true, arrete: step.meta?.navireArrete === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
     /** Manche d'Évasion du Tourbillon (MDG 67 l.57-71) : chaque manche coûte des Dégâts de collision. */
     'equipage-tourbillon': accompagneALaBarre((get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] })),
     /** Extermination des nuisibles : MDG 73 l.43-49 ; MDG 79 l.65, l.69 */

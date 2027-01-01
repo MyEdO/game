@@ -2,6 +2,7 @@
  * VISER L'EMPLACEMENT D'UNE COQUE par la surface du noyau (`./index`) : la fenêtre d'attaque l'offre, le jet en porte le
  * malus, le Critique s'ouvre là. EDOC 047 l.5, l.23-38 ; MDG 68 l.7-20 ; LDB 14 l.73 ; #7491
  */
+import { emplacementDuJet } from '../engine/shipBuild';
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie, type Partie } from './index';
@@ -206,11 +207,11 @@ describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
     expect(critiquesDits().map((c) => c.localisation)).toEqual(['enveloppe']);
   });
 
-  it('sans visée, elle tire sa Localisation puis sa rangée', () => {
-    face('nef', SOLDAT);
+  it.each([[SOLDAT, 11, 'enveloppe'], [CHASSEUR, 11, 'enveloppe'], [SOLDAT, 7, 'nacelle']] as const)('sans visée, le %s au %i la touche au dé d’attaque inversé : %s (MDG 68 l.7)', (role, jet, lieu) => {
+    face('nef', role, CAT, { aZero: true });
     declarer();
-    expect(frapper(1)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
-    expect(critiquesDits().map((c) => c.localisation)).toEqual(['enveloppe']);
+    expect(frapper(1, jet)).not.toContain('localisationDeNavire');
+    expect(critiquesDits().map((c) => c.localisation)).toEqual([lieu]);
   });
 });
 
@@ -298,11 +299,12 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
     expect(critiquesDits().map((c) => c.localisation)).toEqual(['ballon']);
   });
 
-  it('une épave de bateau tire encore son d100 (MDG 68 l.7)', () => {
+  it('le coup d’un bateau ne nomme pas son emplacement, que son Critique lit au même dé (MDG 68 l.7)', () => {
     face('barque-fluviale', SOLDAT, CAT, { aZero: true });
     declarer();
-    expect(frapper(50, 12)[0]).toBe('localisationDeNavire');
+    expect(frapper(50, 12)).not.toContain('localisationDeNavire');
     expect(touches().map((e) => e.chiffres.emplacement)).toEqual([undefined]);
+    expect(critiquesDits()[0].localisation).toBe(emplacementDuJet(enJeu(COQUE), 12, undefined, CAT));
   });
 });
 

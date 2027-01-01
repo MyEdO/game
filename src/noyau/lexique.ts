@@ -383,6 +383,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'brut'
   | 'bruyant'
   | 'butin'
+  | 'cabestan'
   | 'cacher'
   | 'cadre'
   | 'calcul'

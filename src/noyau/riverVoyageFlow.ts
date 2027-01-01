@@ -77,7 +77,7 @@ import { hasCondition, stacks, poserLEtat, retirerLEtat } from '../engine/condit
 import { aUneDuree } from '../engine/dureeDesEtats';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { strandingPenaltyLine } from '../engine/seaPerils';
+import { encombrementDuNavire, strandingPenaltyLine } from '../engine/seaPerils';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from './bourseFlow';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
@@ -293,7 +293,7 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
  */
 function resolveRiverDay(get: Get, set: Set, route: MapRoute): void {
   const river = garanti(get().travelPlan?.river, VENT_DU_FLEUVE, 'descente en cours');
-  const steps = river.windForce === undefined || river.ventDu ? etapesDuVent(get) : ouvrirLaJournee(get, set, route);
+  const steps = !regle('navigation-fluviale', get().catalogue) ? descenteSansEncombre(get, set, route) : river.windForce === undefined || river.ventDu ? etapesDuVent(get) : ouvrirLaJournee(get, set, route);
   if (!steps.length) {
     // Aucun jet influençable (bateau coulé d'entrée, personne à la barre) : on finalise directement,
     // comme la cascade le ferait à sa clôture — défaite hors combat comprise (`checkPartyWiped`).
@@ -302,6 +302,21 @@ function resolveRiverDay(get: Get, set: Set, route: MapRoute): void {
   }
   // Sous les ordres du trajet (`voyageCadence.traverseeCommandee`, #91, #2545), aucun arrêt.
   jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, true);
+}
+
+/** Une journée sans Navigation, vent ni péril, au seul courant : ses écluses et ses rencontres. MSRC 26 l.5 ; MSRC 29 l.21 */
+function descenteSansEncombre(get: Get, set: Set, route: MapRoute): BuiltCascadeStep[] {
+  const { catalogue, travelPlan, worldMap } = get();
+  const plan = garanti(travelPlan, VENT_DU_FLEUVE, 'descente en cours');
+  const river = garanti(plan.river, VENT_DU_FLEUVE, 'descente en cours');
+  const coque = garanti(plan.vehicle, VENT_DU_FLEUVE, 'bateau de la descente');
+  const vitesse = vitesseDeDescente(route, plan.mode, coque, catalogue), heures = baseHoursPerDay(worldMap as WorldMap);
+  const day: RiverDayContext = {
+    baseKm: auCourant(vitesse, route, plan.fromPlaceId, catalogue, surchargeDuBateau(get(), coque, catalogue)) * heures,
+    kmEnEauMorte: vitesse * heures, sens: sensDuCourant(route, plan.fromPlaceId), pourcentageDuVent: 0, forceDrift: false,
+  };
+  set({ travelPlan: { ...plan, river: { ...river, day } } });
+  return eclusesEtRencontres(get, set, route);
 }
 
 /** La journée s'ouvre sous son vent : l'équipage au secours de la coque quand un de ses États se combat, la réparation de ses
@@ -526,14 +541,16 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(displayStep({ ...commun, worldOwner: true }));
   }
 
-  // MSRC 24 l.5-36
-  for (const rang of eclusesAtteintes(route, plan, kmDuJour(get, get().travelPlan!.river!.day))) {
-    steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
-  }
-
-  steps.push(...rencontresDuFleuve(get, set, route, plan.kmDone + kmDuJour(get, get().travelPlan!.river!.day)));
+  steps.push(...eclusesEtRencontres(get, set, route));
 
   return { steps, log: logs };
+}
+
+/** Les écluses que la journée atteint, puis ses rencontres. MSRC 24 l.5-36 */
+function eclusesEtRencontres(get: Get, set: Set, route: MapRoute): BuiltCascadeStep[] {
+  const plan = get().travelPlan!;
+  const km = kmDuJour(get, plan.river!.day);
+  return [...eclusesAtteintes(route, plan, km).map((rang) => approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang })), ...rencontresDuFleuve(get, set, route, plan.kmDone + km)];
 }
 
 /** Les péripéties d'auteur de `route`, puis les rencontres du jour de descente, `kmFin` km parcourus au soir (`rencontresDeDescente`). */
@@ -590,7 +607,8 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const { route } = trajet;
 
   const sunk = aCoule(get());
-  const echoue = hasCondition(plan.vehicle!, ECHOUE, catalogue);
+  const navigue = regle('navigation-fluviale', catalogue);
+  const echoue = navigue && hasCondition(plan.vehicle!, ECHOUE, catalogue);
   // MSRC 39 l.253-257
   const enRoute = ctx?.forceDrift ? 1 : 1 - (plan.arretDuJour?.perdues ?? 0) / (baseHoursPerDay(worldMap) * 60);
   const kmSansArret = kmDuJour(get, ctx);
@@ -600,11 +618,11 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
 
   const jour: TravelRecapDay = {
     kmFrom: plan.kmDone, kmTo: Math.max(0, Math.min(plan.km, plan.kmDone + kmDay)), hours: 24, lines: lignesDuJour(done),
-    river: {
+    ...(navigue ? { river: {
       vent: ventDuJour(river), pourcentageDuVent: ctx?.forceDrift ? ventDeDerive(get) : ctx?.pourcentageDuVent ?? 0, derive: !!ctx?.forceDrift,
       ...(ctx?.sansBarreur ? { sansBarreur: true } : {}), ...(ctx?.sansReparateur ? { sansReparateur: true } : {}),
       ...(echoue ? { echoue: true } : {}), ...(panne ? { panne } : {}),
-    },
+    } } : {}),
   };
   // La journée est FIGÉE avant le dé d'Exposition, et le contexte transitoire du jour effacé (jamais persisté au-delà
   // de la journée) : la halte ou l'arrivée se rejoue depuis ce point figé (`finirLaJournee`), que le dé
@@ -897,9 +915,8 @@ const FORCE_DE_RENFLOUAGE: TestDesigne = { characteristic: 'force' };
  *  porteurs du groupe (`partyCargoTotalEnc`). MSRC 29 l.55 ; MSRC 32 l.21-31 */
 function echouagePenalty(get: Get): ModLine | null {
   const etat = get();
-  const coque = etat.travelPlan!.vehicle!;
-  const bateau = entreeDe('vehicles', coque.creatureId, etat.catalogue)?.enc ?? 0;
-  return strandingPenaltyLine(bateau, partyCargoTotalEnc(etat, etat.catalogue), RULE_REF['navigation-echouage']);
+  const bateau = etat.travelPlan!.vehicle!.creatureId;
+  return strandingPenaltyLine(encombrementDuNavire(bateau, etat.catalogue), partyCargoTotalEnc(etat, etat.catalogue), RULE_REF['navigation-echouage']);
 }
 
 /** Le Test de Force qui renfloue le bateau échoué, après l'étape `idPrefix` ; `undefined` si personne ne peut le tenter.

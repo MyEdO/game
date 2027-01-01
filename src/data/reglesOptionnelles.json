@@ -3612,6 +3612,21 @@
     "hint": "« Les Tests de Métier (Construction de bateaux) ou Métier (Charpentier) nécessaires pour y arriver vont de Complexe (–10) à Très Difficile (–30), selon les circonstances ». Le calfatage d’une coque percée et la réparation du gréement en route se jouent à cette Difficulté : défaut Complexe (–10)."
   },
   {
+    "id": "navigation-fluviale",
+    "type": "reglesOptionnelles",
+    "label": "Navigation fluviale",
+    "citation": "MSRC 26 l.5 ; MSRC 29 l.21",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 26 l.5 ; MSRC 29 l.21"
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Chaque jour de descente se joue au vent, à la barre et aux périls du fleuve. Si elle est désactivée, le bateau arrive toujours sans encombre, à sa vitesse et au courant : restent les écluses et les rencontres de la route."
+  },
+  {
     "id": "fleuve-reparation-temporaire-navigation",
     "type": "reglesOptionnelles",
     "label": "Réparation temporaire : Test d’Endurance du bateau à chaque Test de Navigation",

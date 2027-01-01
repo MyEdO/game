@@ -22,7 +22,7 @@ import type { Applique } from '../../engine/faits';
 import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
-import { garderLesNaviresPris } from '../navirePris';
+import { centiemesDuButin, garderLesNaviresPris } from '../navirePris';
 import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
 import type { IssuesDesCamps } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
@@ -1185,7 +1185,7 @@ function partDuVainqueur(get: Get, set: SetFn, camp: CampDeLaRencontre, issues: 
   const bande = compagnieDeLaPlace(s, garanti(placeDuHeros(s, membres[0].id), membres[0].id, 'place du vainqueur'));
   const vaincus = vaincusADepouiller(combatants, campsBattus(issues), survivantsPlaces(s), s.catalogue);
   const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue, ouvert ? undefined : new Set(membres.map((h) => h.id)));
-  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande) : 0;
+  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande, camp === 'groupe' ? centiemesDuButin(s, campsBattus(issues), s.catalogue) : 0) : 0;
   if (ouvert && camp === 'groupe') garderLesNaviresPris(get, set, campsBattus(issues));
   return { receveurs: receveursDuButin(get(), membres.map((h) => garanti(membreParId(get(), h.id), h.id, 'vainqueur')), effectifDeLaCompagnie(get(), bande)), depouilles, bourses };
 }
