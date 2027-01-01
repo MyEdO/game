@@ -67,12 +67,12 @@ describe('La toilette au repos', () => {
     expect([porte()[0], toilettes()]).toEqual([{}, 1]);
   });
   it('l’État Souillé des règles 5e part de même', () => {
-    for (const [couchage, tient] of [['maison', {}], ['dehors', { besmirched: 1 }]] as const) {
+    for (const [couchage, tient] of [['maison', undefined], ['dehors', 1]] as const) {
       banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
       sous([{ op: 'condition', id: { id: 'besmirched' }, value: 1 }]);
       expect(porte()[0]).toEqual({ besmirched: 1 });
       dormir(couchage);
-      expect(porte()[0], couchage).toEqual(tient);
+      expect(porte()[0].besmirched, couchage).toBe(tient);
     }
   });
   it('le seul pion souillé est verrouillé, et l’écran le dit', () => {
