@@ -37,6 +37,7 @@ import {
   type Jeu as Partie,
   humanizeRefus,
   fromBrass,
+  type WorldMap,
 } from '../noyau/index';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -50,7 +51,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
-import type { MapPlace } from '../noyau/worldMap';
 import {
   avecCout,
   blasonDeLaFaction,
@@ -205,12 +205,12 @@ const planDe = (h: Combatant, cat: Catalogue): PlanDuPortrait | undefined =>
 const estReserveA = (quand: Condition | undefined, faction: string): boolean =>
   quand?.kind === 'all' ? quand.of.some((c) => estReserveA(c, faction)) : quand?.kind === 'factionDuGroupe' && quand.faction.id === faction;
 /** Les profils des recrues que le lieu `lieu` n'offre qu'à la faction `faction` (`offrirDesRecrues`). */
-const profilsOfferts = (lieu: MapPlace, faction: string): string[] => (lieu.services ?? []).filter((e) => estReserveA(e.when, faction)).flatMap((e) => e.offres ?? [])
+const profilsOfferts = (lieu: WorldMap['places'][number], faction: string): string[] => (lieu.services ?? []).filter((e) => estReserveA(e.when, faction)).flatMap((e) => e.offres ?? [])
   .flatMap(({ flow }) => (flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? [flow.effet.profil] : []));
 
 /** La bande de la faction `faction` dans la partie `etat`. Ses `troupes` : chaque métier une fois, son chef d'abord, ceux que lui offre son lieu de départ `lieu` (`profilsOfferts`), chacun sous les traits d'un membre, sinon de sa recrue (`recrueMontree`, `troupe/<métier>`). Ses `figures` debout : les mêmes, puis d'autres de ses membres, tant
  *  qu'elles sont moins de `FIGURES_DE_LA_FACTION`. MyEdO/game#5215 */
-function bandeDeLaFaction(etat: Parameters<typeof effectifDeLaCompagnie>[0] & Pick<Partie, 'compagnies' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, faction: string, lieu: MapPlace, cat: Catalogue): { troupes: Entite[]; figures: Portrait[] } {
+function bandeDeLaFaction(etat: Parameters<typeof effectifDeLaCompagnie>[0] & Pick<Partie, 'compagnies' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, faction: string, lieu: WorldMap['places'][number], cat: Catalogue): { troupes: Entite[]; figures: Portrait[] } {
   const membres = etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id));
   const qui = new Map<string, Combatant>();
   for (const profil of profilsOfferts(lieu, faction)) for (const r of etat.profilsDeCompagnie[profil]?.recrues ?? []) {

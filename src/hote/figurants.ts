@@ -3,7 +3,19 @@
  * une voix du conseil, un captif. Chacun a l'id de sa créature ou de sa carrière et son rang parmi les siens : le même id rend toujours
  * la même personne, deux rangs en rendent deux. PUR.
  */
-import { catalogueDu, creatureMontree, ficheDEntite, metierDeLaRecrue, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type Combatant, type Jeu, type SceneEntity } from '../noyau';
+import {
+  catalogueDu,
+  creatureMontree,
+  ficheDEntite,
+  metierDeLaRecrue,
+  niveauxProlonges,
+  premierNiveau,
+  sourceDeLaGraine,
+  type Catalogue,
+  type Combatant,
+  type Jeu,
+  type SceneEntity,
+} from '../noyau';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 
