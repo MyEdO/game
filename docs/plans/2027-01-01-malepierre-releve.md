@@ -59,6 +59,17 @@ fichiers mesurés et sur la durée de tête des autres (`scripts/test/partition.
   ils se soignent et la bataille dure vingt Rounds ;
 - une page ouverte et redessinée : plusieurs constats sur la même page plutôt qu'une page par constat.
 
+Coupes repérées, pas faites :
+
+- `magie` (102 s) : un seul départ à la graine 1, et la bataille arrêtée dès que les lanceurs attendus ont incanté ; à trois contre trois,
+  vert contre les morts-vivants et les peaux-vertes, à régler contre le clan Eshin et le culte ;
+- `en-ligne` : arrêter l'essai de la semaine 0 dès « fonder la mienne », « un autre soir » quand la table attend Marc, deux réouvertures au lieu
+  de cinq ; `affaires-en-ligne` et `en-ligne` sur la table de `tableEnLigne.testkit.ts` ;
+- `bataille-en-ligne` : vérifier « l'une après l'autre au même lieu » à l'ouverture, arrêter la boucle de Carl quand plus rien n'arrive ;
+- `campagne`, « trois bandes » (34 s) à deux membres par bande ; `reserve`, « pleine et gardée » (20 s) ;
+- dans le jeu, la page de la semaine : `eprouver` (`src/hote/semaine.ts`) évalue chaque valeur de chaque choix quand une seule ouverte suffit ;
+  la création d'une recrue (`porterParLeBudget`, `src/noyau/monde/planDuNiveau.ts`) simule deux fois chaque étape de son plan.
+
 Pas plus de trois `vitest` d'un worker à la fois sur 16 Go, et `tsc` seul (10 Go).
 
 ## Où en est la fenêtre de jet (pourcentages)
@@ -77,3 +88,25 @@ Pas plus de trois `vitest` d'un worker à la fois sur 16 Go, et `tsc` seul (10 G
 Douteux : le coût de la liste des localisations à chaque rendu ; « déjà vu » compte les combats finis, pas celui en cours ; la relance d'une
 incantation n'a pas de pourcentage ; les niveaux ne disent pas ce réglage au joueur ; le survol d'une cible dit encore « X % de réussir »
 (`src/hote/projection.ts`), que laurent a demandé d'ôter.
+
+## Où en est le premier combat
+
+Codé et prouvé par `projets/malepierre/suites/semaine-zero.test.ts` (les huit quartiers) : les deux adversaires entrent à dix cases au plus,
+vus dès le départ (`entreeEnVue`, `src/hote/jeuDeCampagne.ts` ; `semaineZero.ecart`, `projets/malepierre/reglages.json`). « Charger » se grise
+quand nul n'est à portée (`cible-a-charger`, `src/noyau/actionRegistry.ts`, `src/noyau/targetingModes.ts`). Reste :
+
+- rejouer seul `hotes/texte/serveur.hors-store.test.ts` (rouge une fois, machine saturée), puis chaque suite de
+  `git grep -l "'charge'\|armerLIntention\|actionGate\|offresDeLActif" -- '*.test.ts'` ; un rouge probable arme Charger sans ennemi à portée : le
+  rapprocher, comme dans `intention-portee.hors-store.test.ts` ;
+- mesurer la condition dans une grande bataille (un déplacement calculé par adversaire à chaque lecture de la barre) ;
+- regarder la semaine 0 dans la page, surtout porte Sud, quais, quartier pauvre et porte Ouest, où l'ennemi part en bas.
+
+## Où en sont les pièges (#8113) et les corrections des testeurs
+
+Poser, repérer et désarmer, les cinq pièges, la défense du camp et l'embuscade, l'ordinateur compris : `src/engine/pieges.ts`,
+`src/noyau/pieges.ts`, `src/data/schemas/grammaire/piege.ts`. La fenêtre de déploiement n'en montre qu'une rangée. À regarder à l'ordinateur et au
+téléphone, puis guide et Compendium des pièges. Déjà corrigé aussi : bulles du guide dans l'ordre, premiers soins après bataille, scénario annoncé
+et joué, tir refusé, bêtes nourries, butin, Chronique, page Prisonniers, doubles jets, consigne et refus dans la console.
+
+Restent des testeurs : « Calme 55 » (la voix du chef n'est jamais écrite), la rançon « payée par un mort », une phrase d'effet par geste, annoncer
+bataille ou fouille et l'effectif, le coût en semaines de « Guetter », les dégâts dans la fenêtre du Destin, « 11 » coupé au téléphone.

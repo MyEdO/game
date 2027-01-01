@@ -450,7 +450,7 @@ export function evaluerLeDeChoisi(
 }
 
 /** Le solde des sources `sources`, Avantage et Désavantage s'annulant source pour source. CRB 024 l.54 */
-const soldeDesSources = (sources: readonly LigneDeSource[]): number =>
+export const soldeDesSources = (sources: readonly LigneDeSource[]): number =>
   sources.reduce((n, s) => n + (s.sens === 'avantage' ? 1 : s.sens === 'desavantage' ? -1 : 0), 0);
 
 /** Rang d'une issue : la réussite d'abord, puis le DR. */
