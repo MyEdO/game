@@ -66,7 +66,6 @@ function atelier(pnj: readonly PnjGarde[] | null = []) {
     achever: () => menerLaCreation(racine, cliquer, () => parties[parties.length - 1].partie.etat(), mener),
     /** Prend le peuple que l'écran des peuples montre d'abord. */
     prendreUnPeuple: () => {
-      cliquer($('.creation .gs-cartes-de-choix [data-detail]'));
       cliquer($('.creation .gs-choix .gs-appel'));
       if ($('.creation .gs-choix')) cliquer($('.creation .gs-choix .gs-appel'));
     },
