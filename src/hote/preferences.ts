@@ -3,7 +3,15 @@
  * celles du noyau (`noyau/preferences.ts`) ; seules les valeurs que le joueur a réglées s'écrivent. Un stockage
  * absent (`null`) ou qui lève : la valeur reste effective pour la session.
  */
-import { choisirLaPreference, poserLesPreferencesPersistees, preferenceChoisie, preferenceDef, valeurDEntree, type Cadence, type Preference } from '../noyau/index';
+import {
+  choisirLaPreference,
+  poserLesPreferencesPersistees,
+  preferenceChoisie,
+  preferenceDef,
+  valeurDEntree,
+  type Cadence,
+  type Preference,
+} from '../noyau/index';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import type { SonDEffet } from '../data/schemas/sons/registre';
 

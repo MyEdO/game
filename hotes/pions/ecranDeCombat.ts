@@ -1168,7 +1168,7 @@ function offrirLeDeploiement(v: Vivant) {
 const LECTURE_MS = 900, PAR_SIGNE_MS = 14, LECTURE_MAX_MS = 4000;
 
 /** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend ; celui d'une
- *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur dessus. MyEdO/game#7827 ; MyEdO/game#7875 */
+ *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur venu dessus : celui qui s'y trouvait à l'ouverture ne la retient pas. MyEdO/game#7827 ; MyEdO/game#7875 */
 function passerLaPauseNue() {
   const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue [data-jeu], .gs-fenetre:is(.nue, .lue) .gs-appel[data-jeu]):enabled');
   if (!seul || enCours!.vivant!.partie.partie.etat().net.mode !== 'local') return;
@@ -1176,7 +1176,10 @@ function passerLaPauseNue() {
   if (!issue) return void differer(jouer, 0);
   const lecture = Math.min(LECTURE_MAX_MS, LECTURE_MS + PAR_SIGNE_MS * issue.textContent!.trim().length) / vitesseDuCombat();
   issue.style.setProperty('--lecture', `${lecture}ms`);
-  const passer = () => { if (issue.matches(':hover')) differer(passer, LECTURE_MS); else jouer(); };
+  let venu = false;
+  issue.addEventListener('pointermove', (e) => { venu ||= e.movementX !== 0 || e.movementY !== 0; });
+  issue.addEventListener('pointerleave', () => { venu = false; });
+  const passer = () => { if (venu) differer(passer, LECTURE_MS); else jouer(); };
   differer(passer, lecture);
 }
 

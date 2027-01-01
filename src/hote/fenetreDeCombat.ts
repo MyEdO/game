@@ -377,14 +377,15 @@ const piegesTentes = (piegeurs: readonly PiegeurEnVue[]): Ligne[] => piegeurs.fl
 
 /** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet
  *  de son flux, une révélation (Défense, Coup Critique, Maladresse) ou la suite d'un jet qui a nommé la séquence (Déroute,
- *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue ;
+ *  Blessure critique), ou qu'une autre sorte d'étape a ouvert la séquence en plein combat ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue ;
  *  absente, une valeur se joue de son seul clic. */
 export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADessiner, z: Fenetre, retenue?: string | null): Fenetre {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
   const seNomme = (e: typeof etape): boolean => !!(e?.reveal || e?.meta?.incantation || e?.meta?.defense || e?.meta?.coup);
-  const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante));
+  const autreSorte = pc?.purpose === 'combat' && !pc.combatEndBoundary && etape?.kind !== ouvrante?.kind;
+  const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante) || autreSorte);
   const titre = propre ? fenetre.etape! : fenetre.titre;
   // Un Marchandage dit son lot ; son étape redit son titre.
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
