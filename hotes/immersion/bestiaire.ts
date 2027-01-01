@@ -21,7 +21,7 @@ import {
 } from '../../src/noyau/index';
 import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './immersion/contrat';
 import { PRES_DE_L_OEIL } from './lumiere';
-import { monterObjetTenu } from './objetTenu';
+import { monterObjetTenu, reglerVisibiliteDePrise } from './objetTenu';
 import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
 type VueDuBestiaire = VueDeLOeil & { comparaison?: Map<string, Vector3> };
@@ -118,6 +118,7 @@ export async function poserLeBestiaire(
       if (equipement) throw new Error(`Prise ${prise} occupée pendant le geste : ${nom}`);
       return false;
     });
+    if (nom) objets.push(...(base.objetsDeGeste?.get(nom) ?? []));
     return [{ id: c.id, profil, role, nom, objets, base, palette, x, z, hauteur, echelle, nuee: c.swarm && rayon }];
   });
   if (equipement && (poses.length !== 1 || poses[0].nuee)) throw new Error('Un objet tenu demande un seul porteur hors nuée.');
@@ -138,17 +139,18 @@ export async function poserLeBestiaire(
         ? o.material.map((m: Material) => teinter(m, base, palette))
         : teinter(o.material, base, palette);
     });
-    for (const [prise, objet] of objets) {
-      const cible = base.prises?.[prise];
-      if (!cible?.os) throw new Error(`Prise ${prise} absente du porteur : ${base.modele}`);
-      monterObjetTenu(exemplaire, sources.get(objet.fichier)!.scene, objet.source, cible);
-    }
     const pose = new Group();
     pose.name = id;
     pose.userData.profil = profil;
     pose.position.set(x, hauteur(x, z), z);
     groupe.add(pose);
     const animer = (corps: typeof exemplaire, phase: number) => {
+      const prises = objets.map(([prise, objet]) => {
+        const cible = base.prises?.[prise];
+        if (!cible?.os) throw new Error(`Prise ${prise} absente du porteur : ${base.modele}`);
+        const pieces = monterObjetTenu(corps, sources.get(objet.fichier)!.scene, objet.source, cible);
+        return { pieces, fin: objet.fin };
+      });
       const mouvement = new AnimationMixer(corps);
       const action = mouvement.clipAction(clip).play();
       const mort = (instant?.role ?? role) === 'mort';
@@ -156,8 +158,12 @@ export async function poserLeBestiaire(
       if (action.paused || mort) action.setLoop(LoopOnce, 1).clampWhenFinished = true;
       const depart = mort ? Number(instant?.role === undefined) : phase;
       action.time = (instant?.phase ?? depart) * clip.duration;
-      mouvement.update(0);
-      return mouvement;
+      const avancer = (dt: number) => {
+        mouvement.update(dt);
+        for (const { pieces, fin } of prises) reglerVisibiliteDePrise(pieces, instant?.phase ?? action.time / clip.duration, fin);
+      };
+      avancer(0);
+      return { mouvement, avancer };
     };
     if (!nuee) {
       pose.scale.setScalar(echelle);
@@ -166,8 +172,9 @@ export async function poserLeBestiaire(
     }
     const { min, max } = new Box3().setFromObject(exemplaire, true);
     const rayonDuModele = Math.hypot(Math.max(-min.x, max.x), Math.max(-min.z, max.z));
+    const exemplaires = NUEE.map((_, i) => i ? clone(exemplaire) : exemplaire);
     return NUEE.map((place, i) => {
-      const corps = i ? clone(exemplaire) : exemplaire;
+      const corps = exemplaires[i];
       const point = new Group().add(corps);
       const dx = place.x * nuee, dz = place.z * nuee;
       point.position.set(dx, hauteur(x + dx, z + dz) - pose.position.y, dz);
@@ -186,7 +193,14 @@ export async function poserLeBestiaire(
         const pose = groupe.children[i];
         if (!pose) throw new Error(`Aucun corps visible pour le profil « ${id} ».`);
         pose.updateWorldMatrix(true, true);
-        const boite = new Box3().expandByObject(pose, true).translate(origines[i].clone().sub(pose.position));
+        const boite = new Box3(), point = new Vector3();
+        pose.traverseVisible((o) => {
+          if (!(o instanceof Mesh)) return;
+          for (let j = 0; j < o.geometry.attributes.position.count; j++) {
+            boite.expandByPoint(o.getVertexPosition(j, point).applyMatrix4(o.matrixWorld));
+          }
+        });
+        boite.translate(origines[i].clone().sub(pose.position));
         return { id: poses[i].id, origine: origines[i], boite, centre: boite.getCenter(new Vector3()) };
       });
       const [a, b] = sujets;
@@ -214,11 +228,11 @@ export async function poserLeBestiaire(
       groupe.children.forEach((pose, i) => pose.position.copy(vue.comparaison?.get(poses[i].id) ?? origines[i]));
     },
     avancer(dt: number) {
-      for (const mouvement of mouvements) mouvement.update(dt);
+      for (const { avancer } of mouvements) avancer(dt);
     },
     demonter() {
       ensemble.remove(groupe);
-      for (const mouvement of mouvements) mouvement.uncacheRoot(mouvement.getRoot());
+      for (const { mouvement } of mouvements) mouvement.uncacheRoot(mouvement.getRoot());
       const ressources = new Set<{ dispose(): void }>();
       groupe.traverse((o) => {
         if (!(o instanceof Mesh)) return;

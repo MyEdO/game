@@ -69,7 +69,7 @@ async function servis(signal?: AbortSignal, demandes?: Visite['objets']) {
   const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
     lire<Record<string, { moyenne?: string }>>(`${communs}textures/provenance.json`, signal),
-    lire<{ manifestes: Record<string, Manifeste>; equipements?: Record<string, Partial<Record<Prise, string>>> }>('modeles/listage.json', signal),
+    lire<{ manifestes: Record<string, Manifeste>; equipements?: Record<string, Partial<Record<Prise, string>>>; objetsDeGeste?: unknown }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
@@ -106,6 +106,33 @@ async function servis(signal?: AbortSignal, demandes?: Visite['objets']) {
       if (modele !== undefined) defauts.set(prise, rigide(modele));
     }
     base.objets = defauts;
+  }
+  function entreesDeGeste(valeur: unknown) {
+    if (!estObjet(valeur)) throw new Error('Objets de geste invalides.');
+    return Object.entries(valeur);
+  }
+  for (const [id, gestes] of entreesDeGeste(listage.objetsDeGeste === undefined ? {} : listage.objetsDeGeste)) {
+    const base = corps.get(id);
+    if (!base) throw new Error('Porteur absent du listage : ' + id);
+    const clips = new Map<string, NonNullable<BaseServie['objets']>>();
+    for (const [nom, prises] of entreesDeGeste(gestes)) {
+      if (!Object.values(base.clips ?? {}).includes(nom)) throw new Error('Clip absent du porteur : ' + nom);
+      const tenus = new Map<Prise, ReturnType<typeof rigide> & { fin?: number }>();
+      for (const [prise, objet] of entreesDeGeste(prises)) {
+        const occupees = base.prisesOccupees?.[nom];
+        if ((prise !== 'main' && prise !== 'secondaire') || !base.prises?.[prise]?.os || !Array.isArray(occupees) || !occupees.includes(prise)) {
+          throw new Error(`Prise ${prise} absente ou non occupée pendant le geste : ${nom}`);
+        }
+        if (!estObjet(objet) || typeof objet.id !== 'string' || Object.keys(objet).some((cle) => cle !== 'id' && cle !== 'fin')) {
+          throw new Error('Objet de geste invalide : ' + nom);
+        }
+        const { fin } = objet;
+        if (fin !== undefined && !(typeof fin === 'number' && fin > 0 && fin < 1)) throw new Error('Fin de prise invalide : ' + nom);
+        tenus.set(prise, { ...rigide(objet.id), fin });
+      }
+      clips.set(nom, tenus);
+    }
+    base.objetsDeGeste = clips;
   }
   const ressources: Servis = { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules, corps };
   return { ressources, objets };

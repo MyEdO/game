@@ -137,6 +137,58 @@ it('charge un même rigide une seule fois et le monte en deux exemplaires indép
   seule!.demonter();
 });
 
+it('remplace les armes pendant le geste et libère seulement la pierre au lâcher, à chaque boucle et en pose figée', async () => {
+  const scene = new Group().add(new Mesh(new BoxGeometry()), ...Object.values(prises).map(({ os }) => Object.assign(new Bone(), { name: os })));
+  const animations = ['souffle', 'jet', 'boire'].map((nom) => new AnimationClip(nom, 2, []));
+  const pierre = { ...outil, fichier: 'pierre.glb', fin: 0.52 }, fiole = { ...outil, fichier: 'fiole.glb' };
+  const sources = new Map([outil, pierre, fiole].map(({ fichier }) => {
+    const piece = new Mesh(new BoxGeometry());
+    piece.name = fichier;
+    if (fichier === pierre.fichier) piece.position.z = 100;
+    return [fichier, new Group().add(Object.assign(new Bone(), { name: outil.source.os }).add(piece))];
+  }));
+  vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
+    ({ scene: sources.get(fichier) ?? scene, animations }) as GLTF);
+  const corps: BaseServie = {
+    ...base, prises, clips: { repos: 'souffle', tir: 'jet', repas: 'boire' },
+    objets: new Map([['main', outil], ['secondaire', outil]]),
+    prisesOccupees: { jet: ['main', 'secondaire'], boire: ['main'] },
+    objetsDeGeste: new Map([
+      ['jet', new Map<keyof typeof prises, typeof pierre | typeof fiole>([['main', pierre], ['secondaire', fiole]])],
+      ['boire', new Map([['main', fiole]] as const)],
+    ]),
+  };
+  const bases = new Map([['bete', corps]]), ensemble = new Group();
+  await expect(poserLeBestiaire(etat, bases, ensemble, () => 0, { role: 'tir', equipement, phase: 1 })).rejects.toThrow('Prise main occupée');
+  const poser = (role: 'tir' | 'repas' | 'repos', phase?: number) => poserLeBestiaire(etat, bases, ensemble, () => 0, { role, phase });
+  const mains = () => Object.values(prises).map(({ os }) => ensemble.getObjectByName(os)!.children.filter((o) => o.visible).map((o) => o.name));
+  const vue = { nom: 'face', regard: 'immersion' as const, case: { x: 0, y: 0 }, lacet: 0, tangage: 0, champDeg: 25 };
+  const jet = (await poser('tir'))!;
+  expect(mains()).toEqual([[pierre.fichier], [fiole.fichier]]);
+  const avant = jet.cadrerLeBestiaire('petit-profil', [vue], 1);
+  jet.avancer(1);
+  expect(mains()).toEqual([[pierre.fichier], [fiole.fichier]]);
+  jet.avancer(0.04);
+  expect(mains()).toEqual([[], [fiole.fichier]]);
+  expect(sources.get(pierre.fichier)!.getObjectByName(pierre.fichier)!.visible).toBe(true);
+  const apres = jet.cadrerLeBestiaire('petit-profil', [vue], 1);
+  expect(apres).not.toEqual(avant);
+  jet.avancer(1);
+  expect(mains()).toEqual([[pierre.fichier], [fiole.fichier]]);
+  jet.demonter();
+  const fige = (await poser('tir', 0.52))!;
+  fige.avancer(1);
+  expect(mains()).toEqual([[], [fiole.fichier]]);
+  expect(fige.cadrerLeBestiaire('petit-profil', [vue], 1)).toEqual(apres);
+  fige.demonter();
+  const boire = (await poser('repas', 1))!;
+  expect(mains()).toEqual([[fiole.fichier], [outil.fichier]]);
+  boire.demonter();
+  const repos = (await poser('repos'))!;
+  expect(mains()).toEqual([[outil.fichier], [outil.fichier]]);
+  repos.demonter();
+});
+
 it('refuse la nuée, la main occupée ou absente et l’os de prise introuvable', async () => {
   servirLeCorps();
   const poser = (corps: BaseServie, swarm = false, prise: keyof typeof prises = 'main') => {

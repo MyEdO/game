@@ -33,12 +33,13 @@ export interface ModeleServi {
   selon?: unknown;
   clips?: Readonly<Partial<Record<RoleDAnimation, string>>>;
 }
-type ObjetsTenus = ReadonlyMap<Main, { fichier: string; source: Attache }>;
+type ObjetsTenus = ReadonlyMap<Main, { fichier: string; source: Attache; fin?: number }>;
 export interface BaseServie extends ModeleServi {
   porteur: { taille: NonNullable<Combatant['size']>; echelleDArt: number };
   prises?: Readonly<Record<Main, Attache>>;
   prisesOccupees?: Readonly<Record<string, readonly Main[]>>;
   objets?: ObjetsTenus;
+  objetsDeGeste?: ReadonlyMap<string, ObjetsTenus>;
 }
 
 /** Ce que la page sert à côté d'elle : les textures sous `textures`, leurs fichiers et la couleur moyenne des `compressees`, les kits d'arête sous `modeles`,

@@ -242,6 +242,46 @@ it('résout le rigide et sa prise dans le listage sans imposer de geste au porte
   }
 });
 
+it('résout les objets de geste aux deux prises déclarées du clip et contrôle leur borne de lâcher', async () => {
+  const source = { os: 'droite', position: [1, 0, 0], rotation: [0, 0, 0] };
+  const porteur = { taille: 'moyenne', echelleDArt: 1 }, glb = { sha256: 'abc' };
+  const prises = { main: source, secondaire: { ...source, os: 'gauche' } };
+  const id = 'base--rigide--rocher', fiole = 'base--rigide--fiole';
+  const rigide = { base: 'base', categorie: 'rigide', liaison: { mode: 'rigide' }, glb };
+  const manifestes = {
+    base: { base: 'base', porteur, glb, prises },
+    portrait: { base: 'portrait', porteur, glb, prises, clips: { tir: 'jet', repas: 'boire' }, prisesOccupees: { jet: ['main', 'secondaire'], boire: ['main'] } },
+    [id]: rigide, [fiole]: rigide,
+  };
+  const arret = new Error('Montage reçu');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = (objetsDeGeste: unknown) => {
+    page.servir({
+      'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]',
+      'modeles/listage.json': JSON.stringify({ manifestes, objetsDeGeste }),
+    });
+    return monterLaPlanche(document.createElement('div'), new URLSearchParams('scenario=bestiaire&profil=chien'));
+  };
+  try {
+    for (const fin of [0, 1, -0.5, 1.1, null, '0.52']) {
+      await expect(ouvrir({ portrait: { jet: { main: { id, fin } } } })).rejects.toThrow('Fin de prise invalide');
+    }
+    await expect(ouvrir({ absent: {} })).rejects.toThrow('Porteur absent');
+    await expect(ouvrir({ portrait: { tir: { main: { id } } } })).rejects.toThrow('Clip absent');
+    await expect(ouvrir({ portrait: { boire: { secondaire: { id } } } })).rejects.toThrow('non occupée');
+    await expect(ouvrir({ portrait: { jet: { autre: { id } } } })).rejects.toThrow('Prise autre absente');
+    await expect(ouvrir({ portrait: { jet: { main: { id: 'base' } } } })).rejects.toThrow('Objet rigide absent');
+    await expect(ouvrir({ portrait: { jet: { main: id } } })).rejects.toThrow('Objet de geste invalide');
+    expect(monter).not.toHaveBeenCalled();
+    await expect(ouvrir({ portrait: { jet: { main: { id, fin: 0.52 }, secondaire: { id: fiole } } } })).rejects.toBe(arret);
+    const gestes = monter.mock.calls[0][2].corps.get('portrait')?.objetsDeGeste;
+    expect(gestes?.get('jet')?.get('main')).toEqual({ fichier: 'modeles/' + id + '.glb?v=abc', source, fin: 0.52 });
+    expect(gestes?.get('jet')?.get('secondaire')).toEqual({ fichier: 'modeles/' + fiole + '.glb?v=abc', source });
+  } finally {
+    monter.mockRestore();
+  }
+});
+
 it('transmet au même montage les corps du bestiaire et les moyennes des textures compressées', async () => {
   const porteur = { espece: 'chien', taille: 'petite', echelleDArt: 1 };
   const manifestes = { chien: { base: 'chien', porteur, glb: { sha256: 'abc' } } };

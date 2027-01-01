@@ -18,13 +18,13 @@ export function repereDePrise({ position, rotation }: Attache) {
 }
 
 /** Transporter le rigide entre les repères des deux prises, indépendamment de la pose des squelettes. */
-export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Attache, cible: Attache): void {
+export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Attache, cible: Attache): Object3D[] {
   const origine = objet.getObjectByName(source.os), main = porteur.getObjectByName(cible.os);
   if (!estOs(origine) || !estOs(main)) throw new Error('Os de prise absent du modèle.');
   const versLaMain = repereDePrise(cible).multiply(repereDePrise(source).invert());
   const pieces = origine.children.filter((enfant) => !estOs(enfant) && enfant.userData.fourreau !== true && enfant.getObjectByProperty('isMesh', true));
   if (!pieces.length) throw new Error('Aucun objet rigide à la prise main.');
-  for (const piece of pieces) {
+  return pieces.map((piece) => {
     const copie = piece.clone();
     copie.traverse((noeud) => {
       if (estPeau(noeud) || estOs(noeud)) throw new Error('Objet tenu non rigide.');
@@ -32,5 +32,10 @@ export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Atta
     });
     copie.applyMatrix4(versLaMain);
     main.add(copie);
-  }
+    return copie;
+  });
+}
+
+export function reglerVisibiliteDePrise(pieces: readonly Object3D[], phase: number, fin?: number) {
+  for (const piece of pieces) piece.visible = fin === undefined || phase < fin;
 }
