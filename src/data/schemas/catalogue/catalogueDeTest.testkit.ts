@@ -1,7 +1,7 @@
 /**
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
  * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`), et
- * les règles chiffrées de tout déplacement, que la suite remplace par leur id (`REGLES_DU_BANC`).
+ * les règles chiffrées de tout héros, que la suite remplace par leur id (`REGLES_DU_BANC`).
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
@@ -147,7 +147,7 @@ export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
     premierEchec: { faim: ['force', 'endurance'], soif: ['intelligence', 'force-mentale', 'sociabilite'] }, malusDEchec: -10,
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
-      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
+      rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }], enduranceDeLaFaim: { n: 1, sides: 10 } }] },
 ];
 
 const PALIERS_DE_SURINCANTATION = [[1, 1, 1, 2, 1, 1], [2, 1, 2, 2, 1, 2], [3, 1, 3, 2, 2, 2], [5, 2, 4, 3, 2, 2], [8, 2, 5, 3, 2, 3], [13, 2, 6, 3, 2, 3]] as const;
@@ -181,7 +181,7 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
         malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: { tableRelevee: true } },
     ] },
-  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
+  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 }, beneficeDeSurincantation: { dr: 2, metresDUneBenediction: 6, roundsDUneBenediction: 6 },
     variants: [
       { when: SOUS_VDM, source: DE_VDM, table: { id: 'surincantation' } },
       { when: { coeur: '5e' }, source: DU_CRB, table: { id: 'surincantation-crb' }, plafond: { sum: [{ bonusOf: 'intelligence' }, { bonusOf: 'force-mentale' }] } },

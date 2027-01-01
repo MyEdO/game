@@ -157,7 +157,7 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
     }
     case 'relance': {
       if (!d.gain) return t('crea.vue.relancerCarriere');
-      const nom = t('crea.vue.deuxJetsDePlus');
+      const nom = enTete(t('crea.vue.jetsDePlus', { n: compteEnLettres(d.jets), s: pluriel(d.jets) }));
       const gain = libelleDuGain(d.gain);
       return gain ? t('crea.vue.etSonGain', { nom, gain }) : nom;
     }
@@ -304,7 +304,7 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number], cat: Catalogue)
       return { libelle, page: entite(`palier/${o.n}`, libelle, []) };
     }
     case 'methode': {
-      const methode = t(`crea.vue.methode.${o.methode}`);
+      const methode = t(`crea.vue.methode.${o.methode}`, { total: o.points });
       const gain = libelleDuGain(o.gain);
       return { libelle: gain ? t('crea.vue.etSonGain', { nom: methode, gain }) : methode, page: entite('methode', methode, pucesDuGain(o.gain)) };
     }
@@ -591,7 +591,7 @@ function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number
   switch (r.genre) {
     case 'entite': return r.nom;
     case 'aucuneVariante': return t('crea.vue.aucuneVariante');
-    case 'methode': return t(`crea.vue.methode.${r.methode}`);
+    case 'methode': return t(`crea.vue.methode.${r.methode}`, { total: r.points });
     case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), s: pluriel(r.n) }));
     case 'talents': return enTete(t('crea.vue.talentsAcquis', { n: compteEnLettres(r.n) }));
     case 'possessions': {

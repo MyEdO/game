@@ -1488,7 +1488,7 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | Couleur des yeux (choix ou 2d10, deux lancers chez les elfes) | `src/engine/creation.ts` · `src/noyau/creation/brouillon.ts` — `LDB 06 l.387, l.400, l.426-438` |
 | Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 06 l.440-452` |
 | 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 06 l.143/147` |
-| 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
+| 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/data/regles.json` (`creer-un-personnage`) · `src/engine/character.ts` (`repartitionDeCarriere`) · `src/noyau/creation/brouillon.ts` |
 | Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`choixDeSortsDuBrouillon`) — `LDB 10 l.711` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |
 

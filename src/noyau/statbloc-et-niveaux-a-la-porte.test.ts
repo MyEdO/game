@@ -52,7 +52,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     { id: 'trait-de-mutation-de-la-fixture', type: 'traits', label: 'Trait de mutation', desc: '', source, capabilities: { mutationAtSpawn: 'physique' } },
     { id: 'trait-d-arme-de-la-fixture', type: 'traits', label: 'Trait d’arme', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true },
     { id: 'trait-d-armure-de-la-fixture', type: 'traits', label: 'Trait d’armure', desc: '', source, indice: { label: 'Indice' }, parLocalisation: true },
-    { id: 'nuee-de-la-fixture', type: 'traits', label: 'Nuée de la fixture', desc: '', source, capabilities: { swarm: true } }]);
+    { id: 'nuee-de-la-fixture', type: 'traits', label: 'Nuée de la fixture', desc: '', source, capabilities: { swarm: true, constructionDeNuee: { blessures: 5, capaciteDeCombat: 10 } } }]);
   poserLeDataset('mutations', (livre) => [...livre,
     { id: 'mutation-de-la-fixture', type: 'mutations', label: 'Mutation de la fixture', desc: '', kind: 'physique', source,
       passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }]);

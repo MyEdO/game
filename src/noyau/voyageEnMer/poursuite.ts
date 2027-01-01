@@ -19,7 +19,7 @@ import { ecartDeLaManche, echappementAuLarge, voileSansProfil, voilesSansVent } 
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
+import { drSansBras } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
@@ -90,8 +90,8 @@ export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
  *  n'a pas d'issue (aucun titulaire, `etapeDEquipageOuDuMonde`). MDG 72 l.50 */
-export function issueDeCrise(step: CascadeStep): { success: boolean; sl: number; isDouble: boolean } {
-  return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
+export function issueDeCrise(step: CascadeStep, cat: Catalogue): { success: boolean; sl: number; isDouble: boolean } {
+  return { success: step.result?.success ?? false, sl: step.result?.sl ?? drSansBras(cat), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
 }
 
 /** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 65 l.25 */

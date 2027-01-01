@@ -46,6 +46,31 @@ type FicheDeNavigation = Catalogue['sea-navigation.json'];
 export const navigationMaritime = (cat: Catalogue): FicheDeNavigation =>
   garanti(cat['sea-navigation.json'], 'sea-navigation', 'document sea-navigation.json');
 
+/** Contenance d'un tonneau d'eau douce, en litres. MDG 76 l.9 */
+export const litresParTonneau = (cat: Catalogue): number => navigationMaritime(cat).longsVoyages.litresParTonneau;
+
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 76 l.9 ; MDG 11 l.39 */
+export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }, cat: Catalogue): number =>
+  Math.max(tonneauxDEau, Math.ceil(waterLitres / litresParTonneau(cat)));
+
+/** Le tonneau contaminé d'un bord : la maladie qu'il transmet et les litres qu'il lui reste. MDG 75 l.8 */
+export interface TonneauContamine { maladie: string; litres: number }
+
+/** L'eau du bord, le tonneau contaminé compris. */
+interface EauDuBord { waterLitres: number; tonneauxDEau?: number; tonneauContamine?: TonneauContamine }
+
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent, et le contaminé, bu le premier, ne contamine plus une
+ *  fois vide (valeur maison, MyEdO/game#4172). MDG 75 l.8 ; MDG 76 l.9 */
+export const boireLEauDuBord = (bord: EauDuBord, litres: number, cat: Catalogue): Required<Pick<EauDuBord, 'waterLitres' | 'tonneauxDEau'>> & Pick<EauDuBord, 'tonneauContamine'> => {
+  const { tonneauContamine: tonneau } = bord;
+  const reste = (tonneau?.litres ?? 0) - litres;
+  return { waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord, cat), tonneauContamine: tonneau && reste > 0 ? { ...tonneau, litres: reste } : undefined };
+};
+
+/** Le tonneau en perce de `litres` d'eau à bord, que contamine `maladie` ; aucun à sec. MDG 75 l.8 ; MDG 76 l.9 */
+export const contaminerLeTonneau = (litres: number, maladie: TonneauContamine['maladie'], cat: Catalogue): TonneauContamine | undefined =>
+  (litres > 0 ? { maladie, litres: litres % litresParTonneau(cat) || litresParTonneau(cat) } : undefined);
+
 /** MDG 62 l.17-30, MDG 64 l.9-16, l.20-27, l.35-41, MDG 65 l.27-46 */
 const tables = memoParIdentite((seaNavigation: FicheDeNavigation) => ({
   vitesseMax: tableOuverte(seaNavigation.vitesseMax.table),

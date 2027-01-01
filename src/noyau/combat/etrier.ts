@@ -91,7 +91,7 @@ export function apresLaMarche(get: Get, c: Combatant, chemin: readonly Pt[]): vo
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   const corps = mountOf(battle, c) ?? c;
-  noterLAllure(battle, scene, corps, chemin);
+  noterLAllure(battle, scene, corps, chemin, cat);
   for (const traine of trainesPar(battle, corps, cat)) {
     const depart = traine.pos && { ...traine.pos }, libre = nearestFreeFoot(battle, scene, corps, traine);
     if (!depart || !libre) continue;

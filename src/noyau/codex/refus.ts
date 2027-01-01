@@ -134,7 +134,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
     case 'careerRefused': case 'designateRefused': return { qui: r.qui, raison: humanizeRefus(r.raison, cat) };
-    case 'repartitionDesPoints': case 'sellRefused': case 'barterRefused': case 'craftRefused': case 'orderRefused': return { raison: humanizeRefus(r.raison, cat) };
+    case 'repartitionDesPoints': return { total: r.total, raison: humanizeRefus(r.raison, cat) };
+    case 'sellRefused': case 'barterRefused': case 'craftRefused': case 'orderRefused': return { raison: humanizeRefus(r.raison, cat) };
     case 'choixAFaire': case 'creationInachevee': return {};
     case 'reussiteSansObjet': return { sansObjet: humanizeSansObjet(r.sansObjet, r.qui, cat), activite: r.activite };
     case 'possessionRequiseManquante': return { qui: r.qui, objets: ouListe(r.objets.map((o) => refLabel('trappings', o, undefined, cat))) };

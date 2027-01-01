@@ -18,6 +18,7 @@ import {
 } from '../engine/pursuit';
 import { adverseAuGroupe, bandeDe, campOf } from '../engine/relations';
 import { sousLesChamps } from '../engine/persistence';
+import { metresParPointDeMouvement } from '../engine/movement';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
@@ -53,7 +54,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
  *  les Distances de départ : valeur maison, #511. LDB 15 l.18-31, l.90 */
 function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], poursuivants: Combatant[], cat: Catalogue): number {
   const metres = sceneMetresPerTile(scene);
-  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (2 * mouvementDeMarche(battle, p))));
+  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (metresParPointDeMouvement(cat).marche * mouvementDeMarche(battle, p))));
   const { auPlusPres, auPlusLoin } = valeursDeLaPoursuite(cat);
   return Math.max(auPlusPres, Math.min(auPlusLoin, Math.ceil(Math.min(...marches))));
 }

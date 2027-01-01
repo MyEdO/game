@@ -95,7 +95,7 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'
   const { impot, guet, corvee, portes, rues, renvoi } = issue.effects ?? {};
   const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effects ?? {});
   const batie = constructionDeLIssue(get(), lieu, issue);
-  const cout = coutDeLIssue(get(), lieu, issue) - (batie ? prixDeLaConstruction(batie) : 0);
+  const cout = coutDeLIssue(get(), lieu, issue) - (batie ? prixDeLaConstruction(batie, get().catalogue) : 0);
   ecrireLaVille(get, set, lieu, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);
   if (guet !== undefined) porterLeGuet(get, set, lieu, guet);

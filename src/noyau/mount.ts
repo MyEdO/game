@@ -71,7 +71,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { unTourDeMoins, type OpsCtx } from '../engine/ops/contexte';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
-import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
+import { distanceDeCourse, metresParPointDeMouvement } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { reachRankOf } from '../engine/items/arme';
@@ -419,12 +419,12 @@ export function mouvementDeMarche(battle: BattleState, c: Combatant, cat: Catalo
  *  `noRun`, ni statut qui ne laisse que ramper. CRB 035 l.9 ; CRB 115 l.284 ; CRB 042 l.109 */
 function allureDuMouvement(geom: Combatant, cat: Catalogue): number {
   const court = entreeDe('regles', 'mouvement', cat)?.allure === 'course' && !hasNoRun(geom.traits, cat) && conditionGating(geom, cat).movement !== 'crawl';
-  return court ? (METRES_PAR_POINT.course / METRES_PAR_POINT.marche) * multiplicateurDeFoulee(geom.traits, cat) : 1;
+  return court ? (metresParPointDeMouvement(cat).course / metresParPointDeMouvement(cat).marche) * multiplicateurDeFoulee(geom.traits, cat) : 1;
 }
 
 /** Les mètres que couvre à pied le Mouvement du tour de `c`, à son allure (`allureDuMouvement`). LDB 15 l.18-31 ; CRB 035 l.9-25 */
 export function metresDuMouvement(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return METRES_PAR_POINT.marche * mouvementDeMarche(battle, c, cat) * allureDuMouvement(mountOf(battle, c) ?? c, cat);
+  return metresParPointDeMouvement(cat).marche * mouvementDeMarche(battle, c, cat) * allureDuMouvement(mountOf(battle, c) ?? c, cat);
 }
 
 /** L'échelle des coûts à demi-vitesse (`climbMovementCost`) dans le budget de Mouvement de `c` : celle de la scène à la
@@ -441,8 +441,8 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);
   return entreeDe('regles', 'mouvement', cat)?.allure === 'course'
-    ? METRES_PAR_POINT.marche * m * allureDuMouvement(geom, cat)
-    : METRES_PAR_POINT.course * m * (runMultiplier(geom.traits, cat) || 1);
+    ? metresParPointDeMouvement(cat).marche * m * allureDuMouvement(geom, cat)
+    : metresParPointDeMouvement(cat).course * m * (runMultiplier(geom.traits, cat) || 1);
 }
 
 /** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
@@ -491,7 +491,7 @@ export function mouvementDeCourse(battle: BattleState, c: Combatant, cat: Catalo
 /** La Course de `c` au DR `dr` en CASES, en plus des `metresDuTour` du Mouvement du tour, aux Traits du corps qui court
  *  (`runMultiplier`). LDB 15 l.41 ; LDB 85 l.63, l.146 ; CRB 035 l.37 ; CRB 115 l.37, l.284 */
 function courseEnCases(battle: BattleState, c: Combatant, metresDuTour: number, dr: number, echelle: Echelle, cat: Catalogue): number {
-  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, echelle);
+  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, echelle, cat);
 }
 
 /** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou le Mouvement
@@ -741,11 +741,11 @@ export function sautVers(combatants: readonly Combatant[], c: Combatant, corps: 
 }
 
 /** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 043 l.47, EDOC 047 l.21 */
-export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant, chemin: readonly Pt[]): void {
+export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant, chemin: readonly Pt[], cat: Catalogue): void {
   if (isVehicle(corps) || (!corps.mountable && !corps.riderId)) return;
   const unites = chemin.slice(1).reduce((n, p, i) => n + distanceEntre(echelleDe(scene), chemin[i], p), 0);
   const deja = corps.conduite?.avanceAuRound === battle.round ? corps.conduite.allure : 0;
-  corps.conduite = { allure: deja + Math.ceil((unites * sceneMetresPerTile(scene)) / METRES_PAR_POINT.marche), avanceAuRound: battle.round };
+  corps.conduite = { allure: deja + Math.ceil((unites * sceneMetresPerTile(scene)) / metresParPointDeMouvement(cat).marche), avanceAuRound: battle.round };
 }
 
 /** `m` se laisse monter : une monture (`mountable`), ou qu'un effet rend telle par un Trait octroyé de capacité `monture`. HEPG 46 l.99 */

@@ -310,7 +310,7 @@ function objetsHabitesAutour(s: EtatLu, porteur: Combatant, metres: number, parm
 }
 
 /** Les lieux de `nature` à `metres` au plus du groupe, sur la carte du monde. LDB 48 l.698 ; VDM 39 l.263 ; DSLF 018 l.33 */
-function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAuLanceur['nature']>): LieuRevele[] {
+function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAuLanceur['nature']>, tailleMin = 1): LieuRevele[] {
   const { worldMap, scene, catalogue: cat } = s, km = metres / 1000;
   const ici = lieuDuGroupe(s)?.id;
   const pres = (id: IdDeLieu | undefined) => (id === undefined ? {} : { pres: nomDuLieu(worldMap, id) });
@@ -325,7 +325,7 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     return alentour.flatMap((p): LieuRevele[] => {
       const etablissement = p.services?.find((e) => niveauDeLEtablissement({ niveauxEffectifs: ctx.monde?.niveauxEffectifs, cat }, p.id, e)?.recel);
       if (etablissement) return [{ etablissement: dataLabel(etablissement.label ?? refLabel('lieuxServices', etablissement.kind, undefined, cat)), ...pres(p.id) }];
-      return (tailleDuLieu(p, ctx) ?? 0) >= TAILLE_D_UNE_VILLE ? [pres(p.id)] : [];
+      return (tailleDuLieu(p, ctx) ?? 0) >= tailleMin ? [pres(p.id)] : [];
     }).slice(0, 1);
   }
   const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ id: scene.id, lieu: undefined }] : []), ...alentour.map((p) => ({ id: p.scene.id, lieu: p.id }))];
@@ -333,8 +333,6 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 
-/** La Taille à partir de laquelle un lieu est une ville. MSRC 40 l.43-49 */
-const TAILLE_D_UNE_VILLE = 3;
 /** Ce qui conduit ou borne une ligne de force : elle, sa jonction, la pierre levée. VDM 39 l.263 */
 const TELLURIQUES: ReadonlySet<string> = new Set(['ligne-de-force', 'nexus', 'pierre-gardienne']);
 
@@ -475,7 +473,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
         case 'objets': return [dire({ quoi: 'objets', objets: objetsAutour(s, cible, quantite, (c) => objetsDuFiltre(s, garanti(op.cibleObjet, op.op, 'objets cherchés'))(c).filter(({ uid }) => op.objet === undefined || uid === op.objet)).map(({ nom, chez }) => ({ nom, ...(chez === undefined ? {} : { chez }) })), metres: quantite })];
         case 'lieux': {
           const nature = garanti(op.nature, op.op, 'nature des lieux');
-          return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature), km: Math.round(quantite / 100) / 10 })];
+          return [dire({ quoi: 'lieux', nature, lieux: lieuxAutour(s, quantite, nature, op.tailleMin), km: Math.round(quantite / 100) / 10 })];
         }
         case 'parole': return [dire(tait ? { quoi: 'parole', nom: nomDe(cible), muette: true } : faireParler(get, set, lanceur, cible, op.connu))];
         case 'passages': return [dire({ quoi: 'passages', nombre: revelerLesPassages(get, set, cible, quantite), metres: quantite })];

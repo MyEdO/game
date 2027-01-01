@@ -17,11 +17,8 @@ import { enUnites } from '../../engine/grid';
 import { alliesAuContactParmi } from './surnombre';
 import { avantageDuCoup, campSpend, etatDAvantage } from './advantagePool';
 
-/** La poussée de la réaction, en mètres. AA 86 l.79 ; CRB 021 l.592 */
-const METRES_DE_LA_POUSSEE = 2;
-
-/** La poussée de la réaction à l'échelle de `scene`, une case au moins sur une grille. AA 86 l.79 ; CRB 021 l.592 */
-export const casesDeLaPoussee = (scene: Scene | null): number => enUnites(METRES_DE_LA_POUSSEE, echelleDe(scene), (n) => Math.max(1, Math.round(n)));
+/** Une poussée de `metres` à l'échelle de `scene`, une case au moins sur une grille. AA 86 l.79 ; CRB 021 l.592, l.616 */
+export const casesDeLaPoussee = (metres: number, scene: Scene | null): number => enUnites(metres, echelleDe(scene), (n) => Math.max(1, Math.round(n)));
 
 
 /** Le bouclier de la réaction en défense de `defenseur`, `parade` l'arme de sa Parade quand il pare : sous

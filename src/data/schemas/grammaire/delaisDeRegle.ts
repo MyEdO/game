@@ -185,3 +185,77 @@ export const nuitALAubergeSchema = nommerChamps(z.strictObject({
   qualities: { label: 'Qualité du séjour' },
   chambres: { label: 'Chambres' },
 });
+
+/** LDB 15 l.18-31 ; CRB 035 l.13-25 */
+export const metresParPointSchema = nommerChamps(z.strictObject({ marche: nombreNonNul, course: nombreNonNul }), { marche: { label: 'En marchant (m)' }, course: { label: 'En courant (m)' } });
+
+/** LDB 47 l.15 ; LDB 41 l.21-25 */
+export const beneficeDeSurincantationSchema = nommerChamps(z.strictObject({ dr: nombreNonNul, metresDUneBenediction: nombre, roundsDUneBenediction: nombre }), {
+  dr: { label: 'DR par bénéfice', hint: 'Les DR que coûte un bénéfice, hors d’une table de Surincantation' },
+  metresDUneBenediction: { label: 'Portée d’une Bénédiction (m)', hint: 'Ce qu’un bénéfice ajoute à la portée' },
+  roundsDUneBenediction: { label: 'Durée d’une Bénédiction (Rounds)', hint: 'Ce qu’un bénéfice ajoute à la durée' },
+});
+
+/** MDG 65 l.68 */
+export const planchesDAbordageSchema = nommerChamps(z.strictObject({ auPlus: nombreNonNul, ecartCases: nombreNonNul }), {
+  auPlus: { label: 'Planches jetées', hint: 'Au plus, entre deux ponts' },
+  ecartCases: { label: 'Écart (cases)', hint: 'Au moins, de l’une à l’autre' },
+});
+
+/** LDB 07 l.124-131 ; AA 10 l.30 ; VDM 14 l.37 */
+export const completerUneCarriereSchema = nommerChamps(z.strictObject({ nombreDeCompetences: nombreNonNul, augmentationsParNiveau: nombreNonNul }), {
+  nombreDeCompetences: { label: 'Compétences à augmenter', hint: 'Combien de Compétences un Niveau demande ; ce sont aussi celles que la création augmente' },
+  augmentationsParNiveau: { label: 'Augmentations par Niveau', hint: 'Ce que chaque Niveau ajoute aux Augmentations demandées' },
+});
+
+/** AA 84 l.51-63 */
+export const avantageInitialSchema = nommerChamps(z.strictObject({
+  manoeuvrabilite: nombre, menace: nommerChamps(z.strictObject({ dangereuse: nombre, tresDangereuse: nombre, extreme: nombre }), { dangereuse: { label: 'Dangereuse' }, tresDangereuse: { label: 'Très dangereuse' }, extreme: { label: 'Extrêmement dangereuse' } }),
+  surnombre: nommerChamps(z.strictObject({ plus: nombre, double: nombre, triple: nombre }), { plus: { label: 'Plus nombreux' }, double: { label: 'Deux fois plus nombreux' }, triple: { label: 'Trois fois plus nombreux' } }),
+  surprise: nombre, terrain: nommerChamps(z.strictObject({ leger: nombre, lourd: nombre }), { leger: { label: 'Couvert léger ou bonne position' }, lourd: { label: 'Couvert lourd ou position décisive' } }),
+}), {
+  manoeuvrabilite: { label: 'Mouvement', hint: 'Pour un camp monté, ou qui se déplace mieux que l’autre' },
+  menace: { label: 'Menace', hint: 'Pour un camp qui compte une créature ou une machine redoutable' },
+  surnombre: { label: 'Surnombre' },
+  surprise: { label: 'Surprise' },
+  terrain: { label: 'Terrain' },
+});
+
+const allureDeVoyage = nommerChamps(z.strictObject({ kmhParPoint: z.number().positive(), heures: z.number().nonnegative(), parBonus: z.number().nonnegative() }), {
+  kmhParPoint: { label: 'Vitesse (km/h)', hint: 'Par point de Mouvement' },
+  heures: { label: 'Heures tenues' },
+  parBonus: { label: 'Heures par Bonus d’Endurance', hint: 'Ce que chaque point du Bonus d’Endurance ajoute aux heures tenues' },
+});
+/** EDOC 043 l.5-9 */
+export const alluresDeVoyageSchema = nommerChamps(z.strictObject({ pas: allureDeVoyage, trot: allureDeVoyage, galop: allureDeVoyage }), { pas: { label: 'Au pas' }, trot: { label: 'Au trot' }, galop: { label: 'Au galop' } });
+
+const gainDeCreation = nommerChamps(z.strictObject({ px: nombre.optional(), fortune: nombre.optional(), dotations: nombre.optional(), bonusDeCarriere: nombre.optional() }), {
+  px: { label: 'PX' },
+  fortune: { label: 'Chance' },
+  dotations: { label: 'Possessions du Niveau suivant' },
+  bonusDeCarriere: { label: 'Points de Caractéristiques de carrière' },
+});
+const creationDUneEdition = nommerChamps(z.strictObject({
+  especeTiree: gainDeCreation, premiereCarriere: gainDeCreation, troisCarrieres: gainDeCreation, jetsGardes: gainDeCreation, jetsReassignes: gainDeCreation, signeAstral: gainDeCreation.optional(),
+  jetsDeCarriere: nombreNonNul, augmentationsDeCarriere: nombre, destinDesPremiersTirages: nombre,
+  bourse: nommerChamps(z.strictObject({ bronze: nombre, argent: nombre, or: nombre }), { bronze: { label: 'Bronze (sous)' }, argent: { label: 'Argent (pistoles)' }, or: { label: 'Or (couronnes)' } }),
+  points: nommerChamps(z.strictObject({ total: nombreNonNul, min: nombre, max: nombreNonNul }), { total: { label: 'À répartir' }, min: { label: 'Au moins par Caractéristique' }, max: { label: 'Au plus par Caractéristique' } }),
+  competencesDEspece: nommerChamps(z.strictObject({ plus5: nombre, plus3: nombre }), { plus5: { label: 'Compétences à +5' }, plus3: { label: 'Compétences à +3' } }),
+  competencesDeCarriere: nommerChamps(z.strictObject({ quota: nombreNonNul, plafond: nombreNonNul, pas: nombreNonNul }), { quota: { label: 'Points à répartir' }, plafond: { label: 'Au plus par Compétence' }, pas: { label: 'Points d’une Augmentation' } }),
+}), {
+  especeTiree: { label: 'Première espèce tirée et gardée' },
+  premiereCarriere: { label: 'Première carrière tirée et gardée' },
+  troisCarrieres: { label: 'Carrière gardée parmi les jets suivants' },
+  jetsDeCarriere: { label: 'Jets de carrière qui rapportent', hint: 'Le premier compris ; les jets suivants ne rapportent rien' },
+  jetsGardes: { label: 'Jets de Caractéristiques gardés' },
+  jetsReassignes: { label: 'Jets de Caractéristiques échangés' },
+  signeAstral: { label: 'Signe astral tiré et gardé', hint: 'Vide : cette création n’a pas de signe astral' },
+  augmentationsDeCarriere: { label: 'Augmentations de carrière', hint: 'À répartir entre les Caractéristiques de la carrière' },
+  destinDesPremiersTirages: { label: 'Destin des premiers tirages', hint: 'Gagné quand l’espèce, la carrière et les Caractéristiques gardent leur premier tirage' },
+  bourse: { label: 'Pièces de départ', hint: 'En plus des dés, selon l’Échelon' },
+  points: { label: 'Points de Caractéristiques', hint: 'À la répartition sans dé' },
+  competencesDEspece: { label: 'Compétences d’espèce' },
+  competencesDeCarriere: { label: 'Compétences de carrière' },
+});
+/** LDB 04 l.91 ; LDB 05 l.210-211 ; LDB 06 l.21-25, l.168, l.219 ; ADE II 18 l.9 ; CRB 006 l.7 ; CRB 008 l.59 ; CRB 013 l.11-13 ; CRB 014 l.11-17 ; CRB 015 l.12, l.29 */
+export const creationDUnPersonnageSchema = nommerChamps(z.strictObject({ '4e': creationDUneEdition, '5e': creationDUneEdition }), { '4e': { label: '4e édition' }, '5e': { label: '5e édition' } });

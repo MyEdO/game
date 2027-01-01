@@ -12,6 +12,7 @@ const appui = 'appui-de-l-escalade';
 const cat = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest(appui)],
+  'regles.json': [{ type: 'regles', id: 'escalade', label: 'Escalade', desc: '', source, drDeChute: -4 }],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', citation: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },

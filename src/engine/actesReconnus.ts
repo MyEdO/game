@@ -33,7 +33,7 @@ function manqueAuNiveauSuivant(c: Combatant, char: CharKey, cat: Catalogue): boo
   if (!c.career) return false;
   const { niveau, careerChars } = contexteDeCarriere(c, c.career, c.careerLevel ?? 1, cat);
   return !!niveau && careerChars.includes(char)
-    && augmentationsAchetees(c, { kind: 'caracteristique', char }) < seuilsDAchevement(niveau).caracteristiques;
+    && augmentationsAchetees(c, { kind: 'caracteristique', char }) < seuilsDAchevement(niveau, cat).caracteristiques;
 }
 
 /** Le fait `fait` de `c` est-il celui que vise l'acte `acte` ? */

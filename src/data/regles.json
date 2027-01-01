@@ -758,7 +758,8 @@
         "palier": "difficile",
         "famille": "circonstance"
       }
-    ]
+    ],
+    "roundsDeRetenue": 2
   },
   {
     "id": "double-critique-maladresse",
@@ -1065,7 +1066,12 @@
           ]
         }
       }
-    ]
+    ],
+    "beneficeDeSurincantation": {
+      "dr": 2,
+      "metresDUneBenediction": 6,
+      "roundsDUneBenediction": 6
+    }
   },
   {
     "id": "focalisation-etendue",
@@ -1659,7 +1665,11 @@
             "dr": -1,
             "famille": "jet"
           }
-        ]
+        ],
+        "enduranceDeLaFaim": {
+          "n": 1,
+          "sides": 10
+        }
       }
     ],
     "penaliteDEchec": "caracteristiques",
@@ -6077,7 +6087,11 @@
         },
         "allure": "course"
       }
-    ]
+    ],
+    "metresParPoint": {
+      "marche": 2,
+      "course": 4
+    }
   },
   {
     "id": "course",
@@ -6535,7 +6549,7 @@
       "page": 165,
       "note": "LDB 15 l.53-57 ; CRB 032 l.13-17"
     },
-    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour.",
+    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour. Le livre ne dit pas non plus ce que coûte un Test d’Escalade raté : à −4 DR ou moins, ou sur une Maladresse, le grimpeur tombe depuis son dernier appui (MyEdO/game#4188, 2026-11-22).",
     "descRef": {
       "book": "livre-de-base",
       "ch": "15",
@@ -6570,7 +6584,8 @@
     "lachePrise": [
       "a-terre",
       "inconscient"
-    ]
+    ],
+    "drDeChute": -4
   },
   {
     "id": "chute",
@@ -9599,6 +9614,10 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 79 l.11"
+    },
+    "joursEntreEvenements": {
+      "n": 1,
+      "sides": 10
     }
   },
   {
@@ -9623,6 +9642,10 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 79 l.50"
+    },
+    "heuresAvantLEvenement": {
+      "n": 2,
+      "sides": 10
     }
   },
   {
@@ -11049,6 +11072,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -17088,6 +17112,303 @@
           "prixPct": 200
         }
       }
+    }
+  },
+  {
+    "id": "creer-un-personnage",
+    "type": "regles",
+    "label": "Créer un personnage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-caracteristiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "40078b3ddef769be"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 33,
+      "note": "LDB 04 l.91 ; LDB 05 l.210-211 ; LDB 06 l.21-25, l.143, l.168, l.219, l.262 ; ADE II 18 l.9 ; CRB 006 l.7 ; CRB 008 l.59 ; CRB 013 l.11-13 ; CRB 014 l.11-17 ; CRB 015 l.12, l.29 ; CRB 016 l.15-21, l.69"
+    },
+    "creationDUnPersonnage": {
+      "4e": {
+        "especeTiree": {
+          "px": 20
+        },
+        "premiereCarriere": {
+          "px": 50
+        },
+        "troisCarrieres": {
+          "px": 25
+        },
+        "jetsGardes": {
+          "px": 50
+        },
+        "jetsReassignes": {
+          "px": 25
+        },
+        "signeAstral": {
+          "px": 25
+        },
+        "jetsDeCarriere": 3,
+        "augmentationsDeCarriere": 5,
+        "destinDesPremiersTirages": 0,
+        "bourse": {
+          "bronze": 0,
+          "argent": 0,
+          "or": 0
+        },
+        "points": {
+          "total": 100,
+          "min": 4,
+          "max": 18
+        },
+        "competencesDEspece": {
+          "plus5": 3,
+          "plus3": 3
+        },
+        "competencesDeCarriere": {
+          "quota": 40,
+          "plafond": 10,
+          "pas": 1
+        }
+      },
+      "5e": {
+        "especeTiree": {
+          "fortune": 1
+        },
+        "premiereCarriere": {
+          "dotations": 2
+        },
+        "troisCarrieres": {
+          "dotations": 1
+        },
+        "jetsGardes": {
+          "bonusDeCarriere": 6
+        },
+        "jetsReassignes": {
+          "bonusDeCarriere": 3
+        },
+        "jetsDeCarriere": 3,
+        "augmentationsDeCarriere": 0,
+        "destinDesPremiersTirages": 1,
+        "bourse": {
+          "bronze": 20,
+          "argent": 10,
+          "or": 2
+        },
+        "points": {
+          "total": 100,
+          "min": 4,
+          "max": 16
+        },
+        "competencesDEspece": {
+          "plus5": 5,
+          "plus3": 0
+        },
+        "competencesDeCarriere": {
+          "quota": 40,
+          "plafond": 15,
+          "pas": 5
+        }
+      }
+    }
+  },
+  {
+    "id": "completer-une-carriere",
+    "type": "regles",
+    "label": "Compléter une Carrière",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "completer-une-carriere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "eaf475f2a730fbfd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 48,
+      "note": "LDB 07 l.124-131 ; AA 10 l.30 ; VDM 14 l.37"
+    },
+    "completerUneCarriere": {
+      "nombreDeCompetences": 8,
+      "augmentationsParNiveau": 5
+    }
+  },
+  {
+    "id": "traits-d-un-familier",
+    "type": "regles",
+    "label": "Traits d’un Familier animal",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talents-creature-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "17b2133de595a602"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.5"
+    },
+    "pxDUnTrait": 100
+  },
+  {
+    "id": "avantage-initial",
+    "type": "regles",
+    "label": "Avantage initial",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remplir-les-reserves-d-avantages-des-le-depart",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "59fd40bf48499e88"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 135,
+      "note": "AA 84 l.47-63"
+    },
+    "avantageInitial": {
+      "manoeuvrabilite": 2,
+      "menace": {
+        "dangereuse": 1,
+        "tresDangereuse": 3,
+        "extreme": 5
+      },
+      "surnombre": {
+        "plus": 1,
+        "double": 2,
+        "triple": 3
+      },
+      "surprise": 2,
+      "terrain": {
+        "leger": 1,
+        "lourd": 2
+      }
+    }
+  },
+  {
+    "id": "vitesse-de-voyage",
+    "type": "regles",
+    "label": "Vitesse de voyage",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "043",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vitesse-de-voyage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c65bd9ad5254fcf8"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 043 l.5-9"
+    },
+    "alluresDeVoyage": {
+      "pas": {
+        "kmhParPoint": 1.5,
+        "heures": 12,
+        "parBonus": 0
+      },
+      "trot": {
+        "kmhParPoint": 2.5,
+        "heures": 0,
+        "parBonus": 1
+      },
+      "galop": {
+        "kmhParPoint": 3,
+        "heures": 0,
+        "parBonus": 0.5
+      }
+    }
+  },
+  {
+    "id": "lignes-de-grappin",
+    "type": "regles",
+    "label": "Lignes de grappin",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-attaque-pirate",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "4e3a8dd12dbe9848"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 83,
+      "note": "MSRC 43 l.70"
+    },
+    "roundsDuRapprochement": 4
+  },
+  {
+    "id": "planches-d-abordage",
+    "type": "regles",
+    "label": "Planches d’abordage",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "course-poursuite",
+          "secOcc": 1,
+          "b0": 19,
+          "b1": 19,
+          "sum": "1033632728baf8da"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 110,
+      "note": "MDG 65 l.68"
+    },
+    "maison": "MDG 65 l.68 fait suivre la collision d’un abordage sans dire par où l’on passe : trois planches au plus, à trois cases au moins l’une de l’autre.",
+    "planchesDAbordage": {
+      "auPlus": 3,
+      "ecartCases": 3
     }
   }
 ]

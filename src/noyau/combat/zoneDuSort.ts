@@ -40,7 +40,6 @@ import { pushAway, sensDepuis } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { poseEn } from '../monde/poseDuCorps';
 import { distanceEntre } from '../../engine/grid';
-import type { DiceSpec } from '../../engine/dice';
 import { bus, EVT } from '../bus';
 import { moveEnv, occupants } from '../monde/combatGeometry';
 import { applyZoneCrossings } from '../combatPlacement';
@@ -232,9 +231,5 @@ export function poserLesZonesALArrivee(get: Get, set: SetFn, attacker: Combatant
   }
 }
 
-/** Les dés de distance d'une arme de jet dispersée, en mètres. LDB 14 l.149 */
-export const DISTANCE_DE_DISPERSION: DiceSpec = { n: 2, sides: 10 };
-/** La distance d'une arme désarmée, en pieds. CRB 021 l.195 */
-export const DISTANCE_DU_DESARMEMENT: DiceSpec = { n: 1, sides: 10 };
 /** Mètres par unité de distance d'une Dispersion. CRB 021 l.195 */
 export const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: METRES_PAR_PIED };

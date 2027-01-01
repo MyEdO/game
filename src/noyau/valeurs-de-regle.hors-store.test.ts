@@ -14,7 +14,6 @@ import { effectifEnArmes, nombreDHommes, presenceDuGuet } from '../engine/effect
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { montees } from '../engine/metierDesHommes';
 import { fromBrass, toBrass } from '../engine/money';
@@ -23,7 +22,45 @@ import { serviceDuJet, trimestreEchu } from '../engine/contacts';
 import { gagesHebdo } from '../engine/gages';
 import { gagesDesOuvriers, valeursDuConseil } from '../engine/gouvernement';
 import { ecrireLeGrimoire } from '../engine/grimoire';
-import { drDuSaut, porteesDuSaut } from '../engine/movement';
+import { chargeReach, distanceDeCourse, drDuSaut, porteesDuSaut } from '../engine/movement';
+import { effectiveRangeMetres, overcastDurationParts, overcastStepCost } from '../engine/overcast';
+import { heuresAvantLEvenementDePort, joursEntreEvenementsDeBord } from '../engine/seaVoyage';
+import { deDeLEndurancePerdue } from '../engine/provisions';
+import { initialAdvantagePools } from '../engine/advantagePool';
+import { allureEnduranceHours, mountedSpeedKmh, type PartyMount } from '../engine/mountTravel';
+import { drSansBras, undercrewPenalty } from '../engine/crewMorale';
+import { multDesRumeurs, TABLES_DE_RUMEURS } from '../engine/landCargo';
+import { prixDeLaConstruction, sortesABatir } from '../engine/constructions';
+import { activeDiseaseTestMod } from '../engine/disease';
+import { isDrunk, porteurDIvresse } from '../engine/drunkenness';
+import { issueDeMarge } from '../engine/issueDeTest';
+import { cleDeDe } from '../engine/faitsDOp';
+import { roundsDeRetenue } from '../engine/items/retenue';
+import { createHero, repartitionDeCarriere, speciesSkillDefaults, valeursDeLaCreation } from '../engine/character';
+import { drDuDesarmement, esquiveDegage, metresDeLaPoussee } from '../engine/combatFeatures/dispatch';
+import { distanceDeDispersion } from '../engine/scatter';
+import { reparationParUnHeros } from '../engine/repair';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { deblocageDuModele } from '../engine/items/mecanisme';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { corpsDuRenvoi } from './combat/critique';
+import { tableTotale } from '../lib/tableTotale';
+import { etapeDuVentVariable, TABLES as TABLES_DU_VENT } from './ventVariable';
+import { navigationFluviale } from '../engine/riverNavigation';
+import { tonneauxDuBord } from '../engine/seaNavigation';
+import { choixDuDesarmer, distancesDuDesarmement } from './combat/crochets';
+import { casesDeLaPoussee } from './combat/porteBouclier';
+import { roundsDuRapprochement } from './grappins';
+import { chuteSurEchecDEscalade } from './monde/climbMove';
+import { encouragementDuMeneur, gainAuCalme } from './monde/commandTeam';
+import { statblockToCombatant } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
+import { BARGE, bargeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
+import { jeterLesPlanches } from './voyageEnMer/bord';
+import { bornesDuCompteur, jetsDeCarriereRestants, newDraft, pointsARepartir } from './creation/brouillon';
+import { procedureDe } from './creation/procedure';
+import { exigenceDuNiveau } from './monde/planDuNiveau';
+import { offresDeTrait } from './partyFlow';
 import { avanceDeRupture, valeursDeLaPoursuite } from '../engine/pursuit';
 import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
 import { suivants } from '../engine/vieDeChef';
@@ -580,6 +617,159 @@ describe('le reste d’un tour se règle', () => {
     };
     expect([part({}), part({ 'part-de-l-homme-de-main-pct': 100 })]).toEqual([[200, 100], [150, 150]]);
   });
+});
+
+/** La base vivante sous le cœur `coeur` et les réglages `regles`, l'entrée `id` du document `fichier` (le document même, sans `id`) refaite par `refaire`. */
+const refaite = (fichier: string, id: string | undefined, refaire: (f: Readonly<Record<string, unknown>>) => object, composition: Composition = { regles: {} }): Catalogue => {
+  const doc = BIBLIOTHEQUE[fichier];
+  return composer({ ...BASE, [fichier]: id === undefined ? { ...(doc as object), ...refaire(doc as never) } : (doc as readonly Fiche[]).map((f) => (f.id === id ? { ...f, ...refaire(f as never) } : f)) } as typeof BASE, composition);
+};
+const SOUS_5E = composer(BASE, { regles: {}, coeur: '5e' });
+/** L'entrée `id` du document `fichier`, `champs` posés à sa variante du cœur 5e. */
+const variante5e = (fichier: string, id: string | undefined, champs: object): Catalogue =>
+  refaite(fichier, id, (f) => ({ variants: (f.variants as readonly { when: { coeur?: string } }[]).map((v) => (v.when.coeur === '5e' ? { ...v, ...champs } : v)) }), { regles: {}, coeur: '5e' });
+const dansLaFiche = (id: string, champ: string, champs: object): Catalogue => refaite('regles.json', id, (f) => ({ [champ]: { ...(f[champ] as object), ...champs } }));
+/** La création de l'édition `edition`, `champs` changés. */
+const creation = (edition: '4e' | '5e', champs: object): Catalogue => dansLaFiche('creer-un-personnage', 'creationDUnPersonnage', { [edition]: { ...valeursDeLaCreation(TEL_QUEL)[edition], ...champs } });
+const procedure = (edition: '4e' | '5e') => (cat: Catalogue) => procedureDe({ procedure: edition }, cat);
+const BETE = { m: 4, e: 45, trot: true };
+/** Dix emplacements de carrière, et ce que la création `edition` y répartit. */
+const avancesDeCarriere = (edition: '4e' | '5e', cat: Catalogue): number[] =>
+  Object.values(repartitionDeCarriere(Array.from({ length: 10 }, (_, i) => ({ cle: `c${i}` })) as never, procedureDe({ procedure: edition }, cat).competencesDeCarriere, cat));
+const monture = { hero: {}, possession: {}, profile: BETE } as unknown as PartyMount;
+/** Un corps qui boit un verre à un Test raté de DR `sl`, à minuit. */
+const buveur = (sl: number, cat: Catalogue) => {
+  const c = heros('h', 40, []);
+  applyOps(c, [{ op: 'intoxicate' }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 0, issue: issueDeMarge(sl), des: new Map([[cleDeDe(0, 'ivresse'), 1]]) } as never);
+  return c;
+};
+const infecte = { ...heros('h', 40, []), diseases: [{ id: 'vers-du-reik', infectedMinutes: 60 * MINUTES_PER_DAY }] } as unknown as Combatant;
+const AVANTAGES = { maneuverability: 'groupe', threat: { camp: 'ennemis', tier: 'extreme' }, outnumber: { camp: 'bande', ratio: 2 } } as never;
+const reserves = (circonstances: object) => (cat: Catalogue) => initialAdvantagePools(['groupe', 'ennemis', 'bande'] as never, circonstances as never, cat);
+
+/** La fiche `id` du document `fichier`, `champs` posés à son `champ`. */
+const dansLeChamp = (fichier: string, id: string, champ: string, champs: object): Catalogue =>
+  refaite(fichier, id, (f) => ({ [champ]: { ...(f[champ] as object), ...champs } }));
+/** Les variantes de l'entrée `id` qui portent `champ` : `champs` y sont posés. */
+const dansLesVariantes = (fichier: string, id: string, champ: string, champs: object, composition?: Composition): Catalogue =>
+  refaite(fichier, id, (f) => ({ variants: (f.variants as readonly Record<string, unknown>[]).map((v) => (v[champ] ? { ...v, [champ]: { ...(v[champ] as object), ...champs } } : v)) }), composition);
+const [AU_COEUR_5E, GROUPE, ADE3]: Composition[] = [{ regles: {}, coeur: '5e' }, { regles: { 'combat-aa-avantage-groupe': true } }, { regles: { 'armures-ade3': true } }];
+const talentueux = (...ids: string[]) => heros('h', 40, [], { talents: ids.map((talentId) => ({ talentId, times: 1 })) });
+/** Ce qu'une marge de `m` DR au Désarmer laisse choisir au vainqueur. */
+const choixA = (cat: Catalogue) => [2, 4, 6].map((m) => { const c = choixDuDesarmer(talentueux('desarmer'), heros('p', 40, []), {} as never, m, cat); return [c.distance, c.direction]; });
+/** Les marges de 5, 6 et 8 DR qui laissent une main libre saisir l'arme désarmée. */
+const saisieA = (cat: Catalogue) => [5, 6, 8].map((m) => { const p = { ...heros('p', 40, []), items: [{ ...itemFromTrappingById('epee', idsDeTest)!, uid: 'lame' }] }; return choixDuDesarmer({ ...talentueux('desarmer'), loadouts: [{ id: 'nu' }], activeLoadoutId: 'nu' } as never, p, { uid: 'lame' } as never, m, cat).saisie; });
+/** Ce que vaut chaque menace, puis chaque surnombre, à l'ouverture d'une bataille. */
+const credits = (cat: Catalogue) => [
+  ...(['dangereuse', 'tresDangereuse', 'extreme'] as const).map((tier) => reserves({ threat: { camp: 'ennemis', tier } })(cat).ennemis),
+  ...[1.5, 2, 3].map((ratio) => (reserves({ outnumber: { camp: 'bande', ratio } })(cat) as Record<string, number>).bande),
+];
+/** Le jet des bascules d'un jour de fleuve, puis celui de leur sens quand la force change deux fois, et son seuil. */
+const desDuVent = (cat: Catalogue) => {
+  const jour = etapeDuVentVariable(navigationFluviale(cat));
+  const suite = TABLES_DU_VENT.appliers['vent-variable'](null as never, null as never, { ...jour, de: { ...jour.de!, result: { total: 2 } } } as never) as { insert: { de: { spec: object; chacunSous: number } }[] };
+  return [jour.de!.spec, suite.insert[0].de.spec, suite.insert[0].de.chacunSous];
+};
+/** Les corps qu'un renvoi touche, à 2 et 4 m du porteur. */
+const renvoyes = (cat: Catalogue) => {
+  const op = JSON.stringify(entreeDe('spells', 'capuche-vengeresse', cat)).match(/"renvoi":\{"rayonM":(\d+)\}/)!;
+  const [porteur, pres, loin] = [0, 1, 2].map((n) => heros(`c${n}`, 40, [], { pos: { x: n, y: 0 } }));
+  return corpsDuRenvoi({ scene: { ...emptyScene('s', 5, 5, cat), metresPerTile: 2 }, battle: { combatants: [porteur, pres, loin] } } as never, porteur, loin, { type: 'distance' } as never, Number(op[1])).map((c) => c.id);
+};
+const nuee = (cat: Catalogue) => {
+  const c = statblockToCombatant({ type: 'statblock', label: 'Nuée', char: { M: 4, B: 3, 'capacite-de-combat': 30 }, traits: [{ id: 'nuee' }] } as never, 'n', sourceDeLaGraine, undefined, undefined, undefined, cat);
+  return [c.characteristics['capacite-de-combat'], c.wounds.max];
+};
+/** Les colonnes où des planches joignent deux barges à quatre cases d'eau l'une de l'autre. */
+const planches = (cat: Catalogue) => {
+  const barge = (id: string, y: number) => ({ id, kind: 'personnage' as const, vehicule: { id: BARGE }, pos: { x: 6, y }, facing: 'O' as const });
+  const scene = buildScene({ id: 'rade', label: 'Rade', size: [16, 14], terrain: 'eau', entities: [barge('p', 1), barge('g', 8)] }, cat);
+  const jetee = jeterLesPlanches(scene, 'g', 'p', cat);
+  return Array.from({ length: 16 }, (_, x) => x).filter((x) => jetee.layers.some((l) => l.tiles[6 * 16 + x] === cat['defauts-de-compilation.json'].pont.id));
+};
+const AVEC_BARGE = (fiche?: object): Catalogue => catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()], ...(fiche ? { 'regles.json': [{ ...entreeDe('regles', 'planches-d-abordage', TEL_QUEL)!, ...fiche }] } : {}) } as never);
+
+describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135)', () => {
+  it.each<[string, (cat: Catalogue) => unknown, Catalogue, unknown, unknown, Catalogue?]>([
+    ['la Marche, la Course et la Charge (LDB 15 l.18-37)', (cat) => [distanceDeCourse(0, 4, 1, 0, 1, cat), chargeReach(4, 1, 1, cat), chargeReach(4, 1, 1, cat, 99)], dansLaFiche('mouvement', 'metresParPoint', { marche: 3, course: 5 }), [16, 16, 8], [20, 20, 12]],
+    ['une Bénédiction surincantée (LDB 41 l.21-25)', (cat) => [effectiveRangeMetres('blessing', 0, 2, cat), overcastDurationParts('blessing', 1, cat).bonusRounds, overcastStepCost('blessing', cat)], dansLaFiche('surincantation', 'beneficeDeSurincantation', { dr: 3, metresDUneBenediction: 10, roundsDUneBenediction: 4 }), [12, 6, 2], [20, 4, 3]],
+    ['les événements de bord (MDG 79 l.11)', joursEntreEvenementsDeBord, refaite('regles.json', 'evenements-de-bord', () => ({ joursEntreEvenements: { n: 2, sides: 6 } })), { n: 1, sides: 10 }, { n: 2, sides: 6 }],
+    ['les événements de port (MDG 79 l.50)', heuresAvantLEvenementDePort, refaite('regles.json', 'evenements-de-port', () => ({ heuresAvantLEvenement: { n: 1, sides: 4 } })), { n: 2, sides: 10 }, { n: 1, sides: 4 }],
+    ['l’Endurance perdue de faim (CRB 037 l.67)', deDeLEndurancePerdue, variante5e('regles.json', 'faim-et-soif', { enduranceDeLaFaim: { n: 1, sides: 4 } }), { n: 1, sides: 10 }, { n: 1, sides: 4 }, SOUS_5E],
+    ['le prix d’un Trait de familier (ADE3 71 l.5)', (cat) => offresDeTrait({ battle: null, catalogue: cat }, heros('h', 40, [], { species: 'renards', career: 'familier-de-pouvoir', careerLevel: 1 })).map((o) => o.cost)[0], refaite('regles.json', 'traits-d-un-familier', () => ({ pxDUnTrait: 150 })), 100, 150],
+    ['ce que demande un Niveau (LDB 07 l.124-131)', (cat) => [exigenceDuNiveau(heros('h', 40, [], { career: 'soldat', careerLevel: 2 }), cat)], dansLaFiche('completer-une-carriere', 'completerUneCarriere', { nombreDeCompetences: 6, augmentationsParNiveau: 4 }), [{ type: 'completion', competences: 8, points: { caracteristiques: 10, competences: 10 } }], [{ type: 'completion', competences: 6, points: { caracteristiques: 8, competences: 8 } }]],
+    ['les Avantages du départ (AA 84 l.51-60)', reserves(AVANTAGES), dansLaFiche('avantage-initial', 'avantageInitial', { manoeuvrabilite: 4, menace: { dangereuse: 1, tresDangereuse: 3, extreme: 7 }, surnombre: { plus: 1, double: 6, triple: 8 } }), { groupe: 2, ennemis: 5, bande: 2 }, { groupe: 4, ennemis: 7, bande: 6 }],
+    ['les Avantages de chaque menace et de chaque surnombre (AA 84 l.51-60)', credits, dansLaFiche('avantage-initial', 'avantageInitial', { menace: { dangereuse: 4, tresDangereuse: 6, extreme: 7 }, surnombre: { plus: 5, double: 6, triple: 8 } }), [1, 3, 5, 1, 2, 3], [4, 6, 7, 5, 6, 8]],
+    ['la Surprise et le Terrain (AA 84 l.61-63)', (cat) => [reserves({ surprise: 'groupe', terrain: { camp: 'ennemis', heavy: true } })(cat), reserves({ terrain: { camp: 'bande', heavy: false } })(cat)], dansLaFiche('avantage-initial', 'avantageInitial', { surprise: 3, terrain: { leger: 4, lourd: 5 } }), [{ groupe: 2, ennemis: 2, bande: 0 }, { groupe: 0, ennemis: 0, bande: 1 }], [{ groupe: 3, ennemis: 5, bande: 0 }, { groupe: 0, ennemis: 0, bande: 4 }]],
+    ['la vitesse de chaque allure (EDOC 043 l.5)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => mountedSpeedKmh([monture], a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 2, heures: 12, parBonus: 0 }, trot: { kmhParPoint: 3, heures: 0, parBonus: 1 }, galop: { kmhParPoint: 5, heures: 0, parBonus: 0.5 } }), [6, 10, 12], [8, 12, 20]],
+    ['les heures de chaque allure (EDOC 043 l.7-9)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => allureEnduranceHours(BETE, a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 1.5, heures: 8, parBonus: 0.25 }, trot: { kmhParPoint: 2.5, heures: 1, parBonus: 1 }, galop: { kmhParPoint: 3, heures: 2, parBonus: 1 } }), [12, 4, 2], [9, 5, 6]],
+    ['le manque de bras (MDG 72 l.50)', (cat) => [undercrewPenalty(8, 7, false, cat).dr, undercrewPenalty(30, 20, true, cat).tranches, drSansBras(cat)], refaite('crew-test-types.json', undefined, () => ({ manqueDeBras: { dr: -3, tranchePct: 20 } })), [-2, 3, -2], [-3, 1, -3]],
+    ['le prix d’une rumeur (MSRC 40 l.176)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, (f) => ({ rumeurs: { ...(f.rumeurs as object), foisLePrix: 3 } })), [2, 1], [3, 1]],
+    ['le prix d’une rumeur de contrebande (Salzenmund 71 l.81)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('contrebande.json', undefined, (f) => ({ rumeurs: { ...(f.rumeurs as object), foisLePrix: 1.5 } })), [2, 1], [2, 1.5]],
+    ['le Bois importé (Lustria 86 l.36)', (cat) => prixDeLaConstruction(sortesABatir(cat).find((x) => x.id === 'fortification')!, cat), refaite('cargoes.json', 'bois-mer', () => ({ importOr: 3 })), 80 * 240, 240 * 240],
+    ['la période des vers du Reik (MSRC 55 l.72)', (cat) => activeDiseaseTestMod(infecte, 'courante-galopante', cat), refaite('maladies.json', 'vers-du-reik', () => ({ infectionPeriodeJours: 20 })), -10, -15],
+    ['l’échec qui enivre (CRB 028 l.212)', (cat) => [isDrunk(buveur(-4, cat)), isDrunk(buveur(-5, cat))], variante5e('drunkenness.json', undefined, { echecQuiEnivre: -4 }), [false, true], [true, true], SOUS_5E],
+    ['les heures après le dernier verre (CRB 028 l.214)', (cat) => porteurDIvresse(buveur(-5, cat))?.duration, variante5e('drunkenness.json', undefined, { heuresApresBoire: 5 }), { scale: 'clock', until: 120 }, { scale: 'clock', until: 300 }, SOUS_5E],
+    ['la retenue du gantelet (AA 55 l.15)', roundsDeRetenue, refaite('regles.json', 'retenue-du-gantelet-verrouille', () => ({ roundsDeRetenue: 4 })), 2, 4],
+    ['les PX des tirages gardés (LDB 04 l.91 ; LDB 05 l.210-211 ; LDB 06 l.21-23 ; ADE II 18 l.9)', (cat) => { const p = procedure('4e')(cat); return [p.especeAcceptee, p.carriere.premier, p.carriere.troisJets, p.caracteristiques.methodes.tire, p.caracteristiques.methodes.reassigne, p.signeAstral].map((g) => g?.px); }, creation('4e', { especeTiree: { px: 1 }, premiereCarriere: { px: 2 }, troisCarrieres: { px: 3 }, jetsGardes: { px: 4 }, jetsReassignes: { px: 5 }, signeAstral: { px: 6 } }), [20, 50, 25, 50, 25, 25], [1, 2, 3, 4, 5, 6]],
+    ['les gains des tirages gardés en 5e (CRB 006 l.7 ; CRB 013 l.11-13 ; CRB 014 l.11-15)', (cat) => { const p = procedure('5e')(cat); return [p.especeAcceptee.fortune, p.carriere.premier.dotations, p.carriere.troisJets.dotations, p.caracteristiques.methodes.tire.bonusDeCarriere, p.caracteristiques.methodes.reassigne.bonusDeCarriere, p.signeAstral]; }, creation('5e', { especeTiree: { fortune: 2 }, premiereCarriere: { dotations: 4 }, troisCarrieres: { dotations: 3 }, jetsGardes: { bonusDeCarriere: 9 }, jetsReassignes: { bonusDeCarriere: 5 } }), [1, 2, 1, 6, 3, null], [2, 4, 3, 9, 5, null]],
+    ['les Points de Caractéristiques (LDB 06 l.25)', (cat) => { const d = newDraft(1, cat); return [pointsARepartir(d, cat).total, bornesDuCompteur({ ...d, charMode: 'repartition' }, { genre: 'points', k: 'force' }, cat)]; }, creation('4e', { points: { total: 120, min: 6, max: 20 } }), [100, { min: 4, max: 18 }], [120, { min: 6, max: 20 }]],
+    ['les Points de Caractéristiques en 5e (CRB 014 l.17)', (cat) => { const { totalDesPoints, points } = procedure('5e')(cat).caracteristiques; return [totalDesPoints, points]; }, creation('5e', { points: { total: 90, min: 5, max: 15 } }), [100, { min: 4, max: 16 }], [90, { min: 5, max: 15 }]],
+    ['les Compétences d’espèce (LDB 06 l.168)', (cat) => { const { plus5, plus3 } = speciesSkillDefaults(entreeDe('species', 'humains-reiklander', cat)!, undefined, undefined, cat); return [plus5.length, plus3.length]; }, creation('4e', { competencesDEspece: { plus5: 2, plus3: 5 } }), [3, 3], [2, 5]],
+    ['les Compétences d’espèce en 5e (CRB 008 l.59)', (cat) => procedure('5e')(cat).competencesDEspece, creation('5e', { competencesDEspece: { plus5: 4, plus3: 1 } }), { plus5: 5, plus3: 0 }, { plus5: 4, plus3: 1 }],
+    ['les Compétences de carrière (LDB 06 l.219)', (cat) => avancesDeCarriere('4e', cat), creation('4e', { competencesDeCarriere: { quota: 44, plafond: 10, pas: 2 } }), [5, 5, 5, 5, 5, 5, 5, 5], [6, 6, 6, 6, 6, 6, 4, 4]],
+    ['les Compétences de carrière en 5e (CRB 015 l.12, l.29)', (cat) => avancesDeCarriere('5e', cat), creation('5e', { competencesDeCarriere: { quota: 44, plafond: 10, pas: 2 } }), [5, 5, 5, 5, 5, 5, 5, 5], [6, 6, 6, 6, 6, 6, 4, 4]],
+    ['leur plafond aux deux éditions (LDB 06 l.219 ; CRB 015 l.12)', (cat) => [avancesDeCarriere('4e', cat)[0], avancesDeCarriere('5e', cat)[0]], dansLaFiche('creer-un-personnage', 'creationDUnPersonnage', tableTotale(['4e', '5e'] as const, (e) => ({ ...valeursDeLaCreation(TEL_QUEL)[e], competencesDeCarriere: { quota: 40, plafond: 3, pas: 1 } }))), [5, 5], [3, 3]],
+    ['le nombre de Compétences que la création augmente (LDB 06 l.219)', (cat) => avancesDeCarriere('4e', cat), dansLaFiche('completer-une-carriere', 'completerUneCarriere', { nombreDeCompetences: 4 }), [5, 5, 5, 5, 5, 5, 5, 5], [10, 10, 10, 10]],
+    ['le rayon du renvoi (VDM 69 l.50)', renvoyes, refaite('spells.json', 'capuche-vengeresse', ({ effects }) => ({ effects: JSON.parse(JSON.stringify(effects).replace('"rayonM":2', '"rayonM":4')) })), ['c1'], ['c1', 'c2']],
+    ['les paliers du Désarmer (LDB 10 l.306)', choixA, dansLeChamp('talents.json', 'desarmer', 'combat', { desarmer: { distance: 4, direction: 6, saisie: 8 } }), [[true, false], [true, true], [true, true]], [[false, false], [true, false], [true, true]]],
+    ['la saisie de l’arme désarmée (LDB 10 l.306)', saisieA, dansLeChamp('talents.json', 'desarmer', 'combat', { desarmer: { distance: 2, direction: 4, saisie: 8 } }), [false, true, true], [false, false, true]],
+    ['la distance d’une arme désarmée (LDB 10 l.306)', (cat) => distancesDuDesarmement(talentueux('desarmer'), cat), dansLeChamp('talents.json', 'desarmer', 'combat', { volDeLArmeDesarmee: { n: 2, sides: 3 } }), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2, 3, 4, 5, 6]],
+    ['la poussée du Porte-bouclier (AA 86 l.79)', (cat) => casesDeLaPoussee(metresDeLaPoussee(talentueux('porte-bouclier'), cat)!, null), dansLesVariantes('talents.json', 'porte-bouclier', 'combat', { advantageDefenseReaction: { avantage: 2, metres: 8 } }, GROUPE), 1, 4, composer(BASE, GROUPE)],
+    ['la distance de dispersion (LDB 14 l.149)', distanceDeDispersion, refaite('dispersion.json', undefined, () => ({ distance: { n: 1, sides: 6 } })), { n: 2, sides: 10 }, { n: 1, sides: 6 }],
+    ['les jets de carrière, les Augmentations de carrière et la bourse (LDB 05 l.210-212 ; LDB 06 l.143, l.262)', (cat) => { const p = procedure('4e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('4e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { bronze: 1, argent: 2, or: 3 } }), [3, 5, { bronze: 0, argent: 0, or: 0 }], [4, 7, { bronze: 1, argent: 2, or: 3 }]],
+    ['les mêmes en 5e (CRB 013 l.11-13 ; CRB 016 l.19-21)', (cat) => { const p = procedure('5e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('5e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { bronze: 1, argent: 2, or: 3 } }), [3, 0, { bronze: 20, argent: 10, or: 2 }], [4, 7, { bronze: 1, argent: 2, or: 3 }]],
+    ['les jets de carrière qui restent à faire (LDB 05 l.210-212)', (cat) => jetsDeCarriereRestants({ procedure: '4e', careerRolls: [1, 2] } as never, cat), creation('4e', { jetsDeCarriere: 4 }), 1, 2],
+    ['les litres d’un tonneau d’eau (MDG 76 l.9)', (cat) => tonneauxDuBord({ waterLitres: 290 }, cat), refaite('sea-navigation.json', undefined, (f) => ({ longsVoyages: { ...(f.longsVoyages as object), litresParTonneau: 290 } })), 2, 1],
+    ['le dé des bascules du vent (MSRC 28 l.5)', desDuVent, refaite('river-navigation.json', undefined, () => ({ windTickDie: { n: 1, sides: 8 } })), [{ n: 4, sides: 10 }, { n: 2, sides: 10 }, 5], [{ n: 4, sides: 8 }, { n: 2, sides: 8 }, 4]],
+    ['le Destin des premiers tirages (CRB 016 l.69)', (cat) => (['4e', '5e'] as const).map((e) => procedure(e)(cat).ohFickleFate.destin), creation('5e', { destinDesPremiersTirages: 2 }), [0, 1], [0, 2]],
+    ['le même en 4e (LDB 05 l.210-212)', (cat) => procedure('4e')(cat).ohFickleFate.destin, creation('4e', { destinDesPremiersTirages: 3 }), 0, 3],
+    ['les Rounds d’un rapprochement (MSRC 43 l.70)', roundsDuRapprochement, refaite('regles.json', 'lignes-de-grappin', () => ({ roundsDuRapprochement: 6 })), 4, 6],
+    ['le DR d’une chute à l’escalade (valeur maison, MyEdO/game#4188)', (cat) => [-3, -4].map((sl) => !!chuteSurEchecDEscalade({ chute: { type: 'fall' } } as never, sl, 90, undefined, cat)), refaite('regles.json', 'escalade', () => ({ drDeChute: -3 })), [false, true], [true, true]],
+    ['l’encouragement du meneur (LDB 09 l.126)', (cat) => [Math.round(gainAuCalme(heros('h', 40, []), cat) * 100), encouragementDuMeneur(cat).rounds], dansLeChamp('actions.json', 'encourager', 'encouragement', { bonus: 20, rounds: 3 }), [10, 2], [20, 3]],
+    ['la Nuée (LDB 85 l.253)', nuee, dansLeChamp('traits.json', 'nuee', 'capabilities', { constructionDeNuee: { blessures: 3, capaciteDeCombat: 20 } }), [40, 15], [50, 9]],
+    ['l’heure d’un Test de réparation (ADE3 24 l.17)', (cat) => reparationParUnHeros({ ...itemFromTrappingById('plastron', idsDeTest)!, usure: { corps: 1 } }, cat)?.minutes, dansLesVariantes('weaponGroups.json', 'plate', 'reparation', { minutes: 30 }, ADE3), 60, 30, composer(BASE, ADE3)],
+    ['le déblocage d’un armet (valeur maison, sur ADE3 24 l.17)', (cat) => deblocageDuModele(itemFromTrappingById('armet', idsDeTest)!, cat)?.minutes, refaite('trappings.json', 'armet', ({ avantagesDuModele: m }) => ({ avantagesDuModele: JSON.parse(JSON.stringify(m).replace('"minutes":60', '"minutes":30')) }), ADE3), 60, 30, composer(BASE, ADE3)],
+    ['les planches d’abordage (MDG 65 l.68)', planches, AVEC_BARGE({ planchesDAbordage: { auPlus: 1, ecartCases: 3 } }), [5, 8], [5], AVEC_BARGE()],
+    ['l’écart des planches (MDG 65 l.68)', planches, AVEC_BARGE({ planchesDAbordage: { auPlus: 3, ecartCases: 2 } }), [5, 8], [5, 7, 9], AVEC_BARGE()],
+    ['la distance d’une arme désarmée en 5e (CRB 021 l.195)', (cat) => distancesDuDesarmement(talentueux('desarmer'), cat), dansLesVariantes('talents.json', 'desarmer', 'combat', { volDeLArmeDesarmee: { n: 2, sides: 3 } }, AU_COEUR_5E), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2, 3, 4, 5, 6], SOUS_5E],
+    ['le DR du Désarmement en 5e (CRB 021 l.195)', (cat) => drDuDesarmement(talentueux('desarmer'), cat), dansLesVariantes('talents.json', 'desarmer', 'combat', { drDuDesarmement: 5 }, AU_COEUR_5E), 4, 5, SOUS_5E],
+    ['la poussée du Porte-bouclier en 5e (CRB 021 l.592)', (cat) => metresDeLaPoussee(talentueux('porte-bouclier'), cat), dansLesVariantes('talents.json', 'porte-bouclier', 'combat', { advantageDefenseReaction: { avantage: 1, metres: 6 } }, AU_COEUR_5E), 2, 6, SOUS_5E],
+    ['l’écart de l’Esquive (CRB 021 l.616)', (cat) => esquiveDegage(talentueux('pas-de-cote'), cat)?.metres, dansLesVariantes('talents.json', 'pas-de-cote', 'combat', { esquiveDegage: { metres: 4 } }, AU_COEUR_5E), 2, 4, SOUS_5E],
+  ])('%s', (_, lire, change, avant, apres, telQuel = TEL_QUEL) => {
+    expect([lire(telQuel), lire(change)]).toEqual([avant, apres]);
+  });
+});
+
+describe('les minutes d’un Test de réparation, à chaque matière et à chaque cœur', () => {
+  /** La base dont chaque réparation par un Test dure `minutes`. */
+  const dure = (minutes: number, composition: Composition) => composer(JSON.parse(JSON.stringify(BASE).replace(/("reparation":\{(?:(?!"minutes").)*?"minutes":)60/g, `$1${minutes}`)), composition);
+  const PIECES = { doublure: 'doublure', 'cuir souple': 'veste-de-cuir', 'cuir bouilli': 'plastron-de-cuir', mailles: 'chemise-de-mailles', brigandine: 'veste-de-brigandine', plate: 'plastron' };
+  const minutesDe = (id: string, usure: object, cat: Catalogue) => reparationParUnHeros({ ...itemFromTrappingById(id, idsDeTest)!, ...usure }, cat)?.minutes;
+  it.each(Object.entries(PIECES))('%s (ADE3 24 l.17 ; CRB 031 l.21)', (_, id) => {
+    expect([ADE3, AU_COEUR_5E].map((c) => [60, 30].map((m) => minutesDe(id, { usure: { corps: 1 } }, dure(m, c))))).toEqual([[60, 30], [60, 30]]);
+  });
+  it('une arme, en 5e (CRB 031 l.17)', () => {
+    expect([60, 30].map((m) => minutesDe('epee', { damageTaken: 1 }, dure(m, AU_COEUR_5E)))).toEqual([60, 30]);
+  });
+});
+
+it('un héros assemblé d’un coup prend le barème de son édition (CRB 008 l.59 ; CRB 015 l.12)', () => {
+  const augmentations = (progression: '4e' | '5e', cat: Catalogue) =>
+    createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'x', seed: 1, ...(progression === '5e' ? { progression } : {}) }, cat).skills.reduce((n, c) => n + c.advances, 0);
+  const change = (edition: '4e' | '5e') => creation(edition, { competencesDEspece: { plus5: 1, plus3: 0 } });
+  const perdues = (progression: '4e' | '5e', edition: '4e' | '5e') => augmentations(progression, TEL_QUEL) - augmentations(progression, change(edition));
+  expect([perdues('5e', '4e'), perdues('5e', '5e'), perdues('4e', '4e'), perdues('4e', '5e')]).toEqual([0, 20, 19, 0]);
 });
 
 describe('une poursuite se règle', () => {

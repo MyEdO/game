@@ -545,7 +545,7 @@ function batailleOuverte({ get, cat, enc, camps, sortie }: OuvertureDuCombat, co
     victoryCondition: enc.victoryCondition,
     ...(rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
     camps, siege: enc.siege, dangereuse: enc.dangereuse, butinDesVaincus: enc.butinDesVaincus, deroute: enc.deroute,
-    advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, { ...enc, camps }) : undefined,
+    advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, cat, { ...enc, camps }) : undefined,
   };
 }
 

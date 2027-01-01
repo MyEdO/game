@@ -265,6 +265,7 @@
     }
   },
   "rumeurs": {
+    "foisLePrix": 1,
     "ragot": "complexe",
     "source": {
       "book": "salzenmund",

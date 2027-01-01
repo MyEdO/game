@@ -31,8 +31,7 @@ import { refusDInventaire } from './verrousDeFiche';
 
 type EtatDeReparation = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** La durée d'un Test de réparation. ADE3 24 l.17 ; CRB 031 l.17, l.21 */
-export const MINUTES_PAR_TEST = 60;
+const MINUTES_PAR_HEURE = 60;
 
 /** L'objet `uid` et l'id de son porteur, le héros `heros` s'il en est un, `undefined` si personne ne le porte. */
 export function objetPorte(s: EtatDeReparation, uid: string): { porteurId: string; heros?: Combatant; item: ItemInstance } | undefined {
@@ -60,10 +59,10 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
   return { pour, reparation, test, enHeures: reparation.difficulty === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
 }
 
-/** L'objet `uid` qu'un héros du groupe peut travailler une heure, ou son refus : l'inventaire fermé, le temps qui ne peut pas
+/** L'objet `uid` qu'un héros du groupe peut travailler, ou son refus : l'inventaire fermé, le temps qui ne peut pas
  *  passer, un porteur hors de la compagnie du groupe. PUR. */
 export function objetATravailler(s: EtatDeReparation, uid: string): NonNullable<ReturnType<typeof objetPorte>> | { refus: RaisonDuRefus } {
-  const verrou = refusDInventaire(s) ?? refusDeLaisserPasserLeTemps(s, MINUTES_PAR_TEST);
+  const verrou = refusDInventaire(s) ?? refusDeLaisserPasserLeTemps(s, MINUTES_PAR_HEURE);
   if (verrou) return { refus: verrou };
   const porte = objetPorte(s, uid);
   if (!porte) return { refus: { motif: 'objetSansPorteur' } };
@@ -115,16 +114,16 @@ export function creerActionsDeReparation(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const cat = s.catalogue;
       const porte = garanti(objetPorte(s, uid), uid, 'objet réparé');
-      const { pour, test, contexte, enHeures, reparation: { drParPoint } } = garanti(travailDeReparation(s, porte, ajuster), uid, 'travail de l’objet');
+      const { pour, test, contexte, enHeures, reparation: { drParPoint, minutes } } = garanti(travailDeReparation(s, porte, ajuster), uid, 'travail de l’objet');
       if (!enHeures) {
-        ouvrirLeTestEtenduDuGroupe(get, test, { ...(contexte ? { contexte } : {}), minutesParRound: MINUTES_PAR_TEST, outcome: { kind: 'reparationDObjet', meta: { itemUid: uid, ajuster } } });
+        ouvrirLeTestEtenduDuGroupe(get, test, { ...(contexte ? { contexte } : {}), minutesParRound: garanti(minutes, uid, 'minutes du Test de réparation'), outcome: { kind: 'reparationDObjet', meta: { itemUid: uid, ajuster } } });
         return;
       }
       const groupe = candidatsDuTestEtendu(s, test, { contexte });
       if ('refus' in groupe) return;
       const artisan = garanti(porteurParId(s, groupe.propose.id), groupe.propose.id, 'héros qui répare');
       get().ecrireAuJournal(rendreLesPA(get, set, uid, artisan.id, paARendre(porte.item, cat, pour), pour));
-      jouerFlowEntier(get().avancerLeTemps(heuresDeReparation(porte.item, drParPoint, cat, pour) * MINUTES_PAR_TEST / (contexte ? diviseurDeReparation(artisan, test.skill, cat) : 1)));
+      jouerFlowEntier(get().avancerLeTemps(heuresDeReparation(porte.item, drParPoint, cat, pour) * MINUTES_PAR_HEURE / (contexte ? diviseurDeReparation(artisan, test.skill, cat) : 1)));
     },
   } satisfies FabriqueDuNoyau;
 }

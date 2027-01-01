@@ -26,13 +26,13 @@ export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: 
 }
 
 /** Les mètres d'un point de Mouvement en un tour, à chaque allure de la table. LDB 15 l.18-31 ; CRB 035 l.11-25 */
-export const METRES_PAR_POINT = { marche: 2, course: 4 } as const;
+export const metresParPointDeMouvement = (cat: Catalogue) => garanti(entreeDe('regles', 'mouvement', cat)?.metresParPoint, 'mouvement', 'mètres par point de Mouvement');
 
 /** Distance du Tour de Course en cases : les `metresDuMouvement` du Mouvement du tour (0 : la Course seule) plus la Course
  *  `4·course` mètres (× `runMult`, `runMultiplier`) `+ DR`, en portée stricte à l'échelle `echelle`. LDB 15 l.41 ;
  *  CRB 035 l.37. `dr` 0 = distance NOMINALE, avant le jet. SOURCE UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, echelle: Echelle): number {
-  return casesDansLaPorteeSansPlancher(metresDuMouvement + METRES_PAR_POINT.course * course * runMult + dr, echelle);
+export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, echelle: Echelle, cat: Catalogue): number {
+  return casesDansLaPorteeSansPlancher(metresDuMouvement + metresParPointDeMouvement(cat).course * course * runMult + dr, echelle);
 }
 
 /**
@@ -41,9 +41,10 @@ export function distanceDeCourse(metresDuMouvement: number, course: number, runM
  * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée. `perdusM`
  * mètres ôtés, sans descendre sous la Marche. DPG 34 l.325
  */
-export function chargeReach(movement: number, runMult: number, echelle: Echelle, perdusM = 0): number {
-  const course = METRES_PAR_POINT.course * movement * runMult;
-  return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
+export function chargeReach(movement: number, runMult: number, echelle: Echelle, cat: Catalogue, perdusM = 0): number {
+  const parPoint = metresParPointDeMouvement(cat);
+  const course = parPoint.course * movement * runMult;
+  return casesDansLaPortee(Math.max(Math.min(course, parPoint.marche * movement), course - perdusM), echelle);
 }
 
 /** Ce que la réussite du Test, puis chaque DR, ajoute au saut libre, et ce qu'un corps tente au plus au-delà. LDB 15 l.76 */

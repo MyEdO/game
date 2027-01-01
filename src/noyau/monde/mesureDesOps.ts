@@ -13,7 +13,7 @@ import { apercoit } from '../../engine/perception';
 import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { METRES_PAR_POINT } from '../../engine/movement';
+import { metresParPointDeMouvement } from '../../engine/movement';
 import { bonusContreLesDegats } from '../../engine/mitigation';
 import { COND, hasCondition } from '../../engine/conditions';
 import { estPeriodeDHorloge } from '../../engine/clock';
@@ -175,7 +175,7 @@ export const manqueDe = (c: Combatant): number => Math.max(0, c.wounds.max - c.w
 const actionDuSujet = (m: Mesurage): number => valeurDeLAction(m, m.sujet, m.adverse);
 const mouvementDuSujet = (m: Mesurage): number => POIDS_DU_MOUVEMENT * effectiveMovement(m.sujet, m.cat);
 /** Le Mouvement que vaut un déplacement de `metres`, offert ou subi, un Round au plus. */
-const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / METRES_PAR_POINT.marche);
+const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / metresParPointDeMouvement(m.cat).marche);
 /** Ce que rend à un lanceur sa magie facilitée, par Round ; rien à qui n'incante pas. */
 const magie = (m: Mesurage, c: Combatant, part: number): number => (incante(c, m.juge) ? POIDS_DE_LINCANTATION * part : 0);
 /** La part des Blessures qui restent au sujet que l'adverse lui ôte pendant la mesure. */

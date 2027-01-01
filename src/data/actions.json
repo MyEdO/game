@@ -2026,6 +2026,10 @@
       "id": "brise",
       "type": "etat"
     },
+    "encouragement": {
+      "bonus": 10,
+      "rounds": 2
+    },
     "source": {
       "book": "livre-de-base",
       "page": 120,

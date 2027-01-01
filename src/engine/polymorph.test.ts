@@ -34,7 +34,7 @@ const cat = catalogueDeTest({
     { id: 'morsure', type: 'traits', label: 'Morsure', indice: { label: 'Indice' }, source },
     { id: 'crachat', type: 'traits', label: 'Crachat', indice: { label: 'Indice' }, source },
     { id: 'taille', type: 'traits', label: 'Taille', specsSource: 'sizes', source },
-    { id: 'nuee', type: 'traits', label: 'Nuée', capabilities: { swarm: true }, source },
+    { id: 'nuee', type: 'traits', label: 'Nuée', capabilities: { swarm: true, constructionDeNuee: { blessures: 5, capaciteDeCombat: 10 } }, source },
   ],
 });
 type OpDeMetamorphose = Extract<GameOp, { op: 'polymorph' }>;

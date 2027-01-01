@@ -27,13 +27,20 @@ import { integriteSchema } from '../../grammaire/integrite';
 import { faveurDuPacteSchema } from '../../grammaire/pacte';
 import {
   allongeDuSautSchema,
+  alluresDeVoyageSchema,
   appelDUnChefSchema,
+  avantageInitialSchema,
   captiviteSchema,
+  completerUneCarriereSchema,
+  creationDUnPersonnageSchema,
   delaisDuContratSchema,
   eclaireursDuTourSchema,
   hommesDuPartantSchema,
+  metresParPointSchema,
   nuitALAubergeSchema,
   paliersDuGuetSchema,
+  beneficeDeSurincantationSchema,
+  planchesDAbordageSchema,
   rythmeDesActivitesSchema,
   scorbutSchema,
   seuilsDeQualiteSchema,
@@ -55,6 +62,7 @@ import { castingNumberModSchema } from '../../grammaire/valeurs/incantation';
 import { cibleEtendueSchema, palierSchema } from '../../grammaire/valeurs/plages';
 import { habitsDesVoixSchema } from '../../grammaire/gouvernement';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
+import { deDeTirageSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { causeDePrivationSchema, enumNomme, methodeDeFourrageSchema, porteeDAssautSchema } from '../../grammaire/valeurs/enums';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
@@ -177,7 +185,7 @@ export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'enduranceDeLaFaim', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
 const doc = document(
   'regles',
@@ -346,6 +354,34 @@ const doc = document(
     sortsDuGrimoire: z.number().int().positive().optional(),
     /** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
     nuitALAuberge: nuitALAubergeSchema.optional(),
+    /** LDB 15 l.18-31 ; CRB 035 l.13-25 */
+    metresParPoint: metresParPointSchema.optional(),
+    /** LDB 47 l.15 ; LDB 41 l.21-25 */
+    beneficeDeSurincantation: beneficeDeSurincantationSchema.optional(),
+    /** AA 55 l.15, l.17 */
+    roundsDeRetenue: z.number().int().positive().optional(),
+    /** CRB 037 l.67 */
+    enduranceDeLaFaim: deDeTirageSchema.optional(),
+    /** MDG 79 l.11 */
+    joursEntreEvenements: deDeTirageSchema.optional(),
+    /** MDG 79 l.50 */
+    heuresAvantLEvenement: deDeTirageSchema.optional(),
+    /** LDB 07 l.124-131 ; AA 10 l.30 ; VDM 14 l.37 */
+    completerUneCarriere: completerUneCarriereSchema.optional(),
+    /** ADE3 71 l.5 */
+    pxDUnTrait: z.number().int().nonnegative().optional(),
+    /** AA 84 l.51-63 */
+    avantageInitial: avantageInitialSchema.optional(),
+    /** EDOC 043 l.5-9 */
+    alluresDeVoyage: alluresDeVoyageSchema.optional(),
+    /** LDB 04 l.91 ; LDB 05 l.210-211 ; LDB 06 l.21-25, l.168, l.219 ; CRB 014 l.11-17 */
+    creationDUnPersonnage: creationDUnPersonnageSchema.optional(),
+    /** MSRC 43 l.70 */
+    roundsDuRapprochement: z.number().int().positive().optional(),
+    /** MyEdO/game#4188 */
+    drDeChute: z.number().int().max(0).optional(),
+    /** MDG 65 l.68 */
+    planchesDAbordage: planchesDAbordageSchema.optional(),
     /** MyEdO/game#7801 */
     habitsDesVoix: habitsDesVoixSchema.optional(),
     /** LSS 38 l.13-27 */
@@ -484,6 +520,20 @@ const doc = document(
     travauxParSemaine: { label: 'Travaux rapides par semaine', hint: 'Combien de fois son Statut un engagé reçoit chaque semaine' },
     sortsDuGrimoire: { label: 'Sorts d’un grimoire', hint: 'Combien de Sorts un grimoire contient' },
     nuitALAuberge: { label: 'Nuit à l’auberge', hint: 'Ce que la qualité change au prix et au risque, et les lits et le prix de chaque chambre' },
+    metresParPoint: { label: 'Mètres par point de Mouvement', hint: 'Ce qu’un point de Mouvement fait parcourir en un tour' },
+    beneficeDeSurincantation: { label: 'Bénéfice de Surincantation', hint: 'Ce que coûte un bénéfice sans table, et ce qu’il ajoute à une Bénédiction' },
+    roundsDeRetenue: { label: 'Durée de la retenue (Rounds)', hint: 'Le Round en cours compris, quand rien ne la prolonge' },
+    enduranceDeLaFaim: { label: 'Endurance perdue de faim', hint: 'Ce que perd pour toujours un affamé tombé à 0 Blessure' },
+    joursEntreEvenements: { label: 'Jours entre deux événements' },
+    heuresAvantLEvenement: { label: 'Heures avant l’événement', hint: 'Comptées depuis l’arrivée au port' },
+    completerUneCarriere: { label: 'Pour compléter un Niveau' },
+    pxDUnTrait: { label: 'Prix d’un Trait (PX)' },
+    avantageInitial: { label: 'Avantages au début du combat', hint: 'Ce que chaque circonstance donne à la réserve du camp qui en profite' },
+    alluresDeVoyage: { label: 'Allures de voyage', hint: 'La vitesse d’une bête à chaque allure, et les heures qu’elle la tient' },
+    creationDUnPersonnage: { label: 'Valeurs de la création', hint: 'Ce que rapporte un tirage gardé, et ce qui se répartit, dans chaque édition' },
+    roundsDuRapprochement: { label: 'Rounds avant le contact', hint: 'Ceux qu’il faut aux bateaux pour se réunir, à compter du début du combat' },
+    drDeChute: { label: 'Chute à partir de (DR)', hint: 'Un Test d’Escalade raté à ce DR ou pire fait tomber' },
+    planchesDAbordage: { label: 'Planches d’abordage' },
     habitsDesVoix: { label: 'Figurants du conseil', hint: 'La carrière sous laquelle une page montre chaque voix' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },

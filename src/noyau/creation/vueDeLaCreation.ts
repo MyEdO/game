@@ -26,6 +26,7 @@ import {
   coastalSwapAvailable,
   draftChars,
   pointsARepartir,
+  jetsDeCarriereRestants,
   draftLevel,
   draftSpecies,
   draftPorteur,
@@ -336,7 +337,7 @@ type CouleurEnVue = { ref: ReferenceDeCouleur | null; nom: PlayerText };
 type DonneesDuGeste =
   | { genre: 'tirage'; de: DiceSpec; gain: Gain }
   | { genre: 'gain'; gain: Gain }
-  | { genre: 'relance'; de: DiceSpec; gain: Gain | null }
+  | { genre: 'relance'; de: DiceSpec; gain: Gain | null; jets: number }
   | { genre: 'variante'; carriere: Nomme }
   | { genre: 'acces'; option: PlayerText; de: DiceSpec; seuil: number }
   | { genre: 'carriereVecue'; rangee: PlayerText; de: DiceSpec; n: number }
@@ -420,7 +421,7 @@ type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: Rais
   | { genre: 'nombre'; n: number }
   | { genre: 'jet'; n: number; tenuPar: CharKey }
   | { genre: 'palier'; n: number }
-  | { genre: 'methode'; methode: CharMode; gain: Gain }
+  | { genre: 'methode'; methode: CharMode; points: number; gain: Gain }
   | { genre: 'talent'; nom: PlayerText; talent: TalentEnVue }
   | { genre: 'uneSeuleCouleur' }
 );
@@ -600,7 +601,7 @@ function especeEnVue(d: CreatorDraft, sp: SpeciesData, cat: Catalogue): EspeceEn
   return {
     competences: speciesSkillRefs(d, cat).length,
     mouvement: sp.movement,
-    reserves: procedureDe(d).reservesDeLEspece ? { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra } : null,
+    reserves: procedureDe(d, cat).reservesDeLEspece ? { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra } : null,
     caracteristiques: caracteristiquesDeLEspece(sp).map((cle) => ({ cle, variation: variationDEspece(baseDEspece(sp, cle)!, d.procedure) })),
     talents: sp.talents.map((a) => avancementRenvoyable('talents', a, cat)),
   };
@@ -628,13 +629,13 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
   };
   /** Le gain du tirage que vaut l'espèce du geste `g` (`gainDEspece`), quand elle est de la rangée tirée. */
   const gainDuChoix = (g: GesteDuBrouillon): { gain?: Gain } => {
-    const gain = gainDEspece(apresLeGeste(d, g, cat));
+    const gain = gainDEspece(apresLeGeste(d, g, cat), cat);
     return PARTS_DU_GAIN.some((part) => gain[part]) ? { gain } : {};
   };
   return [
     ...(!de ? [] : [d.speciesRoll
       ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
-      : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d).especeAcceptee })]),
+      : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d, cat).especeAcceptee })]),
     choix('famille', { genre: 'page', quoi: 'famille' }, dansLOrdreDuJet(familles.map((f) => {
       const id = sp && f === famille ? sp.id : f.especes[0].id;
       const g = geste('espece', id);
@@ -645,7 +646,7 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
       return { ...nomme(dataLabel(s.variant ?? s.label), g, s.id === sp?.id, null, renvoyable('especes', s.id, dataLabel(s.variant ?? s.label), cat).renvoi), ...gainDuChoix(g) };
     }))] : []),
     ...(sp ? [valeur('espece', { genre: 'espece', id: sp.id, nom: dataLabel(sp.label), espece: especeEnVue(d, sp, cat), renvoi: renvoyable('especes', sp.id, sp.label, cat).renvoi }, sp.desc ?? null)] : []),
-    ...gains(gainDEspece(d)),
+    ...gains(gainDEspece(d, cat)),
   ];
 }
 
@@ -692,13 +693,13 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
     ...(!de ? [] : d.careerRolls.length
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
-          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: d.careerRolls.length === 1 ? gainDuProchainJet(d) : null }),
+          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: d.careerRolls.length === 1 ? gainDuProchainJet(d, cat) : null, jets: jetsDeCarriereRestants(d, cat) }),
           ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
           choix('tirees', { genre: 'page', quoi: 'tirees' }, tirees.map((id) => ({ ...nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId, null, renvoyable('careers', id, libelleDeCarriere(d, id, cat), cat).renvoi), ...plage(id) }))),
         ]
-      : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d).carriere.premier })]),
+      : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d, cat).carriere.premier })]),
     choix('classe', { genre: 'page', quoi: 'classe' }, [
       nomme(t('crea.vue.toutesLesClasses'), geste('classe', null), classe === null),
       ...collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id)).map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe)),
@@ -724,7 +725,7 @@ function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix,
   const courante = valeurDuCompteur(d, c);
   const { total, quota } = repartitionDuCompteur(d, c, cat);
   const plafond = plafondDuCompteur(d, c, cat);
-  const pas = pasDuCompteur(d, c);
+  const pas = pasDuCompteur(d, c, cat);
   return choix(id, sujet, Array.from({ length: Math.floor((plafond - min) / pas) + 1 }, (_, i) => min + i * pas).map((v) =>
     nombre(v, geste('compteur', c, v), v === courante, v > max && v > courante ? { motif: 'rienAREpartir' } : null)), { reste: quota - total, quota, valeur }, desc);
 }
@@ -734,7 +735,7 @@ function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix,
  *  choisie et les Compétences de son premier Niveau. DPG 19 l.95-105 ; HEPG 19 l.13-27 ; HEPG 20 l.5-26 */
 function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat)!;
-  const { pas } = procedureDe(d).competencesDeCarriere;
+  const { pas } = procedureDe(d, cat).competencesDeCarriere;
   const offertes = rangeesVecuesDuBrouillon(d, cat).length ? carrieresDeLEspece(d, cat) : [];
   return [
     ...optionsDuBrouillon(d, cat).flatMap(({ option, seuil }) => {
@@ -797,7 +798,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
     const base = sp ? baseDEspece(sp, cle) : null;
     if (!sp || base === null) return null;
     const reste = { espece: famille(sp), augmentations: d.charAdvancesAlloc[cle] ?? 0, valeur: avecAugmentations(cle) };
-    if (d.charMode === 'repartition') return { porte: { points: d.pointBuy[cle], bornes: procedureDe(d).caracteristiques.points }, fixe: base, ...reste };
+    if (d.charMode === 'repartition') return { porte: { points: d.pointBuy[cle], bornes: procedureDe(d, cat).caracteristiques.points }, fixe: base, ...reste };
     const paire = paires[d.charMode === 'reassigne' ? d.assignment[cle] : CHAR_KEYS.indexOf(cle)];
     if (!paire) return null;
     const { jet: de, fixe } = jetLu(d, base, paire);
@@ -821,11 +822,11 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const relancer = geste('relancerLesCaracteristiques');
   /** Le gain que la relance laisse, dit seulement quand la méthode vaut des PX. */
   const gainDeLaRelance = (): DonneesDuGeste | null =>
-    (procedureDe(d).caracteristiques.methodes[d.charMode === 'reassigne' ? 'reassigne' : 'tire'].px ? { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) } : null);
+    (procedureDe(d, cat).caracteristiques.methodes[d.charMode === 'reassigne' ? 'reassigne' : 'tire'].px ? { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) } : null);
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: famille(sp), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
-    choix('methode', { genre: 'page', quoi: 'methode' }, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
+    choix('methode', { genre: 'page', quoi: 'methode' }, METHODES.map((m): OptionDeCreation => ({ genre: 'methode', methode: m, points: pointsARepartir(d, cat).total, gain: gainDeLaMethode(d, m, cat), geste: geste('methode', m), choisie: d.charMode === m, refus: null }))),
     ...(d.charMode === 'repartition' ? []
       : [paires.length ? gesteDe('tirage', relancer, gainDeLaRelance()) : gesteDe('tirage', geste('tirerLesCaracteristiques'))]),
     ...(sp ? [valeur('carac/mouvement', { genre: 'mouvement', n: sp.movement, espece: famille(sp) }, desc('mouvement'))] : []),
@@ -912,19 +913,19 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
   const de = starDie(cat);
   const tire = entreeDe('stars', d.starRoll, cat);
-  const gain = procedureDe(d).signeAstral ?? {};
+  const gain = procedureDe(d, cat).signeAstral ?? {};
   return [
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain })
       : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, gain, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
     choix('signe', { genre: 'page', quoi: 'signe' }, signesAuChoix(cat).map((s) => {
       const g = geste('signe', s.id);
-      return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat)) }, plage: { de, min: s.min, max: s.max } };
+      return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat), cat) }, plage: { de, min: s.min, max: s.max } };
     })),
     ...(signe ? [valeur('signeChoisi', signeEnVue(signe, cat), rangeeDuSigne(signe, cat).desc ?? null)] : []),
     ...utilisationsOctroyees(d, cat).flatMap(({ adresse, ref }) => (deFamille(adresse, 'signe') ? [choixDUtilisation(adresse, ref.id, poolDuJoker('talent', ref, cat), d.specChoices[adresse], 'utilisationOctroyee', cat)] : [])),
     ...astrologieDe(d, cat),
-    ...gains({ px: starXp(d) }),
+    ...gains({ px: starXp(d, cat) }),
   ];
 }
 
@@ -1008,7 +1009,7 @@ function competenceEtSaSpecialite(
 /** 4b) Les Compétences de carrière (LDB 06 l.219) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
-  const { plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
+  const { plafondAvecLEspece } = procedureDe(d, cat).competencesDeCarriere;
   const enVue = competencesEnVue(d, nomDuNiveau(d, cat), [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
@@ -1042,7 +1043,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
   const tires = speciesTalentRandomDrawn(d, cat);
   const echanges = echangesOfferts(d, cat);
-  const relanceOfferte = procedureDe(d).talentEnDoublon === 'relanceOfferte';
+  const relanceOfferte = procedureDe(d, cat).talentEnDoublon === 'relanceOfferte';
   const probe = probeHero(d, false, undefined, cat);
   const sp = draftSpecies(d, cat);
   const espece = sp ? dataLabel(sp.label) : null;
@@ -1142,7 +1143,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     return refs.length && nom ? [{ source: nom, objets: refs.map((r) => dotationEnVue(r, cat)) }] : [];
   });
   return [
-    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),
+    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d, cat).richesse[statut.tier]) })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
           ...emplacementsDeDotation(parSource.flatMap((s) => s.refs), cat).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
@@ -1215,7 +1216,7 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     ...reglageDeLAge(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
     ...(d.jetDeLaDestinee === undefined && destineeDuBrouillon(d, cat) ? [gesteDe('destinee', geste('tirerLaDestinee'))] : predictionDuBrouillon(d, cat)),
-    ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
+    ...(modeleDe({ progression: procedureDe(d, cat).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
   ];
 }
@@ -1270,7 +1271,7 @@ export function pagesAtteignables(d: CreatorDraft, cat: Catalogue = catalogueDuP
 type RetenuDeLaPage =
   | { genre: 'entite'; id: string; nom: PlayerText }
   | { genre: 'aucuneVariante' }
-  | { genre: 'methode'; methode: CharMode }
+  | { genre: 'methode'; methode: CharMode; points: number }
   | { genre: 'augmentees'; n: number }
   | { genre: 'talents'; n: number }
   | { genre: 'possessions'; n: number; bourse: Money | null }
@@ -1294,7 +1295,7 @@ const compte = (genre: 'augmentees' | 'talents', n: number): RetenuDeLaPage | nu
 const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<AcquisDeLaPage, 'page'>> = {
   species: (d, cat) => {
     const sp = draftSpecies(d, cat);
-    return { retenu: sp ? entiteRetenue(sp.id, dataLabel(sp.label)) : null, gain: gainDEspece(d) };
+    return { retenu: sp ? entiteRetenue(sp.id, dataLabel(sp.label)) : null, gain: gainDEspece(d, cat) };
   },
   variante: (d, cat) => {
     const choisie = varianteChoisie(d, cat);
@@ -1306,12 +1307,12 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
     return sansGain(prises.length ? entiteRetenue(prises[0].option.id, dataLabel(prises.map((p) => p.rangee.label).join(', '))) : null);
   },
   chars: (d, cat) => ({
-    retenu: d.charMode === 'repartition' || caracteristiquesTirees(d) ? { genre: 'methode', methode: d.charMode } : null,
+    retenu: d.charMode === 'repartition' || caracteristiquesTirees(d) ? { genre: 'methode', methode: d.charMode, points: pointsARepartir(d, cat).total } : null,
     gain: gainDesCaracteristiques(d, cat),
   }),
   star: (d, cat) => {
     const signe = entreeDe('stars', d.star, cat);
-    return { retenu: signe ? entiteRetenue(signe.id, dataLabel(signe.label)) : null, gain: { px: starXp(d) } };
+    return { retenu: signe ? entiteRetenue(signe.id, dataLabel(signe.label)) : null, gain: { px: starXp(d, cat) } };
   },
   'skills.race': (d) => sansGain(compte('augmentees', d.speciesPlus5.length + d.speciesPlus3.length)),
   'skills.career': (d) => sansGain(compte('augmentees', Object.values(d.skillAdvances).filter((n) => n > 0).length)),

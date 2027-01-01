@@ -24,13 +24,12 @@ export const DIRECTION_DU_VENT = 'fleuve-vent-direction';
  *  l'ouverture de la journée. MSRC 28 l.5 */
 export function etapesDuVent(get: Get): BuiltCascadeStep[] {
   const { travelPlan, catalogue } = get();
-  const { windTickThreshold, windTicksPerDay } = navigationFluviale(catalogue);
   const steps: BuiltCascadeStep[] = [];
   if (travelPlan?.river?.windForce === undefined) {
     for (const [id, label] of [[FORCE_DU_VENT, t('step.ciel.vent')], [DIRECTION_DU_VENT, t('step.windDirection')]] as const) {
       pousseSi(steps, tableStep({ id, kind: id, worldOwner: true, icon: 'nautique/vent', label, table: { tableId: id }, stake: stakeRef('voyage', VENT_DU_FLEUVE, undefined, catalogue) }));
     }
-  } else steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay));
+  } else steps.push(etapeDuVentVariable(navigationFluviale(catalogue)));
   steps.push(displayStep({ id: VENT_DU_FLEUVE, kind: VENT_DU_FLEUVE, worldOwner: true, icon: 'nautique/vent', label: t('fleuve.titreDeLaJournee') }));
   return steps;
 }

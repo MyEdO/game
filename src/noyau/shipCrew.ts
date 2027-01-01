@@ -514,7 +514,7 @@ export const estUnGrandNavire = (ship: Combatant, cat: Catalogue): boolean => {
  *  MDG 56 l.107 ; MDG 72 l.50 */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
   const { minimum, presents } = effectifDuNavire(get, ship, combatants);
-  return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue));
+  return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue), get().catalogue);
 }
 
 /** MDG 72 l.40-42 : « de -1 à -5 DR sur le Test d'équipage ». PUR. */

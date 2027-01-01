@@ -12,7 +12,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet } from '../engine/combat';
-import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, distraireDe, drDuDesarmement } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
   COND,
@@ -68,7 +68,6 @@ import { offresDeLActif, actionGate, type Offre } from './actionRegistry';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { jetDeLEtape } from './cascade';
 import { resolveRecoverTest } from './combat/recover';
-import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
@@ -617,9 +616,9 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
     + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
 };
 
-/** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
+/** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`drDuDesarmement`). CRB 021 l.195 */
 const chanceDeDesarmer = (x: Plateau, c: Combatant, arme: Weapon): number =>
-  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeSaDefense(c, x.cat, x.battle.combatants));
+  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * garanti(drDuDesarmement(x.moi, x.cat), x.moi.id, 'DR du Désarmement'), valeurDeSaDefense(c, x.cat, x.battle.combatants));
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const { action } = x.decision;

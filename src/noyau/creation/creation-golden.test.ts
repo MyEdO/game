@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../../engine/types';
-import { createHero, competencesDeCarriere, fluxDeCreation, repartitionDeCarriere } from '../../engine/character';
+import { createHero, competencesDeCarriere, fluxDeCreation, repartitionDeCarriere, valeursDeLaCreation } from '../../engine/character';
 import { rollDice } from '../../engine/dice';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -144,7 +144,7 @@ describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 06 l.21
     expect(careerSkillEntries(d, cat).some((c) => c.ajout)).toBe(false);
     expect(careerAdvTotal(d, cat)).toBe(0);
     const sans = createHero({ idNeuf: idsDeTest, ...base, seed: 1 }, cat);
-    const avec = createHero({ idNeuf: idsDeTest, ...base, seed: 1, skillAdvances: { ...repartitionDeCarriere(entrees), ...allocation } }, cat);
+    const avec = createHero({ idNeuf: idsDeTest, ...base, seed: 1, skillAdvances: { ...repartitionDeCarriere(entrees, valeursDeLaCreation(cat)['4e'].competencesDeCarriere, cat), ...allocation } }, cat);
     expect(avec.skills).toEqual(sans.skills);
   });
 });

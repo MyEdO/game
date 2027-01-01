@@ -70,9 +70,9 @@ describe('(a) la portée AFFICHÉE est celle du moteur', () => {
     expect([...bande.keys()].sort()).toEqual([...computeChargeReach(get).keys()].sort());
     // La bande DÉBORDE la Marche : c'est tout l'objet du bouton (« difficile de connaître la distance »).
     const mpt = sceneMetresPerTile(get().scene);
-    expect(chargeReach(M, 1, mpt)).toBe((4 * M) / mpt);
+    expect(chargeReach(M, 1, mpt, get().catalogue)).toBe((4 * M) / mpt);
     expect(Math.max(...bande.values())).toBeGreaterThan(Math.max(...displayedReach(get).values()));
-    expect(Math.max(...bande.values())).toBeLessThanOrEqual(chargeReach(M, 1, mpt));
+    expect(Math.max(...bande.values())).toBeLessThanOrEqual(chargeReach(M, 1, mpt, get().catalogue));
   });
 
   it('Mouvement armé → la bande peinte EST la portée de Marche affichée', () => {

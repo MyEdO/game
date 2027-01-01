@@ -16,6 +16,7 @@ import { interditsDesSequelles, sequellesDeLaBete, type BeteAuxSequelles } from 
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Id } from '../data/schemas/grammaire/ref';
 
@@ -23,8 +24,10 @@ export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
 /** Libellé JOUEUR d'une allure. */
 export const allureLabel = (a: Allure): string => t(ALLURE_KEY[a]);
-/** EDOC 043 l.5 : km/h par point de Mouvement, selon l'allure. */
-export const ALLURE_KMH_PER_M: Record<Allure, number> = { pas: 1.5, trot: 2.5, galop: 3 };
+/** EDOC 043 l.5-9 */
+const alluresDeVoyage = (cat: Catalogue) => garanti(entreeDe('regles', 'vitesse-de-voyage', cat)?.alluresDeVoyage, 'vitesse-de-voyage', 'allures de voyage');
+/** Les km/h par point de Mouvement à l'allure `allure`. EDOC 043 l.5 */
+const kmhParPoint = (allure: Allure, cat: Catalogue): number => alluresDeVoyage(cat)[allure].kmhParPoint;
 
 /** Une ligne de la table EDOC (M + Endurance + « trotte ou pas ») liée aux créatures possédables (Possession
  *  `nature: 'bete'`, SOCLE POSSESSIONS #617/#618). */
@@ -139,20 +142,20 @@ interface BeteALAllure<P = Pick<ProfilDeRoute, 'trot'>> { profile: P; possession
  *  imposent (EDOC 043 l.32) ; une bête qui ne trotte pas (EDOC 041 l.113-122) reste au pas quand le groupe trotte. */
 function effectiveAllure({ profile, possession = {} }: BeteALAllure, allure: Allure, cat: Catalogue): Allure {
   const menee: Allure = allure === 'trot' && !profile.trot ? 'pas' : allure;
-  return interditsDesSequelles(possession, cat).allures.reduce((a, b) => (plusVite(a, b) ? b : a), menee);
+  return interditsDesSequelles(possession, cat).allures.reduce((a, b) => (plusVite(a, b, cat) ? b : a), menee);
 }
 
-const plusVite = (a: Allure, b: Allure): boolean => ALLURE_KMH_PER_M[a] > ALLURE_KMH_PER_M[b];
+const plusVite = (a: Allure, b: Allure, cat: Catalogue): boolean => kmhParPoint(a, cat) > kmhParPoint(b, cat);
 
 /** Les séquelles que prend la bête forcée `m`, menée à `allure` au-delà de celle qu'une des siennes impose (`devient`). EDOC 043 l.32 */
 export const sequellesPrisesAForcer = (m: Required<BeteALAllure>, allure: Allure, cat: Catalogue = catalogueDuProcessus()): MountInjury[] =>
   (m.possession.forcage?.ordre ? sequellesDeLaBete(m.possession, cat) : []).flatMap(({ mount }) =>
-    (mount?.siForcee?.devient && mount.forcedAllure && plusVite(effectiveAllure(m, allure, cat), mount.forcedAllure) ? [mount.siForcee.devient.id] : []));
+    (mount?.siForcee?.devient && mount.forcedAllure && plusVite(effectiveAllure(m, allure, cat), mount.forcedAllure, cat) ? [mount.siForcee.devient.id] : []));
 
 /** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 043 l.5). */
 export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
   if (!mounts.length) return 0;
-  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
+  return Math.min(...mounts.map((m) => m.profile.m * kmhParPoint(effectiveAllure(m, allure, cat), cat)));
 }
 
 /** Une bête à l'attelage : son corps, son profil de route, ses séquelles de route, et sa `charge` de trait ; sans elle, la sienne
@@ -173,17 +176,17 @@ export const mouvementDeLAttelage = (betes: readonly BeteDeTrait[], cat: Catalog
 
 /** Vitesse de l'attelage `betes` (km/h) à l'allure choisie, celle de sa bête la plus lente. EDOC 043 l.5, EDOC 044 l.48 */
 export const vitesseDeLAttelage = (betes: readonly BeteDeTrait[], allure: Allure, cat: Catalogue): number =>
-  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge) * ALLURE_KMH_PER_M[effectiveAllure(b, allure, cat)])) : 0);
+  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge) * kmhParPoint(effectiveAllure(b, allure, cat), cat))) : 0);
 
 /** La bête `p` est-elle trop petite pour l'attelage : sous la Taille Moyenne, sans ligne à `montures.json` (`maison`) ?
  *  EDOC 041 l.99-122 */
 export const tropPetitePourTirer = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
   sizeGap(profilDeLaBete(p, cat).size, undefined, cat) < 0 && !('id' in p.ref && mountProfileForCreature(p.ref.id, cat));
 
-/** Endurance d'une allure, en heures (EDOC 043 l.7-9) : pas 12 h ; trot BE h ; galop ½ BE h. */
-export function allureEnduranceHours(p: Pick<ProfilDeRoute, 'e'>, allure: Allure): number {
-  if (allure === 'pas') return 12;
-  return allure === 'trot' ? mountBE(p) : mountBE(p) / 2;
+/** Endurance d'une allure, en heures. EDOC 043 l.7-9 */
+export function allureEnduranceHours(p: Pick<ProfilDeRoute, 'e'>, allure: Allure, cat: Catalogue): number {
+  const { heures, parBonus } = alluresDeVoyage(cat)[allure];
+  return heures + parBonus * mountBE(p);
 }
 
 /** Bête Boiteuse MENÉE à pied (EDOC 043 l.22) : plafond de km/h d'un groupe dont un héros vivant mène une bête boiteuse avec lui
@@ -196,7 +199,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
     if (!('id' in p.ref)) continue;
     const profile = mountProfileForCreature(p.ref.id, cat);
     if (!profile) continue;
-    const kmh = (profile.m * ALLURE_KMH_PER_M.pas) / 2;
+    const kmh = (profile.m * kmhParPoint('pas', cat)) / 2;
     cap = cap == null ? kmh : Math.min(cap, kmh);
   }
   return cap;
@@ -205,7 +208,7 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
 /** Les heures ENTAMÉES au-delà de l'endurance de `allure`, d'une bête en selle ou attelée, pour `heures` de route après `dejaFaites` le même jour.
  *  EDOC 043 l.7-11 ; #340 */
 export function heuresDeSurEndurance(mount: BeteALAllure<ProfilDeRoute>, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount, allure, cat));
+  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount, allure, cat), cat);
   const enTrop = (duJour: number) => Math.max(0, Math.ceil(duJour - endurance - 1e-9));
   return enTrop(dejaFaites + heures) - enTrop(dejaFaites);
 }

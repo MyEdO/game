@@ -397,7 +397,9 @@
           ]
         }
       },
-      "maison": "CRB 028 l.212 : « if you keep drinking » se lit sur tout verre bu tant que dure l'effet ouvert par un verre au Test raté, quelle que soit l'issue de son propre Test ; valeur maison révisable : cet effet, comme l'Ivresse, dure deux heures après le dernier verre qui compte (CRB 028 l.214), et l'Exténué du verre raté, sans durée, se retire à une nuit de sommeil, lu comme celui d'un poison ingéré (CRB 042 l.95). Le Test de Consume Alcohol du réveil (CRB 028 l.224) n'a pas de Difficulté ; valeur maison révisable : Challenging (+0 SL)."
+      "maison": "CRB 028 l.212 : « if you keep drinking » se lit sur tout verre bu tant que dure l'effet ouvert par un verre au Test raté, quelle que soit l'issue de son propre Test ; valeur maison révisable : cet effet, comme l'Ivresse, dure deux heures après le dernier verre qui compte (CRB 028 l.214), et l'Exténué du verre raté, sans durée, se retire à une nuit de sommeil, lu comme celui d'un poison ingéré (CRB 042 l.95). Le Test de Consume Alcohol du réveil (CRB 028 l.224) n'a pas de Difficulté ; valeur maison révisable : Challenging (+0 SL).",
+      "echecQuiEnivre": -5,
+      "heuresApresBoire": 2
     }
   ]
 }

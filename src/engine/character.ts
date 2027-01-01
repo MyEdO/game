@@ -79,7 +79,7 @@ import { skillCharKeyById } from './skills';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
-import { CAREER_SKILLS_ADVANCED, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
+import { competencesDUnNiveau, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees, caracDeProfil } from './characteristics';
 import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
@@ -104,14 +104,9 @@ export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: Ref
   else skills.push({ id, spec, characteristic: skillCharacteristicById(id, cat, espece), advances: adv });
 }
 
-/** « Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ » (LDB 06 l.219). */
-export const CAREER_SKILL_ADVANCES = 40;
-/** « sans dépasser plus de 10 Points alloués à une seule Compétence à ce stade » (LDB 06 l.219). */
-export const MAX_ADV_PER_SKILL = 10;
-/** « Vous pouvez sélectionner 3 Compétences auxquelles ajouter 5 Augmentations à chacune » (LDB 06 l.168). */
-export const SPECIES_SKILLS_PLUS5 = 3;
-/** « …et 3 Compétences auxquelles ajouter 3 Augmentations à chacune » (LDB 06 l.168). */
-export const SPECIES_SKILLS_PLUS3 = 3;
+/** Ce que rapporte et répartit la création, par édition. LDB 04 l.91 ; LDB 05 l.210-211 ; LDB 06 l.21-25, l.168, l.219 ;
+ *  ADE II 18 l.9 ; CRB 006 l.7 ; CRB 008 l.59 ; CRB 013 l.11-13 ; CRB 014 l.11-17 ; CRB 015 l.12, l.29 */
+export const valeursDeLaCreation = (cat: Catalogue) => garanti(entreeDe('regles', 'creer-un-personnage', cat)?.creationDUnPersonnage, 'creer-un-personnage', 'valeurs de la création');
 
 /** Étapes aléatoires de la création, chacune son flux (`fluxDeCreation`). */
 export type EtapeDeFlux = 'niveaux' | 'specialisations' | 'competences-espece' | 'caracteristiques' | 'talents' | 'possessions';
@@ -297,14 +292,12 @@ export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: R
 /** Barème des Augmentations de carrière de la création : points à répartir, plafond par Compétence, pas d'une
  *  Augmentation. LDB 06 l.219 ; CRB 015 l.12, l.29 */
 export interface BaremeDeCarriere { quota: number; plafond: number; pas: number }
-/** LDB 06 l.219 */
-export const BAREME_DE_CARRIERE_LDB: BaremeDeCarriere = { quota: CAREER_SKILL_ADVANCES, plafond: MAX_ADV_PER_SKILL, pas: 1 };
 
 /** Répartition par défaut des Augmentations de carrière (LDB 06 l.219 ; AA 10 l.30 ; VDM 14 l.37) : le `quota` du
- *  barème également réparti, par `pas`, sur les `CAREER_SKILLS_ADVANCED` premiers emplacements du Niveau, le reste aux
+ *  barème également réparti, par `pas`, sur les `competencesDUnNiveau` premiers emplacements du Niveau, le reste aux
  *  premiers, `plafond` au plus. Clé : `cle`. */
-export function repartitionDeCarriere(entrees: readonly CompetenceDeCarriere[], { quota, plafond, pas }: BaremeDeCarriere = BAREME_DE_CARRIERE_LDB): Record<string, number> {
-  const dotees = entrees.filter((c) => !c.ajout).slice(0, CAREER_SKILLS_ADVANCED);
+export function repartitionDeCarriere(entrees: readonly CompetenceDeCarriere[], { quota, plafond, pas }: BaremeDeCarriere, cat: Catalogue): Record<string, number> {
+  const dotees = entrees.filter((c) => !c.ajout).slice(0, competencesDUnNiveau(cat));
   if (!dotees.length) return {};
   const unites = quota / pas;
   const maxi = Math.floor(plafond / pas);
@@ -319,19 +312,18 @@ export function repartitionDeCarriere(entrees: readonly CompetenceDeCarriere[], 
 
 /** Nombre de Compétences d'espèce retenues à +5 et à +3. LDB 06 l.168 ; CRB 008 l.59 */
 export interface QuotasDEspece { plus5: number; plus3: number }
-/** LDB 06 l.168 */
-export const QUOTAS_D_ESPECE_LDB: QuotasDEspece = { plus5: SPECIES_SKILLS_PLUS5, plus3: SPECIES_SKILLS_PLUS3 };
 
 /** Compétences d'espèce retenues à +5/+3 (LDB 06 l.168) : six de la liste et leurs spécialisations, que `prendre`
- *  retient ; par défaut les 3 premières / 3 suivantes, que le créateur propose au joueur. */
-export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposition, quotas: QuotasDEspece = QUOTAS_D_ESPECE_LDB, cat: Catalogue = catalogueDuProcessus()): { plus5: RefDesignee[]; plus3: RefDesignee[] } {
+ *  retient ; par défaut les premières puis les suivantes, que le créateur propose au joueur, aux `quotas` de la 4e sans autre. */
+export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposition, quotas: QuotasDEspece | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { plus5: RefDesignee[]; plus3: RefDesignee[] } {
+  const { plus5, plus3 } = quotas ?? valeursDeLaCreation(cat)['4e'].competencesDEspece;
   const reste = sp.skills.filter((a): a is Extract<typeof a, { id: string }> => 'id' in a);
   const designees: RefDesignee[] = [];
-  while (designees.length < quotas.plus5 + quotas.plus3 && reste.length) {
+  while (designees.length < plus5 + plus3 && reste.length) {
     const [a] = reste.splice(prendre(reste.length), 1);
     designees.push(designer('skill', a, undefined, libreDEspece(sp, a, designees, cat), prendre, cat));
   }
-  return { plus5: designees.slice(0, quotas.plus5), plus3: designees.slice(quotas.plus5) };
+  return { plus5: designees.slice(0, plus5), plus3: designees.slice(plus5) };
 }
 
 /** Un Talent d'espèce résolu. `acquis` : son utilisation est choisie, ou il n'en a aucune à choisir ; sinon `ref` va sans
@@ -531,12 +523,12 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
 
 /** Le Niveau `entree` de la carrière `careerId` de `hero` achevé par achats (LDB 07 l.124) : chaque Caractéristique de
  *  carrière disponible, puis des Compétences de carrière, portées à leur seuil (`seuilsDAchevement`),
- *  les plus augmentées d'abord, jusqu'à `CAREER_SKILLS_ADVANCED` (un emplacement à choix non désigné est désigné au dé,
+ *  les plus augmentées d'abord, jusqu'à `competencesDUnNiveau` (un emplacement à choix non désigné est désigné au dé,
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
  *  de la graine `seed` (`fluxDuNiveau`). Mute `hero`. */
 function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, careerId: string, levels: readonly NiveauDeCarriere[], entree: NiveauDeCarriere, seed: number, cat: Catalogue): void {
   const niveau = entree.niveau;
-  const seuils = seuilsDAchevement(entree);
+  const seuils = seuilsDAchevement(entree, cat);
   const caracs = caracteristiquesDeLEspece(sp);
   for (const k of new Set(availableChars(levels, niveau).filter((k) => caracs.includes(k)))) {
     const manque = seuils.caracteristiques - (hero.charAdvances?.[k] ?? 0);
@@ -548,9 +540,10 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
   const avances = (r: RefDesignee | null) => (r ? hero.skills.find((s) => s.id === r.id && memeSpecialisation(s.spec, r.spec))?.advances ?? 0 : 0);
   const designations = designationsFor(hero, careerId, cat);
   const parAvances = [...slots].sort((a, b) => avances(slotRef(b, designations)) - avances(slotRef(a, designations)));
+  const aTenir = competencesDUnNiveau(cat);
   let tenues = 0;
   for (const slot of parAvances) {
-    if (tenues >= CAREER_SKILLS_ADVANCED) break;
+    if (tenues >= aTenir) break;
     const ref = slotRef(slot, designationsFor(hero, careerId, cat)) ?? designerLeJoker(hero, careerId, slot, slots, fluxDuNiveau(seed, niveau, slot.key), cat);
     if (!ref) continue;
     augmenterLaCompetence(hero.skills, ref, Math.max(0, seuils.competences - avances(ref)), cat, hero.species);
@@ -709,7 +702,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   const carriere = competencesDeCarriere(level, heroSoFar, specChoices, cat);
   const allouees: { adresse: AdresseDeCreation; designee: RefDesignee }[] = [];
   const parDefaut = new Set<string>();
-  const repartition = opts.skillAdvances ?? repartitionDeCarriere(carriere);
+  const repartition = opts.skillAdvances ?? repartitionDeCarriere(carriere, valeursDeLaCreation(cat)[cleDeProgression(opts)].competencesDeCarriere, cat);
   for (const c of carriere) {
     const adv = c.ajout ? 0 : repartition[c.cle] ?? 0;
     const designee = c.designee ?? (source && designer('skill', c.ref, undefined, (s) => c.libre(s) && !parDefaut.has(refKey(c.ref.id, s)), source.prendre('specialisations', c.adresse), cat));
@@ -721,7 +714,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   // 4c) Compétences d'espèce (LDB 06 l.168) : 3 à +5, 3 à +3 ; cumul si même (id, spec) qu'une
   // Compétence de carrière, Compétence séparée sinon.
-  const espece = opts.speciesSkillAdvances ?? (source ? speciesSkillDefaults(sp, source.prendre('competences-espece'), undefined, cat) : { plus5: [], plus3: [] });
+  const espece = opts.speciesSkillAdvances ?? (source ? speciesSkillDefaults(sp, source.prendre('competences-espece'), valeursDeLaCreation(cat)[cleDeProgression(opts)].competencesDEspece, cat) : { plus5: [], plus3: [] });
   const retenues = [...espece.plus5, ...espece.plus3];
   const tenues = new Set<string>();
   retenues.forEach((r, i) => {

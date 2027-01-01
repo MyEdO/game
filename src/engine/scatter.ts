@@ -1,4 +1,5 @@
 /** Dispersion — LDB 14 l.140-149, table `dispersion.json` du catalogue (dé `die`). PUR : dés reçus, catalogue injecté. */
+import type { DiceSpec } from './dice';
 import { distanceEntre, enUnites } from './grid';
 import { estContinue, type Echelle } from '../geometry/grid';
 import { findTableEntry, type DeDeTable } from './tables';
@@ -20,6 +21,9 @@ export type RangeeDeDispersion = RangeeDe<typeof dispersion>;
 export function deDeDispersion(cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   return deDeTirageDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json'));
 }
+
+/** Le dé de la distance, en mètres, où la Dispersion porte ce qui tombe. LDB 14 l.149 */
+export const distanceDeDispersion = (cat: Catalogue): DiceSpec => garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json').distance;
 
 const rangeesDuDiagramme = (cat: Catalogue): readonly RangeeDeDispersion[] =>
   rangeesDe<typeof dispersion>(garanti(cat['dispersion.json'], 'dispersion.json', 'document dispersion.json'));

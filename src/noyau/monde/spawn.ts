@@ -105,7 +105,7 @@ import { appliquerAcquisitions } from '../../engine/talentEffects';
 import { apportsDesTalents } from '../../engine/talentsPossedes';
 import { parsePsychTraits } from '../../engine/psychology';
 import { reposerLesEffetsActifs } from '../../engine/conditions';
-import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, isSwarm } from '../../engine/traits/dispatch';
+import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn, constructionDeNuee, isSwarm } from '../../engine/traits/dispatch';
 import {
   mutationById,
   mutationTablePlayerLabel,
@@ -208,11 +208,12 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
 }
 
 
-/** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 13 l.17-19 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
-const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
+/** Ce qu'une Nuée parmi `traits` ajoute au profil, non imprimé. LDB 85 l.253 ; ZI 13 l.17-19 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+const caracsDeNuee = (traits: TraitsDesignes | undefined, cat: Catalogue): Partial<Characteristics> =>
+  (isSwarm(traits, cat) ? { 'capacite-de-combat': constructionDeNuee(traits, cat)!.capaciteDeCombat } : {});
 
-function applySwarmBuild(chars: Characteristics): Characteristics {
-  for (const [k, v] of Object.entries(CONSTRUCTION_DE_NUEE)) chars[k as keyof Characteristics] += v;
+function applySwarmBuild(chars: Characteristics, traits: TraitsDesignes | undefined, cat: Catalogue): Characteristics {
+  for (const [k, v] of Object.entries(caracsDeNuee(traits, cat))) chars[k as keyof Characteristics] += v;
   return chars;
 }
 
@@ -441,7 +442,7 @@ function withTraitChars(chars: Characteristics, live: TraitsDesignes | undefined
  *  construction d'une Nuée. EDO 79 l.11 */
 function modsDuProfilImprime(traits: TraitsDesignes, talents: readonly TalentRef[] | undefined, cat: Catalogue): Partial<Record<CharKey, number>> {
   const mods = traitCharMods(traits, cat);
-  const ajouts = [apportsDesTalents(talentsFromBook(talents, cat), cat).caracteristiques, ...(isSwarm(traits, cat) ? [CONSTRUCTION_DE_NUEE] : [])];
+  const ajouts = [apportsDesTalents(talentsFromBook(talents, cat), cat).caracteristiques, caracsDeNuee(traits, cat)];
   for (const [k, v] of ajouts.flatMap((a) => Object.entries(a))) mods[k as CharKey] = (mods[k as CharKey] ?? 0) + v;
   return mods;
 }
@@ -664,7 +665,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
   const skills = parDessus(skillsFromBook(livreDesigne.skills, auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
   const swarm = isSwarm(traits, cat);
-  if (swarm && !isSwarm(creature.traits, cat)) chars = applySwarmBuild(chars);
+  if (swarm && !isSwarm(creature.traits, cat)) chars = applySwarmBuild(chars, traits, cat);
   chars = existantes(ote(chars, dejaComptes));
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -689,7 +690,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
 
 /** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
  *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » gardé) ramené au profil de
- *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
+ *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `caracsDeNuee`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
  *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id ;
  *  ses Groupes et ceux de son genre (`groupsFor`). */
@@ -752,7 +753,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
   const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const swarm = isSwarm(traits, cat);
-  chars = existantes(swarm ? applySwarmBuild(chars) : chars);
+  chars = existantes(swarm ? applySwarmBuild(chars, traits, cat) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     ...socleDuCorps({

@@ -1,5 +1,6 @@
 /** Ce que l'IA lit du champ : portées, vues, routes et dangers. */
 import { campOf, effectivelyHostile } from '../../../engine/relations';
+import { metresParPointDeMouvement } from '../../../engine/movement';
 import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe } from '../../../geometry/grid';
@@ -307,7 +308,7 @@ const dangerProche = (ia: Marche, to: Pt): number => ia.heroThreatWeapons.reduce
   const { h, melee, ranged } = menace;
   if (!h.pos) return total;
   const dist = distanceDe(ia, to, h);
-  const dm = melee && dist <= ia.mr + casesDansLaPortee(2 * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? coupSubi(ia, menace, melee, to, dist) : 0;
+  const dm = melee && dist <= ia.mr + casesDansLaPortee(metresParPointDeMouvement(ia.cat).marche * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? coupSubi(ia, menace, melee, to, dist) : 0;
   const dr = ranged ? coupSubi(ia, menace, ranged, to, dist) : 0;
   return total + Math.max(dm, dr);
 }, 0);

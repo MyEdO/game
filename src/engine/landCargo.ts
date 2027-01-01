@@ -232,8 +232,8 @@ export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): rea
   return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargo.id);
 }
 
-/** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de chaque table. MSRC 40 l.176 ; Salzenmund 71 l.81 */
-export const MULT_DES_RUMEURS: Readonly<Record<TableDeRumeurs, number>> = { 'land-cargo.json': 2, 'contrebande.json': 1 };
+/** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de la table `table`. MSRC 40 l.176 ; Salzenmund 71 l.81 */
+export const multDesRumeurs = (table: TableDeRumeurs, cat: Catalogue): number => cat[table].rumeurs.foisLePrix;
 
 /** Rumeur commerciale PERSISTANTE, entendue par la compagnie `porteur` (l'id d'une compagnie de la partie,
  *  `IdDeCompagnie` du noyau) : à l'Emplacement `placeId` (un AUTRE Lieu, tiré via l'index géographique = un Lieu à

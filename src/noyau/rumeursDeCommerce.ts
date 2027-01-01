@@ -15,7 +15,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
 import { entreeDePiste, entreeDeSansObjet } from '../engine/journal';
 import {
-  biensDeLaRumeur, MULT_DES_RUMEURS, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS, type TableDeRumeurs, type RumeurDePrix,
+  biensDeLaRumeur, multDesRumeurs, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS, type TableDeRumeurs, type RumeurDePrix,
 } from '../engine/landCargo';
 import { nomDe } from '../engine/nom';
 import { deDeLaTableTiree } from '../engine/tables';
@@ -79,7 +79,7 @@ function retenirLaRumeur(get: Get, set: Set, auteur: Combatant, { porteur, table
   const neuves = SENS_DE_RUMEUR.flatMap((sens): RumeurDePrix[] => {
     const biens = biensDeLaRumeur(row, sens);
     if (!biens || board.some((r) => r.table === table && r.sens === sens && r.porteur === porteur && r.placeId === placeId && r.biens.join(',') === biens.join(','))) return [];
-    return [{ genre: 'prix', porteur, placeId, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee, sens, jour: dayIndex(gameTime) }];
+    return [{ genre: 'prix', porteur, placeId, biens: [...biens], mult: multDesRumeurs(table, cat), table, rangee, sens, jour: dayIndex(gameTime) }];
   });
   if (!neuves.length) return sansRumeur(auteur);
   set((s) => ({ rumeurs: [...s.rumeurs, ...neuves] }));

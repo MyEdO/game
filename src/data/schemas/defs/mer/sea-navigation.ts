@@ -122,6 +122,8 @@ const champs = {
     source: sourceRefSchema,
     vivresDeCale: z.array(ref('trapping')).min(1),
     tonneauDeCale: ref('trapping'),
+    /** MDG 76 l.9 */
+    litresParTonneau: z.number().positive(),
     maison: maisonSchema,
   }), {
     millesParJourParM: { label: 'Milles par jour et par point de Mouvement' },
@@ -131,6 +133,7 @@ const champs = {
     source: { label: 'Source' },
     vivresDeCale: { label: 'Vivres de la cale, dans l’ordre où l’équipage les mange', texte: { regime: 'technique' } },
     tonneauDeCale: { label: 'Tonneau d’eau acheté pour la cale', texte: { regime: 'technique' } },
+    litresParTonneau: { label: 'Litres d’un tonneau d’eau' },
     maison: { label: 'Arbitrage maison' },
   }),
   poursuite: nommerChamps(z.strictObject({

@@ -344,44 +344,44 @@ describe('Redoutable — la clause AA suit le MODULE de règles, pas le livre du
 describe('startAdvantagePools — positionnement initial auto-dérivé', () => {
   it('Surnombre calculé sur les combattants actifs (AA 84 l.58-60)', () => {
     const all = [mk('h1', 'groupe'), mk('h2', 'groupe'), mk('h3', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined)).toEqual({ groupe: 3, ennemis: 0 }); // ×3 → +3 aux alliés
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus())).toEqual({ groupe: 3, ennemis: 0 }); // ×3 → +3 aux alliés
   });
 
   it('Surprise (embuscade) → +2 aux adversaires', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, 'ennemis')).toEqual({ groupe: 0, ennemis: 2 });
+    expect(startAdvantagePools(all, 'ennemis', catalogueDuProcessus())).toEqual({ groupe: 0, ennemis: 2 });
   });
 });
 
 describe('startAdvantagePools — marqueurs de rencontre (Menace/Manœuvrabilité/Terrain, AA 84 l.51-63)', () => {
   it('Manœuvrabilité (+2, AA 84 l.54) crédite le camp marqué', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined, { maneuverability: 'groupe' })).toEqual({ groupe: 2, ennemis: 0 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { maneuverability: 'groupe' })).toEqual({ groupe: 2, ennemis: 0 });
   });
 
   it('Menace « très dangereuse » (+3, AA 84 l.56) crédite le camp qui EST la menace', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined, { threat: { camp: 'ennemis', tier: 'tresDangereuse' } })).toEqual({ groupe: 0, ennemis: 3 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { threat: { camp: 'ennemis', tier: 'tresDangereuse' } })).toEqual({ groupe: 0, ennemis: 3 });
   });
 
   it('Menace « extrême » (+5, AA 84 l.57) côté alliés (ex. Trait de créature allié)', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined, { threat: { camp: 'groupe', tier: 'extreme' } })).toEqual({ groupe: 5, ennemis: 0 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { threat: { camp: 'groupe', tier: 'extreme' } })).toEqual({ groupe: 5, ennemis: 0 });
   });
 
   it('Terrain léger (+1, AA 84 l.62, heavy absent)', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined, { terrain: { camp: 'ennemis' } })).toEqual({ groupe: 0, ennemis: 1 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { terrain: { camp: 'ennemis' } })).toEqual({ groupe: 0, ennemis: 1 });
   });
 
   it('Terrain lourd (+2, AA 84 l.63)', () => {
     const all = [mk('h1', 'groupe'), mk('e1', 'ennemis')];
-    expect(startAdvantagePools(all, undefined, { terrain: { camp: 'groupe', heavy: true } })).toEqual({ groupe: 2, ennemis: 0 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { terrain: { camp: 'groupe', heavy: true } })).toEqual({ groupe: 2, ennemis: 0 });
   });
 
   it('se cumule avec le Surnombre auto-dérivé (circonstances distinctes, AA 84 l.49)', () => {
     const all = [mk('h1', 'groupe'), mk('h2', 'groupe'), mk('h3', 'groupe'), mk('e1', 'ennemis')]; // Surnombre ×3 → +3 alliés
-    expect(startAdvantagePools(all, undefined, { threat: { camp: 'ennemis', tier: 'dangereuse' } })).toEqual({ groupe: 3, ennemis: 1 });
+    expect(startAdvantagePools(all, undefined, catalogueDuProcessus(), { threat: { camp: 'ennemis', tier: 'dangereuse' } })).toEqual({ groupe: 3, ennemis: 1 });
   });
 });
 

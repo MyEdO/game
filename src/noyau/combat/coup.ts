@@ -46,6 +46,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { tientLeTour, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
+import { distanceDeDispersion } from '../../engine/scatter';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { bouclierDeLaDefense, casesDeLaPoussee, reactionsDuBouclier } from './porteBouclier';
@@ -102,7 +103,7 @@ import { designeGaranti } from '../ligneDeJet';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { ouvrirLaDispersion, franchirLesPortes } from './crochets';
-import { DISTANCE_DE_DISPERSION, zoneDeLOp, expulserDeLaZone, solDeLOp } from './zoneDuSort';
+import { zoneDeLOp, expulserDeLaZone, solDeLOp } from './zoneDuSort';
 import { hauteurDeLargage } from './arme';
 import { destinEnAttente } from './hitModifiers';
 import { porteursDuDeplacement } from './tourPilote';
@@ -223,7 +224,7 @@ export const echangeDevie = ({ echangeVise, incidents }: Pick<AttackResult, 'ech
  *  LDB 14 l.140-149 ; DPG 27 l.115-117 */
 export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, cat: Catalogue): void {
   ouvrirLaDispersion(set, {
-    depuis: attacker.pos ?? vers, vers, distance: DISTANCE_DE_DISPERSION, unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
+    depuis: attacker.pos ?? vers, vers, distance: distanceDeDispersion(cat), unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
     chute: { genre: 'explosion', ...s },
   }, cat);
 }
@@ -321,11 +322,13 @@ export function ecartsDeLEsquive(get: Get, attaquant: Combatant, esquiveur: Comb
   const corps = mountOf(battle, esquiveur) ?? esquiveur;
   const depart = corps.pos;
   if (!depart || !attaquant.pos || vehiculeDeBord(battle.combatants, esquiveur, cat) || isOutOfAction(esquiveur, cat) || mountMovement(battle, esquiveur, echelleDe(scene), cat) <= 0) return [];
+  const pas = esquiveDegage(esquiveur, cat);
+  if (!pas) return [];
   const foe = attaquant.pos;
   const env = moveEnv(scene, battle, corps, cat);
   const distance = (p: Pt) => Math.hypot(p.x - foe.x, p.y - foe.y);
   return DIR8_ORDER.flatMap((sens) => {
-    const r = pushAway(scene, DIR8_DELTA[sens], depart, casesDeLaPoussee(scene), env, cat);
+    const r = pushAway(scene, DIR8_DELTA[sens], depart, casesDeLaPoussee(pas.metres, scene), env, cat);
     const chemin = r.chute === undefined ? r.chemin : r.chemin.slice(0, -1), dest = chemin[chemin.length - 1];
     return chemin.length && distance(dest) > distance(depart) ? [{ sens, dest, chemin }] : [];
   }).sort((a, b) => distance(b.dest) - distance(a.dest));

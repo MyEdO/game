@@ -1008,13 +1008,10 @@ export function rattraperLeCoup(s: Jeu & Partial<CatalogueDeLaPartie>, suite: Ex
   return { ...suite, res: { ...res, rattrape: true } };
 }
 
-/** Le rayon où se renvoie un tir, en mètres. VDM 69 l.50 */
-const RAYON_DU_RENVOI_M = 2;
-
-/** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux des 2 m au tir. VDM 69 l.50 */
-export function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon): Combatant[] {
+/** Les corps que peut toucher le coup que `porteur` renvoie : l'assaillant au corps à corps, ceux de `rayonM` mètres au tir. VDM 69 l.50 */
+export function corpsDuRenvoi(s: Jeu, porteur: Combatant, assaillant: Combatant, weapon: Weapon, rayonM: number): Combatant[] {
   if (weapon.type !== 'distance') return [assaillant];
-  return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteur.altitude, porteeEnCases(RAYON_DU_RENVOI_M, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead) : [];
+  return porteur.pos ? combatantsWithinRadius(s.scene, porteur.pos, porteur.altitude, porteeEnCases(rayonM, echelleDe(s.scene)), s.battle?.combatants ?? [], (c) => c.id !== porteur.id && !c.dead) : [];
 }
 
 /** Ce que le plan des Blessures critiques d'un coup lit — arme ou Projectile. */

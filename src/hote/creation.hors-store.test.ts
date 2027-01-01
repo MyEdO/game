@@ -52,15 +52,10 @@ import {
   caracteristiquesARelancer,
 } from '../noyau/creation/brouillon';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from './elements';
+import { valeursDeLaCreation } from '../engine/character';
 import { resetRule, setRule } from '../engine/policy';
 import {
   randomSpeciesTable,
-  XP_CAREER_FIRST,
-  XP_CAREER_TOP3,
-  XP_CHARS_KEPT,
-  XP_CHARS_REASSIGNED,
-  XP_SPECIES_ACCEPTED,
-  XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
 import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur, documentDeRace } from '../data/schemas/catalogue/creation';
@@ -106,6 +101,7 @@ const de = <T extends Element>(d: CreatorDraft, page: PageDeCreation, id: string
   if (!e) throw new Error(`aucun élément ${id} : ${corps(d, page).map((x) => x.id).join(', ')}`);
   return e as T;
 };
+const CREATION = valeursDeLaCreation(catalogueDuProcessus())['4e'];
 const humain = (graine = 1) => withSpecies(newDraft(graine), 'humains-reiklander');
 const soldat = (graine = 7) => withCareer(humain(graine), 'soldat');
 /** Le dé de la Table des races du brouillon `d`, écrit. */
@@ -116,17 +112,17 @@ const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpeci
 describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
     const d = newDraft(1);
-    expect(de<Bouton>(d, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(d)} (+${XP_SPECIES_ACCEPTED} PX)`);
+    expect(de<Bouton>(d, 'species', 'tirage').libelle).toBe(`Race au ${deDEspece(d)} (+${CREATION.especeTiree.px} PX)`);
     const tire = avecLeJetDEspece(d, 42);
     const jet = de<Jet>(tire, 'species', 'tirage');
     expect([jet.libelle, jet.resultat]).toEqual([`Race au ${deDEspece(d)}`, String(tire.speciesRoll!.roll)]);
-    expect(de<Puce>(tire, 'species', 'px')).toMatchObject({ libelle: 'PX de création', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
+    expect(de<Puce>(tire, 'species', 'px')).toMatchObject({ libelle: 'PX de création', valeur: `+${CREATION.especeTiree.px} PX` });
     const aFaire = tiragesDeTalentAFaire(humain());
     expect(de<Bouton>(humain(), 'skills.talents', 'tirage').libelle).toBe(`Tirer ${aFaire.length} Talents au ${formatDice(tableDeTalents(aFaire[0].table).die)}`);
   });
 
   it('le tirage du signe dit son dé et ses PX', () => {
-    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie())} (+${XP_STAR_ROLLED} PX)`);
+    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie())} (+${CREATION.signeAstral!.px} PX)`);
   });
 
   it('la page du signe : la table du d10 du signe qui en porte une, refusée hors de lui ; l’option gardée et ses PX ; le signe ouvert', () => {
@@ -143,7 +139,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(table(avecLeJetDuSigne(soldat(), aVariantes.min, variantes[0].min)).valeurs.map((b) => [b.presse, b.refus])).toEqual(variantes.map((_, k) => [k === 0, null]));
 
     const signe = de<Choix>(d, 'star', 'signe');
-    expect(signe.valeurs.flatMap((b) => b.page!.elements.filter((e) => e.id !== 'plage').map((e) => [b.presse, (e as Puce).valeur]))).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+    expect(signe.valeurs.flatMap((b) => b.page!.elements.filter((e) => e.id !== 'plage').map((e) => [b.presse, (e as Puce).valeur]))).toEqual([[true, `+${CREATION.signeAstral!.px} PX`]]);
     expect(signe.valeurs.every((b) => b.page!.elements.some((e) => e.id === 'plage'))).toBe(true);
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
@@ -155,8 +151,8 @@ describe('l’hôte compose la création depuis ses données', () => {
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {
     const un = avecLeJetDeCarriere(humain(), 1);
-    expect(de<Bouton>(humain(), 'career', 'tirage').libelle).toBe(`Carrière au ${deDeCarriere(humain())} (+${XP_CAREER_FIRST} PX)`);
-    expect(de<Bouton>(un, 'career', 'relance').libelle).toBe(`Deux jets de plus (+${XP_CAREER_TOP3} PX)`);
+    expect(de<Bouton>(humain(), 'career', 'tirage').libelle).toBe(`Carrière au ${deDeCarriere(humain())} (+${CREATION.premiereCarriere.px} PX)`);
+    expect(de<Bouton>(un, 'career', 'relance').libelle).toBe(`Deux jets de plus (+${CREATION.troisCarrieres.px} PX)`);
     const trois = avecLeJetDeCarriere(avecLeJetDeCarriere(un, 2), 3);
     expect(de<Bouton>(trois, 'career', 'relance').libelle).toBe('Relancer');
     expect(de<Jet>(trois, 'career', 'tirage').resultat).toBe(trois.careerRolls.map((r) => r.roll).join(' · '));
@@ -238,7 +234,7 @@ describe('l’hôte compose la création depuis ses données', () => {
 
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {
     const libelles = (d: CreatorDraft, page: PageDeCreation, id: string) => de<Choix>(d, page, id).valeurs.map((b) => b.libelle);
-    expect(libelles(soldat(), 'chars', 'methode')).toEqual([`Garder les jets (+${XP_CHARS_KEPT} PX)`, `Réassigner les jets (+${XP_CHARS_REASSIGNED} PX)`, 'Répartir 100 points']);
+    expect(libelles(soldat(), 'chars', 'methode')).toEqual([`Garder les jets (+${CREATION.jetsGardes.px} PX)`, `Réassigner les jets (+${CREATION.jetsReassignes.px} PX)`, 'Répartir 100 points']);
     expect(libelles(soldat(), 'skills.race', 'palier/0')).toEqual(['0', '+3', '+5']);
     expect(de<Choix>(soldat(), 'skills.race', 'palier/0').libelle).toBe(advancementLabel('skills', speciesSkillRefs(soldat())[0]));
     const augmentation = corps(soldat(), 'chars').find((e): e is Choix => e.id.startsWith('augmentation/'))!;
@@ -330,7 +326,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(parId<Puce>(force.page, 'de').valeur).toMatch(/^\d+$/);
     expect(parId<Ligne>(force.page, 'sous').texte).toContain(parId<Puce>(force.page, 'de').libelle);
     const methodes = de<Choix>(d, 'chars', 'methode').valeurs;
-    expect(methodes.map((b) => parId<Puce>(b.page, 'gain/px')?.valeur)).toEqual([`+${XP_CHARS_KEPT} PX`, `+${XP_CHARS_REASSIGNED} PX`, undefined]);
+    expect(methodes.map((b) => parId<Puce>(b.page, 'gain/px')?.valeur)).toEqual([`+${CREATION.jetsGardes.px} PX`, `+${CREATION.jetsReassignes.px} PX`, undefined]);
 
     const reassigne = de<Choix>(withCharMode(d, 'reassigne'), 'chars', 'carac/force');
     expect(reassigne.page!.nom).toBe(CHAR_LABELS.force);
@@ -397,7 +393,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const acquis = acquisDuBrouillon(d, 'chars');
     expect(heros.elements.flatMap((e) => (e.type === 'entite' ? [[e.id, e.nom]] : []))).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
     const espece = heros.elements.find((e) => e.id === 'acquis/species') as Entite;
-    expect(espece.elements.find((e) => e.id === 'gain/px')).toMatchObject({ type: 'puce', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
+    expect(espece.elements.find((e) => e.id === 'gain/px')).toMatchObject({ type: 'puce', valeur: `+${CREATION.especeTiree.px} PX` });
     expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
   });
 
@@ -615,7 +611,7 @@ describe('un PNJ, qui ne gagne jamais de PX (#7426 ; CRB 025 l.19)', () => {
 
   it('4e, le Personnage Joueur témoin en lit à la relance, au signe tiré et à la présentation', () => {
     const lus = quiDisentPx(newDraft(7, EDITIONS['4e']), EDITIONS['4e']);
-    for (const texte of [`unJet career "Deux jets de plus (+${XP_CAREER_TOP3} PX)"`, 'chars chars "Relancer les dix 2d10 (sans PX)"', `presente star "${t('crea.vue.signeGardeTelQueTire')}"`, 'presente presentation "PX de création"']) expect(lus).toContain(texte);
+    for (const texte of [`unJet career "Deux jets de plus (+${CREATION.troisCarrieres.px} PX)"`, 'chars chars "Relancer les dix 2d10 (sans PX)"', `presente star "${t('crea.vue.signeGardeTelQueTire')}"`, 'presente presentation "PX de création"']) expect(lus).toContain(texte);
   }, 60_000);
 
   it('4e : après son premier jet, « Deux jets de plus » sans parenthèse ; après trois, « Relancer »', () => {

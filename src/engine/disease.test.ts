@@ -86,7 +86,7 @@ const catalogue = catalogueDeTest({
     }),
     maladie('mal-mortel', [manifestation('mort-certaine')]),
     maladie('vers-du-reik', [manifestation('vers-du-reik')], {
-      duration: fixe(7, 'days'), infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }],
+      duration: fixe(7, 'days'), infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }], infectionPeriodeJours: 30,
     }),
   ],
   'symptoms.json': [

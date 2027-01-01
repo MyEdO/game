@@ -62657,7 +62657,9 @@
                   },
                   "difficulty": "intermediaire"
                 },
-                "renvoi": true
+                "renvoi": {
+                  "rayonM": 2
+                }
               }
             ]
           }
@@ -87044,6 +87046,7 @@
                 "op": "reveler",
                 "quoi": "lieux",
                 "nature": "receleurs",
+                "tailleMin": 3,
                 "radiusM": {
                   "times": {
                     "of": {

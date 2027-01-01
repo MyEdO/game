@@ -3,6 +3,7 @@ import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeDuDocument, plageSchema } from '../../grammaire/valeurs/plages';
+import { deDeTirageSchema } from '../../grammaire/valeurs/des';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import type { DiceSpec } from '../../../../engine/dice';
 
@@ -34,8 +35,11 @@ export const rangee = nommerChamps(z.strictObject({
 const doc = document(
   'dispersion',
   famille,
-  {},
-  {},
+  {
+    /** LDB 14 l.149 */
+    distance: deDeTirageSchema,
+  },
+  { distance: { label: 'Distance (m)', hint: 'Jusqu’où ce qui se disperse tombe de sa cible' } },
   {
     edit: { niche: { categories: { dispersion: 'entries' } } },
   },

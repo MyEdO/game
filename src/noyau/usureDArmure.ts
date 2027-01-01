@@ -34,7 +34,7 @@ import { ecrireLesPorteurs } from './monde/carrier';
 import { porteurParId } from './monde/combatants';
 import { tablesTirees } from './partyFlow';
 import { refuserGeste } from './refusVisible';
-import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow';
+import { objetATravailler, objetPorte } from './reparationFlow';
 import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -70,7 +70,7 @@ export function refusDeReparerLeMecanisme(s: EtatDuMecanisme, uid: string): Rais
   const porte = objetATravailler(s, uid);
   if ('refus' in porte) return porte.refus;
   if (!refusDuMecanisme(porte.item, cat)) return mecanismeLibre(porte.item, cat);
-  const { metier, difficulty: difficulte, ...acces } = deblocageDe(porte.item, cat);
+  const { metier, difficulty: difficulte, minutes: _minutes, ...acces } = deblocageDe(porte.item, cat);
   if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte, contexte: 'reparation' }, cat)) return refusPersonneNePeutTenter({ skill: metier });
   return refusDAcces(acces, conditionCtxDe(s));
 }
@@ -166,11 +166,11 @@ export const TABLES = {
       solderLeCoup(get, set, avantLeCoup, suites);
       return suites.length ? { ...joue, applique: [...(joue?.applique ?? []), ...suites] } : joue;
     },
-    /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
+    /** Le temps de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
     deblocageDuMecanisme: entrepris((get, set, step, hero) => {
       const uid = String(step.meta?.itemUid);
       const porte = objetPorte(get(), uid);
-      if (hero) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
+      if (hero && porte) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: deblocageDe(porte.item, get().catalogue).minutes / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
       if (!step.result?.success || !hero || !porte) return;
       ecrireLaPiece(get, set, porte.porteurId, uid, (it) => { delete it.mecanismeBloque; });
       return { applique: [entreeDeFait(hero, faitDObjet(hero, objetTenu(porte.item), 'debloquee'))] };

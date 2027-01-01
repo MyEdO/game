@@ -112,7 +112,7 @@ import {
   changeCareer as engineChangeCareer,
   niveauNeuf,
   passageOuvert,
-  PX_DU_TRAIT,
+  pxDUnTrait,
   carrieresAtteintes,
   niveauAcheve,
   contexteDeCarriere,
@@ -1081,9 +1081,9 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
     if (entree.species && !entree.species.some((e) => e === c.species)) return [];
     const owned = (c.traits ?? []).some((x) => x.id === trait);
     return [{
-      geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), niveau, cost: PX_DU_TRAIT, owned,
+      geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), niveau, cost: pxDUnTrait(cat), owned,
       sansEffetEnJeu: sansEffetEnJeu(trait, cat),
-      refus: refusDepensePx(s) ?? (owned ? { motif: 'rituelBeteDejaLiee', animal: nomDe(c), trait: { id: trait } } : refusDePx(c, PX_DU_TRAIT)),
+      refus: refusDepensePx(s) ?? (owned ? { motif: 'rituelBeteDejaLiee', animal: nomDe(c), trait: { id: trait } } : refusDePx(c, pxDUnTrait(cat))),
     }];
   }));
 }

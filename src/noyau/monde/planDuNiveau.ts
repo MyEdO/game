@@ -7,7 +7,7 @@
  */
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
-  CAREER_SKILLS_ADVANCED,
+  competencesDUnNiveau,
   niveauAcheve,
   seuilsDAchevement,
 } from '../../engine/advancement';
@@ -69,7 +69,7 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }, cat), competences: competencesDUnNiveau(cat) };
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };

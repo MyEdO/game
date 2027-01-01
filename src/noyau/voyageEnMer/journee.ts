@@ -58,14 +58,14 @@ import { distanceDeRoute } from '../../engine/travel';
 import { dailyWaterLitres, seaExposureTestsPerDay, sectionDuVent } from '../../engine/navigationAuVent';
 import { seaMilesPerDay, exhaustionDifficulty } from '../../engine/seaNavigation';
 import { libellesDeLEchecDExposition } from '../../engine/exposure';
-import { JOURS_ENTRE_EVENEMENTS_DE_BORD, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
+import { joursEntreEvenementsDeBord, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
 import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
 import { enjeuDuTirage } from '../rangeesDeTable';
 import { shipHasNavalTrait, hullNavalTraits } from '../../engine/navalTraits';
 import { traverseeCommandee } from '../voyageCadence';
 import type { VoyageCadence } from '../voyageCadence';
-import { estCompetenceDePropulsion, UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
-import { boireLEauDuBord } from '../../engine/provisions';
+import { estCompetenceDePropulsion, drSansBras } from '../../engine/crewMorale';
+import { boireLEauDuBord } from '../../engine/seaNavigation';
 import { aUneDuree } from '../../engine/dureeDesEtats';
 import { conditionCtxDe } from '../bourseFlow';
 import { obeitALaBarre } from '../../engine/shipCritical';
@@ -227,7 +227,7 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   else {
     // Aucun membre apte (LDB 16, État Inconscient) au rôle du Test (`shipCrew`, rôles épinglés compris) :
     // Progression au plancher de Manque de bras (MDG 72 l.50).
-    applySeaProgress(get, set, capToSuccesMinime(UNDERCREW_DR), 'manqueDeBras');
+    applySeaProgress(get, set, drSansBras(get().catalogue), 'manqueDeBras');
     steps.push(...buildPostProgressionSteps(get));
   }
   return steps;
@@ -274,7 +274,7 @@ export function acheverLeVoyageRapide(get: Get, set: Set): void {
   const patch: Partial<CampaignVessel> = { lastVoyageMilles: plan.km };
   if (vessel?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
-    Object.assign(patch, boireLEauDuBord({ ...vessel, waterLitres: vessel.waterLitres }, souls * dailyWaterLitres('mediane', get().catalogue) * fast.days));
+    Object.assign(patch, boireLEauDuBord({ ...vessel, waterLitres: vessel.waterLitres }, souls * dailyWaterLitres('mediane', get().catalogue) * fast.days, get().catalogue));
   }
   if (vessel) set({ vessel: { ...vessel, ...patch } });
   const minutes = fast.days * MINUTES_PER_DAY;
@@ -385,7 +385,7 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (vessel?.daysToEvent === undefined) {
     return dieStep({
       id: PROCHAIN_EVENEMENT, kind: PROCHAIN_EVENEMENT, worldOwner: true, icon: 'voyage/vague', label: t('step.seaNextEvent'),
-      spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: 'jour(s)',
+      spec: { ...joursEntreEvenementsDeBord(get().catalogue) }, unite: 'jour(s)',
     });
   }
   return vessel.daysToEvent > 0 ? undefined : calculDeLHumeur(get, SEA_BOARD_EVENT_KIND);
@@ -569,7 +569,7 @@ export function passerLaNuitEnMer(get: Get, set: Set): void {
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
     const need = souls * dailyWaterLitres(meteoDuJour(sea).weather.temperature, get().catalogue);
-    const bord = boireLEauDuBord({ ...vessel0, waterLitres: vessel0.waterLitres }, need), left = bord.waterLitres;
+    const bord = boireLEauDuBord({ ...vessel0, waterLitres: vessel0.waterLitres }, need, get().catalogue), left = bord.waterLitres;
     set({ vessel: { ...vessel0, ...bord } });
     const coque = navireVise(get())?.coque;
     if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);

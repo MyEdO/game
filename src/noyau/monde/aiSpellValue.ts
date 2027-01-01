@@ -197,7 +197,7 @@ import {
 import { aurasDeLActeur } from './auras';
 import { chefDeGuerreDe, COMMANDEMENT } from './commandTeam';
 import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
-import { METRES_PAR_POINT } from '../../engine/movement';
+import { metresParPointDeMouvement } from '../../engine/movement';
 import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
 import { sourcesDesGratuitesDArme } from '../refusDuTour';
@@ -614,7 +614,7 @@ function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue
 function mouvementParRound(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
   if (estNavire(c, cat)) return POIDS_DU_MOUVEMENT * mouvementDeLaCoque(c, lieu, cat);
   const marche = finite(effectiveMovement(c, cat), 0);
-  const vol = (mouvementDeVol(c, cat) ?? 0) / METRES_PAR_POINT.marche;
+  const vol = (mouvementDeVol(c, cat) ?? 0) / metresParPointDeMouvement(cat).marche;
   return POIDS_DU_MOUVEMENT * Math.max(marche, Math.min(vol, 2 * marche));
 }
 
@@ -622,7 +622,7 @@ type CorpsPose = Combatant & { pos: Pt };
 
 /** Les cases que `c` parcourt en un Round de marche, ou de vol. */
 const casesParRound = (c: Combatant, scene: Scene, cat: Catalogue): number =>
-  porteeEnCases(mouvementDeVol(c, cat) ?? effectiveMovement(c, cat) * METRES_PAR_POINT.marche, echelleDe(scene));
+  porteeEnCases(mouvementDeVol(c, cat) ?? effectiveMovement(c, cat) * metresParPointDeMouvement(cat).marche, echelleDe(scene));
 
 /** Les Rounds de marche, ou de vol, qui séparent `c` d'un contact d'`adverse` sur `scene`, `Infinity` sans route. */
 function approcheDe(c: Combatant, adverse: Combatant, scene: Scene, combatants: readonly Combatant[], cat: Catalogue): number {

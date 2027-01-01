@@ -79,11 +79,11 @@ describe('compteurs d’allocation de l’assistant', () => {
 describe('PX offerts par les gestes de l’assistant', () => {
   it('carrière : 50 au 1ᵉʳ jet, 25 aux deux de plus, puis 0 à la relance libre', () => {
     let d = withSpecies(newDraft(7, cat), 'humains-reiklander');
-    expect(gainDuProchainJet(d)).toEqual({ px: 50 });
+    expect(gainDuProchainJet(d, cat)).toEqual({ px: 50 });
     d = avecLeJetDeCarriere(d, 1, cat);
-    expect(gainDuProchainJet(d)).toEqual({ px: 25 });
+    expect(gainDuProchainJet(d, cat)).toEqual({ px: 25 });
     d = avecLeJetDeCarriere(avecLeJetDeCarriere(d, 2, cat), 3, cat);
-    expect(gainDuProchainJet(d)).toEqual({});
+    expect(gainDuProchainJet(d, cat)).toEqual({});
   });
 
   it('caractéristiques : 50 garder, 25 réassigner, 0 en répartition de points ou après relance', () => {

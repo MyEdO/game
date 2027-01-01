@@ -36,6 +36,7 @@ import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { garanti } from '../../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
@@ -76,13 +77,13 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }
 
-/** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
-export const BONUS_DE_LENCOURAGEMENT = 10;
+/** Ce que l'encouragement donne aux Tests de Psychologie, et ses Rounds. LDB 09 l.126 */
+export const encouragementDuMeneur = (cat: Catalogue) => garanti(entreeDe('actions', 'encourager', cat)?.encouragement, 'encourager', 'bonus de l’encouragement');
 
 /** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
 export function gainAuCalme(c: Combatant, cat: Catalogue): number {
   const chance = (points: number): number => probabiliteDeReussite(cibleDuTesteur(c, { skill: { id: 'calme' } }, DIFFICULTE_PAR_DEFAUT, cat, { points }), getTestPolicy(cat), cat);
-  return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
+  return chance(encouragementDuMeneur(cat).bonus) - chance(0);
 }
 
 /** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en

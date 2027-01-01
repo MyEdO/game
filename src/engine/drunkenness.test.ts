@@ -56,7 +56,7 @@ const LIVRE: LivreDeTest = {
     id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: GUEULE_4E,
     characteristics: [...CARACTERISTIQUES_TOUCHEES], malusParEchec: -10, echecsComptes: 3,
     entries: [hardiesse(15), VERTIGE, HARGNE],
-    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: [hardiesse(25), VERTIGE, HARGNE] }],
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, echecQuiEnivre: -5, heuresApresBoire: 2, entries: [hardiesse(25), VERTIGE, HARGNE] }],
   },
   'qualities.json': [
     boisson('leste', { epargne: ['capacite-de-combat', 'agilite'], issuesIgnorees: ['bravoure'] }),

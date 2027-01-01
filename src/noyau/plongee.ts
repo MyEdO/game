@@ -1,6 +1,6 @@
 /**
  * LA PLONGÉE D'UN VÉHICULE : l'ordre de plonger ou de remonter, qui prend effet en fin de Round, la remontée qu'un effet
- * force, l'équipage qui sent venir la limite de la coque, et la plongée d'une traversée, par pas de dix minutes, celle du navire ou
+ * force, l'équipage qui sent venir la limite de la coque, et la plongée d'une traversée, par pas (`pasDePlongee`), celle du navire ou
  * d'une coque qu'il porte et met à l'eau. DPG 30 l.107-119 ; MDG 21 l.31-39 ; #7491
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -51,8 +51,14 @@ import { possessionLaOuEstLeGroupe } from './compagnies';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['limiteALaBarre', 'limiteALaMachine', 'choixDeRemonter', 'plongeeEnMer'] as const;
 
-/** Le pas d'une plongée en mer, en minutes. DPG 30 l.119 */
-const PAS_DE_PLONGEE = 10;
+/** La voie où plonge `coque`. */
+const voieSousLEau = (coque: Combatant, cat: Catalogue) => entreeDe('voiesDeDeplacement', voieDePlongee(coque.creatureId, cat), cat);
+
+/** Les minutes d'un pas de plongée de `coque` : celles d'un Test de pression de sa voie. DPG 30 l.119 */
+function pasDePlongee(coque: Combatant, cat: Catalogue): number {
+  const periode = voieSousLEau(coque, cat)?.pression?.effects[0].tousLes;
+  return garanti(estPeriodeDHorloge(periode) && 'minutes' in periode ? periode.minutes : undefined, coque.id, 'minutes de la pression de la voie');
+}
 
 type Etat = Pick<Jeu, 'battle' | 'scene'> & Partial<CatalogueDeLaPartie>;
 
@@ -166,7 +172,7 @@ function etapeDeLaLimite(get: Get, coque: Combatant, kind: 'limiteALaBarre' | 'l
   const { catalogue } = get();
   const membres = quiSentLaLimite(get, coque);
   if (!membres.length) return undefined;
-  const pression = garanti(entreeDe('voiesDeDeplacement', voieDePlongee(coque.creatureId, catalogue), catalogue)?.pression, coque.id, 'pression de la voie');
+  const pression = garanti(voieSousLEau(coque, catalogue)?.pression, coque.id, 'pression de la voie');
   return monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: t(`plongee.${kind}`), icon: 'action/tenir-la-barre', difficulty: pression.anticipation.difficulty,
     stake: stakeRef('combat', 'limite-de-profondeur', undefined, catalogue), meta: { hullId: coque.id },
@@ -186,9 +192,8 @@ const coqueDeLEtape = (get: Get, step: CascadeStep): Combatant | undefined =>
 /** Les deux Tests réussis disent la limite et offrent de remonter avant le premier Test de la coque. DPG 30 l.119 */
 function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeStep | undefined {
   const { catalogue } = get();
-  const fiche = entreeDe('vehicles', coque.creatureId, catalogue), voie = entreeDe('voiesDeDeplacement', voieDePlongee(coque.creatureId, catalogue), catalogue);
-  const periode = voie?.pression?.effects[0].tousLes;
-  const limite = { pieds: fiche?.profondeurSure ?? 0, profondeur: -(coque.altitude ?? 0), minutes: estPeriodeDHorloge(periode) && 'minutes' in periode ? periode.minutes : 0 };
+  const fiche = entreeDe('vehicles', coque.creatureId, catalogue);
+  const limite = { pieds: fiche?.profondeurSure ?? 0, profondeur: -(coque.altitude ?? 0), minutes: pasDePlongee(coque, catalogue) };
   return choiceStep({
     id: idDansLaSequence(get, 'choixDeRemonter'), kind: 'choixDeRemonter', icon: 'interface/attention', actorId: qui, label: t('plongee.limite', limite),
     options: [{ key: 'remonter', label: t('plongee.remonter') }, { key: 'rester', label: t('plongee.rester'), detail: t('plongee.rester.detail', limite) }],
@@ -196,7 +201,7 @@ function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeS
   });
 }
 
-// ── En mer, par pas de dix minutes ───────────────────────────────────────────────────────────────
+// ── En mer, par pas de plongée ───────────────────────────────────────────────────────────────
 
 /** Le véhicule qui plonge que le groupe a avec lui sur le navire de campagne, sa coque encore entière. MDG 21 l.31-39 */
 const plongeurEmbarque = (s: EtatDePlongee, cat: Catalogue): VehiculePossede | undefined => s.possessions.find((p): p is VehiculePossede =>
@@ -250,7 +255,7 @@ const CLE_DE_MEMBRE = 'membre/';
 /** Le choix du prochain pas : descendre, tenir sa profondeur, ou remonter ; et qui s'y tient (`embarquements`). DPG 30 l.107-119 */
 function etapeDePlongee(get: Get, coque: Combatant): BuiltCascadeStep | undefined {
   const { catalogue, party } = get();
-  const altitude = coque.altitude ?? 0, minutes = PAS_DE_PLONGEE;
+  const altitude = coque.altitude ?? 0, minutes = pasDePlongee(coque, catalogue);
   const qui = (equipageApte(party)[0] ?? party[0]).id, mise = coque === get().travelPlan?.aLEau;
   return choiceStep({
     id: idDansLaSequence(get, 'plongeeEnMer'), kind: 'plongeeEnMer', icon: 'action/tenir-la-barre', actorId: qui, meta: { hullId: coque.id },
@@ -276,11 +281,10 @@ function plongerEnMer(get: Get, set: SetFn): void {
 
 export const creerActionsDeLaPlongee = (get: Get, set: SetFn) => ({ plongerEnMer: () => plongerEnMer(get, set) });
 
-/** Un pas sous l'eau : la route de la coque à son Mouvement de plongée, puis dix minutes au plus, moins quand l'air s'épuise avant, un
+/** Un pas sous l'eau : la route de la coque à son Mouvement de plongée, puis un pas (`pasDePlongee`) au plus, moins quand l'air s'épuise avant, un
  *  Round à la fois sans air. DPG 30 l.115-119 ; MDG 78 l.56-69 */
 function faireUnPas(get: Get, set: SetFn, coque: Combatant): BuiltCascadeStep[] {
-  const minutes = reserveEpuisee(get()) ? 1 : pasDeLaReserve(get, PAS_DE_PLONGEE);
-  const { catalogue } = get(), plan = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
+  const { catalogue } = get(), minutes = reserveEpuisee(get()) ? 1 : pasDeLaReserve(get, pasDePlongee(coque, catalogue)), plan = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
   const { m, avarie } = propulsionEnJeu(get, coque);
   const milles = avarie.bloque ? 0 : (millesDeCroisiere(mApresAvarie(m, avarie), vogueDeNuit(get, coque), catalogue) * minutes) / MINUTES_PER_DAY;
   set({ travelPlan: { ...plan, kmDone: Math.min(plan.km, plan.kmDone + milles) } });

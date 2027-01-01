@@ -48,7 +48,7 @@ const etapeDuPeril = (get: Get, test: string, kind: typeof REPERAGE_DU_PERIL | t
 /** L'issue de la vigie : repéré, le péril s'évite à la barre ; sinon la chance suivante, puis le choc. MDG 66 l.7-17 */
 export function jouerLeReperage(get: Get, set: Set, step: CascadeStep): Croisement {
   const { perilId, rang } = perilDeLEtape(step);
-  const suite = issueDeCrise(step).success
+  const suite = issueDeCrise(step, get().catalogue).success
     ? etapeDuPeril(get, 'manoeuvre', EVITEMENT_DU_PERIL, perilId, rang, { contexte: 'perilDesEaux', difficulty: garanti(chancesDeReperage(get().catalogue)[rang], perilId, 'chance de repérer le péril').avoid })
     : reperageDuPeril(get, perilId, rang + 1);
   return suite ? { applique: [], insert: [suite] } : apresLePeril(get, set, perilId, true);
@@ -57,7 +57,7 @@ export function jouerLeReperage(get: Get, set: Set, step: CascadeStep): Croiseme
 /** L'issue de la barre : ce que la manœuvre manquée rompt (`rompreEnMer`), puis le péril évité ou heurté. MDG 66 l.7-19 ; MDG 70 l.74 */
 export function jouerLEvitement(get: Get, set: Set, step: CascadeStep): Croisement {
   const rompu = rompreEnMer(get, set, step);
-  const { applique, ...suite } = apresLePeril(get, set, perilDeLEtape(step).perilId, !issueDeCrise(step).success);
+  const { applique, ...suite } = apresLePeril(get, set, perilDeLEtape(step).perilId, !issueDeCrise(step, get().catalogue).success);
   return { applique: [...rompu, ...applique], ...suite };
 }
 

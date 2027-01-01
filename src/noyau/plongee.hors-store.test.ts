@@ -319,6 +319,14 @@ describe('en mer, par pas de dix minutes (DPG 30 l.107-119)', () => {
     expect(get().travelPlan!.kmDone - depart).toBeCloseTo((millesDeCroisiere(2, true, CAT) * 20) / MINUTES_PER_DAY, 6);
   });
 
+  it('le pas dure les minutes de la pression de la voie (DPG 30 l.119)', () => {
+    const voies = CAT['voies-de-deplacement.json'].map((v) => (v.id === 'sous-marin' ? JSON.parse(JSON.stringify(v).replace('"tousLes":{"minutes":10}', '"tousLes":{"minutes":20}')) as typeof v : v));
+    set({ catalogue: { ...CAT, 'voies-de-deplacement.json': voies } });
+    appareiller();
+    plongerEnMer(['plonger', 'remonter']);
+    expect([heure(), air(get().vessel!)]).toEqual([20, 40]);
+  });
+
   it('une heure d’air, puis la minute de trop ; trois heures de surface la rendent', () => {
     appareiller();
     plongerEnMer(['plonger', ...Array.from({ length: 5 }, () => 'rester'), 'remonter']);

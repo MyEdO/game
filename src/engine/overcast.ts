@@ -32,9 +32,6 @@ export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage' 
 export type AllocationDeSurincantation = Record<OvercastAxis, number>;
 export const SANS_SURINCANTATION: AllocationDeSurincantation = { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
 
-/** +6 m / +6 Rounds : l'incrément FIXE des Bénédictions (LDB 41 l.23-25). */
-const BLESSING_STEP = 6;
-
 /** Type de surincantation d'un sort, DÉRIVÉ de sa famille (spells.json) : `beni` → Bénédiction (FIXE),
  *  `invocation` → Miracle (×initial, sans ZdE), tout le reste (arcane/mineure/chaos/domaines) → Arcane. */
 export function overcastSourceOf(spell: { famille?: string }): OvercastSource {
@@ -120,6 +117,9 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
     a === 'damage' || (a === 'option' ? clausesDOption(spell, cat).length > 0 : lus.every((permis) => permis[a])));
 }
 
+/** Ce que coûte un pas sans table, et ce qu'il ajoute à une Bénédiction. LDB 47 l.15 ; LDB 41 l.21-25 */
+const beneficeDeSurincantation = (cat: Catalogue) => garanti(regleDeSurincantation(cat).beneficeDeSurincantation, 'surincantation', 'bénéfice de Surincantation');
+
 type RangeeDeSurincantation = RangeeDe<typeof surincantation>;
 
 /** La règle « Surincantation » en vigueur. LDB 47 l.13-17 ; VDM 10 l.194-215 ; CRB 070 l.73-91 */
@@ -149,10 +149,10 @@ export function surplusDeSurincantation(source: OvercastSource, sl: number, ni: 
 
 /**
  * Coût en DR d'UN pas de Surincantation pour la source donnée — POINT DE LECTURE UNIQUE
- * (modale, tout affichage). `VDM 10 l.196-201` ; `CRB 070 l.75` : DR par DR. LDB : +2 DR par pas.
+ * (modale, tout affichage). `VDM 10 l.196-201` ; `CRB 070 l.75` : DR par DR. Sans table : `LDB 47 l.15`, `LDB 41 l.21`.
  */
 export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalogueDuProcessus()): number {
-  return tableDeSurincantation(source, cat) ? 1 : 2;
+  return tableDeSurincantation(source, cat) ? 1 : beneficeDeSurincantation(cat).dr;
 }
 
 /** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`coutDuPas` chacun), l'échelle
@@ -194,7 +194,7 @@ export function multiplicateurDeZone(source: OvercastSource, steps: number, cat:
 export function overcastDurationParts(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): { mult: number; bonusRounds: number } {
   const mult = colonneDeLaTable(source, 'duration', steps, 1, cat);
   if (mult !== undefined) return { mult, bonusRounds: 0 };
-  return source === 'blessing' ? { mult: 1, bonusRounds: BLESSING_STEP * steps } : { mult: 1 + steps, bonusRounds: 0 };
+  return source === 'blessing' ? { mult: 1, bonusRounds: beneficeDeSurincantation(cat).roundsDUneBenediction * steps } : { mult: 1 + steps, bonusRounds: 0 };
 }
 
 /** Les jets supplémentaires sur le Tableau du sort que donnent `steps` pas alloués à la Durée : un pour chaque +2 DR.
@@ -206,7 +206,7 @@ export const jetsSurLeTableauPermis = (source: OvercastSource, steps: number, ca
  *  quand une option a changé la base (`valeurSurincantee`) ;
  *  Bénédiction : base + 6 m × pas (FIXE — étend même une portée Contact, 0 m, LDB 41 l.27). */
 export function effectiveRangeMetres(source: OvercastSource, baseMetres: number, steps: number, cat: Catalogue = catalogueDuProcessus(), initiale?: number): number {
-  if (source === 'blessing') return baseMetres + BLESSING_STEP * steps;
+  if (source === 'blessing') return baseMetres + beneficeDeSurincantation(cat).metresDUneBenediction * steps;
   const mult = colonneDeLaTable(source, 'range', steps, 1, cat) ?? 1 + steps;
   return valeurSurincantee(source, baseMetres, mult, cat, initiale);
 }

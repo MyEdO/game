@@ -82,12 +82,12 @@ export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, f: (v: EtatDeV
 
 /** La construction que bâtirait au lieu `lieu` l'issue `issue` (`construit`) : de celles que sa caisse paie, celle qui sert le mieux le thème voulu ; `undefined` : aucune. PUR. MyEdO/game#6075 */
 export const constructionDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, { effects }: Affaire['issues'][number]): SorteABatir | undefined =>
-  (effects?.construit === undefined ? undefined : constructionPreferee(constructionsOffertes(s, placeById(s.worldMap!, lieu)!, villeDe(s, lieu).caisse), { [effects.construit]: 1 }));
+  (effects?.construit === undefined ? undefined : constructionPreferee(constructionsOffertes(s, placeById(s.worldMap!, lieu)!, villeDe(s, lieu).caisse), { [effects.construit]: 1 }, catalogueDu(s)));
 
 /** Le coût de l'issue `issue` pour la ville `lieu`, en sous de cuivre : le sien, et le prix de ce qu'elle bâtit. PUR. */
 export const coutDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, issue: Affaire['issues'][number]): number => {
   const batie = constructionDeLIssue(s, lieu, issue);
-  return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie) : 0);
+  return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie, catalogueDu(s)) : 0);
 };
 
 /** Les affaires qu'un élu propose : celles qui ne naissent pas d'elles-mêmes, hors de celles qui bâtissent quand les lieux ne s'administrent pas (`laRegie`). PUR. EDO 74 l.9 */

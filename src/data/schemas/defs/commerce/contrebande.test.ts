@@ -18,7 +18,7 @@ const DOC = {
   generateur: { die: { n: 1, sides: 6 }, source, entries: [statut('bas', 1, 3), statut('haut', 4, 6)] },
   marchandage: { achat: issue, vente: issue },
   charme: { difficulty: 'intermediaire', dr: 1, source },
-  rumeurs: { ragot: 'intermediaire', die: { n: 1, sides: 4 }, source, entries: [rumeur('a', 1, 2, { demande: ['drap-de-test'] }), rumeur('b', 3, 4, { offre })] },
+  rumeurs: { ragot: 'intermediaire', foisLePrix: 1, die: { n: 1, sides: 4 }, source, entries: [rumeur('a', 1, 2, { demande: ['drap-de-test'] }), rumeur('b', 3, 4, { offre })] },
 } as const;
 const CAT = catalogueDeTest({
   'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'LCT', langue: null, folder: null }],

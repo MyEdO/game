@@ -56,7 +56,7 @@ const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
   characteristics: ['capacite-de-combat', 'capacite-de-tir', 'agilite', 'dexterite', 'intelligence'], malusParEchec: -10, echecsComptes: 3,
   gueuleDeBois: { kind: 'sequence', etapes: [] }, entries: RANGEES,
-  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: RANGEES }],
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, echecQuiEnivre: -5, heuresApresBoire: 2, entries: RANGEES }],
 };
 /** `fond` et le Tableau d'Ivresse du témoin. */
 const avecLeTableau = (fond: Catalogue): Catalogue => catalogueDeTest({ ...livreDe(fond), 'drunkenness.json': TABLEAU });

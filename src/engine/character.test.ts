@@ -28,6 +28,7 @@ import {
   competencesDeCarriere,
   libreDEspece,
   repartitionDeCarriere,
+  valeursDeLaCreation,
 } from './character';
 import { adresseDeCreation } from './adresseDeCreation';
 import { caracDeProfil } from './characteristics';
@@ -559,7 +560,7 @@ describe('répartition par défaut des 40 Augmentations de carrière (LDB 06 l.2
   it('archer (dix Compétences) : createHero et le créateur lisent la même répartition, 8 Compétences, 40 Augmentations', () => {
     const entrees = competencesDeCarriere(firstLevel('archer'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees).toHaveLength(10);
-    const r = repartitionDeCarriere(entrees);
+    const r = repartitionDeCarriere(entrees, valeursDeLaCreation(cat)['4e'].competencesDeCarriere, cat);
     expect(Object.values(r)).toEqual([5, 5, 5, 5, 5, 5, 5, 5]);
     const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'archer', label: 'a', seed: 1, speciesSkillAdvances: { plus5: [], plus3: [] } }, cat);
     expect(h.skills.reduce((a, s) => a + s.advances, 0)).toBe(40);

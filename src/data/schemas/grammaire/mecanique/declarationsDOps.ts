@@ -1407,6 +1407,7 @@ export const DECLARATIONS_D_OPS = {
     connu: z.string().min(1).optional(),
     cibleObjet: cibleObjetSchema.optional(),
     nature: natureDesLieuxSchema.optional(),
+    tailleMin: z.number().int().min(1).optional(),
     parmi: z.lazy(() => conditionSchema).optional(),
     enVue: z.literal(true).optional(),
     radiusM: formulaSchema.optional(),
@@ -1429,6 +1430,7 @@ export const DECLARATIONS_D_OPS = {
     exige('objet', [], ['objet', 'direction', 'objets']);
     exige('cibleObjet', ['objets']);
     exige('nature', ['lieux']);
+    if ((o.nature === 'receleurs') !== (o.tailleMin !== undefined)) ctx.addIssue({ code: 'custom', path: ['tailleMin'], message: 'reveler : la Taille du lieu va avec les `receleurs`, et rien d’autre.' });
     exige('radiusM', ['lieux', 'passages'], ['presences', 'objets', 'mort']);
     exige('parmi', [], ['presences']);
     exige('enVue', [], ['presences']);
@@ -1443,7 +1445,7 @@ export const DECLARATIONS_D_OPS = {
     if (o.quoi === 'mort' && o.count !== undefined && o.radiusM === undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'reveler : les mois d’une `mort` bornent celles d’un rayon : écrire `radiusM`.' });
   }), {
     op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit" }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
-    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
+    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" }, tailleMin: { label: "Taille d’un lieu qui a un receleur", hint: "Cette Taille au moins ; un receleur établi se dit quelle que soit la Taille" },
     parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
     parDR: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre ; d’une mort, les mois" },
     sensMagique: { label: "par les sens magiques", hint: "Rien ne se dit d’un être qui leur semble ordinaire" }, ventsDeMagie: { label: "ces Vents seulement", texte: { regime: "technique" } },

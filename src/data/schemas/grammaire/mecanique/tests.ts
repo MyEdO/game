@@ -58,13 +58,15 @@ export const sourceNeuveSchema = nommerChamps(z.strictObject(champsDeSourceNeuve
 const testDUnPassifSchema = nommerChamps(jetSchema.required({ difficulty: true }).superRefine((v, ctx) => {
   nommerCeQueTesteLeJet(v, ctx);
 }), metaDesChamps(jetSchema, { exigees: true }));
+/** Le renvoi d'un coup réduit à rien : un tir part vers un corps à ce rayon au plus. VDM 69 l.50 */
+const renvoiDuCoupSchema = nommerChamps(z.strictObject({ rayonM: z.number().positive() }), { rayonM: { label: 'renvoi d’un tir, jusqu’à (m)' } });
 export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Annuler', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), surLeBonusDEndurance: z.literal(true).optional(), ...champContre,
-    test: testDUnPassifSchema.optional(), renvoi: z.literal(true).optional(),
+    test: testDUnPassifSchema.optional(), renvoi: renvoiDuCoupSchema.optional(),
   }).superRefine((o, ctx) => {
     if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
     refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);

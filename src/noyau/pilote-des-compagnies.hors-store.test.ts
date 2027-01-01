@@ -26,7 +26,6 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { statutTenu } from '../engine/social';
 import { enPieces, gainDeStatut, toBrass } from '../engine/money';
 import { richesseDeLEngagement } from './creation/engagement';
-import { CAREER_CHAR_ADVANCES } from './creation/procedure';
 
 const PERIODE = 60;
 /** La récompense d'une période : une bonne séance. LDB 51 l.234 */
@@ -181,7 +180,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     const id = g().compagnies[g().compagnies.length - 1].id;
     g().avancerLeTemps(PERIODE);
     const augmentations = effectifDeLaCompagnie(g(), id).map((h) => [h.xp, Object.values(h.charAdvances ?? {}).reduce((a, n) => a + n, 0)]);
-    expect(augmentations, 'entrée au budget nul : les seules Augmentations de création, aucun PX').toEqual([[0, CAREER_CHAR_ADVANCES]]);
+    expect(augmentations, 'entrée au budget nul : les seules Augmentations de création, aucun PX').toEqual([[0, 5]]);
     g().avancerLeTemps(PERIODE);
     const [figurant, important] = effectifDeLaCompagnie(g(), id);
     expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, false]);

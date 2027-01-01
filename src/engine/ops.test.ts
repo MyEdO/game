@@ -109,7 +109,7 @@ const cat = catalogueDeTest({
   }],
   'regles.json': [{
     id: 'retenue-du-gantelet-verrouille', type: 'regles', label: 'Retenue de test', desc: '', source,
-    rangees: [{ id: 'retenue', label: 'Retenue de test', famille: 'circonstance', value: -15 }],
+    rangees: [{ id: 'retenue', label: 'Retenue de test', famille: 'circonstance', value: -15 }], roundsDeRetenue: 2,
   }],
   'spells.json': [priereDeTest(benediction, 'beni', 7), priereDeTest(invocation, 'invocation', 13)],
 });

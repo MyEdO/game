@@ -284,7 +284,7 @@ export function appliquerLeTestDePrivation(
 }
 
 /** Le dé de l'Endurance que perd un affamé tombé à zéro. CRB 037 l.67 */
-export const DE_DE_L_ENDURANCE_PERDUE: DiceSpec = { n: 1, sides: 10 };
+export const deDeLEndurancePerdue = (cat: Catalogue): DiceSpec => garanti(entreeDe('regles', 'faim-et-soif', cat)?.enduranceDeLaFaim, 'faim-et-soif', 'Endurance perdue de faim');
 
 /** L'affamé `c` tombé à zéro perd de l'Endurance, au dé `de` déjà tombé. Mute `c`. CRB 037 l.67 */
 export function perdreLEndurance(c: Combatant, de: number, cat: Catalogue): Applique {
@@ -526,31 +526,6 @@ export function dailyWaterUpkeep(
   defer(testDePrivation('soif', resVal, malusDePrivation(s, cat)));
   return res;
 }
-
-/** Contenance d'un tonneau d'eau douce, en litres. MDG 76 l.9 */
-export const LITRES_PAR_TONNEAU = 145;
-
-/** Les tonneaux d'eau du bord, pleins et vides. MDG 76 l.9 ; MDG 11 l.39 */
-export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
-  Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
-
-/** Le tonneau contaminé d'un bord : la maladie qu'il transmet et les litres qu'il lui reste. MDG 75 l.8 */
-export interface TonneauContamine { maladie: string; litres: number }
-
-/** L'eau du bord, le tonneau contaminé compris. */
-interface EauDuBord { waterLitres: number; tonneauxDEau?: number; tonneauContamine?: TonneauContamine }
-
-/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent, et le contaminé, bu le premier, ne contamine plus une
- *  fois vide (valeur maison, MyEdO/game#4172). MDG 75 l.8 ; MDG 76 l.9 */
-export const boireLEauDuBord = (bord: EauDuBord, litres: number): Required<Pick<EauDuBord, 'waterLitres' | 'tonneauxDEau'>> & Pick<EauDuBord, 'tonneauContamine'> => {
-  const { tonneauContamine: tonneau } = bord;
-  const reste = (tonneau?.litres ?? 0) - litres;
-  return { waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord), tonneauContamine: tonneau && reste > 0 ? { ...tonneau, litres: reste } : undefined };
-};
-
-/** Le tonneau en perce de `litres` d'eau à bord, que contamine `maladie` ; aucun à sec. MDG 75 l.8 ; MDG 76 l.9 */
-export const contaminerLeTonneau = (litres: number, maladie: TonneauContamine['maladie']): TonneauContamine | undefined =>
-  (litres > 0 ? { maladie, litres: litres % LITRES_PAR_TONNEAU || LITRES_PAR_TONNEAU } : undefined);
 
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
  *  embarqués à la minute `entre` (`gameTime`). MDG 76 l.5, l.11-18, l.29 */

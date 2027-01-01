@@ -72,6 +72,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
     physTable: { label: 'Table de mutations physiques' },
   }).optional(),
   swarm: z.boolean().optional(),
+  /** LDB 85 l.253 ; CRB 115 l.308 */
+  constructionDeNuee: nommerChamps(z.strictObject({ blessures: z.number().int().min(1), capaciteDeCombat: z.number().int() }), {
+    blessures: { label: 'Blessures multipliées par' }, capaciteDeCombat: { label: 'Capacité de Combat' },
+  }).optional(),
   /** LDB 85 */
   naturalWeapon: nommerChamps(z.strictObject({ ranged: z.boolean().optional() }), { ranged: { label: 'À distance' } }).optional(),
   /** LDB 85 l.205-207 */
@@ -192,6 +196,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },
   swarm: { label: 'Nuée' },
+  constructionDeNuee: { label: 'Profil d’une Nuée', hint: 'Ce que gagne la Nuée sur le profil d’une créature type' },
   naturalWeapon: { label: 'Arme naturelle' },
   spellcaster: { label: 'Lanceur de Sorts' },
   castingKind: { label: 'Type d’incantation' },

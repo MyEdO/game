@@ -48,7 +48,7 @@ function dire(get: Get, lieu: IdDeLieu, sorte: SorteABatir, suite: 'ouverte' | '
 
 /** Ouvre au lieu `lieu` le chantier de la construction `sorte`, payé d'avance par `bourse` ; faux : elle ne le peut pas. */
 export function ouvrirLeChantier(get: Get, set: Set, lieu: IdDeLieu, sorte: SorteABatir, bourse: Bourse): boolean {
-  if (!puiser(get, set, bourse, prixDeLaConstruction(sorte), t('bourse.source.chantier', { lieu: garanti(placeById(get().worldMap!, lieu), lieu, 'lieu du chantier').label }))) return false;
+  if (!puiser(get, set, bourse, prixDeLaConstruction(sorte, get().catalogue), t('bourse.source.chantier', { lieu: garanti(placeById(get().worldMap!, lieu), lieu, 'lieu du chantier').label }))) return false;
   ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, chantier: { sorte: sorte.id, jours: sorte.construction.jours } }));
   dire(get, lieu, sorte, 'ouverte');
   return true;
@@ -107,7 +107,7 @@ export function refusDeFaireBatir(s: EnJeu, id: IdDeCompagnie, sorte: string): R
   if (empechement) return { motif: empechement };
   if (estEnferme(s, place.id)) return { motif: 'enfermee', compagnie: dataLabel(c.label) };
   if (s.postesDesLieux[place.id]?.chantier) return { motif: 'chantierOuvert' };
-  return refusDuMontant(s, fromBrass(prixDeLaConstruction(voulue)), { compagnie: id });
+  return refusDuMontant(s, fromBrass(prixDeLaConstruction(voulue, catalogueDu(s))), { compagnie: id });
 }
 
 /** Le chantier ouvert au lieu `lieu` : ce qui s'y bâtit, ses jours faits et ceux qu'il demande ; `null` : aucun. PUR. */
@@ -137,7 +137,7 @@ export function constructionsEnVue(s: EnJeu, place: MapPlace) {
   if (!laRegie(s)) return null;
   const groupe = s.compagnieDuGroupe, cat = catalogueDu(s);
   const siennes = lieuABatir(s, compagnieParId(s, groupe))?.id === place.id;
-  const offre = (sorte: SorteABatir) => ({ ...construite(s, sorte), prix: prixDeLaConstruction(sorte), geste: { verbe: 'faireBatir' as const, args: [groupe, sorte.id] as [IdDeCompagnie, Id<'serviceDeLieu'>] }, refus: refusDeFaireBatir(s, groupe, sorte.id) });
+  const offre = (sorte: SorteABatir) => ({ ...construite(s, sorte), prix: prixDeLaConstruction(sorte, cat), geste: { verbe: 'faireBatir' as const, args: [groupe, sorte.id] as [IdDeCompagnie, Id<'serviceDeLieu'>] }, refus: refusDeFaireBatir(s, groupe, sorte.id) });
   return {
     chantier: chantierEnVue(s, place.id),
     debout: sortesABatir(cat).filter((x) => etablissementsBatis(place, [x.id], cat).length).map((x) => construite(s, x)),
@@ -170,8 +170,8 @@ export function deciderLesConstructions(get: Get, set: Set, menacee: (garde: Com
     const charges = chargesDeLaFaction(s, faction);
     const auPlus = 'faction' in bourse ? plafondDuTresor(s, faction) - charges : Infinity;
     const offertes = constructionsOffertes(s, place, auPlus);
-    const voulue = constructionPreferee('faction' in bourse ? offertes : offertes.filter((x) => peutPayer(s, bourse, prixDeLaConstruction(x) + charges)), penchants);
-    if (!voulue || !peutPayer(s, bourse, prixDeLaConstruction(voulue) + charges)) continue;
+    const voulue = constructionPreferee('faction' in bourse ? offertes : offertes.filter((x) => peutPayer(s, bourse, prixDeLaConstruction(x, cat) + charges)), penchants, cat);
+    if (!voulue || !peutPayer(s, bourse, prixDeLaConstruction(voulue, cat) + charges)) continue;
     if (ouvrirLeChantier(get, set, lieu, voulue, bourse)) servies.add(payeur);
   }
 }

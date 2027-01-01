@@ -102,6 +102,7 @@ const champs = {
       ...META_PROSE,
       source: { label: 'Source' },
     }),
+    { champs: { foisLePrix: z.number().positive() }, meta: { foisLePrix: { label: 'Fois le prix de base', hint: 'Ce que paie l’acheteur d’une rumeur' } } },
   ),
 };
 

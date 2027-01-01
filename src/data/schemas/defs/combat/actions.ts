@@ -9,6 +9,7 @@ import { ref } from '../../grammaire/ref';
 import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
+import { nommerChamps } from '../../grammaire/meta';
 
 export const file = 'actions.json';
 export const famille = 'entite';
@@ -99,6 +100,9 @@ export const DESSINS_DES_PARTS = {
   gratuit: 'action/ramasser',
 } as const satisfies Partial<Record<z.infer<typeof coutActionSchema>, IconIdGenerated>>;
 
+/** LDB 09 l.126 */
+const encouragementSchema = nommerChamps(z.strictObject({ bonus: z.number().int().min(1), rounds: z.number().int().min(1) }), { bonus: { label: 'Bonus' }, rounds: { label: 'Durée (Rounds)', hint: 'Le Round en cours compris' } });
+
 const champs = {
   surface: surfaceSchema,
   /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/actionRegistry.ts`), ou LISTE d'ids :
@@ -131,6 +135,8 @@ const champs = {
   /** Le Test opposé d'un coup payé à la réserve : l'adversaire le jette, contre l'auteur (`opposed`) ; `reussite`, ce que
    *  l'adversaire gagne à l'emporter, `echec`, ce que gagne l'auteur. AA 84 l.33-34 */
   coup: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
+  /** Ce que l'acte réussi donne à ceux qu'il encourage : un bonus aux Tests de Psychologie, et ses Rounds, celui en cours compris. LDB 09 l.126 */
+  encouragement: encouragementSchema.optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
@@ -192,6 +198,7 @@ const doc = document(
     coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     coutEnAvantage: { label: 'Coût en Avantage', hint: 'Ce que l’acte prend à la réserve d’Avantage du camp' },
     coup: { label: 'Coup payé', hint: 'Test opposé que l’adversaire jette contre l’auteur : réussi, ce qu’il gagne ; raté, ce que l’auteur lui inflige ou gagne' },
+    encouragement: { label: 'Encouragement', hint: 'Ce que gagnent aux Tests de Psychologie ceux que l’acte encourage' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     autrement: { label: 'Autre Test', hint: 'L’action joue le second Test qui retire l’État, au lieu du premier' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },

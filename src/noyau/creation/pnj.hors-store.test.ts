@@ -16,7 +16,7 @@ import {
   ohFickleFate, recrueDeLaCarriere, refusDuBrouillon, repartition, reservesDeDepart, starXp, stepIds, validateStep, withCareerTalent, withCompteur, xpTotal,
   type CreatorDraft,
 } from './brouillon';
-import { PROCEDURES_DE_CREATION, procedureDe } from './procedure';
+import { procedureDe, proceduresDeCreation } from './procedure';
 import { herosDeLEngagement } from './engagement';
 import { apresLeGeste, etatCivilDuBrouillon, gestesOfferts, rubriquesDeLaPage } from './vueDeLaCreation';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
@@ -37,7 +37,7 @@ describe('un Personnage Joueur garde la procédure de son édition', () => {
   it.each(EDITIONS)('%s : ses gains, ses réserves, ses étapes, aucun geste d’importance', (edition, cat) => {
     const d = rempli(cat);
     const espece = garanti(draftSpecies(d, cat), d.speciesId, 'espèce');
-    expect(procedureDe(d)).toBe(PROCEDURES_DE_CREATION[edition]);
+    expect(procedureDe(d, cat)).toBe(proceduresDeCreation(cat)[edition]);
     expect(xpTotal(d, cat)).toBe(edition === '4e' ? 20 + 50 + 50 + 25 : 0); // LDB 04 l.91 ; LDB 05 l.210, LDB 06 l.21 ; ADE II 18 l.9
     expect(etatCivilDuBrouillon(d, cat).px).toBe(xpTotal(d, cat));
     expect(repartition(d, 'destin', cat)).toEqual({ total: espece.fate.extra, quota: espece.fate.extra });
@@ -67,7 +67,7 @@ describe('un PNJ sans importance (LDB 17 l.9)', () => {
 
   it('4e : chaque tirage gardé, signe compris, vaut un gain vide', () => {
     const d = rempli(CAT_4E, PNJ);
-    expect([gainDEspece(d), gainDeCarriere(d, CAT_4E), gainDuProchainJet(d), gainDeLaMethode(d, 'tire', CAT_4E), starXp(d)]).toEqual([{}, {}, {}, {}, 0]);
+    expect([gainDEspece(d, CAT_4E), gainDeCarriere(d, CAT_4E), gainDuProchainJet(d, CAT_4E), gainDeLaMethode(d, 'tire', CAT_4E), starXp(d, CAT_4E)]).toEqual([{}, {}, {}, {}, 0]);
     expect(d.starRoll).toBe(d.star);
     expect(etatCivilDuBrouillon(d, CAT_4E).px).toBeNull();
     const enVue = rubriquesDeLaPage(d, 'species', undefined, CAT_4E).flatMap((r) => (r.genre === 'valeur' && r.donnee.genre === 'espece' ? [r.donnee.espece.reserves] : []));
@@ -76,7 +76,7 @@ describe('un PNJ sans importance (LDB 17 l.9)', () => {
 
   it('5e : l’espèce tirée ne donne plus sa Fortune ; dotations et bonus de carrière restent (CRB 013 l.11 ; CRB 014 l.11)', () => {
     const d = avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece({ ...newDraft(7, CAT_5E), pnj: PNJ }, 1, CAT_5E), 28, CAT_5E));
-    expect([gainDEspece(d), gainDeCarriere(d, CAT_5E), gainDeLaMethode(d, 'tire', CAT_5E), ohFickleFate(d, CAT_5E)]).toEqual([{}, { dotations: 2 }, { bonusDeCarriere: 6 }, 0]);
+    expect([gainDEspece(d, CAT_5E), gainDeCarriere(d, CAT_5E), gainDeLaMethode(d, 'tire', CAT_5E), ohFickleFate(d, CAT_5E)]).toEqual([{}, { dotations: 2 }, { bonusDeCarriere: 6 }, 0]);
   });
 
   it('5e : le Talent qui donne de la Fortune lui en donne (CRB 021 l.388-390 ; CRB 038 l.98)', () => {

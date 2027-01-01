@@ -4,7 +4,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { enCo, fromBrass, toBrass, toMoney } from '../engine/money';
-import { LITRES_PAR_TONNEAU, rationsDeCale, type QuantitesDeCarburant, type QuantitesDeVivres } from '../engine/provisions';
+import { litresParTonneau } from '../engine/seaNavigation';
+import { rationsDeCale, type QuantitesDeCarburant, type QuantitesDeVivres } from '../engine/provisions';
 import { cargoTotalEnc } from '../engine/cargo';
 import { encEmbarquable, nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import type { CampaignVessel, Jeu } from './etat';
@@ -25,7 +26,7 @@ export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel
   const nomme = (id: string, categorie: MaterielARemplacer['categorie'] = 'trappings') => refLabel(categorie, { id }, undefined, cat);
   const vivres = refus || vessel.provisions == null ? [] : devis.vivres.map(({ id, prix }) => ({ id, prix, nom: nomme(id) }));
   const materiel = devis.refusDuCarburant ? [] : devis.materiel.map((m) => ({ ...m, nom: nomme(m.id, m.categorie) }));
-  const eau = refus || vessel.waterLitres == null ? null : { prix: devis.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
+  const eau = refus || vessel.waterLitres == null ? null : { prix: devis.tonneau, litres: litresParTonneau(cat), reserve: vessel.waterLitres };
   const carburants = devis.carburants.map(({ id, prixGold }) => ({
     id, prix: enCo(prixGold), nom: refLabel('cargoes', { id }, undefined, cat), enCale: cargoTotalEnc(vessel.cargo ?? [], id), max: encEmbarquable(s, cat),
   }));

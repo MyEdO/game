@@ -4524,7 +4524,11 @@
       "page": 340
     },
     "capabilities": {
-      "swarm": true
+      "swarm": true,
+      "constructionDeNuee": {
+        "blessures": 5,
+        "capaciteDeCombat": 10
+      }
     },
     "passive": [
       {

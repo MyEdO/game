@@ -533,7 +533,7 @@ export interface DevisDeTrajet {
   contourne: boolean;
 }
 
-/** Les heures de route d'un jour en mer, où un navire vogue de nuit. MDG 78 l.75 */
+/** Les heures de route d'un jour en mer : la journée entière, un navire vogue de nuit. MDG 78 l.75 */
 const HEURES_DU_JOUR_EN_MER = 24;
 
 /** Le passage payé en mer (`Vehicle.travel`) d'un navire marchand `mode` sur la route de mer `route` ; `undefined` : ce mode n'y

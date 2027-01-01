@@ -152,6 +152,7 @@
     }
   },
   "rumeurs": {
+    "foisLePrix": 2,
     "die": {
       "n": 1,
       "sides": 100

@@ -646,7 +646,7 @@ export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Co
   const marche = mouvementDeMarche(battle, active, cat);
   const runMult = runMultiplier((mountOf(battle, active) ?? active).traits, cat);
   const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
-  return chargeReach(marche, runMult, echelle, perdus);
+  return chargeReach(marche, runMult, echelle, cat, perdus);
 }
 
 /** Zone d'arrivée d'une CHARGE (LDB 15 l.35-37) : les cases atteignables avec le budget `chargeReach`

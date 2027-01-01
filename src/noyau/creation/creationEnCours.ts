@@ -17,6 +17,7 @@
  */
 import {
   avecLeJetDeCarriere,
+  jetsDeCarriereRestants,
   avecLeJetDeCarriereVecue,
   avecLeJetDAcces,
   avecLaMutationDOption,
@@ -682,8 +683,8 @@ export const TABLES = {
       ecrire(get, set, ou, avecLeJetDeCarriereVecue(menee(get, ou).brouillon, option.id, garanti(option.rangee, step.id, 'rangée vécue'), roll, get().catalogue));
       return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
     },
-    /** La carrière de la rangée que le dé tombé atteint (`avecLeJetDeCarriere`) ; le premier des deux de plus appelle le
-     *  second. LDB 05 l.211 */
+    /** La carrière de la rangée que le dé tombé atteint (`avecLeJetDeCarriere`) ; chacun de ceux de plus appelle le
+     *  suivant. LDB 05 l.211 */
     tirageDeCarriere: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const c = menee(get, ou);
@@ -691,7 +692,7 @@ export const TABLES = {
       const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
       const brouillon = avecLeJetDeCarriere(c.brouillon, roll, cat);
       ecrire(get, set, ou, brouillon);
-      const suivante = brouillon.careerRolls.length === 2 ? etapeDeLaCarriere(brouillon, c.porteur, cat) : undefined;
+      const suivante = brouillon.careerRolls.length > 1 && jetsDeCarriereRestants(brouillon, cat) > 0 ? etapeDeLaCarriere(brouillon, c.porteur, cat) : undefined;
       return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })], ...(suivante && { insert: [suivante] }) };
     },
     /** La carrière de la rangée de la variante que le dé tombé atteint, au jet de carrière de l'étape

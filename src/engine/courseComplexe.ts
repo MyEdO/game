@@ -7,6 +7,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CourseComplexe, ObstacleDeCourse } from '../data/schemas/grammaire/poursuite';
 import { garanti } from '../lib/garanti';
 import { trouveDans } from './milieux';
+import { metresParPointDeMouvement } from './movement';
 import { maxBy } from './pick';
 import type { RuptureDeCombat } from './pursuit';
 import type { TestResult } from './tests';
@@ -37,8 +38,8 @@ export const rangeeDeProgression = (regle: CourseComplexe, dr: number): CourseCo
 
 /** Les points que couvre en un Round un coureur au Mouvement `mouvement`, à la course ou, une bête `auPas`, à la marche :
  *  au moins 1. AA 83 l.35, AA 83 l.76 ; LDB 15 l.18-31 */
-export const pointsParRound = (regle: CourseComplexe, mouvement: number, auPas: boolean): number =>
-  Math.max(1, Math.floor((mouvement * (auPas ? 2 : 4)) / regle.metresParPoint));
+export const pointsParRound = (regle: CourseComplexe, mouvement: number, auPas: boolean, cat: Catalogue): number =>
+  Math.max(1, Math.floor((mouvement * metresParPointDeMouvement(cat)[auPas ? 'marche' : 'course']) / regle.metresParPoint));
 
 /** Les points que la rangée `r` donne à un coureur qui en couvre `points` : aucun quand il s'arrête ou tombe. AA 83 l.29-39 */
 export const pointsDeLaRangee = (r: CourseComplexe['progression'][number], points: number): number => (r.ecart === undefined ? 0 : Math.max(0, points + r.ecart));

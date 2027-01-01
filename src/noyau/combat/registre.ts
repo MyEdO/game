@@ -583,7 +583,7 @@ export const TABLES = {
       const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
       const amorti = amortirLeCoup(res, retires, weapon, assaillant, porteur, cat);
       if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, avecLaTouche(suite, amorti), {}) };
-      const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon);
+      const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon, op.renvoi.rayonM);
       if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
       pushDie(set, {
         id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,

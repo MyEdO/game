@@ -6,7 +6,7 @@ import { isPrayerFamily } from './combatFeatures/types';
 import type { CibleEnVue, CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, caracteristiqueTenueANul, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops/passifs';
-import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
+import { traitCharMods, traitCapability, constructionDeNuee } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
 import { blessuresDeTaille, SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -283,7 +283,7 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 }
 
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
-export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
+export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => constructionDeNuee(traits, cat)?.blessures ?? 1;
 
 /** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
  *  Nuée est une fraction de son facteur. */

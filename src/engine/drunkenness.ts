@@ -24,12 +24,6 @@ export { alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsD
 export const EFFET_D_IVRESSE = 'ivresse';
 const estDeLIvresse = (e: ActiveEffect): boolean => e.effectId === EFFET_D_IVRESSE;
 
-/** CRB 028 l.212 ; CRB 024 l.108 */
-const ECHEC_RETENTISSANT = -5;
-
-/** CRB 028 l.214 */
-const HEURES_APRES_BOIRE = 2;
-
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
 
@@ -92,7 +86,7 @@ const verreQuiCompte = (k: CompteDIvresse, o: VerreBu, coeur5e: boolean): boolea
 function tire(k: CompteDIvresse, o: VerreBu, sl: number | undefined, be: number, coeur5e: boolean, cat: Catalogue): boolean {
   if (k.rangee || !verreQuiCompte(k, o, coeur5e)) return false;
   if (o.ivre) return true;
-  if (coeur5e) return k.porte || (sl ?? 0) <= ECHEC_RETENTISSANT;
+  if (coeur5e) return k.porte || (sl ?? 0) <= garanti(tableauDIvresse(cat).echecQuiEnivre, 'ivresse', 'échec qui enivre');
   const compte = particularitesDe(o.boissons, cat).some((p) => p.demiEndurance) ? Math.ceil(be / 2) : be; // LSS 42 l.71
   return k.echecs + 1 >= Math.max(1, compte);
 }
@@ -166,7 +160,7 @@ export function boire(
   const rangeeId = rangee && garanti(rangee.id, tableau.id, 'id de la rangée d’ivresse');
   if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - heure() } } : {}));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
-    : q.duree ?? (coeur5e ? { scale: 'clock', until: heure() + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
+    : q.duree ?? (coeur5e ? { scale: 'clock', until: heure() + garanti(tableau.heuresApresBoire, tableau.id, 'heures après le dernier verre') * 60 } : { scale: 'permanent' });
   const porteur: ActiveEffect = avant ?? { label: tableau.label, bonus: 0, duration: echeance, effectId: EFFET_D_IVRESSE, ivre: { echecs: 0 } };
   if (!avant) (c.activeEffects ??= []).push(porteur);
   else fixerLEcheanceDIvresse(c, plusTardive(avant.duration, echeance));

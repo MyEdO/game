@@ -188,7 +188,7 @@ function jugerLaPoursuite(get: Get, acte: Extract<ActeDEmbuscade, { acte: 'pours
   const cat = catalogueDu(s);
   const bords = bordsDeLaPoursuite(s, acte);
   const enCourse = ({ propulsion: { m, avarie } }: BordDeLaPoursuite, step: CascadeStep) => {
-    const { sl: dr, success } = issueDeCrise(step);
+    const { sl: dr, success } = issueDeCrise(step, get().catalogue);
     return { m: mApresAvarie(m, avarie), dr, rate: !success, arrete: avarie.bloque };
   };
   const route = routeDe(s, acte.route);

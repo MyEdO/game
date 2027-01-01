@@ -78,6 +78,7 @@ const document = {
     ],
   },
   rumeurs: {
+    foisLePrix: 2,
     die: d100,
     entries: [
       { id: 'rumeur-de-fixture', min: 1, max: 5, biens: ['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres'], desc: 'Rumeur de la fixture', source: { ...source, page: 78 } },
