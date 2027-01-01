@@ -8,6 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE } from '../guards/lib/codesDeSortie.mjs'
+import { cheminsDeLEcrivain, epoqueDe } from '../docs/lib/ecrivain-derives.mjs'
 import { lancerDetache } from '../guards/lib/lancerDetache.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { codeDeLaPasse } from './docs-rebuild.mjs'
@@ -18,6 +19,7 @@ import {
   CODE_MORT_SANS_VERDICT,
   demanderLaReconstruction,
   demandesDe,
+  passeDesDerives,
   REJEUX_SUR_SOURCE_MODIFIEE,
   servirLesDemandes,
 } from './reconstruction.mjs'
@@ -58,6 +60,59 @@ test('(b) coalescence : 3 demandes pendant une passe donnent 2 passes, et `solde
     assert.deepEqual([etat.demandes, etat.soldees, etat.dernier.seq, etat.dernier.code], [4, 4, 4, 0])
     assert.equal(lances, 4, 'chaque demande lance un détaché')
     assert.deepEqual(etat.lances, [], 'le servant se retire de `lances` en sortant')
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+/** Un générateur dont aucune attestation n'existe : sa passe a toujours à construire. */
+const generateursPerimes = () => [{ runner: 'node', script: 'g/jamais.mjs', targets: ['docs/jamais.md'] }]
+
+test('#6149 le créneau : deux arbres d’un dépôt demandent chacun une passe, une seule `build-all` court à la fois', () => {
+  const racine = depotDeReconstruction()
+  const autre = `${racine}-autre`
+  gitDe(racine)('worktree', 'add', '-q', '--detach', autre)
+  const courues = []
+  /** Sert l'arbre `cible` ; `pendant` se joue dans sa construction. */
+  const servir = (cible, pendant = () => {}) => servirLesDemandes({ racine: cible, passe: (p) => passeDesDerives({
+    ...p, generateurs: generateursPerimes(), attenteCreneau: { echeanceMs: 100, pasMs: 10 },
+    construire: () => { courues.push(cible); pendant(); return 0 },
+  }) })
+  try {
+    demanderSansDetache(racine)
+    demanderSansDetache(autre)
+    servir(racine, () => {
+      servir(autre)
+      assert.deepEqual(courues, [racine], 'le second arbre attend le créneau sans construire')
+      assert.equal(etatDe(autre).dernier.code, CODE_DIFFERE)
+      assert.match(readFileSync(etatDe(autre).dernier.log, 'utf8'), /créneau du dépôt attendu : PID \d+/, 'le journal nomme le tenant')
+    })
+    assert.equal(etatDe(racine).dernier.code, 0)
+    demanderSansDetache(autre)
+    servir(autre)
+    assert.deepEqual([courues, etatDe(autre).dernier.code], [[racine, autre], 0], 'le créneau rendu, le second arbre construit')
+  } finally {
+    rmSync(autre, { recursive: true, force: true })
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('#6149 la demande la plus récente préempte : la passe en cours change d’époque et se rejoue pour elle ; celle qui attend le créneau ne construit rien', () => {
+  const racine = depotDeReconstruction()
+  const ecrivain = cheminsDeLEcrivain(join(racine, '.git'))
+  const passes = []
+  let construites = 0
+  try {
+    demanderSansDetache(racine)
+    assert.equal(epoqueDe(ecrivain), '', 'sans passe en cours, une demande ne préempte rien')
+    servirLesDemandes({ racine, passe: (p) => {
+      if (!passes.length) demanderSansDetache(racine)
+      const code = passeDesDerives({ ...p, generateurs: generateursPerimes(), construire: () => { construites += 1; return 0 } })
+      passes.push(code)
+      return code
+    } })
+    assert.deepEqual([passes, construites], [[CODE_DIFFERE, 0], 1])
+    assert.deepEqual([etatDe(racine).soldees, etatDe(racine).dernier.seq], [2, 2])
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }

@@ -42,7 +42,7 @@ import { DUREES_CI, memoCiDe, rapatrierDureesCi } from './dureesCi.mjs'
 import { EXTENSIONS_DE_SCRIPT } from '../guards/lib/dialecte.mjs'
 import { appelDuLint, lancerLint } from '../guards/lib/lintStage.mjs'
 import { lireArguments } from './argumentsPerimetre.mjs'
-import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
+import { prendreVerrouAsync } from './verrou.mjs'
 import { verrouGestesLourds } from './verrouGestesLourds.mjs'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { ecrireJsonAtomique, lireTextePublie } from '../guards/lib/ecritureJsonAtomique.mjs'
@@ -558,12 +558,8 @@ const argumentsNode = (sortie) => ['--test', '--test-reporter=spec', '--test-rep
 export async function principal(args, racine, { env = process.env, verrou, signal, platform } = {}) {
   const options = lireArguments(args)
   const configuration = verrou ?? verrouGestesLourds(racine)
-  const attente = configuration.attente && {
-    ...configuration.attente,
-    annoncer: (tenant) => console.error('[verrou] ' + tenantEnUneLigne(tenant)),
-  }
   const prise = await prendreVerrouAsync({
-    ...configuration, env, signal, cwd: racine, commande: 'test:perimetre', attente,
+    ...configuration, env, signal, cwd: racine, commande: 'test:perimetre',
   }).catch((erreur) => {
     if (!options.liste || !['EROFS', 'EACCES', 'EPERM'].includes(erreur?.code)) throw erreur
     return {
