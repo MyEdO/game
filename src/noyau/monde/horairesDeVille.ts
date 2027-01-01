@@ -1,10 +1,9 @@
 import { dayIndex, MINUTES_PER_DAY } from '../../engine/clock';
+import type { PlaceDeVille, PlacesDeVille } from './placesDeVille';
 
 type Position = { x: number; z: number; lacet?: number };
-/** Où un poste s'assied : à cheval ou sur un siège, à la hauteur `hautM` (m) de son plancher. */
-export interface Assise { sur: 'selle' | 'siege'; hautM: number }
-/** Une étape de tournée ; `solM`, la cote (m) au-dessus de la rue du plancher d'un poste à l'étage ; `assise`, où il se tient assis. */
-type Etape = Position & { adresse?: string } & ({ poste?: never; solM?: never; assise?: never } | { poste: true; lacet: number; solM?: number; assise?: Assise });
+/** Une étape de tournée : la `place` de la ville où l'on se tient, à son id, ou un lieu dont on s'approche. */
+type Etape = Position & { adresse?: string } & ({ place?: never; solM?: never; assise?: never } | Omit<PlaceDeVille, 'id'> & { place: string });
 export interface HoraireDeVille {
   debut: number;
   fin: number;
@@ -18,12 +17,7 @@ function estUnePosition(valeur: unknown): valeur is Position {
     && (!('lacet' in valeur) || Number.isFinite(valeur.lacet));
 }
 
-function estUneAssise(valeur: unknown): valeur is Assise {
-  return typeof valeur === 'object' && valeur !== null && 'sur' in valeur && (valeur.sur === 'selle' || valeur.sur === 'siege')
-    && 'hautM' in valeur && Number.isFinite(valeur.hautM);
-}
-
-export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: ReadonlyMap<string, { arrivee: Position }>): HoraireDeVille[] {
+export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: ReadonlyMap<string, { arrivee: Position }>, places: PlacesDeVille): HoraireDeVille[] {
   if (!Array.isArray(horaires) || !horaires.length) throw new Error('Horaires absents pour ' + id);
   const occupes = new Uint8Array(MINUTES_PER_DAY);
   return horaires.map((horaire) => {
@@ -42,18 +36,15 @@ export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: 
     return {
       debut, fin,
       tournee: tournee.map((etape: unknown): Etape => {
+        if (typeof etape === 'object' && etape !== null && 'place' in etape) {
+          const tenue = typeof etape.place === 'string' && Object.keys(etape).length === 1 ? places.get(etape.place) : undefined;
+          if (!tenue) throw new Error('Place inconnue pour ' + id + ' : ' + JSON.stringify(etape));
+          const { id: place, ...lieu } = tenue;
+          return { ...lieu, place };
+        }
         const adresse = typeof etape === 'string' ? etape : undefined;
         const pose = adresse === undefined ? etape : adresses.get(adresse)?.arrivee;
         if (!estUnePosition(pose)) throw new Error('Étape invalide pour ' + id + ' : ' + JSON.stringify(etape));
-        if (adresse === undefined && 'poste' in pose) {
-          const lieu = 'adresse' in pose ? pose.adresse : undefined, { solM, assise } = pose as { solM?: number; assise?: unknown };
-          if (pose.poste !== true || pose.lacet === undefined
-            || (lieu !== undefined && (typeof lieu !== 'string' || !adresses.has(lieu)))
-            || (solM !== undefined && !Number.isFinite(solM)) || (assise !== undefined && !estUneAssise(assise))) {
-            throw new Error('Poste invalide pour ' + id + ' : ' + JSON.stringify(etape));
-          }
-          return { x: pose.x, z: pose.z, lacet: pose.lacet, poste: true, adresse: lieu, ...(solM !== undefined && { solM }), ...(assise !== undefined && { assise }) };
-        }
         return { x: pose.x, z: pose.z, lacet: pose.lacet, adresse };
       }),
     };

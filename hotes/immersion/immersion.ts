@@ -40,7 +40,7 @@ export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
-export type { Habitant, Modele, Presence, PresenceAuPoste } from './habitants';
+export type { Habitant, Modele, Population, Presence, PresenceAuPoste } from './habitants';
 export { gardeRobeDuModele, modelesDesHabitants, verifierHabitant } from './habitants';
 export { auxHeuresDe, lireLesEvenements, type EvenementDeVille, type EvenementEnVue } from './evenements';
 export { lireAuReleve } from './releve';
@@ -94,7 +94,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     im.ciel?.actualiser(camera, instantDuCiel(im));
     const compiler = (arret: AbortSignal, progression: (part: number) => void) => prechauffer(rendu, scene, ensemble, respirer, progression, arret, optique);
     const progres = (part: number) => avancer(0.7 + 0.3 * part);
-    if (ville && ville.habitants?.length !== 0) {
+    if (ville && ville.population?.habitants.length !== 0) {
       const echec = new AbortController(), arret = AbortSignal.any([signal, echec.signal]);
       const programmes = compiler(arret, (part) => { if (part < 1) progres(part); });
       const regard = (async () => {

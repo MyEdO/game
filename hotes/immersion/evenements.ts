@@ -1,6 +1,6 @@
 /** LES ÉVÉNEMENTS D'UNE VILLE (MyEdO/game#7266) : ce qui s'y joue chaque jour à son heure, et les heures de qui y prend part. Un habitant
  *  y tient par `{ evenement, tournee }`, sans redire l'heure, ou par `{ evenement }` seul pour en suivre la tournée avec les autres, en file. PUR. */
-import { horaireDeVilleActif, lireLesHorairesDeVille, MINUTES_PER_DAY, type HoraireDeVille } from '../../src/noyau/index';
+import { horaireDeVilleActif, lireLesHorairesDeVille, MINUTES_PER_DAY, type HoraireDeVille, type PlacesDeVille } from '../../src/noyau/index';
 import type { AdresseDeVille } from './adresses';
 
 /** Un événement de tous les jours : son nom, l'adresse où il se tient, ses minutes du jour, de `debut` à `fin` exclue, et la `tournee` d'une ronde, d'un cortège ou d'un jeu. */
@@ -17,11 +17,11 @@ type Adresses = ReadonlyMap<string, Pick<AdresseDeVille, 'arrivee'>>;
 type Evenements = ReadonlyMap<string, EvenementDeVille>;
 
 /** Les événements que sert la ville, par leur id ; lève ce qu'ils ont d'invalide. */
-export function lireLesEvenements(bruts: readonly EvenementDeVille[], adresses: Adresses): Evenements {
+export function lireLesEvenements(bruts: readonly EvenementDeVille[], adresses: Adresses, places: PlacesDeVille): Evenements {
   const lus = new Map<string, EvenementDeVille>();
   for (const e of bruts) {
     if (!e.id || !e.nom || lus.has(e.id) || !adresses.has(e.adresse)) throw new Error('Événement invalide : ' + JSON.stringify(e));
-    lireLesHorairesDeVille(e.id, [{ debut: e.debut, fin: e.fin, tournee: e.tournee ?? [e.adresse] }], adresses);
+    lireLesHorairesDeVille(e.id, [{ debut: e.debut, fin: e.fin, tournee: e.tournee ?? [e.adresse] }], adresses, places);
     lus.set(e.id, e);
   }
   return lus;
@@ -39,10 +39,10 @@ export function auxHeuresDe(id: string, brut: unknown, evenements: Evenements): 
 }
 
 /** Les moments de l'habitant `id`, chacun à son rang de `horaires`. */
-export function lireLesMoments(id: string, horaires: unknown, adresses: Adresses, evenements: Evenements): Moment[] {
+export function lireLesMoments(id: string, horaires: unknown, adresses: Adresses, places: PlacesDeVille, evenements: Evenements): Moment[] {
   if (!Array.isArray(horaires) || !horaires.length) throw new Error('Horaires absents pour ' + id);
   return horaires.map((brut: Pick<Moment, 'evenement'> & { repliques?: unknown } | null): Moment => {
-    const [horaire] = lireLesHorairesDeVille(id, [auxHeuresDe(id, brut, evenements)], adresses), { evenement, repliques } = brut!, enFile = !('tournee' in brut!);
+    const [horaire] = lireLesHorairesDeVille(id, [auxHeuresDe(id, brut, evenements)], adresses, places), { evenement, repliques } = brut!, enFile = !('tournee' in brut!);
     if (repliques !== undefined && (!Array.isArray(repliques) || !repliques.length || repliques.some((r) => typeof r !== 'string' || !r))) throw new Error('Répliques invalides pour ' + id);
     return { ...horaire, ...(evenement !== undefined && { evenement }), ...(enFile && { enFile }), ...(repliques !== undefined && { repliques: repliques as string[] }) };
   });

@@ -6,8 +6,8 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces,
-  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete,
-  type Palette, type Portee,
+  lireLesPlacesDeVille, pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Assise, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete,
+  type Palette, type PlaceDeVille, type Portee,
 } from '../../src/noyau/index';
 import { hash32 } from '../../src/lib/hash';
 import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
@@ -39,6 +39,8 @@ export interface Habitant extends CoiffureEtPieces {
   /** Ce qu'il crie à qui passe. */
   appel?: string;
 }
+/** Les habitants d'une ville, et les places où ils se tiennent. */
+export interface Population { habitants: Habitant[]; places: PlaceDeVille[] }
 export interface Modele {
   id: string;
   fichier: string;
@@ -59,7 +61,7 @@ export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
 interface Options {
   cat: Catalogue;
-  habitants?: Habitant[];
+  population?: Population;
   adresses: readonly AdresseDeVille[];
   seuils: ReadonlySet<string>;
   stationnement: (x: number, z: number) => boolean;
@@ -122,14 +124,14 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
   }
   return (i: number, horaires: readonly Moment[]) => {
     for (const { tournee } of horaires) for (const pose of tournee) {
-      if (pose.poste) reserves.push(pose);
+      if (pose.place !== undefined) reserves.push(pose);
     }
     const parcours = new Map<string, Point & { cap: number }>();
     return ({ tournee }: Moment, disponible: (p: Lieu) => boolean) => {
       const etapes: (Lieu & { cap: number })[] = [];
       const fixe = tournee.length === 1;
       for (const [j, pose] of tournee.entries()) {
-        if (pose.poste) {
+        if (pose.place !== undefined) {
           if (!disponible(pose)) return undefined;
           const angle = pose.lacet * Math.PI / 180;
           etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, assise: pose.assise, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
@@ -586,12 +588,15 @@ export async function gardeRobeDuModele(base: string, modele: Modele, cat: Catal
 }
 
 export async function installerLesHabitants(racine: HTMLElement, camera: PerspectiveCamera, monde: Group, base: string, signal: AbortSignal, options: Options) {
-  const population = options.habitants ?? await lireLeReleve<Habitant[]>(base + '/habitants.json', signal);
+  const { habitants: population, places: brutes } = options.population ?? {
+    habitants: await lireLeReleve<Habitant[]>(base + '/habitants.json', signal), places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
+  };
   const catalogue = population.length
     ? await lireLeReleve<{ modeles: Modele[] }>(base + '/habitants/index.json', signal) : { modeles: [] };
   signal.throwIfAborted();
   const adresses = new Map(options.adresses.map((a) => [a.id, a]));
-  const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], adresses);
+  const places = lireLesPlacesDeVille(brutes, adresses);
+  const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], adresses, places);
   signal.throwIfAborted();
   const modeles = modelesDesHabitants(population, catalogue, options.cat);
   const { libre, passe, sol, altitude, origine, cat } = options;
@@ -610,7 +615,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   };
   const voisins = population.map((fiche, i) => {
     const { modele, portees } = verifierHabitant(fiche, modeles, cat);
-    const horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, adresses, evenements));
+    const horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, adresses, places, evenements));
     return {
       fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
       horaire: undefined as Moment | undefined,
@@ -878,7 +883,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         }
       }
       if (suite.length && !enSuite) v.trace.noter(position, suite.length * ECART_DE_LA_FILE_M);
-      const cap = aPortee && etapes.length && !cible && !pas && !v.horaire.tournee[v.arret]?.poste
+      const cap = aPortee && etapes.length && !cible && !pas && v.horaire.tournee[v.arret]?.place === undefined
         ? Math.atan2(oeil.x - position.x, oeil.z - position.z) : position.cap;
       const angle = cap - v.orientation;
       v.orientation += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 8));

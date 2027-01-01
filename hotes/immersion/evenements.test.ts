@@ -1,12 +1,14 @@
 /** Les événements d'une ville et la journée de qui y prend part. MyEdO/game#7266 */
 import { describe, expect, it } from 'vitest';
+import { lireLesPlacesDeVille } from '../../src/noyau/index';
 import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille } from './evenements';
 
 const lieu = (x: number) => ({ arrivee: { x, z: 0, lacet: 0, tangage: 0 } });
 const ADRESSES = new Map([['four', lieu(0)], ['halle', lieu(30)]]);
+const PLACES = lireLesPlacesDeVille([{ id: 'estrade', adresse: 'halle', x: 31, z: 2, lacet: 90 }], ADRESSES);
 const BAL: EvenementDeVille = { id: 'bal', nom: 'Le bal', adresse: 'halle', debut: 1200, fin: 60 };
-const evenements = (e: Partial<EvenementDeVille> = {}) => lireLesEvenements([{ ...BAL, ...e }], ADRESSES);
-const journee = (horaires: unknown, e?: Partial<EvenementDeVille>) => journeeDe('ada', lireLesMoments('ada', horaires, ADRESSES, evenements(e))).map(({ debut, fin, evenement, repliques }) => [debut, fin, evenement, repliques?.[0]]);
+const evenements = (e: Partial<EvenementDeVille> = {}) => lireLesEvenements([{ ...BAL, ...e }], ADRESSES, PLACES);
+const journee = (horaires: unknown, e?: Partial<EvenementDeVille>) => journeeDe('ada', lireLesMoments('ada', horaires, ADRESSES, PLACES, evenements(e))).map(({ debut, fin, evenement, repliques }) => [debut, fin, evenement, repliques?.[0]]);
 const AU_FOUR = { debut: 300, fin: 1320, tournee: ['four'] }, AU_BAL = { evenement: 'bal', tournee: ['halle'], repliques: ['« On danse ! »'] };
 
 describe('Les événements d’une ville', () => {
@@ -29,5 +31,13 @@ describe('Les événements d’une ville', () => {
     expect(() => journee([{ ...AU_BAL, repliques: [] }])).toThrow('Répliques invalides pour ada');
     expect(() => evenements({ adresse: 'nulle-part' })).toThrow('Événement invalide');
     expect(() => evenements({ fin: 1200 })).toThrow('Créneau invalide');
+  });
+
+  it('mènent à une place de la ville, prise à son id, telle que la ville la tient', () => {
+    const [danse] = lireLesMoments('ada', [{ evenement: 'bal', tournee: [{ place: 'estrade' }, 'four'] }], ADRESSES, PLACES, evenements());
+    expect(danse.tournee).toEqual([{ place: 'estrade', adresse: 'halle', x: 31, z: 2, lacet: 90 }, { adresse: 'four', x: 0, z: 0, lacet: 0 }]);
+    for (const etape of [{ place: 'scene' }, { place: 'estrade', x: 4 }, { place: 3 }]) {
+      expect(() => journee([{ debut: 0, fin: 60, tournee: [etape] }])).toThrow('Place inconnue pour ada');
+    }
   });
 });

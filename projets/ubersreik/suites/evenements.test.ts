@@ -6,7 +6,7 @@ import { DETOUR } from '../../../hotes/immersion/immersion/foule';
 import { choisieAuGuide, CLES } from '../../../hotes/pions/ficheDeVille';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
-import { horaireDeVilleActif } from '../../../src/noyau';
+import { horaireDeVilleActif, lireLesPlacesDeVille, type PlaceDeVille } from '../../../src/noyau';
 import { espaceDeLaScene } from '../../../src/noyau/monde/espaceDeLaScene';
 import { RAYON_DE_L_OEIL_M } from '../../../src/noyau/monde/relief';
 import { reperesDuReleve } from '../../../src/noyau/monde/reperesDuReleve';
@@ -14,13 +14,14 @@ import document from '../../../src/scenes/villes/ubersreik.json';
 import adressesBrutes from '../adresses.json';
 import evenements from '../releve/evenements.json';
 import habitants from '../releve/habitants.json';
+import placesBrutes from '../releve/places.json';
 import projet from '../ubersreik-projet.json';
 
-const adresses = adressesBrutes as unknown as AdresseDeVille[], parId = new Map(adresses.map((a) => [a.id, a]));
+const adresses = adressesBrutes as unknown as AdresseDeVille[], parId = new Map(adresses.map((a) => [a.id, a])), places = lireLesPlacesDeVille(placesBrutes as PlaceDeVille[], parId);
 /** La journée de chacun, l'événement `deplace` tenu à d'autres heures. */
 function journees(deplace: Partial<EvenementDeVille> = {}) {
-  const tenus = lireLesEvenements(evenements.map((e) => (e.id === deplace.id ? { ...e, ...deplace } : e)), parId);
-  return { tenus, parHabitant: new Map(habitants.map((h) => [h.id, journeeDe(h.id, lireLesMoments(h.id, h.horaires, parId, tenus))])) };
+  const tenus = lireLesEvenements(evenements.map((e) => (e.id === deplace.id ? { ...e, ...deplace } : e)), parId, places);
+  return { tenus, parHabitant: new Map(habitants.map((h) => [h.id, journeeDe(h.id, lireLesMoments(h.id, h.horaires, parId, places, tenus))])) };
 }
 const THEATRE = parId.get('theatre-des-varietes')!;
 const auTheatre = (m: Moment | undefined) => !!m?.tournee.some((p) => Math.abs(p.x - 832) < 14 && Math.abs(p.z - 776) < 12);

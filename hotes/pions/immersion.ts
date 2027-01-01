@@ -10,7 +10,7 @@ import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import { t } from '../../src/i18n';
 import type {
-  AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, Ville, VueDeLOeil,
+  AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, Population, PresenceAuPoste, Reglages, Servis, Ville, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
@@ -82,7 +82,7 @@ export interface Visite {
  *  l'emprise que vise l'œil. */
 export interface ApercuDuTrace {
   ville: ReturnType<typeof preparerVilleDuCommun>;
-  habitants?: Habitant[];
+  population?: Population;
   emprises: Emprise[];
   batiments: Batiment[];
   repere: RepereTrace;
@@ -118,7 +118,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const autonome = !!visite.ville && visite.releve === false;
   const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
-    visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
+    visite.ville && !autonome && (!apercu || trace.population !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
     visite.ville && !autonome ? lireLeClimat(visite.ville, signal) : undefined,
@@ -171,7 +171,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
+      ville && { base: ville.base, adresses: ville.adresses, population: trace?.population, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part), signal);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);

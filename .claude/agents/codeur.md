@@ -63,5 +63,7 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
   remise à l'identique à la main) puis vert rebranché, avec l'empreinte `git hash-object` du fichier
   muté avant et après. L'état du test se pose par la couture que le jeu appelle, jamais par une fixture
   qui renseigne un champ que la production ne pose pas.
+  Une mutation par test neuf, sur le plus petit cas qui le fait rougir : jamais une ville, un corpus ni une page
+  construite rejoués pour elle.
 - Toucher un fichier présent dans un stock ou une baseline fait baisser sa ligne, idéalement la supprime ; ton rendu annonce le delta chiffré (avant → après) de chaque liste touchée.
 - Rendu final = données brutes : fichiers touchés, diff résumé, écarts, `fichier:ligne`.

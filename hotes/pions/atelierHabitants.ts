@@ -1,20 +1,23 @@
 import type { OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { estPostureDebout, POSTURE_PAR_DEFAUT, POSTURES_DEBOUT } from '../../src/lib/tenueDesHabitants';
-import type { AdresseDeVille, Catalogue, EvenementDeVille, gardeRobeDuModele, Habitant, Modele } from '../immersion/immersion';
+import type { AdresseDeVille, Catalogue, EvenementDeVille, gardeRobeDuModele, Habitant, Modele, Population } from '../immersion/immersion';
 import { dossierDuReleve, lire } from './immersion';
 
-type Releve = { habitants: Habitant[]; empreinte: number };
+type Releve = Population & { empreinte: number };
 type Tenue = Awaited<ReturnType<typeof gardeRobeDuModele>>;
 const heure = (m: number) => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
 
-/** `auxHeures` donne à un horaire de la fiche les heures de l'événement qu'il nomme. */
-function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, auxHeures: (horaire: unknown) => unknown, trace: OperationsDuTrace) {
-  const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine } = trace;
-  const lireLesHoraires = (bruts: unknown) => (bruts as unknown[]).flatMap((h) => lireLesHorairesDeVille(fiche.id, [auxHeures(h)], adresses)), horaires = lireLesHoraires(fiche.horaires);
+/** La `fiche` d'un habitant de `population`, et les places où il se tient ; `auxHeures` donne à un horaire de la fiche les heures de l'événement qu'il nomme. */
+function formulaire(fiche: Habitant, { habitants, places }: Population, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, auxHeures: (horaire: unknown) => unknown, trace: OperationsDuTrace) {
+  const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, lireLesPlacesDeVille, pieceRacine } = trace;
+  const connues = lireLesPlacesDeVille(places, adresses), horaires = (fiche.horaires as unknown[]).flatMap((h) => lireLesHorairesDeVille(fiche.id, [auxHeures(h)], adresses, connues));
   const label = (id: string) => libelleDe('gardeRobe', id, cat);
   const formes = modele.formesDeTete?.filter(estFormeDeTete) ?? [];
-  const postes = horaires.flatMap(({ debut, fin, tournee }, i) => tournee.flatMap((etape, j) =>
-    etape.poste && (fiche.horaires as { tournee?: unknown }[])[i].tournee ? [{ debut, fin, etape, i, j }] : []));
+  const nommees = ({ horaires }: Habitant) => (horaires as { tournee?: { place?: string }[] }[]).map(({ tournee }) => new Set(tournee?.flatMap((etape) => etape.place ?? [])));
+  const siennes = [...new Set(nommees(fiche).flatMap((tenues) => [...tenues]))].map((id) => ({
+    place: connues.get(id)!, heures: horaires.filter((_, i) => nommees(fiche)[i].has(id)).map(({ debut, fin }) => heure(debut) + ' – ' + heure(fin)),
+    autres: habitants.filter((h) => h.id !== fiche.id && nommees(h).some((tenues) => tenues.has(id))).map((h) => h.nom),
+  }));
   const axes = { x: 'X (m)', z: 'Z (m)', lacet: 'Lacet (°)' } as const;
   const portees = (fiche.pieces ?? []).map((id) => fiche.variantesPieces?.[id]?.id ?? id);
   const pieces = new Set([...portees, ...tenue.pieces]);
@@ -87,10 +90,10 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
       entree.max = '1';
     }
   }
-  for (const [rang, { debut, fin, etape }] of postes.entries()) {
-    const position = dimensions('Poste · ' + heure(debut) + ' – ' + heure(fin));
+  for (const { place, heures, autres } of siennes) {
+    const position = dimensions('Place · ' + heures.join(', ') + (autres.length ? ' · aussi à ' + autres.join(', ') : ''));
     for (const [axe, libelle] of Object.entries(axes)) {
-      position(libelle, etape[axe as keyof typeof axes]).dataset.poste = rang + '-' + axe;
+      position(libelle, place[axe as keyof typeof axes]).dataset.place = place.id + '/' + axe;
     }
   }
   const enregistrer = document.createElement('button');
@@ -126,13 +129,11 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
       const valeur = entree(`[data-forme="${id}"]`).valueAsNumber;
       if (valeur !== 0 || fiche.formesDeTete?.[id] !== undefined) (habitant.formesDeTete ??= {})[id] = valeur;
     }
-    const bruts = habitant.horaires as { tournee: unknown[] }[];
-    for (const [rang, { i, j }] of postes.entries()) {
-      const pose = bruts[i].tournee[j] as Record<string, number>;
-      for (const axe of Object.keys(axes)) pose[axe] = entree(`[data-poste="${rang}-${axe}"]`).valueAsNumber;
-    }
-    lireLesHoraires(habitant.horaires);
-    return habitant;
+    const auChamp = (id: string, axe: keyof typeof axes) => entree(`[data-place="${id}/${axe}"]`).valueAsNumber;
+    const deplacees = siennes.map(({ place }) => ({ ...place, x: auChamp(place.id, 'x'), z: auChamp(place.id, 'z'), lacet: auChamp(place.id, 'lacet') }))
+      .filter((p) => { const { x, z, lacet } = connues.get(p.id)!; return p.x !== x || p.z !== z || p.lacet !== lacet; });
+    lireLesPlacesDeVille(deplacees, adresses);
+    return { habitant, places: deplacees };
   }
   return { panneau, saisir, enregistrer };
 }
@@ -167,7 +168,7 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
     }
     if (!reponse.ok) throw new Error('Lecture des habitants impossible (HTTP ' + reponse.status + ').');
     const releve: Releve = await reponse.json();
-    if (!Array.isArray(releve?.habitants) || !Number.isInteger(releve.empreinte)) throw new Error('Relevé des habitants invalide.');
+    if (!Array.isArray(releve?.habitants) || !Array.isArray(releve.places) || !Number.isInteger(releve.empreinte)) throw new Error('Relevé des habitants invalide.');
     volet.hidden = false;
     return releve;
   }
@@ -184,7 +185,7 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       lire<{ modeles: Modele[] }>(dossier + '/habitants/index.json'), lire<AdresseDeVille[]>(base + '/adresses.json'),
     ]);
     const bruts = await lireAuReleve<EvenementDeVille[]>(dossier + '/evenements.json');
-    const adresses = new Map(lieux.map((a) => [a.id, a])), evenements = lireLesEvenements(bruts ?? [], adresses);
+    const adresses = new Map(lieux.map((a) => [a.id, a])), evenements = lireLesEvenements(bruts ?? [], adresses, trace.lireLesPlacesDeVille(releve.places, adresses));
     const modeles = modelesDesHabitants(releve.habitants, catalogue, cat);
     const tenues = new Map<string, Tenue>();
     let courant: Releve = releve;
@@ -200,23 +201,23 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       const { modele } = verifierHabitant(h, modeles, cat);
       const tenue = tenues.get(modele.id) ?? await gardeRobeDuModele(dossier, modele, cat);
       tenues.set(modele.id, tenue);
-      const { panneau, saisir, enregistrer } = formulaire(h, modele, tenue, cat, adresses, (horaire) => auxHeuresDe(h.id, horaire, evenements), trace);
+      const { panneau, saisir, enregistrer } = formulaire(h, courant, modele, tenue, cat, adresses, (horaire) => auxHeuresDe(h.id, horaire, evenements), trace);
       fiche.replaceChildren(panneau);
       message.textContent = '';
       enregistrer.onclick = () => void tenter(async () => {
-        const habitant = saisir();
+        const { habitant, places } = saisir();
         verifierHabitant(habitant, modeles, cat);
         panneau.disabled = true;
         message.textContent = 'Enregistrement…';
         try {
-          const r = await fetch(chemin, { method: 'PUT', body: JSON.stringify({ empreinte: courant.empreinte, habitant }) });
+          const r = await fetch(chemin, { method: 'PUT', body: JSON.stringify({ empreinte: courant.empreinte, habitant, places }) });
           const resultat = await r.json();
           if (!r.ok) throw new Error(resultat.raison ?? 'Écriture refusée.');
           const suite = await lire<Releve>(chemin);
           const relu = suite.habitants.find((f) => f.id === h.id);
           if (!relu || suite.empreinte !== resultat.empreinte) throw new Error('Le relevé a changé pendant la relecture.');
-          await choisir(relu);
           afficher(suite, h.id);
+          await choisir(relu);
           message.textContent = 'Fiche enregistrée et relue.';
         } finally {
           panneau.disabled = false;
@@ -237,5 +238,5 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       try { await ouvrir(); } catch (e) { charge = false; throw e; }
     });
   };
-  return async (signal: AbortSignal) => (await lireLaPopulation(signal))?.habitants;
+  return lireLaPopulation;
 }

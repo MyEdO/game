@@ -535,7 +535,8 @@ export { apercuDuPreview, apercuSurLaCible, consigneDuCiblage, couvertDeLApercu 
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
-export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
+export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
+export { lireLesPlacesDeVille, type Assise, type PlaceDeVille, type PlacesDeVille } from './monde/placesDeVille';
 export {
   capDuGroupe,
   casesDuGroupe,
@@ -743,11 +744,10 @@ export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
 export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
-export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
+export { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
 export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
 export { mettreLesToitsDeNiveau } from './edition/toitsDeNiveau';
-export { garnirLesPlaces } from './edition/placesDuTrace';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
 export { rangerLesMeubles } from './edition/rangementDuTrace';

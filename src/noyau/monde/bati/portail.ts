@@ -46,7 +46,7 @@ export function poserPortail(a: AtelierDeBati, portail: Portail, egout: number, 
     box(x, hauteur + 0.1215, 0.084, largeur + 0.58, 0.243, 0.47, 'oak', sombre);
   }
   a.marquerSeuil(x, 0, largeur, hauteur, debut, {
-    deuxVantaux: true, teinte: couleur(teinte), modele, ...(portail.ouverteAuDepart && { ouverteAuDepart: true as const }),
+    deuxVantaux: true, tracee: true, teinte: couleur(teinte), modele, ...(portail.ouverteAuDepart && { ouverteAuDepart: true as const }),
   });
   if (!treuil) return;
   box(x, egout + 0.743, 0.726, 0.193, 0.219, 1.99, 'oak', 0x6e5038);

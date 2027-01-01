@@ -94,6 +94,9 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     'ville/releve/habitants/homme.glb': HABITANT,
   });
 
+  /** L'habitant qui se tient à cette place. */
+  const aSaPlace = (place: object, emploi?: EmploiEnArmes) => ({ ...habitant({ place: 'sienne' }, emploi), 'ville/releve/places.json': JSON.stringify([{ id: 'sienne', ...place }]) });
+
   it.each([
     ['sans eau au relevé', undefined],
     ['à l’eau servie sans fleuve', { plan: { centre: [0, -2.5, 0], dimensions: [100, 100] } }],
@@ -148,16 +151,14 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   async function tourDuGarde(assis: boolean) {
-    const poste = { x: PLACE.x, z: PLACE.z, lacet: -90, poste: true };
-    const donnees = habitant({ ...poste, x: poste.x + 2 });
-    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']);
-    const siege = { ...poste, solM: 4.4, assise: { sur: 'siege', hautM: 0.55 } };
-    const tournee = [{ ...poste, x: poste.x - 3 }, assis ? siege : poste];
-    const garde = { ...fiche, id: 'garde', posture: 'attentive', horaires: [{ debut: 0, fin: 1440, tournee }] };
-    const voisine = { ...fiche, id: 'frida', horaires: [{ debut: 0, fin: 1440, tournee: [{ ...poste, x: poste.x + 3.5 }] }] };
+    const poste = { x: PLACE.x, z: PLACE.z, lacet: -90 }, donnees = aSaPlace({ ...poste, x: poste.x + 2 });
+    const [fiche] = JSON.parse(donnees['ville/releve/habitants.json']), places = [
+      ...JSON.parse(donnees['ville/releve/places.json']), { id: 'porte', ...poste, x: poste.x - 3 }, { id: 'guet', ...poste, ...(assis && { solM: 4.4, assise: { sur: 'siege', hautM: 0.55 } }) }, { id: 'etal', ...poste, x: poste.x + 3.5 },
+    ];
+    const ailleurs = (id: string, ...tenues: string[]) => ({ ...fiche, id, horaires: [{ debut: 0, fin: 1440, tournee: tenues.map((place) => ({ place })) }] });
     const v = await val({
-      ...donnees,
-      'ville/releve/habitants.json': JSON.stringify([fiche, garde, voisine]),
+      ...donnees, 'ville/releve/places.json': JSON.stringify(places),
+      'ville/releve/habitants.json': JSON.stringify([fiche, { ...ailleurs('garde', 'porte', 'guet'), posture: 'attentive' }, ailleurs('frida', 'etal')]),
     }, 'auberge');
     const corps = () => v.immersion.scene.getObjectsByProperty('name', 'habitant');
     await vi.waitFor(() => { v.attendre(); expect(corps()).toHaveLength(3); });
@@ -212,7 +213,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   it('l’arrivée s’écarte de l’habitant déjà en place', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), 'auberge');
     await installer(v);
     v.rejoindre('place');
     expect(ecart(v)).toBeGreaterThan(1.4);
@@ -220,19 +221,19 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   it('l’habitant posté à l’étage se tient sur son plancher, au-dessus de la rue', async () => {
-    const v = await val(habitant({ x: -16, z: 137.5, lacet: 0, poste: true, solM: 3.4 }), 'place');
+    const v = await val(aSaPlace({ x: -16, z: 137.5, lacet: 0, solM: 3.4 }), 'place');
     await installer(v);
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
   });
 
   it('l’ouvrier posté sur un échafaudage se tient à la cote de ses planches', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, solM: 4.4 }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0, solM: 4.4 }), 'auberge');
     await installer(v);
     expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(4.4, 1);
   });
 
   it('l’habitant en selle porte ses hanches au-dessus de sa monture, qui occupe déjà la place', async () => {
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0, assise: { sur: 'selle', hautM: 1.5 } }), 'auberge');
     await installer(v);
     const corps = v.immersion.scene.getObjectByName('habitant')!, hanche = corps.getObjectByName('thigh_L')!;
     hanche.updateWorldMatrix(true, false);
@@ -240,8 +241,8 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 
   it('l’enfant a la tête plus grosse et garde sa hauteur', async () => {
-    const [enfant] = JSON.parse(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true })['ville/releve/habitants.json']);
-    const v = await val({ ...habitant({}), 'ville/releve/habitants.json': JSON.stringify([{ ...enfant, hauteur: 1.2, teteRelative: 1.3 }]) }, 'auberge');
+    const donnees = aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }), [enfant] = JSON.parse(donnees['ville/releve/habitants.json']);
+    const v = await val({ ...donnees, 'ville/releve/habitants.json': JSON.stringify([{ ...enfant, hauteur: 1.2, teteRelative: 1.3 }]) }, 'auberge');
     await installer(v);
     const tete = v.immersion.scene.getObjectByName('habitant')!.getObjectByName('head')!;
     tete.updateWorldMatrix(true, false);
@@ -262,7 +263,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   it('l’homme en armes quitte la rue avec son poste, et y revient avec lui (MyEdO/game#7672)', async () => {
     const emploi: EmploiEnArmes = { lieu: 'val', poste: 'guet' }, demandes: unknown[] = [];
     let tenu = true;
-    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }, emploi), 'auberge', (e, rang) => { demandes.push([e, rang]); return tenu; });
+    const v = await val(aSaPlace({ x: PLACE.x, z: PLACE.z, lacet: 0 }, emploi), 'auberge', (e, rang) => { demandes.push([e, rang]); return tenu; });
     await installer(v);
     const present = () => { v.passer(2); return v.immersion.scene.getObjectByName('habitant')!.visible; };
     expect(present()).toBe(true);

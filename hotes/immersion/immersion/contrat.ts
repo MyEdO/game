@@ -15,7 +15,7 @@ import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
 import type { EtatDesPortes } from '../portes';
 import type { EvenementEnVue } from '../evenements';
-import type { Habitant, Parole, Presence, PresenceAuPoste } from '../habitants';
+import type { Habitant, Parole, Population, Presence, PresenceAuPoste } from '../habitants';
 import type { InstantDuCiel } from '../atmosphere';
 import type { respiration } from '../respiration';
 
@@ -91,7 +91,7 @@ export const CHAMP_DE_L_OEIL = 75;
 
 export interface Ville {
   base: string;
-  habitants?: Habitant[];
+  population?: Population;
   adresses: readonly AdresseDeVille[];
   auPoste?: PresenceAuPoste;
   /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */

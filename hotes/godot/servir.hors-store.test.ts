@@ -278,19 +278,19 @@ describe('servir, les villes de l’Atelier', () => {
   const ecrire = (corps: unknown) => fetch(`${url}villes/bourg`, { method: 'PUT', body: typeof corps === 'string' ? corps : JSON.stringify(corps) });
   const attendues = (...ids: string[]) => tableTotale(ids, (id) => empreinte(VILLE.secteurs.find((s) => s.id === id)));
 
-  it('lit le relevé déclaré et ne remplace que la fiche et les postes édités sous leur empreinte', async () => {
+  it('lit le relevé déclaré et ne remplace que la fiche et ses places déplacées sous leur empreinte', async () => {
     const projet = join(depot, 'projets/ailleurs');
     const releve = join(projet, 'releve/habitants.json');
     const route = 'villes/bourg/habitants';
     const adresse = url + route;
-    const poste = { x: 1, z: 2, lacet: 30, poste: true, solM: 4 };
-    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }, { evenement: 'ronde' }];
-    const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: horaires(), repliques: ['Bonjour'] };
+    const place = { id: 'guet', x: 1, z: 2, lacet: 30, solM: 4 }, autre = { ...place, id: 'quai' };
+    const desPlaces = join(projet, 'releve/places.json'), textePlaces = JSON.stringify([place, autre]);
+    const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: [{ debut: 0, fin: 480, tournee: ['auberge', { place: 'guet' }] }, { evenement: 'ronde' }], repliques: ['Bonjour'] };
     const voisin = { ...fiche, id: 'b' };
     const initial = [{ ...fiche, emploi: 'guet' }, voisin];
     const texte = JSON.stringify(initial);
-    const empreinte = hash32(texte);
-    const envoyer = (habitant: unknown, version = empreinte) => fetch(adresse, { method: 'PUT', body: JSON.stringify({ habitant, empreinte: version }) });
+    const empreinte = hash32(texte + textePlaces);
+    const envoyer = (habitant: unknown, version = empreinte, places: unknown = []) => fetch(adresse, { method: 'PUT', body: JSON.stringify({ habitant, empreinte: version, places }) });
     mkdirSync(join(projet, 'releve/habitants'), { recursive: true });
     mkdirSync(join(depot, 'src/data'), { recursive: true });
     writeFileSync(join(depot, 'src/data/garde-robe.json'), JSON.stringify([
@@ -304,13 +304,15 @@ describe('servir, les villes de l’Atelier', () => {
     writeFileSync(join(projet, 'arrivees-quartiers.json'), JSON.stringify({ document: 'bourg', ville: 'villes/ville-test' }));
     expect((await fetch(adresse)).status).toBe(404);
     writeFileSync(releve, texte);
+    expect(await (await fetch(adresse)).json()).toEqual({ habitants: initial, places: [], empreinte: hash32(`${texte}[]\n`) });
+    writeFileSync(desPlaces, textePlaces);
     expect((await fetch((await demarrer()) + route)).status).toBe(404);
     expect((await fetch(url + 'villes/ailleurs/habitants')).status).toBe(404);
     expect((await fetch(url + 'villes/ailleurs%2Freleve/habitants', { method: 'PUT' })).status).toBe(404);
     expect((await fetch(adresse, { method: 'DELETE' })).status).toBe(405);
     const lu = await fetch(adresse);
     expect(lu.headers.get('cache-control')).toBe('no-store');
-    expect(await lu.json()).toEqual({ habitants: initial, empreinte });
+    expect(await lu.json()).toEqual({ habitants: initial, places: [place, autre], empreinte });
     const indisponible = await envoyer({ ...fiche, pieces: [...fiche.pieces, 'beret'] });
     expect(indisponible.status).toBe(422);
     expect((await indisponible.json()).raison).toContain('modèle indisponible');
@@ -333,25 +335,27 @@ describe('servir, les villes de l’Atelier', () => {
       { pieces: [...fiche.pieces, 'beret-de-parade'] }, { coiffure: { id: 'robe' } }, { coiffure: { id: 'inconnue' } },
       { variantesPieces: { robe: { id: 'beret-de-parade' } } }, { variantesPieces: { robe: { id: 'inconnue' } } },
       { formesDeTete: { visage_inverse: 0.5 } }, { formesDeTete: { nez_fort: 2 } }, { repliques: [] }, { repliques: [1] }, { emploi: 'autre' }, { horaires: [] },
-      { horaires: horaires({ ...poste, solM: 5 }) }, { horaires: horaires({ ...poste, lacet: NaN }) },
-      { horaires: [{ debut: 0, fin: 480, tournee: ['quai', poste] }] },
     ]) {
       const refus = await envoyer({ ...fiche, ...faute });
       expect(refus.status).toBe(422);
       expect((await refus.json()).raison).toContain('id' in faute ? faute.id : fiche.id);
     }
-    expect(readFileSync(releve, 'utf8')).toBe(texte);
+    for (const faute of [{ solM: 5 }, { lacet: null }, { id: 'quai' }, { id: 'inconnue' }]) {
+      const refus = await envoyer(fiche, empreinte, [{ ...place, ...faute }]);
+      expect([refus.status, (await refus.json()).raison]).toEqual([422, expect.stringContaining('id' in faute ? `place étrangère : ${faute.id}` : 'guet')]);
+    }
+    expect([releve, desPlaces].map((f) => readFileSync(f, 'utf8'))).toEqual([texte, textePlaces]);
     const modifie = { ...fiche, nom: 'Anna', pieces: [...fiche.pieces, 'beret'], variantesPieces: { beret: { id: 'beret-de-parade' } }, coiffure: undefined, formesDeTete: { nez_fort: 0.4 },
-      horaires: horaires({ ...poste, x: -3, z: 4, lacet: 90 }), repliques: ['Halte !'], posture: 'attentive' };
-    const succes = await envoyer(modifie);
+      repliques: ['Halte !'], posture: 'attentive' };
+    const deplacee = { ...place, x: -3, z: 4, lacet: 90 }, succes = await envoyer(modifie, empreinte, [deplacee]);
     expect(succes.status).toBe(200);
-    const ecrit = readFileSync(releve, 'utf8');
+    const ecrit = readFileSync(releve, 'utf8'), placesEcrites = readFileSync(desPlaces, 'utf8'), version = hash32(ecrit + placesEcrites);
     expect(ecrit.split('\n')).toHaveLength(5);
-    expect(await succes.json()).toEqual({ empreinte: hash32(ecrit) });
+    expect(await succes.json()).toEqual({ empreinte: version });
     expect((await envoyer(fiche)).status).toBe(409);
     expect(readFileSync(releve, 'utf8')).toBe(ecrit);
-    expect(await (await fetch(adresse)).json()).toEqual({ habitants: [{ ...modifie, emploi: 'guet' }, voisin], empreinte: hash32(ecrit) });
-    const retour = await envoyer(fiche, hash32(ecrit));
+    expect(await (await fetch(adresse)).json()).toEqual({ habitants: [{ ...modifie, emploi: 'guet' }, voisin], places: [deplacee, autre], empreinte: version });
+    const retour = await envoyer(fiche, version, [place]);
     expect(retour.status).toBe(200);
     expect((await (await fetch(adresse)).json()).habitants).toEqual(initial);
   });

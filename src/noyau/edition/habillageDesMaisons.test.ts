@@ -3,8 +3,8 @@ import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
 import { METIERS } from '../monde/batiment/metiers';
-import { habillerLesMaisons, metierDuNom, refaireLeDevant } from './habillageDesMaisons';
-import { contourDuMeuble } from './meublesDuTrace';
+import { decorsSansRaison, habillerLesMaisons, metierDuNom, refaireLeDevant } from './habillageDesMaisons';
+import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 
 const porte = (cote: number) => ({ type: 'porteDeFacade' as const, modele: 'cintree' as const, cote, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' });
@@ -46,6 +46,17 @@ describe('habillerLesMaisons', () => {
       expect(pied.every(({ x, y }) => y > 6 && x > 0 && x < 8)).toBe(true);
     }
   });
+  it('ne tient devant une maison que ce que son métier y a, deux objets au plus, et devant un logis un seul siège ou des fleurs', () => {
+    const rang = (label: string) => Array.from({ length: 12 }, (_, i) => nommee(`m${i}`, label, i * 20, 0, 2)), types = (d: DecorPose[]) => new Set(d.map((x) => x.decor!.id as string));
+    const forges = habiller(rang('Forgeron')), logis = habiller(rang('Maison du fond')), parMaison = (d: DecorPose[]) => [...new Set(d.map((x) => x.id.split('-')[0]))].map((m) => d.filter((x) => x.id.startsWith(`${m}-`)).length);
+    expect([...types(forges.decors)].filter((t) => !METIERS.forgeron.devant.includes(t))).toEqual([]);
+    expect(new Set(parMaison(forges.decors))).toEqual(new Set([1, 2]));
+    expect(parMaison(forges.decors)).toHaveLength(12);
+    expect([...types(logis.decors)].filter((t) => t !== 'banc' && t !== 'jardiniere-de-simples')).toEqual([]);
+    expect(new Set(parMaison(logis.decors))).toEqual(new Set([1]));
+    expect(logis.decors.length).toBeLessThan(12);
+    for (const suite of [forges, logis]) expect(decorsSansRaison(suite, VIDE, rep, cat)).toEqual([]);
+  });
   it('ne rejoue rien sur une maison qui a son métier, un dedans tracé, ou un train à elle', () => {
     const faite = habiller([nommee('a', 'Forgeron Holz', 0, 0, 2)]);
     expect(habiller([...faite.emprises])).toMatchObject({ decors: [] });
@@ -75,5 +86,28 @@ describe('refaireLeDevant', () => {
   it('laisse telle quelle une maison sans métier', () => {
     const secteur = { emprises: [nommee('a', 'Tanneur', 0, 0, 2)], decors: [] };
     expect(refaireLeDevant(secteur, VIDE, 'a', rep, cat, () => 'x')).toBe(secteur);
+  });
+});
+
+describe('decorsSansRaison', () => {
+  const pose = (id: string, prop: Parameters<typeof poserLeMeuble>[2], x: number, z = 6.5) => poserLeMeuble([], id, prop, { x, z, lacet: 180, niveau: 0 }, rep, cat)[0];
+  const ids = (emprises: Emprise[], decors: DecorPose[], ville: { emprises: Emprise[] } = VIDE) => decorsSansRaison({ emprises, decors }, ville, rep, cat).map((d) => d.id);
+  const forge = nommee('a', 'Forgeron', 0, 0, 2, { metier: 'forgeron' }), logis = nommee('a', 'Logis', 0, 0, 2, { metier: 'logis' });
+  it('dit ce que le métier n’admet pas, puis ce qui est en trop, sa pièce maîtresse gardée', () => {
+    expect(ids([forge], [pose('a-tonneau-1', 'tonneau', 1), pose('a-tas-de-charbon-1', 'tas-de-charbon', 2.5), pose('a-abreuvoir-1', 'abreuvoir', 4.5), pose('a-enclume-1', 'enclume', 7)])).toEqual(['a-tonneau-1', 'a-abreuvoir-1']);
+  });
+  it('ne laisse à un logis qu’un siège ou des fleurs, et la paire de buis d’une villa', () => {
+    expect(ids([logis], [pose('a-tonneau-1', 'tonneau', 1), pose('a-jardiniere-de-simples-1', 'jardiniere-de-simples', 3), pose('a-banc-1', 'banc', 6)])).toEqual(['a-tonneau-1', 'a-banc-1']);
+    const buis = [pose('a-buis-en-pot-1', 'buis-en-pot', 3), pose('a-buis-en-pot-2', 'buis-en-pot', 5), pose('a-banc-de-pierre-1', 'banc-de-pierre', 7)];
+    expect(ids([nommee('a', 'Logis', 0, 0, 2, { metier: 'logis', genre: 'villas' })], buis)).toEqual([]);
+    expect(ids([logis], buis)).toEqual(['a-buis-en-pot-1', 'a-buis-en-pot-2', 'a-banc-de-pierre-1']);
+  });
+  it('tient pour posé par l’habillage un décor dont le type a changé sous son nom', () => {
+    expect(ids([logis], [pose('a-tas-de-bois-1', 'caisse', 2)])).toEqual(['a-tas-de-bois-1']);
+  });
+  it('laisse la place, le dedans, la maison voisine, ce qui porte un autre nom et la maison sans métier', () => {
+    const voisine = nommee('a-b', 'Tonnelier', 20, 0, 2, { metier: 'charron' });
+    expect(ids([logis], [pose('a-tonneau-1', 'tonneau', 4, 9), pose('a-tonneau-2', 'tonneau', 4, 3), pose('a-b-charrette-1', 'charrette', 24, 7.5), pose('fret-tonneau-1', 'tonneau', 4), pose('a-marche-tonneau-1', 'tonneau', 2)], { emprises: [voisine] })).toEqual([]);
+    expect(ids([nommee('a', 'Logis', 0, 0, 2)], [pose('a-tonneau-1', 'tonneau', 4)])).toEqual([]);
   });
 });

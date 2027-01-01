@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pageDAtelierDeVille } from '../../../hotes/pions/pageDAtelierDeVille';
 import * as immersion from '../../../hotes/pions/immersion';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { mapLights } from '../../../src/noyau/monde/vision';
 import { SIGNALER } from '../../../hotes/pions/signalement';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
@@ -60,7 +61,7 @@ describe('page de l’Atelier des villes', () => {
     const volet = document.querySelector<HTMLDetailsElement>('[data-habitants]')!;
     if (status === 404) {
       await vi.waitFor(() => expect(ouverture).toHaveBeenCalledOnce());
-      expect(ouverture.mock.calls[0][6]!.habitants).toBeUndefined();
+      expect(ouverture.mock.calls[0][6]!.population).toBeUndefined();
       expect(volet.hidden).toBe(true);
     } else {
       await vi.waitFor(() => expect(document.querySelector('.apercu-du-trace [role="alert"]')?.textContent).toContain('HTTP 500'));
@@ -172,19 +173,20 @@ describe('page de l’Atelier des villes', () => {
     expect(ecriture.geste).toHaveBeenCalledOnce();
   });
 
-  it('« Garnir les places du secteur ouvert » pose ses décors au large des maisons, une fois', async () => {
+  it('« Dégager des murs les décors du secteur ouvert » retire du pied d’une maison ce que son métier n’y tient pas, une fois', async () => {
     const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-    const ville = documentDeVille([maison('a', [4, 4, 18, 12])]), ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
-    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville, ecriture }) });
-    const cible = $<HTMLInputElement>('[data-secteur-ouvert]'), bouton = $<HTMLButtonElement>('[data-garnir]');
-    cible.value = ville.secteurs[0].id;
+    const a = maison('a', [4, 4, 12, 10]), batisseur = { ...a.batisseur as Extract<NonNullable<typeof a.batisseur>, { type: 'maisonMarchande' }>, genre: 'artisan' as const, metier: 'logis' as const };
+    const ville = documentDeVille([{ ...a, batisseur }]), secteur = ville.secteurs[0], auPied = (id: string, prop: 'tonneau' | 'banc', x: number) => trace.poserLeMeuble([], id, prop, { x, z: 10.6, lacet: 180, niveau: 0 }, { origineDuReleve: { x: 0, z: 0 }, metresPerTile: 2 }, catalogueDuProcessus())[0];
+    const ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville: { ...ville, secteurs: [{ ...secteur, decors: [auPied('a-tonneau-1', 'tonneau', 6), auPied('a-banc-1', 'banc', 10)] }] }, ecriture }) });
+    const cible = $<HTMLInputElement>('[data-secteur-ouvert]'), bouton = $<HTMLButtonElement>('[data-degager]');
+    cible.value = secteur.id;
     cible.dispatchEvent(new Event('change'));
     bouton.click();
-    expect($('footer [role=status]').textContent).toContain('Places de « ' + ville.secteurs[0].id + ' » garnies : ');
-    expect(ecriture.geste.mock.calls[0][0][0].decors.length).toBeGreaterThan(2);
+    expect($('footer [role=status]').textContent).toContain('Retirés du pied d’une maison, sans raison d’y être : 1.');
+    expect(ecriture.geste.mock.calls[0][0][0].decors.map((d: { id: string }) => d.id)).toEqual(['a-banc-1']);
     bouton.click();
-    expect($('footer [role=status]').textContent).toContain('Aucune place vide');
     expect(ecriture.geste).toHaveBeenCalledOnce();
   });
 

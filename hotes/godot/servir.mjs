@@ -326,7 +326,7 @@ function refusDeLaTenue(depot, releve, fiche, web, ville, tenueModifiee) {
 }
 
 function modifierHabitant(fiche, saisie) {
-  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, horaires, repliques } = saisie
+  const { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques } = saisie
   const texte = (s) => typeof s === 'string' && s.trim().length > 0
   const identifiant = (s) => typeof s === 'string' && /^[a-zA-Z0-9_-]+$/.test(s)
   if (saisie.modele !== fiche.modele) return 'modèle immuable'
@@ -340,19 +340,23 @@ function modifierHabitant(fiche, saisie) {
   if (formesDeTete !== undefined && (!estObjet(formesDeTete)
     || Object.entries(formesDeTete).some(([cle, poids]) => !estFormeDeTete(cle) || !Number.isFinite(poids) || poids < 0 || poids > 1))) return 'formes de tête invalides'
   if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
-  if (!Array.isArray(horaires) || horaires.length !== fiche.horaires.length) return 'horaires invalides'
-  for (const [i, horaire] of fiche.horaires.entries()) {
-    for (const [j, etape] of (horaire.tournee ?? []).entries()) {
-      if (etape.poste !== true) continue
-      const poste = horaires[i]?.tournee?.[j]
-      if (![poste?.x, poste?.z, poste?.lacet].every(Number.isFinite)) return `poste invalide (horaires ${i + 1}, étape ${j + 1})`
-      Object.assign(etape, { x: poste.x, z: poste.z, lacet: poste.lacet })
-    }
-  }
-  if (!isDeepStrictEqual(horaires, fiche.horaires)) return 'horaires ou étapes modifiés hors poste'
   Object.assign(fiche, { nom, posture, pieces, variantesPieces, coiffure, formesDeTete, repliques })
   for (const cle of Object.keys(saisie)) {
     if (!isDeepStrictEqual(fiche[cle], saisie[cle])) return `champ immuable : ${cle}`
+  }
+}
+
+/** Les places `saisies`, déplacées parmi `places` : celles où `fiche` se tient. */
+function deplacerLesPlaces(places, fiche, saisies) {
+  if (!Array.isArray(saisies)) return 'places invalides'
+  const siennes = new Set(fiche.horaires.flatMap(({ tournee }) => (tournee ?? []).flatMap((etape) => etape.place ?? [])))
+  for (const saisie of saisies) {
+    const place = siennes.has(saisie?.id) && places.find(({ id }) => id === saisie.id)
+    if (!place) return `place étrangère : ${saisie?.id}`
+    const { x, z, lacet } = saisie
+    if (![x, z, lacet].every(Number.isFinite)) return `place invalide : ${place.id}`
+    Object.assign(place, { x, z, lacet })
+    if (!isDeepStrictEqual(place, saisie)) return `place modifiée hors de sa position : ${place.id}`
   }
 }
 
@@ -363,10 +367,12 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
   if (sources.length !== 1) return void res.writeHead(404).end()
   const releve = join(sources[0].source, 'releve')
   const cible = join(releve, 'habitants.json')
+  const desPlaces = join(releve, 'places.json')
+  const lireLesPlaces = () => existsSync(desPlaces) ? readFileSync(desPlaces, 'utf8') : '[]\n'
   if (!lstatSync(releve, { throwIfNoEntry: false })?.isDirectory() || !lstatSync(cible, { throwIfNoEntry: false })?.isFile()) return void res.writeHead(404).end()
   if (req.method === 'GET') {
-    const texte = readFileSync(cible, 'utf8')
-    return json(200, { habitants: JSON.parse(texte), empreinte: hash32(texte) })
+    const texte = readFileSync(cible, 'utf8'), places = lireLesPlaces()
+    return json(200, { habitants: JSON.parse(texte), places: JSON.parse(places), empreinte: hash32(texte + places) })
   }
   if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'GET, PUT' }).end()
   const texte = await lireLeCorps(req)
@@ -381,17 +387,19 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
   const { habitant } = corps
   if (typeof habitant?.id !== 'string' || !habitant.id) return json(422, { raison: 'habitant sans id' })
   return sousVerrouDeVille(cible, id, json, () => {
-    const disque = readFileSync(cible, 'utf8')
-    if (hash32(disque) !== corps.empreinte) return json(409, { raison: 'Habitants modifiés ailleurs : rechargez' })
-    const habitants = JSON.parse(disque)
+    const disque = readFileSync(cible, 'utf8'), placesDuDisque = lireLesPlaces()
+    if (hash32(disque + placesDuDisque) !== corps.empreinte) return json(409, { raison: 'Habitants modifiés ailleurs : rechargez' })
+    const habitants = JSON.parse(disque), places = JSON.parse(placesDuDisque)
     const fiche = habitants.find((h) => h.id === habitant.id)
     if (!fiche) return json(422, { raison: `Habitant inconnu : ${habitant.id}` })
     const tenueModifiee = ['pieces', 'coiffure', 'variantesPieces'].some((cle) => !isDeepStrictEqual(fiche[cle], habitant[cle]))
-    const raison = modifierHabitant(fiche, habitant) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
+    const raison = modifierHabitant(fiche, habitant) ?? deplacerLesPlaces(places, fiche, corps.places) ?? refusDeLaTenue(depot, releve, fiche, web, sources[0].ville, tenueModifiee)
     if (raison) return json(422, { raison: `${habitant.id} : ${raison}` })
-    const resultat = `[\n  ${habitants.map((h) => JSON.stringify(h)).join(',\n  ')}\n]\n`
+    const enTexte = (entrees) => `[\n  ${entrees.map((e) => JSON.stringify(e)).join(',\n  ')}\n]\n`
+    const resultat = enTexte(habitants), resultatDesPlaces = corps.places.length ? enTexte(places) : placesDuDisque
+    if (corps.places.length) ecrireTexteAtomique(desPlaces, resultatDesPlaces)
     ecrireTexteAtomique(cible, resultat)
-    return json(200, { empreinte: hash32(resultat) })
+    return json(200, { empreinte: hash32(resultat + resultatDesPlaces) })
   })
 }
 

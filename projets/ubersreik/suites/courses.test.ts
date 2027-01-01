@@ -9,6 +9,7 @@ import adresses from '../adresses.json';
 import { contenu } from '../contenu';
 import { partie } from '../partie';
 import habitants from '../releve/habitants.json';
+import places from '../releve/places.json';
 import projet from '../ubersreik-projet.json';
 import { visites } from '../visites';
 import { partieRefaite } from './promenade.testkit';
@@ -137,8 +138,11 @@ describe('Les courses d’Ubersreik', () => {
 
   it('qui donne une course dans la rue se tient toute la journée au quartier où le groupe le trouve', () => {
     const parAdresse = new Map(adresses.map((a) => [a.id, a]));
-    const quartier = (etape: string | { x: number; z: number }) => (typeof etape === 'string' ? parAdresse.get(etape)! : adresses.filter((a) => a.lieu)
-      .reduce((p, a) => (Math.hypot(a.arrivee.x - etape.x, a.arrivee.z - etape.z) < Math.hypot(p.arrivee.x - etape.x, p.arrivee.z - etape.z) ? a : p))).lieu;
+    const parPlace = new Map(places.map((p) => [p.id, p])), quartier = (etape: string | { x: number; z: number } | { place: string }) => {
+      if (typeof etape === 'string') return parAdresse.get(etape)!.lieu;
+      const { x, z } = 'place' in etape ? parPlace.get(etape.place)! : etape;
+      return adresses.filter((a) => a.lieu).reduce((p, a) => (Math.hypot(a.arrivee.x - x, a.arrivee.z - z) < Math.hypot(p.arrivee.x - x, p.arrivee.z - z) ? a : p)).lieu;
+    };
     const scenesDuLieu = (p: { services?: object[] }) => [p, ...(p.services ?? [])].map((q) => (q as { scene?: { id?: string } }).scene);
     const lieuDeLaScene = new Map(projet.worldMap.places.flatMap((p) => scenesDuLieu(p).map((q) => [q?.id, p.id] as const)));
     const enRue = projet.scenes.flatMap((s) => (s.entities as { id: string; kind: string }[]).filter((e) => e.kind === 'personnage' && habitants.some((h) => h.id === e.id)).map((e) => [e.id, lieuDeLaScene.get(s.id)] as const));

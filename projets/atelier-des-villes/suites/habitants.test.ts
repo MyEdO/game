@@ -5,11 +5,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { monterAtelierHabitants } from '../../../hotes/pions/atelierHabitants';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 
-const poste = { poste: true, x: 8, z: 7, lacet: 10, solM: 4, adresse: 'pont', assise: { sur: 'siege', hautM: 0.6 } };
+const etal = { id: 'etal', adresse: 'pont', x: 8, z: 7, lacet: 10, solM: 4, assise: { sur: 'siege', hautM: 0.6 } }, foire = { ...etal, id: 'foire', z: 5 }, ronde = { id: 'ronde', x: 1, z: 2, lacet: 3 };
 const original = {
   id: 'margot', nom: 'Margot', metier: 'Tisserande', modele: 'adulte', repliques: ['Bonjour.'], pieces: ['robe'],
-  horaires: [{ debut: 360, fin: 600, tournee: ['pont', poste] }, { evenement: 'foire', tournee: [{ ...poste, z: 5 }] }, { evenement: 'ronde' }],
+  horaires: [{ debut: 360, fin: 600, tournee: ['pont', { place: 'etal' }] }, { evenement: 'foire', tournee: [{ place: 'foire' }] }, { evenement: 'ronde' }],
 };
+const hugo = { ...original, id: 'hugo', nom: 'Hugo', horaires: [{ debut: 0, fin: 60, tournee: [{ place: 'foire' }] }] };
 const champ = (sel: string) => document.querySelector<HTMLInputElement>(sel)!;
 const statut = () => document.querySelector('[role="status"]')!.textContent;
 const enregistrer = () => champ('[data-enregistrer-habitant]').click();
@@ -19,19 +20,20 @@ async function monter(conflit = false) {
     coiffures: ['moustache'], pieces: ['robe', 'chemise', 'tablier', 'tablier-de-cuir'],
   });
   const recu = vi.fn();
-  let habitant = original, empreinte = 17;
+  let habitant = original, empreinte = 17, places: { id: string }[] = [etal, foire, ronde];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (url === 'bourg/adresses.json') return Response.json([{ id: 'pont', arrivee: { x: 1, z: 3 } }]);
     if (url === 'bourg/releve/habitants/index.json') return Response.json({ modeles: [{
       id: 'adulte', fichier: 'adulte.glb', formesDeTete: ['nez_fort'], groupesDePieces: [{ pieces: ['robe', 'chemise'], obligatoire: true }],
     }] });
-    if (url === 'bourg/releve/evenements.json') return Response.json([{ id: 'foire', nom: 'La foire', adresse: 'pont', debut: 720, fin: 780 }, { id: 'ronde', nom: 'La ronde', adresse: 'pont', debut: 800, fin: 820, tournee: [{ x: 1, z: 2, lacet: 3, poste: true }] }]);
+    if (url === 'bourg/releve/evenements.json') return Response.json([{ id: 'foire', nom: 'La foire', adresse: 'pont', debut: 720, fin: 780 }, { id: 'ronde', nom: 'La ronde', adresse: 'pont', debut: 800, fin: 820, tournee: [{ place: 'ronde' }] }]);
     if (url !== 'villes/ville-test/habitants') throw new Error(url);
-    if (init?.method !== 'PUT') return Response.json({ habitants: [habitant], empreinte });
+    if (init?.method !== 'PUT') return Response.json({ habitants: [habitant, hugo], places, empreinte });
     const corps = JSON.parse(String(init.body));
     recu(corps);
     if (conflit) return Response.json({ raison: 'Modifié ailleurs' }, { status: 409 });
     habitant = corps.habitant;
+    places = places.map((p) => corps.places.find(({ id }: { id: string }) => id === p.id) ?? p);
     return Response.json({ empreinte: ++empreinte });
   }));
   document.body.innerHTML = '<details data-habitants hidden><summary>Habitants</summary></details>';
@@ -66,7 +68,7 @@ it('masque le volet sans lire les modèles ni les adresses si le relevé manque'
 });
 
 it('signale un relevé vide sans demander les modèles ni les adresses', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ habitants: [], empreinte: 17 })));
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ habitants: [], places: [], empreinte: 17 })));
   document.body.innerHTML = '<details data-habitants hidden><summary>Habitants</summary></details>';
   monterAtelierHabitants(document.body, 'ville-test', 'bourg', catalogueDuProcessus(), trace);
   const volet = document.querySelector('details')!;
@@ -86,18 +88,19 @@ it('relit la posture debout et retrouve la fiche d’origine en revenant à la p
   posture().value = 'attentive';
   enregistrer();
   await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
-  expect(recu).toHaveBeenLastCalledWith({ empreinte: 17, habitant: { ...original, posture: 'attentive' } });
+  expect(recu).toHaveBeenLastCalledWith({ empreinte: 17, habitant: { ...original, posture: 'attentive' }, places: [] });
   expect(posture().value).toBe('attentive');
   posture().value = 'detendue';
   enregistrer();
   await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
-  expect(recu).toHaveBeenLastCalledWith({ empreinte: 18, habitant: original });
+  expect(recu).toHaveBeenLastCalledWith({ empreinte: 18, habitant: original, places: [] });
   expect(posture().value).toBe('detendue');
 });
 
-it('relit la fiche écrite sous empreinte, garde les adresses et les propriétés de chaque poste', async () => {
+it('relit la fiche écrite sous empreinte, et déplace ses places à leur id, sans toucher leurs autres propriétés', async () => {
   const recu = await monter();
-  expect(document.body.textContent).toContain('6 h 00 – 10 h 00');
+  expect(document.body.textContent).toContain('Place · 6 h 00 – 10 h 00');
+  expect(document.body.textContent).toContain('Place · 12 h 00 – 13 h 00 · aussi à Hugo');
   expect(document.body.textContent).toContain('Nez fort');
   champ('[data-nom-habitant]').value = 'Marguerite';
   champ('[data-repliques]').value = 'Salut !\nÀ demain.';
@@ -107,15 +110,15 @@ it('relit la fiche écrite sous empreinte, garde les adresses et les propriété
   champ('[value="chemise"]').click();
   champ('[value="tablier-de-cuir"]').click();
   champ('[data-forme="nez_fort"]').value = '0.32';
-  champ('[data-poste="0-x"]').value = '4.3';
-  champ('[data-poste="1-lacet"]').value = '-15';
+  champ('[data-place="etal/x"]').value = '4.3';
+  champ('[data-place="foire/lacet"]').value = '-15';
   enregistrer();
   await vi.waitFor(() => expect(statut()).toContain('enregistrée et relue'));
   expect(recu).toHaveBeenCalledWith({ empreinte: 17, habitant: {
     ...original, nom: 'Marguerite', repliques: ['Salut !', 'À demain.'], appel: '« Du lin ! »', coiffure: { id: 'moustache' },
     pieces: ['chemise', 'tablier'], variantesPieces: { tablier: { id: 'tablier-de-cuir' } }, formesDeTete: { nez_fort: 0.32 },
-    horaires: [{ debut: 360, fin: 600, tournee: ['pont', { ...poste, x: 4.3 }] }, { evenement: 'foire', tournee: [{ ...poste, z: 5, lacet: -15 }] }, { evenement: 'ronde' }],
-  } });
+  }, places: [{ ...etal, x: 4.3 }, { ...foire, lacet: -15 }] });
+  expect(champ('[data-place="etal/x"]').value).toBe('4.3');
   expect(document.querySelector('select')!.textContent).toContain('Marguerite');
   expect(champ('[value="tablier-de-cuir"]').checked).toBe(true);
   expect(champ('[value="tablier"]').checked).toBe(false);

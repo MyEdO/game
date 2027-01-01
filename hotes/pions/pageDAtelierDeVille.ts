@@ -92,7 +92,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
       if (!cible) throw new Error('Tracez un bâtiment pour ouvrir l’aperçu 3D.');
       const ville = preparerVilleDuCommun({ ...donnees.ville, secteurs: courant.secteurs });
       const scene = await ouvrirLaScene(cadre, { scenario, ville: base, releve, vue: '' }, 'aucune', false, signal, true,
-        { ville, emprises, batiments: batimentsDe(courant), repere, cible, habitants: habitants ? await habitants(signal) : undefined });
+        { ville, emprises, batiments: batimentsDe(courant), repere, cible, population: habitants ? await habitants(signal) : undefined });
       signal.throwIfAborted();
       Object.assign(globalThis, { immersion: scene.immersion });
       attente.remove();

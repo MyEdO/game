@@ -148,7 +148,8 @@ describe('les escaliers des maisons', () => {
   it('laissent au plan d’un bâtiment l’escalier des maisons que ses baies d’étage joignent', () => {
     const volee = { type: 'volee' as const, id: 'montee', niveau: 0, trajet: [{ x: 6, z: 11 }, { x: 10, z: 11 }], largeurM: 1 };
     const baie = { type: 'baie' as const, id: 'joint', niveau: 1, x: 14, z: 7, largeurM: 1, hauteurM: 2 };
-    const montees = (...passages: Batiment['passages'] & {}) => batir(40, [maison('ouest', rectangle(4, 4, 14, 12)), maison('est', rectangle(14, 4, 24, 12))], [],
+    const porte: Ajout = { type: 'porteDeFacade', modele: 'cloutee', cote: 0, x: 0, z: 0.1, largeurM: 1.2, hauteurM: 2.2, couleur: '#8a7358', teinte: '#5a3f29' };
+    const montees = (...passages: Batiment['passages'] & {}) => batir(40, [maison('ouest', rectangle(4, 4, 14, 12), [porte]), maison('est', rectangle(14, 4, 24, 12), [porte])], [],
       [{ id: 'jumelles', emprises: ['ouest', 'est'], passages }]).plans[0].volees.filter((v) => v.bas === 0).map((v) => v.passage);
     expect(montees(volee)).toEqual(['jumelles|montee', 'jumelles|est-escalier-0']);
     expect(montees(volee, baie)).toEqual(['jumelles|montee']);
@@ -780,6 +781,42 @@ describe('portesDuBati', () => {
     const dehors = Object.fromEntries(portes.filter((p) => p.cote >= 0).map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
     expect(dehors).toEqual({ nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] });
   });
+
+  const PORTE: Ajout = { type: 'porteDeFacade', modele: 'cloutee', cote: 1, x: 0, z: 0.1, largeurM: 1.2, hauteurM: 2.2, couleur: '#8a7358', teinte: '#5a3f29' };
+  /** Une maison dont chaque mur recevrait une porte du genre `genre`. */
+  const ouverte = (id: string, points: number[][], genre: Maison['genre'], ajouts: Emprise['ajouts'] = []): Emprise => {
+    const e = maison(id, points, ajouts), { couronne: _, ...b } = e.batisseur as Maison;
+    return { ...e, batisseur: { ...b, genre }, devantsLibres: { baie: [0, 1, 2, 3], etroite: [] } };
+  };
+  const coteDesPortes = (...essai: Parameters<typeof batir>) => batir(...essai).portes.filter((p) => p.baseM === undefined).map((p) => [p.emprise, p.cote]);
+  const GENRES = ['marchand', 'artisan', 'villas', 'bastion', 'dawi', 'quais', 'taudis'] as const;
+
+  it.each(GENRES)('%s : aux quatre côtés libres, la maison n’a qu’une porte, sur son plus long mur', (genre) => {
+    expect(coteDesPortes(40, [ouverte('logis', rectangle(10, 10, 24, 20), genre)])).toEqual([['logis', 0]]);
+  });
+
+  it.each(GENRES)('%s : une porte tracée sur la rue est la seule de la maison, et chaque porte tracée se garde', (genre) => {
+    const portes = (...ajouts: Ajout[]) => coteDesPortes(40, [ouverte('logis', rectangle(10, 10, 24, 20), genre, ajouts)]);
+    expect(portes(PORTE)).toEqual([['logis', 1]]);
+    expect(portes(PORTE, { ...PORTE, cote: 2 })).toEqual([['logis', 1], ['logis', 2]]);
+  });
+
+  it('un portail tracé vaut une porte', () => {
+    const portail: Ajout = { type: 'portail', cote: 3, x: 0, largeurM: 2.6, hauteurM: 2.7, teinte: '#6a4930' };
+    expect(coteDesPortes(40, [ouverte('logis', rectangle(10, 10, 24, 20), 'marchand', [portail])])).toEqual([['logis', 3]]);
+  });
+
+  it('un bâtiment de trois maisons n’a qu’une porte, et chacune la sienne quand rien ne les réunit', () => {
+    const corps = [['ouest', 4, 14], ['milieu', 14, 30], ['est', 30, 40]].map(([id, x0, x1]) => ouverte(id as string, rectangle(x0 as number, 10, x1 as number, 20), 'marchand'));
+    expect(coteDesPortes(50, corps).map(([id]) => id)).toEqual(['ouest', 'milieu', 'est']);
+    expect(coteDesPortes(50, corps, [], [{ id: 'etat-major', emprises: ['ouest', 'milieu', 'est'] }])).toEqual([['milieu', 0]]);
+  });
+
+  it('une porte tracée sur une cour close laisse à la maison sa porte sur la rue', () => {
+    const cour = [maison('sud', rectangle(2, 36, 42, 42)), maison('ouest', rectangle(2, 8, 8, 36)), maison('est', rectangle(36, 8, 42, 36))];
+    const nord = ouverte('nord', rectangle(2, 2, 42, 8), 'marchand', [{ ...PORTE, cote: 2 }]);
+    expect(coteDesPortes(46, [nord, ...cour]).filter(([id]) => id === 'nord')).toEqual([['nord', 0], ['nord', 2]]);
+  });
 });
 
 const refus = (...ajouts: NonNullable<Emprise['ajouts']>) => refusDe(maison('logis', rectangle(4, 4, 14, 12), ajouts));
@@ -1227,6 +1264,12 @@ describe('les morceaux du bâti', () => {
     etendue(horizon).forEach((v, i) => expect(Math.abs(v - etendue(ebauche)[i])).toBeLessThan(0.5));
     const { ebauche: seule } = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
+  });
+
+  it.each(['bastion', 'dawi'] as const)('%s : ne peignent de loin que la porte qui s’ouvre', (genre) => {
+    const e = maison('logis', rectangle(10, 10, 20, 18), []), scene = sceneDe(40, [{ ...e, batisseur: { ...e.batisseur as Maison, genre }, devantsLibres: { baie: [0, 1, 2, 3], etroite: [] } }]), decors = decorsDuBati(scene, cat), { portes } = atelierDuMorceau([scene, decors]);
+    const peintes = (celles: typeof portes) => ebaucheDuMorceau([scene, decors], celles).ebauche.filter((l) => l.mat === 'door').reduce((n, l) => n + l.indices.length / 6, 0);
+    expect([peintes(portes), peintes([])]).toEqual([1, 0]);
   });
 
   it('ne montrent de loin que la face du dehors d’un bois plaqué au mur, et toutes celles d’une saillie', () => {

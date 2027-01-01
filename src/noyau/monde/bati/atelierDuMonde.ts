@@ -146,7 +146,7 @@ function batirLeDehors(scene: Scene) {
 }
 
 /** La silhouette d'un morceau, vue de loin : ses murs, ses toits et ses vitres, ni devanture ni dedans, au
- *  niveau que leur donnent les `portes` de la scène ; et ce qui s'en voit encore de l'horizon. */
+ *  niveau que leur donnent les `portes` de la scène, seules peintes ; et ce qui s'en voit encore de l'horizon. */
 export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, portes: readonly PorteDuBati[]): { ebauche: LotDeBati[]; horizon: LotDeBati[] } {
   const { atelier, toiture } = batirLesMaisons(scene, false), dehors = batirLeDehors(scene), vis = escaliersDuBati(scene, portes, dehors);
   const { travees, ...ronde } = tracerRondes(scene, vis, enFace), sienne = (id: string) => !voisines?.has(id);
@@ -157,7 +157,8 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
   const souches = toiture.souches.flatMap((s) => s.dessiner().pieces);
   salir(souches, scene);
-  const pieces = ruiner([...atelier.pieces, ...souches, ...dehors.pieces], ruinesDe(scene), scene)
+  const ouverts = new Set(portes.map((p) => `${p.emprise}:${p.cote}`)), murs = atelier.pieces.filter((p) => p.faces[0]?.mat !== 'door' || ouverts.has(`${p.emprise}:${p.cote}`));
+  const pieces = ruiner([...murs, ...souches, ...dehors.pieces], ruinesDe(scene), scene)
     .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   const lotsDe = (siennes: readonly PieceDeBati[]) => dessiner(siennes, (p) => p, scene, portes, () => 'loin');
   return { ebauche: lotsDe(pieces), horizon: lotsDe(pieces.map((p) => ({ ...p, faces: facesALHorizon(p) }))) };

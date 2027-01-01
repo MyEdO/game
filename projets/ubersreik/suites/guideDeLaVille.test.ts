@@ -9,11 +9,13 @@ import { journeeDe, lireLesEvenements, lireLesMoments } from '../../../hotes/imm
 import type { AdresseDeVille, ImmersionMontee, Panorama, Presence } from '../../../hotes/immersion/immersion';
 import { bilanDuCarnet, choisieAuGuide, CLES, pointsDuPlan, rubriquesDuGuide, type VilleDuGuide } from '../../../hotes/pions/ficheDeVille';
 import { monterLeGuide } from '../../../hotes/pions/guideDeVille';
+import { lireLesPlacesDeVille, type PlaceDeVille } from '../../../src/noyau';
 import { dessinDeVille } from '../../../src/hote/dessinDeVille';
 import type { Scene } from '../../../src/noyau';
 import adressesDUbersreik from '../adresses.json';
 import evenementsDUbersreik from '../releve/evenements.json';
 import habitantsDUbersreik from '../releve/habitants.json';
+import placesDUbersreik from '../releve/places.json';
 import panoramasDUbersreik from '../panoramas.json';
 
 const ouvertes = new Map<string, Scene>();
@@ -23,8 +25,8 @@ function ville(id: string): Scene {
   ouvertes.set(id, scene);
   return scene;
 }
-const presences = (fiches: readonly unknown[], adresses: readonly AdresseDeVille[], evenements: Parameters<typeof lireLesEvenements>[0] = []): Presence[] => (fiches as Presence['fiche'][]).map((fiche) => {
-  const lieux = new Map(adresses.map((a) => [a.id, a])), horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, lieux, lireLesEvenements(evenements, lieux)));
+const presences = (fiches: readonly unknown[], adresses: readonly AdresseDeVille[], brutes: readonly PlaceDeVille[] = [], evenements: Parameters<typeof lireLesEvenements>[0] = []): Presence[] => (fiches as Presence['fiche'][]).map((fiche) => {
+  const lieux = new Map(adresses.map((a) => [a.id, a])), places = lireLesPlacesDeVille(brutes, lieux), horaires = journeeDe(fiche.id, lireLesMoments(fiche.id, fiche.horaires, lieux, places, lireLesEvenements(evenements, lieux, places)));
   const { x, z } = horaires[0].tournee[0];
   return { fiche, horaires, ici: { x, z } };
 });
@@ -40,7 +42,7 @@ const VILLES: Record<string, Ville> = {
   },
   Ubersreik: {
     scene: 'ubersreik', adresse: 'cite-de-karak-azgaraz', habitant: 'lotte', panoramas: panoramasDUbersreik as unknown as Panorama[],
-    adresses: adressesDUbersreik as unknown as AdresseDeVille[], habitants: presences(habitantsDUbersreik, adressesDUbersreik as unknown as AdresseDeVille[], evenementsDUbersreik),
+    adresses: adressesDUbersreik as unknown as AdresseDeVille[], habitants: presences(habitantsDUbersreik, adressesDUbersreik as unknown as AdresseDeVille[], placesDUbersreik as PlaceDeVille[], evenementsDUbersreik),
   },
 };
 VILLES.Ubersreik.adresse = VILLES.Ubersreik.adresses.find((a) => a.numero !== undefined)!.id;
