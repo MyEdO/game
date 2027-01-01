@@ -21,11 +21,12 @@ import {
   retirerLEtat,
   raisonVerrouDe,
   aUnVerrouLevePar,
+  difficultesDesVerrous,
 } from './conditions';
 import type { OpsCtx } from './ops/contexte';
 import { opsDuPorteur, difficulteDeLaFracture, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
-import { isAstoundingFailure, isDoubleRoll } from './tests';
+import { DIFFICULTY_LADDER, isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
 import { isStructure } from './structures';
@@ -294,7 +295,20 @@ export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
 /** L'acte de soin `act` lèverait-il quelque chose chez `c` : une séquelle qui attend l'Aide Médicale, un effet qui dure
  *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille ? LDB 18 l.306-309 ; AA 55 l.19 */
 export function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
-  return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
+  return attendLAideMedicale(c) || aUnVerrouLevePar(c, act);
+}
+
+/** Une séquelle ou un effet de `c` attend-il l'Aide Médicale (`receiveMedicalAid`) ? LDB 18 l.306 */
+const attendLAideMedicale = (c: Combatant): boolean =>
+  (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue);
+
+/** La Difficulté de l'Aide Médicale à `patient` : la plus dure de ce qu'elle soigne, celle de sa règle valant pour ce qui n'en dicte
+ *  aucune. LDB 18 l.306-309 ; VDM 10 l.225 */
+function difficulteDeLAideMedicale(patient: Combatant | undefined, cat: Catalogue): Difficulty {
+  const { difficulty: parDefaut } = testDeRegle('guerison-des-blessures', 'aide-medicale', cat);
+  const dictees = patient ? difficultesDesVerrous(patient, 'medicalAid').map((d) => d ?? parDefaut) : [];
+  const dues = !dictees.length || (patient && attendLAideMedicale(patient)) ? [parDefaut, ...dictees] : dictees;
+  return dues.reduce((a, b) => (DIFFICULTY_LADDER.indexOf(b) > DIFFICULTY_LADDER.indexOf(a) ? b : a));
 }
 
 /** Un Bandage seul agirait-il sur `c` : sur sa plaie ouverte, ou comme Aide Médicale ? En régime CRB, l'État qui se panse a
@@ -351,13 +365,13 @@ export function availableHealModes(target: Combatant, cat: Catalogue = catalogue
 }
 
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
- *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale, l'infection d'une plaie, la Chirurgie et la
+ *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : `difficulteDeLAideMedicale`. L'infection d'une plaie, la Chirurgie et la
  *  rééducation : celle de leur règle (`testDeRegle`).
  *  L'acte d'un État : la Difficulté que sa source lui a
  *  posée (`difficulteDeLEtat`), sinon celle de `retireParSoins`. LDB 16 l.70 ; CRB 042 l.105 */
 export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
   if (mode === 'infection') return testDeRegle('guerison-des-blessures', 'traiter-l-infection', cat).difficulty; // CRB 038 l.31
-  if (mode === 'aideMedicale') return testDeRegle('guerison-des-blessures', 'aide-medicale', cat).difficulty;
+  if (mode === 'aideMedicale') return difficulteDeLAideMedicale(patient, cat);
   if (mode === 'chirurgie' || mode === 'reeducation') return testDeRegle('blessures-critiques', mode, cat).difficulty; // LDB 10 l.182 ; LDB 18 l.120, l.179 ; CRB 038 l.88, l.142, l.192
   const traitement = mode === 'maladie' && patient ? maladieATraiter(patient, cat) : undefined;
   if (traitement) return garanti(entreeDe('maladies', traitement.id, cat)?.traitement, traitement.id, 'Difficulté du traitement');

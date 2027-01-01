@@ -92,7 +92,7 @@ import { combatConditionCtx, optionsAdmises } from './flowEval';
 import { caseDuCorps, faitsDuLieu } from '../faitsDuLieu';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import { invocationsEnScene } from '../summonFlow';
+import { corpsDuSort, invocationsEnScene } from '../summonFlow';
 import { documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import {
   auDomaineDuLancement,
@@ -1144,7 +1144,7 @@ export function surincantationDuMoteur(
   return {
     ...(formeChoisie ? { formeChoisie } : {}),
     ...aiOvercastPlan(s.scene, caster, { ...pc, formeChoisie }, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, cat, lieu,
-      (sort, c) => enfreint(caster, faitsDuSort(caster, [c], sort, cat, 'aChoisir'), s.gameTime, cat)),
+      (sort, c) => enfreint(caster, faitsDuSort(caster, [c], sort, cat, 'aChoisir'), s.gameTime, cat), corpsDuSort(() => s, caster, spell)),
   };
 }
 
@@ -1154,7 +1154,7 @@ export function surincantationDuMoteur(
  *  valeur (`spellActionValue`, `valeurNetteDeZone`, prix déduit), celle qui gagne le plus par DR, jamais une dont le prix, au
  *  pire de ses dés, met le lanceur à 0 Blessure. L'échelle à prix ne se paie que d'un gain qui passe ce prix. Cibles
  *  retenues : de valeur positive, hors les adversaires d'un Sort tourné vers autrui (`viseAutrui`) et celles que la Prière ferait pécher (`priereFeraitPecher`) et celles que le dieu du
- *  lanceur protège (`interdite`), au plus proche ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
+ *  lanceur protège (`interdite`), au plus proche ; les invoqués qui se relèvent d'un corps, dans la limite de ceux qu'il trouve (`corps`) ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
  *  à la Durée ; une option exclusive ne se prend que si rien d'autre n'est dépensé. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch de l'incantation ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 10 l.198 ; CRB 070 l.75-79 ; #885 */
 export function aiOvercastPlan(
@@ -1168,11 +1168,12 @@ export function aiOvercastPlan(
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   lieu?: ReturnType<typeof faitsDuLieu>,
   interdite: (sort: SortJoue, c: Combatant) => boolean = () => false,
+  corps: ReturnType<typeof corpsDuSort> = {},
 ): Pick<IncantationEnCours, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
   const coutDuPas = coutDuPasDeSurincantation(caster, spell, cat);
   if (!castAfterCrit(res, critChoice)) return {};
   const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13
-  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu };
+  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu, ...corps };
   const cible = pool.find((c) => c.id === pc.targetId);
   // Un Sort bénéfique donné à un adversaire de son lanceur sert le camp de cette cible.
   const sens = cible && !spellIsOffensive(spell, cat) && effectivelyHostile(caster, cible) ? -1 : 1;

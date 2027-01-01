@@ -788,7 +788,7 @@ export const codex = {
   'codex.op.suppressionDeTalents.duSort': 'voit suspendu le Talent qui a servi à lancer le Sort{duree}',
   'codex.op.regainDeFortune.intermedeOuTrahison': 'ne regagne pas plus de {n} Point(s) de Chance à la fois, jusqu’au prochain intermède ou jusqu’à l’attaque d’un allié',
   'codex.op.regainDeFortune.prochainRegain': 'ne regagne que {n} Point(s) de Chance à son prochain regain',
-  'codex.op.regainDeFortune.tout': 'regagne tous ses Points de Chance s’il attaque un allié avant le prochain intermède',
+  'codex.op.regainDeFortune.tout': 'jusqu’au prochain intermède, regagne tous ses Points de Chance s’il attaque un allié, et 1 Point de Destin quand un autre Personnage en perd un par sa faute',
   'codex.op.fortuneCorruptrice': 'gagne 1 Point de Corruption à chaque Point de Chance dépensé, jusqu’à la fin de la séance',
   'codex.op.fortuneCorruptrice.nombre': 'gagne {n} Point(s) de Chance, même au-delà de son maximum ; chacun donne 1 Point de Corruption quand il se dépense, et ceux qui restent sont perdus à la fin de la séance',
   'codex.op.oublierLeSort': 'oublie le Sort lancé',

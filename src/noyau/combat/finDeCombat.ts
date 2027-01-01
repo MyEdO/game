@@ -182,7 +182,7 @@ import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, effacerLesTelegraphes, accorderLOrdreDesAppareils } from './tour';
-import { delierLeHorsDeCombat, rebondir } from './coup';
+import { delierLeHorsDeCombat, destinDeLaTrahison, rebondir } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
@@ -379,6 +379,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       }
       const sortie: Applique = [];
       if (!survivreParLeDestin(c, suspens.cause, suspens.auteur, !apresLeReport(get()) && !!inBattleId(battle, c.id), sortie, catalogue)) constaterDeces(c, suspens.cause, suspens.auteur, sortie, catalogue);
+      else sortie.push(...destinDeLaTrahison(get, suspens.auteur, c));
       journaliser(get, set, sortie, c.dead ? 'mort' : 'information', { actorId: c.id });
       touche = true;
     }

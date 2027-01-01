@@ -1188,8 +1188,9 @@ export interface ActiveEffect {
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** Au plus `plafond` points de Chance regagnés à la fois (op `regainDeFortune`), lu par `varierLaReserve` et
-   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup), qui les rend tous à `rendTout`, ou
-   *  consommé au regain, selon `jusqua`. CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
+   *  `restoreFortune` ; levé par la trahison (`leverParLaTrahison`, noyau/combat/coup) ou consommé au regain, selon `jusqua`. Sans
+   *  plafond, une tentation : la première trahison rend tous les points (`rendTout`, alors effacé), et chaque Point de Destin que le
+   *  porteur fait perdre à un autre Personnage lui en vaut un (`destinDeLaTrahison`). CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79 */
   regainDeFortune?: { plafond?: number; jusqua: 'intermedeOuTrahison' | 'prochainRegain'; rendTout?: true };
   /** Chaque point de Chance que dépense le porteur lui donne 1 Point de Corruption (op `fortuneCorruptrice`), ceux de
    *  `grantedFortune` seuls quand l'effet en accorde ; lu par `corrompreParLaChance` (noyau/corruptionFlow), levé en fin de

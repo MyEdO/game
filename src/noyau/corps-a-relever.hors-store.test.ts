@@ -9,7 +9,9 @@ import type { Banc } from './banc.testkit';
 import type { SceneEntity } from './monde/scene';
 import { opValue } from './monde/aiSpellValue';
 import { corpsALever } from './summonFlow';
-import { cat, lancer, loin, lu, mage, ouvrir, pion, type Coeur } from './sortsJoues.testkit';
+import { surincantationDuMoteur } from './combat/incantation';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { cat, jet, lancer, loin, lu, mage, ouvrir, pion, type Coeur } from './sortsJoues.testkit';
 
 const SORT = 'reanimation';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -71,5 +73,13 @@ describe('l’IA compte les corps', () => {
     const vaut = (corps?: number) => opValue(op, qui, qui, { refEnemy: lu(b, 'loin'), horizon: 3, catalogue: cat(b), ...(corps === undefined ? {} : { corps }) });
     expect([vaut(0), vaut(2) * 2]).toEqual([0, vaut()]);
     expect(corpsALever(b.getState, qui, op, { spellId: SORT }).map((c) => c.id)).toEqual(['a']);
+  });
+  it('la Surincantation ne paie pas un appel de plus que les corps à relever', () => {
+    const prises = (morts: number) => {
+      const b = ouvrir('5e', [mage({ camp: 'ennemis', aiControlled: true }), ...Array.from({ length: morts }, (_, i) => mort(`m${i}`, 4 + (i % 3), { pos: { x: 4 + (i % 3), y: 4 + Math.floor(i / 3) } })), pion('cible', 'groupe', 20)]);
+      const pc = { casterId: 'mage', targetId: 'mage', spellId: SORT } as Parameters<typeof surincantationDuMoteur>[1];
+      return surincantationDuMoteur(b.getState(), pc, lu(b, 'mage'), entreeDe('spells', SORT, cat(b))!, { ...jet(4) }, undefined).optionsDeSurincantation?.length ?? 0;
+    };
+    expect([prises(1), prises(9) > 0]).toEqual([0, true]);
   });
 });

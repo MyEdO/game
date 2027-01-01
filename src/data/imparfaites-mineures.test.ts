@@ -4,6 +4,7 @@ import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { pionsRetirables, raisonVerrouDe, releaseConditionLocks, stacks } from '../engine/conditions';
 import { engage } from '../engine/engagement';
+import { healDifficulty } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hasTalent } from '../engine/magic';
 import type { Combatant } from '../engine/types';
@@ -53,13 +54,14 @@ function tirer(de: number, test = 99): void {
   draineEtapes(banc.getState, 50, (e) => (e.table && !e.table.result ? de : e.target != null ? test : undefined));
 }
 
-describe.each([['LDB 46', false, { cerumen: 18, distraction: 63 }], ['VDM 10', true, { cerumen: 18, distraction: 48 }]] as const)('Imparfaites Mineures jouées — %s', (_livre, vdm, des) => {
+describe.each([['LDB 46', false, { cerumen: 18, distraction: 63, soin: 'intermediaire' }], ['VDM 10', true, { cerumen: 18, distraction: 48, soin: 'accessible' }]] as const)('Imparfaites Mineures jouées — %s', (_livre, vdm, des) => {
   beforeEach(() => poser(vdm));
 
   it('Cérumen : l’Assourdi tient jusqu’à ce qu’on le soigne. LDB 46 l.41 ; VDM 10 l.225', () => {
     tirer(des.cerumen);
     expect(stacks(vif(lanceur), 'assourdi')).toBe(1);
     expect(raisonVerrouDe(vif(lanceur), 'assourdi')).toBeTruthy();
+    expect(healDifficulty('aideMedicale', banc.getState().catalogue, vif(lanceur))).toBe(des.soin);
     releaseConditionLocks(vif(lanceur), 'medicalAid');
     expect(stacks(vif(lanceur), 'assourdi')).toBe(0);
   });

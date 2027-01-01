@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { pionsRetirables, stacks } from '../engine/conditions';
+import { fateSaveOrDie } from '../engine/fortune';
 import { effectiveMovement } from '../engine/encumbrance';
 import { isEngagedWith } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
@@ -14,6 +15,7 @@ import { draineEtapes } from '../noyau/cascade.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { applyMiscast } from '../noyau/combat/contrecoupDuSort';
 import { leverParLaTrahison } from '../noyau/combat/coup';
+import { constaterLesMisesHorsDeCombat } from '../noyau/combat/finDeCombat';
 import { depenserLaChance } from '../noyau/corruptionFlow';
 import { terminerLaSeance } from '../noyau/paieDesAmbitions';
 import { purgeExpiredSummons } from '../noyau/summonFlow';
@@ -174,6 +176,29 @@ describe.each([['LDB 46', false, LDB], ['VDM 10', true, VDM]] as const)('Imparfa
     expect([attaquer(adversaire), attaquer(compagnon)]).toEqual([0, 3]);
     vif(lanceur).fortune = 1;
     expect(attaquer(compagnon)).toBe(1);
+  });
+
+  it('Cœur de traître : le Destin que perd un autre Personnage par sa faute lui en vaut un, sa Chance déjà rendue ou non. LDB 46 l.79 ; VDM 10 l.263', () => {
+    /** `auteur` tue `victime`, que son Destin sauve au choix `issue`. */
+    const destins = (victime: Combatant, auteur: Combatant): (number | undefined)[] => {
+      vif(victime).fate = 2;
+      fateSaveOrDie(vif(victime), { genre: 'effet' }, vif(auteur).id, true, [], banc.getState().catalogue);
+      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+      if (banc.getState().pendingFateSave) banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+      return [vif(victime).fate, vif(lanceur).fate];
+    };
+    vif(lanceur).fate = 3;
+    vif(lanceur).fortune = 0;
+    expect(destins(compagnon, lanceur), 'sans la tentation').toEqual([1, 3]);
+    vif(compagnon).outOfRencontre = undefined;
+    tirer(des.coeur);
+    leverParLaTrahison(banc.getState, banc.setState, vif(lanceur), vif(compagnon));
+    expect(destins(compagnon, adversaire), 'par un autre').toEqual([1, 3]);
+    vif(compagnon).outOfRencontre = undefined;
+    expect(destins(compagnon, lanceur)).toEqual([1, 4]);
+    vif(compagnon).outOfRencontre = undefined;
+    vif(compagnon).aiControlled = true; // son Destin se dépense sans fenêtre
+    expect(destins(compagnon, lanceur), 'chaque Point').toEqual([1, 5]);
   });
 
   it('Puanteur infernale : Perturbant, pour des heures. LDB 46 l.81 ; VDM 10 l.265', () => {
