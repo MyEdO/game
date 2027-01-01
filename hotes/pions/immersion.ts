@@ -6,6 +6,7 @@
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
+import { estObjet } from '../../src/lib/objet.mjs';
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import type { TerrainEnVue } from '../../src/hote/projection';
@@ -91,6 +92,7 @@ export interface Visite {
   scenario: string;
   profil?: string;
   coeur?: (typeof COEURS_DE_REGLES)[number];
+  regles?: Record<string, unknown>;
   comparer?: string;
   instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
@@ -160,7 +162,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
   const bestiaire = !donnees && id === BESTIAIRE;
   const partie = donnees ? donnees.ouvrir(visite.groupe?.carnet().portes) : bestiaire && visite.profil !== undefined
-    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur) : scenarios!.partieDuScenario(id);
+    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur, visite.regles) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -251,9 +253,26 @@ export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, rep
   }, { signal });
 }
 
+function reglesDeLaPlanche(parametres: URLSearchParams, profil?: string) {
+  const valeurs = parametres.getAll('regles');
+  if (!valeurs.length) return undefined;
+  if (!profil) throw new Error('Le paramètre regles demande un profil du bestiaire.');
+  if (valeurs.length !== 1) throw new Error('Le paramètre regles doit apparaître une seule fois.');
+  let regles: unknown;
+  try {
+    regles = JSON.parse(valeurs[0]);
+  } catch (cause) {
+    throw new Error('JSON invalide dans le paramètre regles.', { cause });
+  }
+  if (!estObjet(regles)) throw new Error('Le paramètre regles doit être un objet JSON.');
+  return regles;
+}
+
 /** Monte dans `racine` la planche demandée par `parametres`. */
 export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
   const id = parametres.get('scenario');
+  const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
+  const regles = reglesDeLaPlanche(parametres, profil);
   const vie = new AbortController();
   const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
   const idsDeVille = Object.keys(villes);
@@ -268,14 +287,13 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   const base = ville?.base, releve = ville?.releve;
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
-  const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
   const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
   const edition = profil !== undefined ? parametres.get('coeur') : null;
   const coeur = COEURS_DE_REGLES.find((c) => c === edition);
   if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, coeur, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, comparer, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';

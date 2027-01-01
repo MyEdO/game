@@ -34,7 +34,7 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
     try {
       expect(combattantEnVue(etat, chien)).toBe(false);
       const vue = await projection(id, autre);
-      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre, undefined);
+      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre, undefined, undefined);
       expect(vue.battle).toBe(etat.battle);
       expect(combattantEnVue(vue, chien)).toBe(true);
       expect(etat.party.map(c => c.id)).toEqual(groupe);
@@ -75,6 +75,56 @@ it('compose le même profil sous le cœur de l’URL, en 4e par défaut', async 
     await expect(ouvrir('&coeur=inconnu')).rejects.toThrow('Cœur de règles inconnu');
   } finally {
     monter.mockRestore();
+  }
+});
+
+it('projette les deux profils sous les règles de la planche, sans les garder entre deux ouvertures', async () => {
+  page.servir({ 'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]' });
+  const arret = new Error('Projection reçue');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = async (profil: string, regles: Record<string, unknown>, options: Record<string, string> = {}) => {
+    const url = new URLSearchParams({ scenario: 'bestiaire', profil, regles: JSON.stringify(regles), ...options });
+    monter.mockClear();
+    await expect(monterLaPlanche(document.createElement('div'), url)).rejects.toBe(arret);
+    return monter.mock.calls[0][1];
+  };
+  try {
+    for (const [active, taille] of [[true, 'grande'], [false, 'moyenne']] as const) {
+      const vue = await ouvrir('jaguars', { 'profils-de-lustria': active }, { comparer: 'culchans' });
+      for (const id of ['jaguars', 'culchans']) {
+        expect(vue.battle!.combatants.find(c => c.creatureId === id)?.size, id).toBe(taille);
+      }
+    }
+    for (const coeur of ['4e', '5e']) {
+      const vue = await ouvrir('fantome', { 'profils-empire-en-ruine': true }, { coeur });
+      const fantome = vue.battle!.combatants.find(c => c.creatureId === 'fantome')!;
+      expect(!!fantome.swarm, coeur).toBe(coeur === '4e');
+    }
+    for (const [exception, livre] of [[false, 'rat-cornu-compagnon'], [true, 'sea-wardens-of-cothique']] as const) {
+      const vue = await ouvrir('grand-aigle', { 'profils-du-rat-cornu': 'lrcc', 'betes-d-ulthuan-swc': exception });
+      expect(entreeDe('creatures', 'grand-aigle', vue.catalogue)!.source?.book).toBe(livre);
+      expect(vue.battle!.combatants.find(c => c.creatureId === 'grand-aigle')?.size).toBe('grande');
+    }
+  } finally {
+    monter.mockRestore();
+  }
+});
+
+it('refuse les paramètres de règles ambigus, mal formés ou étrangers au profil du bestiaire', async () => {
+  page.servir({ 'vues/villes.json': '{}', 'vues/bestiaire.json': '[]' });
+  const ouvrir = (regles: string, cible = 'scenario=bestiaire&profil=jaguars') => {
+    const url = new URLSearchParams(cible);
+    url.append('regles', regles);
+    return monterLaPlanche(document.createElement('div'), url);
+  };
+  for (const cible of ['scenario=bestiaire', 'scenario=rue-ornee&profil=jaguars', '']) {
+    await expect(ouvrir('{}', cible)).rejects.toThrow('profil du bestiaire');
+  }
+  await expect(ouvrir('{}', 'scenario=bestiaire&profil=jaguars&regles={}')).rejects.toThrow('une seule fois');
+  await expect(ouvrir('{')).rejects.toThrow('JSON invalide');
+  for (const valeur of ['null', '[]', 'true']) await expect(ouvrir(valeur)).rejects.toThrow('objet JSON');
+  for (const saisie of ['{"absente":true}', '{"profils-de-lustria":"true"}', '{"profils-du-rat-cornu":"inconnu"}']) {
+    await expect(ouvrir(saisie)).rejects.toThrow('règles refusées');
   }
 });
 
