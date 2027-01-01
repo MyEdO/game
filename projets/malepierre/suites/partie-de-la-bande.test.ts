@@ -481,10 +481,10 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     beforeAll(() => { monde = auCombat('prospection'); parties.pop(); }, 60_000);
     afterAll(() => monde.o.partie.fermer());
 
-    /** La bataille où survient `evenement` à son deuxième Round, ouverte. */
+    /** La bataille où survient `evenement` à l’ouverture de son premier Round, ouverte. */
     const ouverte = (evenement: (typeof EVENEMENTS.liste)[number]) => {
       const { o, jeu } = monde;
-      return tenue(ouvrirLaRencontre(o, { ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [2, 2] as const, liste: [evenement] } } }));
+      return tenue(ouvrirLaRencontre(o, { ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [1, 1] as const, liste: [evenement] } } }));
     };
 
     it.each(EVENEMENTS.liste.map((e) => [e.id, e] as const))('« %s » survient à son Round, sans rien bloquer', (_, evenement) => {
@@ -492,9 +492,9 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       for (const _pas of combatParReprise(derivee, [derivee.lancement], {})) {
         const b = etat(derivee).battle;
         if (b?.evenement) rounds.push(b.evenement.round);
-        if (!b || b.round > 2) break;
+        if (!b || b.round > 1) break;
       }
-      expect([...new Set(rounds)]).toEqual([2]);
+      expect([...new Set(rounds)]).toEqual([1]);
       expect(etat(derivee).battle?.evenement).toMatchObject(evenement.annonce);
     }, 60_000);
 

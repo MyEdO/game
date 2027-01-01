@@ -77,13 +77,16 @@ const semaineDe = <L extends Livre>(p: ProjetDeCampagne<L>): number => joursParS
 /** Le début de la campagne : ses déclencheurs, puis celui de chaque semaine, à venir. */
 function ouvertureDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): OuvertureDuJeu {
   const { jour, joue, chaqueSemaine, recrues } = p.reglages.ouverture;
-  const flowDe = ({ scene, declencheur }: { scene: string; declencheur: string }) =>
-    garanti(paquetDuJeu(p.campagne).scenes.find((s) => s.id === scene)?.triggers.find((d) => d.id === declencheur), declencheur, `déclencheur de ${scene}`).flow;
-  const flow = (): FlowDeScene => ({ kind: 'sequence', etapes: [
-    ...joue.map(flowDe),
-    ...(chaqueSemaine ? [flowFromEffects(Array.from({ length: chaqueSemaine.pendant.semaines }, (_, i) => (
-      { type: 'delayedEffect' as const, afterDays: ((i + 1) * semaineDe(p)) / MINUTES_PER_DAY, flow: flowDe(chaqueSemaine) })))] : []),
-  ] });
+  const flow = (): FlowDeScene => {
+    const { scenes } = paquetDuJeu(p.campagne);
+    const flowDe = ({ scene, declencheur }: { scene: string; declencheur: string }) =>
+      garanti(scenes.find((s) => s.id === scene)?.triggers.find((d) => d.id === declencheur), declencheur, `déclencheur de ${scene}`).flow;
+    return { kind: 'sequence', etapes: [
+      ...joue.map(flowDe),
+      ...(chaqueSemaine ? [flowFromEffects(Array.from({ length: chaqueSemaine.pendant.semaines }, (_, i) => (
+        { type: 'delayedEffect' as const, afterDays: ((i + 1) * semaineDe(p)) / MINUTES_PER_DAY, flow: structuredClone(flowDe(chaqueSemaine)) })))] : []),
+    ] };
+  };
   return { date: campaignStart() + jour * MINUTES_PER_DAY, flow, recrues: recrues && { etablissement: recrues.etablissement.id, offre: recrues.offre } };
 }
 

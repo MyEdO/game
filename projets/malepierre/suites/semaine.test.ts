@@ -9,11 +9,12 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
-import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Apercu } from '../../../src/hote/elements';
 import type { Bande } from '../livre';
+import { IA_EN_LIGNE } from './bandes.testkit';
 import { RESUMEE } from './resumee.testkit';
 
 const { jeu: JEU, partie } = RESUMEE;
@@ -35,6 +36,7 @@ function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
   const cout = ceQueLaSemaineCoute(neuve);
   presser('Escape');
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
+  neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
   changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
@@ -105,6 +107,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
 
   it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan', () => {
     const p = enBande('clan-eshin', 3, 'coureur-nocturne', undefined, 3);
+    neGarderQue(vi.mocked(partie.ouvrir).mock.results.slice(-1)[0].value.partie, { factions: ['clan-eshin'], ...IA_EN_LIGNE });
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');

@@ -15,6 +15,7 @@ import { estDetention } from '../../../src/noyau/compagnies';
 import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
 import type { Jeu } from '../../../src/noyau/etat';
 import type { LotDePrisonniers } from '../../../src/noyau/etatDesCompagnies';
+import { mondeReduit } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { refusDeDecider, refusDeFinir, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
 import { lieuxAPortee, seParcourt } from '../../../src/noyau/camps';
@@ -31,7 +32,7 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { affaireEnAttente, ouvrirLaRencontre, rendreLaRencontreJouee } from '../../../src/hote/tour';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
-import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './bandes.testkit';
+import { attabler, compagnieDe, IA_EN_LIGNE, recharger, sauver, TROIS_FACTIONS, troisBandesFondees } from './bandes.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const [MARC, ANNA, CARL] = [0, 1, 2];
@@ -45,8 +46,12 @@ const etat = (o: PartieDeLHote) => o.partie.etat();
 const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => h.id);
 /** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
 const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
-let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND, () => undefined); }, 240_000);
+/** Les trois bandes fondées : au monde `entier`, avec toutes les bandes de l'ordinateur ; à celui de `fondees`, réduit (`mondeReduit`). */
+let entier: SaveGame, fondees: SaveGame;
+beforeAll(() => {
+  entier = troisBandesFondees(QUAND, () => undefined);
+  fondees = { ...entier, data: { ...entier.data, ...mondeReduit(entier.data as unknown as Jeu, { factions: TROIS_FACTIONS, ...IA_EN_LIGNE }) } };
+}, 240_000);
 
 const DUREE_DU_TOUR = joursParSemaine(composerLeJeu(COMPOSITION)) * MINUTES_PER_DAY;
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer` ;
@@ -169,10 +174,10 @@ describe('les captifs d’une table', () => {
   }, 240_000);
 
   it('Anna vend chez elle un combattant de l’ordinateur : au départ du tour il est perdu pour les siens, et l’argent est à elle (MyEdO/game#5215)', () => {
-    const s = fondees.data as unknown as Jeu;
+    const s = entier.data as unknown as Jeu;
     const [, anna, carl] = bandes(s);
     const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
-    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }]);
+    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }], undefined, entier);
     semaine(o, anna, (chez) => {
       const { sorts } = captifsEnVue(etat(chez))!.gardes!;
       expect([sorts.enrolement, sorts.justice, sorts.voies.map(({ voie, refus }) => [voie.id, refus])]).toEqual([null, null, [[VENTE, null]]]);
@@ -199,9 +204,9 @@ describe('les captifs d’une table', () => {
     const GARDIENNES = ['repurgateurs', 'mercenaires-de-marienburg', 'culte-des-possedes', 'morts-vivants', 'clan-eshin'] as const;
     /** Le monde où chaque bande de l'ordinateur tient depuis `semaines` semaines un combattant de Carl, ou de la bande qui la suit. */
     const mondeDesGardiennes = (semaines: number) => {
-      const s = fondees.data as unknown as Jeu;
+      const s = entier.data as unknown as Jeu;
       const ids = GARDIENNES.map((f) => s.compagnies.find((c) => c.faction === f)!.id);
-      return { ids, ...mondeAuCaptif(ids.map((gardien, k) => ({ compagnie: ids[(k + 1) % ids.length], gardien, semaines }))) };
+      return { ids, ...mondeAuCaptif(ids.map((gardien, k) => ({ compagnie: ids[(k + 1) % ids.length], gardien, semaines })), undefined, entier) };
     };
 
     it('elle le renvoie, le met à mort, le sacrifie, le relève en zombie ou le vend', () => {
