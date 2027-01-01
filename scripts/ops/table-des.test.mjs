@@ -54,7 +54,7 @@ const lotJoue = () => {
   const r = tsx(['--input-type=module', '-e', `
     const { tirer, rngDuTirage } = await import(${JSON.stringify(url('./table-des.mts'))});
     const { rollTest } = await import(${JSON.stringify(url('../../src/engine/tests.ts'))});
-    const { opposedTest } = await import(${JSON.stringify(url('../../src/engine/testOppose.ts'))});
+    const { opposedTest } = await import(${JSON.stringify(url('../../src/engine/testOppose.testkit.ts'))});
     const jouer = (argv) => {
       try { return { sortie: JSON.stringify(tirer(argv)) }; } catch (e) { return { erreur: e.message, classe: e.constructor.name }; }
     };

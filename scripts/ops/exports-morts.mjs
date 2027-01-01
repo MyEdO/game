@@ -50,15 +50,18 @@ export function mesurerExports(racine = REPO) {
 }
 
 /** Les exports que l'atelier d'un script reprend par leur adresse (`export { a, b } from '/src/x.ts'`), en `fichier : nom`. */
-function reprisParAdresse(fichiers) {
+function reprisParAdresse(graphe) {
   const repris = new Set()
-  for (const fichier of fichiers.filter((f) => /\.m[jt]s$/.test(f))) {
+  for (const [fichier] of graphe) {
+    if (!/\.m[jt]s$/.test(fichier)) continue
     for (const [, noms, cible] of readFileSync(fichier, 'utf8').matchAll(/export \{([^}]*)\} from '\/([^']+)'/g)) {
       for (const nom of noms.split(',')) repris.add(`${cible} : ${nom.trim().split(' as ')[0]}`)
     }
   }
   return repris
 }
+
+export const CONTRATS_DE_DERIVATION = [{ fonction: reprisParAdresse, lectures: 'corpus' }]
 
 /** Le passage de Knip sur la racine courante, `isProduction` sans les essais ni ce qu'eux seuls lisent. */
 async function passerKnip(isProduction) {
@@ -80,7 +83,7 @@ async function passerKnip(isProduction) {
 /** Ce que la production n'atteint pas : ses exports sans lecteur hors des essais et des adresses, et ses fichiers. */
 async function lireLaProduction() {
   const { options, results, session } = await passerKnip(true)
-  const repris = reprisParAdresse([...session.getGraph().keys()])
+  const repris = reprisParAdresse(session.getGraph())
   const lusParLesSeulsEssais = Object.entries(flatten(results.issues, options.cwd))
     .map(([fichier, noms]) => [fichier, noms.filter((nom) => !repris.has(`${fichier} : ${nom}`))])
     .filter(([, noms]) => noms.length > 0)
