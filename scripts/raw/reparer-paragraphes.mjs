@@ -9,6 +9,7 @@
 // Usage : node scripts/raw/reparer-paragraphes.mjs <clé du livre> [--sites <fichier.md:ligne>]… [--apply]
 // Deux lignes partent par coupure : après `--apply`, § 7 de `docs/ajouter-un-livre-source.md`. Idempotent.
 import { writeFileSync } from 'node:fs'
+import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 import { livreExtraitDe, pdfRequisDe } from './_lib.mjs'
 import { pagesEnLignes } from './anchor-fill.mjs'
 import { cheminDe, lireDossier } from './check-source-format.mjs'
@@ -70,7 +71,7 @@ function main() {
     const lignes = texte.split('\n')
     const r = reparer(texte, (avant, apres, ligne) => sites.has(`${nom}:${ligne}`) || seSuivent(avant, apres, pages))
     if (r.recolles.length && args.includes('--apply')) writeFileSync(`${dir}/${nom}`, r.texte)
-    const dire = (quoi, n) => console.log(`${quoi} ${nom}:${n} : …${lignes[n - 1].trimEnd().slice(-50)} ⏎ ${lignes[n + 1].replace(ANCRES_DE_TETE, '').slice(0, 50)}…`)
+    const dire = (quoi, n) => console.log(`${quoi} ${nom}:${n} : …${lignes[n - 1].trimEnd().slice(-50)} ⏎ ${coupeAuMot(lignes[n + 1].replace(ANCRES_DE_TETE, ''), 50)}`)
     for (const n of r.recolles) dire('RECOLLÉ', n)
     for (const n of r.refus) dire('À RELIRE', n)
     reste += r.refus.length
