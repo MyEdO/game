@@ -350,6 +350,56 @@
     ]
   },
   {
+    "id": "points-d-armure",
+    "type": "regles",
+    "label": "Points d’Armure",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "4-appliquer-les-degats",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "213af7301b440d1d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 159,
+      "note": "LDB 13 l.159"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "4-apply-damage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "73639b54a262dad3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 164,
+          "note": "CRB 036 l.46"
+        }
+      }
+    ]
+  },
+  {
     "id": "viser",
     "type": "regles",
     "label": "Viser",

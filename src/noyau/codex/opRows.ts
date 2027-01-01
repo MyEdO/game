@@ -11,6 +11,7 @@ import { avecSigne } from '../../lib/avecSigne';
 import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
 import { ARG_TEMPLATE } from '../../engine/indiceDeLInstance';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
@@ -41,6 +42,8 @@ type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
 
 const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 'text', text: humanizeOp(o, cat) });
 
+/** La fiche des Points d'Armure. LDB 13 l.159 ; CRB 036 l.46 */
+const PA = 'points-d-armure' satisfies IdsParEspace['regles.json'];
 
 /**
  * CONTEXTE DE RÉSOLUTION d'un rendu d'ops : ce que le jet a TRANCHÉ et que l'op seule ne dit pas.
@@ -85,9 +88,11 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: `${humanizeFormula(o.amount, cat)} ${plural(o.amount, t('codex.ligne.blessure'), t('codex.ligne.blessures'))}`, badge };
     }
-    // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
+      return {
+        t: 'ref', category: 'regles', id: PA, label: refLabel('regles', { id: PA }, undefined, cat),
+        show: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}`,
+      };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);
