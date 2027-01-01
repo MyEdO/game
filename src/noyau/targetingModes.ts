@@ -39,6 +39,7 @@ import {
   toucheParLIncantation,
 } from '../engine/magic';
 import { overcastSourceOf } from '../engine/overcast';
+import { distanceEnMots } from './codex/mots/conditions';
 import { porteeDeLaPiece } from '../engine/volley';
 import {
   inattaquable,
@@ -316,13 +317,23 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
- *  du bord porte ET la cible est à portée (`batteryBlock`, même mesure qu'au commit). */
+ *  du bord porte ET la cible est à portée (`batteryBlock`, même mesure qu'au commit) ; son titre dit le bord, la distance
+ *  et la bande de portée de chaque pièce. LDB 62 l.196-204 */
 function batteryAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   if (campOf(target) === campOf(active) || isOutOfAction(target, catalogueDu(get()))) return { kind: 'none' };
   const block = batteryBlock(get, active, target);
   if ('refus' in block) return { kind: 'invalid', reason: block.reason };
-  const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
-  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.bordee', { bord: t(`bord.${side}`) }), skill: t('fenetre.tirDeBatterie'), base: 0, mod: 0, dmg: null };
+  const s = get(), cat = catalogueDu(s);
+  const side = targetArc(capEnCombat(s, active.id) ?? 'N', directionDesCorps(s.scene, corpsDe(active)!, corpsDe(target)!, cat));
+  const crew = (s.battle?.combatants ?? []).filter((c) => active.crewIds?.includes(c.id));
+  const distance = distanceDeCombat(s.scene, active, target, cat, voileDuLieu(s, active));
+  const bandes = new Set(block.postes.flatMap((poste) => {
+    const portee = porteeDeLaPiece(active, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const bande = portee === null ? null : rangeBandName(distance, portee, sceneMetresPerTile(s.scene), active, target, cat);
+    return bande === null ? [] : [bande];
+  }));
+  const portee = [distanceEnMots(distance, echelleDe(s.scene)), ...bandes].join(', ');
+  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.bordee', { bord: t(`bord.${side}`), portee }), skill: t('fenetre.tirDeBatterie'), base: 0, mod: 0, dmg: null };
 }
 
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */

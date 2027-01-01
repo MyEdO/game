@@ -113,6 +113,7 @@ import {
   libelleDeLEvenement,
   riverForceLabel,
   type CielDeMer,
+  windAspect,
   type WindDirection,
   estLeMJ,
   ownsLocal,
@@ -127,6 +128,7 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/mer/naval-ports';
+import { windAspectSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
@@ -1201,9 +1203,9 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   }
 }
 
-/** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap` : le journal et l'écran du voyage. */
+/** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap`, à son allure (MDG 63 l.98-106) : le journal et l'écran du voyage. */
 export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }): string {
-  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap });
+  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap, aspect: libelleDeValeur(windAspectSchema, windAspect(cap, ventDe)) });
 }
 
 /** La phrase du vent du jour sur le fleuve, de force `force` (id de `windForces`) et de direction `direction` : le journal

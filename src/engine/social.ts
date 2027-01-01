@@ -6,14 +6,14 @@ import type * as reactionAuStatut from '../data/schemas/defs/personnages/reactio
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
-import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
 import { evalCondition } from './flowCore';
 import { groupMatch } from './groups';
-import { echelonAuDessusDe } from './combatFeatures/dispatch';
+import { auDessusDe } from './combatFeatures/dispatch';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { effectiveTalents } from './talentsPossedes';
@@ -187,15 +187,16 @@ export function statusMeets(actual: Status, need: Status): boolean {
 
 /** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
  *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
- *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`echelonAuDessusSauf`). ADE II 21 l.267 ;
- *  CRB 021 l.440 */
+ *  qu'il y gagne, ou qu'un de ses Talents l'y tient toujours devant ce public (`auDessusDesAutres`) ; un Standing au-dessus de
+ *  `sien` au moins quand ce Talent l'y tient par le Statut. ADE II 21 l.267 ; CRB 021 l.440 ; LDB 10 l.824 */
 export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): StatutCompare {
   const propre = statutAuTest(c, competence, cat, devant);
-  const auDessus = echelonAuDessusDe(c, devant, cat);
-  if (!auDessus && !c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const auMoins = (s: Status) => (auDessusDe(c, 'statut', devant, cat) ? statutAuMoins(s, { tier: sien.tier, standing: sien.standing + 1 }) : s);
+  const auDessus = auDessusDe(c, 'echelon', devant, cat);
+  if (!auDessus && !c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return auMoins(propre);
   const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
   const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
-  return { ...(statusMeets(propre, prete) ? propre : prete), ...(auDessus ? { auDessus } : {}) };
+  return { ...auMoins(statutAuMoins(propre, prete)), ...(auDessus ? { auDessus } : {}) };
 }
 
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.

@@ -181,7 +181,7 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
-export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
+export { dailyWaterLitres, windAspect, type WindDirection } from '../engine/navigationAuVent';
 export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
@@ -500,7 +500,7 @@ export {
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { zoneEnPose } from './targetingHolder';
-export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
+export { hoverTargeting, solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { ownsLocal, quiTientLaMain, withActingSeat } from './netOwnership';

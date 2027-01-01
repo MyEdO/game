@@ -16,7 +16,8 @@ import {
   type PartySelector,
   designeLArgument,
 } from '../../../engine/flowCore';
-import { type EcartDeStatut, abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../../../data/schemas/grammaire/valeurs/recolte';
 import {
   effetDesigne,
   factionEcrite,

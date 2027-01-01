@@ -632,7 +632,7 @@ export const jets = {
   'consigne.phase.poseDeLaZone': 'Pose de la zone',
   'consigne.phase.bordee': 'Bordée',
   'consigne.phase.teleportation': 'Téléportation',
-  'consigne.titre.bordee': 'Bordée {bord}',
+  'consigne.titre.bordee': 'Bordée {bord} : {portee}',
   'consigne.titre.servir': 'Servir : {piece}',
   'consigne.titre.renfort': 'Renfort : {piece}',
   'consigne.titre.poussee': 'Pousser ({cout})',

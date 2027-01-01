@@ -11,7 +11,7 @@ import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { formatMoney, type Money } from '../engine/money';
+import { canAfford, formatMoney, type Money } from '../engine/money';
 import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult, type VainqueurOppose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { DE_CENT } from '../engine/dice';
@@ -20,6 +20,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { compteurDeSequence, idDeLEtapeEnValidation, oppositionDeLEtape } from './cascade';
+import { bourseDeLaCotisation } from './bourseFlow';
 import { programmer } from './plateforme';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
@@ -49,6 +50,14 @@ export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogu
   const prevu = marchandeurPrevu(membres, cat);
   return membres.find((h) => h.id === prevu?.id);
 };
+
+/** L'Encombrement entier qu'un achat propose : le plus grand de `min` à `max` que la bourse du groupe paie au prix `prixAu`, qui peut
+ *  coûter plus en partie qu'entier ; `max`, que son devis refuse, si elle n'en paie aucun. PUR. MSRC 40 l.128 */
+export function encPayable(s: Jeu, min: number, max: number, prixAu: (enc: number) => Money): number {
+  const bourse = bourseDeLaCotisation(s);
+  for (let enc = Math.floor(max); enc >= min; enc--) if (canAfford(bourse, prixAu(enc))) return enc;
+  return Math.floor(max);
+}
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 40 l.124, l.144-156 ; MDG 81 l.29, l.76-92 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {

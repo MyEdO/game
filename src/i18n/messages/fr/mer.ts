@@ -71,7 +71,7 @@ export const mer = {
   'sv.detailNav': 'Un seul barreur soutenu par le groupe.',
   'sv.fastTitle': 'Voyage rapide — Rude épreuve',
   'sv.peril': 'Péripétie : {label}',
-  'sv.weatherOfDay': 'Météo du jour : {weather} — vent de {from} (cap {heading}).',
+  'sv.weatherOfDay': 'Météo du jour : {weather} — vent de {from} (cap {heading}, {aspect}).',
   'sv.orientation': 'Orientation (DR {dr}) : {repere}',
   'sv.orientationAuPhare': 'Orientation (DR {dr}, {signal} +{bonus}) : {repere}',
   'sv.dayTitle': 'Journée en mer',

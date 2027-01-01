@@ -9,11 +9,13 @@ import { rangeBandName, jetDePiece, toucheAuJetPose } from '../engine/combat';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
+import { emptyScene } from './monde/scene';
 import { applyShipPostes } from './monde/shipPostes';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
+import { motsDuCombattant } from '../hote/projection';
 import { findVehicleById } from '../data';
 import { vehicleCombatant } from '../engine/vehicle';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -66,6 +68,15 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(bordeeEnCours(banc.getState()), 'un tir à portée Longue doit ouvrir son Test d’équipage').toBeDefined();
     expect(banc.getState().refus).toBeNull();
+  });
+
+  it.each([[10, 'Courte portée'], [30, 'Moyenne']] as const)('la cible visée à %i cases dit le bord, la distance et la bande (%s) ; hors d’une bordée, rien', (cases, bande) => {
+    monter(enemyHull({ x: 5 + cases, y: 5 }));
+    banc.setState({ mode: 'battle', scene: { ...emptyScene('mer', 100, 20), metresPerTile: 2 } });
+    const { battle } = banc.getState();
+    const dit = (action: 'bordee' | null) => { banc.setState({ battle: { ...battle!, action } }); return motsDuCombattant(banc.getState(), 'target', true); };
+    expect(dit('bordee')).toContain(`Bordée tribord : ${cases} cases, ${bande}`);
+    expect(dit(null)).not.toContain('Bordée');
   });
 
   it('230 m (au-delà d’Extrême = 225 m) : refus DIT, aucun Test ouvert', () => {

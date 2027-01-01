@@ -1,7 +1,8 @@
 /** L'écart de Statut entre deux acteurs, et entre le testeur et l'interlocuteur d'un Test. LDB 08 l.9-11, l.57-83 */
 import { describe, expect, it } from 'vitest';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { conditionSchema, conditionSurLaVue, type EcartDeStatut } from '../data/schemas/grammaire/mecanique/conditions';
+import { conditionSchema, conditionSurLaVue } from '../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 import { flowTestDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { buildActorView } from './actorView';
 import { auStatut, testeur } from './auStatut.testkit';
