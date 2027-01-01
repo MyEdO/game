@@ -15,6 +15,8 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, nomDeNoeud }
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
+import { setTimeSchema } from './horloge';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -75,7 +77,7 @@ import { specPoseeEnJeu } from '../catalogue/marqueurs';
 import { fautesDesDesImposes } from '../catalogue/effectTables';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
-import { LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET } from '../grammaire/route';
+import { LIEUX_DU_PROJET, sujetDeCarteSchema } from '../grammaire/route';
 import {
   acteurDeSceneSchema,
   customStatblockSchema,
@@ -173,12 +175,6 @@ export const scheduleShape = {
 // ── Les variantes ───────────────────────────────────────────────────────────────────────────────
 
 export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
-
-/** Ce que décrit une carte trouvée : une région ou une route de la carte du projet. EDOC 053 l.37 ; MyEdO/game#6581 */
-const sujetDeCarteSchema = z.union([
-  nommerNoeud(nommerChamps(z.strictObject({ region: ref(REGIONS_DU_PROJET) }), { region: { label: 'région', texte: { regime: 'technique' } } }), { label: 'Une région' }),
-  nommerNoeud(nommerChamps(z.strictObject({ route: ref(ROUTES_DU_PROJET) }), { route: { label: 'route', texte: { regime: 'technique' } } }), { label: 'Une route' }),
-]);
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
  *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
@@ -300,31 +296,6 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   doorB: z.number(),
   flag: z.string().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
-
-/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
- *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les
- *  deux, jamais aucune des deux. Le XOR est porté ici : `minute` n'a de sens qu'avec `hour`. */
-export const setTimeSchema = nommerChamps(z
-  .strictObject({
-    type: z.literal('setTime'),
-    phase: idDe('phaseDuJour').optional(),
-    heure: z.number().optional(),
-    minute: z.number().optional(),
-  })
-  .superRefine((v, ctx) => {
-    const parPhase = v.phase !== undefined;
-    const parHeure = v.heure !== undefined;
-    if (parPhase === parHeure) {
-      ctx.addIssue({
-        code: 'custom',
-        message: "setTime : exactement l'un de `phase` ou `hour` (jamais les deux, jamais aucun)",
-        path: parPhase ? ['heure'] : ['phase'],
-      });
-    }
-    if (v.minute !== undefined && !parHeure) {
-      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
-    }
-  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -476,7 +447,13 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
   label: z.string(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  difficulty: difficultySchema.optional(),
+  echec: executeesDe().optional(),
+}), {
+  type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
+  target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
+  difficulty: { label: "Difficulté du Test", hint: "Absente : celle de la règle" }, echec: { label: "à qui échoue, en plus" },
+});
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
  *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */
@@ -544,7 +521,8 @@ export const fallSchema = nommerChamps(z.strictObject({
  *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
 export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
-/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
+/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
+ *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
  *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
@@ -557,11 +535,13 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   open: z.boolean().optional(),
   revealed: z.boolean().optional(),
   attempted: z.boolean().optional(),
+  verrouille: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed` ou `attempted`" });
+  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined && !v.verrouille) {
+    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed`, `attempted` ou `verrouille`" });
   }
-}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
+  if (v.open && v.verrouille) ctx.addIssue({ code: 'custom', path: ['verrouille'], message: 'setDoor : une porte qu’on verrouille (`verrouille`) ne s’ouvre pas (`open`)' });
+}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" }, verrouille: { label: "verrouillé" } });
 
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');
@@ -661,7 +641,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#7442 */
 export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.literal('franchirLaGarde'), activite: ref('activity') }), { type: { label: "type" }, activite: { label: "défense ou poursuite" } });
 
@@ -748,8 +728,10 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
   foes: listeSansCle(z.array(livingRefSchema)),
   encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
   rattrapes: executeesDe().optional(),
+  /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
+  recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
   policy: pursuitPolicySchema.optional(),
-}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, policy: { label: "décisions de poursuite" } });
+}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }).refine((e) => !e.recit || (!e.rattrapes && !e.encounter), { path: ['recit'], message: '« recit » tient lieu de rencontre et de « rattrapes ».' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, recit: { label: "ce qui se dit à l’issue" }, policy: { label: "décisions de poursuite" } });
 
 /** Ouvre les JEUX DE TAVERNE (`NADJ 54`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
  *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */
@@ -943,6 +925,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
 /** `Effect` — l'union des variantes. ANNOTÉE par le type manuscrit : la récursion mutuelle avec
@@ -1030,6 +1013,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
 );

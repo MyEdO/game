@@ -104,10 +104,9 @@ describe('le lieu et le carnet joués aux clics dans la page de gestion (#5205)'
     expect(haut(() => page.afficher(lieu())), 'le journal, redessiné').toBe(120);
   });
 
-  it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
+  it('au lieu, les gestes de la page restent à l’écran (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.', dessiner: () => {} }, auLieu: { sortie: { nom: 'Sortir', attrs: 'data-page' }, nouvelles: [] } });
-    expect(racine.querySelector('.gs-au-lieu')!.textContent).toContain('Tenir la côteEnvoyez vos colons.');
+    page.afficher({ ...lieu(), auLieu: { sortie: { nom: 'Sortir', attrs: 'data-page' }, nouvelles: [] } });
     expect(racine.querySelector('.gs-au-lieu [data-page]')).not.toBeNull();
   });
 

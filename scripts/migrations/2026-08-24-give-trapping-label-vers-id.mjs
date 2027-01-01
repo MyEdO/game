@@ -48,7 +48,7 @@ const norm = (s) =>
     .toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
 
 // ── Catalogue ────────────────────────────────────────────────────────────────────────────────────
-// `src/data/trappings.json` EST le catalogue que `src/data/index.ts` expose (`trappingsEffectifs`).
+// `src/data/trappings.json` EST le catalogue que `src/data/index.ts` expose.
 const catalogue = JSON.parse(fs.readFileSync(abs('src/data/trappings.json'), 'utf8'));
 const parLabel = new Map();
 for (const t of catalogue) {

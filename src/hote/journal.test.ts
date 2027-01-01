@@ -1,3 +1,4 @@
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { libelleDuCiel } from '../engine/ciel';
 import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
@@ -73,7 +74,8 @@ import type {
   SujetDuCamp,
 } from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
-import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDeLEntree, type RaisonDuRetrait } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty } from '../engine/types';
+import type { RaisonDeLEntree, RaisonDuRetrait } from '../engine/raisonsDePresence';
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
@@ -530,12 +532,12 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'rechargeEnActions', porteur, objet: arbalete, cumul: 2, cible: 2 }, 'Ada a rechargé Arbalète.', 'neutre'],
       [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 1, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (1/3 DR).", 'neutre'],
       [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 3, cible: 3 }, "Ada reste sous l'emprise de la Peur de Gobelin (3/3 DR).", 'neutre'],
-      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 0, cible: 3, echoue: true }, "Ada reste sous l'emprise de la Peur de Gobelin : le cumul repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'peur', porteur, objet: gobelin, cumul: 0, cible: 3, echoue: true }, "Ada reste sous l'emprise de la Peur de Gobelin : le cumul repart de 0.", 'echec'],
       [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 5, cible: 7 }, 'Ada opère Kurt — passe (total 5/7).', 'neutre'],
       [{ sorte: 'etendu', test: 'chirurgie', porteur, objet: kurt, cumul: 7, cible: 7 }, "Ada achève l'opération de Kurt (7/7).", 'neutre'],
       [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 4, cible: 6 }, 'Ada rééduque Kurt — passe (total 4/6).', 'neutre'],
       [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 6, cible: 6 }, 'Ada achève la rééducation de Kurt (6/6).', 'neutre'],
-      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 0, cible: 6, echoue: true }, 'Ada rate la passe sur Kurt : la rééducation est interrompue, le travail est à refaire.', 'echec'],
+      [{ sorte: 'etendu', test: 'reeducation', porteur, objet: kurt, cumul: 0, cible: 6, echoue: true }, 'Ada rate la passe sur Kurt : la rééducation est interrompue, elle repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 4, cible: 7 }, 'Focalisation : 4/7 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'focalisation', porteur, objet: dome, cumul: 7, cible: 7 }, 'Ada a focalisé assez de magie pour lancer Dôme.', 'neutre'],
       [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 2, cible: 3 }, 'Dissipation de Dôme : cumul 2/3 DR.', 'neutre'],
@@ -543,28 +545,28 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'dissipation', objet: dome, cumul: 0, cible: 3, echoue: true }, 'La Dissipation de Dôme échoue.', 'echec'],
       [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 3, cible: 5 }, 'Ada avance son ouvrage : 3/5 DR (Dague).', 'neutre'],
       [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 5, cible: 5 }, 'Ada avance son ouvrage : 5/5 DR (Dague).', 'neutre'],
-      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 0, cible: 5, echoue: true }, 'Ada rate son ouvrage (Dague) : le travail repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 0, cible: 5, echoue: true }, 'Ada rate son ouvrage (Dague) : le travail repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
       [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : l’effort de l’équipage progresse (3/6 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : l’effort de l’équipage progresse (6/6 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : l’effort de l’équipage échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : l’effort de l’équipage échoue, il repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 4, cible: 10 }, 'Remous : évasion 4/10 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 11, cible: 10 }, "Remous : le navire s'en arrache (11/10 DR).", 'neutre'],
-      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de 0.", 'echec'],
       [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 7, cible: 10 }, 'Rats : la purge avance (7/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 10, cible: 10 }, 'Rats : la vermine est exterminée (10/10 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 0, cible: 10, echoue: true }, 'Rats : la purge échoue, elle repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 0, cible: 10, echoue: true }, 'Rats : la purge échoue, elle repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 2, cible: 4 }, 'Cartes : 2/4 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 4, cible: 4 }, 'Cartes : achevée (4/4 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 0, cible: 4, echoue: true }, 'Cartes : manquée, le cumul repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 0, cible: 4, echoue: true }, 'Cartes : manquée, le cumul repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 4, cible: 10 }, 'Feu éteint : le charbon se retire du foyer (4/10 DR).', 'neutre'],
       [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 11, cible: 10 }, 'Feu éteint : le foyer est vidé (11/10 DR).', 'neutre'],
-      [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'foyer', objet: fixtureText('Feu éteint'), cumul: 0, cible: 10, echoue: true }, 'Feu éteint : le retrait du charbon échoue, il repart de 0.', 'echec'],
       [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 5, cible: 80 }, 'Réparation de « La Mouette » : 5/80 DR.', 'neutre'],
       [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 80, cible: 80 }, 'Réparation de « La Mouette » : l’ouvrage est achevé.', 'neutre'],
-      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 0, cible: 80, echoue: true }, 'Réparation de « La Mouette » : l’ouvrage échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'reparation', objet: mouette, cumul: 0, cible: 80, echoue: true }, 'Réparation de « La Mouette » : l’ouvrage échoue, il repart de 0.', 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });
@@ -1038,7 +1040,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     const cat = catalogueDeTest({
       ...livre,
       'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], test: { skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }, resolver: 'mecenat', source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }, reussite: { kind: 'effet', effet: { type: 'rendreLeMecenat', pct: 100 } }, echec: EMPTY_FLOW }, source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1519,7 +1521,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     const source = { book: 'livre-de-base', page: 1 };
     const cat = catalogueDeTest({
       'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, resolver: 'mecenat', source }],
+      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1556,9 +1558,9 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
     'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
       id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
-      test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, resolver: 'mecenat', source,
+      temps: { activites: 1 }, flow: { kind: 'test', test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, source,
     })),
-    'talents.json': [{ id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source }],
+    'talents.json': [{ id: 'beni', type: 'talents', label: 'Béni', max: 1, source }],
     'cargoes.json': [{ id: 'cereales', type: 'cargoes', label: 'Céréales', icon: 'marchand/grain', voie: 'mer', price: { printemps: 2, ete: 1, automne: 0.5, hiver: 1 }, source }],
     'tavernGames.json': [
       { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },

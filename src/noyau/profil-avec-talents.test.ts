@@ -32,7 +32,7 @@ const MODELE = 'modele-de-test' as Extract<GameOp, { op: 'polymorph' }>['creatur
 const TALENTS = [...PORTEES.map(plusCinq), 'pied-de-test'];
 
 type Ajouts = Parameters<typeof catalogueAvec>[0];
-const talent = (coeur: (typeof COEURS)[number], id: string, passive: object[]) => ({ id, type: 'talents', label: id, source: sourceDuCoeur(coeur), max: 1, test: null, passive });
+const talent = (coeur: (typeof COEURS)[number], id: string, passive: object[]) => ({ id, type: 'talents', label: id, source: sourceDuCoeur(coeur), max: 1, passive });
 /** Le catalogue des Talents de la suite, plus les entrées `ajouts`. */
 const catalogue = (coeur: (typeof COEURS)[number], ajouts: Ajouts = {}, regles: Composition['regles'] = {}): Catalogue => catalogueAvec({
   'talents.json': [...CHAR_KEYS.map((k) => talent(coeur, plusCinq(k), [{ op: 'charMod', characteristic: k, mod: 5 }])), talent(coeur, 'pied-de-test', [{ op: 'moveMod', mod: 1 }])] as never,

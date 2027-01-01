@@ -5,7 +5,8 @@
  *  panneaux, la chronique de chaque tour joué (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
- *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+ *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`), « Visiter en 3D » à la ville à pied (`explorer`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+import { nomsDesLieux } from '../../src/hote/carnetDeVisite';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -46,7 +47,7 @@ import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, ty
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { IssueDuCombat } from '../../src/hote/combat';
-import { motifsDesPlans, type Appel, type Paysage } from '../../src/hote/elements';
+import { motifsDesPlans, type Appel, type EntreeDeLAccueil, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
 import { jouerLAppel } from '../../src/hote/geste';
 
@@ -198,7 +199,10 @@ interface Campagne {
   /** Le jeu dont ses campagnes partagent les personnages du joueur ; absent, elle n'en garde aucun. */
   roster?: RosterDuJeu['jeu'];
   visites?: ReadonlyMap<string, Visite>;
-  survol?: { accueil: Visite; vues: readonly string[] };
+  /** La visite de la ville : `accueil` sous ses panoramas `vues`, `arrivee` où « Visiter en 3D » pose le visiteur à pied. */
+  survol?: { accueil: Visite; arrivee: Visite; vues: readonly string[] };
+  /** L'entrée que l'écran titre montre seule ; l'adresse en `?jeu` lui rend toutes les siennes. MyEdO/game#7254 */
+  seuleEntree?: EntreeDeLAccueil;
 }
 
 /** Le réseau du navigateur ; la panne d'un message de l'autre bout se dit à la console. */
@@ -222,7 +226,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere = 'empire', campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, roster, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere = 'empire', campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, roster, visites, survol, seuleEntree }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
@@ -232,6 +236,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
+  /** Le panorama que l'adresse de la page nomme. */
+  const panoramaDuLien = () => survol?.vues.find((id) => location.hash === '#' + id);
   const panoramas: OutilDeScene[] = survol ? [{ nom: 'Panoramas de la ville en 3D', touche: '', attrs: 'data-panorama' }] : [];
   const modele = (): EcranDeLaCarte => interrompue ? {
     ...dernier, gestes: [...panoramas, ...dernier.gestes],
@@ -261,12 +267,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
           racine.hidden = true;
-          const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
-          explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
+          visiter({ ...survol.accueil, panorama: panoramaDuLien() ?? survol.vues[0] }, () => revenirALaCarte('[data-panorama]'));
         };
         racine.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-panorama]')) survoler(); });
         const depuisLeLien = () => {
-          if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
+          if (panoramaDuLien()) survoler();
         };
         window.addEventListener('hashchange', depuisLeLien, { signal: vie });
         queueMicrotask(depuisLeLien);
@@ -318,8 +323,9 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   // Le monde ne s'observe que de tour en tour, d'une carte d'où le groupe peut partir ; la partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325 ; MyEdO/game#5215
   const duTour = partie.contenu.reglageDuTour !== null, enLigne = duTour && depart === undefined;
   const titrer = () => {
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : [])]);
-    afficher({ ...vue, refus: null });
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : []), ...(survol ? ['visiter' as const] : [])]);
+    const seule = new URLSearchParams(location.search).has('jeu') ? undefined : seuleEntree;
+    afficher({ ...vue, zones: seule ? { ...vue.zones, 'accueil.reprise': [], 'accueil.gestes': vue.zones['accueil.gestes'].filter((b) => b.id === seule) } : vue.zones, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
   const demanderAuTitre = (texte: string, gestes: VueDeLAnnonce['reponses']) =>
@@ -359,8 +365,19 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const observerUnMondeNeuf = () => ouvrir({ ouvrir: titre, de: { graine: graine(), regles: reglesDuStockage(duGroupe.garde, duGroupe.jeu) } });
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, de: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
+  /** La ville visitée en 3D depuis l'écran titre, à pied ou au panorama du lien ; son retour rend l'écran titre. MyEdO/game#7254 */
+  const visiterDepuisLeTitre = ({ accueil, arrivee }: NonNullable<typeof survol>) => {
+    const panorama = panoramaDuLien();
+    quitterLeTitre();
+    visiter(panorama ? { ...accueil, panorama } : arrivee, () => {
+      seuil.hidden = false;
+      titrer();
+      seuil.querySelector<HTMLElement>('[data-id="visiter"]')?.focus();
+    }, 'au titre');
+  };
   brancher((jeu) => {
     if ('accueil' in jeu) {
+      if (jeu.accueil === 'visiter') return visiterDepuisLeTitre(survol!);
       if (jeu.accueil === 'observer') {
         return lireLaSauvegarde(stockage, joueur, AUTO_SLOT) ? demanderAuTitre(t('ecran.accueil.observer.reprise'), [
           { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
@@ -383,6 +400,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     oublierLeTutoriel(stockage);
     titrer();
   });
+  /** Visite la ville, ses quartiers sous leurs noms de la carte. */
+  const visiter = (visite: Visite, retour: () => void, retourVers?: string) => {
+    const noms = nomsDesLieux(partie.contenu.campagnes ?? []);
+    return explorer(page, { ...visite, nommer: (lieu) => noms.get(lieu) }, retour, retourVers);
+  };
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;
     ecran?.redessiner();
@@ -390,7 +412,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   };
   const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, enScene, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
-    ouvrir: (visite, retour) => explorer(page, visite, retour),
+    ouvrir: visiter,
   } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined,
   typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), Math.max(1, Math.min(FILS_DE_FOND, navigator.hardwareConcurrency - 1))));
   titrer();
@@ -422,7 +444,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     const visite = lieu && visites?.get(lieu);
     if (visite && !enCours && !racine.hidden) {
       racine.hidden = true;
-      return explorer(page, visite, () => revenirALaCarte('[data-explorer]'));
+      return visiter(visite, () => revenirALaCarte('[data-explorer]'));
     }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
     if (ici && !enCours && !racine.hidden) return jouerDIci(ici.dataset.jouerIci!, ici.dataset.nomDepart!);
@@ -446,9 +468,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
 }
 
-function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+/** Ce que dure à l'écran ce que la visite annonce. */
+const ANNONCE_MS = 6000;
+/** Ouvre `visite` dans `page` ; `retour` dit qu'elle s'est refermée, sur ce que `retourVers` nomme. */
+export function explorer(page: HTMLElement, visite: Visite, retour: () => void, retourVers = visite.groupe ? 'au groupe' : 'à la carte') {
   const dessins = dessinsSansPartie();
-  const retourVers = visite.service ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
   const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite en-scene gs-commandes' } });
@@ -459,8 +483,16 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   dire({ texte: 'Chargement de la visite…' });
   const controle = new AbortController();
   const { signal } = controle;
+  let noterSaPlace = () => {}, silence: ReturnType<typeof setTimeout> | undefined;
+  /** Dit `texte` au visiteur, un moment. */
+  const annoncer = (texte: string) => {
+    clearTimeout(silence);
+    dire({ texte });
+    silence = setTimeout(() => { if (!signal.aborted) dire(null); }, ANNONCE_MS);
+  };
   const fermer = () => {
     if (signal.aborted) return;
+    noterSaPlace();
     if (document.pointerLockElement) document.exitPointerLock();
     if (visite.ville && location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     controle.abort();
@@ -470,15 +502,15 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   barre.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-retour-carte]')) fermer(); }, { signal });
   barre.querySelector<HTMLElement>('[data-retour-carte]')!.focus();
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.repeat || section.hidden) return;
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || section.hidden) return;
     if (document.pointerLockElement) document.exitPointerLock();
     else fermer();
   }, { signal });
   void import('./immersion').then(async ({ ouvrirLaVisite }) => {
     if (signal.aborted) return;
-    await ouvrirLaVisite(vue, visite, signal, (part) => {
+    noterSaPlace = await ouvrirLaVisite(vue, visite, signal, (part) => {
       dire({ texte: 'Chargement de la visite…', part });
-    });
+    }, annoncer);
     if (signal.aborted) return;
     if (visite.ville) return dire(null);
     const afficherLesCommandes = () => {
@@ -496,9 +528,10 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     dire({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, alerte: true });
   });
   return {
-    fermer,
+    fermer, annoncer,
     suspendre(pause: boolean) {
-      if (signal.aborted) return;
+      if (signal.aborted || section.hidden === pause) return;
+      if (pause) noterSaPlace();
       if (pause && vue.contains(document.pointerLockElement)) document.exitPointerLock();
       section.hidden = pause;
       if (!pause) vue.focus({ preventScroll: true });

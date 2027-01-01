@@ -1,0 +1,8 @@
+name: File commune
+description: >-
+  Donne aux steps suivants le service de cache d'Actions et son jeton, qu'un step `run` ne voit pas : la suite y réserve
+  ses paquets (scripts/test/fileCommune.mjs, #5041).
+
+runs:
+  using: node24
+  main: acces.mjs

@@ -120,7 +120,7 @@ import {
   isPrayerFamily,
   mauxDe,
 } from '../noyau/index';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -422,7 +422,7 @@ export function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
       default: return [];
     }
   };
-  return (codexLookupById('careerLevels', id, bibliothequeDe(cat), cat)?.sections ?? [])
+  return (codexLookupById('careerLevels', id, documentsDe(cat), cat)?.sections ?? [])
     .map((s, k) => entite(`apport/${k}`, s.title, s.rows.flatMap((r, i) => enPuce(r, `${k}/${i}`))));
 }
 
@@ -1422,6 +1422,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       ] : []),
       ...[simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter'))].map((b) => b && { ...b, detail: g.porter?.porte ? null : prise }),
       g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
+      g.lampe && listeDObjet('lampe', t('ecran.objet.lampe'), g.lampe, cat),
       g.reveiller && listeDObjet('reveiller', t('ecran.objet.reveiller'), g.reveiller, cat),
       ...(g.mains ? (['main', 'secondaire'] as const).map((m) => ({
         ...boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue),
@@ -1449,7 +1450,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       simple('ajuster'),
     ] : []),
   ];
-  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, bibliothequeDe(cat), cat) : undefined;
+  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, documentsDe(cat), cat) : undefined;
   return [{
     ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
     page: entite(p.uid, p.libelle, [

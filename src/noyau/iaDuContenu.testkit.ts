@@ -22,13 +22,7 @@ import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import {
-  collectionDuCatalogue,
-  composer,
-  entreeDe,
-  type Catalogue,
-  type EntreeDuDataset,
-} from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, composer, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
@@ -782,12 +776,14 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     fuyardAuBord: { combattants: () => [blesse(ordinaire({ pos: { x: 0, y: 5 }, resolve: 0 }), 6, COND.brise), adversaire(1, 7, 5)] },
     briseSeul: { combattants: () => [blesse(ordinaire({ resolve: 2 }), 12, COND.brise), adversaire(1, 5, 5)] },
     fuyardEngage: { combattants: () => auContact(blesse(ordinaire({ resolve: 0 }), 6, COND.brise), adversaire(1, 4, 5)) },
+    redoute: { combattants: () => { const foe = adversaire(1, 6, 5, { characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } }); foe.psychState = [{ type: PSY.peur, sourceId: PORTEUR, indice: 1, active: true }]; return [ordinaire(), foe]; } },
     craintif: { combattants: () => { const c = ordinaire({ resolve: 2 }); c.psychState = [{ type: PSY.peur, sourceId: 'adversaire-1', indice: 3, active: true }]; return auContact(c, adversaire(1, 4, 5)); } },
     estropie: { combattants: () => auContact(ordinaire({ resolve: 2, criticalWounds: 1, traumas: avecSequelles(undefined, [traumaAuxDes('fracture-torse-majeure', { be: 3 }, 'corps', cat)]) }), adversaire(1, 4, 5)) },
     ivre: { combattants: () => auContact(ordinaire({ resolve: 2, activeEffects: [effetDIvresseDeTest(3)] }), adversaire(1, 4, 5)) },
     archerSansTrait: { combattants: () => [chasseur(), adversaire(1, 9, 5)] },
     archerEnMain: { combattants: () => [enMain(chasseur()), pion('adversaire-1', 'ennemis', 9, 5, EPEE_SEULE)] },
     archerAuTas: { combattants: () => [enMain(chasseur()), ...[[8, 5], [8, 6], [9, 5], [9, 6], [8, 4], [9, 4]].map(([x, y], n) => pion(`adversaire-${n + 1}`, 'ennemis', x, y, EPEE_SEULE))] },
+    dompteurRedoute: { combattants: () => { const chien = adversaire(1, 6, 5, { ...animal, porteurDeFiche: { ref: 'chien' }, characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } }); chien.psychState = [{ type: PSY.peur, sourceId: PORTEUR, cause: 'dresser', indice: 1, active: true }]; return [ordinaire({ skills: [{ id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 50 }] }), chien]; } },
     dompteur: { combattants: () => auContact(ordinaire({ skills: [{ id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 50 }] }), adversaire(1, 4, 5, { ...animal, porteurDeFiche: { ref: 'chien' }, characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } })) },
     soigneurDeMarine: { combattants: () => [equiper(ordinaire(), ['outre-a-eau']), blesse(allie(3, 6, { traits: [{ id: 'creature-marine' }], offTerrain: true }), 1), adversaire(1, 10, 9)] },
     armeEntravante: {
@@ -859,9 +855,9 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     hurleur: { combattants: () => { const c = ordinaire({ traits: [{ id: 'hurlement-fantomatique', value: 40 }] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 5, agilite: 5 } })); } },
     meneur: { combattants: () => { const c = ordinaire(); poserLElan(c, 1); return auContact(c, adversaire(1, 4, 5), allie(3, 6)); } },
     devotDeKhaine: { combattants: () => auContact(ordinaire({ traits: [{ id: 'cri-de-guerre-de-khaine' }, { id: 'sang-verse-pour-khaine' }] }), adversaire(1, 4, 5), adversaire(2, 4, 4)) },
+    volantSousLesTirs: { combattants: () => [ordinaire({ traits: [{ id: 'vol', value: 20 }] }), pion('adversaire-1', 'groupe', 28, 5, ['arc'])], scene: plaine(30) }, noyeAuContact: { combattants: () => [ordinaire(), blesse(allie(4, 6), 10, COND.inconscient), adversaire(1, 10, 9)], scene: { layers: plaine(12, (x) => (x === 4 ? 'eau' : 'herbe')).layers } },
     metamorphe: { combattants: () => auContact(ordinaire({ traits: [{ id: 'metamorphose', value: 40 }] }), adversaire(1, 4, 5)) },
-    sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) },
-    sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
+    sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) }, sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
     // Un combat que seul un scénario ouvre : deux navires, un bélier.
     navireAuLarge: { combattants: () => duel((navire) => { banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
     navireABordee: { combattants: () => duel((navire) => { navire.pos = { x: 6, y: 3 }; banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },

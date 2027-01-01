@@ -1,6 +1,6 @@
 /**
  * L'objet que vise un Sort, choisi par le filtre de sa donnée, détruit ou remis en état ; l'objet au prix feint et l'objet
- * rangé hors du monde. VDM 33 l.179, l.256 ; VDM 51 l.238-246 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
+ * rangé hors du monde. VDM 33 l.179, l.262 ; VDM 51 l.238-246 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -183,7 +183,7 @@ describe('l’objet visé, détruit ou remis en état', () => {
     draineCascade(banc.getState);
     expect(item(banc, 'a', 'dague')!.destroyed).toBe(true);
   });
-  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 33 l.256 ; ISS 09 l.47', () => {
+  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 33 l.262 ; ISS 09 l.47', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1, [objet('dague'), objet('plastron', { equipped: true, usure: { corps: 1 } }), objet('epee', { destroyed: true, damageTaken: 2 })]), pion('e', 'ennemis', 9)]);
     const pa = lu(banc, 'a').armour.corps;
     expect(objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, REMISE), undefined, banc.getState().catalogue).map((o) => o.uid)).toEqual(['epee', 'plastron', 'dague']);
@@ -312,7 +312,7 @@ describe('`horsDuMonde` : VDM 51 l.238-246', () => {
     expect(lu(banc, 'a').items!.filter((i) => i.horsDuMonde).map((i) => i.uid)).toEqual(['epee']);
     expect(item(banc, 'a', 'dague')!.inside).toBe('sac-a-dos');
   });
-  it('en combat, l’en sortir coûte l’Action, refusée une fois prise ou hors de son tour : VDM 51 l.244', () => {
+  it('en combat, l’en sortir coûte l’Action, refusée une fois prise ou hors de son tour : VDM 51 l.246', () => {
     const banc = ouvrir([pion('a', 'groupe', 0, range()), pion('b', 'groupe', 1, [objet('dague', { ...HORS, uid: 'autre' })]), pion('e', 'ennemis', 9)]);
     banc.getState().rangerLObjet('autre' as never, null);
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTour' });

@@ -29,7 +29,7 @@ test('chaque image d’une page reçoit sa texture compressée, que la provenanc
     assert.deepEqual([provenance['mur.neutre.jpg.ktx2'].moyenne, existsSync(join(dossier, 'mur.neutre.jpg'))], ['#808080', false])
     const lue = (nom) => read(readFileSync(join(dossier, `${nom}.ktx2`)))
     assert.deepEqual([lue('mur.neutre.jpg').pixelWidth, lue('mur.neutre.jpg').levels.length], [64, 7])
-    assert.equal(lue('terrain--boue.jpg').pixelWidth, 1024)
+    assert.deepEqual(['terrain--boue.jpg', 'legeres/terrain--boue.jpg', 'legeres/mur.neutre.jpg'].map((nom) => lue(nom).pixelWidth), [1024, 512, 32])
     assert.deepEqual(['mur.neutre.jpg', 'mur.normale.jpg', 'oakN.webp'].map((nom) => lue(nom).dataFormatDescriptor[0].transferFunction), [SRGB, LINEAIRE, LINEAIRE])
 
     // Le transcodeur déposé la déplie là où l'évaluation de texte est refusée.
@@ -60,7 +60,7 @@ test('une place comptée va aux sols, puis aux textures les plus légères pour 
     writeFileSync(liste, JSON.stringify({ 'petite.jpg': {}, 'grande.jpg': {}, 'terrain--boue.jpg': {} }))
     cpSync(dossier, autre, { recursive: true })
     await compresserLesTextures(autre, cache)
-    const place = ['terrain--boue.jpg', 'grande.jpg'].reduce((somme, nom) => somme + statSync(join(autre, `${nom}.ktx2`)).size, 0)
+    const place = ['terrain--boue.jpg', 'grande.jpg'].reduce((somme, nom) => somme + statSync(join(autre, `${nom}.ktx2`)).size + statSync(join(autre, 'legeres', `${nom}.ktx2`)).size, 0)
     assert.equal(await compresserLesTextures(dossier, cache, place), 2)
     assert.deepEqual(Object.keys(JSON.parse(readFileSync(liste, 'utf8'))).filter((nom) => nom.endsWith('.ktx2')).sort(), ['grande.jpg.ktx2', 'terrain--boue.jpg.ktx2'])
     assert.ok(existsSync(join(dossier, 'petite.jpg')))

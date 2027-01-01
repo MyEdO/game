@@ -79,7 +79,7 @@ export type DR = number & { readonly [MARQUE_DR]: true };
 /** Verdict (réussite ou échec) d'une issue de Test, fabriqué par les mêmes portes que son `DR`. */
 export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
 
-/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`), la
+/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `CRB 076 l.91`), la
  *  part de DR qu'une réussite seule reçoit (`reussite`, LDB 10 l.19), le drapeau d'un Test de Melee ou de Ranged fait en
  *  combat (`CRB 036 l.72-74`), les sources d'Avantage et de Désavantage qu'elle porte sans porteur qui les tienne
  *  (`LigneDeSource`) et le DR qu'une réussite ne dépasse pas (`plafondDR`). Opaque : seuls `cibleDuTest`,
@@ -151,7 +151,7 @@ export interface TestResult {
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
   /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
-   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514). Absent d'une réussite achetée ou d'un dé compté. */
+   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514), ou d'une arme dont l'échec réussit (DPG 34 l.109). Absent d'une réussite achetée ou d'un dé compté. */
   sansDe?: true;
   /** La seconde lecture d'un Test combiné, jugée sur le même d100 (`combinerLesTests`), absente d'un Test simple.
    *  LDB 12 l.206 */
@@ -221,11 +221,11 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   readonly psychGroups?: readonly string[];
   /** Il exige de toucher quelqu'un, quel que soit son `contexte`. VDM 55 l.19 */
   readonly auToucher?: true;
-  /** L'attaque que ce Test porte : sa portée, `auLoin` à Portée Longue ou Extrême, et celui qu'elle vise. VDM 45 l.204 ; LDB 11 l.81 */
+  /** L'attaque que ce Test porte : sa portée, `auLoin` à Portée Longue ou Extrême, et celui qu'elle vise. VDM 45 l.208 ; LDB 11 l.81 */
   readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation; readonly auLoin?: true };
   /** L'arme que le Test emploie, à l'attaque ou à la Parade. LDB 10 l.477 ; AA 86 l.23 ; LRCC 21 l.39 */
   readonly arme?: Weapon;
-  /** Un Test étendu. LDB 11 l.111 */
+  /** Un Test étendu. LDB 12 l.172 */
   readonly etendu?: true;
   /** Il se relance sans dépense : ce qu'il vise l'offre (`relanceContre`), ou son porteur la garde (`relanceTenueDe`). HEPG 42 l.65 ;
    *  TT 11 l.96 */
@@ -250,16 +250,14 @@ export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
     ...(p.sense ? { sense: p.sense } : {}), ...(p.psychGroups?.length ? { psychGroups: p.psychGroups } : {}), ...(p.arme ? { arme: p.arme } : {}), ...(p.attaque ? { attaque: p.attaque } : {}), ...(p.etendu ? { etendu: true } : {}), ...(p.auToucher ? { auToucher: true } : {}) };
 }
 
-/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.175). */
+/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.177). */
 const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise
  *  aussi le toucher quand il l'exige (`auToucher`, VDM 55 l.19), la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
  *  (`failCondition`) ; une attaque est destinée à blesser. LDB 16 l.86 ; LDB 21 l.54 ; LDB 19 l.163 */
 export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych' | 'auToucher'> & { readonly attaque?: unknown }, cat: Catalogue): boolean {
-  if (vise === 'auToucher' && q.auToucher) return true;
-  if (vise === 'blesser' && q.attaque !== undefined) return true;
-  if (vise === q.contexte || (q.contexte !== undefined && CONTEXTES_INCLUANTS[q.contexte]?.includes(vise))) return true;
+  if (vise === q.contexte || (vise === 'auToucher' && q.auToucher) || (vise === 'blesser' && q.attaque !== undefined) || (q.contexte !== undefined && CONTEXTES_INCLUANTS[q.contexte]?.includes(vise))) return true;
   if (vise === 'psych' && q.contexte !== undefined && q.psych !== undefined) return true;
   return vise === 'etat' && q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined;
 }
@@ -711,6 +709,15 @@ export function issueModulee(
   return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr, reussite: cible.reussite + reussite }), base, policy, cat);
 }
 
+/** Le nombre de paires de dés, sur dix mille, qui gardent chacun des cent dés d'un Test contre `cible` : cent chacun, ou,
+ *  jeté deux fois (`jeterLeD100`), celles où il est le meilleur. LDB 12 l.28 ; VDM 45 l.187 */
+function pairesDesCentDes(cible: Cible, deuxJets: ModulationDuJet['deuxJets'], policy: TestPolicy, cat: Catalogue): number[] {
+  const des = Array.from({ length: 100 }, (_, i) => i + 1);
+  if (!deuxJets) return des.map(() => 100);
+  const rangs = des.map((r) => rangDeLIssue(evaluateTest(r, cible, undefined, policy, cat)));
+  return rangs.map((rang) => rangs.reduce((n, x) => n + (x >= rang ? 1 : 0) + (x > rang ? 1 : 0), 0));
+}
+
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
  *  cent jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par
  *  la modulation reçue, ou par les seules sources de la cible, et pesé par le nombre de paires qui le gardent quand le
@@ -720,12 +727,15 @@ export function probabiliteDeReussite(
   { solde = soldeDesSources(cible.sources), dr = 0, deuxJets, office }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
-  const des = Array.from({ length: 100 }, (_, i) => i + 1);
-  const reussis = des.filter((r) => auDRRequis(issueModulee(r, cible, { solde, dr, office }, undefined, p, cat), requis));
-  if (!deuxJets) return reussis.length / 100;
-  const rangs = des.map((r) => rangDeLIssue(evaluateTest(r, cible, undefined, p, cat)));
-  const paires = (r: number): number => rangs.reduce((n, x) => n + (x >= rangs[r - 1] ? 1 : 0) + (x > rangs[r - 1] ? 1 : 0), 0);
-  return reussis.reduce((n, r) => n + paires(r), 0) / 10000;
+  return pairesDesCentDes(cible, deuxJets, p, cat)
+    .reduce((somme, paires, i) => (auDRRequis(issueModulee(i + 1, cible, { solde, dr, office }, undefined, p, cat), requis) ? somme + paires : somme), 0) / 10000;
+}
+
+/** Le DR moyen des cent dés contre `cible`, chacun modulé (`issueModulee`) et pesé comme `probabiliteDeReussite` : ce que
+ *  vaut un Test opposé, que le DR décide. LDB 12 l.160 ; CRB 024 l.50-63 */
+export function drMoyen(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): number {
+  const policy = getTestPolicy(cat);
+  return pairesDesCentDes(cible, modulation.deuxJets, policy, cat).reduce((somme, paires, i) => somme + paires * issueModulee(i + 1, cible, modulation, undefined, policy, cat).sl, 0) / 10000;
 }
 
 /** Le jet de chacun des cent dés contre `cible`. LDB 12 l.28 */
@@ -1115,43 +1125,6 @@ export function clampTarget(
     ...(cible.sources.length ? { sources: cible.sources } : {}),
     ...(cible.plafondDR !== undefined ? { plafondDR: cible.plafondDR } : {}),
   };
-}
-
-/** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
- *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant` sous `policy.etendu.critique`), `total` le cumul que garde le Round
- *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde ; `drDouble`, le DR
- *  d'une réussite s'ajoute deux fois. LDB 12 l.170-185 ; CRB 076 l.111-113 ; CRB 021 l.608 */
-export function extendedTestStep(
-  prev: number,
-  r: { success: boolean; sl: number; isDouble: boolean; drDouble?: boolean },
-  drCible: number,
-  policy: TestPolicy,
-): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
-  const plancher = r.isDouble && policy.etendu.critique ? policy.paliers.stupefiant : 1;
-  const compte = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
-  const sl = r.drDouble && r.success ? 2 * compte : compte;
-  const brut = prev + sl;
-  if (policy.etendu.sousZero === 'echoue') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
-  const total = Math.max(0, brut);
-  return { total, done: total >= drCible, repart: brut < 0, echoue: false, sl };
-}
-
-/** Les Rounds `jets` d'un Test étendu, dans l'ordre, depuis `prev` : le Test s'arrête à la cible ou à l'échec ; `cloture`,
- *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
-export function extendedTestSteps(
-  prev: number,
-  jets: readonly Parameters<typeof extendedTestStep>[1][],
-  drCible: number,
-  policy: TestPolicy,
-): { total: number; done: boolean; echoue: boolean; cloture?: number } {
-  let cur = { total: prev, done: prev >= drCible, echoue: false };
-  let cloture: number | undefined;
-  jets.forEach((r, i) => {
-    if (cur.done || cur.echoue) return;
-    cur = extendedTestStep(cur.total, r, drCible, policy);
-    if (cur.done) cloture = i;
-  });
-  return { total: cur.total, done: cur.done, echoue: cur.echoue, ...(cloture === undefined ? {} : { cloture }) };
 }
 
 // Tableau des Résultats (`TestPolicy.paliers`). LDB 12 l.104-114 ; CRB 024 l.97-108

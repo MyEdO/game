@@ -1,6 +1,6 @@
 /** Les éléments de l'hôte (`Element`) dans les pièces de l'ancien kit d'écrans. MyEdO/game#7875 */
 import type { Ton, Puce, Bouton, Choix, Saisie, Formulaire, Curseur, Jet, Plan, Element, Entite } from '../../src/hote/elements';
-import { carte, rang } from './figures';
+import { rang } from './figures';
 import { defile } from '../kit/pages';
 import { esc, picto, type DessinDIcone, apercuDe } from '../kit/kit';
 import {
@@ -262,30 +262,6 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
   };
 }
 
-/** Les puces `puces` sur une seule ligne : la première, puis le compte des autres, nommées au survol. */
-export function pucesEnLigne(puces: readonly Puce[], d: DessinsDeLHote): string {
-  if (!puces.length) return '';
-  const autres = puces.slice(1);
-  const compte = autres.length
-    ? `<span class="autres" data-bulle="${esc(autres.map((p) => [p.libelle, p.valeur].filter(Boolean).join(' ')).join(', '))}">${etiquette({ texte: `+${autres.length}`, variante: 'compte' })}</span>` : '';
-  return `<div class="puces-en-ligne">${dessinerLesElements(puces.slice(0, 1), d)}${compte}</div>`;
-}
-
-/** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
- *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres
- *  éléments au corps ; ses boutons suivants en plaques petites, hors de la carte. MyEdO/game#5236 */
-export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
-  // Une puce interactive est elle-même un bouton. Dans le bouton de la carte, le navigateur
-  // fermerait le socle prématurément. Les gestes annexes se posent à côté de la carte.
-  const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x.jeu !== null);
-  const elements = e.elements.filter((x) => !puces.some((p) => p === x));
-  const { boutons: [principal, ...autres], portrait, sous, corps } = partsDeLEntite({ ...e, elements }, d);
-  const geste = principal
-    ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
-    : { attrs: '' };
-  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${pucesEnLigne(puces, d)}</div>`;
-}
-
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
  *  autres éléments au corps, et tous ses boutons en plaques petites au bout du rang. MyEdO/game#5236 */
 export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
@@ -293,18 +269,3 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
   return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
-/** Les héros que la bande du groupe tient en rangs nommés. */
-const RANGS_EN_BANDE = 4;
-
-/** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
- *  qu'il est), côte à côte ; au-delà de `RANGS_EN_BANDE`, chaque portrait seul, son nom au survol ; sans personne, ce que
- *  la bande en dit (`vide`). */
-export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {
-  const membre = (e: Entite) => {
-    const visage = e.elements.find((x) => x.type === 'portrait');
-    const portrait = visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '';
-    if (heros.length > RANGS_EN_BANDE) return `<div ${designe('entite', e.id, e.ton)} data-entite data-bulle="${esc(e.nom)}">${portrait}</div>`;
-    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
-  };
-  return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide), variante: 'vide' })}</div>`;
-}

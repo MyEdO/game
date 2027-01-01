@@ -91,7 +91,7 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
       const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortie, cat);
       const pos = freeTilesNear(scene, { ...enBataille, combatants: [...enBataille.combatants, ...montures, ...compagnons] }, hero.pos, 1, compagnon, cat)[0];
       if (!pos) continue;
-      compagnon.pos = pos;
+      placeCombatant(compagnon, scene, pos, cat);
       if (montable) compagnon.mountable = true;
       compagnons.push(compagnon);
     }
@@ -132,7 +132,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
   const entrants = [...heros, ...montures, ...compagnons];
   for (const c of entrants) {
     chargerLesArmesDuCombattant(resoudre, c, cat);
-    if (c.pos) placeCombatant(c, scene, c.pos, cat);
+    if (c.pos) placeCombatant(c, scene, c.pos, cat, battle);
   }
   aguerrirLesChefs(battle, heros);
   prendrePart(battle, entrants);

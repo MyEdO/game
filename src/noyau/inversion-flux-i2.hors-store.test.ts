@@ -19,7 +19,8 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { activityById } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, walkFlow } from '../engine/flowCore';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ContexteDeTest } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';
@@ -145,12 +146,21 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
     roll: 64, success: verdictFixe(false), sl: drFixe(-1),
     ...(contexte ? { contexte } : {}),
   });
-  const bande = (drMin: number) => activityById('mecenat')!.issues!.find((b) => b.on === 'reussite' && b.drMin === drMin)!;
+  /** Les ops que pose le Mécénat réussi à `sl` DR. */
+  const gain = (sl: number): GameOp[] => {
+    const flow = activityById('mecenat')!.flow!;
+    if (flow.kind !== 'test') throw new Error('Mécénat : son Flow s’ouvre par son Test');
+    let branche = flow.reussite;
+    while (branche.kind === 'si') branche = evalCondition(branche.condition, { flags: {}, gameTime: 0, issue: issueDeMarge(drFixe(sl)) }) ? branche.alors : branche.sinon ?? EMPTY_FLOW;
+    const ops: GameOp[] = [];
+    walkFlow(branche, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
+    return ops;
+  };
 
   it('+6 DR : jeton de Sociabilité face à un amateur de théâtre, jamais consommé', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H');
-    applyOps(h, bande(6).ops!, { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
+    applyOps(h, gain(6), { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
     expect(jetons(h).map((e) => e.reverseToken)).toEqual([{ characteristic: 'sociabilite', contexte: 'amateurDeTheatre', illimite: true }]);
     banc.setState({ battle: null, party: [h], pendingCascade: testSocial('charme', 'amateurDeTheatre') });
     expect(FLOWS.cascade.reversePreview(banc.getState, 'test')).toEqual(INVERSE);
@@ -162,7 +172,7 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
   it('+6 DR : non offert face à un simple amateur d’art, ni sans contrepartie', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H');
-    applyOps(h, bande(6).ops!, { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
+    applyOps(h, gain(6), { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
     banc.setState({ battle: null, party: [h], pendingCascade: testSocial('charme', 'amateurDArt') });
     expect(FLOWS.cascade.reverseAvailable(banc.getState, 'test')).toBe(false);
     banc.setState({ pendingCascade: testSocial('charme') });
@@ -172,7 +182,7 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
   it('+3 à +5 DR : jeton d’amateur d’art, offert face à un amateur de théâtre, consommé', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H');
-    applyOps(h, bande(3).ops!, { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
+    applyOps(h, gain(3), { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
     banc.setState({ battle: null, party: [h], pendingCascade: testSocial('charme', 'amateurDeTheatre') });
     expect(FLOWS.cascade.reversePreview(banc.getState, 'test')).toEqual(INVERSE);
     banc.getState().jetInverser('cascade', idDuTest(banc.getState()));
@@ -182,7 +192,7 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
   it('un Test de Perception face à l’amateur : non offert (pas un Test de Sociabilité)', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H');
-    applyOps(h, bande(3).ops!, { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
+    applyOps(h, gain(3), { auteurId: null, idNeuf: idsDeTest, label: 'Mécénat' });
     banc.setState({ battle: null, party: [h], pendingCascade: testSocial('perception', 'amateurDArt') });
     expect(FLOWS.cascade.reverseAvailable(banc.getState, 'test')).toBe(false);
   });

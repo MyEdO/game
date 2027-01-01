@@ -23,8 +23,9 @@ import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from '..
 import { mangerUnePortion } from '../provisions';
 import { groupesDe } from '../groups';
 import { entreeSansObjet } from './sansObjet';
-import { durationFromCtx, dureePortee, sansDuree, sourceDuCtx } from './contexte';
+import { durationFromCtx, durationFromOp, dureePortee, sansDuree, sourceDuCtx } from './contexte';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { choixDeLArg } from '../../data/schemas/grammaire/reference';
 import type { ActiveEffect } from '../types';
 import type { JoueursDOps } from './application';
 
@@ -71,7 +72,7 @@ export const OPS_DES_MALADIES = {
   exposeDisease: (o, { target, ctx, cat, malSansPrise }) => {
     // SILENCIEUX : l'exposition se résout au bilan de fin de combat, hors combat par `ouvrirLesContagions`, ou à minuit
     // quand la maladie s'expose au jour (`testsDeFinDeJour`).
-    if (malSansPrise()) return;
+    if (malSansPrise() || choixDeLArg(o.disease.id)) return;
     target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, exposeeParSaSource(o, ctx.caster, cat), ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
   },
   contractDisease: (o, { target, ctx, cat, sortie, subiDeMagie, malSansPrise, absorber }) => {
@@ -102,7 +103,7 @@ export const OPS_DES_MALADIES = {
       return;
     }
     // LDB 72 l.28 ; lu par `symptomSuppressed`, levé à l'expiration de l'effet.
-    const duree = o.durationRounds === undefined ? durationFromCtx(ctx) : dureePortee(o, ctx, sujets);
+    const duree = durationFromOp(o, ctx, sujets);
     suspendSymptom(target, o.symptom.id, duree, nomDeSource(ctx));
     if (o.retourParPalier && duree.scale === 'rounds') revenirParPalier(target, o.symptom.id, duree.left, nomDeSource(ctx));
     appliquer(sansDuree(o), duree);
@@ -140,7 +141,7 @@ export const OPS_DES_MALADIES = {
     // LDB 09 l.473 ; CRB 028 l.212-214
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
     const duree = o.ivre || o.durationMinutes !== undefined || o.durationHours !== undefined ? dureePortee(o, ctx, sujets) : undefined;
-    const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
+    const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now, de: () => de('ivresse'), duree }, sortie, cat);
     if (!bu) return;
     // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.
     const sousIvresse = [...bu.ops, ...(o.tantQuIvre ?? [])];

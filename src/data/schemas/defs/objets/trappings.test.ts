@@ -9,7 +9,7 @@ import { trappings } from '../../../index';
 import { versDisque } from '../../grammaire/prose';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
-import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { objetDonneSpecialisableSchema } from '../../grammaire/valeurs/objets';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../../../../engine/profilsDeVoyageDeTest.testkit';
 
@@ -124,6 +124,25 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
     expect(parserSousCatalogue(schema, [gibier], catalogueDuProcessus()).success).toBe(true);
     expect(refus([{ ...gibier, milieux: undefined }])).toEqual(message);
     expect(refus([{ ...gibier, consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] } } }])).toEqual(message);
+  });
+
+  it('des effets se désignent chez un autre objet, qui porte les siens ; lisent-ils la spécialisation, qui les désigne déclare la sienne (CRB 031 l.72-83)', () => {
+    const [{ specsSource: _, ...sansRegistre }] = objet('potions');
+    const soin = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'suppressSymptom', symptom: { id: '$arg' }, durationHours: 24 }] } };
+    const fiches = {
+      porteur: { ...sansRegistre, id: 'porteur', specsSource: 'remedes', consumable: soin },
+      designe: { ...sansRegistre, id: 'designe', specsSource: 'remedes', consumable: { id: 'porteur' } },
+      chaine: { ...sansRegistre, id: 'chaine', specsSource: 'remedes', consumable: { id: 'designe' } },
+      sansSpec: { ...sansRegistre, id: 'sans-spec', consumable: { id: 'porteur' } },
+      sansEffet: { ...sansRegistre, id: 'sans-effet', consumable: { id: 'vide' } },
+      vide: { ...sansRegistre, id: 'vide' },
+    };
+    const processus = catalogueDuProcessus();
+    const cat = catalogueDeTest({ ...livreDe(processus), 'trappings.json': [...processus['trappings.json'], ...Object.values(fiches)] as LivreDeTest['trappings.json'] });
+    const refusDe = (fiche: object) => parserSousCatalogue(schema, [fiche], cat).error?.issues.map((i) => i.path.slice(1).join('.')) ?? [];
+    expect(Object.fromEntries(Object.entries(fiches).map(([nom, fiche]) => [nom, refusDe(fiche)]))).toEqual({
+      porteur: [], designe: [], chaine: ['consumable'], sansSpec: ['specsSource'], sansEffet: ['consumable'], vide: [],
+    });
   });
 
   it('le registre des potions est admis', () => {

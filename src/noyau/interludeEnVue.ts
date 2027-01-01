@@ -7,6 +7,7 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
+import { effetDeLActivite } from '../engine/effetsDActivite';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -137,7 +138,7 @@ const compositionDuHeros = (s: Jeu, h: Combatant, axes: readonly AxeDe<'interlud
 function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   const vue = buildAdvancementView(s, h);
   const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole' && o.refus?.motif !== 'passageFerme');
-  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
+  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, (a) => effetDeLActivite(a, 'changerDeCarriere')?.porte === 'carriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
 /** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170 ; aucune où le comptoir les prend, `commande-au-comptoir`, MyEdO/game#7875), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
@@ -149,12 +150,12 @@ function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): 
   const parCible = (id: string, activite: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, activite, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const aCommander = articlesACommander(h, cat);
-  const commande = activiteDeLEdition(h, 'commande', cat);
+  const commande = activiteDeLEdition(h, 'passerCommande', cat);
   return [
     ...(regleActive('commande-au-comptoir', cat) ? [] : [parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     })))]),
-    ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'rachatDeFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
+    ...(favors.length ? [parCible('faveur', activiteDeLEdition(h, 'acquitterLaFaveur', cat).id, t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
     ...interludeCatalog(s, h).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {

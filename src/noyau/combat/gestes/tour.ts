@@ -1,5 +1,4 @@
 /** Les gestes du tour. */
-import { gardeParDefaut } from '../../combatManeuvers';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { actorIn, inBattleId } from '../../monde/combatants';
@@ -16,10 +15,12 @@ import { controlsCombatant, decidingSeat } from '../../netOwnership';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
 import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
-import { actionDuVerbe, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { canTakeAction } from '../../../engine/conditions';
 import { markActed } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
+import { cleDeLaMeilleureDefense, competenceDeDefenseDe } from '../choixDeDefense';
+import type { IdDeCompetenceDeDefense } from '../../designations';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
@@ -118,14 +119,17 @@ export function gestesDuTour(get: Get, set: Set) {
       tickCombatAuto(get, set);
       maybeRunEnemyTurn(get, set);
     },
-    prendreLaDefensive: (skillId?: string) => {
-      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.118)
+    // LDB 13 l.108-110 ; CRB 034 l.43-45
+    prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active) return;
       if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
-      active.defensiveStance = skillId ?? gardeParDefaut(active, battle.combatants, get().catalogue);
+      const cle = competence ?? cleDeLaMeilleureDefense(active, get().catalogue);
+      const choisie = competenceDeDefenseDe(battle, active, cle, get().catalogue);
+      if (!choisie) return;
+      active.defensiveStance = choisie;
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },

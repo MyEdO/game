@@ -53,7 +53,7 @@ const jetEnLigne = (j: Jet, d: DessinsDeLHote): string => ligneDeScene({
   marques: esc([j.verdict ?? j.resultat, j.dr].filter(Boolean).join(' · ') || (j.chances ? `${j.chances.pourcent} %` : j.cible ?? '')),
 });
 
-/** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, une liste repliée sous son nom et la valeur qu'elle tient. */
+/** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, ou en lignes quand une valeur se refuse, une liste repliée sous son nom et la valeur qu'elle tient. */
 export function aLaSuite(els: readonly Element[], d: DessinsDeLHote): string {
   const rendus: string[] = [];
   let file: Puce[] = [];
@@ -74,7 +74,7 @@ function piece(e: Exclude<Element, Puce>, d: DessinsDeLHote): string {
     case 'ligne': return e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table: d.table });
     case 'jauge': return e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte);
     case 'bouton': return ligneDuBouton(e);
-    case 'choix': return h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse })));
+    case 'choix': return h3(e.libelle) + (e.valeurs.some((v) => v.refus !== null) ? e.valeurs.map((v) => ligneDuBouton(v)).join('') : modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
     case 'liste': return familleDeScene({ groupe: 'choix', nom: [e.libelle, e.valeurs.find((v) => v.presse)?.libelle].filter(Boolean).join(' : '), combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false });
     case 'curseur': return h3(e.libelle) + curseurDe(e, String(e.valeur));
     case 'entite': return h3(e.nom) + aLaSuite(e.elements, d);

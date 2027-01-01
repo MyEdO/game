@@ -130,6 +130,13 @@ test('le volume d’un décor et les listes de noms d’une race sortent, si cou
     [[{ kind: 'box' }], ['Voss']])
 })
 
+test('une lame de la garde-robe garde son dessin, une hache sort le sien (#6442)', () => {
+  const svg = '<svg>'.padEnd(200, 'x')
+  const donnee = [{ id: 'epee', port: 'lame', svg }, { id: 'hache', port: 'haste', svg }]
+  assert.deepEqual(sortir(donnee), [svg])
+  assert.deepEqual(donnee.map((o) => o.svg), [svg, MARQUE])
+})
+
 test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
   const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
   assert.deepEqual(sortirLeCorps(paquet, CORPS[0].cles), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
@@ -143,7 +150,7 @@ test('les secteurs d’une ville sortent du paquet, et se lisent à leur place (
     writeFileSync(join(racine, 'page.ts'), `export { default as ville } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Ville', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Ville', theme: 'campagne' })
     assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes('emprises'))
     const { ville } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(ville, JSON.parse(readFileSync(source, 'utf8')))
@@ -172,7 +179,7 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {
     for (const f of ['page.ts', 'facade.ts']) writeFileSync(join(racine, f), 'export const rien = true;\n')
-    for (const theme of ['campagne', 'compendium', 'atelier', 'gestion', 'edition', 'aventure']) {
+    for (const theme of ['campagne', 'compendium', 'atelier', 'edition', 'aventure']) {
       const sortie = join(racine, theme)
       await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
       const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
@@ -192,7 +199,7 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
 
 test('une feuille de l’ancien kit se refuse à une page neuve du dépôt, par son thème ou nommée dans une planche', async () => {
   const sortie = join(tmpdir(), 'construire-une-page-refusee')
-  for (const theme of ['gestion', 'edition', 'aventure']) {
+  for (const theme of ['edition', 'aventure']) {
     for (const [racine, entree] of [['projets/malepierre', 'page.ts'], ['scripts/recette', 'etats-de-malepierre.ts']])
       await assert.rejects(construireUnePage({ racine: cheminDuDepot(racine), sortie, entree, titre: theme, theme }), /ancien kit/)
   }

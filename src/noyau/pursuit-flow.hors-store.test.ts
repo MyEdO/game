@@ -39,6 +39,7 @@ import { cleDeFixture } from './noyau.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { isDeepStrictEqual } from 'node:util';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { testScene } from '../scenes/test-fixture';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 166 } as const;
@@ -129,6 +130,14 @@ describe('Poursuite terrestre (#95)', () => {
     expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
   });
 
+  it.each([['caught', 'rendu'], ['escaped', 'perdu']] as const)('le groupe poursuivant, issue %s : le dialogue « %s » s’ouvre, sans rencontre (LDB 15 l.94 ; EDO 44 l.69)', (issue, attendu) => {
+    const dialogue = (id: string) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', desc: fixtureText('…'), choix: [] }] });
+    banc.setState({ party: [combattantDeTest({ id: 'a', label: 'a', camp: 'groupe' })], scene: { ...testScene(), dialogues: [dialogue('rendu'), dialogue('perdu')] } });
+    const { chargeUtile } = poursuiteEnCours(banc.getState(), { role: 'pursuing', foes: [{ label: fixtureText('Fuyard') }] });
+    denouerLaPoursuite(banc.getState, banc.setState, { ...chargeUtile, suite: { verbe: 'direLaPoursuite', rejoints: 'rendu', semes: 'perdu' } }, issue);
+    expect(banc.getState().dialogue?.dialogue.id).toBe(attendu);
+  });
+
   it('C14b — la poursuite bornée à une manche : son ouverture, la borne du socle, puis les poursuivis semés (#7051, #511)', () => {
     const party = heroes();
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'fleeing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
@@ -149,7 +158,7 @@ describe('Poursuite terrestre (#95)', () => {
     const p = pursuitOf(banc.getState())!;
     // Rien n'est authoré sur l'Effet : chaque coureur EST sa fiche — nom, `char.M` et Athlétisme, et
     // deux fiches différentes donnent deux coureurs différents (`creatures.json` : Brute M 4 /
-    // Athlétisme 45, Middenheim 52 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 52 l.23).
+    // Athlétisme 45, MCLB 52 l.13 ; Athlète M 5 / Athlétisme 65, MCLB 52 l.23).
     expect(fichesDe(p, p.poursuivants).map((f) => [f.id, f.label, f.movement, testValue(f, { skill: { id: 'athletisme' } }, undefined, bestiaire)])).toEqual([
       ['foe-1', 'Brute', 4, 45], ['foe-2', 'Athlète', 5, 65],
     ]);
@@ -170,7 +179,7 @@ describe('Poursuite terrestre (#95)', () => {
       partyRole: 'pursuing', distance: 4, skill, foes: [{ id: 'moritz-valgeir' }],
     });
     const fiche = entreeDe('creatures', 'moritz-valgeir', bestiaire)!;
-    // Middenheim 13 l.126-132 ; LDB 61 l.5, l.21, l.38
+    // MCLB 13 l.126-132 ; LDB 61 l.5, l.21, l.38
     const malusEncombrement = -10;
     expect(fiche.skills.find((s) => s.id === skill)?.value).toBe(valeurImprimee);
     expect(testValue(pursuitOf(banc.getState())!.fiches![0], { skill: { id: skill } }, undefined, bestiaire)).toBe(valeurImprimee + malusEncombrement);

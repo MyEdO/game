@@ -10,6 +10,7 @@
  */
 import { refractionDObjetSchema } from '../data/schemas/grammaire/mecanique/usages';
 import { estIncessible } from '../engine/gages';
+import { reglageDeLampeSchema, type ReglageDeLampe } from '../data/schemas/grammaire/valeurs/objets';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -33,7 +34,7 @@ import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition'
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
 import { modeleSu, resteAApprendre, telQueSu } from '../engine/items/connaissance';
-import { refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';
+import { aDesObturateurs, refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';
 import { estLieAUnDomaine } from '../engine/items/gabarit';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { reparationParUnHeros } from '../engine/repair';
@@ -76,7 +77,7 @@ import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDEquiperLHomme, refusDePrendreALHomme } from './lieutenants';
-import { refusDeBasculerLaVisiere, refusDePrendreLaPanoplie, refusDeReveillerLaRune } from './combat/gestes/equipement';
+import { refusDeBasculerLaVisiere, refusDeReglerLaLampe, refusDePrendreLaPanoplie, refusDeReveillerLaRune } from './combat/gestes/equipement';
 import { gesteDIncantation } from './combat/gestes/magie';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -136,16 +137,18 @@ export interface GestesDeLObjet {
   mecanisme: { reparer: GesteFermable; forcer: GesteFermable } | null;
   /** Un casque à visière : si elle est ouverte (`visiereEstOuverte`). ADE3 25 l.34 */
   visiere: (GesteFermable & { ouverte: boolean }) | null;
+  /** Une lampe à obturateurs (`aDesObturateurs`) : chacun des réglages qu'elle n'a pas. LDB 74 l.56 ; CRB 100 l.60 */
+  lampe: GesteAChoix<ReglageDeLampe> | null;
   /** En combat, un objet d'un héros dont une rune capricieuse dort (`runesAReveiller`) : chacune. DPG 33 l.60 */
   reveiller: GesteAChoix<EntreeDuDataset<'qualities'>> | null;
   /** Les armures portées qui s'ôtent avec cet objet quand il sort du port (`armuresSansLeurDoublure`). ADE3 25 l.46 */
   emporte: ItemInstance[];
 }
 
-/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.244 */
+/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.246 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, placer: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
-  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],
+  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, lampe: null, reveiller: null, emporte: [],
 };
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
@@ -241,6 +244,7 @@ export function gestesDeLObjet(
       forcer: { geste: { verbe: 'forcerLeMecanisme', args: [uid] }, refus: refusDeForcerLeMecanisme(s, uid) },
     } : null,
     visiere: qualiteACapacite(it, 'visiere', cat) ? { geste: { verbe: 'basculerLaVisiere', args: [uid] }, refus: refusDeBasculerLaVisiere(s, uid), ouverte: visiereEstOuverte(it, cat) } : null,
+    lampe: aDesObturateurs(it) ? { refus: refusDeReglerLaLampe(s, uid), choix: reglageDeLampeSchema.options.filter((r) => r !== (it.reglageDeLampe ?? 'ouverte')).map((r) => ({ cible: r, libelle: libelleDeValeur(reglageDeLampeSchema, r), geste: { verbe: 'reglerLaLampe', args: [uid, r] } })) } : null,
     reveiller: dormeuses.length ? { refus: null, choix: dormeuses.map((r) => ({ cible: r, libelle: dataLabel(r.label), geste: { verbe: 'reveillerLaRune', args: [porteurId, uid, r.id] }, refus: refusDeReveillerLaRune(s, porteurId, uid, r.id) })) } : null,
     emporte: it.equipped ? armuresSansLeurDoublure(items, items.filter((i) => i !== it), cat) : [],
   };

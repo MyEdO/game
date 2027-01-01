@@ -69,6 +69,14 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     expect([du(undefined), du('ligue-de-fixture')]).toEqual([12, 0]);
   });
 
+  it('d’un quartier à l’autre, la barrière d’une rue se paie une fois, si courte soit-elle ; la rue sans barrière est libre (#4277)', () => {
+    const quartiers = (rue: object) => carte({ [B]: { region: { id: VILLE } }, [C]: { region: { id: VILLE } }, r1: { a: { id: B }, b: { id: C }, km: 1, peage: undefined, ...rue } });
+    poser(1000, quartiers({ peage: { id: 'porte-de-fixture' } }));
+    expect([devis(0, B).peages, devis(0, C).peages], '4 jambes, 3 sous').toEqual([12, 12]);
+    poser(1000, quartiers({}));
+    expect(devis(0, B).peages).toBe(0);
+  });
+
   it('un billet comprend les postes de la route, pas l’octroi ; une coque qui navigue paie au mètre, une écluse comme un poste', () => {
     const [route] = carte({ r1: { b: { id: C }, peage: { id: 'chenal-de-fixture' }, ecluses: 1 } }).routes;
     const s = banc.getState();

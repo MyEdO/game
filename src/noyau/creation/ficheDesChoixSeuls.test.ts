@@ -23,7 +23,6 @@ import {
   desDesDotations,
   draftChars,
   draftLevel,
-  draftSpecies,
   especesOffertes,
   newDraft,
   refusDuBrouillon,
@@ -53,7 +52,7 @@ const DU_NIVEAU = idDeFixtureSousCatalogue('talent', 'talent-du-niveau-de-test',
 const USAGES = ['usage-a', 'usage-b'] as const;
 const NOM = 'Talent à utilisation de test';
 const talent = (id: string, label: string, usages: readonly string[] = []): Talent => ({
-  id, type: 'talents', label, desc: 'Talent de la fixture.', source, max: 2, test: null, specs: usages.map((u) => ({ id: u, label: `Usage ${u}` })),
+  id, type: 'talents', label, desc: 'Talent de la fixture.', source, max: 2, specs: usages.map((u) => ({ id: u, label: `Usage ${u}` })),
 });
 /** Huit Compétences de fixture : les six premières à l'espèce, les quatre dernières au Niveau 1. */
 const COMPETENCES = Array.from({ length: 8 }, (_, k) => idDeFixtureSousCatalogue('skill', `competence-de-test-${k}`, undefined, vierge));
@@ -179,9 +178,9 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
     let brouillon: CreatorDraft | undefined;
     const ns = personnage as unknown as Record<string, unknown>;
     vi.spyOn(ns, 'heroDesChoix', 'get').mockReturnValue((choix: Parameters<typeof vrai>[0], c: Parameters<typeof vrai>[1]) => {
-      const { characteristics, speciesTalents: _talents, dotations: _dotations, variante: _pose, ...communs } = choix;
+      const { characteristics, speciesTalents: _talents, dotations: _dotations, variante: _pose, espece: _espece, ...communs } = choix;
       const { seed, speciesId, speciesTalentChoices, randomSpecPicks, trappingChoices } = brouillon!;
-      temoin = personnage.createHero({ ...communs, speciesId, espece: draftSpecies(brouillon!, c)!, manualChars: characteristics, seed, speciesTalentChoices, randomSpecPicks, trappingChoices, idNeuf: fabriqueLocale('temoin') }, c);
+      temoin = personnage.createHero({ ...communs, speciesId, manualChars: characteristics, seed, speciesTalentChoices, randomSpecPicks, trappingChoices, idNeuf: fabriqueLocale('temoin') }, c);
       return vrai({ ...choix, idNeuf: fabriqueLocale('temoin') }, c);
     });
     const signe = signesAuChoix(banc).find((s) => s.ops?.some((op) => op.op === 'grantTalent' && op.talent.choix != null));

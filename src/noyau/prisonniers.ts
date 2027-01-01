@@ -132,7 +132,7 @@ export function chasserLaGarnison(get: Get, set: SetFn, id: IdDeCompagnie, lieu:
   } });
 }
 
-/** Le héros placé `id`, surpris au lieu `lieu`, y est pris par ses hommes, fait `prisonniers`. ADE II 28 l.21, l.46 */
+/** Le héros placé `id`, surpris au lieu `lieu`, y est pris par ses hommes, fait `prisonniers`. ADE II 28 l.19, l.46 */
 export function prendreAuLieu(get: Get, set: SetFn, id: string, lieu: IdDeLieu): void {
   capturer(get, set, id, undefined, lieu);
   direLeSort(get, 'pris', leCaptif(get(), id), 1);

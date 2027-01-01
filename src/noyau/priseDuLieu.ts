@@ -4,19 +4,21 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
+import type { Jeu } from './etat';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, libelleDe } from '../data/schemas/catalogue/catalogue';
-import { effectifDeLaCompagnie } from './compagnies';
-import { factionDuTenant, viderLePoste } from './garde';
+import { changerLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie } from './compagnies';
+import { factionDuTenant, tenantEnPersonne, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
 import { constaterAuLieu } from './humeurDesLieux';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { poserLOffrande } from './partyFlow';
 import { recompenserLaCompagnie } from './piloteDesCompagnies';
-import { jouerLOpDeLaTenue } from './tenueFlow';
+import type { PreneurDuLieu } from './pretentions';
+import { apresLeChangement } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
@@ -29,15 +31,18 @@ export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
   for (const { id, position } of get().compagnies) if (position?.lieu === lieu) logerLaCompagnieASonLieu(get, set, id);
 }
 
-/** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
- *  au journal, qui nomme aussi la faction qui le perd, leur vaut les PX de la prise (`ReglageDuTour.prise`), sauf d'un établissement, et l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 61 l.177 */
-export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
-  const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
+/** Le lieu `ref`, pris par les compagnies `preneuses`, passe à `preneur` (`apresLeChangement`), une faction ou une compagnie en son nom, fait `prise`
+ *  au journal, qui nomme aussi qui le perd, la compagnie qui le tenait en personne s'en souvient (`Compagnie.lieuxPerdus`), leur vaut les PX de la prise (`ReglageDuTour.prise`), sauf d'un établissement, et l'offrande (`poserLOffrande`) ; ses hommes changent de seigneur (`changerDeSeigneur`). MSRC 61 l.177 */
+export function passerAuPreneur(get: Get, set: Set, ref: RefDeLieu, preneur: PreneurDuLieu, preneuses: readonly IdDeCompagnie[]): void {
   const ancienne = ref.etablissement ? undefined : factionDuTenant(get(), ref.lieu);
-  if (!ref.etablissement) noterLEntente(get, set, [ancienne], preneuses.length ? partiesDe(get(), preneuses) : [{ faction }], 'lieuPris');
-  jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } });
+  const privee = ref.etablissement ? undefined : get().compagnies.find((c) => tenantEnPersonne(get(), ref.lieu, c));
+  if (!ref.etablissement) noterLEntente(get, set, [ancienne], preneuses.length || !('faction' in preneur) ? partiesDe(get(), preneuses) : [{ faction: preneur.faction.id }], 'lieuPris');
+  set((s: Jeu) => apresLeChangement(s, ref, preneur));
+  if (privee) changerLaCompagnie(set, privee.id, (c) => ({ ...c, lieuxPerdus: [...c.lieuxPerdus ?? [], ref.lieu] }));
   const designe = (id: Id<'faction'>) => ({ id, nom: libelleDe('factions', id, catalogueDu(get())) });
-  get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: designe(faction), ...(ancienne && ancienne !== faction ? { ancien: designe(ancienne) } : {}) } });
+  const tenant = 'faction' in preneur ? designe(preneur.faction.id) : designeLaCompagnie(get(), preneur.compagnie.id);
+  const ancien = privee ? designeLaCompagnie(get(), privee.id) : ancienne === undefined ? undefined : designe(ancienne);
+  get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant, ...(ancien && ancien.id !== tenant.id ? { ancien } : {}) } });
   if (!ref.etablissement) {
     const px = get().reglageDuTour?.prise;
     if (px) for (const id of preneuses) recompenserLaCompagnie(get, set, id, px);
@@ -46,9 +51,9 @@ export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
-/** Le lieu `ref` est pris de force par les compagnies `preneuses` de la faction `faction` (`passerALaFaction`), qui le met à sac si c'est dans ses mœurs (`factions.sac`,
+/** Le lieu `ref` est pris de force par les compagnies `preneuses` au nom de `preneur` (`passerAuPreneur`), une faction qui le met à sac si c'est dans ses mœurs (`factions.sac`,
  *  constat `pille`). EER 068 l.51 ; MyEdO/game#7713 */
-export function prendreDeForce(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
-  if (!ref.etablissement && entreeDe('factions', faction, catalogueDu(get()))?.sac) constaterAuLieu(get, set, ref.lieu, 'pille');
-  passerALaFaction(get, set, ref, faction, preneuses);
+export function prendreDeForce(get: Get, set: Set, ref: RefDeLieu, preneur: PreneurDuLieu, preneuses: readonly IdDeCompagnie[]): void {
+  if (!ref.etablissement && 'faction' in preneur && entreeDe('factions', preneur.faction.id, catalogueDu(get()))?.sac) constaterAuLieu(get, set, ref.lieu, 'pille');
+  passerAuPreneur(get, set, ref, preneur, preneuses);
 }

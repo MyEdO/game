@@ -38,7 +38,7 @@ function ouverte(scenario: boolean) {
 /** Un Talent de banc : qui le porte se place hors de vue, à plus de dix mètres de tout adversaire. */
 const INFILTRE = 'infiltre-de-banc', A_PLUS_DE_M = 10;
 const AVEC_INFILTRATION = catalogueAvec({ 'talents.json': [
-  { id: INFILTRE, type: 'talents', label: 'Infiltré', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { infiltration: { distanceM: A_PLUS_DE_M } } },
+  { id: INFILTRE, type: 'talents', label: 'Infiltré', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { infiltration: { distanceM: A_PLUS_DE_M } } },
 ] });
 
 /** Deux camps face à face, un mur sur toute la hauteur du plateau après la colonne `MUR` : les porteurs d'`infiltres` ont le Talent. */

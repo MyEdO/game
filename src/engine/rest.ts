@@ -18,7 +18,7 @@
  */
 import { effectRef, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import type { IssueDeTest } from './issueDeTest';
-import { effectiveChar, bonus } from './characteristics';
+import { bonusDe } from './characteristics';
 import { type TestDesigne } from './skills';
 import {
   retirerLEtat,
@@ -109,7 +109,7 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 /** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
 const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): CycleDeFiche =>
-  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre);
+  cycleDeFiche(c, defer, () => bonusDe(c, 'endurance', undefined, cat), peutDeclarer, cat, perdre);
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
  *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
@@ -326,7 +326,7 @@ function testDeLEtatTenace(c: Combatant, etat: string): NonNullable<Extract<Game
 /**
  * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
  * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
- * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.28 ; LDB 20 l.139). Mute `c` et émet les faits dans
+ * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.294, l.30 ; LDB 20 l.139). Mute `c` et émet les faits dans
  * `a`.
  */
 export function applyRecoveryDay(
@@ -334,13 +334,13 @@ export function applyRecoveryDay(
   jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
   if (c.dead || c.outOfRencontre || tempsSuspendu(c) || unstable(c, cat)) return; // ADE3 47 l.57
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));
   if (jour.journeesDeRepos > 0) c.activeEffects = c.activeEffects?.filter((e) => !e.passive?.some((op) => op.op === 'etatTenace' && op.jusquAuJourDeRepos)); // DSLF 113 l.45
   a.push(...seDelasser(c, cat, 'parLeRepos'));
-  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.139 ; LDB 18 l.28 ; CRB 042 l.135
+  // LDB 18 l.294 ; LDB 62 l.248 ; LDB 20 l.139 ; LDB 18 l.30 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {
     rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);

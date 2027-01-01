@@ -21,7 +21,7 @@ import { opsAuxFaces } from './opsAuxDes.testkit';
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();
-const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: cat };
+const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 0 };
 const D100 = { n: 1, sides: 100 };
 
 /** Joue `op` sur `c`, chaque dé qu'elle demande tour à tour posé aux `faces` ; rend les dés demandés. */

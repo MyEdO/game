@@ -11,7 +11,8 @@ import { testScene } from '../scenes/test-fixture';
 
 import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLaFrappe } from './cascade.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { jouerPourLIA } from './cascade';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -257,6 +258,24 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(st.battle!.acted).toBe(false); // gratuites : l'Action n'est pas consommée
   });
 
+  // LDB 85 l.405 ; CRB 115 l.316
+  it.each([['oui', true], ['non', false]] as const)('Tentacules : le joueur qui blesse entame ou non l’Empoignade, %s', (cle, prise) => {
+    const { H, E } = setup();
+    H.traits = [{ id: 'tentacules', count: 2, value: 9 }]; H.characteristics['capacite-de-combat'] = 95;
+    projeterLesEtats(H, []);
+    E.traits = []; E.size = 'moyenne'; E.wounds = blessuresDeBase(200, 200, E); projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) } });
+    const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    banc.getState().armerLAttaque('tentacules');
+    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
+    jouerLaFrappe(banc.getState, 12);
+    const jouees = draineCascade(banc.getState, 50, undefined, (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
+    expect(jouees.filter((k) => k === 'choixDeclenche')).toHaveLength(1);
+    expect(vif(E.id).wounds.current).toBeLessThan(200);
+    expect([areGrappling(vif(H.id), vif(E.id)), stacks(vif(E.id), 'empetre')]).toEqual([prise, prise ? 1 : 0]);
+  });
+
   it('Constricteur : toute touche → Empêtré + PRISE d’Empoignade établie ; Vampirique : la Morsure soigne', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -286,7 +305,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // tous les Avantages dépensés
   });
 
-  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (Middenheim 38 l.22)', () => {
+  it('Hurlement de la Bête indomptable : aucune défense, chaque cible gagne 3 Assourdi (MCLB 38 l.22)', () => {
     setCadence('auto');
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -397,6 +416,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
+    H.characteristics.agilite = 1; H.characteristics['capacite-de-combat'] = 60; // il pare : seule la Parade cause le Critique
     const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);

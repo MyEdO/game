@@ -1,5 +1,5 @@
 /** Les gestes des bras d'une figurine : au repos, en garde, campée de face, à une main ou à deux. */
-import type { Arme } from './armes';
+import type { ArmeDessinee } from '../../src/hote/armesDuPion';
 
 /** Un geste : le coude puis le poing, chacun depuis l'épaule d'où pend le bras, vers l'avant du corps ; et ce que penche
  *  l'arme tenue. */
@@ -34,8 +34,10 @@ export const GARDES_VOUTEES = ['garde', 'basse', 'baissee'] as const;
 export const GARDES_DE_HAMPE = ['garde', 'dressee', 'basse'] as const;
 /** Ce que fait en garde le bras qui ne tient rien. */
 export const BRAS_LIBRES = ['leve', 'ecarte', 'pret', 'bas'] as const;
-export const BRANDIES: ReadonlySet<Arme> = new Set(['couperet', 'hache', 'marteau', 'pioche', 'massue', 'fleau', 'fouet', 'fronde']);
-export const COURTES: ReadonlySet<Arme> = new Set(['dague', 'pistolet', 'arbalete', 'griffes', 'bombe']);
+/** Les ports d'une arme qu'une main lève prête à frapper, ceux d'une arme courte, et ceux d'une hampe dont le pied touche le sol. */
+export const BRANDIES: ReadonlySet<ArmeDessinee['port']> = new Set(['lourde', 'brandie', 'fleau', 'pendante']);
+export const COURTES: ReadonlySet<ArmeDessinee['port']> = new Set(['courte', 'arbalete']);
+export const HASTES: ReadonlySet<ArmeDessinee['port']> = new Set(['haste', 'baton']);
 
 /** Les gestes d'un corps campé de face, chaque bras compté vers le dehors ; `plantee`, les deux poings au pommeau. */
 export const DE_FACE = {
@@ -60,9 +62,7 @@ export const DE_FACE = {
   arcEnSelle: { coude: [7.6, 8.4], poing: [16, 2.6], pente: -16 },
   griffe: { coude: [6.4, 8.4], poing: [11.6, 13.4], pente: 0 },
 } as const satisfies Record<string, Geste>;
-/** Les armes dont tout le poids est au bout : campé de face, on n'en lève jamais la tête à bout de bras. */
-export const LOURDES: ReadonlySet<Arme> = new Set(['hache', 'marteau', 'pioche', 'massue']);
-/** Comment un corps campé de face tient une arme d'une main : une lame, puis une arme lourde. */
+/** Comment un corps campé de face tient une arme d'une main : une lame, puis une arme lourde, dont il ne lève jamais la tête à bout de bras. */
 export const CAMPES = ['basse', 'epaulee', 'plantee', 'offerte', 'epaulee'] as const;
 export const CAMPES_D_UNE_LOURDE = ['plantee', 'epaulee', 'basse'] as const;
 /** Ce que fait au repos le bras qui ne tient rien d'un corps campé de face. */

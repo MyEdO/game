@@ -70,9 +70,6 @@
         }
       ]
     },
-    "groupeDeRemede": {
-      "id": "groupe-2"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -128,9 +125,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-2"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -192,9 +186,6 @@
         "characteristic": "sociabilite"
       }
     ],
-    "groupeDeRemede": {
-      "id": "groupe-3"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -270,9 +261,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-3"
-        },
         "incision": {
           "test": {
             "skill": {
@@ -374,9 +362,6 @@
       ]
     },
     "maison": "LDB 20 l.151 chiffre la pénalité de base (-10) et celle de (Modéré) (« cette pénalité passe à -20 » — une magnitude qui REMPLACE, d'où la valeur absolue du palier), mais ne rechiffre pas (Grave) : aucun palier `grave` n'est déclaré, une instance Grave porte donc les paliers atteints, soit -20. L'« état d'incapacité totale » du même passage n'est PAS modélisé (aucun État nommé par la source).",
-    "groupeDeRemede": {
-      "id": "groupe-3"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -447,9 +432,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-3"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -530,9 +512,6 @@
           }
         }
       }
-    },
-    "groupeDeRemede": {
-      "id": "groupe-1"
     },
     "source": {
       "book": "livre-de-base",
@@ -663,9 +642,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-1"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -934,9 +910,6 @@
         }
       ]
     },
-    "groupeDeRemede": {
-      "id": "groupe-3"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -1111,9 +1084,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-3"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1172,9 +1142,6 @@
     "capabilities": {
       "blocksHealing": true
     },
-    "groupeDeRemede": {
-      "id": "groupe-1"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -1184,6 +1151,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Infection",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "039",
@@ -1216,9 +1184,6 @@
           "infectionDePlaie": {
             "id": "blessure-purulente"
           }
-        },
-        "groupeDeRemede": {
-          "id": "groupe-1"
         },
         "incision": null,
         "grantsManeuvers": null,
@@ -1274,9 +1239,6 @@
         "moderee": "facile",
         "grave": "accessible"
       }
-    },
-    "groupeDeRemede": {
-      "id": "groupe-3"
     },
     "source": {
       "book": "livre-de-base",
@@ -1361,9 +1323,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-3"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1561,7 +1520,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": null,
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1595,9 +1553,6 @@
         "resolveWindow": "none"
       }
     ],
-    "groupeDeRemede": {
-      "id": "groupe-1"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 189
@@ -1659,9 +1614,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-1"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1688,9 +1640,6 @@
     },
     "capabilities": {
       "nausea": true
-    },
-    "groupeDeRemede": {
-      "id": "groupe-1"
     },
     "source": {
       "book": "livre-de-base",
@@ -1796,9 +1745,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-1"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1825,9 +1771,6 @@
     },
     "capabilities": {
       "contagious": true
-    },
-    "groupeDeRemede": {
-      "id": "groupe-2"
     },
     "source": {
       "book": "livre-de-base",
@@ -1897,9 +1840,6 @@
         "capabilities": {
           "contagious": true
         },
-        "groupeDeRemede": {
-          "id": "groupe-2"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null
@@ -1911,9 +1851,6 @@
     "type": "symptoms",
     "label": "Intoxication alimentaire",
     "desc": "Dans un premier temps, apparaissent borborygmes et gargouillis, puis c'est la course vers les commodités. Pâle et épuisé, vous avez connu des jours meilleurs. Le MJ peut décider, n'importe quand au cours de la partie, que vous devez vous y rendre. Si l'*Intoxication alimentaire* est indiquée comme (Modérée), le MJ peut vous demander de vous isoler deux fois par séance de jeu. Si elle est indiquée comme (Grave), c'est trois fois, et vous perdrez une Blessure à chaque fois, car le sang que vous avez perdu vous laisse sur les rotules.",
-    "groupeDeRemede": {
-      "id": "groupe-2"
-    },
     "source": {
       "book": "livre-de-base",
       "page": 189,
@@ -1963,9 +1900,6 @@
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
-        "groupeDeRemede": {
-          "id": "groupe-2"
-        },
         "incision": null,
         "grantsManeuvers": null,
         "passiveParOrgane": null

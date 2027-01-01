@@ -60,3 +60,6 @@ export const valeurParIndiceSchema = nommerChamps(z.strictObject({ base: z.numbe
   base: { label: 'Base', hint: 'PX de l’entrée portée' },
   parPoint: { label: 'Par point d’Indice', hint: 'PX ajoutés par point d’Indice, au-delà du Bonus de Force pour un Indice BF inclus ; négatif quand un Indice plus bas vaut plus' },
 });
+
+/** Ce qu'une chose oppose à qui la brise : son Bonus d'Endurance et ses Blessures. LDB 09 l.170-176 ; ADE II 26-29 */
+export const soliditeSchema = nommerChamps(z.strictObject({ BE: z.int().min(0), B: z.int().min(1) }), { BE: { label: 'Bonus d’Endurance' }, B: { label: 'Blessures' } });

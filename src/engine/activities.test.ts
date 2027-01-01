@@ -17,6 +17,7 @@ import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
 import {
+  statusIncomeMax,
   entrainementOptions,
   cleDEntrainement,
   libelleDEntrainement,
@@ -82,7 +83,7 @@ type CompetenceDeTest = NonNullable<LivreDeTest['skills.json']>[number];
 const objet = (id: string, availability: ObjetDeTest['availability'], price: ObjetDeTest['price']): ObjetDeTest =>
   ({ id, type: 'trappings', label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, availability, qualities: [], price, source });
 const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
-  ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
+  ({ id, type: 'talents', label: `Talent ${id}`, max: 3, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
   ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
 const PAR_DR = { aLaReussite: 1, parDR: { every: 1, amount: 1 } };
@@ -137,7 +138,7 @@ const cat = catalogueDeTest({
   ],
   'activities.json': [
     { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'perception' }, difficulty: 'intermediaire' }, failExtenue: true, stageOutcome: 'noSurprise', source },
-    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
+    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
     { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, source },
@@ -164,7 +165,7 @@ describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LD
   });
 });
 
-describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.155-157)', () => {
+describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.164-170)', () => {
   it('invest : d100 ≤ Indice → faillite ; sinon capital + intérêts', () => {
     expect(bankWithdrawOutcome('investir', 6, 6)).toBe('perdu');
     expect(bankWithdrawOutcome('investir', 6, 7)).toBe('recu');
@@ -249,7 +250,7 @@ describe('craftCatalog / orderCatalog', () => {
   });
 });
 
-describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.23 l.59)', () => {
+describe('learnableTalents — « un Talent en dehors de votre Carrière » (LDB 23 l.66)', () => {
   const hero = heros({ talents: [{ talentId: 'talent-deja-pris', times: 1 }, { talentId: 'talent-au-maxi', times: 1 }] });
 
   it('offre exactement les Talents hors carrière, chaque spécialisation à part, sous leur Maxi, hors magie et de l’édition du héros', () => {
@@ -572,7 +573,7 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
   const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' as const };
   const chasse = {
     id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: survie,
-    resolver: 'forage', fourrage: 'chasse', stake: enjeu, stakeForm: 'descripteur', source,
+    fourrage: 'chasse', stake: enjeu, stakeForm: 'descripteur', source,
     when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'objet-exotique' } }] } }] },
     refus: { texte: 'Il faut un objet commun.' },
     variants: [{ when: { coeur: '5e' }, test: { ...survie, difficulty: 'accessible' }, stake: enjeu }],
@@ -588,9 +589,7 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
     expect(refuses({})).toEqual([]);
   });
 
-  it('la méthode est exigée par le résolveur de fourrage, et lui est réservée', () => {
-    expect(refuses({ fourrage: undefined })).toEqual(['fourrage']);
-    expect(refuses({ resolver: undefined })).toEqual(['fourrage']);
+  it('la méthode est de son vocabulaire', () => {
     expect(refuses({ fourrage: 'cueillette' })).toEqual(['fourrage']);
   });
 
@@ -600,7 +599,7 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
     expect(refuses({ when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: drapeau }] } })).toEqual(['when']);
     expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, natureDObjet: 'cru', portee: 'compagnie' } })).toEqual([]);
     expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, duTrajet: true } })).toEqual(['when']);
-    expect(refuses({ when: drapeau, contexts: ['interlude'] })).toEqual([]);
+    expect(refuses({ when: drapeau, contexts: ['mer'] })).toEqual([]);
     expect(refuses({ refus: undefined }), 'un accès fermable dit pourquoi').toEqual(['refus']);
   });
 
@@ -618,7 +617,7 @@ describe('l’accès réservé d’une Activité de voyage, lu sur le héros, ou
   const ferme = catalogueDeTest({
     ...livreDe(cat),
     'activities.json': [
-      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
+      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], test: { skill: { id: 'survie' }, difficulty: 'intermediaire' }, failExtenue: true, fourrage: 'chasse',
         when: { kind: 'hasItem', objet: { id: 'objet-commun' } }, refus: { texte: 'Il faut un objet commun.' }, source },
       ...cat['activities.json'].filter((a) => a.contexts.includes('voyage')),
     ],
@@ -637,5 +636,17 @@ describe('l’accès réservé d’une Activité de voyage, lu sur le héros, ou
     const arme = chasseur(OUTIL);
     expect(refusCandidatActivite(arme, chasse, ferme)).toBeUndefined();
     expect([posteEpingle(arme, activitiesFor('voyage', ferme), ferme), defaultTravelRole(arme, activitiesFor('voyage', ferme), ferme)]).toEqual([{ activityId: 'chasse' }, 'chasse']);
+  });
+});
+
+describe('statusIncomeMax (Réputation, LDB 23 l.226-232 — « le maximum de vos revenus standards »)', () => {
+  it('Bronze : 2d10 sous de cuivre par Standing → max 20 × Standing', () => {
+    expect(toBrass(statusIncomeMax('bronze', 4))).toBe(80);
+  });
+  it('Argent : 1d10 pistoles par Standing → max 10 pa × Standing', () => {
+    expect(toBrass(statusIncomeMax('argent', 2))).toBe(20 * 12);
+  });
+  it('Or : 1 couronne d’or FIXE par Standing (pas de dé)', () => {
+    expect(statusIncomeMax('or', 3).gold).toBe(3);
   });
 });

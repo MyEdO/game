@@ -2,8 +2,7 @@
  *  et de là seulement. DSLF 061 l.9-13 ; DSLF 067 l.15-17 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour, poserFace } from '../../../src/noyau/equipes.testkit';
@@ -24,7 +23,7 @@ const VOLEUR = 'voleur';
 function voleurA(ici: string): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: VOLEUR, label: 'Voleur', seed: 1 })]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, chroniques)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   interludeAuLieu(banc, lieuDeTest(ici), 3);
   return banc;

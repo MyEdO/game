@@ -50,9 +50,7 @@ import { opSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { demandesDeDes, joueLObjetVise } from '../../engine/faitsDOp';
-import {
-  applyOps,
-} from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import {
   caracDuCombattant,
@@ -131,7 +129,8 @@ import { adversairesADesigner, combatantsWithinRadius, moveEnv } from './combatG
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
 import { solPose, type PartDeZone } from './zones';
-import { climbTraverseFor, distancesDeMarcheVers, placesAPortee, tileKey, type Pt } from './path';
+import { distancesDeMarcheVers, placesAPortee, tileKey, traverseeDe, type Pt } from './path';
+import { saitNager } from '../../engine/nage';
 import { meleeReachTiles } from '../../engine/engagement';
 import { echelleDe } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
@@ -548,7 +547,7 @@ const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert la force que des ops donnent ou ôtent (`forceEnCombat`) et la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops` ; `lancer` : les DR que lisent ses échelles, l'auteur
- *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. */
+ *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. L'horloge de la copie part de 0. */
 export function cloneSousLesOps(
   c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   { auteur, victime, rounds, location = 'corps', ...drs }: DrsDesOps & { formeChoisie?: string; auteur?: Combatant; victime?: Combatant; rounds?: number; location?: HitLocation; sourceSpellId?: string; stacks?: number; objet?: string } = {},
@@ -558,7 +557,7 @@ export function cloneSousLesOps(
   const autre = (x: Combatant | undefined): Combatant | undefined => (x && x.id !== c.id ? structuredClone(x) : x && clone);
   const caster = autre(auteur) ?? clone;
   const des = new Map<string, number>();
-  const ctx = { idNeuf: fabriqueLocale('simulation'), caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
+  const ctx = { idNeuf: fabriqueLocale('simulation'), now: 0, caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
   for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }
@@ -652,8 +651,8 @@ function routeOuverte(avant: Combatant, apres: Combatant, adverse: Combatant, ro
   return contactGagne(apres, adverse, rounds, [uneFoisParDecision([avant, adverse], ['approche'], ctx, () => approcheDe(avant, adverse, scene, combatants, cat)), approcheDe(apres, adverse, scene, combatants, cat)], cat);
 }
 
-/** Ce qu'une fiche passe à pied et qu'une autre ne passe pas : ses terrains d'élection, ses arêtes et son vol. */
-const passages = (c: Combatant, cat: Catalogue): string => JSON.stringify([requiredTerrains(c, cat), climbTraverseFor(c.traits, cat), mouvementDeVol(c, cat) != null]);
+/** Ce qu'une fiche passe à pied et qu'une autre ne passe pas : ses terrains d'élection, ses arêtes, son vol et sa nage. */
+const passages = (c: Combatant, cat: Catalogue): string => JSON.stringify([requiredTerrains(c, cat), traverseeDe(c, false, cat), saitNager(c, cat)]);
 
 /** Ce que vaut par Round une fiche face à un adversaire : son Action et son Mouvement, le coup qu'elle reçoit de lui en moins. */
 const forceEnCombat = (c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>

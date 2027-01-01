@@ -165,7 +165,7 @@ export const OPS_DE_LA_SCENE = {
   meteoImposee: (o, { target, ctx, sujets, appliquer }) => {
     const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
     const { minutes: _minutes, heures: _heures, jours: _jours, ...posee } = o;
-    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
+    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: garanti(ctx.now, o.op, 'heure de jeu') + minutes });
   },
   aLAutreEnSelle: (o, { target, ctx, sortie }) => {
     sortie.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));

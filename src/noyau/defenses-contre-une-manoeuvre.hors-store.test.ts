@@ -51,8 +51,10 @@ const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
 const CAT: Catalogue = catalogueAvec(AJOUTS, { coeur: '4e', regles: SANS_DEROUTE });
 const CAT_5E: Catalogue = catalogueAvec(AJOUTS, { coeur: '5e', regles: SANS_DEROUTE });
 
-const PB = 40;
+const PB = 60;
 const INDICE = 12;
+/** Les Dégâts du Souffle : son Indice, +1 par DR du Test opposé, de 5 contre −9. LDB 85 l.35, l.318 */
+const TOUCHE = INDICE + 14;
 const BE = 3;
 const BE_DU_PRETRE = 4;
 const corps = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = { id }): Combatant => combattantDeTest({
@@ -78,9 +80,10 @@ const garde = (c: Combatant, cat: Catalogue = CAT, par: Combatant = pretre()): C
 function monter(combatants: Combatant[], catalogue: Catalogue = CAT): Banc {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const order = combatants.map((c) => c.id);
+  const turn = combatants.findIndex((c) => c.camp === 'groupe'); // le tour d’un héros : l’IA n’y souffle pas d’elle-même
   banc.setState({
     mode: 'battle', scene: emptyScene('s', 30, 12), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], gameTime: 720,
-    battle: { combatants, order, baseOrder: order, turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
+    battle: { combatants, order, baseOrder: order, turn, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
   });
   return banc;
 }
@@ -114,13 +117,13 @@ describe('le premier coup amorti (LSS 42 l.65)', () => {
   it('retranche une seconde fois le Bonus d’Endurance d’un Souffle, une seule fois', () => {
     const b = monter([cracheur(), amorti(corps('v', 8))]);
     souffler(b);
-    expect([perdues(b, 'v'), amortiReste(b, 'v')]).toEqual([INDICE - 2 * BE, false]);
+    expect([perdues(b, 'v'), amortiReste(b, 'v')]).toEqual([TOUCHE - 2 * BE, false]);
     souffler(b);
-    expect(perdues(b, 'v')).toBe(INDICE - 2 * BE + INDICE - BE);
+    expect(perdues(b, 'v')).toBe(TOUCHE - 2 * BE + TOUCHE - BE);
   });
 
   it('laisse une Blessure au moins (LDB 13 l.159)', () => {
-    const b = monter([cracheur(), amorti(corps('v', 8, { id: 'v', characteristics: { endurance: 90, agilite: 1 } }))]);
+    const b = monter([cracheur(), amorti(corps('v', 8, { id: 'v', characteristics: { endurance: 130, agilite: 1 } }))]);
     souffler(b);
     expect(perdues(b, 'v')).toBe(1);
   });
@@ -128,7 +131,7 @@ describe('le premier coup amorti (LSS 42 l.65)', () => {
   it('dans une zone, ne vaut que pour la cible qui le porte', () => {
     const b = monter([cracheur(), amorti(corps('v', 8)), corps('w', 9)]);
     souffler(b);
-    expect([perdues(b, 'v'), perdues(b, 'w')]).toEqual([INDICE - 2 * BE, INDICE - BE]);
+    expect([perdues(b, 'v'), perdues(b, 'w')]).toEqual([TOUCHE - 2 * BE, TOUCHE - BE]);
   });
 
   it('ne retranche rien d’une attaque qui ignore le Bonus d’Endurance, et se consomme', () => {
@@ -158,25 +161,27 @@ describe('l’objet qui absorbe (ADE II 21 l.479)', () => {
   it('un héros : le dé retranché, l’État subi, l’objet servi une fois', () => {
     const b = monter([cracheur('electrique'), opale(corps('v', 8))]);
     expect(souffler(b).filter((k) => k === 'absorption')).toHaveLength(1);
-    expect([perdues(b, 'v'), sonne(b, 'v'), servie(b, 'v')]).toEqual([INDICE - BE - 4, true, true]);
+    expect([perdues(b, 'v'), sonne(b, 'v'), servie(b, 'v')]).toEqual([TOUCHE - BE - 4, true, true]);
     expect(souffler(b)).not.toContain('absorption');
-    expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - 4);
+    expect(perdues(b, 'v')).toBe(2 * (TOUCHE - BE) - 4);
   });
 
   it('un ennemi : le même dé, tiré sans fenêtre, une seule fois', () => {
     const b = monter([cracheur('electrique', { camp: 'groupe' }), opale(corps('v', 8, { id: 'v', camp: 'ennemis' }))]);
     expect(souffler(b)).not.toContain('absorption');
-    const absorbees = INDICE - BE - perdues(b, 'v');
-    expect(absorbees).toBeGreaterThanOrEqual(1);
     expect([sonne(b, 'v'), servie(b, 'v')]).toEqual([true, true]);
     souffler(b);
-    expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - absorbees);
+    const entrees = b.getState().battle!.log.map((l) => l.entree);
+    const touches = entrees.flatMap((e) => (e.sorte === 'opposition' ? [INDICE + e.attaquant.dr - e.defenseur.dr - BE] : []));
+    const absorbees = entrees.flatMap((e) => (e.sorte === 'de' ? [e.total] : []));
+    expect([touches.length, absorbees.length]).toEqual([2, 1]);
+    expect(perdues(b, 'v')).toBe(touches[0] + touches[1] - absorbees[0]);
   });
 
   it('s’ajoute à l’amorti', () => {
     const b = monter([cracheur(), amorti(opale(corps('v', 8)))]);
     souffler(b);
-    expect(perdues(b, 'v')).toBe(INDICE - 2 * BE - 4);
+    expect(perdues(b, 'v')).toBe(TOUCHE - 2 * BE - 4);
   });
 
   it('attend le Destin gardé, sans le redemander (CRB 025 l.25)', () => {
@@ -185,7 +190,7 @@ describe('l’objet qui absorbe (ADE II 21 l.479)', () => {
     b.getState().fenetreChoisir('destin', 'issue', 'accepter');
     expect(drainer(b)).toEqual(['absorption']);
     expect(b.getState().pendingFateSave).toBeNull();
-    expect(perdues(b, 'v')).toBe(INDICE - BE - 4);
+    expect(perdues(b, 'v')).toBe(TOUCHE - BE - 4);
   });
 });
 
@@ -193,7 +198,7 @@ describe('le Martyr (LDB 43 l.107)', () => {
   it('le prêtre reçoit le Souffle, son Bonus d’Endurance doublé ; la cible garde l’État, son amorti et son objet', () => {
     const b = monter([cracheur('electrique'), garde(amorti(opale(corps('v', 8)))), pretre()]);
     expect(souffler(b)).not.toContain('absorption');
-    expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([INDICE - 2 * BE_DU_PRETRE, 0]);
+    expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([TOUCHE - 2 * BE_DU_PRETRE, 0]);
     expect([sonne(b, 'v'), sonne(b, 'pretre'), amortiReste(b, 'v'), servie(b, 'v')]).toEqual([true, false, true, false]);
     const dites = [...b.getState().battle!.log.map((l) => l.entree), ...b.getState().journal].map(texteRedige).join('\n');
     expect(dites).toContain(t('cf.martyrEncaisse', { priest: nomDe(relu(b, 'pretre')), name: nomDe(relu(b, 'v')) }));

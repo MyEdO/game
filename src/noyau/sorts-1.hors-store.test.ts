@@ -130,7 +130,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(dureeEnMinutes(zones(c)[0], c.banc.getState().gameTime)).toBe(heures * 60);
   });
 
-  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 27 l.228)', () => {
+  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 27 l.230)', () => {
     const c = (de: number, choix: string) => lancer(auCombat(E('c', 8)), 'mains-de-karkora', { en: { x: 8, y: 4 }, de, choix });
     const mains = (x: Combat) => x.banc.getState().battle!.combatants.filter((m) => m.summon);
     expect(mains(c(REUSSIT, 'frapper'))).toEqual([]);
@@ -139,7 +139,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(mains(c(RATE, 'etouffer'))[0]?.traits?.map((t) => t.id)).toContain('etreinte-etouffante');
   });
 
-  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 27 l.183)', () => {
+  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 27 l.185)', () => {
     const { qui } = lancer(auCombat(E('i', 5)), 'lever-le-voile');
     expect([hasCapability(qui('l'), 'seesInDark', CAT), vapeursPercees(qui('l'), CAT), vapeursPercees(qui('i'), CAT)]).toEqual([true, 'naturelles', null]);
   });

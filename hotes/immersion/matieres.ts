@@ -591,7 +591,7 @@ function lattice(): MeshStandardMaterial {
       float rim=max(line.x,line.y);
       float aa=max(.008,.5*fwidth(rim));
       float lead=smoothstep(.467-aa,.467+aa,rim)*(1.-smoothstep(.15,.55,length(fwidth(diag))));
-      float fresnel=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
+      float fresnel=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),3.);
       diffuseColor.rgb=mix(vec3(.21,.30,.32)*(.76+.33*cell),vec3(.029,.025,.02),lead);
       diffuseColor.a=mix(.13+.055*cell+.34*fresnel,.94,lead);`,
     ).replace(

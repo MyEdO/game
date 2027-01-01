@@ -33,7 +33,7 @@ import { poserOriel } from './oriel';
 import { emprisesDuBati, normaleDehors } from './angles';
 import { atelierDeBati, estUneVitre, type FaceDeBati, type LotDeBati, type PieceDeBati } from './atelier';
 import { atelierDuMonde, atelierDuMorceau, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
-import { facesAuLoin } from './auLoin';
+import { facesALHorizon, facesAuLoin } from './auLoin';
 import { poserArchesFluviales } from './archesFluviales';
 import { coteDuPalier, sortieDe, tourellesAGravir } from './escaliersDuBati';
 import { tourellesDePlainPied } from './tourelles';
@@ -1219,10 +1219,13 @@ describe('les morceaux du bâti', () => {
       const p = lots.filter((l) => l.portee === 'loin').flatMap((l) => Array.from(l.positions)), axe = (n: number) => p.filter((_, i) => i % 3 === n);
       return [0, 1, 2].flatMap((n) => [Math.min(...axe(n)), Math.max(...axe(n))]);
     };
-    const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes);
+    const detail = atelierDuMorceau([scene, decors]), { ebauche, horizon } = ebaucheDuMorceau([scene, decors], detail.portes);
     expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'baie')).toBe(true);
     etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
-    const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
+    const triangles = (lots: BatiDUnMorceau['lots']) => lots.reduce((n, l) => n + l.indices.length / 3, 0);
+    expect(triangles(horizon)).toBeLessThan(triangles(ebauche) * 2 / 3);
+    etendue(horizon).forEach((v, i) => expect(Math.abs(v - etendue(ebauche)[i])).toBeLessThan(0.5));
+    const { ebauche: seule } = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
   });
 
@@ -1246,6 +1249,16 @@ describe('les morceaux du bâti', () => {
     expect(dehors[0].pts.every((p) => Math.abs(p[2] - (mz + 0.05 * n[2])) < 1e-9)).toBe(true);
     expect(facesAuLoin(pave(mx - 0.1, mx + 0.1, mz - 0.5, mz + 0.5), e)).toHaveLength(5);
     expect(facesAuLoin(poutre, undefined)).toHaveLength(5);
+  });
+
+  it('ne gardent à l’horizon que les faces larges, et d’un bloc une colonne, ni fil ni relief posé sur un mur', () => {
+    const face = (l: number, h: number): FaceDeBati => ({ mat: 'oak', hex: 0, lin: [0, 0, 0], pts: [[0, 0, 0], [l, 0, 0], [l, h, 0], [0, h, 0]], uv: [] });
+    const [mur, latte] = [face(4, 3), face(4, 0.1)], facette = (x: number): FaceDeBati => ({ ...latte, pts: latte.pts.map(([l, h]) => [x + h, l, x]) });
+    expect(facesALHorizon({ prim: 'box', faces: [mur, latte] })).toEqual([mur]);
+    expect(facesALHorizon({ prim: 'cyl', faces: [facette(0), facette(3)] })).toHaveLength(2);
+    expect(facesALHorizon({ prim: 'cyl', faces: [facette(0), facette(0.05)] })).toEqual([]);
+    expect(facesALHorizon({ prim: 'sculpture', faces: [latte, { ...latte, pts: latte.pts.map(([l, h]) => [l, h + 2, 0.04]) }] })).toEqual([]);
+    expect(facesALHorizon({ prim: 'sculpture', faces: [mur, latte] })).toEqual([mur]);
   });
 
   it('se servent en octets, relus à deux millimètres et au même dessin, bien plus courts que leurs sommets', () => {
@@ -1273,7 +1286,7 @@ describe('les morceaux du bâti', () => {
       const logis = maison('logis', rectangle(10, 10, 20, 18), [3, 5, 7].map((x, graine) => ({ type: 'fenetre', cote: 0, x: x - 5, y: 1.5, z: 0.1, w: 0.9, h: 1.2, couleur: '#584333', graine, volets })));
       Object.assign(logis.batisseur!, { fenetresManuelles: true });
       const scene = sceneDe(40, [logis]);
-      return new Set(ebaucheDuMorceau([scene, decorsDuBati(scene, cat)], []).map((l) => l.mat).filter((mat) => ['iron', 'worn'].includes(mat)));
+      return new Set(ebaucheDuMorceau([scene, decorsDuBati(scene, cat)], []).ebauche.map((l) => l.mat).filter((mat) => ['iron', 'worn'].includes(mat)));
     };
     expect(matieres().has('worn')).toBe(false);
     expect([...matieres('clos')]).toEqual(['worn']);

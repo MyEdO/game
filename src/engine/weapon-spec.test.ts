@@ -37,7 +37,7 @@ describe('combatValue — Spécialisation de Corps à corps (LDB 09 l.44)', () =
     expect(combatValue(c, 'melee', wpn('armes-d-hast'))).toBe(40); // CC 40, +20 ne s’applique PAS
   });
 
-  it('Groupe d’arme « Deux-mains » ↔ Spé « À deux mains » (LDB 62 l.137)', () => {
+  it('Groupe d’arme « Deux-mains » (LDB 62 l.41) ↔ Spé « À deux mains »', () => {
     const c = hero({ skills: [sk('deux-mains', 15)] });
     expect(combatValue(c, 'melee', wpn('deux-mains'))).toBe(55); // CC 40 + 15
     // un escrimeur ne profite PAS de sa Spé Escrime avec une arme à deux mains

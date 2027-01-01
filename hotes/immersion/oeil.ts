@@ -4,7 +4,7 @@
  * du sol de sa case.
  */
 import { Euler, type PerspectiveCamera, Vector3 } from 'three';
-import type { PlateauDeLaScene, VolumeDuMonde } from '../../src/noyau/index';
+import { regardDuVisiteur, type PlateauDeLaScene, type VolumeDuMonde } from '../../src/noyau/index';
 import type { suivreLesEscaliers } from './escaliers';
 
 /** Une vue nommée : le point d'où l'œil regarde, en cases (continu : une case est centrée sur ses coordonnées entières),
@@ -66,11 +66,12 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
   const document = element.ownerDocument;
   const sourisCaptive = () => document.pointerLockElement === element;
   const tenues = new Set<string>();
-  let course = false, suspendu = false;
+  let course = false, suspendu = false, pousse: readonly [number, number] = [0, 0];
   let regardModifie = false;
   const regarder = (lacet: number, tangage: number) => {
-    camera.rotation.y += lacet;
-    camera.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.rotation.x + tangage));
+    const { vitesse, inverse } = regardDuVisiteur(), v = Number(vitesse);
+    camera.rotation.y += v * lacet;
+    camera.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.rotation.x + (inverse ? -v : v) * tangage));
     regardModifie = true;
   };
   const appui = (e: KeyboardEvent) => {
@@ -91,7 +92,7 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
   };
   let prise: { id: number; x: number; y: number; glisse: boolean } | null = null;
   const saisir = (e: PointerEvent) => {
-    if (suspendu || prise || e.button !== 0 || !e.isPrimary) return;
+    if (suspendu || prise || e.button !== 0) return;
     if (sourisCaptive()) {
       actionner?.();
       return;
@@ -124,6 +125,7 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
   const liberer = () => {
     lacher();
     tenues.clear();
+    pousse = [0, 0];
     course = false;
   };
   const captureChangee = () => {
@@ -147,10 +149,11 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
       liberer();
       if (sourisCaptive()) document.exitPointerLock();
     },
+    pousser: (droite: number, avant: number) => { if (!suspendu) pousse = [droite, avant]; },
     avancer(secondes: number): boolean {
       if (suspendu) return false;
       const dt = Math.min(secondes, 0.1);
-      const [droite, avant, sens] = [...tenues].reduce(([d, a, r], t) => [d + TOUCHES[t][0], a + TOUCHES[t][1], r + TOUCHES[t][2]], [0, 0, 0]);
+      const [droite, avant, sens] = [...tenues].reduce(([d, a, r], t) => [d + TOUCHES[t][0], a + TOUCHES[t][1], r + TOUCHES[t][2]], [...pousse, 0]);
       if (sens) regarder(sens * ROTATION_RAD_S * dt, 0);
       const tourner = regardModifie;
       regardModifie = false;
@@ -159,7 +162,7 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
       if (surMarche !== undefined) return surMarche || tourner;
       const norme = Math.hypot(droite, avant);
       if (!norme) return tourner;
-      const metres = (course ? VITESSE_DE_COURSE_M_S : VITESSE_M_S) * dt / norme;
+      const metres = (course ? VITESSE_DE_COURSE_M_S : VITESSE_M_S) * dt / Math.max(1, norme);
       const depart = camera.position;
       const sin = Math.sin(camera.rotation.y), cos = Math.cos(camera.rotation.y);
       const de = { x: depart.x / mpc, y: depart.z / mpc };

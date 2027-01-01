@@ -31,6 +31,7 @@ function occurrencesDe(t: Trauma): string[] {
 export function occurrenceARegenerer(c: Combatant): string | undefined {
   return [
     ...(c.traumas ?? []).flatMap(occurrencesDe),
+    ...(c.amputationsDues ?? []).flatMap((a) => a.regenerable ?? []),
     ...c.conditions.flatMap((x) => (x.pionsLies ?? []).flatMap((p) => p.regenerable ?? [])),
     ...(c.activeEffects ?? []).flatMap((e) => e.regenerable ?? []),
   ][0];
@@ -60,7 +61,8 @@ function regenerer(c: Combatant, occurrence: string, log: Applique, cat: Catalog
   const atteintes = (c.traumas ?? []).filter((t) => occurrencesDe(t).includes(occurrence));
   const peine = (e: { regenerable?: string }): boolean => e.regenerable === occurrence;
   // Une Blessure critique déjà soignée ne laisse que son membre perdu : elle n'est plus comptée.
-  const comptee = atteintes.some((t) => t.kind != null || t.needsSurgery || t.drCible != null || t.pendingAmputation)
+  const dues = c.amputationsDues?.filter(peine) ?? [];
+  const comptee = !!dues.length || atteintes.some((t) => t.kind != null || t.needsSurgery || t.drCible != null)
     || c.conditions.some((x) => x.pionsLies?.some(peine)) || !!c.activeEffects?.some(peine);
   const suivie = !!c.critiquesEnCours?.some((x) => x.id === occurrence)
     || !!c.traumas?.some((t) => t.onHealGrant && t.regenerable === occurrence);
@@ -70,6 +72,10 @@ function regenerer(c: Combatant, occurrence: string, log: Applique, cat: Catalog
     leverLesCumulsRompus(c, cat);
     log.push(...atteintes.map((t) => entreeDeGuerison(c, t)));
     log.push(...consolidateAmputations(c, cat));
+  }
+  if (dues.length) {
+    c.amputationsDues = c.amputationsDues!.filter((a) => !dues.includes(a));
+    log.push(...dues.map((a) => entreeDeGuerison(c, a)));
   }
   retirerLesPionsRegeneres(c, occurrence, log, cat);
   for (const e of removeActiveEffects(c, peine, log, cat)) log.push(finDEffet(c, e));

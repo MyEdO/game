@@ -393,15 +393,23 @@ const selectionne = (s: SessionDEdition): string => porteurChoisi(s)!.id;
 /** La session du projet de test (`ouvrir`), le paquet de la campagne de test. */
 const projetDeTest = (): SessionDEdition => ouvrir(paquetDuJeu(campagneDeTest));
 
-/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
-const tenancier = (): SessionDEdition => {
+/** La scène du premier lieu de la carte, ouverte après ce que `retouche` fait de lui, choisi à la carte. */
+const chezLePremierLieu = (retouche: (lieu: SessionDEdition) => SessionDEdition): SessionDEdition => {
   const carte = presser(projetDeTest(), 'document/carte');
   const [{ id, scene }] = projetEdite(carte).worldMap!.places;
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${id}`), 'lieu/plan');
-  const avecServices = boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu);
-  return poserPersonnage(presser(presser(avecServices, 'document/scene'), `scenes/${scene.id}`), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+  return presser(presser(retouche(lieu), 'document/scene'), `scenes/${scene.id}`);
 };
+
+/** Le personnage posé dans la scène d'un lieu où deux établissements s'ajoutent, et sa branche qui dit lequel il tient. */
+const tenancier = (): SessionDEdition =>
+  poserPersonnage(chezLePremierLieu((lieu) => boutonsDe(lieu, 'lieu/etablissement/ajouter/').slice(0, 2).reduce(presser, lieu)), FICHES[0][0], A_DIALOGUE.case.x, A_DIALOGUE.case.y);
 const BRANCHES_DU_TENANCIER = ['valeur/etablissement'];
+
+/** Le décor posé dans la scène d'un lieu qui se bâtit, et sa branche qui dit le bâtiment dont il fait partie. MyEdO/game#7026 */
+const decorDuBati = (): SessionDEdition =>
+  cliquer(presser(presser(chezLePremierLieu((lieu) => presser(lieu, 'valeur/croissance/ajouter')), 'outil/prop'), `prop/${DECOR}`), A_DIALOGUE.case.x, A_DIALOGUE.case.y);
+const BRANCHES_DU_BATI = ['valeur/batiAvec'];
 
 /** Une scène neuve du projet de test. */
 const sceneNeuve = (): SessionDEdition => presser(projetDeTest(), 'scenes/ajouter');
@@ -558,6 +566,7 @@ export function ecrituresJouees(out: EcritureJouee[] = []): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(tenancier(), out, BRANCHES_DU_TENANCIER);
+  jouerLInspecteur(decorDuBati(), out, BRANCHES_DU_BATI);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
   jouerLInspecteur(coqueEnVol(), out, BRANCHES_DU_VOL);
   jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);
@@ -692,7 +701,8 @@ const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effe
  *  elle a là son type à elle, que la même op jouée au flux d'une origine n'écrit pas. */
 function jouerLaGeoleDuConsommable(objet: SessionDEdition, out: EcritureJouee[]): void {
   const choisir = (s: SessionDEdition, id: string, cle: string, valeur: string) => jouer(s, gesteDuChoix(s, id, (v) => estObjet(v) && v[cle] === valeur));
-  const feuille = choisir(objet, 'valeur/consumable/kind', 'kind', 'effet');
+  const aSesEffets = jouer(objet, gesteDuChoix(objet, 'valeur/consumable/forme', (v) => estObjet(v) && 'kind' in v));
+  const feuille = choisir(aSesEffets, 'valeur/consumable/kind', 'kind', 'effet');
   const avecOp = presser(feuille, 'valeur/consumable/effet/ops/ajouter');
   const differee = presser(choisir(avecOp, 'valeur/consumable/effet/ops/0/op', 'op', 'delayed'), 'valeur/consumable/effet/ops/0/ops/ajouter');
   const op = 'valeur/consumable/effet/ops/0/ops/0/';
@@ -1016,6 +1026,7 @@ const UNIONS_DE_L_OBJET = [
   { boutons: [], choix: 'valeur/range/forme' },
   { boutons: [], choix: 'valeur/ammoRangeMod/forme' },
   { boutons: ['valeur/onHitEffects/ajouter'], choix: 'valeur/onHitEffects/0/on/forme' },
+  { boutons: [], choix: 'valeur/derivedWeapon/forme' },
 ] as const;
 
 /** Les ids des choix de l'inspecteur de la session `s` qui satisfont `motif`. */
@@ -1060,7 +1071,7 @@ function ecrituresDUnRecit(): EcritureJouee[] {
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; le flux d'une origine (`ecrituresDuFlux`), et l'état énuméré qu'il pose (`narratifMisEnPlace`), dans sa propre partie ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
  *  second indice qui renvoie au premier et révèle une Ambition ; un PNJ d'une créature de base armée (`ENROLE`), l'apparence de ses objets ;
- *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, la geôle de son consommable, l'arme dérivée d'un objet et l'adresse de
+ *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, la geôle de son consommable et l'adresse de
  *  prose de sa description (`composerLAdresse`) ; puis le narratif singulier. Chacun joué à son inspecteur. */
 export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] {
   let s = presser(projetDeTest(), 'document/narratif');
@@ -1100,7 +1111,6 @@ export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] 
   ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
   jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLaGeoleDuConsommable(objet, out);
-  jouerLInspecteur(presser(objet, 'valeur/derivedWeapon/ajouter'), out, ['valeur/derivedWeapon/']);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);
   out.push(...ecrituresDesEtatsLus());

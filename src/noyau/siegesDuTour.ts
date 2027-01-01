@@ -35,7 +35,7 @@ import {
 import { peutTenter, testValue } from '../engine/skills';
 import { cibleDuTesteur } from '../engine/conditions';
 import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { puiser } from './bourseDuLieu';
@@ -59,7 +59,8 @@ import {
   resistanceDeLaPlace,
   type PlaceAssiegee,
 } from './placeAssiegee';
-import { passerALaFaction, prendreDeForce } from './priseDuLieu';
+import { preneurDuLieu } from './pretentions';
+import { passerAuPreneur, prendreDeForce } from './priseDuLieu';
 import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
@@ -99,15 +100,12 @@ export function mettreLeSiege(get: Get, set: Set, id: IdDeCompagnie): void {
   if (placeAssiegee(get(), lieu)?.camps.some((camp) => camp.some((c) => c.id === id))) marquerLeSiege(get, set, id, true);
 }
 
-/** La faction qui prend la place pour le camp de `meneur` : la sienne, sinon la première des siens. PUR. */
-const factionDuCamp = (camp: PlaceAssiegee['camps'][number], meneur: PlaceAssiegee['garde']) => meneur.faction ?? camp.find((c) => c.faction !== undefined)?.faction;
-
-/** Le camp qui enferme la place `p`, celle qui y parle, et la faction qui la prendrait ; `undefined` : nul ne l'enferme, ou nulle faction ne la prendrait. PUR. */
+/** Le camp qui enferme la place `p`, celle qui y parle, et au nom de qui elle la prendrait (`preneurDuLieu`), la sienne d'abord ; `undefined` : nul ne l'enferme, ou au nom de personne. PUR. */
 function vainqueurDuSiege(s: EnJeu, p: PlaceAssiegee) {
   const camp = campQuiEnferme(s, p);
   const meneur = camp && meneurDuCamp(s, camp);
-  const faction = meneur && factionDuCamp(camp, meneur);
-  return faction === undefined ? undefined : { camp: camp!, meneur: meneur!, faction };
+  const preneur = meneur && preneurDuLieu([meneur, ...camp], p.lieu);
+  return preneur && { camp, meneur, preneur };
 }
 
 /** La condition `condition` se traite-t-elle entre l'assiégeant `meneur` et la garde de `p` : hors de la libre sortie, l'un et l'autre font des prisonniers
@@ -133,7 +131,7 @@ const consenties = (s: EnJeu, p: PlaceAssiegee, { camp, meneur }: Pick<NonNullab
 function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: ConditionDeReddition): void {
   const s = get();
   const { lieu, garde, defenseurs } = p;
-  const { camp, meneur, faction } = garanti(vainqueurDuSiege(s, p), lieu, 'vainqueur du siège');
+  const { camp, meneur, preneur } = garanti(vainqueurDuSiege(s, p), lieu, 'vainqueur du siège');
   const par = designeLaCompagnie(s, meneur.id);
   dire(get, lieu, condition ? { suite: 'rendue', condition, par } : { suite: 'dispersee', par });
   if (condition === 'pillage') {
@@ -144,7 +142,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
     constaterAuLieu(get, set, lieu, 'pille');
   }
   mettreSurPied(get, set, lieu, [garde.id]);
-  (condition ? passerALaFaction : prendreDeForce)(get, set, { lieu }, faction, camp.map((c) => c.id));
+  (condition ? passerAuPreneur : prendreDeForce)(get, set, { lieu }, preneur, camp.map((c) => c.id));
   chasserLaGarnison(get, set, garde.id, lieu, condition === 'prisonniers' || condition === 'pillage');
   const partent = defenseurs.map((c) => c.id);
   set((x: Jeu) => ({ compagnies: x.compagnies.map((c) => (partent.includes(c.id) ? { ...c, vaincue: true as const } : c)) }));

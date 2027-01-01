@@ -166,11 +166,11 @@ export const TABLES = {
       const defender = porteurParId(get(), d.cibleId ?? d.defenderId);
       const lance = d.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, d) : d.result;
       if (!attacker || !defender || !lance) return {};
-      const { suite, weapon, withhold, defenseEnv: env, renonce, riposte, shieldReaction } = d;
+      const { suite, weapon, defenseEnv: env, renonce, riposte, shieldReaction } = d;
       const oppose = { result: lance, defended: renonce, defenseEnv: env, ...(shieldReaction && !renonce ? { reaction: shieldReaction } : {}), ...(riposte != null ? { riposte } : {}) };
       const signal = resoudreLeCoup(get, set, suite.mode === 'pilotee'
         ? { ...suite.pa, ...oppose, location: lance.location ?? suite.pa.location }
-        : { ...oppose, attackerId: attacker.id, targetId: defender.id, location: null, weapon, withhold, passe: suite.coup.passe, suite: suite.coup });
+        : { ...oppose, attackerId: attacker.id, targetId: defender.id, location: null, weapon, passe: suite.coup.passe, suite: suite.coup });
       return confierLaSuiteDeLEtape(set, step, signal);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

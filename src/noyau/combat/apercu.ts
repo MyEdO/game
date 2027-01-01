@@ -4,7 +4,7 @@ import type { Get } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, LignesDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
+import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, ContexteDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
 import {
   attaqueDuTest,
   porteeDuTir,
@@ -50,7 +50,7 @@ import { drDuPorteur } from '../../engine/apportsDeLaFiche';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { quiDefend } from '../conduiteDeCoque';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { bestDefenseMode } from '../combatManeuvers';
+import { bestDefenseMode } from './choixDeDefense';
 import { rollLine } from '../ligneDeJet';
 import type { RollLineParts } from '../ligneDeJet';
 import { partieDuPorteur, soldeAttendu } from '../soldeDuJet';
@@ -163,13 +163,13 @@ export function difficultyOf(p: AttackPreview): DifficultyShown | undefined {
  *  Compétence — la rangée la masque de toute façon. */
 export function previewDefense(
   defender: Combatant,
-  ctx: { mode?: ModeDeDefenseArmee; parryWeapon?: Weapon; vsWeapon?: Weapon; defenseEnv?: LignesDeDefense; sub?: SubstitutionJetee } | undefined = undefined,
+  ctx: ContexteDeDefense & { mode?: ModeDeDefenseArmee; sub?: SubstitutionJetee } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): { label: string; test: ReturnType<typeof defenseTestOf>; mods: ModLine[]; modsDR?: LigneDeDR[]; sources?: readonly LigneDeSource[]; difficulty: Difficulty; difficultyCombined?: number; difficultyParts?: ModLine[] } {
-  const sub = ctx?.sub;
-  const armee = ctx?.mode ?? bestDefenseMode(defender, cat);
+  const { sub } = ctx;
+  const arme = 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
+  const armee = ctx.mode ?? bestDefenseMode(defender, cat, { ...ctx, parryWeapon: arme });
   const mode = sub ? 'substituee' : armee;
-  const arme = ctx && 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
   const { mods, modsDR, sources, difficulty, difficultyCombined, difficultyParts } = ligneDeDefense(defender, { ...ctx, mode, parryWeapon: arme }, cat);
   return {
     label: sub?.label ?? DEFENSE_LABEL[armee], test: defenseTestOf(defender, mode, arme, sub?.competence, cat), mods, difficulty,
@@ -186,7 +186,7 @@ export function previewDefense(
  *  substituée. LDB 09 l.207, l.287 ; DPG 28 l.23 */
 export function ligneDeDefense(
   defender: Combatant,
-  ctx: { mode: DefenseMode; parryWeapon?: Weapon; vsWeapon?: Weapon; defenseEnv?: LignesDeDefense; sub?: SubstitutionJetee },
+  ctx: ContexteDeDefense & { mode: DefenseMode; sub?: SubstitutionJetee },
   cat: Catalogue,
 ): RollLineParts {
   const { mods, modsDR, sources } = defenseTargetMods(defender, ctx.mode, ctx.defenseEnv, ctx.parryWeapon, ctx.vsWeapon, cat, ctx.sub);

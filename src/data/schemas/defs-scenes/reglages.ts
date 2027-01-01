@@ -134,6 +134,9 @@ export const reponseAuGriefSchema = nommerChamps(z.strictObject({ profil: texte,
  *  compagnie ; `enVille` : elle ne quitte pas la ville de son repaire. */
 export const equipeDeRepaireSchema = nommerChamps(z.strictObject({ poste: texte, profil: texte, label: texte, faction: idDe('faction'), enVille: oui.optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, faction: { label: 'faction' }, enVille: { label: 'reste en ville' } });
 
+/** Un prétendant à la colonie d'un joueur qui n'en tient plus le siège : la faction rivale, le profil et le libellé de la compagnie qu'elle lève (`leverLesPretendants`). MyEdO/game#7026 */
+const pretendantSchema = nommerChamps(z.strictObject({ faction: idDe('faction'), profil: texte, label: texte }), { faction: { label: 'faction' }, profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } } });
+
 /** La bande des déserteurs : la faction qui les recueille, le profil et le libellé de la bande qu'ils forment, et les factions dont les soldats désertent (`de`).
  *  AA 09 l.11 ; MyEdO/game#7713 */
 export const bandeDeDeserteursSchema = nommerChamps(z.strictObject({ faction: idDe('faction'), profil: texte, label: texte, de: z.array(idDe('faction')).readonly() }), { faction: { label: 'faction' }, profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, de: { label: 'factions désertées' } });
@@ -151,13 +154,13 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
  *  chaque faction qui en a une (`levees`, MyEdO/game#5959) et la réponse que lève la puissance lésée par un grief, par
  *  activité de poursuite (`reponses`, MyEdO/game#6501), et l'équipe qu'envoie le repaire d'un héros, par sorte (`equipes`,
- *  `noyau/equipes.ts`, MyEdO/game#7728), et la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713). Une rencontre en chemin se joue au combat de sa
+ *  `noyau/equipes.ts`, MyEdO/game#7728), la bande que forment les déserteurs (`deserteurs`, MyEdO/game#7713), et les rivaux qui viennent prendre la colonie déchue d'un joueur, dans leur ordre de préférence (`pretendants`, MyEdO/game#7026). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
  *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `combat` : les PX de chaque
  *  chef adverse mis hors de combat (`payerLeCombat`) ; absent, aucun. MyEdO/game#5204. `progression` : ce par quoi se multiplie toute récompense en PX d'une compagnie (`recompenserLaCompagnie`), qui n'y a pas de carrière n'apprenant rien ; absent, un, et chacun apprend. `survie` : les PX que chaque tour vaut à une bande de joueur, battue ou non, ses morts
- *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerALaFaction`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
+ *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerAuPreneur`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
  *  jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne tient rien sort de l'état
  *  (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` : le site d'un lieu ne
  *  se fouille qu'après une bataille à ce lieu, chacun de ses camps y ayant une fouille neuve (`ouvrirLaFouille`), au
@@ -178,6 +181,7 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
  *  absent, chaque Test d'un héros tenu s'ouvre. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
  *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
  *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967.
+ *  `succession` : la bande d'un joueur seul anéantie, un autre héros prend sa suite dans le même monde (`noyau/suiteDeLaPartie.ts`) ; absent, la partie finit. MyEdO/game#7026.
  *  `compagniesAuPlus` : les compagnies pilotées que le jeu compte au plus ; au complet, une levée, une réponse, une équipe ou une bande attend (`compagniesAuComplet`) ; absent, sans borne. MyEdO/game#8005.
  *  `politiques` : ce que chaque faction poursuit de mois en mois (`noyau/politiques.ts`) ; absente, une faction garde les buts de ses profils. MyEdO/game#8011 */
 export const reglageDuTourSchema = nommerChamps(z.strictObject({
@@ -189,6 +193,7 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   reponses: recordDIds('activity', reponseAuGriefSchema).optional(),
   equipes: recordDIds('serviceDeLieu', equipeDeRepaireSchema).optional(),
   deserteurs: bandeDeDeserteursSchema.optional(),
+  pretendants: z.array(pretendantSchema).readonly().optional(),
   rencontres: z.enum(['jouees', 'resumees']),
   victoire: z.array(nommerChamps(z.strictObject({ rapport: z.number().min(0), px: termeDeBaremeSchema }), { rapport: { label: 'rapport de force' }, px: { label: 'PX' } })).readonly().optional(),
   combat: nommerChamps(z.strictObject({ antagoniste: termeDeBaremeSchema }), { antagoniste: { label: 'par chef abattu' } }).optional(),
@@ -217,8 +222,9 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   desDuMondeDOffice: oui.optional(),
   reperageDOffice: oui.optional(),
   depuisLeCamp: oui.optional(),
+  succession: oui.optional(),
   secours: nommerChamps(z.strictObject({ lieux: z.array(nommerChamps(z.strictObject({ lieu: idDeLieuSchema, flow: flowDuNoyau }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, flow: { label: 'effets' } })).readonly(), ailleurs: flowDuNoyau }), { lieux: { label: 'par lieu' }, ailleurs: { label: 'ailleurs' } }).optional(),
-}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, progression: { label: 'PX multipliés par' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, reperageDOffice: { label: 'repérage d’office' }, depuisLeCamp: { label: 'vie au camp' }, secours: { label: 'secours' } });
+}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, pretendants: { label: 'prétendants à une colonie déchue' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, progression: { label: 'PX multipliés par' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, reperageDOffice: { label: 'repérage d’office' }, depuisLeCamp: { label: 'vie au camp' }, succession: { label: 'suite d’une bande anéantie' }, secours: { label: 'secours' } });
 
 /** Ce qu'un niveau de difficulté change : sa gravure, ce qu'il en dit au joueur (`change`, un nom et sa valeur, `auDepart` : seulement pour une bande qui se fonde), et ce qu'il
  *  règle : les bandes que mène l'IA (`rivaux` : combien de rangs de leur liste elles engagent au départ et à combien d'hommes elles s'arrêtent, tous payés de leur bourse, `troupiers` seulement, ceux qui naissent au premier rang, ou leur élite et leurs francs-tireurs avec), les réglages du tour

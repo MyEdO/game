@@ -97,7 +97,7 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
     });
   }
 
-  it('jetValider@activite : une Activité ouverte puis plus couverte par le budget se refuse à la validation', () => {
+  it('jetValider : une Activité se prend à l’ouverture de son Test, qui se joue le budget épuisé depuis', () => {
     const { banc, heroId } = apresLeTirage();
     pratiquer(banc.getState, heroId, 'revenus');
     expect(activiteOuverte(banc.getState())?.heroId, 'témoin : les Revenus sont ouverts').toBe(heroId);
@@ -105,9 +105,8 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
     expect(activiteOuverte(banc.getState())?.roll, 'témoin : le jet est posé').toBeTypeOf('number');
     epuiser(banc, heroId);
     const st = () => banc.getState().interlude!.perHero[heroId];
-    const avant = JSON.stringify(st());
-    expect(ditParLeGeste(banc, () => banc.actions.jetValider('cascade'))).toEqual({ journal: [], refus: PLUS_D_ACTIVITE });
-    expect(JSON.stringify(st()), 'les Revenus ont été gagnés sans Activité').toBe(avant);
+    banc.actions.jetValider('cascade');
+    expect([banc.getState().refus, activiteOuverte(banc.getState()), st().left, st().didRevenus]).toEqual([null, null, 0, true]);
   });
 });
 

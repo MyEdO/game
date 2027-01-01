@@ -13,11 +13,6 @@
 .etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
 .etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
 .etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
-.puces-en-ligne{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
-.puces-en-ligne>*{flex:0 1 auto;min-width:0}
-.puces-en-ligne>.autres{flex:none}
-.puces-en-ligne .etiquette{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.puces-en-ligne .etiquette em{margin-left:5px}
 .etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
 /* la mention d'une chose de règle (`mention`) : une étiquette ; son rang à la taille de son nom ; ce qui dessert au sang,
    sur le voile */
@@ -46,3 +41,10 @@
 #jet .options .plaque{flex:none;min-width:104px}
 /* le journal dans un cadre (`journalAuPied`) : ses dernières lignes, le reste au défilement */
 [data-zone="journal.lignes"]>.defile.au-pied{max-height:168px}
+/* sur un écran étroit, une ligne qui se règle à ses clous sur deux rangs */
+@media (max-width:899px){
+  .ligne-de-liste:has(>.pas.clous){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .ligne-de-liste:has(>.pas.clous)>.n{flex:1 1 calc(100% - 48px)}
+  .ligne-de-liste:has(>.pas.clous)>.n:first-child{flex-basis:100%}
+  .ligne-de-liste:has(>:is(.n,.liste-a-choisir)):has(>.pas.clous){justify-content:flex-end}
+}

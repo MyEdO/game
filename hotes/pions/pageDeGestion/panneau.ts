@@ -77,7 +77,7 @@ const auLieu: Dessin = (g, lu, c) => {
   if (!alEcranDuLieu(v, disposition)) return false;
   c.poser(monterLeGabarit('lieuDeScene', {
     zones: v.zones, surface: surfaceDe(lu), nom: ici?.nom, volet: g.volet, refus: v.refus, sortie: v.auLieu?.sortie, appel: v.auLieu?.appel,
-    nouvelles: [...nouvellesAuLieu(g.neuves), ...(v.etape ? [{ arrive: v.etape.objectif, dit: v.etape.aide }] : []), ...(v.auLieu?.nouvelles ?? [])],
+    nouvelles: [...nouvellesAuLieu(g.neuves), ...(v.auLieu?.nouvelles ?? [])],
   }, g.dessins), () => retenirLeDecor(g));
   return true;
 };
@@ -89,7 +89,6 @@ const auChapitre: Dessin = (g, { v }, c) => {
 };
 
 const auChevet: Dessin = (g, { v }, c) => {
-  if (v.etape) return false;
   const fond = v.zones['soins.praticien']?.length ? fondPeint(decorDuCabinet()) : decorOuSoir(g);
   const chevet = monterLeGabarit('soinsDeScene', { zones: v.zones, duJet: v.duJet, fond, refus: v.refus }, g.dessins);
   if (chevet) c.poser(chevet);
@@ -98,7 +97,7 @@ const auChevet: Dessin = (g, { v }, c) => {
 
 /** La fenêtre qui tient la main hors de tout écran, devant le décor du dernier lieu. */
 const aLaFenetre: Dessin = (g, { v, tenues }, c) => {
-  if (v.etape || !tenues['fenetre.titre'].length) return false;
+  if (!tenues['fenetre.titre'].length) return false;
   c.poser(monterLeGabarit('fenetreDeScene', { zones: tenues, rencontre: null, decor: decorOuSoir(g), refus: v.refus }, g.dessins));
   return true;
 };
@@ -112,7 +111,5 @@ export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {
   const disposition = v.disposition ?? '';
   const lu: Lu = { v, disposition, tenues: { ...v.zones, ...v.duJet }, ici: v.monde?.lieux.find((l) => l.ici) };
   if (ECRANS.some((dessiner) => dessiner(g, lu, c))) return;
-  const z = { 'journal.lignes': [], ...lu.tenues };
-  if (!v.etape) throw new Error(`Aucun écran ne montre la disposition « ${disposition} »`);
-  v.etape.dessiner(z, c);
+  throw new Error(`Aucun écran ne montre la disposition « ${disposition} »`);
 }

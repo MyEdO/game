@@ -16,7 +16,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { choixDeSorts, sortsRetenus, type ChoixDeSorts } from '../../engine/sortsDuPnj';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { tableTotale } from '../../lib/tableTotale';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
+import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import {
@@ -156,7 +156,6 @@ type CareerData = EntreeDuDataset<'careers'>;
 /** Le jet de carrière puis son second lancer si une variante a été tirée. AA 10 l.5-9 ; VDM 14 l.17-19 */
 interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
 
-
 /** La Carrière d'une rangée vécue du brouillon : la choisie, le jet qui l'a tirée, et ses points par Compétence, sous les
  *  spécialisations de ses jokers. HEPG 20 l.9 */
 export interface CarriereVecue { careerId?: string; jet?: JetDeCarriere; skillAdvances: Record<string, number>; specChoices: Record<AdresseDeCreation, string> }
@@ -191,6 +190,8 @@ export interface CreatorDraft
   /** La faction de la compagnie que le héros rejoint, dont il naît membre (`buildHero`) : seuls les espèces et le sexe
    *  qu'elle admet s'offrent (`especesAdmises`, `sexesAdmis`). MyEdO/game#5215 */
   faction?: string;
+  /** Le personnage prêt de la campagne que ce brouillon lève (`Combatant.personnage`). MyEdO/game#7026 */
+  personnage?: string;
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
@@ -792,7 +793,7 @@ const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesigne
     const n = v.carriere.skillAdvances[c.cle];
     return c.designee && n ? [{ ref: c.designee, n }] : [];
   }));
-/** La spécialisation `spec` du joker à `adresse` de la Carrière de la rangée vécue `rangee` ; ses points le suivent. LDB 09 l.38 */
+/** La spécialisation `spec` du joker à `adresse` de la Carrière de la rangée vécue `rangee` ; ses points le suivent. LDB 09 l.40 */
 export function withSpecVecue(d: CreatorDraft, option: string, rangee: string, adresse: AdresseDeCreation, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const v = rangeeVecue(d, option, rangee, cat);
   const avant = v && competencesVecues(v, cat).find((c) => c.adresse === adresse);
@@ -1142,7 +1143,7 @@ export function withEvenCareerSkillAdvances(d: CreatorDraft, cat: Catalogue = ca
   return { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
 }
 
-/** Pose la spécialisation `spec` de la Compétence de carrière `c` (LDB 09 l.38) ; ses Augmentations
+/** Pose la spécialisation `spec` de la Compétence de carrière `c` (LDB 09 l.40) ; ses Augmentations
  *  suivent la Compétence désignée (`cle`). */
 export function withCareerSkillSpec(d: CreatorDraft, c: CompetenceDeCarriere, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const specChoices = { ...d.specChoices };
@@ -1217,7 +1218,7 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
   return { ...d, speciesPlus5: d.speciesPlus5.map(poser), speciesPlus3: d.speciesPlus3.map(poser) };
 }
 
-/** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.38) ? */
+/** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.40) ? */
 export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
 /** Les listes de sorts et de Prières où le brouillon choisit, une par Talent qui en donne au choix (`choixDeSorts`), sur le
@@ -1430,35 +1431,6 @@ export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): Creat
   return { ...d, ...patch };
 }
 
-/** LDB 06 l.387, l.400, l.426-438 */
-export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
-  couleurs: ReferenceDeCouleur[];
-  premierePourUnePaire: ReferenceDeCouleur | undefined;
-} {
-  const colonne = draftSpecies(d, cat)?.refChar.id;
-  if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const yeux = documentDeRace(colonne, cat).yeux;
-  const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
-  const actuelle = d.yeux?.[0];
-  const premierePourUnePaire = yeux.tirages === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
-    ? couleurs.find((c) => c.id === actuelle.id)
-    : undefined;
-  return { couleurs, premierePourUnePaire };
-}
-
-/** LDB 06 l.387 */
-export function withCouleurDesYeux(d: CreatorDraft, rang: 0 | 1, id: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
-  const couleur = couleurs.find((c) => c.id === id);
-  if (rang === 0) {
-    if (!couleur) return d;
-    const seconde = d.yeux?.[1];
-    return withEtatCivil(d, { yeux: seconde && seconde.colonne === couleur.colonne ? [couleur, seconde] : [couleur] });
-  }
-  if (!premierePourUnePaire || (id !== null && !couleur)) return d;
-  return withEtatCivil(d, { yeux: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
-}
-
 /** Les sexes offerts au brouillon `d` : ceux que la faction qu'il rejoint admet (`admetLeSexe`). MyEdO/game#5215 */
 export const sexesAdmis = (d: Pick<CreatorDraft, 'faction'>, cat: Catalogue = catalogueDuProcessus()): Sexe[] =>
   sexeSchema.options.filter((s) => admetLeSexe(d.faction, s, cat));
@@ -1525,10 +1497,18 @@ export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique
   const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
   return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: tombe } }, { [trait]: age ? ageAuJet(age, jet) : valeurDuJet(trait, race, tombe, cat) });
 }
-/** L'âge `age` saisi dans la plage de l'option prise qui en exige un ; hors d'elle, ou sans option, le brouillon est INCHANGÉ. Son
- *  jet s'efface. HEPG 20 l.21-26 ; DPG 19 l.99 */
+/** Les âges que le joueur saisit : ceux de l'option prise, ou tous au physique choisi ; `undefined` quand l'âge se tire.
+ *  HEPG 20 l.21-26 ; DPG 19 l.99 ; CRB 006 l.21 */
+export const plageDeLAge = (d: CreatorDraft, cat: Catalogue): { min: number; max: number } | undefined =>
+  ageDesOptions(prisesDuBrouillon(d, cat)) ?? (procedureDe(d).physique === 'choisi' && d.speciesId ? { min: 1, max: Infinity } : undefined);
+/** La taille `height`, en cm, que choisit le joueur ; nulle ou au physique tiré, le brouillon est INCHANGÉ. CRB 006 l.21 */
+export const withTaille = (d: CreatorDraft, height: number): CreatorDraft =>
+  (procedureDe(d).physique === 'choisi' && d.speciesId && height > 0 ? withEtatCivil(d, { height }) : d);
+/** L'âge `age` saisi dans la plage de l'option prise qui en exige un, ou au gré du joueur qui le choisit
+ *  (`ProcedureDeCreation.physique`) ; hors d'elle, ou sans l'un ni l'autre, le brouillon est INCHANGÉ. Son jet s'efface. HEPG 20 l.21-26 ;
+ *  DPG 19 l.99 ; CRB 006 l.21 */
 export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
+  const plage = plageDeLAge(d, cat);
   if (!plage || age === d.age || age < plage.min || age > plage.max) return d;
   const { age: _jet, ...jets } = d.jetsDuPhysique ?? {};
   return withEtatCivil({ ...d, ...(d.jetsDuPhysique && { jetsDuPhysique: jets }) }, { age });
@@ -1750,6 +1730,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   const faction = entreeDe('factions', d.faction, cat);
   if (faction) hero.faction = faction.id;
   if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
+  if (d.personnage) hero.personnage = d.personnage;
   ecrireLesGrimoires(hero, cat);
   const destinee = destineeDuBrouillon(d, cat)?.rangee;
   if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };

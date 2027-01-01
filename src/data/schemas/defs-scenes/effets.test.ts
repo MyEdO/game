@@ -7,8 +7,8 @@
  *     Effect réel qui ne parse pas accuse le schéma — sauf invalide manifeste, qui se traite en
  *     donnée et se liste au ticket.
  *  2. L'ARBITRAGE `setTime`. Les deux variantes de même discriminant sont FUSIONNÉES en une entrée
- *     `{phase?, hour?, minute?}` gardée par un XOR STRICT — aucun loosening : ce test tient les
- *     quatre coins (phase seule, heure seule/avec minute, les deux, aucun).
+ *     `{phase?, heure?, minute?, dans?}` gardée par un choix STRICT — aucun loosening : ce test tient les
+ *     coins (phase seule, heure seule/avec minute, durée seule, deux à la fois, aucun).
  *  3. L'ÉQUIVALENCE DE TYPE. `Effect` est COMPOSÉ des infers ; rien n'empêche un infer de
  *     retomber à `any` (auquel cas tout compilerait, muet). Les contrats ci-dessous sont gatés par
  *     `npm run typecheck` — jamais par `vitest --typecheck`, FAUX VERT mesuré sur `expectTypeOf`.
@@ -27,11 +27,23 @@ import { CORPUS_DU_COMMUN, paquetsDuCommun } from '../../../../scripts/guards/li
 import type { z } from 'zod';
 import { noeudDuChamp } from '../validate';
 import {
-  effectSchema, sceneFlowSchema, setFlagSchema, setObjectiveSchema, delayedEffectSchema,
-  petitePriereSchema, setTimeSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema,
-  type Effect, type DelayedEffect, type PetitePriere, type FlowDeScene, type TestDeScene,
+  effectSchema,
+  sceneFlowSchema,
+  setFlagSchema,
+  setObjectiveSchema,
+  delayedEffectSchema,
+  petitePriereSchema,
+  startPursuitSchema,
+  livingRefSchema,
+  massBattleSpecSchema,
+  type Effect,
+  type DelayedEffect,
+  type PetitePriere,
+  type FlowDeScene,
+  type TestDeScene,
 } from './effets';
 import type { crewHireSchema } from './effets-du-navire';
+import { setTimeSchema } from './horloge';
 import type { testDeSceneSchema } from '../grammaire/mecanique/tests';
 import type { Flow } from '../../../engine/flowCore';
 import type { PursuitSpec } from '../../../noyau/pursuitFlow';
@@ -160,32 +172,38 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
   });
 });
 
-describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seulement avec `hour`)', () => {
+describe('setTime — UNE entrée, choix STRICT `phase` ⊕ `heure` ⊕ `dans` (`minute` seulement avec `heure`)', () => {
   const parse = (v: unknown) => parserSousCatalogue(effectSchema, v, catalogueDuProcessus());
 
   it('`phase` seule : VERT', () => {
     expect(parse({ type: 'setTime', phase: 'nuit' }).success).toBe(true);
   });
 
-  it('`hour` (+`minute`) : VERT', () => {
+  it('`heure` (+`minute`) : VERT', () => {
     expect(parse({ type: 'setTime', heure: 7 }).success).toBe(true);
     expect(parse({ type: 'setTime', heure: 7, minute: 30 }).success).toBe(true);
   });
 
-  it('`phase` ET `hour` : ROUGE, et le refus NOMME la règle', () => {
-    const r = parse({ type: 'setTime', phase: 'nuit', heure: 7 });
-    expect(r.success).toBe(false);
-    expect(r.success ? '' : r.error.issues[0].message).toContain("exactement l'un de `phase` ou `hour`");
+  it('`dans` seul : VERT ; avec une heure, ou sans durée : ROUGE', () => {
+    expect(parse({ type: 'setTime', dans: 60 }).success).toBe(true);
+    expect(parse({ type: 'setTime', dans: 60, heure: 7 }).success).toBe(false);
+    expect(parse({ type: 'setTime', dans: 0 }).success).toBe(false);
   });
 
-  it('ni `phase` ni `hour` : ROUGE (une horloge qu’on ne règle sur rien n’est pas un effet)', () => {
+  it('`phase` ET `heure` : ROUGE, et le refus NOMME la règle', () => {
+    const r = parse({ type: 'setTime', phase: 'nuit', heure: 7 });
+    expect(r.success).toBe(false);
+    expect(r.success ? '' : r.error.issues[0].message).toContain("exactement l'un de `phase`, `heure` ou `dans`");
+  });
+
+  it('ni `phase`, ni `heure`, ni `dans` : ROUGE (une horloge qu’on ne règle sur rien n’est pas un effet)', () => {
     expect(parse({ type: 'setTime' }).success).toBe(false);
   });
 
-  it('`minute` sans `hour` : ROUGE NOMMÉ (elle n’a de sens qu’avec une heure)', () => {
+  it('`minute` sans `heure` : ROUGE NOMMÉ (elle n’a de sens qu’avec une heure)', () => {
     const r = parserSousCatalogue(setTimeSchema, { type: 'setTime', phase: 'nuit', minute: 30 }, catalogueDuProcessus());
     expect(r.success).toBe(false);
-    expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain('`minute` ne se pose qu\'avec `hour`');
+    expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain('`minute` ne se pose qu\'avec `heure`');
   });
 
   it('une `phase` hors des sept clés du jour : ROUGE', () => {

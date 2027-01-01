@@ -12,7 +12,7 @@ import {
   toitsDuMonde,
   volumeDuMonde,
 } from '../../../src/noyau/index';
-import { suivreLaPortee } from '../portee';
+import { type PorteesM, suivreLaPortee } from '../portee';
 import { reunirLesDecors } from '../decorsReunis';
 import { type Bassins, creuserLesBassins, type LotVerse, ranger } from '../bassins';
 import { tracerLesCellules } from '../cellules';
@@ -32,11 +32,12 @@ const TRANCHE = 0xb9a888;
 /** Où se dessinent les lots, et ce que montre selon l'œil chaque groupe de lots dessiné. */
 interface ChantierDesLots {
   bassins: Bassins;
+  porteesM: PorteesM;
   portees: Set<(oeil: Vector3, dedansM: number) => boolean>;
   respirer: Respirer;
 }
 /** Dessine `desLots`, cachés d'abord. */
-async function dessinerLesLots({ bassins, portees, respirer }: ChantierDesLots, desLots: readonly LotDeBati[]) {
+async function dessinerLesLots({ bassins, porteesM, portees, respirer }: ChantierDesLots, desLots: readonly LotDeBati[]) {
   const verses: Awaited<ReturnType<Bassins['verser']>>[] = [], proches: Parameters<typeof suivreLaPortee>[0][number][] = [], loins: LotVerse[] = [];
   for (const desLot of desLots) {
     const verse = await bassins.verser(desLot);
@@ -45,7 +46,7 @@ async function dessinerLesLots({ bassins, portees, respirer }: ChantierDesLots, 
     else proches.push({ lot: verse.lot, portee: desLot.portee });
     await respirer();
   }
-  const accorder = suivreLaPortee(proches);
+  const accorder = suivreLaPortee(proches, porteesM);
   const montrer = (oui: boolean) => {
     for (const lot of loins) lot.montre = oui;
     if (oui) portees.add(accorder);
@@ -63,7 +64,7 @@ async function dessinerLesLots({ bassins, portees, respirer }: ChantierDesLots, 
 /** Monte la scène three du `lieu` : son sol, son volume, ses décors, son bâti, ses barques et ses foyers. */
 export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer) {
   const {
-    scene3d, cat, mpc, sceneDuVolume, milieu, matiere, lire, eau, flotte, origine, altitude, altitudeA, poserLeSol, plans, abriDe,
+    scene3d, cat, mpc, sceneDuVolume, milieu, matiere, lire, eau, flotte, origine, altitude, altitudeA, poserLeSol, plans, abriDe, porteesM,
   } = lieu;
   const scene = new Scene();
   const camera = new PerspectiveCamera(CHAMP_DE_L_OEIL, 1, PRES_DE_L_OEIL, LOIN_DE_L_OEIL);
@@ -96,7 +97,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
   for (const { maillage } of flotte ?? []) for (let i = 0; i < maillage.count; i++) { maillage.instanceMatrix.array[16 * i + 12] -= origine.x; maillage.instanceMatrix.array[16 * i + 14] -= origine.z; }
   await Promise.all([...instances, ...flotte ?? []].map(async ({ maillage, abrite }) => { installes.decor(await dessinsDuDecor(maillage, milieu.atmosphere, abrite), abrite).placer(maillage.instanceMatrix.array); }));
   const portees: ChantierDesLots['portees'] = new Set([installes.suivre, mobiles.suivre]);
-  const poserDesLots = (desLots: readonly LotDeBati[]) => dessinerLesLots({ bassins, portees, respirer }, desLots);
+  const poserDesLots = (desLots: readonly LotDeBati[]) => dessinerLesLots({ bassins, porteesM, portees, respirer }, desLots);
   (await poserDesLots([...lotsDuVolume, ...lots, ...altitude ? lotsDuTerrain(altitude, origine) : []])).montrer(true);
   const ascenseurs = await armerLesAscenseurs(plans, origine, (emprise) => altitude?.deLEmprise(emprise) ?? 0, async (desLots) => {
     const corps = new Group();

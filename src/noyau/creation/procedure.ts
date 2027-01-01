@@ -60,6 +60,8 @@ export interface ProcedureDeCreation {
   /** Destin gagné quand l'espèce, la carrière et les Caractéristiques gardent leur premier tirage, ces dernières par
    *  l'une des `methodes`. */
   ohFickleFate: { destin: number; methodes: readonly MethodeTenue[] };
+  /** L'âge et l'apparence : tirés aux tables de la race, ou choisis par le joueur. */
+  physique: 'tire' | 'choisi';
   /** Pièces fixes de la richesse de départ, par Échelon. */
   richesse: Readonly<Record<StatusTier, number>>;
 }
@@ -84,6 +86,7 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
     competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 06 l.219
     reservesDeLEspece: true, // LDB 06 l.110
     ohFickleFate: { destin: 0, methodes: [] },
+    physique: 'tire', // LDB 06 l.385-452
     richesse: { bronze: 0, argent: 0, or: 0 }, // LDB 06 l.262
   },
   '5e': {
@@ -103,6 +106,7 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
     competencesDeCarriere: { quota: 40, plafond: 15, pas: 5, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
     reservesDeLEspece: true, // CRB 006 l.27
     ohFickleFate: { destin: 1, methodes: ['tire'] }, // CRB 016 l.69 ; CRB 014 l.5
+    physique: 'choisi', // CRB 006 l.21
     richesse: { bronze: 20, argent: 10, or: 2 }, // CRB 016 l.15-21
   },
 };

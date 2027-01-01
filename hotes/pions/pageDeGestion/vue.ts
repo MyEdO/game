@@ -13,12 +13,8 @@ import type { VueDuLieu } from '../../kit/lieuDeScene';
 import type { MondeAMontrer } from '../carte';
 import type { DepartDuGroupe } from '../partieDeGestion';
 import type { MenuEnScene } from '../pauseDeScene';
-import type { Cadre } from './cadre';
 
 export type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
-
-/** L'étape du moment d'une page qui en tient une : l'objectif, ce qui y mène, et ce qu'elle dessine elle-même des zones qu'aucun écran ne montre. */
-export interface Etape { objectif: string; aide: string; dessiner: (zones: ZonesDuPanneau & ZonesDeLaSuite, c: Cadre) => void }
 
 export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'repos' }
@@ -28,9 +24,7 @@ export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'salon' } & Omit<VueDuSalon, 'refus'>
   | { type: 'table' } & Omit<VueDeLaTable, 'refus'>
   | { type: 'compendium'; zones: ZonesDuCompendium }
-  /** Ce que la page dessine elle-même. */
-  | { type: 'propre'; dessiner: (c: Cadre) => void }
-  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; monde: MondeAMontrer | null; auCarnet?: () => void; auLieu?: Pick<VueDuLieu, 'sortie' | 'appel' | 'nouvelles'>; comptoir?: (regard: RegardAuComptoir) => ComptoirEnScene | null; depart?: DepartDuGroupe | null; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Etape }
+  | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; monde: MondeAMontrer | null; auCarnet?: () => void; auLieu?: Pick<VueDuLieu, 'sortie' | 'appel' | 'nouvelles'>; comptoir?: (regard: RegardAuComptoir) => ComptoirEnScene | null; depart?: DepartDuGroupe | null; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau }
 );
 
 export type Panneau = Extract<Vue, { type: 'panneau' }>;
@@ -38,4 +32,4 @@ export type Panneau = Extract<Vue, { type: 'panneau' }>;
 /** La vue `v` se dessine-t-elle à l'écran du lieu, sous la disposition `disposition` ? */
 export const alEcranDuLieu = (v: Panneau, disposition: string): boolean =>
   v.disposition === 'ecranDuLieu'
-  || (!disposition && !v.etape && !!v.monde?.lieux.some((l) => l.ici) && !v.zones['dialogue.orateur'].length);
+  || (!disposition && !!v.monde?.lieux.some((l) => l.ici) && !v.zones['dialogue.orateur'].length);

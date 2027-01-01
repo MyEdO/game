@@ -402,7 +402,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     surprendreParLInvisible(b.getState, lu(b, 'mage'), lu(b, 'e'));
     expect(leVisent(b)).toEqual([true, false]);
   });
-  it.each([[1], [99]])('Cape d’activité : l’attaque du lanceur, au dé %i, le montre à l’attaqué seul (ISS 13 l.19)', (de) => {
+  it.each([[1], [99]])('Cape d’activité : l’attaque du lanceur, au dé %i, le montre à l’attaqué seul (ISS 13 l.21)', (de) => {
     const b = ouvrir('4e', [mage({ weapons: [armeDeTest('dague')] }), pion('e', 'ennemis', 6), loin()]);
     lancer(b, 'cape-d-activite');
     donnerUnTourNeuf(b, 'mage');

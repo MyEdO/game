@@ -3,8 +3,7 @@
  *  Lustria 18 l.5, l.11-15 ; Lustria 21 l.61, l.91-93 ; DSLF 061 l.9-13 ; DSLF 084 l.13-33 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineCascade, draineEtapes, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
 import { detentionDe } from '../../../src/noyau/compagnies';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
@@ -30,7 +29,7 @@ function voleurA(ici: string, aDeux = false): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe(['Voleur', ...(aDeux ? [COMPAGNON] : [])].map((label, seed) =>
     withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'voleur-5e', label, seed, careerLevel: 4 }, catalogue), progression: '5e' as const }, fromBrass(100), idsDeTest)));
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(contenu.campagnes[0]))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, contenu.campagnes[0])).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   interludeAuLieu(banc, lieuDeTest(ici), 3);
   return banc;

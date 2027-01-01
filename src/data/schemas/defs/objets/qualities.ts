@@ -119,6 +119,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   parryAP: z.boolean().optional(),
   /** CRB 087 l.32-40 */
   paDeBouclier: z.boolean().optional(),
+  /** CRB 087 l.34 */
+  drDuBouclier: z.number().optional(),
   /** CRB 087 l.38 */
   sangle: sangleDeBouclierSchema.optional(),
   /** LDB 62 l.238 ; CRB 086 l.218-220 ; CRB 087 l.34 ; ADE II 21 l.394 */
@@ -205,7 +207,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   objetMagique: z.boolean().optional(),
   /** ISS 10 l.55 ; DPG 34 l.289 */
   alliage: metalOuGemmeSchema.optional(),
-  /** DPG 33 l.31, 34 l.119 */
+  /** DPG 33 l.31, DPG 34 l.119 */
   matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),
@@ -253,7 +255,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   aRecharger: { label: 'À recharger', hint: 'L’Indice est le total de DR du Test étendu qui recharge l’arme' },
   parryAP: { label: 'Armure de parade' },
   sangle: { label: 'Port sanglé du bouclier' },
-  paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
+  paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA' },
+  drDuBouclier: { label: 'DR du bouclier', hint: 'S’ajoute au Test qui oppose une attaque ; un seul bouclier compte, sans cumul avec le DR en opposant' },
   bonusDOpposition: { label: 'DR en opposant', hint: 'Arme tenue : bonus de DR au Test de Corps à corps qui oppose une attaque, le meilleur seul' },
   protectriceMajoree: { label: 'Protectrice majorée', hint: 'S’ajoute à l’Indice de Protectrice de l’objet' },
   penalitesDePort: { label: 'Pénalités de port de l’armure' },

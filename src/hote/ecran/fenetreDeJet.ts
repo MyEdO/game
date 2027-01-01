@@ -56,6 +56,7 @@ import type {
   LigneDeSource,
   ModLine,
 } from '../../noyau/index';
+import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 import { avecSigne } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import type { MsgKey } from '../../i18n';
@@ -143,8 +144,17 @@ export function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonl
   };
 }
 
-/** Le DR net d'un Test opposé tranché. */
-const drNet = (id: string, dr: number): Ligne => ligne(id, t('ecran.drNet', { dr: avecSigne(dr) }));
+/** L'enjeu de la manœuvre que joue l'étape courante, au détail du jet de qui l'emploie ou s'en défend. MyEdO/game#2617 */
+function enjeuDeLaManoeuvre(etat: Jeu & { readonly catalogue?: Catalogue }): string[] {
+  const pc = etat.pendingCascade;
+  const stake = pc?.participants[pc.cursor]?.stake, cat = catalogueDu(etat);
+  if (!stake || !('key' in stake) || categorieDeLEntreeDeLEnjeu(stake.key, cat) !== 'maneuvers') return [];
+  return [interpolerLEnjeu(stake, texteDeLEnjeu(stake.key, cat)?.texte)].filter((x): x is string => !!x);
+}
+
+/** Le DR net du Test opposé `oppose` vu de sa rangée `rang` : au signe de qui l'emporte. LDB 12 l.164 */
+export const drNetVuDe = (id: string, { gagnante, drNet }: NonNullable<JetEnVue['oppose']>, rang: number): Ligne =>
+  ligne(id, t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? Math.abs(drNet) : -Math.abs(drNet)) }));
 
 /** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande, ou
  *  ce que dit une posture armée que ce tir ne prend pas. */
@@ -152,17 +162,17 @@ const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'att
   p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: humanizeRefus(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
 
 /** Le corps de la fenêtre d'attaque : l'arme, la cible, les Dégâts, les postures de tir, la ligne de l'attaquant et
- *  celle de la défense (à jeter ou tombées ; l'issue que l'inversion du dé donnerait au détail de l'attaquant), le DR
+ *  celle de la défense (à jeter ou tombées ; au détail de l'attaquant, l'enjeu de sa manœuvre et l'issue que l'inversion du dé donnerait), le DR
  *  net, l'issue ou l'attente d'une Défense. */
 function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined): Element[] {
   const cible = jeteur(etat, a.cibleId);
   const inversion = a.influences.inversion?.apercu ?? null;
-  const jetDAttaque = lecture?.lignes.find((l) => l.id === 'attaquant');
+  const rangDAttaque = lecture?.lignes.findIndex((l) => l.id === 'attaquant') ?? -1, jetDAttaque = lecture?.lignes[rangDAttaque];
   const jetDeDefense = lecture?.lignes.find((l) => l.id === 'defenseur');
   const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense) : null;
   const defenseAnnoncee = defense && jetDeDefense?.genre === 'test' && jetDeDefense.etat === 'aJouer'
     ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition) } : defense;
-  const detailDInversion = inversion ? [t('ecran.attaque.inversion', { d100: inversion.roll, dr: avecSigne(inversion.sl), verdict: verdictDuTest(inversion.success).verdict })] : [];
+  const enPlus = [...enjeuDeLaManoeuvre(etat), ...(inversion ? [t('ecran.attaque.inversion', { d100: inversion.roll, dr: avecSigne(inversion.sl), verdict: verdictDuTest(inversion.success).verdict })] : [])];
   const issueVisible = lecture?.lignes.every((l) => l.etat === 'revele');
   const elements: (Element | null)[] = [
     ligne('arme', a.arme),
@@ -174,9 +184,9 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
     posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
     a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
-    jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
+    jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, enPlus) : null,
     defenseAnnoncee,
-    lecture?.oppose ? drNet('drNet', lecture.oppose.drNet) : null,
+    lecture?.oppose ? drNetVuDe('drNet', lecture.oppose, rangDAttaque) : null,
     issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup)) : null,
     a.attente === null ? null : ligne('attente', a.attente),
   ];
@@ -338,7 +348,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
   const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
   const jets = j.lignes.map((l, k) => defend && l.genre === 'test' && l.etat === 'aJouer'
-    ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
+    ? jetDuDuel(etat, 'defense/jet', l, enjeuDeLaManoeuvre(etat)) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
   const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
@@ -349,7 +359,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
       const texte = nul ? t('ecran.jet.nul') : j.marchandage ? t(gagne ? 'ecran.jet.marcheGagne' : 'ecran.jet.marchePerdu') : t(gagne ? 'ecran.jet.gagne' : 'ecran.jet.perdu');
       elements.push(ligne(`${id}/issue`, texte, nul ? 'neutre' : gagne ? 'reussite' : 'echec'));
     }
-    elements.push(drNet(`${id}/drNet`, j.oppose.drNet));
+    elements.push(drNetVuDe(`${id}/drNet`, j.oppose, duel ? gauche : Math.max(0, j.lignes.findIndex(duGroupe))));
   }
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;

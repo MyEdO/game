@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { filtrerLeRegistre, registreDeScene, type Consultation, type Registre } from './registreDeScene';
 
 const domaines: Registre['domaines'] = ['La côte', 'La forêt'].map((nom, i) => ({
-  id: String(i), nom, colonie: !i, ici: !i, faits: [{ libelle: 'Taille', valeur: '3' }],
+  id: String(i), nom, colonie: i ? null : { ravitaillement: 0, stocks: [], paliers: [], menaces: [] }, ici: !i, faits: [{ libelle: 'Taille', valeur: '3' }],
   etablissements: [{
     id: 'moulin', nom: 'Le moulin', sorte: 'Atelier', entreprise: !!i,
     faits: [{ libelle: 'Tenu par', valeur: i ? '<Meunier>' : 'Village' }],

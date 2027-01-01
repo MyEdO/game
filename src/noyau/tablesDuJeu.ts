@@ -37,6 +37,7 @@ import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
+import { TABLES as influenceAuCombat } from './influenceAuCombat';
 import { TABLES as coupsDAvantage } from './combat/coupsDAvantage';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
@@ -71,6 +72,7 @@ import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as problemeDeVehicule } from './problemeDeVehicule';
 import { TABLES as machineEnRoute } from './machineEnRoute';
 import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as corruptionDesRegions } from './corruptionDesRegions';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
@@ -125,6 +127,7 @@ import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as etalLotFlow } from './etalLotFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as enfants } from './enfants';
+import { TABLES as nage } from './nage';
 import { TABLES as sites } from './sites';
 import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
@@ -179,6 +182,7 @@ function assembler() {
     effets.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    influenceAuCombat.appliers,
     coupsDAvantage.appliers,
     bordee.appliers,
     conduiteDeCoque.appliers,
@@ -209,6 +213,7 @@ function assembler() {
     reparationDesStructures.appliers,
     interlude.appliers,
     intrigueFlow.appliers,
+    corruptionDesRegions.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
@@ -247,6 +252,7 @@ function assembler() {
     voyageEnMer.appliers,
     shipManeuver.appliers,
     shipwreck.appliers,
+    nage.appliers,
     sites.appliers,
     tavernFlow.appliers,
     siegerEnVille.appliers,

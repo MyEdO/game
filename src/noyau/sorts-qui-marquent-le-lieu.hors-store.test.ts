@@ -80,6 +80,7 @@ describe('Purge, au cœur 5e (CRB 071 l.209-213)', () => {
     expect(lu(b, 'e').items![0].destroyed).toBe(true);
     const tenue = () => lu(b, 'mage').activeEffects?.find((e) => e.sourceSpellId === 'purification');
     const extenue = () => stacks(lu(b, 'mage'), COND.extenue, b.getState().catalogue);
+    expect(tenue()!.effects!.filter((e) => e.trigger === 'onHorloge').map((e) => e.tousLes)).toEqual([{ minutes: 30 }]);
     tenue()!.duration = { scale: 'permanent' };
     for (let i = 2; i < 29; i++) finDuRound(b, { de: 99 });
     expect([extenue(), !!tenue()]).toEqual([0, true]);
@@ -186,7 +187,7 @@ describe('Orbe de Hysh (VDM 27 l.254)', () => {
     return c;
   };
   const porter = (c: Combat) => { const { x } = ou(c); donnerUnTourNeuf(c.banc, 'l'); c.banc.getState().jouerLeGesteOffert('l', 'spells/orbe-de-hysh', 'objet'); draineCascade(c.banc.getState, 20, undefined, () => 'est'); return ou(c).x - x; };
-  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 27 l.258)', (tenue, difficulte) => {
+  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 27 l.254)', (tenue, difficulte) => {
     const c = auBonus(4, E('e', 15));
     poserUnDecor(c.banc, 'objet', 'bloc-de-malepierre');
     c.banc.setState({ objetsAuSol: { objet: [objet('corde', 'x', { enc: 3 })] } });

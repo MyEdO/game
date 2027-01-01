@@ -15,7 +15,7 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { DiceSpec } from './dice';
 import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
 
@@ -111,7 +111,7 @@ function apresLeVerre(k: CompteDIvresse, o: VerreBu, tiree: boolean, coeur5e: bo
  *  `avant` de la même liste d'ops. LDB 09 l.473 ; CRB 028 l.212 */
 export function tireLeTableau(c: Combatant, o: VerreBu, sl: number | undefined, cat: Catalogue, avant: readonly VerreBu[] = []): boolean {
   const coeur5e = coeurDeLaPartie(cat) === '5e';
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   const k = avant.reduce((x, v) => apresLeVerre(x, v, tire(x, v, sl, be, coeur5e, cat), coeur5e), compteDe(c));
   return tire(k, o, sl, be, coeur5e, cat);
 }
@@ -158,18 +158,19 @@ export const modificateursDuDessoulage = (c: Combatant, cat: Catalogue): ModLine
  *  compte pas. Mute `c`.
  *  LDB 09 l.473 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 ; LSS 42 l.52-73 ; DSLF 113 l.55 */
 export function boire(
-  c: Combatant, o: VerreBu, q: { sl?: number; now: number; de: () => number; duree?: Duration }, a: Applique, cat: Catalogue,
+  c: Combatant, o: VerreBu, q: { sl?: number; now: number | undefined; de: () => number; duree?: Duration }, a: Applique, cat: Catalogue,
 ): { ops: readonly GameOp[]; duree: Duration } | undefined {
   const coeur5e = coeurDeLaPartie(cat) === '5e';
+  const heure = () => garanti(q.now, 'intoxicate', 'heure de jeu');
   const k = compteDe(c);
   if (!verreQuiCompte(k, o, coeur5e)) return undefined;
   const avant = porteurDIvresse(c);
   const tableau = tableauDIvresse(cat);
   const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(tableDuVerre(o, cat).rangees, q.de()) : undefined;
   const rangeeId = rangee && garanti(rangee.id, tableau.id, 'id de la rangée d’ivresse');
-  if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - q.now } } : {}));
+  if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - heure() } } : {}));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
-    : q.duree ?? (coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
+    : q.duree ?? (coeur5e ? { scale: 'clock', until: heure() + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
   const porteur: ActiveEffect = avant ?? { label: tableau.label, bonus: 0, duration: echeance, effectId: EFFET_D_IVRESSE, ivre: { echecs: 0 } };
   if (!avant) (c.activeEffects ??= []).push(porteur);
   else fixerLEcheanceDIvresse(c, plusTardive(avant.duration, echeance));

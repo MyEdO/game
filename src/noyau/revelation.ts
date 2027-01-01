@@ -114,7 +114,7 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
 };
 
 /** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 27 l.278 */
-const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
+const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && !i.container && sePorteAReception(i));
 
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
 const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsActifs([c], [], cat).filter(({ spellId }) => estUnMalefice(spellId, cat)).map(({ spellId }) => {
@@ -122,7 +122,7 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
   return { sort: spellId, levee: leveesDuSort(spellId, cat), ...(duree?.scale === 'rounds' ? { reste: { rounds: duree.left } } : duree?.scale === 'clock' ? { reste: { jusquA: duree.until } } : {}) };
 });
 
-/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 19 l.22 ; VDM 45 l.62 */
+/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 19 l.22 ; VDM 45 l.64 */
 const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) => (e.effectId && e.source?.kind === 'activite' && e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain') ? [e.effectId] : []));
 
 /** Les Attributs du corps. VDM 33 l.120 */
@@ -200,10 +200,10 @@ export const libelleDuDecor = (e: SceneEntity, cat: Catalogue) => dataLabel(e.la
 
 /** Ce que l'objet `it` a de dangereux : un poison, lui ou sa charge, un vivre gâté ou qui rend malade. LDB 47 l.53 */
 function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'danger' }>['dangers'] {
-  const { catalogue: cat } = s, fiche = ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, cat));
+  const { catalogue: cat } = s, resoudre = objetDuNarratif(s.campaignNarratif, cat), fiche = ficheDObjetPorte(it, resoudre);
   const enduit = (it.enchants ?? []).some((e) => (e.onHitEffects ?? []).some((x) => usageDePoison(x.flow)));
   const etat = entreeDe('etatsDObjet', it.etat?.id, cat);
-  return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
+  return [...(estUnPoison(fiche, resoudre) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
 }
 
 /** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 21 l.25-36 */
@@ -386,7 +386,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.520 ; VDM 45 l.147 ; VDM 57 l.236 ; ADE I 23 l.48 */
+ *  ignore, à défaut rien. LDB 48 l.520 ; VDM 45 l.147 ; VDM 57 l.238 ; ADE I 23 l.48 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));

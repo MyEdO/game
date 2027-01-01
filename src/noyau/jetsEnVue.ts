@@ -38,10 +38,9 @@ import type {
   LigneDeDR,
   LigneDeSource,
   ModLine,
-  RaisonDeLEntree,
-  RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
+import type { RaisonDeLEntree, RaisonDuRetrait } from '../engine/raisonsDePresence';
 import { locationLabel, sommeDesModificateursDR } from '../engine/types';
 import { localisationTouchee } from '../engine/localisationDuCoup';
 import { garanti } from '../lib/garanti';
@@ -254,6 +253,14 @@ export interface DetailDeReserve {
   total: number;
   /** Durée d'un octroi temporaire. */
   duree?: DureeDuFait;
+}
+
+/**
+ * Le détail d'une conséquence de genre `teinte`.
+ */
+export interface DetailDeTeinte {
+  /** La couleur prise, au nuancier. */
+  couleur: { id: string };
 }
 
 /**
@@ -600,6 +607,8 @@ export type DetailDeConsequence =
   | DetailDeReserve
   /** Genre `peche`. */
   | DetailDePeche
+  /** Genre `teinte`. */
+  | DetailDeTeinte
   /** Genre `prix`. */
   | DetailDePrix
   /** Genre `objet`. */

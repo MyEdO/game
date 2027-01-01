@@ -30,7 +30,7 @@ import { passiveMods } from '../engine/trauma';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
-import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
+import { capDuGroupe, corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { losClear, pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
@@ -49,7 +49,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { effetsAgissants } from '../engine/suspension';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vuesDeLaScene`. */
-export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
+export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe' | 'facing'> {
   catalogue?: Catalogue;
   scene: SceneDeLaPartie | null;
   battle: (Pick<BattleState, 'zones' | 'lumieres'> & Partial<Pick<BattleState, 'camps'>> & { combatants: Combatant[] }) | null;
@@ -64,7 +64,7 @@ export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCam
  *  camps en combat, le groupe en exploration — une torche révèle son porteur). SOURCE UNIQUE : le champ
  *  mécanique (`sceneLightField`) et le rendu (les lampes du monde volumique) lisent la MÊME liste, donc
  *  le même gate de port et les mêmes rayons. PUR. */
-export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
+export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue' | 'facing'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const amplis = (s.battle ? s.battle.combatants : (s.party ?? []).map((p) => ({ ...p, pos: s.partyPos })))
     .flatMap((c) => (c.pos && !c.dead ? opsDuPorteur(c, 'amplifieLesLumieres', cat).map((o) => ({ ...o, radiusM: (c.activeEffects?.some((e) => e.light) ? o.radiusEnLumiereM : undefined) ?? o.radiusM, pos: c.pos! })) : []));
   if (!amplis.length) return sourcesPosees(s, cat);
@@ -76,7 +76,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
 }
 
 /** Les sources de `sceneLightSources`, avant ce qui les amplifie (`amplifieLesLumieres`). VDM 25 l.22 */
-function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos'>, cat: Catalogue): LightSource[] {
+function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'facing'>, cat: Catalogue): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   for (const { lumiere, vortex } of zonesEnJeu(s)) {
@@ -86,7 +86,7 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
   }
   if (s.battle) {
     sources.push(...(s.battle.lumieres ?? []));
-    for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat));
+    for (const c of s.battle.combatants) sources.push(...combatantLights({ ...c, cap: s.facing[c.id] }, mpt, cat));
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -99,6 +99,7 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
   sources.push(...combatantLights({
     id: meneurDuMonde({ party, meneurChoisi: s.meneurChoisi })?.id,
     pos: s.partyPos,
+    cap: capDuGroupe(s),
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
@@ -158,7 +159,7 @@ export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): Ligh
   if (!scene) return [];
   const cat = s.catalogue ?? catalogueDuProcessus();
   const cases = [...computeStateVisible(s)].map((k) => k.split(',').map(Number));
-  return porteurs.flatMap((c) => combatantLights(c, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
+  return porteurs.flatMap((c) => combatantLights({ ...c, cap: s.facing[c.id] }, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
     const champ = computeLightField(scene, 0, [source], [], undefined, cat);
     return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
   });
@@ -246,7 +247,7 @@ const yeuxAlentour = (scene: Scene | null, c: Combatant, cat: Catalogue): Combat
   (c.pos ? pointsAlentour(scene, [c], { ...c.pos, altitude: c.altitude }, cat).map(({ altitude, ...pos }) => ({ ...c, pos, altitude })) : []);
 
 /** Les corps en jeu par les yeux desquels `c` regarde : le sien, et ceux que lui prête un effet (op `regardDepuis`), le lanceur, ce
- *  que son sort a invoqué ou ceux qu'il atteint, le sien porté alentour (`yeuxAlentour`) et fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.35 */
+ *  que son sort a invoqué ou ceux qu'il atteint, le sien porté alentour (`yeuxAlentour`) et fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.39 */
 export function yeuxDe(s: Pick<VisionInput, 'battle' | 'scene'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
   const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
@@ -288,7 +289,7 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   return yeuxDuGroupe(s, cat).flatMap((c) => regardsDe(scene, s, c, cat));
 }
 
-/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.183 */
+/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.185 */
 const tenebresTenues = (s: VisionInput, c: Combatant, cat: Catalogue): { tenebres?: PartDeZone[] } => {
   const parts = zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' && tenebresAPercer(c, z.casterId, cat) ? z.tiles : []));
   return parts.length ? { tenebres: parts } : {};
@@ -355,7 +356,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     vues.set(vise, vue);
     return vue;
   };
-  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, cat, REVEAL_ALL], () => new Map());
+  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, s.facing, cat, REVEAL_ALL], () => new Map());
   const vue = vues.get(altitude) ?? calculer();
   vues.set(altitude, vue);
   return vue;

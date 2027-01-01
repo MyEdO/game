@@ -23,6 +23,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'juger-le-dressage': { juger: ['chevaucher', 'difficile'] },
   'diriger-la-monture': { diriger: ['dressage', 'difficile'] },
   'cavalerie-de-choc': { esquiver: ['athletisme', 'difficile'] },
+  'forcer-la-rame': { forcer: ['natation', 'difficile'] },
   saut: { 'avec-elan': ['natation', 'complexe'], 'sans-elan': ['perception', 'tresDifficile'] },
   desengagement: { poursuivre: ['escalade', 'tresDifficile'] },
   fuite: { 'touche-en-fuyant': ['intuition', 'tresDifficile'] },

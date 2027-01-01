@@ -9,7 +9,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('À Terre — se relever / pas de Course (LDB 16 l.37, 18 l.15)', () => {
+describe('À Terre — se relever / pas de Course (LDB 16 l.35, LDB 18 l.15)', () => {
   beforeEach(() => {
     banc.setState({ battle: null });
   });

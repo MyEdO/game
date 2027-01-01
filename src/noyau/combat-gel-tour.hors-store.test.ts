@@ -258,7 +258,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
   });
 
   // La PORTE garde un slot, elle n'interdit pas un chemin de jeu : une riposte `onCharged`
-  // (Frappe réactive, LDB 10 l.496) se résout ENTIÈREMENT — fenêtre du chargeur comprise — avant
+  // (Frappe réactive, LDB 10 l.498) se résout ENTIÈREMENT — fenêtre du chargeur comprise — avant
   // la frappe du chargeur. La frappe échue sur la fenêtre est le cas A-parquée de
   // `charge-suite-de-tour.hors-store.test.ts` (#3058).
   it('riposte `onCharged` à laquelle le joueur répond AVANT l’échéance du télégraphe : UNE frappe, UNE décision (#1765, #3058)', () => {

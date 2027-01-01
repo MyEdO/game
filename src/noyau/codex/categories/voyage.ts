@@ -328,7 +328,9 @@ export const CATEGORIES_VOYAGE = {
     label: 'codex.fiche.batailleDeMasseTravaux', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattleTravaux', cat).map((w) => depuisEnveloppe(w, {
       meta: facts(
-        fact(tr('codex.fiche.journeesDeTravail'), w.journees), fact(tr('codex.fiche.brasParJour'), w.parJour ?? null), fact(tr('codex.fiche.puissanceAuSiege'), avecSigne(w.puissance)),
+        fact(tr('codex.fiche.journeesDeTravail'), w.journees), fact(tr('codex.fiche.brasParJour'), w.parJour ?? null), fact(tr('codex.fiche.puissanceAuSiege'), w.puissance === undefined ? null : avecSigne(w.puissance)),
+        fact(tr('codex.fiche.recolte'), w.recolte?.cargo ? `${w.recolte.cargo.enc} ${refLabelAuCatalogue('cargoes', w.recolte.cargo.cargo, undefined, cat)}` : null),
+        fact(tr('codex.fiche.ravitaillementRecolte'), w.recolte?.ravitaillement ? avecSigne(w.recolte.ravitaillement) : null),
         fact(tr('codex.fiche.mecontentement'), w.mecontente ? entreeDe('jauges', w.mecontente.jauge.id, cat)?.facteurs.find((f) => f.id === w.mecontente!.facteur.id)?.label ?? null : null),
       ),
     }, cat)),
@@ -484,6 +486,7 @@ export const CATEGORIES_VOYAGE = {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
+      const test = collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'opportunityTrade')?.test;
       return [{
         id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(
@@ -516,7 +519,7 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.commerceDOpportunite'), layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', opportunite.test.skill!, undefined, cat)} ${libelleDeDifficulte(opportunite.test.difficulty!, coeurDeLaPartie(cat))}` },
+              ...(test?.skill ? [{ t: 'kv', k: tr('codex.fiche.test'), v: `${refLabelAuCatalogue('skills', test.skill, undefined, cat)} ${libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat))}` } as CodexRow] : []),
               { t: 'kv', k: tr('codex.fiche.drAAtteindre'), v: String(opportunite.drCible) },
               { t: 'kv', k: tr('codex.fiche.tentativesMaximales'), v: String(opportunite.tentativesMax) },
               ...(opportunite.encInvestiMax ? [{ t: 'kv', k: tr('codex.fiche.investissementMaximalEnc'), v: tr('codex.fiche.oui') } as CodexRow] : []),

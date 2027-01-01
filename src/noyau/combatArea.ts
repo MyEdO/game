@@ -32,7 +32,6 @@ import {
   rangeBandId,
   woundsFromHit,
   coupSansJet,
-  colonnesDeLaGarde,
 } from '../engine/combat';
 import { immuniteAuCoup } from '../engine/immunites';
 import {
@@ -104,7 +103,7 @@ export interface TirEnAire {
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
    *  (tir direct/bordée — STRICTEMENT inchangé). Présent : l'Explosion frappe tout le rayon autour de la case. */
   center?: Pt;
-  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 41 l.80 */
+  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 41 l.82 */
   ciblesPayees?: number;
   /** La munition tirée. EW 19 l.58 */
   munition?: ItemInstance;
@@ -120,7 +119,7 @@ export interface AreaHit extends TirEnAire {
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
-  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 29 l.134 */
+  /** L'issue du jet de tir, lue par les effets `onHit` des cibles de zone (`ctx.issue`). ADE II 29 l.161 */
   issue: IssueDeTest;
   /** Le Test d'attaque, auquel chaque cible d'un jet oppose une fois son Esquive, et les ids auxquels il s'est déjà comparé.
    *  EW 19 l.66 */
@@ -186,14 +185,12 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat, get().battle?.combatants ?? []) }));
-  const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
-  if (porteurs.length) {
-    const whenHolds = conditionsTenues(get());
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(get(), attacker, cible, 'esquive') }));
+  const rows = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ id: cible.id, result: null, enDefense: true as const, label: reaction.libelle, teste: reaction.teste, ...reaction.ligne }] : []));
+  if (rows.length) {
     pushBand(get, set, (index) => ({
       id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
-      stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
-      porteurs: porteurs.map(({ actor, test }) => ({ actor, ligne: { test, whenHolds, combat: { kind: 'test' }, ...colonnesDeLaGarde(actor, test, cat) } })),
+      stake: combatStakeRef('esquive-du-jet', {}, cat), rows,
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
         esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, issue: hit.issue },
@@ -247,7 +244,7 @@ function traverserLaFile(get: Get, set: SetFn, hit: AreaHit, aire: readonly Comb
 }
 
 /** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de `entite` qui la prend, et les effets de
- *  touche de l'arme, dus à 0 Blessure compris (ADE II 29 l.134) ; rend leurs faits. LDB 62 l.252 ; AA 49 l.17 */
+ *  touche de l'arme, dus à 0 Blessure compris (ADE II 29 l.161) ; rend leurs faits. LDB 62 l.252 ; AA 49 l.17 */
 function hitSecondary(
   get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, entite: EffectSource,
 ): EntreeDuJournal[] {
@@ -312,7 +309,7 @@ function aireDuTirDeZone(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor:
 }
 
 /** L'Explosion de l'arme du tir, ceux qu'elle prend, la cible primaire à part, ses cibles payées seules, et ceux que son jet
- *  traverse ; sur une coque à `souffle`, les seuls exposés (`exposesAuSouffle`). LDB 62 l.252 ; CRB 086 l.212 ; ADE I 41 l.80 ;
+ *  traverse ; sur une coque à `souffle`, les seuls exposés (`exposesAuSouffle`). LDB 62 l.252 ; CRB 086 l.212 ; ADE I 41 l.82 ;
  *  EW 19 l.66 ; EER 014 l.85 */
 function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): { id: string; indice: number; victimes: Combatant[]; trajet: Combatant[]; souffle?: Souffle } | undefined {
   const s = get();

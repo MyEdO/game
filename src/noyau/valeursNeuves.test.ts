@@ -56,7 +56,7 @@ const CAT = catalogueDeTest({
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, resolver: 'forage', fourrage: 'chasse', source,
+    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, fourrage: 'chasse', source,
   }],
   'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
@@ -86,7 +86,7 @@ const CAT = catalogueDeTest({
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
-    id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
+    id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1,
     specs: [{ id: TALENT_SPEC, label: 'Navigation du banc' }], source,
   }],
   'milieux.json': [{ id: MILIEU, type: 'milieux', label: 'Milieu de l’atelier', source }],

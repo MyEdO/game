@@ -43,10 +43,10 @@ function poserLId(document: unknown, r: RepereDeMesure, id: string): void {
 
 /** Ceux de `reperes` que `document` admet morts. Un parse les porte tous, chacun son id, les clés après les valeurs et de la
  *  plus profonde à la moins profonde ; ceux dont aucune faute ne nomme la place repassent ensemble, tant qu'un parse en
- *  nomme, puis chacun seul. */
+ *  nomme, puis chacun seul, dans son entrée d'abord quand elle se parse sans le reste du document. */
 function admisMorts(schema: z.ZodType, document: unknown, reperes: readonly RepereDeMesure[], cat: ReturnType<typeof catalogueDuProcessus>): RepereDeMesure[] {
-  const parse = (morts: readonly { r: RepereDeMesure; id: string }[]) => {
-    const pose = structuredClone(document);
+  const parse = (morts: readonly { r: RepereDeMesure; id: string }[], porteur: unknown = document) => {
+    const pose = structuredClone(porteur);
     for (const { r, id } of morts) poserLId(pose, r, id);
     return parserSousCatalogue(schema, pose, cat);
   };
@@ -57,7 +57,13 @@ function admisMorts(schema: z.ZodType, document: unknown, reperes: readonly Repe
     const fautes = new Set(parse(restants).error?.issues.map(({ path }) => JSON.stringify(path)));
     restants = restants.filter(({ r, id }) => !fautes.has(JSON.stringify(r.parCle ? [...r.path.slice(0, -1), id] : r.path)));
   }
-  return restants.filter((mort) => parse([mort]).success).map(({ r }) => r);
+  const refuseDansSonEntree = ({ r, id }: { r: RepereDeMesure; id: string }): boolean => {
+    const [rang, ...reste] = r.path;
+    if (!Array.isArray(document) || typeof rang !== 'number') return false;
+    const entree = [document[rang]];
+    return parse([], entree).success && !parse([{ r: { ...r, path: [0, ...reste] }, id }], entree).success;
+  };
+  return restants.filter((mort) => !refuseDansSonEntree(mort) && parse([mort]).success).map(({ r }) => r);
 }
 
 /** La forme d'un repère, indices de liste effacés : un id mort par forme suffit à juger sa feuille. */

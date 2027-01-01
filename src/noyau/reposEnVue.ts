@@ -98,7 +98,7 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'repos'>): ChoixDeRepos {
 export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | null {
   const p = s.pendingRest;
   if (!p || fenetreDuJeu(s)?.cle !== 'repos') return null;
-  const { severite, tente: abrite, tests: expositions } = expositionDeLaNuit(() => s);
+  const { severite, abrites, tests } = expositionDeLaNuit(() => s);
   const cat = catalogueDu(s);
   const cout = restCost(p, s.party, cat);
   const ou = ouSeTient(s);
@@ -110,12 +110,13 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
     nuits: p.jours,
     qualite: p.quality,
     ...(p.couchages.length ? { offres: offresDeLaNuit(p, cat) } : {}),
-    temps: { severite, pleinAir: nuitDispenseeParPleinAir(() => s), abrite },
+    temps: { severite, pleinAir: nuitDispenseeParPleinAir(() => s), abrite: s.party.every((h) => h.dead || abrites.includes(h.id)) },
     dormeurs: s.party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => {
       const { lodging, food } = p.perHero[h.id];
       const chambres = new Map<ValeurDuReglage['valeur'], CouchageDeLaNuit['chambre']>(couchagesDeLaNuit(p, s.party, h.id).map((c) => [c.id, c.chambre]));
       const couchage = choix(s, h, 'couchage');
       const motif = refusDeRecuperation(h, cat);
+      const expositions = tests(abrites.includes(h.id));
       return {
         id: h.id,
         couchage: { ...couchage, valeurs: couchage.valeurs.map((v) => ({ ...v, chambre: chambres.get(v.valeur) ?? null })) },

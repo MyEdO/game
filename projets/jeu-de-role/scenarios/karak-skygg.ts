@@ -5,8 +5,7 @@
  * Valeurs d'adaptation : quatre salles en enfilade, une rencontre à chacune ; Griffe-Kassée attend le groupe à l'entrée.
  */
 import { flowFromEffects, type Catalogue, type Scene } from '../../../src/noyau';
-import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { construireGaleries, tirage } from './_galeries';
 
 const TABLE = { id: 'rencontres-dans-karak-skygg' } as const;
@@ -52,7 +51,7 @@ const construireScene = (cat: Catalogue): Scene => construireGaleries({
   }],
 }, cat);
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'karak-skygg',
   order: 47,
   category: 'scenarios',
@@ -62,5 +61,6 @@ export const scenario: TestScenario = {
     'Quatre salles d’une forteresse aux mains des skavens, chacune un tirage de la table du livre : passer inaperçu, bluffer, se fondre '
     + 'dans la foule ou se battre ; en combat, 15 % par Round qu’une nouvelle bande tombe sur le groupe.',
   partyNote: 'Voleur · Tueur nain · Soldat · Prêtre',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'voleur', 'tueur', 'soldat', 'pretre'), scene: construireScene(cat) }),
-};
+  heros: ['voleur', 'tueur', 'soldat', 'pretre'],
+  construire: (_heros, cat) => ({ scene: construireScene(cat) }),
+});

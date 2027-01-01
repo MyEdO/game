@@ -5,15 +5,14 @@ import { esc } from '../../../hotes/kit/kit.ts';
 import { plancheDeScene } from '../../../hotes/kit/plancheDeScene.ts';
 
 /** Une page du site : son dossier, sous lequel elle se publie, le script qui la construit sous `dist/<dossier>/` (chemin
- *  relatif au dépôt ; absent : le script de la page dont le dossier contient le sien), son titre et ce que sa carte en `dit`. */
-export interface PageDuSite { readonly dossier: string; readonly construire?: string; readonly titre: string; readonly dit: string }
+ *  relatif au dépôt), son titre et ce que sa carte en `dit`. */
+export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly dit: string }
 
 /** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis le guide des règles, la planche
  *  du kit, la galerie des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', dit: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
-  { dossier: 'lustrie/skeggi', titre: 'Lustrie', dit: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle jusqu’à Pahuax.' },
-  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie, la colonie', dit: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
+  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie', dit: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle, ou fondez votre colonie.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', dit: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
   { dossier: 'jeu-de-role', construire: 'projets/jeu-de-role/construire.mjs', titre: 'Le jeu de rôle', dit: 'Quatre aventuriers, quatre campagnes : l’auberge de La Diligence, l’Arène, la barge du sel et la mer aux loups.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', dit: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },

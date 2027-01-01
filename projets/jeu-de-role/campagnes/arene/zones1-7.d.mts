@@ -1,5 +1,5 @@
 import type { AreneSceneFactory } from './scenes.d.mts';
-import type { DocumentNarratif } from '../../../../src/data/schemas/defs-scenes/narratif';
+import type { DocumentNarratif } from '../../../../src/noyau/index.ts';
 
 export const makeZone1: AreneSceneFactory;
 export const makeZone2: AreneSceneFactory;

@@ -57,6 +57,7 @@ import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './effets/butin';
 import { activeCombatant } from './combat/arme';
+import { clesDeDefenseDeLActif } from './combat/choixDeDefense';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxDeLattaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -338,6 +339,8 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un porteur d'avancement peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
+/** Une Compétence dont l'actif se défend « Sur la défensive » (`competencesDeDefense`), par sa clé (`refKey`). */
+export type IdDeCompetenceDeDefense = string;
 /** La clé d'un Talent à apprendre hors carrière et de sa spécialisation (`cleDuTalentAApprendre`). LDB 23 l.66 */
 export type IdDeTalentAApprendre = string;
 /** Un travail sur un objet porté : le réparer, ou l'ajuster à son porteur, par sa clé (`cleDuTravail`, `engine/repair.ts`).
@@ -939,6 +942,9 @@ export const DESIGNATIONS = {
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
+  IdDeCompetenceDeDefense: {
+    mot: 'clé de Compétence de défense', lire: clesDeDefenseDeLActif, nom: (s) => { const cat = catalogueDu(s); return (cle) => { const ref = parseRefKey(cle); return entreeDe('skills', ref.id, cat) ? refLabel('skills', ref, undefined, cat) : null; }; },
+  },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDeGarniture: { mot: 'id de garniture', lire: (s) => ids(lesGarnitures(s)), nom: (s) => parLabel(lesGarnitures(s)) },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },

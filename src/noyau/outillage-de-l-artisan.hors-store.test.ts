@@ -7,6 +7,7 @@
  *
  * Outils, ateliers, sortes et Activité de fondation DÉCLARÉS par la suite.
  */
+import { joue } from '../engine/effetsDActivite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -427,11 +428,11 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
 
   it('voué au Métier de l’inventeur, il ajoute 20 au Plan, et la Construction paie ses matériaux', () => {
     const banc = monter([heros(A, [su('metier', 'ingenieur', 20)])]);
-    const plan = () => preJetPropose(banc.getState(), A, activiteDuVerbe(lui(banc), 'invention', CAT)!)!.mods.map((m) => m.value);
+    const plan = () => preJetPropose(banc.getState(), A, activiteDuVerbe(lui(banc), joue('planifierLInvention'), CAT)!)!.mods.map((m) => m.value);
     expect(plan()).toEqual([]);
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);
-    pratiquer(banc.getState, A, activiteDuVerbe(lui(banc), 'invention', CAT)!.id, { ouvrage: 'pistolet-a-repetition' });
+    pratiquer(banc.getState, A, activiteDuVerbe(lui(banc), joue('planifierLInvention'), CAT)!.id, { ouvrage: 'pistolet-a-repetition' });
     banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
     banc.actions.jetImposerLeResultat('cascade', 5, idDeLActivite(banc.getState()));
     banc.actions.jetValider('cascade');

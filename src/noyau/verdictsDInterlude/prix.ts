@@ -7,7 +7,6 @@ import type { PrixSansTirage } from '../../data/schemas/grammaire/mecanique/vale
 import type { IdDeHeros } from '../designations';
 import { toBrass, toMoney, priceToMoney } from '../../engine/money';
 import type { ActivityDef } from '../../engine/activities';
-import type { Jeu } from '../etat';
 import { resoudreLePrix } from '../bourseFlow';
 import { bourseOf } from '../../engine/bourse';
 import { garanti } from '../../lib/garanti';
@@ -16,6 +15,7 @@ import type { CompositionDActivite } from './composition';
 import { bornesDeLaMise, possessionAuChoix } from './objetCompose';
 import { joueUneMise } from './cibles';
 import { herosDe } from './etat';
+import { coutDeReputation } from './periode';
 import { rembourseLaDette, detteDuPreneur } from './entreprises';
 
 /** Le prix, en sous de cuivre, du navire `vehicule` du catalogue. Lustria 88 l.33 */
@@ -45,9 +45,10 @@ export function bornesDuMontant(s: EtatDInterlude, heroId: string, def: Activity
  *  (`conclureLaPrise`, `payWithAllocation`). ADE3 06 l.24 ; ADE3 08 l.7 */
 export interface AllocationDeLaComposition { debits: Record<IdDeHeros, number> }
 
-/** Le prix `prix` d'une entrée d'offre que paie le héros `heroId`, une part de son établissement (`deLEntreprise`) lue à
- *  l'état. DSLF 059 l.17-25 */
-export function prixDeLActivite(s: Jeu, heroId: string, prix: NonNullable<ActivityDef['price']>): PrixSansTirage {
-  const { montant } = prix;
-  return { ...prix, montant: 'deLEntreprise' in montant ? { brass: toBrass(resoudreLePrix(s, { ...prix, montant }, heroId).montant) } : montant };
+/** Le prix de l'entrée d'offre `def` que paie le héros `heroId`, une part de son établissement (`deLEntreprise`) et le maximum de ses
+ *  revenus (`revenuMax`) lus à l'état. LDB 23 l.226-232 ; CRB 048 l.188 ; DSLF 059 l.17-25 */
+export function prixDeLActivite(s: EtatDInterlude, heroId: string, { id, price }: Pick<ActivityDef, 'id'> & { price: NonNullable<ActivityDef['price']> }): PrixSansTirage {
+  const { montant } = price;
+  if ('revenuMax' in montant) return { ...price, montant: { brass: coutDeReputation(s, garanti(herosDe(s, heroId), heroId, 'preneur'), id) } };
+  return { ...price, montant: 'deLEntreprise' in montant ? { brass: toBrass(resoudreLePrix(s, { ...price, montant }, heroId).montant) } : montant };
 }

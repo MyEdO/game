@@ -78,7 +78,7 @@ export function fermeeALaRace(e: EntreeARaces | undefined, speciesId: string | u
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
   c !== undefined && ouvertParSaRegle(c, cat) && nommeLaRace(c, sp) && carriereSousLEdition(c.id, cat) !== undefined;
 
-/** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 40 l.9-23 ; Middenheim 54 l.11 ;
+/** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 40 l.9-23 ; MCLB 54 l.11 ;
  *  AA 24 l.23-28 ; VDM 14 l.11 ; #1816 */
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
   return collectionDuCatalogue('careers', cat)

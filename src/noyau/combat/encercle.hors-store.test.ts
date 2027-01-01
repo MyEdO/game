@@ -33,7 +33,7 @@ const source = { book: 'livre-de-base', page: 1 };
 const ID_DRILL = 'coude-a-coude-du-temoin';
 const avecPorteurs = (composition: Composition): Catalogue => catalogueAvec({
   'terrains.json': [terrainDeTest('muraille-de-l-encercle', { walkable: false, opaque: true }), terrainDeTest('dalle-de-l-encercle')],
-  'talents.json': [{ id: ID_DRILL, type: 'talents', label: ID_DRILL, source, max: 1, test: null, specs: [], combat: { couvreLeDesengagement: true } }],
+  'talents.json': [{ id: ID_DRILL, type: 'talents', label: ID_DRILL, source, max: 1, specs: [], combat: { couvreLeDesengagement: true } }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });

@@ -5,13 +5,13 @@ import type { Possession } from '../../../src/engine/possession';
 import { hasSkillAdvance } from '../../../src/engine/skills';
 import type { Combatant } from '../../../src/engine/types';
 import { garanti } from '../../../src/lib/garanti';
-import { idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
+import { flowFromEffects, idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
-import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';
+import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, RATION, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';
 
 const MARINS = 'marins-de-skeggi', PIRATES = 'pirates-de-port-reaver', KNARR = 'knarr', LANCE = 'lance';
 const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
@@ -37,9 +37,9 @@ it('à l’ouverture, quatre marins à la Playa et quatre pirates à Port Reaver
 }, 60_000);
 
 it('une mer sans pirates : les marins prennent les lances d’Aldegonde, les livrent à Port Reaver et rentrent, sans rien montrer des ports à qui ne les connaît pas', () => {
-  const x = rechargerAvec(leGroupeALaTour(), (data) => {
+  const x = rechargerAvec(leGroupeALaTour(2), (data) => {
     const pirates = deLaFaction(data, PIRATES);
-    return { ...data, compagnies: data.compagnies!.filter((c) => c.id !== pirates.id), possessions: data.possessions!.filter((p) => !pirates.reserve.some(({ heros }) => heros.id === p.ownerId)) };
+    return { ...data, party: data.party.map((h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 95 } })), compagnies: data.compagnies!.filter((c) => c.id !== pirates.id), possessions: data.possessions!.filter((p) => !pirates.reserve.some(({ heros }) => heros.id === p.ownerId)) };
   });
   try {
     x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
@@ -60,7 +60,9 @@ it('une mer sans pirates : les marins prennent les lances d’Aldegonde, les liv
 
 it('le joueur guette de Port Reaver sur son knarr, dépouille les marins et vend leurs lances', () => {
   const x = rechargerAvec(leGroupeALaTour(4), (data) => {
-    const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('port-reaver') } }));
+    const guette = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('port-reaver') } }));
+    const gauche = (h: Combatant): Combatant => ({ ...h, characteristics: { ...h.characteristics, agilite: 5, initiative: 5 } });
+    const d = avecLaCompagnieSauvee(guette, deLaFaction(data, MARINS).id, (c) => ({ ...c, reserve: c.reserve.map((r) => ({ ...r, heros: gauche(r.heros) })) }));
     const pirate = (h: Combatant): Combatant => ({ ...h, characteristics: { ...h.characteristics, force: 95, agilite: 95 }, skills: [...h.skills.filter((k) => k.id !== 'intimidation'),
       { id: 'voile', spec: 'drakkar', characteristic: 'agilite', advances: 5 }, { id: 'intimidation', characteristic: 'force', advances: 5 }] });
     const knarr = { uid: 'mon-knarr', nature: 'navire', vehicleId: KNARR, ownerId: d.party[0].id, location: { kind: 'au-lieu', ref: { lieu: idDeLieuSchema.parse('port-reaver') } }, items: [], jauges: {} } as Possession;
@@ -71,6 +73,7 @@ it('le joueur guette de Port Reaver sur son knarr, dépouille les marins et vend
     const groupe = s().compagnieDuGroupe;
     const lances = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === LANCE).reduce((n, i) => n + (i.qty ?? 1), 0);
     const detroussees = () => s().faitsDuTour.filter(({ fait }) => fait.genre === 'embuscade' && fait.bande.id === groupe && fait.issue === 'detroussement');
+    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: RATION }, count: 45 }] }]) });
     x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     for (let i = 0; i < 6 && !detroussees().length; i++) {
       x.partie.envoyer({ type: 'ordonner', args: [groupe, { verbe: 'embusquer', route: 'mer-playa-port-reaver' }] } as never);

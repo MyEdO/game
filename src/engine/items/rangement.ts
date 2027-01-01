@@ -3,17 +3,11 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { encDeLObjet } from '../qualities/dispatch';
+import { containerFillEnc } from './contenants';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import { objetsDeLInventaire, equipConflicts } from './armesDuPorteur';
 import { trappingDuCatalogue } from './naissance';
 import { auPort, estPorte } from './gabarit';
-
-/** Remplissage actuel d'un contenant (LDB 64) : somme de l'Enc des objets rangés DEDANS (`inside === containerUid`). PUR. */
-export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return (c.items ?? [])
-    .filter((i) => i.inside === containerUid)
-    .reduce((s, i) => s + encDeLObjet(i, cat), 0);
-}
 
 /** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
  *  `it` n'est ni le contenant lui-même ni un contenant (pas d'imbrication) ; le Contenu restant suffit. PUR. */
@@ -48,9 +42,9 @@ export function inventaireApres(
 
 /** Rangement PAR DÉFAUT de l'objet acquis `it` (#204) : l'uid du contenant au PLUS de place libre (capacité moins
  *  `containerFillEnc`) parmi ceux où `canStow` l'autorise, du plus grand à égalité et pour un objet d'Encombrement nul, du
- *  premier de `c.items` ensuite ; `null` si aucun ne le reçoit. PUR. */
+ *  premier de `c.items` ensuite ; jamais celui qui prend une main (`mains`) ; `null` si aucun ne le reçoit. PUR. */
 export function defaultContainerFor(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): string | null {
-  const recoivent = (c.items ?? []).flatMap(({ uid, container }) => (container && canStow(c, it, uid, cat)
+  const recoivent = (c.items ?? []).flatMap(({ uid, container }) => (container && !container.mains && canStow(c, it, uid, cat)
     ? [{ uid, capacite: container.capacity, libre: it.enc ? container.capacity - containerFillEnc(c, uid, cat) : 0 }] : []));
   return recoivent.sort((a, b) => b.libre - a.libre || b.capacite - a.capacite)[0]?.uid ?? null;
 }

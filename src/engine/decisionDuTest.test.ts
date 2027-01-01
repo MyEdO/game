@@ -19,7 +19,7 @@ const cc = { flags: { oui: true }, gameTime: 0 };
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const catalogue = catalogueDeTest({
   'traits.json': [{ id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunityByArg: true } }],
-  'talents.json': [{ id: 'beni', type: 'talents', label: 'Talent de test', source, max: 1, test: null }],
+  'talents.json': [{ id: 'beni', type: 'talents', label: 'Talent de test', source, max: 1 }],
   'groups.json': [{ id: 'tous-de-test', type: 'groups', label: 'Tous de test', matchesAll: true }],
   'trappings.json': [{ id: 'dose-de-test', type: 'trappings', label: 'Dose de test', accord: 'feminin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source }],
 });

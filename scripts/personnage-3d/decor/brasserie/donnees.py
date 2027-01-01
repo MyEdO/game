@@ -1,7 +1,7 @@
 """Données de la brasserie naine de Borgun, à Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.212-216 : un bâtiment par étape, le moulin (`meules-a-malt`, `meule-usee`), l'étuve (`touraille`,
+D'après le BIU 11 l.16-18 : un bâtiment par étape, le moulin (`meules-a-malt`, `meule-usee`), l'étuve (`touraille`,
 `claies-de-malt`), la maison de brassage (`cuve-matiere`, `chaudiere-a-mout`, `cuve-en-fermentation`), les halls où mûrissent les barils
 (`foudre-runique`, `barils-en-chantier`), les chariots (`haquet-de-barils`, `haquet-attele`), les bières nommées (`tonnelets-des-trois-bieres`), l'aïeul
 (`niche-de-l-aieul`), le houblon et les outils (`houblon-pendu`, `ratelier-du-brasseur`, `tuyaux-de-cuivre`, `marchepied-du-brasseur`,
@@ -9,7 +9,7 @@ D'après le Livre d'Ubersreik, ch. 03 l.212-216 : un bâtiment par étape, le mo
 la pierre à losanges et les têtes sculptées aux murs (`grande-tete-d-ancetre`), la vasque pendue (`suspension-naine`) suivent l'étude de Dawihafen."""
 from matieres import NAINES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.212-216",)
+REFERENCES = ("BIU 11 l.16-18",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

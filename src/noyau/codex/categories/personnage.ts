@@ -34,7 +34,7 @@ import { CHAR_KEYS, CHAR_LABELS, type CharKey } from '../../../engine/types';
 import { BASE_HUMAINE, baseDEspece } from '../../../engine/character';
 import { avecSigne } from '../../../lib/avecSigne';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { formatDice } from '../../../engine/dice';
+import { type DiceSpec, formatDice } from '../../../engine/dice';
 import { careersForSpecies } from '../../../data/schemas/catalogue/carrieresAleatoires';
 import { type TableauDeCouleur, documentDeRace } from '../../../data/schemas/catalogue/creation';
 import { file as fichierDetails } from '../../../data/schemas/defs/personnages/details';
@@ -133,13 +133,19 @@ export function raceCareerSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   return rows.length ? { title: tr('codex.fiche.carrieresAccessibles'), layout: 'chips', rows } : null;
 }
 
+/** L'âge, la taille et les couleurs `p` d'une race ou d'une espèce, chaque trait chiffré suivi de son texte d'aide `aide`. */
+const rangeesDuPhysique = (p: { age: DiceSpec; taille: DiceSpec } & Record<TableauDeCouleur, readonly { label: string }[]>, aide: (cle: 'age' | 'taille') => CodexRow[]): CodexRow[] => [
+  { t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(p.age) }) }, ...aide('age'),
+  { t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(p.taille)} cm` }, ...aide('taille'),
+  ...([['yeux', tr('codex.fiche.yeux')], ['cheveux', tr('codex.fiche.cheveux')]] as const).flatMap(([tableau, label]): CodexRow[] => (p[tableau].length
+    ? [{ t: 'sub', label }, { t: 'text', text: [...new Set(p[tableau].map((r) => r.label))].join(', ') }] : [])),
+];
+
 /** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
   const race = documentDeRace(s.refChar.id, cat);
   const ref = race.id;
   const details = cat[fichierDetails];
-  const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
-  const rows: CodexRow[] = [];
   /** La rangée du texte d'aide `cle` de la race : sa surcharge, sinon le texte de toutes les races ; aucune sans texte. */
   const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
     const surcharge = details?.texts[cle].bySpecies[ref];
@@ -147,11 +153,7 @@ export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
     const chemin = surcharge ? `texts.${cle}.bySpecies.${ref}` : `texts.${cle}.all`;
     return text ? [{ t: 'text', text, porteur: { type: 'details', id: 'details', chemin } }] : [];
   };
-  rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) }, ...aide('age'));
-  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` }, ...aide('taille'));
-  for (const [tableau, titre] of [['yeux', tr('codex.fiche.yeux')], ['cheveux', tr('codex.fiche.cheveux')]] as const) {
-    if (couleurs(tableau).length) rows.push({ t: 'sub', label: titre }, { t: 'text', text: couleurs(tableau).join(', ') });
-  }
+  const rows = rangeesDuPhysique({ age: race.age.dice, taille: race.taille.dice, yeux: race.yeux.entries, cheveux: race.cheveux.entries }, aide);
   const nom = aide('nom');
   if (nom.length) rows.push({ t: 'sub', label: tr('codex.fiche.noms') }, ...nom);
   return { title: tr('codex.fiche.ageTailleApparence'), layout: 'list', rows };
@@ -198,6 +200,7 @@ export const CATEGORIES_PERSONNAGE = {
         { title: tr('codex.fiche.languesCourantes'), layout: 'chips', rows: e.langues.map((a) => advancementRow('skills', a, cat)) },
         raceSkillSection(e, cat),
         raceTalentSection(e, cat),
+        e.physique ? { title: tr('codex.fiche.ageTailleApparence'), layout: 'list', rows: rangeesDuPhysique({ ...e.physique, age: e.physique.age.dice, taille: e.physique.taille.dice }, () => []) } : null,
       ),
     }, cat)),
   },

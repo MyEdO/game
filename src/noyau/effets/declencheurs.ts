@@ -6,7 +6,7 @@ import type { TriggerEnJeu } from '../monde/decouvertePorteSecrete';
 import { computeStateVisible } from '../visionState';
 import type { Pt } from '../monde/path';
 import type { Condition } from '../../engine/flowCore';
-import { evalCondition, EMPTY_FLOW } from '../../engine/flowCore';
+import { evalCondition, EMPTY_FLOW, walkFlow } from '../../engine/flowCore';
 import { isOutOfAction } from '../../engine/conditions';
 import { adverseAuGroupe, bandeDe } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
@@ -74,12 +74,18 @@ export function jouerLesEvenementsDuRound(get: Get, set: SetFn, round: number): 
   jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ round: r, when, flow }): Flow => (when && r !== undefined ? { kind: 'si', condition: when, alors: flow } : flow)) }));
 }
 
-/** Joue `declencheurs` l'un après l'autre, sous leur condition, leur Flow porté par `porteur`. Rend si l'un a joué. */
+/** Ce déclencheur peut-il ouvrir une page de dialogue ? */
+const ouvreUnePage = (trig: TriggerEnJeu): boolean => !walkFlow(trig.flow, (n) => (n.kind === 'effet' && n.effet.type === 'startDialogue' ? 'stop' : undefined));
+
+/** Joue `declencheurs` l'un après l'autre, sous leur condition, leur Flow porté par `porteur`. Une page à la fois : celle qu'un
+ *  déclencheur ouvre fait attendre les suivantes, non marquées, au prochain pas dans leur zone. Rend si l'un a joué. */
 function jouerLesDeclencheurs(get: Get, set: SetFn, declencheurs: readonly TriggerEnJeu[], porteur?: PorteurDuFlow): boolean {
   let joue = false;
+  const page = get().dialogue;
   for (let i = 0; i < declencheurs.length; i++) {
     const trig = declencheurs[i];
     const etat = get();
+    if (etat.dialogue && etat.dialogue !== page && ouvreUnePage(trig)) continue;
     if (trig.when && !evalCondition(trig.when, conditionCtxDe(etat), etat.catalogue)) continue;
     joue = true;
     if (trig.once) set({ flags: { ...etat.flags, [marqueDuDeclencheur(trig.id)]: true } });
@@ -89,7 +95,7 @@ function jouerLesDeclencheurs(get: Get, set: SetFn, declencheurs: readonly Trigg
     // repartant en Flow (`si` de la grammaire + Effet `setFlag`) : la condition se relit sur l'état
     // VIVANT au moment où il jouera, exactement comme le tour de boucle qu'il remplace.
     if (issue === MAIN_RENDUE) {
-      const restants = declencheurs.slice(i + 1).map(enFlowDeDeclencheur);
+      const restants = declencheurs.slice(i + 1).filter((suivant) => !(ouvreUnePage(trig) && ouvreUnePage(suivant))).map(enFlowDeDeclencheur);
       if (restants.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: restants }, label: t('eff.titreDeDecouverte'), ...(porteur ? { porteur } : {}) }]);
       return joue;
     }

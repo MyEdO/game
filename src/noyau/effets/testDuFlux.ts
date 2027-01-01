@@ -1,5 +1,6 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -25,6 +26,9 @@ import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById } from '../../engine/activities';
 import { lignesDuJeteur, withDerivedStake } from '../combat/jetDuTestDeclenche';
+import { modDeLAtelier } from '../entreprises';
+import { seFaitALAtelier } from '../verdictsDInterlude/ouvrages';
+import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
 import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import { ccDuTesteur } from '../bourseFlow';
 import { caseDuRegard, eclairagePourLePorteur } from '../visionState';
@@ -79,7 +83,7 @@ export function ficheDeLInterlocuteur(s: EtatDeJeu): Combatant | undefined {
 
 export function preparerLeTestDeScene(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
-  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; capricieux?: number; groupe: readonly Combatant[] | undefined; dresses: readonly string[] },
+  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; capricieux?: number; groupe: readonly Combatant[] | undefined; dresses: readonly string[]; surLaVoie?: (sujet: SujetDuJet) => ModLine[] },
 ) {
   const groupe = options?.groupe ?? groupeEnJeu(s);
   const imposed = options?.impose;
@@ -109,7 +113,7 @@ export function preparerLeTestDeScene(
   // EDOC 050 l.9, EDOC 053 l.37
   const voies = voiesDuTestDeFlux(spec, cc.monde?.savoirs() ?? []).map((sujet) => {
     const test = { ...spec, ...sujet, monde: cc.monde, adversaire };
-    return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
+    return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty, ...(options?.surLaVoie ? { surLaCible: options.surLaVoie(sujet) } : {}) };
   });
   const { regarde } = spec;
   // Objet catalogué : par `trappingId` STABLE.
@@ -161,16 +165,26 @@ export const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof
   ...(isSocialTest(spec, cat) && spec.vsCapricieux ? { capricieux: deDuCapricieux(cat) } : {}),
 });
 
-/** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi`. */
+/** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi` ; le Test d'une
+ *  Activité d'interlude se jette seul, sauf prise en commun, aux modificateurs de sa composition (`voiesDuTest`) et de l'atelier où elle
+ *  se fait. LDB 23 l.5 ; ADE3 11 l.19 */
 export function preparerLeTestDuPorteur(
   s: Jeu, spec: FlowTest, cc: ConditionCtx, { parmi, porteur }: { parmi?: readonly string[]; porteur?: PorteurDuFlow } = {}, cat: Catalogue,
   { impose, reaction, capricieux }: { impose: Combatant | undefined; reaction?: IssueDeReaction; capricieux?: number },
 ) {
-  const { heroId, activiteDuTest } = porteur ?? {};
+  const { heroId, activiteDuTest, composition } = porteur ?? {};
   const activite = activiteDuTest && activityById(activiteDuTest.id, cat);
   const dresses = activite && chasseAvecDesBetes(activite, activiteDuTest.gibier, cat)
     ? betesDeChasse(s, porteurDuFlow(s, heroId) ?? 'groupe').map((b) => b.id) : [];
-  return preparerLeTestDeScene(s, spec, cc, parmi, cat, { impose, reaction, capricieux, groupe: effectifDuFlow(s, heroId), dresses });
+  const pratiquee = composition && activityById(composition.activite, cat);
+  const pratiquant = pratiquee && !pratiquee.enCommun ? impose : undefined;
+  return preparerLeTestDeScene(s, spec, cc, parmi, cat, {
+    impose, reaction, capricieux, dresses, groupe: pratiquant ? [pratiquant] : effectifDuFlow(s, heroId),
+    ...(composition && pratiquant && pratiquee ? { surLaVoie: ({ skill }) => [
+      ...(voiesDuTest(s, pratiquant, pratiquee, composition.cibles)?.mods ?? []),
+      ...(seFaitALAtelier(pratiquee, composition) ? [modDeLAtelier(s, pratiquant.id, { skill }) ?? []].flat() : []),
+    ] } : {}),
+  });
 }
 
 /** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`) : sa

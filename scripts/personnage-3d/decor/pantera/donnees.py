@@ -1,11 +1,11 @@
 """Données de l'Auld Odenhaus Pantera d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.121 : la panthère rugissante (`panthere-rugissante`, `tenture-a-la-panthere`), l'écurie richement
+D'après le BIU 16 l.118 : la panthère rugissante (`panthere-rugissante`, `tenture-a-la-panthere`), l'écurie richement
 ornementée (`stalle-aux-pantheres`), le fumoir (`table-du-fumoir`) et la bibliothèque (`heaumes-empanaches`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.121",)
+REFERENCES = ("BIU 16 l.118",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

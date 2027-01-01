@@ -22,7 +22,7 @@ import { opsAuxDes } from './opsAuxDes.testkit';
 import { desDuTest } from './dice.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
-type FlowDAuteur = NonNullable<Objet['consumable']>;
+type FlowDAuteur = Extract<Objet['consumable'], { kind: unknown }>;
 type OpsDAuteur = Extract<FlowDAuteur, { kind: 'effet' }>['effet']['ops'];
 const source = { book: 'livre-de-base', page: 307 } as const;
 const visee = idDeFixtureSousCatalogue('maladie', 'maladie-visee', undefined, catalogueDeTest({}));

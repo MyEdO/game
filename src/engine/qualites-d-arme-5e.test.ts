@@ -14,7 +14,7 @@ import { attackModifiers, rangedDefenseModes } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { isOffHandEligible } from './items/maniement';
 import { bonusDOpposition, qualityDamageStep } from './qualities/dispatch';
-import type { Combatant, ItemInstance, ModificateursDuTest, Weapon } from './types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance, type ModificateursDuTest, type Weapon } from './types';
 import { woundsFromHit } from './woundsCalc';
 
 const DEFENSIVE = 'defensive-de-fixture';
@@ -45,7 +45,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
     qualite(DEVASTATRICE, { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   ],
   'talents.json': [{
-    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, test: null, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
+    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
     combat: { ignoreCalledShotHead: [idDeFixture('quality', ASSOMMANTE)] },
   }],
 };
@@ -66,11 +66,11 @@ const lignesDeRegle = (m: ModificateursDuTest, regle: string): unknown[] =>
 describe('Défensive (CRB 086 l.220)', () => {
   it('sous 5e : un seul +1 DR, quel que soit le nombre d’armes Défensives tenues', () => {
     const d = combattantDeTest({ weapons: [arme('a', [DEFENSIVE]), arme('b', [DEFENSIVE], { hand: 'secondaire' })] });
-    expect(bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e'])).toBe(1);
+    expect(sommeDesModificateursDR(bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e']))).toBe(1);
   });
   it('sous 5e, Déséquilibrée l’emporte sur Défensive ; sous 4e, l’arme garde son bonus', () => {
     const d = combattantDeTest({ weapons: [arme('a', [DEFENSIVE, DESEQUILIBREE])] });
-    expect({ '5e': bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e']), '4e': bonusDOpposition(d, 'parade', undefined, 'melee', CAT['4e']) })
+    expect({ '5e': sommeDesModificateursDR(bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e'])), '4e': sommeDesModificateursDR(bonusDOpposition(d, 'parade', undefined, 'melee', CAT['4e'])) })
       .toEqual({ '5e': 0, '4e': 1 });
   });
 });

@@ -355,6 +355,24 @@ describe('le casier au tour de campagne', () => {
     const { heros } = garanti(placeDuHeros(banc.getState(), 'm1'), 'm1', 'héros placé');
     expect([(heros.items ?? []).filter((i) => i.money === undefined).length, toBrass(bourseOf(heros))]).toEqual([0, 0]);
   });
+
+  it('saisi en dépôt, deux fois s’il le faut, il retrouve chaque objet et chaque sou quand la saisie se lève', () => {
+    const { banc } = larronsEnA('m1');
+    banc.setState((s) => ecrireActeur(s, 'm1', (h) => withBourseMoney(h, fromBrass(50), idsDeTest)));
+    const biens = () => {
+      const { heros } = garanti(placeDuHeros(banc.getState(), 'm1'), 'm1', 'héros placé');
+      return { objets: (heros.items ?? []).filter((i) => i.money === undefined).map((i) => i.trappingId).sort(), sous: toBrass(bourseOf(heros)) };
+    };
+    const avant = biens();
+    expect(avant.objets.length).toBeGreaterThan(0);
+    jouer(banc, 'm1', { op: 'confisquer', tout: true, enDepot: true });
+    expect(biens()).toEqual({ objets: [], sous: 0 });
+    banc.setState((s) => ecrireActeur(s, 'm1', (h) => withBourseMoney(h, fromBrass(7), idsDeTest)));
+    jouer(banc, 'm1', { op: 'confisquer', tout: true, enDepot: true });
+    expect(biens()).toEqual({ objets: [], sous: 0 });
+    jouer(banc, 'm1', { op: 'leverLEffetDurable', effet: 'affaires-saisies' });
+    expect(biens()).toEqual({ objets: avant.objets, sous: 57 });
+  });
 });
 
 describe('les prêts au tour de campagne', () => {

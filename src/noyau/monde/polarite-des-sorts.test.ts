@@ -147,6 +147,17 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
   });
   it('bienfait et malus visés ensemble → tout', () => {
     expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
+    expect(spellAffinity(sort('mixte-au-bonus', { effects: surLaCible([{ op: 'bonusMod', characteristic: 'endurance', amount: 2 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
+  });
+});
+
+describe('la garde qu’un sort pose autour de son lanceur vaut pour chacun de ceux qu’elle couvre (LDB 47 l.354, l.408)', () => {
+  it.each([{ op: 'domeWard', trait: { id: 'protection', value: 6 } }, { op: 'arrowWard' }] as Ops)('$op : un allié couvert ajoute à sa valeur', (op) => {
+    const [lanceur, allie, archer] = [combattant('lanceur', 'ennemis', { x: 0, y: 0 }), combattant('allie', 'ennemis', { x: 1, y: 0 }), combattant('heros', 'groupe', { x: 9, y: 0 }, { weapons: [{ ...MELEE, label: 'Arc', type: 'distance', range: 30, organicProjectile: true }] })];
+    const s = sortDansSaZone(sort('garde', { effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [op] } } as Flow }));
+    const valeur = (covered: Combatant[]) => spellActionValue(lanceur, s, { kind: 'area', covered }, { landProb: 1, refEnemy: archer, horizon: 3, catalogue: CAT });
+    expect(valeur([lanceur])).toBeGreaterThan(0);
+    expect(valeur([lanceur, allie])).toBeGreaterThan(valeur([lanceur]));
   });
 });
 

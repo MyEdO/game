@@ -59,6 +59,7 @@ import { sansLaCompagnie } from './deroule';
 import { departDeLaFaction, departsDe } from './departs';
 import { ordreDeLIA, contratsRetenus } from './forces';
 import { TENIR } from './reglage';
+import { noterLeRetour } from '../expeditionFinancee';
 import { refusDOrdonner, faitMarcher, marcheTenable, marcheOrdonnee, marcheDuTour } from './ordres';
 import { partAFlot, recruter } from './intendance';
 import { objetsCherches, previsionsDeLIA, cheminDuNegoce } from './conduite';
@@ -347,6 +348,7 @@ export function entrerAuLieu(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeL
   if (!expedition.visitee && vers.lieu === expedition.site) visiterOuAttendre(get, set, id, vers, arrivee);
   if (!expedition.visitee || vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, vers.lieu)) return;
   journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get().worldMap, expedition.site), lieu: designeLeLieu(get().worldMap, vers.lieu), origine: expedition.fait });
+  noterLeRetour(get, set, id);
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
     const { expedition: _rentree, ...pilotage } = x.pilotage!;
     return { ...x, pilotage };

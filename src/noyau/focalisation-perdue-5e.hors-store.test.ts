@@ -52,7 +52,7 @@ const REGLES: Regle[] = [
   { id: 'garde-de-la-focalisation', type: 'regles', label: 'Garde', desc: 'Garde de fixture.', source: DU_CRB, tests: [testDe('garder', 'resistance', 'accessible', DU_CRB)] },
 ];
 /** Le Talent de Magie des Arcanes qui ouvre le Sort du mage. */
-const TALENT_ARCANE = { id: 'arcane-de-test', type: 'talents', label: 'Arcane de test', source: DU_CRB, max: null, test: null, combat: { castingKind: 'arcane' } } as unknown as NonNullable<LivreDeTest['talents.json']>[number];
+const TALENT_ARCANE = { id: 'arcane-de-test', type: 'talents', label: 'Arcane de test', source: DU_CRB, max: null, combat: { castingKind: 'arcane' } } as unknown as NonNullable<LivreDeTest['talents.json']>[number];
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 /** Une touche qui inflige des Dégâts et un État. */
 const SORT_QUI_FRAPPE: SortDeTest = { ...SORT_COMMUN, id: 'sort-qui-frappe-de-test', label: 'Sort qui frappe', cn: 0, missile: true,

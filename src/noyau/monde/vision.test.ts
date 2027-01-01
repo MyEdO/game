@@ -299,7 +299,7 @@ describe('mapLights — sources de lumière POSÉES (dataset props)', () => {
     const s = { ...scene(9, 1), entities: [{ id: 'b', kind: 'prop', pos: { x: 5, y: 0 }, decor: { id: 'brasero' } }] } as unknown as Scene;
     const posees = mapLights(s, CAT);
     const lanterne = { ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: 'i1', equipped: true };
-    const sources = sceneLightSources({ scene: s, battle: null, party: [combattantDeTest({ id: 'h1', items: [lanterne] })], meneurChoisi: null, partyPos: { x: 1, y: 0 } }, CAT);
+    const sources = sceneLightSources({ scene: s, battle: null, party: [combattantDeTest({ id: 'h1', items: [lanterne] })], meneurChoisi: null, partyPos: { x: 1, y: 0 }, facing: {} }, CAT);
     expect(sources.map((l) => l.srcId)).toEqual(['b', 'h1']);
     expect(mapLights(s, CAT)).toBe(posees);
     expect(posees.map((l) => l.srcId)).toEqual(['b']);

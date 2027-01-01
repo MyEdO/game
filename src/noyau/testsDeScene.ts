@@ -51,7 +51,7 @@ import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
 import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants } from '../engine/flowCore';
+import { avecLesParticipants, avecLaTestee } from '../engine/brancheDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
@@ -185,15 +185,15 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
- *  `undefined` sans chute. */
+/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche que sa chute substitue à la sienne,
+ *  `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
   const grimpeur = actorIn(etat, actorId);
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    return chute && flowFromEffects([chute]);
+    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([chute]);
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {
@@ -211,7 +211,7 @@ export const TABLES = {
   appliers: {
     /** Le Test de scène (`openSkillTest`) : la casse de son outil, ce qu'il gagne ou ce que coûte l'escalade, puis sa
      *  branche, par le marcheur qui parle son vocabulaire — d'ACTEUR pour un Test SUBI, sinon de SCÈNE, cuite sur ses
-     *  participants (`avecLesParticipants`). Rien sur un Test annulé avant son dé. */
+     *  participants (`avecLesParticipants`) et sur ce qu'elle a testé (`avecLaTestee`). Rien sur un Test annulé avant son dé. */
     [TEST_DE_SCENE]: entrepris((get, set, step, hero) => {
       const { result } = step;
       if (!estJete(result) || !hero) return;
@@ -232,13 +232,14 @@ export const TABLES = {
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
+      const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
-      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(chute ?? (issue.reussi ? test.onSuccess : test.onFailure), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
       return { applique: [] };
     }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
-     *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
+     *  suivant, à qui passe la suite que le Test fait attendre ; rompu, il se clôt, sauf s'il `repart` de son acquis ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) peut le remettre à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 80 l.11-23 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: entrepris((get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
@@ -249,8 +250,8 @@ export const TABLES = {
         const meneur = garanti(porteurParId(get(), nomme.meneur), nomme.meneur, 'meneur du Test étendu');
         const subies = applyLeafOps(get, set, meneur, { type: 'ops', ops: [...test.maladresse.ops] }, { idNeuf: get().forgerUnId, auteurId: null });
         if (subies !== MAIN_RENDUE) get().ecrireAuJournal(subies);
-        if (test.maladresse.remetAZero) Object.assign(issue, { total: 0, done: false });
-        if (!issue.done) issue.echoue = isOutOfAction(meneur, get().catalogue);
+        if (test.maladresse.remetAZero) Object.assign(issue, { total: 0, done: false, repart: false, echoue: false });
+        if (!issue.done && isOutOfAction(meneur, get().catalogue)) Object.assign(issue, { repart: false, echoue: true });
       }
       if (!issue) {
         if (test.outcome?.aLArret || (test.minutesParRound && test.round > 1)) fermerLeTestEtendu(get, set, { ...test, ...nomme, round: test.round - 1 }, step, { atteint: false, echoue: false });
@@ -260,7 +261,7 @@ export const TABLES = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
         impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
-      if (issue.done || issue.echoue || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
+      if (issue.done || (issue.echoue && !issue.repart) || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     }),

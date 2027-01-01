@@ -50,7 +50,7 @@ export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon
   return a !== null && b !== null && (a > b || (a === b && !!longue?.allongeAEgalite && !courte?.allongeAEgalite));
 }
 
-/** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`auContactEligible`) et la transformation
+/** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`refusAuContact`) et la transformation
  *  du profil d'arme (`effectiveWeapon`) ; faux pour un rang `null`. LDB 62 l.174 */
 export function longerThanShort(weapon: Weapon | null | undefined): boolean {
   const r = meleeReachRank(weapon ?? undefined);
@@ -148,8 +148,8 @@ export function setEngaged(a: Combatant, b: Combatant): void {
 }
 
 /** Trace ORIENTÉE « `a` a attaqué `b` ce Round » — SOURCE UNIQUE, appelée par TOUS les sites de résolution
- *  d'attaque (mêlée/tir `applyAttackResult`, manœuvres de créature `resolveManeuver`, Projectile magique
- *  `applyCast`), touche ou non. Idempotente. À la différence d'`engage` (symétrique, LDB 13 l.169-171),
+ *  d'attaque (mêlée/tir `applyAttackResult`, manœuvres de créature `resolveManeuver`, Sort qui s'en prend à
+ *  sa cible `applyCast`), touche ou non. Idempotente. À la différence d'`engage` (symétrique, LDB 13 l.169-171),
  *  elle n'écrit QUE le côté attaquant : hors mêlée aucun texte ne pose de réciprocité. Purgée avec
  *  `meleeThisRound` par `decayEngagement`. Une créature détournée jusqu'à la chute de sa nouvelle cible l'y fixe (`detournement.vers`). Lue par `agressifEnvers` (LDB 85 l.383). */
 export function markAttacked(a: Combatant, b: Combatant): void {

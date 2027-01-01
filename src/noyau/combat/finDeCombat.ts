@@ -175,6 +175,7 @@ import { delierLeHorsDeCombat, rebondir } from './coup';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
+import { refermer } from '../stateFields';
 
 /**
  * COMPLÉTION de la Fuite (LDB 15 l.66-68), APRÈS que le coup gratuit soit résolu : États Brisés d'un
@@ -612,7 +613,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
   // Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171 : « Une fois la rencontre terminée… ») :
-  // le nœud ARMÉ au critique (`Trauma.pendingAmputation`, enjeu posé) part par la PORTE canonique — porteur
+  // le nœud ARMÉ au critique (`Combatant.amputationsDues`, enjeu posé) part par la PORTE canonique — porteur
   // SURFACÉ : étape influençable APPENDÉE à la cascade 'combat' de fin de combat (`startCascade` OU-e la
   // borne quand `openSequence` suit), en bataille comme à la fermeture d'une série (`fermerLaSerieSubie`, la série
   // encore posée) ; sinon voie inline de la porte, dont le journal est drainé ici.
@@ -681,7 +682,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
     const pilotage = momentDeLaRecuperation(get().catalogue) === 'finDuJour' ? pilote : manual;
     for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);
-    set({ deferredUpkeepQueue: [] });
+    set(refermer('deferredUpkeepQueue'));
   }
   // TOUTE la séquence est MINTÉE : les jets bâtis ici (`monoStep`, `combatEndBands`/`splitBandRows` →
   // `bandStep`) comme ceux venus de la file, qui est elle-même typée à la marque (#1262 V2) — la dernière
@@ -814,7 +815,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const tour = get().tourDeCampagne;
   const [jouee, ...suivantes] = tour?.rencontres ?? [];
   if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: [...jouee.enfuis ?? [], ...battle.combatants.filter(partiDebout).map((c) => c.id)], ...(battle.scenario ? { introductions: introductionsDesCamps(battle.scenario) } : {}) }, ...suivantes] } });
-  // VDM 69 l.29
+  // VDM 69 l.31
   const enFuite = (c: Combatant) => (c.dead ? undefined : effetActif(c, EFFET_BETE_EN_FUITE));
   for (const { uid } of possessions.filter((p) => p.nature === 'bete' && !p.destroyed)) {
     const c = inBattleId(battle, uid), fuite = c && enFuite(c);
@@ -866,14 +867,14 @@ export function finalizeBattle(get: Get, set: SetFn): void {
  *  même mécanisme que la coque PRISE de `resolveShipUnits` — aucun 2e flag de sortie de combat) : un
  *  navire amène son pavillon, une créature est repoussée. Idempotent (`outOfRencontre` déjà posé → no-op) ;
  *  muet sur une cible déjà hors d'action (mort/coulée) — `isOutOfAction` couvre alors seule la fin de
- *  rencontre. MDG 79 l.58, l.66 */
+ *  rencontre — et sur une créature sans Blessures, tombée à terre avant d'avoir pu fuir. MDG 79 l.58, l.66 ; EDO 33 l.20 */
 function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): Applique {
   if (vc?.type !== 'woundsThreshold') return [];
   const cibles = vc.targetId === undefined
     ? battle.combatants.filter((c) => adverseAuGroupe(campOf(c)) && !c.inert)
     : [inBattleId(battle, vc.targetId.id)].filter((c): c is Combatant => !!c);
   const a: Applique = [];
-  for (const c of cibles.filter((x) => !isOutOfAction(x, cat) && auSeuilDeBlessures(x, vc.atOrBelowPercent))) {
+  for (const c of cibles.filter((x) => !isOutOfAction(x, cat) && (estNavire(x, cat) || x.wounds.current > 0) && auSeuilDeBlessures(x, vc.atOrBelowPercent))) {
     sortirDeLaRencontre(c, estNavire(c, cat) ? 'reddition' : 'repousse', null, a, cat);
   }
   return a;
@@ -971,6 +972,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
+  if (get().battle!.tirsRapides?.some((t) => typeof t.tir === 'object')) return false; // LDB 11 l.103 : les tirs du même rang portent d'abord
   // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
   // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 70 l.23 ; #4119
   const vessel = get().vessel;
@@ -984,7 +986,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     if (aboardIds.length && anyOverboardAlive) {
       dropBattleSequences(get, set);
       cloreLeCombatQuitte(get, set);
-      set({ battle: null, ...SANS_DEBUT_DE_ROUND });
+      set({ battle: null, ...sansDebutDeRound() });
       beginShipwreck(get, set, { aboardIds });
       return true;
     }
@@ -1060,8 +1062,8 @@ function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: Fi
   openCombatEndCascade(get, set, issues);
 }
 
-/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
-const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
+/** La pause de début de Round d'un combat fini, dont une visée de Tir rapide reste armée. LDB 11 l.97-103 */
+const sansDebutDeRound = () => refermer('pendingRoundStart', 'preemptAiming');
 
 /** Pose les issues `issues` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, qui garde l'issue de chaque camp (`RencontreDuTour.issues`) et dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
@@ -1069,7 +1071,7 @@ const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as 
 function poserLIssueDuCombat(get: Get, set: SetFn, issues: IssuesDesCamps, parCamp: PertesDesCamps): void {
   const { groupe: issue } = issues, { groupe: pertes } = parCamp;
   const battle = { ...get().battle!, over: issues, pertes: parCamp };
-  set({ battle, ...SANS_DEBUT_DE_ROUND });
+  set({ battle, ...sansDebutDeRound() });
   const presents = campsPresents(battle);
   const camps = presents.length > 2 ? { camps: presents.map((camp) => ({ ...campDesigne(battle, camp), issue: garanti(issues[camp], camp, 'issue du camp') })) } : {};
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue, ...camps })], 'information');

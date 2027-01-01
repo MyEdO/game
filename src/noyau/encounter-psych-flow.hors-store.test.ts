@@ -2,11 +2,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
+import { applyEffects } from './effets/effets';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { stacks, projeterLesEtats } from '../engine/conditions';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
@@ -387,14 +388,14 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     expect(peur?.indice).toBe(3); // plein Indice, jamais 0
     expect(peur?.surmontee, 'jamais testée EN TANT QUE Peur').toBe(false);
     // Elle MORD : Peur active non vaincue vs sa source (LDB 21 l.27) — la couture réelle, pas le champ.
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(-1);
   });
 
   it('ÉCHEC : États Brisé posés ET la MÊME Peur d’Indice 3 active', () => {
     const hero = terreurBand(timoreux('H'), { success: verdictFixe(false), sl: drFixe(-2) });
     expect(stacks(hero, 'brise', CAT)).toBeGreaterThan(0);
     expect(peurOf(hero)?.indice).toBe(3);
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(-1);
   });
 
   it('DÉTERMINATION (LDB 17 l.59) : le Test est ignoré, la Peur reste due à PLEIN Indice pour l’après', () => {
@@ -408,7 +409,7 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     expect(stacks(hero, 'brise', CAT)).toBe(0); // le Test de Terreur n'a pas eu lieu
     expect(peurOf(hero)?.indice).toBe(3); // l'immunité est TEMPORAIRE, jamais une Peur vaincue à jamais
     // …et pendant l'immunité, c'est le marqueur qui protège (`isPsychImmune` → 0), pas un Indice nul.
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(0);
   });
 
   it('DÉTERMINATION au Test de Peur : elle masque la Peur deux Rounds, sans la vaincre (LDB 17 l.59)', () => {
@@ -421,8 +422,30 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
     const hero = banc.getState().party[0];
     expect(peurOf(hero)).toMatchObject({ indice: 3, calmeDR: 0, surmontee: false });
     expect(hero.activeEffects?.find((e) => e.psychImmune)?.duration).toEqual({ scale: 'rounds', left: 2 });
-    expect(psychDRAdjust(hero, spectre, CAT)).toBe(0);
-    expect(psychDRAdjust({ ...hero, activeEffects: [] }, spectre, CAT), 'l’immunité expirée, la Peur mord').toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(hero, spectre, CAT))).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust({ ...hero, activeEffects: [] }, spectre, CAT)), 'l’immunité expirée, la Peur mord').toBe(-1);
+  });
+});
+
+describe('Terreur d’auteur : sa Difficulté propre et ce qu’elle ajoute à l’échec (EDO, pages 108 et 109)', () => {
+  /** La jauge des Terreurs subies après une Terreur d’Indice 4 à −30, réussie ou non. */
+  const apres = (reussi: boolean) => {
+    const h = timoreux('H');
+    banc.setState({ party: [h], pendingCascade: null, battle: null });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictPsychology', kind: 'terreur', indice: 4, label: 'Un portail', difficulty: 'difficile', echec: [{ op: 'jauge', jauge: { id: 'echecs-de-terreur' }, delta: 1 }] } as never]);
+    const pc = banc.getState().pendingCascade!;
+    const [bande] = pc.participants;
+    const rangees = bande.participants!;
+    expect(rangees.map((r) => r.difficulty)).toEqual(['difficile']);
+    banc.setState({ pendingCascade: { ...pc, participants: [{ ...bande, participants: rangees.map((r) => ({ ...r, result: { roll: reussi ? 1 : 99, target: r.target, sl: drFixe(reussi ? 1 : -1), success: verdictFixe(reussi) } })) }] } });
+    banc.getState().jetValider('cascade');
+    const [hero] = banc.getState().party;
+    return { brises: stacks(hero, 'brise', CAT), jauge: hero.jauges?.['echecs-de-terreur']?.score };
+  };
+  it('un échec se compte, en plus de la règle ; une réussite ne compte rien', () => {
+    expect(apres(false)).toMatchObject({ jauge: 1 });
+    expect(apres(false).brises).toBeGreaterThan(0);
+    expect(apres(true)).toEqual({ brises: 0, jauge: undefined });
   });
 });
 
@@ -596,7 +619,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       return p;
     }),
     'talents.json': [{
-      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, test: null, specs: [],
+      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, specs: [],
       combat: { fearImmune: true }, source,
     }],
     'trappings.json': [{

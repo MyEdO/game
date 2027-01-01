@@ -405,7 +405,22 @@
     "id": "fracture-mal-ressoudee-membre",
     "type": "traumas",
     "label": "Fracture mal ressoudée",
-    "desc": "Sur un échec, vous subirez une pénalité permanente à tous vos Tests d’Agilité pour une blessure au Bras, à la Jambe ou au Torse.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "majeure",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "66bfd3321f0a6345"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -416,7 +431,22 @@
     "id": "fracture-mal-ressoudee-tete",
     "type": "traumas",
     "label": "Fracture mal ressoudée",
-    "desc": "Sur un échec, vous subirez une pénalité permanente à tous vos Tests de Langue s’il s’agit d’une blessure à la tête mal guérie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "majeure",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "66bfd3321f0a6345"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -518,6 +548,11 @@
       {
         "id": "fausse-jambe",
         "cancels": "movement"
+      },
+      {
+        "id": "faux-pied",
+        "cancels": "movement",
+        "partieDeJambe": "pied"
       }
     ],
     "desc": "Réduisez de façon permanente votre Mouvement de moitié, et subissez une pénalité de -20 à tous les Tests qui impliquent la mobilité, comme une Esquive. Utilisez les mêmes règles que pour le pied. De plus, vous ne pouvez pas utiliser le talent Esquive du tout.",
@@ -594,6 +629,10 @@
       {
         "id": "merveille-d-ingenierie",
         "cancels": "all"
+      },
+      {
+        "id": "crochet",
+        "cancels": "deuxMains"
       }
     ],
     "descRef": {
@@ -1074,7 +1113,7 @@
           "secOcc": 1,
           "row": "Nez cassé",
           "col": "Effets supplémentaires",
-          "sum": "684cd407b44ea816"
+          "sum": "7da553fad0d13c0b"
         }
       ]
     },

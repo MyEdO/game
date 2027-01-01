@@ -40,7 +40,7 @@ describe('les emplacements rapides sur la fiche', () => {
     presser(cases()[4]);
     expect(volet()).toMatchObject({ id: 'raccourci/4', nom: t('ecran.rapide.raccourci', { n: 5 }), elements: [] });
     expect(cases().map((c) => c.presse)).toEqual([false, false, false, false, true, false]);
-    expect(listes().map((l) => l.libelle)).toEqual([t('ecran.offre.incantation'), t('ecran.rapide.actions')]);
+    expect(listes().map((l) => l.libelle)).toEqual([t('ecran.offre.incantation'), t('ecran.offre.defensive'), t('ecran.rapide.actions')]);
     expect(listes()[0].valeurs.map((v) => [v.libelle, v.detail])).toEqual([['Fléchette', t('ecran.rapide.deja', { n: 1 })], ['Choc', t('ecran.rapide.deja', { n: 2 })]]);
     presser(cases()[4]);
     expect(zones()['fiche.objet']).toEqual([]);
@@ -48,13 +48,13 @@ describe('les emplacements rapides sur la fiche', () => {
 
   it('se garnit, s’échange et se vide, le volet restant ouvert', () => {
     presser(cases()[4]);
-    choisir('Défensive');
-    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, 'Défensive', null]);
+    choisir('Défensive (Esquive)');
+    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, 'Défensive (Esquive)', null]);
     choisir('Fléchette');
-    expect(noms()).toEqual(['Défensive', 'Choc', null, null, 'Fléchette', null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, 'Fléchette', null]);
     expect(volet().page!.elements.find((e) => e.id === 'sous')).toMatchObject({ texte: 'Fléchette' });
     presser(volet().elements[0] as Bouton);
-    expect(noms()).toEqual(['Défensive', 'Choc', null, null, null, null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, null, null]);
     expect(banc.getState().refus).toBeNull();
   });
 
@@ -74,8 +74,8 @@ describe('les emplacements rapides sur la fiche', () => {
     banc.setState({ mode: 'battle', battle, party: [h, h2] });
     presser(cases()[3]);
     expect(listes().flatMap((l) => l.valeurs).filter((v) => v.refus !== null)).toEqual([]);
-    choisir('Défensive');
-    expect(noms()[3]).toBe('Défensive');
+    choisir('Défensive (Esquive)');
+    expect(noms()[3]).toBe('Défensive (Esquive)');
     expect(zones({ porteur: 'h2' })['fiche.rapides']).toEqual([]);
   });
 });

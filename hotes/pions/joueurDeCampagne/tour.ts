@@ -11,6 +11,7 @@ import {
   etat,
   fermer,
   quitter,
+  rangerLaPromenade,
   retenirLaBande,
   seJoueEnScene,
   table,
@@ -72,7 +73,7 @@ const seTenirAuLieu = (seance: Seance) => {
     const lieu = seance.joueur.lieu();
     if (lieu === seance.enPlace) {
       // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
-      if (disposition === 'ecranDuLieu' && !seance.balade && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
+      if (disposition === 'ecranDuLieu' && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
       return;
     }
     if (disposition && disposition !== 'ecranDuLieu') return;
@@ -110,8 +111,8 @@ const suivreLaSemaine = (seance: Seance): boolean => {
   if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
   if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
   seance.semaine = null;
-  // Une semaine de repos se lit avant les journées qui la suivent.
-  seance.bilanDu = !aLaSemaine(seance);
+  // Une semaine passée sur place se lit avant les jours qui la suivent.
+  seance.bilanDu = auJourLeJour(seance) || !aLaSemaine(seance);
   if (seance.bilanDu) return false;
   if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
   else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));
@@ -142,12 +143,13 @@ const suivreLeTour = (seance: Seance) => {
     else commencerLaSemaine(seance);
   } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
 };
-/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti. MyEdO/game#7967 ; MyEdO/game#8024 */
+/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti ; une course plus brève n'en laisse aucune. MyEdO/game#7967 ; MyEdO/game#8024 */
 const cloreLaRoute = (seance: Seance) => {
   const { routeDepuis } = seance, lieu = seance.joueur.lieu();
   if (!routeDepuis || !lieu || etat(seance).travelPlan) return;
-  if (estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
-  if (lieu === routeDepuis.lieu && !etat(seance).preparation) seance.routeDepuis = null;
+  const voyage = estUnVoyage(etat(seance), routeDepuis);
+  if (voyage) seance.bilanDu = true;
+  if ((!voyage || lieu === routeDepuis.lieu) && !etat(seance).preparation) seance.routeDepuis = null;
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
@@ -179,6 +181,7 @@ const rejeuEnScene = (seance: Seance): (() => void) | undefined => {
 /** Joue dans l'écran de combat la rencontre `r` du tour. */
 const seBattre = (seance: Seance, r: RencontreOuverte) => {
   const { derivee, recus, rendre: clore } = r;
+  rangerLaPromenade(seance, true);
   // Le combat a la page : le calcul qui le suit la repeint.
   seance.section.removeAttribute('aria-busy');
   seance.grandeScene.cacher();
@@ -194,6 +197,15 @@ const seBattre = (seance: Seance, r: RencontreOuverte) => {
 const laisserA = (seance: Seance, siege: number, sorte: 'affaire' | 'jet') => {
   seance.ailleurs = true;
   seance.tableEnLigne!.ailleurs!(siege, sorte);
+};
+/** Garde la partie telle qu'elle est, à sa sauvegarde automatique et pour ce qui la rejoue. */
+export const garder = (seance: Seance) => {
+  if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
+    const save = seance.campagne.sauver(seance.o, new Date().toISOString());
+    seance.avant = save;
+    if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
+    if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
+  } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
 };
 /** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la visite rendue,
  *  l'affaire due (`calculer`, puis de nouveau cette suite), puis sauve et dessine. MyEdO/game#7392 */
@@ -217,7 +229,7 @@ const jouer = (seance: Seance, agir: () => void) => {
     seance.auQuartierPris &&= !!campEnScene(etat(seance))?.revenir;
     if (seance.bilanDu && !seance.auQuartierPris && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
     if (etat(seance).battle) {
-      seance.balade?.controle.fermer();
+      rangerLaPromenade(seance, true);
       seance.grandeScene.cacher();
       seance.voile.lever();
       musique.jouer(musiqueDeLaTable(table(seance)));
@@ -233,15 +245,12 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (auJourLeJour(seance) && !seance.panneau && etat(seance).pendingLoot) fermerLaFenetre(seance);
     if (auJourLeJour(seance)) cloreLaRoute(seance);
     seTenirAuLieu(seance);
+    // L'arrivée au lieu déclenche ce que sa scène y tient prêt.
+    if (etat(seance).battle) return jouer(seance, () => {});
     seance.tableEnLigne?.jouee(seance.o);
     if (seance.semaineZero) return rendre(seance);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
-    if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
-      const save = seance.campagne.sauver(seance.o, new Date().toISOString());
-      seance.avant = save;
-      if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
-      if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
-    } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
+    garder(seance);
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);
   }

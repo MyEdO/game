@@ -167,12 +167,12 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     expect(applique).toEqual(annonces(faits, false));
   });
 
-  it('le vainqueur Distrait ne gagne rien, mais son gain du Round est marqué (LDB 10 l.362)', () => {
+  it('le vainqueur Distrait ne gagne rien, et le Round le lui compte (LDB 10 l.362 ; LDB 14 l.217)', () => {
     poserLAttaque(hardi({ activeEffects: [distraitDeTest(1)] }), brute(), TOUCHE);
     const { faits, applique } = preverPuisValider();
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'h1'), 'aucun Avantage gagné').toBe(false);
     expect(applique.avantage.h1).toBeUndefined();
-    expect(g().battle!.combatants.find((c) => c.id === 'h1')!.gainedAdvThisRound).toBe(true);
+    expect(g().battle!.combatants.find((c) => c.id === 'h1')!.gainedAdvThisRound).toBeFalsy();
   });
 });
 

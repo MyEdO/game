@@ -1,5 +1,5 @@
 /** Les runes naines du passage, de la serrure, du faux, de l'assaut, de la pièce cachée, du regard et des morts, sous chacun
- *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 27 l.183 ; MyEdO/game#7464 */
+ *  des deux cœurs. DPG 34 l.185-195, l.251-255, l.297-313, l.321-325, l.421-425 ; VDM 27 l.185 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
@@ -205,7 +205,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     expect(eclaire('cristal-de-lumiere')).toEqual(eclaire('lanterne'));
   });
 
-  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 27 l.183)', () => {
+  it('Lever le voile : le lanceur voit à travers la brume le temps du Sort (VDM 27 l.185)', () => {
     const c = corps('mage', 0);
     const flow = entreeDe('spells', 'lever-le-voile', cat)!.effects as unknown as { effet: { ops: GameOp[] } };
     applyOps(c, flow.effet.ops, { catalogue: cat, auteurId: 'mage', idNeuf: idsDeTest, rng: deDeLaPartie(deFixe(5)), label: 'Lever le voile', durationRounds: 4 } as never);

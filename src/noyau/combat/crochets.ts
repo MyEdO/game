@@ -5,22 +5,19 @@ import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledEffect, ScheduledRespawn } from '../pendings/echeances';
-import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
+import type { CascadeStep } from '../pendings/cascade';
 import type { DispersionDifferee } from '../pendings/cloture';
 import type { SortJoue } from '../pendings/coup';
 import { memeLancer, type Combatant, type Weapon, type EffectSource } from '../../engine/types';
 import { memeCase } from '../monde/seating';
 import { enfilerAuJournal } from '../effets/journal';
 import { journaliser } from '../combatLog';
-import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { nomDeSource } from '../../engine/faits';
 import type { Applique, FaitApplique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
-import { groupAdvantage } from '../../engine/advantagePool';
-import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -28,7 +25,7 @@ import type { FaitAccompli } from '../../engine/actesReconnus';
 import { chaosDomainOf } from '../../engine/combatFeatures/dispatch';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, SELF_REF } from '../../engine/flowCore';
+import { EMPTY_FLOW, reecrireFlow, SELF_REF } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
 import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/formules';
@@ -75,8 +72,10 @@ import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
-import { flyReachable, porteeFiltree, reachable, sensDepuis, tientEn, tileKey, tileFromKey } from '../monde/path';
-import type { MoveEnv, pushAway, Pt } from '../monde/path';
+import { flyReachable, porteeFiltree, reachable, tientEn, tileKey, tileFromKey } from '../monde/path';
+import { sensDepuis } from '../monde/projection';
+import type { MoveEnv, Pt } from '../monde/path';
+import type { pushAway } from '../monde/projection';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
@@ -97,7 +96,7 @@ import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
 import { avecLaMinuterie } from '../bandesDeJoueurs';
 import { DISTANCE_DU_DESARMEMENT, METRES_PAR_UNITE, DISTANCE_DE_DISPERSION } from './zoneDuSort';
-import { perdreToutLElan, porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
+import { porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
 import { avantageDesEngages, epargneParAlliance, poserLesPeurs, passeDePsy, dueDeSource, combatPsychBands } from './psychologie';
 import type { SourceNeuve } from './psychologie';
 import type { SouffleDuSort, LigneDeSouffle } from './lancer';
@@ -121,21 +120,21 @@ export function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catal
   }, revealPurpose('sequence', false));
 }
 
-/** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.304 */
+/** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.306 */
 export type PoseDuDesarmement = Pick<DispersionDifferee, 'distancePosee' | 'direction'>;
 
 /** Ce que `attaquant` accomplirait en saisissant au vol l'arme `arme` de `porteur` : la prendre en main, si une main libre peut
- *  la tenir. CRB 021 l.195 ; LDB 10 l.304 */
+ *  la tenir. CRB 021 l.195 ; LDB 10 l.306 */
 export function faitsDeLaSaisie(attaquant: Combatant, porteur: Combatant, arme: Weapon, cat: Catalogue): FaitAccompli[] {
   const objet = objetSourceDeLArme(porteur, arme);
   return objet && !mainLibrePour(attaquant, objet, cat) ? [] : [portDe([objet ?? arme])];
 }
 
-/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.304 */
+/** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.306 */
 const PALIERS_DU_DESARMER = { distance: 2, direction: 4, saisie: 6 } as const;
 
 /** Ce que la marge `marge` d'un Désarmer gagné par `attaquant` sur l'arme `arme` de `porteur` le laisse choisir
- *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.304 */
+ *  (`PALIERS_DU_DESARMER`) : la saisie exige une main libre qui peut la tenir (`mainLibrePour`). LDB 10 l.306 */
 export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: Weapon, marge: number, cat: Catalogue): { distance: boolean; direction: boolean; saisie: boolean } {
   const objet = objetSourceDeLArme(porteur, arme);
   return {
@@ -145,7 +144,7 @@ export function choixDuDesarmer(attaquant: Combatant, porteur: Combatant, arme: 
   };
 }
 
-/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.304 ; CRB 021 l.195 */
+/** Les distances d'une arme désarmée, en pieds, du plus petit au plus grand total de son dé. LDB 10 l.306 ; CRB 021 l.195 */
 export const distancesDuDesarmement = (): number[] =>
   Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
 
@@ -154,23 +153,12 @@ export const directionsQuiDecalent = (cat: Catalogue): number[] =>
   Array.from({ length: facesDuDe(deDeDispersion(cat)) }, (_, i) => i + 1).filter((n) => rangeeADistance(rangeeDeDispersion(n, cat)));
 
 /** La direction qui éloigne le plus de `porteur` l'arme que `attaquant` fait voler à `distancePosee` pieds, la première du
- *  diagramme à égalité. LDB 10 l.304 ; LDB 14 l.142-149 */
+ *  diagramme à égalité. LDB 10 l.306 ; LDB 14 l.142-149 */
 export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Combatant, distancePosee: number): number {
   const s = get();
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   const ecart = (n: number) => distanceEntre(echelleDe(s.scene), vers, scatter(attaquant.pos ?? vers, vers, n, distancePosee * METRES_PAR_UNITE.pieds, echelleDe(s.scene), s.scene ? bornesDeLaScene(s.scene, s.catalogue) : undefined, s.catalogue));
   return directionsQuiDecalent(s.catalogue).reduce((m, n) => (ecart(n) > ecart(m) ? n : m));
-}
-
-/** L'élan au verdict `jet` du Test opposé de Corps à corps que `meneur` mène contre `adversaire` : le vainqueur gagne +1
- *  Avantage, le vaincu perd le sien ; l'égalité parfaite ne change rien. Rend les faits des pertes. LDB 12 l.160 ;
- *  LDB 14 l.206, l.217 ; CRB 037 l.11, l.17 ; AA 84 l.41-43 */
-export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet: CascadeRoll): CombatEvent[] {
-  if (jet.statuQuo) return [];
-  const cat = get().catalogue;
-  const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
-  return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
 /** JOUE l'op `donnerUnOrdre` : l'auteur tenu par un siège désigne la cible parmi les adversaires qu'il voit, puis qui de ses invoqués
@@ -222,7 +210,7 @@ export function sensDuPlusProche(battle: BattleState, scene: Scene, corps: Comba
   return proche ? sensDepuis(corps.pos!, proche.pos!, echelle) : null;
 }
 
-/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.25 */
+/** Le crochet d'`applyOps` qui JOUE les ops `aLAutreEnSelle` et `desarconner` (`OpsCtx.onCavalier`). VDM 69 l.31 */
 export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onCavalier'>> {
   return {
     onCavalier: (op, cible, ctx) => {
@@ -764,6 +752,7 @@ function typeDuSouffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souffl
 export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: SouffleDuSort, drs: DrsDuCtx, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
+  const effects = composee.effects.map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' ? { ...n, effet: { ...n.effet, ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, parDR: undefined } : o)) } } : n)) })); // LDB 46 l.104
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
   const sansDegats = ligne !== undefined && ligne.damage === undefined;
   const { defense, ...sansDefense } = composee;
@@ -776,7 +765,7 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
       ...(souffle.range !== undefined ? { range: { plus: mesure(souffle.range) } } : {}),
       ...(souffle.radiusM !== undefined ? { blast: { plus: mesure(souffle.radiusM) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
-      ...(sansDegats ? { effects: [] } : {}),
+      effects: sansDegats ? [] : effects,
     },
   };
 }

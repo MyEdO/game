@@ -84,6 +84,7 @@ describe('la pose d’un tour perdu parle', () => {
     const joueur = arene(-1, { h: { talents: [{ talentId: 'tir-rapide', times: 1 }] } });
     banc.setState({ pendingRoundStart: { round: 2 } as never });
     g().fenetreChoisir('debutDuRound', 'viser', 'h');
+    g().fenetreValider('debutDuRound');
     cliquerSurLeCombattant(banc.getState, 'e');
     expect(attaqueEnCours(g())?.interrupt, 'chemin : le tir d’interruption du joueur').toBe(true);
     lancerLAttaque(g());
