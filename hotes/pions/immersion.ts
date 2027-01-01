@@ -154,6 +154,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   ]);
   signal.throwIfAborted();
   const respirer = respiration(signal);
+  avancer?.(0.05);
   await respirer();
   const rue = ville && !apercu ? document.createElement('div') : racine;
   if (rue !== racine) {
@@ -170,6 +171,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
   try {
     const etat = partie.etat();
+    avancer?.(0.1);
     await respirer();
     const aspect = racine.clientWidth / Math.max(1, racine.clientHeight);
     const prises = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
@@ -204,7 +206,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, avancer);
+      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, (part) => avancer?.(0.1 + 0.9 * part));
     await respirer();
     signal.throwIfAborted();
     if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');

@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType,
 import { aireOrientee, coupeSelonLEcart, resteSansConvexes, type SommetAAttributs } from '../../src/geometry/contour';
 import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
 import type { AltitudeDeLaScene, SolBati } from '../../src/noyau/index';
+import { rendreALEnvoi } from './texturesCompressees';
 import { sommetAPlat } from './monde';
 
 /** Le côté (m) d'une cellule d'index. */
@@ -55,7 +56,7 @@ export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z
   return {
     epouser: (geometrie: BufferGeometry) => epouserLeRelief(geometrie, altitude, origine, hauteur),
     // Un texel se lit en son milieu : le nœud `i0` est au milieu du premier.
-    carte, cadre: new Vector4(i0 + origine.x - 0.5, j0 + origine.z - 0.5, colonnes, rangs),
+    carte: rendreALEnvoi(carte), cadre: new Vector4(i0 + origine.x - 0.5, j0 + origine.z - 0.5, colonnes, rangs),
   };
 }
 

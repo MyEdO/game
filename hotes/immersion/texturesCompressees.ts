@@ -4,6 +4,7 @@ import {
   Color,
   type CompressedArrayTexture,
   type CompressedTexture,
+  type DataArrayTexture,
   type DataTexture,
   SRGBColorSpace,
   type Texture,
@@ -42,7 +43,7 @@ export function imagesCompressees(rendu: WebGLRenderer, compressees: ReadonlyMap
 }
 
 /** Les octets de `texture`, envoyés à la carte graphique, ne se gardent pas. */
-export function rendreALEnvoi<T extends CompressedTexture | CompressedArrayTexture | DataTexture>(texture: T): T {
+export function rendreALEnvoi<T extends CompressedTexture | CompressedArrayTexture | DataArrayTexture | DataTexture>(texture: T): T {
   texture.onUpdate = () => { for (const niveau of [texture.image, ...texture.mipmaps ?? []]) (niveau as unknown as { data: unknown }).data = null; };
   return texture;
 }

@@ -48,10 +48,10 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
     rendu.setRenderTarget(null);
     await programmes;
     oeil.layers.set(COUCHE_DE_L_ENVOI);
+    ombrer();
     for (const [i, envoi] of envois.entries()) {
       for (const o of envoi) o.layers.enable(COUCHE_DE_L_ENVOI);
       rendu.setRenderTarget(cible);
-      ombrer();
       rendu.render(scene, oeil);
       rendu.setRenderTarget(null);
       for (const o of envoi) o.layers.disable(COUCHE_DE_L_ENVOI);

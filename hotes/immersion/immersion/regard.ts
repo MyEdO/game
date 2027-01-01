@@ -76,18 +76,29 @@ export function plonger(im: Immersion, centre: { x: number; y: number }, hauteur
     plan: { altitude: hauteur, limitesX: [x, x], limitesZ: [z, z] },
   });
 }
-export function poser(im: Immersion, vue: VueDeLOeil) {
-  if (im.demonte) return;
-  im.bestiaire?.placer(vue);
-  if (im.survol) survoler(im, null);
+function placerLaCamera(im: Immersion, vue: VueDeLOeil, hautM?: number) {
   const z = vue.etage ?? 0;
   const oeilM = im.oeilDuVisiteurM = vue.oeilM ?? im.plateau.oeilM;
   const hauteur = hauteurSous(im, oeilM);
-  const { position, rotation } = poseDeLaVue(vue, im.mpc, hauteur(vue.case.x, vue.case.y, z) ?? oeilM);
+  const { position, rotation } = poseDeLaVue(vue, im.mpc, hautM === undefined ? hauteur(vue.case.x, vue.case.y, z) ?? oeilM : hautM + oeilM);
   im.camera.position.copy(position);
   im.camera.rotation.copy(rotation);
   im.camera.fov = vue.champDeg ?? CHAMP_DE_L_OEIL;
   im.camera.updateProjectionMatrix();
+  return { z, oeilM, hauteur };
+}
+/** Place l'œil avant la première sélection des quartiers, sans engager la marche. */
+export function placerAuDepart(im: Immersion) {
+  const { depart } = im.reglages;
+  const vue = 'y' in depart ? { case: depart, lacet: 0, tangage: 0 } : { ...depart, case: enCases(im, depart.x, depart.z) };
+  placerLaCamera(im, { nom: '', regard: 'immersion', ...vue }, 'hautM' in depart ? depart.hautM : undefined);
+  return im.enReleve(vue.case);
+}
+export function poser(im: Immersion, vue: VueDeLOeil, hautM?: number) {
+  if (im.demonte) return;
+  im.bestiaire?.placer(vue);
+  if (im.survol) survoler(im, null);
+  const { z, oeilM, hauteur } = placerLaCamera(im, vue, hautM);
   im.oeil?.demonter();
   im.navettes?.debarquer();
   const batiLibre = avecBattants(im, oeilM > im.plateau.oeilM ? () => true
@@ -122,8 +133,7 @@ export function place(im: Immersion): PlaceDuVisiteur | null {
 export function reprendre(im: Immersion, { hautM, champDeg, oeilM, ...arrivee }: PlaceDuVisiteur & Optique) {
   if (im.demonte) return;
   const ici = enCases(im, arrivee.x, arrivee.z);
-  poser(im, { nom: '', regard: 'immersion', case: ici, lacet: arrivee.lacet, tangage: arrivee.tangage, champDeg, oeilM });
-  im.camera.position.y = hautM + im.oeilDuVisiteurM;
+  poser(im, { nom: '', regard: 'immersion', case: ici, lacet: arrivee.lacet, tangage: arrivee.tangage, champDeg, oeilM }, hautM);
   if (!im.etages?.reprendre() && !marche(im).tient(im.espace.pointA(ici, hautM))) poserAdresse(im, arrivee, undefined, { champDeg, oeilM });
 }
 export const portesDuRez = (im: Immersion) => im.portes.filter((p) => p.baseM === undefined);

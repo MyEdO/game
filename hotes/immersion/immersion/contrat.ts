@@ -55,7 +55,7 @@ export interface Servis {
 export interface Reglages {
   /** La planche joue le geste ou, si la phase est fournie, le fige à cette fraction de sa durée. */
   instantDuBestiaire?: { role: string; phase?: number };
-  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee'] | (PlaceDuVisiteur & Pick<VueDeLOeil, 'oeilM' | 'champDeg'>); apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** Une place dans la ville, en mètres du relevé, et la hauteur de son sol au-dessus de la rue. */
 export type PlaceDuVisiteur = AdresseDeVille['arrivee'] & { hautM: number };
