@@ -624,6 +624,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   const flow = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLeModificateur(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
+  jouerLeTestCombine(action, FLUX_DU_DECOR.slice(0, -'kind'.length), out);
   const sousEffet = EFFET_DU_DECOR.slice(0, -'type'.length);
   const references = [
     ['poserEtat', ['etat', 'value']],
@@ -689,6 +690,17 @@ function jouerLeModificateur(s: SessionDEdition, flux: string, out: EcritureJoue
   const test = jouer(s, gesteDuChoix(s, `${flux}kind`, (v) => estObjet(v) && v.kind === 'test'));
   const modificateurs = `${flux}test/modificateurs/`;
   jouerLEtatLu(presser(test, premierBouton(test, `${modificateurs}ajouter`)), `${modificateurs}0/when/`, out);
+}
+
+/** Les branches partielles du Test du flux d'id `flux`, puis du Test d'une étape de sa séquence, offertes à un Test combiné. LDB 12 l.206 */
+function jouerLeTestCombine(s: SessionDEdition, flux: string, out: EcritureJouee[]): void {
+  const auGenre = (x: SessionDEdition, id: string, genre: string) => jouer(x, gesteDuChoix(x, `${id}kind`, (v) => estObjet(v) && v.kind === genre));
+  const sequence = auGenre(s, flux, 'sequence');
+  const avecEtape = presser(sequence, premierBouton(sequence, `${flux}etapes/ajouter`));
+  for (const [hote, id] of [[s, flux], [avecEtape, `${flux}etapes/0/`]] as const) {
+    const test = auGenre(hote, id, 'test');
+    jouerLInspecteur(presser(test, premierBouton(test, `${id}test/combined/ajouter`)), out, [`${id}premiereSeule/ajouter`, `${id}secondeSeule/ajouter`]);
+  }
 }
 
 /** L'offre ajoutée au premier établissement d'un lieu, son flux, joué (`ecrituresDuFlux`), et le formulaire qui change son identifiant. */
@@ -785,10 +797,11 @@ function ecrituresDeLEffet(s: SessionDEdition, effet: string, out: EcritureJouee
   composerLAdresse(jouerLInspecteur(auType('journal'), out, [`${effet}descRef/`]), `${effet}descRef/`, out);
 }
 
-/** Le flux d'id `flux` : chacune de ses branches (`jouerLesVariantes`), le modificateur de son Test (`jouerLeModificateur`) et son Effet (`ecrituresDeLEffet`), dans la partie `out`. */
+/** Le flux d'id `flux` : chacune de ses branches (`jouerLesVariantes`), le modificateur de son Test (`jouerLeModificateur`), ses branches partielles (`jouerLeTestCombine`) et son Effet (`ecrituresDeLEffet`), dans la partie `out`. */
 function ecrituresDuFlux(s: SessionDEdition, flux: string, out: EcritureJouee[]): void {
   jouerLesVariantes(s, `${flux}kind`, out);
   jouerLeModificateur(s, flux, out);
+  jouerLeTestCombine(s, flux, out);
   ecrituresDeLEffet(jouer(s, gesteDuChoix(s, `${flux}kind`, (v) => estObjet(v) && v.kind === 'effet')), `${flux}effet/`, out);
 }
 

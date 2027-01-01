@@ -33,6 +33,7 @@ import {
   precisionsDuJet,
   adversairesAuChoixDits,
   optionsDites,
+  combineDit,
 } from './mots/flux';
 import { humanizeFormula, formuleSignee } from './mots/nombres';
 import { humanizeOp } from './humanize';
@@ -72,6 +73,8 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'test': {
       const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test, etats, cat)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
+      const combine = combineDit(f, (branche) => flowSummary(branche, etats, cat), cat);
+      if (combine) return t('codex.tech.jetCombine', { ...combine, oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
@@ -149,6 +152,10 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       const rows: CodexRow[] = [];
       const succ = flowOpRows(f.reussite, etats, cat);
       if (succ.length) rows.push({ t: 'sub', label: t('codex.describe.reussite') }, ...succ);
+      for (const [voie, branche] of [[f.test, f.premiereSeule], [f.test.combined, f.secondeSeule]] as const) {
+        const seule = branche ? flowOpRows(branche, etats, cat) : [];
+        if (voie && seule.length) rows.push({ t: 'sub', label: t('codex.describe.seule', { competence: testSkillLabel({ skill: voie.skill, characteristic: voie.characteristic }, cat) ?? '' }) }, ...seule);
+      }
       const fail = flowOpRows(f.echec, etats, cat);
       if (fail.length) rows.push({ t: 'sub', label: t('codex.describe.echec') }, ...fail);
       return rows;

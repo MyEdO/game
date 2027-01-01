@@ -171,6 +171,8 @@ export const fiche = {
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',
+  'eff.echangeDeLecture': 'Une seule Compétence réussit : laquelle ?',
+  'eff.echangeDeLecture.seule': '{competence} seule',
   'eff.recompenseDeDestin': 'Récompense de Destin',
   'eff.garderLeDestin': 'Garder ce Point de Destin plutôt que de devenir « {option} » ?',
   'eff.valeurLiee.de': '{label} — valeur tirée',

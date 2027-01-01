@@ -4,7 +4,7 @@ import type {
   LigneDeDR,
   TestDAgir,
 } from '../../engine/types';
-import type { CascadeStep } from './cascade';
+import type { CascadeSecondRead, CascadeStep } from './cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { OpposedFreeze } from './gels';
 import type { IdDeCompagnie } from '../designations';
@@ -27,6 +27,8 @@ export type LigneDuCran = {
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
   support?: SupportDetail;
+  /** La seconde lecture du Test combiné, soutenue au même cran ; `null` : ce candidat le jette en Test simple. LDB 12 l.206 ; LDB 10 l.354 */
+  second?: CascadeSecondRead | null;
 } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 
 /** Ce qu'un candidat porte au jet, quelle que soit l'équipe : sa Difficulté, son outil, ce qu'il teste. */
@@ -58,9 +60,12 @@ export type CandidatDuTest = FicheDuCandidat & {
  *  réécrit sur les aidants retenus, ou ceux qui jettent avec lui au Test étendu. #6561 */
 export type JetDuGroupe = FicheDuCandidat & LigneDuCran & { aidants?: AidantDuTestEtendu[] };
 
+/** Les branches d'un Test combiné dont une seule lecture réussit, la première ou la seconde (`suiteDuTest`, `noyau/testCombine.ts`). LDB 12 l.206 */
+export interface BranchesPartielles { premiereSeule?: Flow; secondeSeule?: Flow }
+
 /** Ce que joue le Test de scène de l'étape `testDeScene` une fois son dé validé : ses branches, le vocabulaire qu'elles
  *  parlent et ce que son issue fait d'autre. */
-export interface TestDeScene {
+export interface TestDeScene extends BranchesPartielles {
   /** Les branches du Test, celles du nœud `test` du Flow. */
   onSuccess: Flow;
   onFailure: Flow;

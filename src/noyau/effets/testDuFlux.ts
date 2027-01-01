@@ -54,6 +54,7 @@ import { entreeDuJetCache } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
 import { deDeReactionAuStatut, deDuCapricieux } from '../../data/schemas/catalogue/social';
 import { lignesDuStatut, reactionAuStatutActive } from './feuille';
+import { jeuDuCombine } from '../testCombine';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { soutiensPossibles } from './testEtendu';
 import { adjacentAuMeneur, effectifDuFlow } from './environnement';
@@ -82,7 +83,21 @@ export function ficheDeLInterlocuteur(s: EtatDeJeu): Combatant | undefined {
   return parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
 }
 
-export function preparerLeTestDeScene(
+/** La préparation du Test `spec` pour qui peut le jeter ; d'un Test combiné, celle de ses deux lectures (`jeuDuCombine`), la seconde
+ *  sans le sens, les cases regardées ni l'outil de la première. LDB 12 l.187-208 */
+export function preparerLeTestDeScene(...[s, spec, cc, parmi, cat, options]: Parameters<typeof preparerUneLecture>): ReturnType<typeof preparerUneLecture> {
+  const { combined, ...premiere } = spec;
+  if (!combined) return preparerUneLecture(s, spec, cc, parmi, cat, options);
+  const { skill, characteristic, difficulty } = combined;
+  const seconde: FlowTest = { ...premiere, skill, characteristic, ...(difficulty ? { difficulty } : {}), sense: undefined, regarde: undefined, tool: undefined };
+  const groupe = [...(options?.impose ? [options.impose] : []), ...(options?.groupe ?? groupeEnJeu(s))];
+  return jeuDuCombine(
+    preparerUneLecture(s, premiere, cc, parmi, cat, options), preparerUneLecture(s, seconde, cc, parmi, cat, options), spec.contexte,
+    (id) => garanti(groupe.find((c) => c.id === id), id, 'candidat du Test combiné'), cat,
+  );
+}
+
+function preparerUneLecture(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined, cat: Catalogue,
   options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined; capricieux?: number; groupe: readonly Combatant[] | undefined; dresses: readonly string[]; surLaVoie?: (sujet: SujetDuJet) => ModLine[] },
 ) {
@@ -216,11 +231,11 @@ export const enjeuDuTestDeScene = (spec: FlowTest, porteur: Pick<PorteurDuFlow, 
 
 /** Ouvre l'étape d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` et `Effect.test` y passent), jeté et
  *  soutenu par le groupe du Flow de son `porteur` (`effectifDuFlow`), sous son enjeu
- *  (`enjeuDuTestDeScene`). `onSuccess`/`onFailure` : ses branches, jouées à la validation (`TEST_DE_SCENE`).
+ *  (`enjeuDuTestDeScene`). `onSuccess`/`onFailure`, `premiereSeule`/`secondeSeule` : ses branches, jouées à la validation (`TEST_DE_SCENE`).
  *  Retourne false si aucun héros vivant ne peut tenter (le flux continue sans Test). */
 export function openSkillTest(
   get: Get, set: SetFn, spec: FlowTest, cc: ConditionCtx, onSuccess: Flow, onFailure: Flow,
-  opts?: Pick<TestDeScene, 'porteur' | 'subi' | 'combatAdvantage' | 'escalade'> & {
+  opts?: Pick<TestDeScene, 'porteur' | 'subi' | 'combatAdvantage' | 'escalade' | 'premiereSeule' | 'secondeSeule'> & {
     actorId?: string;
     issueTue?: boolean;
     /** Le Test s'annule avant son dé : un Test de COMBAT dont l'Action n'est pas encore dépensée. */
@@ -244,7 +259,7 @@ export function openSkillTest(
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 93 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
-  const { porteur, subi, combatAdvantage, escalade } = opts ?? {};
+  const { porteur, subi, combatAdvantage, escalade, premiereSeule, secondeSeule } = opts ?? {};
   // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 050 l.9
   const label = dataLabel(garanti(spec.label || testSkillLabel(spec, cat), jeu.propose.id, 'libellé du Test de scène'));
   const etape = etapeDuJeuDeGroupe({
@@ -257,7 +272,7 @@ export function openSkillTest(
       differeLaSuite: true,
       ...(opts?.issueTue ? { issueTue: true } : {}), ...(opts?.flowLabel === undefined ? {} : { flowLabel: opts.flowLabel }),
       ...(spec.subi ? { subi: true } : {}),
-      testDeScene: structuredClone({ onSuccess, onFailure, ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
+      testDeScene: structuredClone({ onSuccess, onFailure, ...(premiereSeule ? { premiereSeule } : {}), ...(secondeSeule ? { secondeSeule } : {}), ...(porteur ? { porteur } : {}), ...(subi ? { subi } : {}), ...(combatAdvantage ? { combatAdvantage } : {}), ...(escalade ? { escalade } : {}) }), // #2097
     },
   }, jeu, cat);
   if (!etape) return false;

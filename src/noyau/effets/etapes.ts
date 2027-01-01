@@ -22,6 +22,7 @@ import { periodeDuFlow } from '../verdictsDInterlude/periode';
 import { tablesDIntermedeDe } from '../verdictsDInterlude/tirage';
 import { activityById } from '../../engine/activities';
 import { issueDeLEtape } from '../combat/triggeredTest';
+import { suiteDuTest } from '../testCombine';
 import { echeanceTombee } from '../../engine/trauma';
 import { dayIndex } from '../../engine/clock';
 import { participantsDuJet } from '../rollSeam';
@@ -220,10 +221,10 @@ export const TABLES = {
     },
     /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
     [DE_DU_TEST_SOCIAL]: (get, set, step) => {
-      const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
+      const { testSocial, onSuccess, onFail, premiereSeule, secondeSeule, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
       const { test, cle, des, ...qui } = testSocial;
-      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
+      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {
@@ -272,10 +273,11 @@ export const TABLES = {
     }),
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition, cuite sur ses
      *  participants (`avecLesParticipants`). LDB 12 l.160 */
-    testOppose: entrepris((get, set, step) => {
-      if (!step.result) return;
-      const cuite = (flow?: Flow) => (flow ? avecLesParticipants(flow, participantsDuJet(step)) : undefined);
-      jouerLaBranche(get, set, { ...step.meta, onSuccess: cuite(step.meta?.onSuccess), onFail: cuite(step.meta?.onFail) }, issueDeLEtape(step, step.result, get().catalogue));
+    testOppose: entrepris((get, set, step, hero) => {
+      const { onSuccess, onFail, premiereSeule, secondeSeule, flowLabel, flowPorteur } = step.meta ?? {};
+      if (!step.result || !onSuccess || !onFail) return;
+      const { issue, flow, echange } = suiteDuTest(hero, step, step.result, { reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, get().catalogue);
+      jouerFlowEntier(runFlow(get, set, avecLesParticipants(flow, participantsDuJet(step)), flowLabel, echange && hero ? flowPorteur ?? { heroId: hero.id, pourSaCompagnie: true } : flowPorteur, issue));
       return { applique: [] };
     }),
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille

@@ -29,6 +29,7 @@ import {
   rangeesDuTestEtendu,
   type BandRowsSpec,
 } from './rollSeam';
+import { suiteDuTest } from './testCombine';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -216,7 +217,7 @@ export const TABLES = {
       const { result } = step;
       if (!estJete(result) || !hero) return;
       const test = garanti(step.meta?.testDeScene, step.id, 'Test de scène de l’étape');
-      const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
+      const { issue, flow, echange } = suiteDuTest(hero, step, result, { ...test, reussite: test.onSuccess, echec: test.onFailure }, get().catalogue);
       const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
       if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil)) {
@@ -236,7 +237,7 @@ export const TABLES = {
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
-      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? (issue.reussi ? test.onSuccess : test.onFailure)), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, test.porteur, issue));
+      else jouerFlowEntier(runFlow(get, set, avecLesParticipants(laTestee(chute ?? flow), participantsDuJet({ ...step, actorId: hero.id })), step.meta?.flowLabel ?? step.label, echange ? test.porteur ?? { heroId: hero.id, pourSaCompagnie: true } : test.porteur, issue));
       return { applique: [] };
     }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le

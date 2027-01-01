@@ -1071,7 +1071,11 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
-  const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
+  const autre = step.second && r?.secondeLecture;
+  const contre = (jet: TestResult, valeur: number | undefined): OppositionEnVue => oppositionEnVue(resoudreOppositionDeCascade(jet, fige, valeur));
+  const premiere = revele && test && !jetDeReponse.forcee ? contre(test, base) : null;
+  // Deux lectures départagées n'ont pas de vainqueur commun. LDB 12 l.206
+  const opposition = premiere && autre && contre(hydrateTR({ ...autre, base: step.second?.base }, cat), step.second?.base).gagnante !== premiere.gagnante ? null : premiere;
   const duel = vue(flux, [adversaire, reponse, ...seconde], opposition, undefined, estEtendue(step) ? 'etendu' : 'oppose');
   if (s.pendingCascade?.participants[s.pendingCascade.cursor] === step && !step.participants) {
     const marchandage = marchandageEnVue(s, step, revele && !!r, cat);

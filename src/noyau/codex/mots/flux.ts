@@ -15,7 +15,7 @@ import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effet
 import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { findEffectTableById } from '../../../data/schemas/catalogue/effectTables';
-import { groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
+import { type TestDeclare, groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficulte } from '../../../engine/types';
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -180,6 +180,14 @@ function tablesParDomaineDuChaos(etapes: readonly Flow[], cat: Catalogue): strin
   return t('codex.flow.parDomaineDuChaos', { formule: branches[0].formule, branches: branches.map((b) => b.branche).join(', ') });
 }
 
+/** Les deux Compétences du Test combiné `noeud`, et ce que `dit` chacune de ses branches, celle d'une réussite partielle
+ *  absente disant l'échec ; `undefined` d'un Test simple. LDB 12 l.206 */
+export function combineDit<F>({ test, echec, premiereSeule = echec, secondeSeule = echec }: { test: TestDeclare; echec: F; premiereSeule?: F; secondeSeule?: F }, dit: (f: F) => string, cat: Catalogue) {
+  if (!test.combined) return undefined;
+  const nom = (v: NonNullable<typeof test.combined>) => testSkillLabel(v, cat) ?? t('codex.flow.unTest');
+  return { premiere: nom({ skill: test.skill, characteristic: test.characteristic }), seule: dit(premiereSeule), seconde: nom(test.combined), autre: dit(secondeSeule) };
+}
+
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
 export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
@@ -199,7 +207,10 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { when: gate } = f.test;
       const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
-      return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
+      const dit = (branche: Flow): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
+      const combine = combineDit(f, dit, cat);
+      if (combine) return t(f.test.opposed ? 'codex.flow.jetCombineOppose' : 'codex.flow.jetCombine', { ...combine, sujet, ok: dit(f.reussite), ko: dit(f.echec) });
+      return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: dit(f.reussite), ko: dit(f.echec) });
     }
     case 'choix': {
       return t(f.par ? 'codex.flow.choixDeLaCible' : 'codex.flow.choix', { chacun: f.chacunParmi ? t('codex.flow.choix.chacun', { groupes: groupesLabel(f.chacunParmi, cat) }) : '', invite: f.invite, options: optionsDites(f.options).map((o) => {

@@ -432,6 +432,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
     z.strictObject({ stake: enjeu.optional(), ...champsDuTestAvantLaDecision, ...ajoute, ...champsDuTestApresLaDecision, opposed: opposition.optional() }).superRefine((v, ctx) => {
       nommerCeQueTesteLeJet(v, ctx);
       borneLesVoies(v, ctx);
+      combineDeuxLectures(v, ctx);
       jetteParLInterlocuteur(v, ctx);
       regardeALaVue(v, ctx);
       borneLeTestDeChacun(v, ctx);
@@ -506,6 +507,18 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
   for (const champ of CHAMPS_SANS_VOIES)
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
   designeUneVoie(v, ctx);
+}
+
+/** La seconde Compétence d'un Test combiné, lue au même dé, à sa Difficulté ou à celle du Test. LDB 12 l.202-208 */
+const champsDuTestCombine = { combined: voieAuChoixSchema.optional() };
+const metaDuTestCombine: MetaDesChamps<typeof champsDuTestCombine> = { combined: { label: 'combiné avec', hint: 'Un seul jet, lu aussi sur cette Compétence' } };
+
+/** Les champs qu'un Test combiné exclut : chacun désigne d'autres jeteurs, d'autres voies, ou un dé qui ne se lit qu'une fois. */
+const CHAMPS_SANS_COMBINE = ['chacun', 'crewTestType', 'ou', 'secret', 'interlocuteur', 'aComposer'] as const;
+function combineDeuxLectures(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.combined === undefined) return;
+  for (const champ of CHAMPS_SANS_COMBINE)
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test combiné : \`combined\` exclut \`${champ}\`.` });
 }
 
 /** Le DR requis (`drRequis`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
@@ -642,8 +655,8 @@ function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementC
  *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 054 l.48 ; Lustria 83 l.117 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies },
-  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies }, opposeHorsCombatSchema,
+  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine },
+  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine }, opposeHorsCombatSchema,
 );
 
 /** Le Test FIXE : sans aucun champ de décision, sa Difficulté est celle qu'il déclare. La forme du Test d'un
@@ -697,8 +710,8 @@ export type SujetAComposer = z.output<typeof sujetAComposerSchema>;
  *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
+  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
   opposeHorsCombatSchema,
 );
 
@@ -831,9 +844,28 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
 
 export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
 
-/** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
+/** Les branches d'un Test combiné dont une seule lecture réussit, celle du Test ou l'autre (`combined`) ; absente, l'échec. LDB 12 l.206 */
+const branchesPartielles = <B extends z.ZodType>(branche: B) => ({ premiereSeule: branche.optional(), secondeSeule: branche.optional() });
+const META_DES_BRANCHES_PARTIELLES = {
+  premiereSeule: { label: 'première Compétence seule réussie', hint: 'D’un Test combiné ; absente : l’échec', texte: { regime: 'technique', usage: 'branche de Flow paramétrée par son schéma' } },
+  secondeSeule: { label: 'seconde Compétence seule réussie', hint: 'D’un Test combiné ; absente : l’échec', texte: { regime: 'technique', usage: 'branche de Flow paramétrée par son schéma' } },
+} as const;
+
+/** Une branche partielle est celle d'un Test combiné (`combined`). LDB 12 l.206 */
+function partageSesBranches(v: object, ctx: z.RefinementCtx): void {
+  const { test, ...branches } = v as { test: { combined?: unknown } } & Record<string, unknown>;
+  if (test.combined !== undefined) return;
+  for (const cle of Object.keys(META_DES_BRANCHES_PARTIELLES))
+    if (branches[cle] !== undefined) ctx.addIssue({ code: 'custom', path: [cle], message: `branche « ${cle} » hors d’un Test combiné : le Test ne déclare pas \`combined\`.` });
+}
+
+/** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène ; ses branches partielles, là où le Test se combine. */
 export function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {
-  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
+  // Les champs n'existent qu'au schéma dont le Test se combine ; la sortie du nœud est la plus large.
+  const seCombine = test instanceof z.ZodObject && 'combined' in test.shape;
+  const partielles = (seCombine ? branchesPartielles(branche) : {}) as ReturnType<typeof branchesPartielles<B>>;
+  const metaDesPartielles = (seCombine ? META_DES_BRANCHES_PARTIELLES : {}) as typeof META_DES_BRANCHES_PARTIELLES;
+  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche, ...partielles }).superRefine(partageSesBranches), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, ...metaDesPartielles }), 'noeudTest', 'test');
   const noeud = options.difficulteRequise ? marque.superRefine(exigerDuTest('difficulty')) : marque;
   if (!options.echecSeulServi) return noeud;
   return noeud.superRefine((valeur, ctx) => {

@@ -68,7 +68,7 @@ import type { PorteurDuFlow } from './dialogue';
 import type { CampDeLaRencontre } from '../../engine/relations';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
-import type { CandidatDuTest } from './test';
+import type { BranchesPartielles, CandidatDuTest } from './test';
 
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
@@ -83,7 +83,7 @@ export interface FormationDEquipage { competence: { id: string; spec?: string };
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
-export interface CascadeStepMeta {
+export interface CascadeStepMeta extends BranchesPartielles {
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
     | { spellId: string; supportUid?: string }

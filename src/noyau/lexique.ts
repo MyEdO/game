@@ -1564,6 +1564,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'ses'
   | 'seuil'
   | 'seul'
+  | 'seule'
   | 'severite'
   | 'si'
   | 'siege'

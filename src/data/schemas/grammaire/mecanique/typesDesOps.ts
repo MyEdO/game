@@ -26,7 +26,16 @@ import type {
 } from './opsRecursives';
 import type { LienRecursif, conditionSchema } from './conditions';
 import type { Regimes, NomsDesClasses, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
-import type { OpAQuantiteFigee, QUANTITES_FIGEES, ArbreDeFlow, NoeudsCommuns, DeclarationAuRegime, NoeudsDe, effetDeclencheSur } from './fabrique';
+import type {
+  OpAQuantiteFigee,
+  QUANTITES_FIGEES,
+  ArbreDeFlow,
+  NoeudsCommuns,
+  NoeudsDeScene,
+  DeclarationAuRegime,
+  NoeudsDe,
+  effetDeclencheSur,
+} from './fabrique';
 import type { inversionPassiveSchema, flowTestAJeteurSchema, flowTestAVoiesSchema, flowTestDeSceneSchema, Opposition } from './tests';
 import type { AuPeche, REGIMES_DU_WALKER } from './familles';
 
@@ -138,7 +147,7 @@ export type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
 export type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'deImpose' | 'parLaMonture' | 'parLeBord' | 'contre' | 'value' | 'parPion'> & { opposed?: Opposition };
-export type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
+export type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDeScene>;
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` et son `grantPsychTrait` y lisent les Groupes adverses. GMB 23 l.23 ; HEPG 49 l.45 */
 type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomsDesClasses['opsDuNavire'] }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuNavire;
 type OpFigee = 'testMod' | 'grantPsychTrait';
