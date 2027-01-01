@@ -67,8 +67,8 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
   }, 60_000);
 
   it('sous la composition d’un projet, l’entrée de son livre se corrige puis se supprime au livre, celle de la base se refuse', async () => {
-    const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as object[];
-    const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre' };
+    const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as { choix: object }[];
+    const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre', choix: { ...doctrine.choix, priorite: 1 } };
     const { $, ecrits, clic } = ouvrir(true, null, [], { livre: { [FICHIER]: [sienne] } });
     expect($('[data-id="modifier"]')!.outerHTML).toContain('Cette entrée est de la base');
     clic('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]');
