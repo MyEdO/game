@@ -27,6 +27,7 @@ import {
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { lancerDe } from '../engine/dispel';
 import { passiveMods } from '../engine/trauma';
+import { cleDuRegard, type CleDuRegard } from './monde/cleDuRegard';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -113,12 +114,12 @@ type EntreesDeLaVue = { ambient: number; sources: LightSource[]; voile: VoileDeV
 
 /** Les champs de lumière d'une scène, un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
  *  catalogue : le survol de chaque cible, chaque perception de l'IA et la vue du groupe lisent le même calcul. */
-const champsDeLaScene = memoByRefDeps<Scene, Map<number, LightField>>();
+const champsDeLaScene = memoByRefDeps<CleDuRegard, Map<number, LightField>>();
 
 /** Le champ de lumière de `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
 function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, extensionTiles: number): LightField {
   const { ambient, sources, voile: { fumee }, tenebres } = entrees;
-  const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
+  const champs = champsDeLaScene(cleDuRegard(scene, cat), [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
   const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles), tenebres, sources, cat);
@@ -334,7 +335,7 @@ const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 /** Les vues d'une scène, une par altitude, mémoïsées sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
  *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
  *  ni regard ni case du groupe la retrouve. */
-const vuesDesEntrees = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
+const vuesDesEntrees = memoByRefDeps<CleDuRegard, Map<number, VueEtLumiere>>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
  *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
@@ -349,7 +350,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = [...casesDuCampDuGroupe(s, cat), ...casesVuesParUneZone(s, s.battle ? yeuxDuGroupe(s, cat) : s.party ?? [])];
-    const vues = vuesDesEntrees(scene, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
+    const vues = vuesDesEntrees(cleDuRegard(scene, cat), [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
     const connue = vues.get(vise);
     if (connue) return connue;
     const vue = { visible: vueDesRegards(scene, entrees, viewers, siens, cat, vise), light: champDeLumiere(scene, entrees, cat, 0) };

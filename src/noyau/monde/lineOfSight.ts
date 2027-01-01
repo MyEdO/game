@@ -36,6 +36,7 @@ import { aretesA } from './wallIndex';
 import { terrainEntree, terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
 import { etendueDeLArete } from './aretes';
+import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 import { memoByRefDeps } from './sceneMemo';
 import { aCouvert, LARGEURS_VISEES, type VueDUnPoint } from './regard';
 import { oeilDeLaCase } from './iso';
@@ -162,10 +163,10 @@ function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
   return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols };
 }
 
-const opaciteRetenue = memoByRefDeps<Scene, Occ>();
+const opaciteRetenue = memoByRefDeps<CleDuRegard, Occ>();
 
 export function buildOpaque(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Occ {
-  return opaciteRetenue(scene, [cat], () => compilerLOpacite(scene, cat));
+  return opaciteRetenue(cleDuRegard(scene, cat), [cat], () => compilerLOpacite(scene, cat));
 }
 
 /** La case (x, y), hors de la grille, porte-t-elle une masse opaque ? */
