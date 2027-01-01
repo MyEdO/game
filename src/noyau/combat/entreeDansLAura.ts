@@ -24,7 +24,8 @@ import { aurasDuCombat, objetsPoses, passifsDesZones } from '../monde/auras';
 import { zonesEnJeu } from '../monde/zones';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
-import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
+import { applyTriggeredEffects } from '../triggeredEffects';
+import { effetsDuPassif } from '../effetsDeLaSource';
 import { reveiller } from './reveil';
 
 /** Le crochet d'`applyOps` qui JOUE l'op `bruit` (`OpsCtx.onBruit`). LDB 48 l.217 */

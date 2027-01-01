@@ -13,7 +13,7 @@ import type { ModeDeMarche } from '../merchantFlow';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';
-import type { ModLine } from '../../engine/combat';
+import type { ModLine, RollBreakdown } from '../../engine/combat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../../engine/skills';
 import type { AidantDuTestEtendu } from './testEtendu';
@@ -102,3 +102,6 @@ export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;
 }
+
+/** Le jet `detail` que `qui` a déjà fait. */
+export interface JetSubi { qui: string; detail: RollBreakdown }

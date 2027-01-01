@@ -1,5 +1,5 @@
 import type { Ciel } from '../../engine/ciel';
-import type { AttaqueDue } from './attaque';
+import type { AttaqueDue, EmbuscadeTendue } from './attaque';
 import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
@@ -11,7 +11,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
 import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
-import type { AttackComposition, RollBreakdown } from '../../engine/combat';
+import type { AttackComposition } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -30,7 +30,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import type { CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GenreDeCascade, RegleDeSucces } from '../tablesPosees';
 import type { PosteDuBord } from '../etat';
-import type { MembreEmbarque } from '../registresDuBord';
+import type { FormationDEquipage, MembreEmbarque } from '../registresDuBord';
 import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti, TirManque } from './designation';
 import type {
   BladeTrapFreeze,
@@ -58,26 +58,25 @@ import type {
   Suite,
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
-import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity, SeveriteAReposer } from './critique';
+import type {
+  CorruptionDue,
+  CoupALocaliser,
+  CritiqueSansTouche,
+  IllusionDeCritique,
+  RevealEntry,
+  PendingDeviation,
+  PendingCritSeverity,
+  SeveriteAReposer,
+} from './critique';
 import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
 import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
-import type { CampDeLaRencontre } from '../../engine/relations';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
-import type { BranchesPartielles, CandidatDuTest } from './test';
-
-/** Le jet `detail` que `qui` a déjà fait. */
-export interface JetSubi { qui: string; detail: RollBreakdown }
-
-/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
-export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }
-
-/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
-export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
+import type { BranchesPartielles, CandidatDuTest, JetSubi } from './test';
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +

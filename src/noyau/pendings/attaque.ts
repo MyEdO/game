@@ -2,6 +2,7 @@ import type { HitLocation, Weapon, Combatant } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Dir8 } from '../../geometry/dir8';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
@@ -159,3 +160,6 @@ export interface PendingDualStrike {
   offWeaponUid: string;
   jet: number;
 }
+
+/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
+export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }

@@ -815,3 +815,13 @@ export const ACTIVITE_NI_MODS: CastingNumberMod[] = [
     source: { book: 'vents-de-la-magie', page: 34 },
   },
 ];
+
+/** Les sorts de `heros` que la perte de `talent` emporte, `apres` elle : ceux que ce Talent lui ouvrait (`sortsDuTalent`), et
+ *  ceux que plus rien ne lui ouvre. CRB 021 l.35, l.81, l.350, l.470, l.746 */
+export function sortsPerdusAvec(heros: Combatant, apres: Combatant, talent: Pick<CasterTalent, 'talentId' | 'spec'>, cat: Catalogue): string[] {
+  const siens = sortsDuTalent(heros, talent, cat);
+  return (heros.spells ?? []).filter((id) => {
+    const sp = entreeDe('spells', id, cat);
+    return siens.includes(id) || (sp !== undefined && eligibleTalent(heros, sp, cat) !== undefined && !eligibleTalent(apres, sp, cat));
+  });
+}
