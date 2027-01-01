@@ -2,7 +2,8 @@
 import { cielPose, type CielDeMer } from '../engine/ciel';
 import { type WindDirection } from '../engine/navigationAuVent';
 import { meteosActives } from '../engine/seaVoyage';
-import { buildRiverPlan, type RiverVoyageState } from './riverVoyageFlow';
+import { buildRiverPlan } from './riverVoyageFlow';
+import type { RiverVoyageState } from './jourDuFleuve';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { type SeaVoyageState } from './voyageEnMer/etat';
 import type { TravelPlan } from './travelFlow';

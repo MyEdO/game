@@ -3,6 +3,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
+import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import {
   bordDuVehiculeSchema,
@@ -90,6 +91,42 @@ const cargaisonExposeeSchema = nommerNoeud(nommerChamps(z.strictObject({
   parMarin: { label: 'Chances par marin', hint: 'Ses chances au dé qui désigne la victime, contre une par marin exposé' },
 }), { nom: 'cargaison exposée' });
 
+/** MDG 56 l.99 ; MSRC 39 l.37 */
+const reparationAlourdieSchema = nommerNoeud(nommerChamps(z.strictObject({
+  surcoutPct: z.number().int().positive(),
+  crans: z.number().int().positive().optional(),
+}), {
+  surcoutPct: { label: 'Surcoût (%)', hint: 'Ce qu’une réparation de la coque coûte de plus, en or comme en pièces détachées' },
+  crans: { label: 'Crans de Difficulté', hint: 'De combien de degrés chaque Test de réparation durcit ; vide : aucun' },
+}), { nom: 'réparation alourdie' });
+
+/** MSRC 39 l.137 */
+const lieuFragileSchema = nommerNoeud(nommerChamps(z.strictObject({
+  localisation: ref('localisationDeCoque'),
+  facteur: z.number().int().min(2),
+}), {
+  localisation: { label: 'Emplacement', hint: 'Où la coque encaisse le coup' },
+  facteur: { label: 'Facteur des Dégâts', hint: 'Par combien s’y multiplient les Dégâts d’un coup' },
+}), { nom: 'emplacement fragile' });
+
+const partDeVitesseSchema = z.number().int().min(1).max(100);
+
+/** MSRC 39 l.35 */
+const allureExigeanteSchema = nommerNoeud(nommerChamps(z.strictObject({
+  difficulty: difficultySchema,
+  echecPct: partDeVitesseSchema,
+  impressionnantPct: partDeVitesseSchema,
+  avarie: nommerNoeud(nommerChamps(z.strictObject({ vitessePct: partDeVitesseSchema, prixPct: partDeVitesseSchema }), {
+    vitessePct: { label: 'Vitesse gardée (%)', hint: 'Ce que la coque abîmée garde de sa vitesse, jusqu’à sa réparation' },
+    prixPct: { label: 'Prix de la réparation (%)', hint: 'En part du prix de la pose' },
+  }), { nom: 'avarie' }),
+}), {
+  difficulty: { label: 'Difficulté', hint: 'Celle du Test de Navigation que l’allure demande chaque jour' },
+  echecPct: { label: 'Vitesse sur un Échec (%)', hint: 'Ce que le bateau garde de sa vitesse, le Test manqué' },
+  impressionnantPct: { label: 'Vitesse sur un Échec Impressionnant (%)', hint: 'Ce que le bateau garde de sa vitesse' },
+  avarie: { label: 'Coque abîmée', hint: 'Ce qu’un Échec Stupéfiant fait à la coque' },
+}), { nom: 'allure exigeante' });
+
 const doc = document(
   'naval-traits',
   famille,
@@ -112,8 +149,18 @@ const doc = document(
     navTestMod: z.number().optional(),
     /** MSRC 39 l.57 */
     testDeBarre: testFixeSchema.optional(),
-    /** SWC 03 l.1146 */
+    /** SWC 03 l.1146 ; MSRC 39 l.115 */
     capacityPct: z.number().optional(),
+    /** MDG 56 l.99 ; MSRC 39 l.37 */
+    reparation: reparationAlourdieSchema.optional(),
+    /** MDG 56 l.43 */
+    rouille: z.literal(true).optional(),
+    /** MSRC 39 l.137 */
+    fragile: lieuFragileSchema.optional(),
+    /** MSRC 39 l.35 */
+    allure: allureExigeanteSchema.optional(),
+    /** MDG 56 l.89 */
+    moral: z.number().int().optional(),
     /** MDG 56 l.170 */
     ouvreLeMot: motOuvrableSchema.optional(),
     /** MDG 68 l.20 ; MSRC 29 l.27 */
@@ -172,6 +219,11 @@ const doc = document(
       label: 'Contenance (%)',
       hint: 'Part de la Contenance du navire que l’Amélioration lui ajoute',
     },
+    reparation: { label: 'Réparation alourdie', hint: 'Ce que l’Amélioration ajoute au prix et aux Tests de qui répare la coque' },
+    rouille: { label: 'Rouille', hint: 'Les Points d’Armure de l’Amélioration se perdent tant que la coque est Salie' },
+    fragile: { label: 'Emplacement fragile', hint: 'Où un coup reçu par la coque cause davantage de Dégâts ; vide : nulle part' },
+    allure: { label: 'Allure exigeante', hint: 'Le Test que le barreur doit chaque jour à la vitesse du bateau ; vide : aucun' },
+    moral: { label: 'Moral', hint: 'Ce que sa pose ajoute au Moral de l’équipage' },
     ouvreLeMot: {
       label: 'Arêtes ouvertes à bord',
       hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',

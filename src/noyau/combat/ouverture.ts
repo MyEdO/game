@@ -86,7 +86,7 @@ import { accueilDuGroupe } from '../accueil';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from '../monde/coqueDeCampagne';
 import { vagueDuBord } from '../gensDuBordEnBataille';
 import { sansLesGensDuBord } from '../voyageEnMer/bord';
-import { careneDuNavire, rechargerLesAvariesDuNavire } from '../voyageEnMer/coque';
+import { careneDuNavire, rechargerLeNavire } from '../voyageEnMer/coque';
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { synchroniserLesEtatsNavals, tireLaCoque } from '../../engine/shipCritical';
@@ -453,8 +453,7 @@ function donnerSaCoqueAuGroupe({ get, cat }: Enrolement, roster: readonly Membre
   if ((travelPlan?.sea || travelPlan?.river || travelPlan?.air) && !estLeNavireDeCampagne(travelPlan.vehicle, vessel)) return;
   const coque = corps[rang];
   if (coque.camp !== 'groupe' || !estNavire(coque, cat) || !lierLaCoqueDeCampagne(coque, vessel)) return;
-  rechargerLesAvariesDuNavire(coque, vessel, cat);
-  coque.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
+  rechargerLeNavire(coque, vessel, cat);
   coque.cargoEnc = chargeDuNavireDeCampagne(get(), cat);
   coque.carene = careneDuNavire(vessel, get().gameTime, cat);
   const postes = postesDeLaCoque(roster[rang].ent.postes, entreeDe('vehicles', vessel.vehicleId, cat));

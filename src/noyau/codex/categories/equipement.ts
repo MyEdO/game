@@ -1,9 +1,9 @@
 import type { TriggeredEffect } from '../../../engine/flowCore';
-import type { WeaponDamageSpec } from '../../../engine/types';
+import { libelleDeDifficulte, type WeaponDamageSpec } from '../../../engine/types';
 /** Les catégories du Codex : l'équipement. */
 
 import type { TrappingData } from '../../../data/schemas/trappings.types';
-import { type Catalogue, type EntreeDuDataset, collectionDuCatalogue, entreeDe, entreeDuCoeurDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDuCoeurDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -324,6 +324,14 @@ export const CATEGORIES_EQUIPEMENT = {
         fact(tr('codex.fiche.cargaisonExposee'), t.cargaisonExposee && tr('codex.fiche.cargaisonExposee.parMarin', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.cargaisonExposee.localisation, undefined, cat), n: t.cargaisonExposee.parMarin })),
         fact(tr('codex.fiche.testDeBarre'), t.testDeBarre && testSkillLabel(t.testDeBarre, cat)),
         fact(tr('codex.fiche.belier'), t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
+        fact(tr('codex.amelioration.reparation'), t.reparation && [
+          tr('codex.amelioration.reparation.surcout', { pct: t.reparation.surcoutPct }),
+          ...(t.reparation.crans ? [tr('codex.amelioration.reparation.crans', { n: t.reparation.crans })] : []),
+        ].join(', ')),
+        fact(tr('codex.amelioration.fragile'), t.fragile && tr('codex.amelioration.fragile.valeur', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.fragile.localisation, undefined, cat), facteur: t.fragile.facteur })),
+        fact(tr('codex.amelioration.allure'), t.allure && tr('codex.amelioration.allure.valeur', { difficulte: libelleDeDifficulte(t.allure.difficulty, coeurDeLaPartie(cat)), echec: t.allure.echecPct, impressionnant: t.allure.impressionnantPct })),
+        fact(tr('codex.amelioration.allure.avarie'), t.allure && tr('codex.amelioration.allure.avarie.valeur', { vitesse: t.allure.avarie.vitessePct, prix: t.allure.avarie.prixPct })),
+        signedFact(tr('codex.amelioration.moral'), t.moral),
         fact(tr('codex.fiche.choc'), t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),
           ...(t.choc.removeQualities?.length ? [tr('codex.fiche.choc.sans', { qualites: t.choc.removeQualities.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),

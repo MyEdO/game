@@ -155,9 +155,9 @@ it('la vitesse, la difficulté et le barème de réparation suivent le catalogue
   expect([a, b, a].map((cat) => ({
     milles: seaMilesPerDay(5, true, 0, cat),
     survitesse: overspeedRow(5, 6, cat),
-    prix: prixDeLaReparation(2, false, cat),
-    cout: piecesDeLaReparation(2, false, cat),
-    blessures: blessuresPayeesParLesPieces(4, false, cat),
+    prix: prixDeLaReparation(2, 1, cat),
+    cout: piecesDeLaReparation(2, 1, cat),
+    blessures: blessuresPayeesParLesPieces(4, 1, cat),
   }))).toEqual([
     { milles: 100, survitesse: { difficulty: 'difficile', per: 'heure', damage: 1 }, prix: 2, cout: 4, blessures: 2 },
     { milles: 50, survitesse: { difficulty: 'tresDifficile', per: 'heure', damage: 4 }, prix: 6, cout: 8, blessures: 1 },

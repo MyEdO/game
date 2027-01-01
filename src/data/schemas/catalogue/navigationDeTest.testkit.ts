@@ -30,7 +30,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       lowMPenalty: [], voileSansProfil: 1, maison: 'Témoin du catalogue',
     },
     reparation: {
-      portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, lissageRepairSurcoutPct: 0, charpentierMalus: 0,
+      portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, charpentierMalus: 0,
       piecesEncParTranche: 1, piecesBlessuresParTranche: 1, source,
       temporaire: { woundsPerRepair: tirage, failDamage: tirage }, entretienCrewTestDR: 0, constructeurLocal: 1,
       joursDePose: tirage, maison: 'Témoin du catalogue',

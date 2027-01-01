@@ -73,7 +73,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     ],
   },
   reparation: {
-    portCostGoldPerWound: 1, lissageRepairSurcoutPct: 0, charpentierMalus: 0, piecesEncParTranche: 1,
+    portCostGoldPerWound: 1, charpentierMalus: 0, piecesEncParTranche: 1,
     piecesBlessuresParTranche: 1, entretienCrewTestDR: 0, constructeurLocal: 1, source, maison: 'Configuration de test',
     testHours: { dice: { n: 1, sides: 6 } },
     woundsPerTest: { dice: { n: 1, sides: 6 } },

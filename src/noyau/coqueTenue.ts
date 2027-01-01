@@ -22,7 +22,7 @@ import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, persistHullWound
 type EtatDeLaCoque = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qu'une coque garde d'une réparation à l'autre. */
-export type PorteurDeCoque = Pick<CampaignVessel, 'uid' | 'vehicleId' | 'wounds' | 'conditions' | 'criticals' | 'blessuresRafistolees'>;
+export type PorteurDeCoque = Pick<CampaignVessel, 'uid' | 'vehicleId' | 'wounds' | 'conditions' | 'criticals' | 'upgrades' | 'blessuresRafistolees'>;
 
 /** Le véhicule possédé `uid` est-il avec le groupe, à sa portée ? */
 export const vehiculeAPortee = (s: Pick<Jeu, 'party' | 'possessions'>, uid: string): boolean => partyLandPossessions(s).some((p) => p.uid === uid && p.nature === 'vehicule');

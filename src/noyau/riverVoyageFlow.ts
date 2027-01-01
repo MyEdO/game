@@ -32,10 +32,12 @@ import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { auCourant, sensDuCourant } from './courantDeRiviere';
 import { calfatee, etatsAReparer, mouvementForceALaRame, riverNavSkill, riverPropulsion } from './propulsionDeRiviere';
 import { etapeDeLaRameForcee, RAME_FORCEE } from './rameForcee';
+import { patchDay, type RiverDayContext, type RiverVoyageState } from './jourDuFleuve';
+import { ALLURE_DU_JOUR, jugerLAllure } from './allureExigeante';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { COQUE_PERCEE, damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
+import { COQUE_PERCEE, damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLeNavire } from './voyageEnMer/coque';
 import {
   reparationTemporaireFluviale,
   reparationTemporaireTient,
@@ -60,7 +62,7 @@ import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { navalMoveMod } from '../engine/navalTraits';
+import { allureExigeanteDe, difficulteDeReparation, hullNavalTraits, navalMoveMod, navalMoveMult } from '../engine/navalTraits';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -82,9 +84,8 @@ import {
   driftNavPenalty, horsDeControleDe,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
   heuresDeDeblaiement, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, navigationFluviale, ecluseDuFleuve, palierDeLEcluse, degatsALaPorte, type RiverPerilDef, type SensDuCourant,
+  chavirageDe, navigationFluviale, ecluseDuFleuve, palierDeLEcluse, degatsALaPorte, type RiverPerilDef,
 } from '../engine/riverNavigation';
-import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
@@ -155,76 +156,6 @@ import { accompagneALaBarre, TEST_DE_BARRE } from './testDeBarre';
  *  caractéristique nue (#1341). Le texte affiché se dérive de l'id par `specLabel`. */
 const SPEC = { constructionBateaux: 'construction-de-bateaux', charpentier: 'charpentier' } as const;
 
-/** État FLUVIAL d'un TravelPlan (route `river`) — persiste avec le plan. */
-export interface RiverVoyageState {
-  /** Ordre du départ : forcer la rame chaque jour (`etapeDeLaRameForcee`). CRB 032 l.69 */
-  rameForcee?: true;
-  /** Force du vent du jour et sa direction relative, tirées à l'aube (`etapesDuVent`) : absentes avant la première.
-   *  MSRC 28 l.5 */
-  windForce?: string;
-  windDir?: RiverWindDirId;
-  /** La journée de `windForce` est close : la prochaine aube la met à jour. */
-  ventDu?: true;
-  daysAfloat: number;
-  /** CONTEXTE TRANSITOIRE du jour EN COURS (posé par `buildRiverDayCascade`, lu et effacé par
-   *  `continueRiverDayAfterCascade`) : les entrées de vitesse de la journée que le calcul de km lit
-   *  à la clôture de la cascade du jour. Aucune règle propre : les variables du jour
-   *  (baseKm/pourcentageDuVent/drift) y sont mises de côté pour être relues après les jets
-   *  influençables. Jamais persisté au-delà d'une journée. */
-  day?: RiverDayContext;
-  /** Les heures de route que le bateau doit encore à un barrage ou à une écluse (`perdreDesHeures`) : la journée close en
-   *  solde les siennes, le reste passe aux suivantes. MSRC 31 l.11 ; MSRC 24 l.25 */
-  heuresDues?: number;
-  /** Les écluses de la route déjà franchies (`MapRoute.ecluses`). MSRC 24 l.5-7 */
-  eclusesFranchies?: number;
-  /** Les Blessures que le bateau a coûtées à la porte de l'écluse en cours, et celles qu'elle a. MSRC 24 l.25 */
-  porteAbimee?: number;
-  blessuresDeLaPorte?: number;
-  /** La journée close, figée pendant l'Exposition hydrique (`exposition`) puis pendant les Tests de Contraction
-   *  (`contagion`) : chaque cascade close du jour y verse ses lignes (`stepRecapLines`). */
-  pendingFinish?: { etape: 'exposition' | 'contagion'; jour: TravelRecapDay };
-}
-
-/** Instantané d'un jour fluvial clos (#4574) : le vent du jour (MSRC 28 l.5), sa part de vitesse ou la dérive qui a
- *  fait ses km, et le barreur ou le réparateur de gréement qui ont manqué. */
-export interface RiverRecapChrome {
-  vent: { force: string; direction: RiverWindDirId };
-  pourcentageDuVent: number;
-  derive: boolean;
-  sansBarreur?: true;
-  sansReparateur?: true;
-  /** Le bateau a passé la journée échoué. MSRC 29 l.55 */
-  echoue?: true;
-  /** L'arrêt du moteur : ses minutes, et les km qu'il a coûtés au jour. MSRC 39 l.248-258 */
-  panne?: { minutes: number; perdus: number };
-}
-
-/** Entrées de VITESSE d'une journée fluviale, figées au build de la cascade du jour (vent) et
- *  complétées par les appliers (dérive de perte de contrôle, louvoyage manqué → pourcentageDuVent annulé).
- *  Le km final : `kmDuJour`. */
-export interface RiverDayContext {
-  baseKm: number;
-  /** Les km d'une journée à sa vitesse normale, sans courant ni vent, et le sens où le courant l'emporte : ce que lit la dérive
-   *  (`kmDeDerive`). MSRC 28 l.22 */
-  kmEnEauMorte: number;
-  sens?: SensDuCourant;
-  /** Les km que la rame forcée ajoute à `baseKm`, hors dérive. CRB 032 l.69 */
-  kmForces?: number;
-  /** % de vitesse du vent (Tableau des vents) — annulé par un louvoyage manqué (`fleuveVirementDeBord`). */
-  pourcentageDuVent: number;
-  /** Dérive DÉJÀ certaine à l'ouverture (Calme/hors de contrôle/gréement brisé) — les appliers la
-   *  forcent aussi (perte de contrôle, chavirage, gréement en péril). */
-  forceDrift: boolean;
-  /** Personne ne peut tenter la Navigation du jour, ni l'Agilité qui la remplace à la voile. LDB 09 l.30 ; MSRC 27 l.11 */
-  sansBarreur?: true;
-  /** % de vitesse que perd le jour sous un barreur sans Voile, son Agilité manquée. MSRC 27 l.11 */
-  ralentissement?: number;
-  /** Le héros qui a tenu la Navigation du jour. MSRC 31 l.19 */
-  timonier?: string;
-  /** Gréement ou avirons brisés sans personne pour les réparer. MSRC 29 l.35-39 */
-  sansReparateur?: true;
-}
-
 const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
@@ -240,8 +171,7 @@ function riverHull(vessel: Jeu['vessel'], ficheDeRoute: VehicleData, voie: strin
   if (navire) {
     lierLaCoqueDeCampagne(coque, navire);
     coque.label = nomDuNavire(navire, cat);
-    rechargerLesAvariesDuNavire(coque, navire, cat);
-    coque.upgrades = navire.upgrades ? [...navire.upgrades] : undefined;
+    rechargerLeNavire(coque, navire, cat);
   }
   return coque;
 }
@@ -274,11 +204,12 @@ export function coqueDeDescente(
 }
 
 /** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
- *  MSRC 28 l.22, l.25, MSRC 32 l.21-27 ; LDB 51 l.178 ; MDG 56 l.97 ; MDG 70 l.58-66, l.97-102 ; MSRC 39 l.21. */
+ *  MSRC 28 l.22, l.25, MSRC 32 l.21-27 ; LDB 51 l.178 ; MDG 56 l.97 ; MDG 70 l.58-66, l.97-102 ; MSRC 39 l.21, l.27. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { propulsion, m, avarie } = riverPropulsion(coque, cat);
   const { mMod } = avarieDeLaPropulsion(propulsion, { conditions: coque.conditions }, cat);
-  const normale = route.speed?.[mode] ?? m + navalMoveMod(coque, cat);
+  const { num, den } = navalMoveMult(coque, cat);
+  const normale = ((route.speed?.[mode] ?? m + navalMoveMod(coque, cat)) * num) / den;
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 
@@ -460,6 +391,10 @@ function aReparerEnRoute(get: Get): string[] {
   return [...etatsAReparer(garanti(travelPlan?.vehicle, 'river-repair', 'bateau de la descente'), catalogue), ...(estHorsDeControle(get) ? [HORS_DE_CONTROLE] : [])];
 }
 
+/** La Difficulté d'une réparation temporaire de la coque `coque`. MSRC 30 l.11 ; MSRC 39 l.37 */
+const difficulteDuCalfat = (coque: Combatant, cat: Catalogue): Difficulty =>
+  difficulteDeReparation(regle('fleuve-reparation-temporaire-reparation-difficulte', cat), hullNavalTraits(coque, cat), cat);
+
 /** Le Test qui rend ses commandes au bateau, avant que sa journée s'ouvre ; aucun quand rien n'est à réparer, ni quand
  *  personne ne le tente. MSRC 28 l.25, MSRC 29 l.35-43, MSRC 30 l.11 */
 export function reparationDeCommande(get: Get): BuiltCascadeStep | undefined {
@@ -467,7 +402,7 @@ export function reparationDeCommande(get: Get): BuiltCascadeStep | undefined {
   if (!aReparerEnRoute(get).length) return undefined;
   return monoStep({
     id: 'river-repair', kind: 'fleuveReparationDeCommande', icon: 'voyage/reparer', label: t('step.riverRepair'),
-    difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), groupe: { membres: party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
+    difficulty: difficulteDuCalfat(garanti(get().travelPlan?.vehicle, 'river-repair', 'bateau de la descente'), catalogue), groupe: { membres: party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
     stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
   }, catalogue);
 }
@@ -553,6 +488,13 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     stake: stakeRef('voyage', 'fleuve-louvoyage', { values: { pourcentageDuVent: eff.pourcentage ?? 0 } }, catalogue),
   }));
 
+  // MSRC 39 l.35
+  const exigeante = forceDrift || !navigation ? undefined : allureExigeanteDe(coque, catalogue);
+  if (exigeante) pousseSi(steps, etapeDeBarre(get, {
+    id: ALLURE_DU_JOUR, kind: ALLURE_DU_JOUR, label: t('step.fleuveAllure', { amelioration: exigeante.trait.label }), icon: 'journal/mouvement', difficulty: exigeante.allure.difficulty,
+    stake: stakeRef('voyage', ALLURE_DU_JOUR, { entryId: exigeante.trait.id, values: { echec: exigeante.allure.echecPct, impressionnant: exigeante.allure.impressionnantPct } }, catalogue),
+  }));
+
   // MSRC 28 l.24-25
   if (eff.risqueDeChavirage) {
     const chavirage = etapeDeBarre(get, {
@@ -617,7 +559,7 @@ const kmDeDerive = (get: Get, { kmEnEauMorte, sens }: RiverDayContext): number =
  *  et à la barre ; un barreur sans Voile la ralentit. MSRC 27 l.5-11, MSRC 28 l.3-25 */
 function kmDuJour(get: Get, ctx: RiverDayContext | undefined): number {
   const part = partDuJour(get) * (1 + (ctx?.ralentissement ?? 0) / 100);
-  return ctx?.forceDrift ? kmDeDerive(get, ctx) * part : riverDayKm((ctx?.baseKm ?? 0) + (ctx?.kmForces ?? 0), ctx?.pourcentageDuVent ?? 0, part);
+  return ctx?.forceDrift ? kmDeDerive(get, ctx) * part : riverDayKm(((ctx?.baseKm ?? 0) * (ctx?.allurePct ?? 100)) / 100 + (ctx?.kmForces ?? 0), ctx?.pourcentageDuVent ?? 0, part);
 }
 
 /** Le bateau du trajet passe hors de contrôle. MSRC 28 l.25 */
@@ -735,14 +677,6 @@ function ouvrirLExpositionDuJour(get: Get, set: Set, route: MapRoute, sunk: bool
 
 const RIVER_EXPOSURE_KIND = 'fleuveExpositionTirage';
 
-/** Patche le contexte du jour (`river.day`) — SOURCE UNIQUE de ses mutations, depuis la construction du jour
- *  (personne à la barre ni pour réparer) et depuis un applier (perte de contrôle, louvoyage manqué, chavirage → dérive). */
-function patchDay(get: Get, set: Set, patch: Partial<RiverDayContext>): void {
-  const river = get().travelPlan?.river;
-  if (!river?.day) return;
-  set({ travelPlan: { ...get().travelPlan!, river: { ...river, day: { ...river.day, ...patch } } } });
-}
-
 // ── APPLIERS des étapes du JOUR fluvial (purpose `travelDay`) : conséquence RAW par `kind`, via les
 //    helpers PURS de `riverNavigation.ts` (zéro duplication de formule). Chaque applier lit `step.result`
 //    (jet influencé) et mute le héros / la coque (`travelPlan.vehicle`) / l'état fluvial / le contexte
@@ -816,7 +750,7 @@ function calfatage(get: Get, coque: Combatant, id: string): BuiltCascadeStep | u
   const minutes = holeSinkMinutes(effectiveChar(coque, 'endurance', catalogue));
   return monoStep({
     id, kind: 'fleuveReparationDeBreche', icon: 'voyage/reparer',
-    label: t('step.fleuveReparationDeBreche'), difficulty: regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue),
+    label: t('step.fleuveReparationDeBreche'), difficulty: difficulteDuCalfat(coque, catalogue),
     groupe: { membres: party }, test: VOIES_DU_CALFAT, contexte: 'reparation',
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
@@ -1075,7 +1009,7 @@ function reparationTemporaireDuBateau(get: Get, apres: string): BuiltCascadeStep
 
 /** Les Tests de Navigation du barreur. MSRC 30 l.13 */
 const NAVIGATION_DU_BARREUR: ReadonlySet<string> = new Set([
-  'fleuveNavigation', 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement', 'fleuveGreement', 'fleuvePerilNavigation',
+  'fleuveNavigation', ALLURE_DU_JOUR, 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement', 'fleuveGreement', 'fleuvePerilNavigation',
 ] satisfies (typeof GENRES_D_ETAPE)[number][]);
 
 /** Chaque applier du module, suivi du Test d'Endurance du bateau tenu par une réparation temporaire quand il joue un
@@ -1201,7 +1135,7 @@ export function subirLePeril(get: Get, set: Set, perilId: string): EntreeDuJourn
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  FORCE_DU_VENT, DIRECTION_DU_VENT, VENT_DU_FLEUVE, RAME_FORCEE, RIVER_EXPOSURE_KIND, 'fleuveReparationDeCommande', 'fleuveNavigation', 'fleuveBarreurSansVoile', 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement',
+  FORCE_DU_VENT, DIRECTION_DU_VENT, VENT_DU_FLEUVE, RAME_FORCEE, ALLURE_DU_JOUR, RIVER_EXPOSURE_KIND, 'fleuveReparationDeCommande', 'fleuveNavigation', 'fleuveBarreurSansVoile', 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement',
   'fleuveGreement', 'fleuveTestDePeril', 'fleuveChoixDObstacle', OBJETS_DU_BARRAGE, ENCOMBREMENT_DU_BARRAGE, 'fleuvePerilNavigation', 'fleuveReparationDeBreche',
   'fleuveDetectionDePeril', 'fleuveEcluse', 'fleuveManoeuvreDEcluse', CHOC_A_L_ECLUSE, PORTE_DE_L_ECLUSE, TRAVAUX_DE_LA_PORTE, HEURES_DES_TRAVAUX, BLESSURES_DE_LA_PORTE, AMENDE_DE_L_ECLUSE, 'fleuveEchouageForce', 'fleuve-reparation-temporaire', ENDURANCE_DU_BARRAGE, BLESSURES_DU_BARRAGE,
   CHANCE_DE_PERIL, CHANCE_DE_BRECHE, CHANCE_D_ECHOUAGE, BLESSURES_DU_CALFATAGE,
@@ -1263,6 +1197,7 @@ const APPLIERS = {
   fleuveBarreurSansVoile: entrepris((get, set, step) => {
     if (step.result) patchDay(get, set, { ralentissement: ralentissementSansVoile(step.result, get().catalogue) });
   }),
+  [ALLURE_DU_JOUR]: entrepris(accompagneALaBarre(jugerLAllure)),
   /** MSRC 28 l.23 */
   fleuveVirementDeBord: entrepris(accompagneALaBarre((get, set, step) => {
     if (step.result && !step.result.success) patchDay(get, set, { pourcentageDuVent: 0 });

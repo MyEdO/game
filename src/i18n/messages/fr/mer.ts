@@ -74,6 +74,8 @@ export const mer = {
   'sv.resterSurPlace': 'Rester sur place',
   'sv.reprendreLaRoute': 'Reprendre la route sans réparer',
   'sv.embarcationDuModele': '{amelioration} : {modele}',
+  'sv.ameliorationAbimee': '{amelioration} (abîmée)',
+  'sv.ameliorationAReparer': '{amelioration} : réparation',
   'sv.entretienSansMetier': 'À la place du Test de Métier',
   'sv.juryRepairsSource': 'Réparations de fortune',
   'sv.sansPilote': '{compagnie} : nul à bord ne sait mener le navire',

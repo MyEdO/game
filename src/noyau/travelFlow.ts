@@ -172,7 +172,8 @@ import { embarquer } from './voyageEnMer/bord';
 import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
-import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
+import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
+import type { RiverVoyageState } from './jourDuFleuve';
 import { auCourant } from './courantDeRiviere';
 import { estUnAeronef } from '../engine/airNavigation';
 import { buildAirPlan, devisDeVol, refusDePrendreLAir, runAirDays, volDeNuit } from './airVoyageFlow';
@@ -228,7 +229,7 @@ export interface TravelRecapDay {
   /** MER (route COMMANDÉE) : l'instantané du jour clos. */
   sea?: import('./voyageEnMer/etat').SeaRecapChrome;
   /** FLEUVE : l'instantané du jour clos. */
-  river?: import('./riverVoyageFlow').RiverRecapChrome;
+  river?: import('./jourDuFleuve').RiverRecapChrome;
   /** VOL : l'instantané du jour clos. */
   air?: import('./airVoyageFlow').AirRecapChrome;
   /** MÉTÉO d'Étape (EDOC 052 l.5) = CONTEXTE DU JOUR (arbitrage user 2026-07-11 : « elle doit juste

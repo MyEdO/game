@@ -939,7 +939,7 @@ export function spawnEnemy(
   // les dégâts navals (`applyOps` op `wounds` déduit `armour.corps`).
   if (estNavire(c, cat)) {
     const navalTraits = hullNavalTraits(c, cat);
-    const ap = hullArmourBonus(navalTraits, cat);
+    const ap = hullArmourBonus(navalTraits, false, cat);
     if (ap) c.armour.corps = (c.armour.corps ?? 0) + ap;
   }
 

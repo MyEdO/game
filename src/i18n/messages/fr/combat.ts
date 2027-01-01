@@ -22,6 +22,7 @@ export const combat = {
   'touche.localisee': '{tete} ({lieu})',
   'touche.degatsSeuls': '{tete} : {degats} {degats:dégât|dégâts}',
   'touche.chiffree': '{tete} : {degats} {degats:dégât|dégâts} − {absorbes} ({mitigation}) = {blessures} {blessures:Blessure|Blessures}',
+  'touche.degatsFragiles': '{degats}, × {facteur} ({amelioration}), soit {total}',
   'touche.degatsDoubles': '{degats}, doublés (Atout Siège), soit {total}',
   'touche.critique': '{phrase} — CRITIQUE !',
   'touche.mitigationStructure': 'Endurance {be} × {mult}, soit {total}, Taille {taille} contre {tailleAttaquant}, et armure',

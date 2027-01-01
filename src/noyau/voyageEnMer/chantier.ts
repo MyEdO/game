@@ -12,7 +12,7 @@ import type { TestDesigne } from '../../engine/skills';
 import type { Formula } from '../../engine/ops/formules';
 import { foulingEffects, prixDuCarenage, reparationMaritime } from '../../engine/seaNavigation';
 import { modificateursAuCarenage } from '../../engine/seaVoyage';
-import { ameliorationsPosees, navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
+import { ameliorationsPosees, facteurDeReparation, navalTraitsDe, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
 import { toMoney, toBrass } from '../../engine/money';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
 import { aRemplacer, traitsPrives } from '../../engine/critiquesAuRegistre';
@@ -34,8 +34,10 @@ import { blessuresDeCoqueARestaurer } from './croisiere';
 import { reparationTemporaireTient } from './reparationTemporaire';
 import { reparateurDuGroupe, reparateurs, refusDuReparateur, plafondDeLaReparationDuGroupe } from './reparationDuGroupe';
 import { reparerPourDeBon, ouvrirUneReparation } from './reparationPermanente';
-import { fixerLesCritiquesDuNavire } from './coque';
+import { accorderLeBlindage, fixerLesCritiquesDuNavire } from './coque';
 import { ouvrirLesTravaux } from './perils';
+import { varierLaJaugeDuNavire } from '../shipCrew';
+import { jaugeDuMoral } from '../../engine/crewMorale';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from '../effets/testEtendu';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
@@ -46,7 +48,7 @@ import type { PartDeTable } from '../tablesPosees';
  *  SOURCE UNIQUE de `reparerAuPort`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {
-  max: number; current: number; missing: number; lissage: boolean;
+  max: number; current: number; missing: number; facteur: number;
   /** Les Critiques que le constructeur répare : tous, sauf ce qui se remplace. MDG 70 l.41, l.110-112 */
   critiques: string[];
   reparationGold: number; refusReparation: RaisonDuRefus | null;
@@ -59,21 +61,21 @@ export function devisDeChantier(
   vessel: CampaignVessel, refusDuQuai: RaisonDuRefus | null, party: readonly Combatant[], porteurs: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): DevisDeChantier {
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
+  const facteur = facteurDeReparation(vesselNavalTraits(vessel, cat), cat);
   const critiques = (vessel.criticals ?? []).filter((cle) => !aRemplacer(cle, cat));
   const { ship } = garanti(entreeDe('vehicles', vessel.vehicleId, cat), vessel.vehicleId, 'navire au chantier');
-  const reparationGold = Math.ceil(prixDeLaReparation(missing, lissage, cat) + (ship ? prixDesCritiquesAuChantier(critiques.length, ship.longueurM, cat) : 0));
+  const reparationGold = Math.ceil(prixDeLaReparation(missing, facteur, cat) + (ship ? prixDesCritiquesAuChantier(critiques.length, ship.longueurM, cat) : 0));
   const foulLevel = vessel.fouling?.niveau ?? 0;
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = prixDuCarenage(vessel.vehicleId, foulLevel, cat);
   return {
-    max, current, missing, lissage, critiques, reparationGold, foulLevel, carenagePct, carenageGold,
+    max, current, missing, facteur, critiques, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !critiques.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
       : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
     // MDG 69 l.5 ; MDG 80 l.43
     refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
       : !reparateurDuGroupe(party, cat) ? { motif: 'sansReparateurEnMer' }
-      : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) }
+      : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, facteur, cat) }
       : null),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? { motif: 'hullClean' }
       : refusDesPorteurs(porteurs, toMoney({ gold: carenageGold }))),
@@ -98,7 +100,7 @@ export function reparerParLeGroupe(get: Get, set: Set): void {
   const stake = devis.missing > 0
     ? stakeRef('voyage', 'mer-reparation-du-groupe', { values: { plafond } }, get().catalogue)
     : stakeRef('voyage', 'mer-reparation-du-groupe-permanente', undefined, get().catalogue);
-  ouvrirUneReparation(get, set, t('sv.reparationDuGroupe'), 'mer-reparation-du-groupe', reparateur, stake);
+  ouvrirUneReparation(get, set, t('sv.reparationDuGroupe'), 'mer-reparation-du-groupe', vessel, reparateur, stake);
 }
 
 /** CARÉNAGE en cale sèche (Salissures, MDG 62 l.40-49) : « pour récurer un bateau de Taille Moyenne ou
@@ -112,6 +114,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const cost = toMoney({ gold: devis.carenageGold });
   const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 79 l.72
+  accorderLeBlindage(get, set);
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
   const source = { libelle: t('fleuve.caleSeche') };
   return [
@@ -134,6 +137,9 @@ function refusDeLaCombinaison(coque: CoqueAuChantier, traitId: string, cat: Cata
   return privee === undefined ? null : { motif: 'upgradeSupports', amelioration: { id: traitId }, autre: { id: privee } };
 }
 
+/** L'Amélioration `traitId` est-elle abîmée parmi `upgrades` ? MSRC 39 l.35 */
+const estAbimee = (upgrades: CampaignVessel['upgrades'], traitId: string): boolean => !!upgrades?.some(({ id, endommagee }) => id === traitId && endommagee);
+
 /** Devis de POSE d'une Amélioration sur la coque `vessel` (MDG 56 l.3-170 ; MSRC 39 l.21-25, l.53-131) : coût et poids
  *  (`installCost`), durée en jours (`duree`, tirée à la porte), et refus (`null` : la pose passe) contre les bourses
  *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.navalPort`, `naval-ports.json`). SOURCE UNIQUE de
@@ -143,12 +149,14 @@ export type DevisDAmelioration = { traitId: string; label: PlayerText; enc: numb
 export function devisDAmelioration(vessel: CoqueAuChantier | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus(), modele?: string): DevisDAmelioration {
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, cat) : undefined;
   const entry = entreeDe('navalTraits', traitId, cat);
-  const label = libelleOuAbsence(entry, 'amelioration', traitId);
+  const abimee = estAbimee(vessel?.upgrades, traitId), nom = libelleOuAbsence(entry, 'amelioration', traitId);
+  const label = abimee ? t('sv.ameliorationAReparer', { amelioration: nom }) : nom;
   if (!vessel || !v || !entry) return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeNotFound' } };
   if (entry.kind !== 'amelioration') return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeIsTrait', amelioration: { id: traitId } } };
   if (!entry.install) return { traitId, label, gold: null, enc: null, duree: null, refus: { motif: 'upgradeNoPrice', amelioration: { id: traitId } } };
   const coque = { id: v.id, voies: v.voies, ship: v.ship };
-  const { gold, enc } = installCost(entry.install, coque, units, cat);
+  const { gold: pose, enc } = installCost(entry.install, coque, units, cat);
+  const gold = pose != null && abimee && entry.allure ? (pose * entry.allure.avarie.prixPct) / 100 : pose; // MSRC 39 l.35
   const duree: Formula = vessel.constructeurDEscale?.duration
     ?? (entry.install.jours && installAmount(entry.install.jours, coque, 1, entry.install.voie?.id, cat))
     ?? reparationMaritime(cat).joursDePose;
@@ -177,11 +185,11 @@ function embarcationsDuBord(vessel: CoqueAuChantier, cat: Catalogue) {
   });
 }
 
-/** Améliorations proposées au chantier : celles dont la pose est chiffrée pour cette coque et qu'elle ne porte pas encore, ou dont un Critique le prive
+/** Améliorations proposées au chantier : celles dont la pose est chiffrée pour cette coque et qu'elle ne porte pas encore, qu'elle porte abîmées, ou dont un Critique le prive
  *  (`traitsPrives`), chacune avec son devis (une unité), l'Embarcation de bord un devis par modèle (`embarcationsDuBord`). MDG 70 l.61, l.73, l.110, l.112 */
 export function ameliorationsAuChantier(vessel: CoqueAuChantier, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
   const prives = traitsPrives(vessel.criticals, cat);
-  const owned = new Set(ameliorationsPosees(entreeDe('vehicles', vessel.vehicleId, cat), vessel.upgrades, cat).map((u) => u.id).filter((id) => !prives.has(id)));
+  const owned = new Set(ameliorationsPosees(entreeDe('vehicles', vessel.vehicleId, cat), vessel.upgrades, cat).filter((u) => !u.endommagee && !prives.has(u.id)).map((u) => u.id));
   return collectionDuCatalogue('navalTraits', cat)
     .filter((tr) => tr.kind === 'amelioration' && tr.install && !owned.has(tr.id))
     .flatMap((tr) => (tr.install?.installation === 'modele' ? embarcationsDuBord(vessel, cat).map(({ id }) => id) : [undefined])
@@ -206,7 +214,7 @@ export const ameliorationsALAtelier = (s: Jeu, p: VehiculePossede, cat: Catalogu
  *  autre modèle. PUR. EW 20 l.23-38 ; MDG 56 l.73-79 */
 const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue, modele?: string): NonNullable<CampaignVessel['upgrades']> => {
   const otees = entreeDe('navalTraits', traitId, cat)?.remplace ?? [];
-  return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id) && !(modele && id === traitId)),
+  return [...(upgrades ?? []).filter(({ id, endommagee }) => !otees.some((x) => x === id) && !((modele || endommagee) && id === traitId)),
     { id: traitId, ...(units > 1 ? { value: units } : {}), ...(modele ? { modele: { id: modele } } : {}) }];
 };
 
@@ -276,7 +284,7 @@ export const issuesDeTestEtendu = {
 
 /** POSE d'une Amélioration, au navire de campagne ou au véhicule possédé `vehicule` (`equiperAuLieu`) : le refus de `devisDAmelioration` tombe avant tout débit ; la réf rejoint
  *  `vessel.upgrades` (recopiée sur la coque à chaque départ), un Critique qui en privait le navire la lui rend, et les jours de la pose passent. `units` = cabines
- *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 56 l.37 ; MDG 56 l.97 ; MDG 79 l.173 */
+ *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 56 l.37, l.89 ; MDG 56 l.97 ; MDG 79 l.173 */
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1, modele?: string, vehicule?: string, parLeGroupe = false): void {
   if (vehicule !== undefined) return equiperAuLieu(get, set, vehicule, traitId, parLeGroupe);
   const s = get();
@@ -292,12 +300,14 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const cles = navire.criticals ?? [];
   const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
   const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
-  if (restent.length === cles.length || !possede || embarque) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue, embarque) } });
+  if (restent.length === cles.length || !possede || embarque || estAbimee(navire.upgrades, traitId)) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue, embarque) } });
   const leves = restent.length === cles.length ? [] : fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, navire.uid, 'navire amélioré'), restent);
   const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
   get().ecrireAuJournal([
     ...leves,
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
+    // MDG 56 l.89
+    ...(possede ? [] : varierLaJaugeDuNavire(get, set, coque, jaugeDuMoral(s.catalogue), entreeDe('navalTraits', traitId, s.catalogue)?.moral ?? 0, { libelle: label })),
     ...faitsDuMouvement(get(), debits, -1, { libelle: label }),
   ]);
   ouvrirLesTravaux(get, set, devis.duree, label);

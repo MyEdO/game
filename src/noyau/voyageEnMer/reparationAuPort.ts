@@ -53,7 +53,7 @@ export function reparerAuPort(get: Get, set: Set): void {
     get().ecrireAuJournal([...applique, ...(payee ? [passerLesTravaux(get, minutes || 60)] : [])]);
     return;
   }
-  ouvrirUneReparation(get, set, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat));
+  ouvrirUneReparation(get, set, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, vessel, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat));
 }
 
 const REPARATIONS_AU_PORT = (): PlayerText => t('codex.fiche.reparationsAuPort');
@@ -82,7 +82,7 @@ export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly
   const tests = faites.filter((s) => s.kind === REPARATION_AU_PORT && s.result);
   const restaurees = faites.reduce((n, s) => n + (s.kind === BLESSURES_REPAREES_AU_PORT ? s.de?.result?.total ?? 0 : 0), 0);
   if (restaurees < blessuresDeCoqueARestaurer(vessel, cat).missing) {
-    return { insert: [garanti(etapeDeReparation(get, `${tests[0].id}-${tests.length}`, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat)), REPARATION_AU_PORT, 'Test du constructeur du port')] };
+    return { insert: [garanti(etapeDeReparation(get, `${tests[0].id}-${tests.length}`, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, vessel, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat)), REPARATION_AU_PORT, 'Test du constructeur du port')] };
   }
   const { constructeurDEscale } = vessel;
   if (constructeurDEscale) {

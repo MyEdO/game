@@ -134,7 +134,7 @@ import { poserLaDeriveSousLeVent } from './detroit';
 import { meteoTiree, feuilleDuFacteur, baseDuFacteur, tablesDuVoyageEnMer } from './meteo';
 import type { TIRAGES_SOUS_HUMEUR } from './journee';
 import { finalizeFastVoyage, moralDuTestDEquipage } from './traversee';
-import { touchParty, damageVesselHull, persistHullWounds, healVesselHull } from './coque';
+import { accorderLeBlindage, touchParty, damageVesselHull, persistHullWounds, healVesselHull } from './coque';
 import { plafondDeLaReparationDuGroupe, desDeReparation, reparerLaCoqueParLeGroupe } from './reparationDuGroupe';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { leverLaReparationTemporaire, appliquerLaReparationTemporaire, poserLaReparationTemporaire } from './reparationTemporaire';
@@ -369,6 +369,7 @@ export const TABLES = {
       const r = weeklyFoulingLevel(before, step.result.success, get().catalogue);
       const lastTestDay = garanti(step.meta?.foulingDay, step.id, 'jour du Test de Salissures');
       set({ vessel: { ...vessel, fouling: { niveau: r.level, lastTestDay } } });
+      accorderLeBlindage(get, set);
       if (step.result.success) return { applique: [] };
       const coque = garanti(navireVise(get())?.coque, step.id, 'coque du navire aux Salissures');
       const j = [r.gained ? entreeDeFait(coque, faitDeJauge(coque, 'salissures', r.level - before, r.level)) : entreeSansObjet(coque, { motif: 'salissuresAuPire', niveau: r.level })];
