@@ -7,12 +7,11 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { TestDeScene } from '../pendings/test';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { entiteInterlocutrice } from '../dialogue';
-import { accueilDuGroupe, haisDeLInterlocuteur } from '../accueil';
+import { ficheDeLInterlocuteur, haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, LigneDeDR, LigneDeModificateur, ModLine } from '../../engine/types';
 import { estLigneDeDR } from '../../engine/types';
-import type { DiceSpec } from '../../engine/dice';
+import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
 import { culteDe } from '../../engine/magic';
-import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testSocialInterdit } from '../../engine/skills';
 import { drDuCapricieux, reactionAuStatutDe } from '../../engine/social';
 import type { IssueDeReaction } from '../../engine/social';
@@ -35,7 +34,7 @@ import { caseDuRegard, eclairagePourLePorteur } from '../visionState';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { Pt } from '../monde/path';
 import type { FlowTest, ConditionCtx } from '../../engine/flowCore';
-import { tirerEnSecret } from '../testSansFenetre';
+import { deSansFenetre, tirerEnSecret } from '../testSansFenetre';
 import { candidatsDuTest, etapeDuJeuDeGroupe, idDansLaSequence, openSequence } from '../rollSeam';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -75,12 +74,6 @@ export function humeurCapricieuse(de: number | undefined, cat: Catalogue): Ligne
   if (!dr) return [];
   const { label } = garanti(entreeDe('stakes', 'capricieux', cat), 'capricieux', 'enjeu de l’humeur capricieuse');
   return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat)) }];
-}
-
-/** Le PNJ à qui la scène parle (`entiteInterlocutrice`), sur sa fiche. */
-export function ficheDeLInterlocuteur(s: EtatDeJeu): Combatant | undefined {
-  const parle = entiteInterlocutrice(s);
-  return parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
 }
 
 /** La préparation du Test `spec` pour qui peut le jeter ; d'un Test combiné, celle de ses deux lectures (`jeuDuCombine`), la seconde
@@ -165,15 +158,27 @@ function preparerUneLecture(
   return { acteur: jeu.acteur, candidats: jeu.candidats.map(habiller), ...voie, propose: habiller(jeu.propose) };
 }
 
-/** L'étape d'un dé social (`ouvrirLeTestDuFlow`). */
+/** L'étape d'un dé social (`ouvrirLeDeSocial`). */
 export const DE_DU_TEST_SOCIAL = 'deDuTestSocial';
 
-/** Les dés de table qu'un Test social fait tomber avant lui, par leur total : la Réaction au Statut et le Capricieux de
- *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
-export type DesDuTestSocial = { reaction?: number; capricieux?: number };
+/** Un dé de table d'un Test social : la Réaction au Statut, l'humeur de qui lui fait face, et celle que tire chaque testeur
+ *  d'un Test que chacun fait (`humeurPour`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+export type CleDeDeSocial = 'reaction' | 'capricieux' | `capricieux:${string}`;
+
+/** La clé du dé d'humeur que tire le testeur `id`. MSRC 52 l.19-29 */
+export const humeurPour = (id: string): CleDeDeSocial => `capricieux:${id}`;
+
+/** Les dés de table qu'un Test social fait tomber avant lui, par leur total. */
+export type DesDuTestSocial = { [Cle in CleDeDeSocial]?: number };
+
+/** Ceux par qui la porte d'un Test de scène le reprend : qui peut jeter le Test simple, les `heros` de celui que chacun fait,
+ *  ou ceux du Test opposé et leur `rival` aux faces de sa naissance. */
+export type TesteursALaPorte =
+  | { actorId?: string; parmi?: string[]; heros?: undefined; rival?: undefined }
+  | { heros: string[]; rival?: { id: string; faces: FacesDeNaissance } };
 
 /** Le Test social qu'attend son dé `cle` (`CascadeStepMeta.testSocial`). */
-export type TestSocialEnAttente = { test: FlowTest; actorId?: string; parmi?: string[]; des: DesDuTestSocial; cle: keyof DesDuTestSocial };
+export type TestSocialEnAttente = { test: FlowTest; qui: TesteursALaPorte; des: DesDuTestSocial; cle: CleDeDeSocial };
 
 /** Le dé que le Test `sujet` tire de l'humeur de ceux qui lui font face, s'il est de Sociabilité et que l'un d'eux en a une
  *  (`humeurCapricieuse`). MSRC 52 l.19-29 */
@@ -181,11 +186,17 @@ export const deDeLHumeur = (sujet: SujetDuJet, enFace: readonly (Combatant | und
   (isSocialTest(sujet, cat) && enFace.some((c) => traitCapability(c?.traits, 'humeurCapricieuse', cat)) ? deDuCapricieux(cat) : undefined);
 
 /** Les dés sociaux que le Test `spec` demande face à son autre partie (`FlowTest.autrePartie`), à défaut l'interlocuteur du
- *  dialogue. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
-export function desDuTestSocial(s: EtatDeJeu, spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } {
-  const capricieux = deDeLHumeur(spec, [spec.autrePartie === undefined ? ficheDeLInterlocuteur(s) : porteurParId(s, spec.autrePartie)], cat);
-  return { ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}), ...(capricieux ? { capricieux } : {}) };
+ *  dialogue, et face au `rival` qui s'y oppose : une Réaction au Statut, et une humeur, ou une par testeur quand chacun fait
+ *  le sien (`testeurs`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+export function desDuTestSocial(s: EtatDeJeu, spec: FlowTest, cat: Catalogue, { rival, testeurs }: { rival?: Combatant; testeurs?: readonly Combatant[] } = {}): { [Cle in CleDeDeSocial]?: DiceSpec } {
+  const humeur = deDeLHumeur(spec, [spec.autrePartie === undefined ? ficheDeLInterlocuteur(s) : porteurParId(s, spec.autrePartie), rival], cat);
+  const cles: readonly CleDeDeSocial[] = humeur ? testeurs?.map((h) => humeurPour(h.id)) ?? ['capricieux'] : [];
+  return { ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}), ...Object.fromEntries(cles.map((cle) => [cle, humeur])) };
 }
+
+/** La Réaction au Statut tombée parmi `des` (`reactionAuStatutDe`). LDB 08 l.38-46 */
+export const reactionTombee = ({ reaction }: DesDuTestSocial, cat: Catalogue): IssueDeReaction | undefined =>
+  (reaction === undefined ? undefined : reactionAuStatutDe(reaction, cat));
 
 /** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi` ; le Test d'une
  *  Activité d'interlude se jette seul, sauf prise en commun, aux modificateurs de sa composition (`voiesDuTest`) et de l'atelier où elle
@@ -209,13 +220,19 @@ export function preparerLeTestDuPorteur(
   });
 }
 
-/** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`) : sa
- *  ligne « jet caché » au journal, et s'il est réussi ; `undefined` si personne ne le tente. LDB 23 l.116 ; CRB 048 l.90 */
+/** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`), ses dés
+ *  sociaux tirés comme lui à l'insu des joueurs (`deSansFenetre`) : sa ligne « jet caché » au journal, et s'il est réussi ;
+ *  `undefined` si personne ne le tente. LDB 23 l.116 ; CRB 048 l.90 ; MSRC 52 l.19-29 */
 export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qui: { actorId?: string; parmi?: readonly string[]; porteur?: PorteurDuFlow }): Verdict | undefined {
   const s = get();
   const impose = qui.actorId === undefined ? undefined : porteurParId(s, qui.actorId);
-  const preparation = preparerLeTestDeScene(s, spec, cc, qui.parmi, s.catalogue, { impose, reaction: undefined, groupe: effectifDuFlow(s, qui.porteur?.heroId), dresses: [] });
-  if (!preparation) return undefined;
+  const preparer = (des: DesDuTestSocial) => preparerLeTestDeScene(s, spec, cc, qui.parmi, s.catalogue, {
+    impose, reaction: reactionTombee(des, s.catalogue), capricieux: des.capricieux, groupe: effectifDuFlow(s, qui.porteur?.heroId), dresses: [],
+  });
+  const sansDe = preparer({});
+  if (!sansDe) return undefined;
+  const dus = Object.entries(desDuTestSocial(s, spec, s.catalogue)) as [CleDeDeSocial, DiceSpec][];
+  const preparation = dus.length ? garanti(preparer(Object.fromEntries(dus.map(([cle, de]) => [cle, deSansFenetre(de)]))), sansDe.propose.id, 'Test secret sous ses dés sociaux') : sansDe;
   const { propose } = preparation;
   const teste = garanti(propose.teste, propose.id, 'ce que teste le Test secret');
   s.ecrireAuJournal(entreeDuJetCache(nomDe(garanti(porteurParId(s, propose.id), propose.id, 'jeteur du Test secret')), teste));
@@ -249,22 +266,21 @@ export function openSkillTest(
   },
 ): boolean {
   const cat = get().catalogue;
-  const reactionTiree = reactionAuStatutActive(spec, cat) ? garanti(opts?.des?.reaction, 'reaction', 'dé social du Test') : undefined;
-  const capricieux = opts?.des?.capricieux;
-  const reaction = reactionTiree === undefined ? undefined : reactionAuStatutDe(reactionTiree, cat);
+  const des = opts?.des ?? {};
+  const reaction = reactionAuStatutActive(spec, cat) ? garanti(reactionTombee(des, cat), 'reaction', 'dé social du Test') : undefined;
   const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
-  const jeu = preparerLeTestDuPorteur(get(), spec, cc, opts, cat, { impose, reaction, capricieux });
+  const jeu = preparerLeTestDuPorteur(get(), spec, cc, opts, cat, { impose, reaction, capricieux: des.capricieux });
   if (!jeu) return false;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 93 l.60-62.
-  const parle = get().dialogue?.speakerId;
-  const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
+  const parle = entiteInterlocutrice(get());
+  const contrepartie = parle?.amateur;
   const { porteur, subi, combatAdvantage, escalade, premiereSeule, secondeSeule } = opts ?? {};
   // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 050 l.9
   const label = dataLabel(garanti(spec.label || testSkillLabel(spec, cat), jeu.propose.id, 'libellé du Test de scène'));
   const etape = etapeDuJeuDeGroupe({
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: enjeuDuTestDeScene(spec, porteur, cat),
-    contexte: contrepartie ?? spec.contexte, menace: spec.menace, ...contexteDuSujet({ vsGroups: spec.vsGroups, adversaire: ficheDeLInterlocuteur(get()) }, cat), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? entiteInterlocutrice(get())?.id,
+    contexte: contrepartie ?? spec.contexte, menace: spec.menace, ...contexteDuSujet({ vsGroups: spec.vsGroups, adversaire: ficheDeLInterlocuteur(get()) }, cat), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? parle?.id,
     ...(spec.drRequis ? { requireSL: spec.drRequis } : {}),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     ...(opts?.cancellable ? { annulable: {} } : {}),
