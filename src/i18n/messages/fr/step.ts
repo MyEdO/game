@@ -312,6 +312,7 @@ export const step = {
   'step.riverEchouage': 'Renflouage',
   // Voyage maritime
   'step.seaProgression': 'Progression du jour',
+  'step.seaAncre': 'Voiles affalées',
   'step.seaHumeur': 'Avant le calcul de l’Humeur de Manann',
   'step.seaTribut': 'Un prisonnier à sacrifier à Stromfels',
   'step.seaPiratesMarin': 'Le marin livré à Stromfels',

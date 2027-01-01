@@ -474,7 +474,7 @@ export { admisParLOrigine, originesDuGroupe } from './origines';
 export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteursEnScene';
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
-export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
+export { estRescape, swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
 export { fenetreDeLEffort } from './combat/effort';
 export { fenetreDesRangees } from './testsDeScene';

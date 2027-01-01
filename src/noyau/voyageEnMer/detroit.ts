@@ -50,20 +50,25 @@ export const drDuDetroit = (get: Get): LigneDeDR[] => {
 /** Sens de la dérive sous le vent le long du trajet, par vent relatif (MDG 63 l.98-106, l.130). */
 const DRIFT_ALONG_ROUTE: Record<WindAspect, -1 | 0 | 1> = { arriere: 1, lateral: 0, face: -1 };
 
-/** Pose aussi la cause `affale` du jour, qui l'emporte sur `avaries` quand les deux tombent le même jour : la dérive fait
- *  les milles du jour. MDG 63 l.98-106, l.130 */
-export function poserLaDeriveSousLeVent(get: Get, set: Set): void {
+/** La dérive du jour sous le vent, voiles affalées : `derive` milles, `vent` leur sens le long du trajet, `milles` ceux qu'ils
+ *  lui donnent (> 0) ou lui prennent, au plus jusqu'au départ. MDG 63 l.98-106, l.130 */
+export function deriveSousLeVent(get: Get): { derive: number; vent: -1 | 0 | 1; milles: number } {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   const hull = plan.vehicle!;
-  const anchored = shipHasNavalTrait(hullNavalTraits(hull, get().catalogue), 'ancre');
-  if (anchored) {
-    patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'affale', ancre: true } });
-    return;
-  }
   const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades }, plan.vehicle!.voie, get().catalogue);
-  const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (sectionDuVent(get().catalogue).affaler.driftPctOfSpeed / 100));
-  const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, meteoDuJour(sea).windFrom)];
-  const credited = Math.max(-plan.kmDone, sens * drift);
-  patchSea(get, set, { milesToday: credited, causeDuJour: { cause: 'affale', derive: drift, vent: sens } });
+  const derive = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (sectionDuVent(get().catalogue).affaler.driftPctOfSpeed / 100));
+  const vent = DRIFT_ALONG_ROUTE[windAspect(sea.heading, meteoDuJour(sea).windFrom)];
+  return { derive, vent, milles: Math.max(-plan.kmDone, vent * derive) };
+}
+
+/** Le navire du voyage porte-t-il encore une Ancre ? MDG 63 l.130, l.134 */
+export const porteUneAncre = (get: Get): boolean => shipHasNavalTrait(hullNavalTraits(get().travelPlan!.vehicle!, get().catalogue), 'ancre');
+
+/** Pose les milles du jour et sa cause `affale`, qui l'emporte sur `avaries` quand les deux tombent le même jour : nuls `aLAncre`, sinon
+ *  ceux de la dérive (`deriveSousLeVent`). MDG 63 l.130 */
+export function poserLaDeriveSousLeVent(get: Get, set: Set, aLAncre: boolean): void {
+  if (aLAncre) return patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'affale', ancre: true } });
+  const { milles, derive, vent } = deriveSousLeVent(get);
+  patchSea(get, set, { milesToday: milles, causeDuJour: { cause: 'affale', derive, vent } });
 }

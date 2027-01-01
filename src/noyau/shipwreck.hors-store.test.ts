@@ -23,6 +23,7 @@ import type { Possession, PossessionInput } from '../engine/possession';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
@@ -463,6 +464,20 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     expect(heroes.every((h) => !h.outOfRencontre)).toBe(true);
   });
 
+  it('le canot du navire coulé au combat recueille ceux qui sont passés par-dessus bord (MDG 56 l.79)', () => {
+    set({ vessel: { ...get().vessel!, upgrades: [{ id: 'embarcation-de-bord' }] } });
+    const heroes = get().party.slice(0, 2).map((h) => swim(h, 1));
+    const hull = coqueDeCampagne(heroes, true);
+    set({ party: heroes, battle: {
+      combatants: [hull, ...heroes], order: [], turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+    } as never } as never);
+    expect(checkBattleOver(get, set)).toBe(true);
+    expect(get().pendingCascade).toBeNull();
+    expect(documentDeNaufrage()?.heros.map((h) => h.issue)).toEqual(['canot', 'canot']);
+    expect(get().party.map((h) => [!!h.dead, !!h.outOfRencontre, h.exitReason])).toEqual([[false, false, undefined], [false, false, undefined]]);
+  });
+
   it('route l’équipage de la coque de campagne coulée même si l’ennemi du même type est listé en premier', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     const heroes = get().party.slice(0, 2).map((h) => swim(h, 200)); // bons nageurs → rescapés
@@ -482,6 +497,55 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     expect(get().vessel).toBeNull();               // navire de campagne perdu
     expect(documentDeNaufrage()?.genre).toBe('naufrage'); // dénouement à l’écran
     expect(get().party.every((h) => !h.dead)).toBe(true); // rescapés (F 200)
+  });
+});
+
+describe('le canot de sauvetage : l’Embarcation de bord recueille ceux du bord (MDG 56 l.79)', () => {
+  beforeEach(freshState);
+
+  /** Le navire de `freshState` avec son Embarcation de bord, dont le bateau porte `crew` personnes de Taille Moyenne et aucune cargaison. */
+  function avecUnCanotDe(crew: number, criticals: string[] = []): void {
+    const origine = get().catalogue;
+    const canot = garanti(entreeDe('navalTraits', 'embarcation-de-bord', origine)?.canot, 'embarcation-de-bord', 'canot').id;
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'vehicles.json': origine['vehicles.json'].map((v) => (v.id === canot ? { ...v, ship: { ...v.ship!, crew, capacity: 0 } } : v)) }));
+    set({ vessel: { ...get().vessel!, upgrades: [{ id: 'embarcation-de-bord' }], criticals } });
+  }
+  const issues = () => documentDeNaufrage()?.heros.map((h) => h.issue);
+
+  it('assez de places : nul ne nage, l’inconscient compris, et tous gagnent le rivage', () => {
+    avecUnCanotDe(3);
+    set({ party: [swim(get().party[0], 1), knockedOut(get().party[1]), swim(get().party[2], 1)] } as never);
+    beginShipwreck(get, set);
+    expect(get().pendingCascade).toBeNull();
+    expect(issues()).toEqual(['canot', 'canot', 'canot']);
+    expect(get().party.map((h) => !!h.dead)).toEqual([false, false, false]);
+    expect(get().lieuOuvert).toBe(true);
+    const cloture = get().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'naufrage' && e.jalon.moment === 'cloture' ? [e.jalon.rescapes.map((r) => r.id)] : []));
+    expect(cloture).toEqual([get().party.map((h) => h.id)]);
+  });
+
+  it('deux places pour trois : l’inconscient d’abord, puis l’ordre du groupe ; le dernier nage', () => {
+    setRule('mer-naufrage-natation', 'intermediaire');
+    avecUnCanotDe(2);
+    set({ party: [swim(get().party[0], 200), swim(get().party[1], 200), knockedOut(get().party[2])] } as never);
+    beginShipwreck(get, set);
+    expect(get().pendingCascade!.participants.map((e) => e.actorId)).toEqual([get().party[1].id]);
+    drainSwimCascade();
+    expect(issues()).toEqual(['canot', 'nage', 'canot']);
+  });
+
+  it('une Grande personne prend trois places (MDG 54 l.33)', () => {
+    avecUnCanotDe(2);
+    const [a, b] = get().party;
+    set({ party: [{ ...swim(a, 200), size: 'grande' }, swim(b, 200)] } as never);
+    beginShipwreck(get, set);
+    expect(get().pendingCascade!.participants.map((e) => e.actorId)).toEqual([a.id]);
+  });
+
+  it('l’Embarcation de bord perdue (MDG 70 l.112) : tous nagent', () => {
+    avecUnCanotDe(3, ['embarcation-de-bord-perdue']);
+    beginShipwreck(get, set);
+    expect(get().pendingCascade!.participants).toHaveLength(3);
   });
 });
 

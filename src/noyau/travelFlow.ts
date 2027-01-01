@@ -618,8 +618,10 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
   const passagers = passagersDuTrajet(s, voyageurs);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol && !possede && !bateau;
-  const dus = routeEnMer(route, cat) ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
-    voyageurs: passagers, coque: coqueFluviale, passage: passagePayant, faction: compagnie?.faction,
+  const navireEnMer = routeEnMer(route, cat) ? bateau ?? (mode === 'mer' ? s.vessel : null) : null;
+  const dus = peagesDuTrajet(s, route, fromId, mode, {
+    voyageurs: passagers, coque: coqueFluviale ?? (navireEnMer && { creatureId: navireEnMer.vehicleId }),
+    passage: passagePayant, faction: compagnie?.faction,
   });
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
   const achat = offre && !offre.couvert ? offre : null;

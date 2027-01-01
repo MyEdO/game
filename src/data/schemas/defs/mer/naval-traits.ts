@@ -109,6 +109,8 @@ const doc = document(
     ouvreLeMot: motOuvrableSchema.optional(),
     /** SKC 23 l.33 */
     sauvegarde: sauvegardeSchema.optional(),
+    /** MDG 56 l.79 */
+    canot: ref('vehicle').optional(),
     /** EW 20 l.23-38 */
     exige: refs('navalTrait', { min: 1 }).optional(),
     /** EW 20 l.23-38 */
@@ -163,6 +165,7 @@ const doc = document(
       label: 'Arêtes ouvertes à bord',
       hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',
     },
+    canot: { label: 'Canot de sauvetage', hint: 'Le bateau qui recueille ceux du bord quand le navire sombre, à son Équipage et à sa Contenance' },
     exige: { label: 'Exige', hint: 'Les Améliorations que le véhicule porte déjà' },
     remplace: { label: 'Remplace', hint: 'Les Améliorations que sa pose ôte' },
     armement: { label: 'Armement', hint: 'Les pièces qu’elle monte, chacune à sa station' },

@@ -686,7 +686,11 @@
           "sum": "a68d3ce174eb639c"
         }
       ]
-    }
+    },
+    "canot": {
+      "id": "barque-fluviale"
+    },
+    "maison": "Le livre ne dit ni quel modèle sert de canot de sauvetage, ni qui y monte. Le canot est la Chaloupe (MDG 54 l.88) : elle porte son Équipage et sa Contenance jusqu’à moitié plus, chacun selon sa Taille (MDG 54 l.21-37, l.76). Ceux qui ne peuvent pas nager y montent d’abord, puis les autres dans l’ordre du groupe ; qui y monte gagne la côte sans Test."
   },
   {
     "id": "figure-de-proue",
