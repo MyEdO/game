@@ -14,14 +14,14 @@ const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combat
   wounds: blessuresDeBase(10),
 });
 
-describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd → wounds {stacks:self})', () => {
-  /** L'état d'une bataille que `c` est seul à livrer. */
-  const get = (c: Combatant) => {
-    const banc = ouvrirLeBanc();
-    banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
-    return banc.getState;
-  };
+/** L'état d'une bataille que `c` est seul à livrer. */
+const get = (c: Combatant) => {
+  const banc = ouvrirLeBanc();
+  banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
+  return banc.getState;
+};
 
+describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd → wounds {stacks:self})', () => {
   it('1 pion → 1 PB perdu, en IGNORANT BE+PA (le défaut de wounds)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;
@@ -76,7 +76,6 @@ describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → 
 });
 
 describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd → wounds {stacks:self}, réduit par Endurci)', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
   const fire = (c: Combatant) => fireConditionEffects(get(c), c, 'onRoundEnd', {});
 
   it('2 pions, sans Endurci → 2 PB perdus, en IGNORANT BE+PA', () => {
@@ -104,7 +103,6 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
 });
 
 describe('Auto-dissipation en fin de Round en DONNÉES (effects: onRoundEnd → removeCondition)', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
   const fire = (c: Combatant) =>
     fireConditionEffects(get(c), c, 'onRoundEnd', {});
 
