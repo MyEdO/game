@@ -14,6 +14,7 @@ import {
   sansDuree,
   poserLEffet,
 } from './contexte';
+import { effetDeLaRelance } from '../activeFlags';
 import { MINUTES_PER_DAY, joursParSemaine } from '../clock';
 import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
@@ -102,14 +103,7 @@ export const OPS_DES_TESTS = {
     const max = o.max === undefined ? undefined : formuleDuCtx(o.max, sujets, ctx);
     if (max !== undefined && gardees >= max) { sortie.push(entreeSansObjet(target, { op: 'freeReroll' })); return; }
     poserLEffet(target, ctx, duree, {
-      ...(o.tables && !o.enVoyage ? {} : { freeReroll: true }), ...(o.effet ? { effectId: o.effet } : {}),
-      ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),
-      ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
-      ...(o.psychTypes ? { psychologiesDeRelance: [...o.psychTypes] } : {}),
-      ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
-      ...(o.attaque || o.cadence || o.cout || o.enVoyage || o.tables || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes, ...(o.tables ? { tables: o.tables } : {}) } } : {}),
-      ...(o.contreLui ? { relanceContreLui: o.contreLui } : {}),
-      ...(o.domains ? { domainesDeRelance: [...o.domains] } : {}),
+      ...effetDeLaRelance(o, restantes),
       ...(o.aPorteeDeBras && target.pos ? { aPorteeDeBras: { ...target.pos } } : {}),
       ...(max !== undefined && source ? { source } : {}),
     });

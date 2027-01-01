@@ -109,8 +109,9 @@ export interface CastInfo extends TestDIncantation {
   difficulty?: Difficulty;
   /** Le sort dont c'est le Test de lancement (id), lu par `castPenaltyMod`. */
   sort?: string;
-  /** Le Sort se lance sans Test, à +0 DR. ADE II 21 l.457, l.463 */
+  /** Le Sort se lance sans Test, à +0 DR ou au DR `drSansTest` de l'objet. ADE II 21 l.457, l.463 ; PDTC 63 l.126 */
   sansTest?: true;
+  drSansTest?: number;
 }
 
 /** Le Test d'Incantation arcanique, Langue (Magick) (LDB 46 l.22-24) — aussi celui de la Dissipation. */
@@ -134,7 +135,10 @@ export function castInfo(spell: SpellLike): CastInfo {
   const sort = spell.id === undefined ? {} : { sort: spell.id };
   if (spell.lecture) {
     const arcane = incantationArcane();
-    if ('sansTest' in spell.lecture) return { ...arcane, requireNI: false, sansTest: true, ...sort };
+    if ('sansTest' in spell.lecture) {
+      const dr = 'dr' in spell.lecture ? spell.lecture.dr : undefined;
+      return { ...arcane, requireNI: false, sansTest: true, ...(dr === undefined ? {} : { drSansTest: dr }), ...sort };
+    }
     if ('skill' in spell.lecture) return { skill: spell.lecture.skill, requireNI: false, difficulty: spell.lecture.difficulty, ...sort };
     const { langue, difficulty: difficulte } = spell.lecture;
     return { ...(langue === arcane.skill.spec ? arcane : { skill: { id: 'langue', spec: langue } }), requireNI: false, difficulty: difficulte, ...sort };

@@ -24,6 +24,7 @@ export interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme
   label: string;
   camp: CombattantProjete['camp'];
   sien?: NonNullable<CombattantProjete['banniere']>['camp'];
+  chevrons: CombattantProjete['chevrons'];
   pv: number;
   max: number;
   x: number;
@@ -40,7 +41,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 /** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
 export function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, chevrons: c.chevrons, pv: Math.max(0, c.pb[0]), max: c.pb[1],
     x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }

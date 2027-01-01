@@ -165,6 +165,7 @@ describe('« Suivre le plan » et l’équipement du plan (MyEdO/game#5601)', ()
     const { id } = J.recrue(e, J.PROFILS.find((p) => p.id === 'soldat')!).c;
     const membre = () => e.heros(id)!;
     const suivre = () => J.suivreLePlanDuHeros(e, id);
+    membre().c.characteristics.force += 20;
     membre().c.xp = 5000;
     suivre();
     J.ameliorer(e, 'forge');

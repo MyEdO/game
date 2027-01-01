@@ -19,6 +19,7 @@ import type { TraitInstance } from '../statEntry';
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
   ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
+  ['venin-paralysant', 'Inconscient sur Blessures infligées, Test de Résistance : `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   // Marques d'un Round posées par `grantTrait`, lues par la Condition `has` de l'ouverture et du DR des Dons (TOS 29 l.9).
   ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
@@ -322,6 +323,8 @@ const DISPATCH = new Set<string>([
   'machoires-distensibles',
   // Élémentaires incarnés (VDM 80 l.22-26, l.55-63) : `effects`, `grantsManeuvers` et `passive`. `sablier-brise` est dans COUVERT_AILLEURS.
   'descendre-en-cendres', 'don-du-feu', 'devoreur-de-vie', 'brouillard-d-amethyste', 'sablier-de-shyish', 'silencieux',
+  // `capabilities.frappeMortelle` (EDOC 108 l.53) ; `passive` `localisationAbsente` (PDTC 78 l.222) et `immunitePsy` (PDTC 78 l.133).
+  'frappe-mortelle', 'sans-tete', 'immunite-a-la-peur',
   // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
   'obsession',
 ]);

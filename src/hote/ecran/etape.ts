@@ -23,6 +23,7 @@ import { garanti } from '../../lib/garanti';
 import { libelleDeLaSource } from '../desAuJournal';
 import { RESERVES, libelleDeLObjetPossede, texteAuSiege, seLitAuSiege, redigerSansRattache } from '../journal';
 import { libelleDuTraumatisme, texteDeDuree, texteDeLEstimation, texteDesQualites, tonDeLEntree } from '../recitDuCoup';
+import { sansRenvoiDePage } from '../../lib/sansRenvoiDePage';
 import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
@@ -171,7 +172,7 @@ export function revelationDeLEtape(etat: Jeu): Element[] {
     ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i, tonDuFait(f))),
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
-      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
+      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(proseDeLaRangee(l), rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
       const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l) : null;
       return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
     }),
@@ -181,7 +182,8 @@ export function revelationDeLEtape(etat: Jeu): Element[] {
 /** La prose de la rangée qu'une entrée de Critique désigne, lue au Codex (AGENTS.md règle 5) ; le journal et le récit ne lèvent jamais. */
 export const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
   const r = rangeeDuCritique(l);
-  return r ? codexLookupById(r.category, r.id)?.desc ?? null : null;
+  const desc = r && codexLookupById(r.category, r.id)?.desc;
+  return desc ? sansRenvoiDePage(desc) : null;
 };
 
 /** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 68 l.20). */

@@ -52,7 +52,7 @@ export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id:
       'fondation.recrues': [...z['groupe.roster'], ...z['groupe.pretires'], ...z['groupe.candidats']].filter((e) => !membres.has(heros(e))).map(offert),
     },
     comptes: {
-      argent, gages: gagesEnMots(gagesDuGroupe(etat), argent),
+      argent, gages: gagesEnMots(gagesDuGroupe(etat), argent), lieutenants: null,
       effectif: places?.type === 'jauge' ? { membres: places.courant, max: places.max } : null,
     },
   };

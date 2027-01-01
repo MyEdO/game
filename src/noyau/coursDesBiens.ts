@@ -7,7 +7,7 @@ import { unitesDeLObjet } from '../engine/items/inventaire';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { toBrass } from '../engine/money';
 import type { TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, passifsDeLaBande } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -41,8 +41,12 @@ export function partDuCours(s: Jeu, m: Pick<MerchantState, 'compagnie' | 'sellCa
   if (!cours) return 100;
   const panier = (m.sellCart ?? []).map((c) => c.uid);
   const avant = new Set(panier.includes(uid) ? panier.slice(0, panier.indexOf(uid)) : panier);
-  return partAuRang(cours, (ventesDeLaSemaine(s, m.compagnie)[cours.marche] ?? 0) + (exemplairesParMarche(s, avant, m.compagnie, resolveTrapping)[cours.marche] ?? 0), unites);
+  return partAuRang(cours, (ventesDeLaSemaine(s, m.compagnie)[cours.marche] ?? 0) + (exemplairesParMarche(s, avant, m.compagnie, resolveTrapping)[cours.marche] ?? 0), unites) * majorationDuCours(s, m.compagnie) / 100;
 }
+
+/** Ce que le marché d'un bien à cours paie à la compagnie `id`, pour cent de son cours (op passive `coursMajore`). PUR. */
+const majorationDuCours = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): number =>
+  passifsDeLaBande(s, id, 'coursMajore').reduce((n, { pct }) => n + pct, 100);
 
 /** La part de leur valeur que paie le marché `cours` pour `unites`, la première vendue au rang `rang` de la semaine. PUR. */
 const partAuRang = ({ parts }: NonNullable<ReturnType<typeof coursDeLaFiche>>, rang: number, unites: number): number =>
@@ -52,7 +56,7 @@ const partAuRang = ({ parts }: NonNullable<ReturnType<typeof coursDeLaFiche>>, r
 export function prixDesExemplaires(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): number | null {
   const t = entreeDe('trappings', objet, catalogueDu(s)), cours = coursDeLaFiche(t);
   if (!t?.price || typeof t.price !== 'object') return null;
-  return Math.round(toBrass(t.price) * n * (cours ? partAuRang(cours, ventesDeLaSemaine(s, id)[cours.marche] ?? 0, n) : 100) / 100);
+  return Math.round(toBrass(t.price) * n * (cours ? partAuRang(cours, ventesDeLaSemaine(s, id)[cours.marche] ?? 0, n) * majorationDuCours(s, id) / 100 : 100) / 100);
 }
 
 /** Le cours du prochain exemplaire de chaque marché dont la compagnie de la visite `m` porte un objet : cet objet, le

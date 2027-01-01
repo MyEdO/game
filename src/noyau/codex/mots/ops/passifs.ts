@@ -90,6 +90,8 @@ export const MOTS_DES_PASSIFS = {
   esquiveInterdite: () => t('codex.op.esquiveInterdite'),
   statutDouble: () => t('codex.op.statutDouble'),
   decalageDuDe: (o) => t(`codex.op.decalageDuDe.${o.table}`, { mod: avecSigne(o.mod) }),
+  trouvaillesAuMaximum: () => t('codex.op.trouvaillesAuMaximum'),
+  coursMajore: (o) => t('codex.op.coursMajore', { pct: o.pct }),
   determinationAuTestEtendu: () => t('codex.op.determinationAuTestEtendu'),
   disponibilite: (o) => t('codex.op.disponibilite', { mod: avecSigne(o.mod) }),
   statutAuxTests: (o, cat) => t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }),

@@ -1,7 +1,7 @@
 /** Le montage et le rafraîchissement de l'atelier des personnages. MyEdO/game#5236 */
 import { graineDEntropie } from '../../src/hote/entropie';
 import type { FicheOuverte } from '../../src/hote/elements';
-import type { OngletDeFiche } from '../kit/ficheDeScene';
+import type { OngletDeFiche } from '../../src/hote/ficheEnScene';
 import { poserLesCouches } from '../kit/pose';
 import { creationDAtelier } from './creationDAtelier';
 import { brancherLesGestesDAtelier } from './gestesDAtelier';

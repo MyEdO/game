@@ -266,12 +266,6 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
   }));
 }
 
-/** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
-export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
-  const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
-  return participant ? participantEnVue(s, itl, participant) : null;
-}
-
 /** La pratique de l'Activité que compose le participant `id` (`null` : il n'en compose aucune) et, tant qu'elle est fermée, les choix qui la précisent. LDB 23 l.5 */
 export function precisionsDuParticipant(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): { pratiquer: GesteDInterlude | null; choix: ChoixDInterlude[] } {
   const h = garanti(porteurParId(s, id), id, 'participant de l’interlude');

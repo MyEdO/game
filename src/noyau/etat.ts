@@ -301,6 +301,9 @@ export interface Compagnie {
    *  `offrirDesRecrues` : personne ne les mène (`compagnieTenante`), le groupe les engage à gages, et ils quittent la
    *  partie à la résolution du tour (`renvoyerLesCandidats`). MyEdO/game#5215 */
   readonly candidats?: true;
+  /** Le profil dont viennent ces candidats quand il a ses places (`ProfilDeCompagnie.places`) : son offre se complète à chaque départ (`completerLOffre`,
+   *  `noyau/offreDeRecrues.ts`) ; absent : chacun n'est offert qu'une fois. MyEdO/game#5215 */
+  readonly offre?: IdDeProfil;
   /** Le participant de la campagne qui tient la compagnie (`participantsDeCampagne`), posé par `attribuerLaCompagnie` ;
    *  son siège se lit par `siegeDeLaCompagnie`. Absent : elle est au participant local, au siège du monde.
    *  MyEdO/game#6355 */

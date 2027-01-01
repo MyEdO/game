@@ -755,7 +755,7 @@ const offresDuDeroule = (): Choix[] => {
   return (!r.vivant || combatAutomatique()) && (r.vivant?.enTrain || r.i < r.pas.length - 1) ? [offreDePasser()] : [];
 };
 
-/** Les dessins du pas `p` : ceux de la page, les portraits tirés de ses pions. */
+/** Les dessins du pas `p` : ceux de la page, les portraits et leurs chevrons tirés de ses pions. */
 function dessinsDuPas(p: Pas): DessinsDeLHote {
   const pions = new Map(pionsDuPlateau(p).map((q) => [q.id, q]));
   return {
@@ -764,6 +764,8 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
       const q = pions.get(id);
       return q ? portrait(busteDuPion(q), q.camp, { taille, choisi, sien: q.sien }) : '';
     },
+    chevrons: (id) => pions.get(id)?.chevrons,
+    pret: () => false,
   };
 }
 

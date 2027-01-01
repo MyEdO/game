@@ -12,7 +12,6 @@ import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { construireUnePlanche, deposerLesEpingles } from './construire-une-page.mjs';
-import { PAGES } from './accueil/accueil.ts';
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { lancerSousLesPolices } from '../recette/navigateur.mjs';
 import { lireLesPaquets } from '../source/projetLivre.mjs';
@@ -74,6 +73,7 @@ if (import.meta.main) {
   await construireUnePlanche({ racine: join(ICI, 'accueil'), sortie: SORTIE, entree: 'accueil.ts', feuilles: ['../../../hotes/kit/page.css', '../../../hotes/kit/piecesDeScene.css', '../../../hotes/kit/plancheDeScene.css', 'accueil.css'] });
   await deposerLesSons(join(SORTIE, 'sons'));
   await deposerLesPlateaux(SORTIE);
+  const { PAGES } = await chargerAssets(["export { PAGES } from '/scripts/web/accueil/accueil.ts';"]);
   for (const { dossier, construire } of PAGES) {
     execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });

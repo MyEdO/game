@@ -58,7 +58,7 @@ export const MOTS_DES_BLESSURES = {
     if (o.severite === undefined) return blessure;
     return t('codex.op.blessureCritique.severite', { blessure, severite: typeof o.severite === 'number' ? avecSigne(o.severite) : t('codex.op.blessureCritique.prixDeLObjet') });
   },
-  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's') }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : ''),
+  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's') }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : '') + (o.chirurgie ? t('codex.op.guerisonDeCritique.chirurgie') : '') + (o.prothese ? t('codex.op.guerisonDeCritique.prothese') : ''),
   fracturer: (o) => t('codex.op.fracture', { gravite: t(`codex.op.fracture.${o.gravite}`) }),
   ouvrageEnCours: (o, cat) => o.rouvre ? t('codex.op.ouvrageEnCours.rouvre') : t('codex.op.ouvrageEnCours', {
     sur: t(`codex.op.ouvrageEnCours.${o.sur ?? 'ordinaire'}`),

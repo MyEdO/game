@@ -57,6 +57,8 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
 const completerUneCarriere = (cat: Catalogue) => garanti(entreeDe('regles', 'completer-une-carriere', cat)?.completerUneCarriere, 'completer-une-carriere', 'ce que demande un Niveau');
 /** Combien de Compétences un Niveau demande d'augmenter, et la création en augmente. LDB 06 l.219 ; LDB 07 l.124 ; AA 10 l.30 ; VDM 14 l.37 */
 export const competencesDUnNiveau = (cat: Catalogue): number => completerUneCarriere(cat).nombreDeCompetences;
+/** Combien des `offertes` Compétences d'un Niveau l'achèvent : `competencesDUnNiveau`, ou toutes celles d'une carrière maison plus courte. MyEdO/game#7875 */
+export const competencesAAmeliorer = (offertes: number, cat: Catalogue): number => Math.min(competencesDUnNiveau(cat), offertes);
 
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
  *  (`tableOuverte`). Une table fermée n'a aucune bande au-delà de sa dernière. */
@@ -245,7 +247,7 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
 }
 
 /** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles (hors inexistantes,
- *  `caracteristiqueInexistante`), `competencesDUnNiveau`
+ *  `caracteristiqueInexistante`), `competencesAAmeliorer`
  *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
@@ -268,7 +270,7 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesDUnNiveau(cat)) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesAAmeliorer(opts.skillSlots.length, cat)) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
 }

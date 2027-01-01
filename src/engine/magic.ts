@@ -27,7 +27,13 @@ import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonusDe } from './characteristics';
 import { skillDRBonusLines, offTerrainTestDRLines, charDRBonusOf, drDesEffetsDansLaCible } from './ops/passifs';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveSkillCharKey, possesses, type TestDesigne, type SupportDetail } from './skills';
+import {
+  effectiveSkillCharKey,
+  possesses,
+  type TestDesigne,
+  type SupportDetail,
+  type SujetContextualise,
+} from './skills';
 import { effetsAPenitence } from './conditions';
 import { t } from '../i18n';
 import { conjureFormOptions, type ConjureForm } from './conjuredWeapons';
@@ -47,7 +53,7 @@ import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { domainSeaFocalisationDR, domainSeaFocalisationDoubled, domainSeaIncantationDR, domainWindDR, avantageDuLieu } from './domainAttributes';
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
-import type { MagicEnvironment } from './magicEnvironment';
+import type { MagicEnvironment, TestAuLieu } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
@@ -104,6 +110,8 @@ import {
   sortFocalise,
   type SpellLike,
   ventDuDomaine,
+  incantationArcane,
+  castInfo,
 } from './canauxDeMagie';
 
 /** La Focalisation que `c` teste pour CE sort ; `null` sans Compétence. LDB 46 l.133 */
@@ -523,6 +531,13 @@ export const commandementsTrahis = (c: Combatant, dieu: string | undefined, fait
 export const leDieuReprouveLePort = (c: Combatant, objet: Pick<ItemInstance, 'trappingId' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   commandementsTrahis(c, culteDe(c, cat), { trigger: 'onPort', objets: [objet] }, cat).length > 0;
 
+/** Joue `agir`, qui pose les sets d'un porteur, sur `c` privé des objets que son dieu réprouve (`leDieuReprouveLePort`). LDB 40 l.25-31 */
+export function poserLesSetsPermis(c: Combatant, agir: (permis: Combatant, cat: Catalogue) => void, cat: Catalogue): void {
+  const permis: Combatant = { ...c, items: c.items?.filter((i) => !leDieuReprouveLePort(c, i, cat)) };
+  agir(permis, cat);
+  Object.assign(c, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+}
+
 /** Les gardes que `c` porte sur les commandements d'un dieu, une par dieu, chacune avec l'effet qui la porte.
  *  LDB 41 l.76 ; CRB 066 l.77 */
 export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow; effet: ActiveEffect }[] {
@@ -621,12 +636,12 @@ export interface CastResult extends CibleMesuree {
    *  RÉDUIT par cible (Résistance à la Magie) se re-confronte au MÊME NI, sans re-dériver le contexte
    *  de NI (lieu/porteur) au site de résolution. Lu par `spellLandsOn`. */
   niRequired?: number;
-  /** Le Sort est parti sans Test, à +0 DR : `target` est nulle, et `roll`, tiré pour un Projectile seul, n'en donne que la
+  /** Le Sort est parti sans Test, au DR de son objet : `target` est nulle, et `roll`, tiré pour un Projectile seul, n'en donne que la
    *  Localisation. ADE II 21 l.457, l.463 */
   sansTest?: true;
   /** Lancé par la « Puissance totale » d'une Incantation Critique (`applyFullPower`). LDB 46 l.31 ; VDM 10 l.55 ; CRB 070 l.16 */
   puissanceTotale?: true;
-  /** NI du Sort dont le lancement n'exige aucun NI (parchemin) : seuil de sa Surincantation. LDB 47 l.17 */
+  /** NI du Sort dont le lancement n'exige aucun NI (parchemin, objet) : seuil de sa Surincantation. LDB 47 l.17 */
   niDeReference?: number;
   /** DR que les Talents du lanceur ajoutent à son surplus de Surincantation (`surplusDesTalents`). HEPG 38 l.21 */
   surplusDuTalent?: number;
@@ -744,7 +759,7 @@ export const facteurDesSorts = (caster: Combatant, spell: { famille?: string }, 
  *    Focalisation » (LDB 46 l.133) ;
  *  - `dissipation` — « Effectuez un Test opposé de Langue (Magick) » du Contre-sort (LDB 46 l.159) :
  *    aucun Sort n'y est incanté.
- * Mêmes clés que les `tests` d'un modificateur de lieu en donnée (`PhenomenonTest`, VDM 84-93).
+ * Le lieu les lit par `testAuLieu` (VDM 84-93).
  */
 export type CastTestKind = 'incantation' | 'focalisation' | 'dissipation';
 
@@ -767,7 +782,7 @@ export interface CastTestModsContext {
   /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 33 l.39 */
   vise?: boolean;
   /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
-  teste?: CeQueTeste;
+  teste?: CeQueTeste | SujetContextualise;
   difficulty?: Difficulty;
   /** Modificateur ponctuel du jet : LDB 43 l.145 ; LDB 48 l.201, l.686 ; LDB 46 l.182-192. */
   extraMod?: number;
@@ -825,11 +840,21 @@ export function sansSaMalepierre(caster: Combatant, spell: SpellLike, cat: Catal
 export const maitriseLaMalepierre = (c: Combatant, cat: Catalogue): boolean =>
   c.creatureId !== undefined && !!regleDeMalepierre(c, cat)?.accomplis.some((id) => id === c.creatureId);
 
+/** Est-ce un Test de Langue (Magick) ? LDB 46 l.22-24 */
+export const estLangueMagick = ({ skill }: Pick<CeQueTeste, 'skill'>): boolean => {
+  const { skill: magick } = incantationArcane();
+  return skill?.id === magick.id && skill.spec === magick.spec;
+};
+
+/** Le Test `joue` tel que le lit le lieu, sur ce que teste `teste` ; absent, Langue (Magick). EDO 21 l.25 ; DPG 34 l.219 ; LDB 47 l.15 */
+export const testAuLieu = (joue: CastTestKind, teste?: Pick<CeQueTeste, 'skill'>): TestAuLieu =>
+  ({ joue, langueMagick: joue !== 'focalisation' && (!teste || estLangueMagick(teste)) });
+
 /** Ce que le Vent du Sort `lance` ajoute à un Test : la mer, la rubrique de son Domaine et le lieu, sous le prisme de celui-ci
  *  (`sousLePrisme`), qui lit aussi les Vents `focalisation` que teste une Focalisation. MDG 11 l.11-15 ; VDM 21 l.154-166 ; VDM 23 l.25-33 ; VDM 85 l.16 */
 export function lignesDuVent(caster: Combatant, lance: SpellLike | null, kind: CastTestKind, part: 'toujours' | 'porteur' | 'reussite', ctx: CastTestModsContext, focalisation: readonly string[], cat: Catalogue): LigneDeDR[] {
   const sort = lance && sousLePrisme(lance, ctx.env);
-  const lieu = part === 'porteur' ? [] : lignesDuLieu({ ...sort, focalisation }, kind, part, ctx.env, caster, cat);
+  const lieu = part === 'porteur' ? [] : lignesDuLieu({ ...sort, focalisation }, testAuLieu(kind, kind === 'incantation' && lance ? castInfo(lance) : ctx.teste), part, ctx.env, caster, cat);
   if (part !== 'toujours') return lieu;
   const mer = !sort ? 0 : kind === 'focalisation'
     ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)

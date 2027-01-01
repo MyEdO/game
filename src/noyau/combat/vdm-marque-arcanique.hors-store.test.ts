@@ -40,6 +40,7 @@ import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { ficheDuPorteur } from '../ficheDuPorteur';
 import { jouerDesOps } from '../effets/ops';
 import { offresDesGestesOfferts } from './gestes/offerts';
+import { GESTE_D_UNE_REGLE } from '../visee';
 import { sceneLightSources } from '../visionState';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { withinVoice } from '../monde/commandTeam';
@@ -682,7 +683,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       const b = banc.getState().battle!, E = b.combatants.find((c) => c.camp !== 'groupe')!, { pos } = live(M.id);
       const corps = b.combatants.map((c) => (c.id === E.id ? { ...c, items: [{ ...lanterne, equipped: true }], pos: { ...pos!, x: pos!.x + metres / sceneMetresPerTile(banc.getState().scene) } } : c));
       banc.setState({ battle: { ...b, combatants: corps } });
-      return offresDesGestesOfferts(banc.getState(), M.id).map((o) => o.geste.args[2] === E.id);
+      return offresDesGestesOfferts(banc.getState(), M.id).filter((o) => !o.id.startsWith(GESTE_D_UNE_REGLE)).map((o) => o.geste.args[2] === E.id);
     };
     expect([vue(4), vue(24)]).toEqual([[true], []]);
   });

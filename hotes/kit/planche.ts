@@ -17,6 +17,7 @@ import {
   type NomDeTrainee,
   type NomDeVisuel,
 } from './effets';
+import { argentEnPieces } from './argent';
 import type { DessinsDeLHote } from './elements';
 import { type Dessin } from './encre';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
@@ -57,6 +58,9 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('familleDeScene', 'familleDeScene({ groupe, nom, combien, lignes })', p.familleDeScene({ groupe: 'planche', nom: 'Armes', combien: 2, precision: null, ouverte: true, lignes: p.ligneDeScene({ nom: 'Dague', attrs: rien }) + p.ligneDeScene({ nom: 'Hache', attrs: rien }) }), 300),
       piece('ongletsDeScene', 'ongletsDeScene(valeurs)', p.ongletsDeScene(valeurs)),
       piece('modesDeScene', 'modesDeScene(valeurs)', p.modesDeScene(valeurs)),
+      piece('etapeDeScene', 'etapeDeScene({ tete, nom, lieu, fin, tenue })', p.etapeDeScene({ tete: '1', nom: 'Perception', fin: p.pxEnScene(50), attrs: rien, tenue: true }) + p.etapeDeScene({ tete: p.peinture('objet/bouclier', d), nom: 'Bouclier', lieu: p.lieuDeScene({ signe: p.peinture('repos/campement', d), nom: 'Votre camp' }), fin: argentEnPieces(prix), attrs: rien, tenue: false, cher: true, coche: true }), 460),
+      piece('vouluDeScene', 'vouluDeScene({ tete, nom, sous, fin, tenue })', p.vouluDeScene({ tete: p.peinture('objet/bouclier', d), nom: 'Bouclier', sous: p.visagesDeScene(['greta', 'greta'], d), fin: p.prixDeScene({ prix }, d), attrs: rien, tenue: true }), 380),
+      piece('cocheDeScene', 'cocheDeScene(true), cocheDeScene(false)', p.cocheDeScene(true) + p.cocheDeScene(false)),
       piece('tuileDeScene', 'tuileDeScene({ nom, precision, scores })', p.tuileDeScene({ nom: 'Spadassin', precision: 'Combattant', scores: chiffres, attrs: rien, tenue: true }), 380),
       piece('tuileDeScene', 'tuileDeScene({ nom, prix, mention })', p.tuileDeScene({ nom: 'Mercenaire', prix: '3 CO', mention: 'par semaine', attrs: rien, tenue: false }), 300),
       piece('reglageDeScene', 'reglageDeScene({ nom, precision, reglage })', p.reglageDeScene({ nom: 'Difficulté', precision: 'Celle du livre', reglage: p.modesDeScene([{ nom: 'Normale', attrs: rien, tenue: true }, { nom: 'Dure', attrs: rien, tenue: false }]) }), 340),
@@ -73,6 +77,12 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('scoresDeScene', 'scoresDeScene(scores, 3)', p.scoresDeScene(chiffres, 3), 260),
       piece('chiffreDeScene', "chiffreDeScene({ valeur, nom, ecart, ton: 'mieux' })", p.chiffreDeScene({ valeur: '4', nom: 'Dégâts', ecart: '+1', ton: 'mieux' })),
       piece('pxDeScene', 'pxDeScene(120)', `<h3>Greta${p.pxDeScene(120)}</h3>`),
+      piece('pxEnScene', 'pxEnScene(150)', p.pxEnScene(150)),
+      piece('casesDeScene', 'casesDeScene(4, 12)', p.casesDeScene(4, 12), 320),
+      piece('chevronsDuRangDeScene', "chevronsDuRangDeScene(2), chevronsDuRangDeScene(3, 'venir'), chevronsDuRangDeScene(3, 'prendre')", p.chevronsDuRangDeScene(2) + p.chevronsDuRangDeScene(3, 'venir') + p.chevronsDuRangDeScene(3, 'prendre')),
+      piece('uneCaseDeScene', 'uneCaseDeScene(true)', p.uneCaseDeScene(true)),
+      piece('prixDeScene', 'prixDeScene({ prix, reserve }, d)', p.prixDeScene({ prix, reserve: [{ icone: 'objet/arme', nom: 'De la réserve', n: 1 }] }, d)),
+      piece('lieuDeScene', 'lieuDeScene({ signe, nom, ferme })', p.lieuDeScene({ signe: p.peinture('repos/campement', d), nom: 'Votre camp' }) + p.lieuDeScene({ signe: p.peinture('outil-de-carte/epingle', d), nom: 'La Fosse', ferme: true })),
       piece('comptesDeScene', 'comptesDeScene([{ nom, montant, signe, ton }])', p.comptesDeScene([{ nom: 'Solde', montant: prix, signe: '−', ton: 'depense' }, { nom: 'Reste', montant: reste, ton: 'reste' }]), 320),
       piece('bourseDeScene', 'bourseDeScene({ argent, manque }, d)', p.bourseDeScene({ argent: reste }, d)),
       piece('bourseDeScene', 'bourseDeScene({ argent, manque: true }, d)', p.bourseDeScene({ argent: { gold: 0, silver: 2, brass: 0 }, manque: true }, d)),
@@ -86,7 +96,10 @@ const pieces = (d: DessinsDeLHote): string => {
     { titre: 'Qui s’y montre', cartes: [
       piece('membreDeScene', 'membreDeScene({ id, nom, dits, mesure, tenu }, d)', p.membreDeScene({ id: 'greta', rang: 'chef', nom: 'Greta Hartmann', dits: ['Agitatrice'], mesure: p.vieDeScene([9, 12]), attrs: rien, tenu: true }, d), 320),
       piece('rondDeScene', "rondDeScene(id, 'lieutenant', d)", p.rondDeScene('greta', 'lieutenant', d)),
+      piece('visagesDeScene', 'visagesDeScene(ids, d)', p.visagesDeScene(['greta', 'greta'], d)),
       piece('insigneDeScene', "insigneDeScene('chef', d)", p.insigneDeScene('chef', d)),
+      piece('chevronsDeScene', 'chevronsDeScene(id, d)', p.chevronsDeScene('greta', { ...d, chevrons: () => 2 })),
+      piece('placesDeLieutenantDeScene', 'placesDeLieutenantDeScene({ tenues, max }, d)', p.placesDeLieutenantDeScene({ tenues: 1, max: 2 }, d)),
     ] },
   ].map((g) => sectionDeLaPlanche({ titre: g.titre, groupes: [{ cartes: g.cartes }] })).join('');
 };

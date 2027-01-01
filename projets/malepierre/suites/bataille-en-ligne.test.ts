@@ -14,7 +14,6 @@ import { garanti } from '../../../src/lib/garanti';
 import * as combatALEcran from '../../../hotes/pions/combatALEcran';
 import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
-import { cliquer } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
 import { REGLAGES } from '../contenu';
@@ -140,16 +139,6 @@ async function faireJouer(joueurs: readonly Joueur[], encore: () => boolean, vit
   expect(encore(), `la bataille avance : ${joueurs.map((j) => `${j.nom} ${j.toursFinis()} ${j.avis()} ${j.combat()?.textContent!.replace(/\s+/g, ' ')}`)}`).toBe(false);
 }
 
-/** Met la table en Auto-combat : Marc, l'hôte, le règle dans les options de son combat ; à la table, il l'avait déjà réglé. */
-const enAuto = (marc: Joueur): void => {
-  const ecran = marc.combat();
-  if (!ecran) {
-    reglerUnePreference(null, 'combat-cadence', 'auto');
-    return;
-  }
-  for (const sel of ['.combat-tete [data-geste="menu"]', '[data-pause="options"]', '[data-geste="section/combat"]', '[data-id="preference/combat-cadence/auto"]', '[data-pause="fermer"]']) cliquer(ecran.querySelector(sel)!);
-};
-
 describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', () => {
   tenirLesPages('manuel');
   beforeEach(unEcranParPage);
@@ -204,7 +193,8 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     expect(carl.avis()).toBe('');
     await revenir();
 
-    enAuto(marc);
+    // Marc, l'hôte, à la table, met les batailles en Auto.
+    reglerUnePreference(null, 'combat-cadence', 'auto');
     await faireJouer(battus, () => battus.some((j) => j.seBat()), true);
     await livrer(1_000);
     expect(tous.map((j) => j.seBat())).toEqual([false, false, false]);
@@ -225,15 +215,14 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
   }, 600_000);
 
   it('Marc confie la bande d’Anna depuis son écran de combat', async () => {
-    const { relais, marc, anna, carl } = await enBataille([MARC, ANNA]);
+    const { relais, marc, anna, membres } = await enBataille([MARC, ANNA]);
     relais.couper(anna.siege);
     await livrer(1_000);
     expect(marc.avis()).toContain(t('ecran.table.batailleAttend', { noms: 'Anna' }));
     await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
     await livrer(1_000);
     expect(marc.avis()).toBe('');
-    enAuto(marc);
-    await faireJouer([marc], () => marc.seBat(), true);
-    await semaineSuivante(relais, [marc, carl], [MARC, ANNA]);
+    // Un tour de plus que n'a d'hommes la bande de Marc : celle d'Anna a joué un Round.
+    await faireJouer([marc], () => marc.toursFinis() <= membres[MARC].length);
   }, 600_000);
 });

@@ -8,10 +8,11 @@ import type { Bouton, Entite, Puce } from '../../src/hote/elements';
 import type { comptesDeLaFondation, ZonesDeLaFondation } from '../../src/hote/fondation';
 import { rangDeCompagnons } from './compagnieDeScene';
 import { designe, elementDe, gesteDuBouton, joue, type DessinsDeLHote, type GesteDePage } from './elements';
-import { apercuDe, esc } from './kit';
+import { apercuDe, esc, picto } from './kit';
 import { ecu } from './ecu';
 import {
   appelDeScene,
+  auSurvol,
   bourseDeScene,
   demandeDeScene,
   ligneDeScene,
@@ -20,9 +21,11 @@ import {
   pageDeScene,
   panneauDeScene,
   piedDeScene,
+  placesDeLieutenantDeScene,
   pucesDeScene,
   scoresDeScene,
   type GesteDeScene,
+  type Rang,
   type ValeurDeScene,
 } from './piecesDeScene';
 
@@ -47,11 +50,12 @@ export interface VueDeLaFondation {
 }
 
 /** Ce que le kit écrit lui-même à la page. */
-const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', sorts: 'Sorts et prières', aNommer: 'lieutenant à nommer' };
+const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', mutations: 'Mutations', arme: 'Arme', sorts: 'Sorts et prières' };
 
 /** Le rang de `e` dans la bande, celui qu'il y tient ou celui qu'il y prendra. */
 const rangDe = (e: Entite): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id.startsWith('rang-de-bande/'));
-const RANG_EN_PIED: Record<string, 'chef' | 'lieutenant' | undefined> = { 'rang-de-bande/chef': 'chef', 'rang-de-bande/lieutenant': 'lieutenant' };
+const RANG_EN_PIED: Record<string, Rang> = { 'rang-de-bande/chef': 'chef', 'rang-de-bande/lieutenant': 'lieutenant', 'rang-de-bande/nommable': 'nommable' };
+const TIENT_UN_RANG: ReadonlySet<Rang> = new Set<Rang>(['chef', 'lieutenant']);
 const rangEnPied = (e: Entite) => RANG_EN_PIED[rangDe(e)?.id ?? ''];
 
 const texte = (e: Entite, id: string): string => elementDe(e.elements, 'ligne', id)?.texte ?? '';
@@ -61,9 +65,15 @@ const boutons = (e: Entite): Bouton[] => e.elements.filter((x): x is Bouton => x
 const prise = (e: Entite): Bouton => boutons(e).slice(-1)[0];
 const gesteDe = (b: Bouton): GesteDeScene => ({ nom: b.libelle, designe: designe('bouton', b.id), attrs: `${joue(b.jeu)}${apercuDe(b.apercu)}`, fermee: b.refus });
 
-/** Le personnage `e` debout, que le joueur regarde ou non, `sous` son nom ce qu'il est ou ce qu'il coûte. */
-const debout = (e: Entite, sous: string, regarde: boolean, rang: 'chef' | 'lieutenant' | undefined, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" data-regarde="${esc(e.id)}" aria-pressed="${regarde}">${piedDeScene(portrait(e)!, rang, d)}<b>${esc(e.nom)}</b><span>${esc(sous)}</span></button>`;
+/** Les places du métier de `e`, « 1/2 », à la silhouette d'un homme. */
+function places(e: Entite, d: DessinsDeLHote): string {
+  const p = elementDe(e.elements, 'puce', 'places');
+  return p?.valeur ? `<span class="gs-places"${auSurvol(p.libelle)}>${picto(d.icone('navigation/proprietaire-du-siege'))}${esc(p.valeur)}</span>` : '';
+}
+
+/** Le personnage `e` debout, que le joueur regarde ou non, `sous` son nom ce qu'il est ou ce qu'il coûte, puis les places de son métier. */
+const debout = (e: Entite, sous: string, regarde: boolean, d: DessinsDeLHote): string =>
+  `<button type="button" class="gs-compagnon" data-regarde="${esc(e.id)}" aria-pressed="${regarde}">${piedDeScene(portrait(e)!, rangEnPied(e), d)}<b>${esc(e.nom)}</b><span>${esc(sous)}</span>${places(e, d)}</button>`;
 
 /** La place du chef que le joueur crée, sur la silhouette de `modele`. */
 function aCreer(e: Entite, modele: string | undefined, d: DessinsDeLHote): string {
@@ -81,17 +91,33 @@ function attaque(a: Entite): string {
     + pucesDeScene(qualites.map((q) => ({ nom: q.libelle, apercu: apercuDe(q.apercu) })));
 }
 
-/** La fiche de `e` : son rang et ce qu'il vaut, son profil, ses Attaques, ses sorts et ses prières, ses Compétences, ses Talents et ses Traits, chacun à son aperçu. */
-function fiche(e: Entite): string {
+/** Ce qui se choisit de la recrue `e` avant de la prendre : ses mutations, celles qu'elle porte tenues, puis son arme parmi celles des archétypes `semblables` de la même
+ *  personne, la valeur de son Test et ce qu'elle coûte sous elle. */
+function choixDeLaRecrue(e: Entite, semblables: readonly Entite[], d: DessinsDeLHote): string {
+  const liste = (titre: string, regle: string, lignes: readonly string[]) => (lignes.length ? `<h3>${esc(titre)}${regle ? ` <small>${esc(regle)}</small>` : ''}</h3><div class="gs-choix-de-recrue">${lignes.join('')}</div>` : '');
+  const signe = (icone: string | undefined) => picto(d.icone(icone ?? 'navigation/mutation'));
+  const mutations = elementDe(e.elements, 'entite', 'mutations');
+  const armes = semblables.flatMap((x) => { const arme = elementDe(x.elements, 'puce', 'arme-de-depart'); return arme ? [{ x, arme }] : []; });
+  return (mutations ? liste(mutations.nom, texte(mutations, 'regle'), boutons(mutations).map((b) => ligneDeScene({ ...gesteDe(b), tete: signe(b.icone), marques: esc(b.prix ?? ''), tenue: b.presse }))) : '')
+    + (armes.length > 1 ? liste(MOTS.arme, '', armes.map(({ x, arme }) => ligneDeScene({
+      tete: signe(arme.icone), nom: arme.libelle, marques: `<em>${esc(arme.valeur ?? '')}</em><span>${esc(texte(x, 'prix'))}</span>`, attrs: `data-regarde="${esc(x.id)}"`, tenue: x === e,
+    }))) : '');
+}
+
+/** Les puces de `e` que la page montre ailleurs que dans sa fiche. */
+const HORS_DE_LA_FICHE: ReadonlySet<string> = new Set(['places', 'arme-de-depart']);
+
+/** La fiche de `e` : son rang et ce qu'il vaut, son profil, `aChoisir` ce qui s'en choisit, ses Attaques, ses sorts et ses prières, ses Compétences, ses Mutations, ses Talents et ses Traits, chacun à son aperçu. */
+function fiche(e: Entite, aChoisir = ''): string {
   const rang = rangDe(e);
-  const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x !== rang);
+  const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x !== rang && !HORS_DE_LA_FICHE.has(x.id));
   const parmi = (...genres: string[]) => puces.filter((p) => genres.some((g) => p.id.startsWith(`${g}/`)));
   const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${pucesDeScene(liste.map((p) => ({ nom: p.libelle, valeur: p.valeur, apercu: apercuDe(p.apercu) })))}` : '');
   const attaques = e.elements.filter((x): x is Entite => x.type === 'entite' && x.id.startsWith('arme/'));
-  const suite = parmi('competence', 'talent', 'trait', 'sort');
-  return (rang ? ligneDeScene({ nom: rang.libelle, dit: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
+  const suite = parmi('competence', 'talent', 'trait', 'sort', 'mutation');
+  return (rang ? ligneDeScene({ nom: rang.libelle, dit: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6) + aChoisir
     + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map(attaque).join('')}` : '')
-    + enPuces(MOTS.sorts, parmi('sort')) + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
+    + enPuces(MOTS.sorts, parmi('sort')) + enPuces(MOTS.competences, parmi('competence')) + (elementDe(e.elements, 'entite', 'mutations') ? '' : enPuces(MOTS.mutations, parmi('mutation'))) + enPuces(MOTS.talents, parmi('talent', 'trait'));
 }
 
 export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, refus, equipe = MOTS.bande, outils = [], choix, demande, sousLesDes }: VueDeLaFondation, d: DessinsDeLHote): string {
@@ -99,28 +125,30 @@ export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, r
   const prets = chefs.filter(portrait);
   // Un membre renvoyé laisse la main au premier de la bande.
   const membre = membres.find((e) => e.id === regardee) ?? (regardee?.startsWith('membre/') ? membres[0] : undefined);
-  const aPrendre = membres.length || !chefs.length ? recrues : prets;
+  const offerts = membres.length || !chefs.length ? recrues : prets;
+  // Les archétypes d'une même personne tiennent une place : celui que le joueur regarde, sinon le premier à sa portée.
+  const memeMetier = (e: Entite) => { const metier = texte(e, 'metier-offert'); return metier ? offerts.filter((x) => texte(x, 'metier-offert') === metier) : [e]; };
+  const aPrendre = [...new Set(offerts.map(memeMetier).map((xs) => xs.find((e) => e.id === regardee) ?? xs.find((e) => prise(e).refus === null) ?? xs[0]))];
   const vu = membre ?? aPrendre.find((e) => e.id === regardee) ?? aPrendre.find((e) => prise(e).refus === null) ?? aPrendre[0];
   const partir = geste && { nom: geste.libelle, designe: `data-id="${esc(geste.id)}"`, attrs: `data-geste="${esc(geste.id)}"`, fermee: geste.refus };
   const { effectif } = comptes;
   const complet = !!effectif && effectif.membres >= effectif.max;
-  const prendre = vu && !membre && !(complet && partir) ? appelDeScene({ ...gesteDe(prise(vu)), touche: 'Entrée' }) : '';
+  const prendre = vu && !membre && !(complet && partir) ? appelDeScene({ ...gesteDe(prise(vu)), touche: 'Entrée', prix: prise(vu).prix }) : '';
   const siens = vu ? boutons(vu).slice(0, membre ? undefined : -1).map(gesteDe) : [];
   const enBande = [...siens, ...(prendre && membres.length && partir ? [{ ...partir, touche: 'E' }] : [])];
-  const aNommer = membres.some((e) => !rangEnPied(e) && elementDe(e.elements, 'bouton', 'lieutenant')?.refus === null);
   const pied = demande ? demandeDeScene(demande) : outilsDeScene(enBande) + (prendre || (partir ? appelDeScene({ ...partir, touche: 'Entrée' }) : ''));
   return pageDeScene({
     classe: 'gs-compagnie gs-fondation', titre: texte(titre, 'etape'), refus,
-    sous: `<p class="gs-devise">${titre.blason ? ecu(titre.blason, d) : ''}${esc([titre.nom, effectif && `${effectif.membres} sur ${effectif.max}`].filter(Boolean).join(' · '))}</p>${membres.length ? modesDeScene([
-      { nom: MOTS.recrues, attrs: 'data-regarde=""', tenue: !membre }, { nom: equipe, marque: aNommer ? MOTS.aNommer : undefined, attrs: `data-regarde="${esc(membres[0].id)}"`, tenue: !!membre },
+    sous: `<p class="gs-devise">${titre.blason ? ecu(titre.blason, d) : ''}${esc([titre.nom, effectif && `${effectif.membres} sur ${effectif.max}`].filter(Boolean).join(' · '))}${comptes.lieutenants ? placesDeLieutenantDeScene(comptes.lieutenants, d) : ''}</p>${membres.length ? modesDeScene([
+      { nom: MOTS.recrues, attrs: 'data-regarde=""', tenue: !membre }, { nom: equipe, attrs: `data-regarde="${esc(membres[0].id)}"`, tenue: !!membre },
     ]) : choix?.length ? modesDeScene(choix) : ''}${bourseDeScene({ argent: comptes.argent, dit: comptes.gages?.texte, manque: comptes.gages?.manque }, d)}`,
     outils: [...outils, ...(demande ? [] : [{ nom: retour.libelle, touche: 'Échap', attrs: `data-geste="${esc(retour.id)}"`, fermee: retour.refus }])],
-    corps: (membre ? rangDeCompagnons(membres.map((e) => debout(e, rangEnPied(e) ? rangDe(e)!.libelle : texte(e, 'metier'), e === vu, rangEnPied(e), d)).join(''), membres.length, 6)
-      : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, 'prix') || texte(e, 'metier'), e === vu, undefined, d)).join('')
+    corps: (membre ? rangDeCompagnons(membres.map((e) => debout(e, TIENT_UN_RANG.has(rangEnPied(e)) ? rangDe(e)!.libelle : texte(e, 'metier'), e === vu, d)).join(''), membres.length, 6)
+      : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, 'prix') || texte(e, 'metier'), e === vu, d)).join('')
         + chefs.filter((e) => !portrait(e)).map((e) => aCreer(e, portrait(prets[0]), d)).join(''), aPrendre.length + chefs.filter((e) => !portrait(e)).length, 6))
       + (sousLesDes ? '' : panneauDeScene(vu ? {
-        titre: vu.nom, rang: membre && rangEnPied(membre), cle: vu.id, corps: fiche(vu), pied,
-        sousTitre: [texte(vu, 'metier'), texte(vu, 'espece'), texte(vu, 'reste'), [texte(vu, 'prix'), texte(vu, 'gages')].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+        titre: vu.nom, rang: rangEnPied(vu), cle: vu.id, corps: fiche(vu, membre ? '' : choixDeLaRecrue(vu, memeMetier(vu), d)), pied,
+        sousTitre: [texte(vu, 'metier'), texte(vu, 'espece'), texte(vu, 'reste'), texte(vu, 'px'), prise(vu).prix ? '' : [texte(vu, 'prix'), texte(vu, 'gages')].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
       } : { titre: MOTS.recrues, cle: 'recrues', corps: `<p>${MOTS.complet}</p>`, pied }, d)),
   });
 }

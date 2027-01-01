@@ -254,7 +254,7 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
 
 /** Un membre du groupe à sa page, au guet. */
 const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-  id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], px: 0, charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
+  id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], px: 0, charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, nommable: false, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
   roles: [
     { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
     { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },

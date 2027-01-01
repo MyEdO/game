@@ -1,4 +1,5 @@
 /** L'ouverture d'un combat : ses camps formés, ses corps posés, sa bataille à l'écran, puis la phase d'Initiative. */
+import { infiltrerSansSiege } from '../deploiement';
 import type { Get, Set } from '../flowTypes';
 import { estNavire, isVehicle } from '../../engine/coque';
 import { flowALaSuite } from '../../engine/flowALaSuite';
@@ -261,7 +262,10 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs (`compteursDeRencontreRemis`).
   // #5347 ; MyEdO/game#5204
   set({ ...resetFields('combatStart'), flags: ouverteUneFois(get().flags, enc), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
-  if (opts?.scenario) poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
+  if (opts?.scenario) {
+    poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
+    infiltrerSansSiege(get, set);
+  }
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};
   if (!ouvrirLaPhaseDInitiative(get, set, combatants, { ouvertureDuCombat: entree })) reprendreLOuverture(get, set, entree);

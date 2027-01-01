@@ -1,4 +1,5 @@
 /** Les ÉTAPES sans Test : affichage, couture, monde, dé nu, incantation. */
+import type { PendingTestRetenu } from './pendings/incident';
 import { champsPortes } from './bandes';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -176,6 +177,8 @@ export interface DieStepSpec {
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */
   casse?: PendingCasseDArme;
+  /** CHARGE de l'étape de dés d'une ligne de DR : le Test qui les attend (`cascade.devancerDesDes`). EDO 21 l.25 */
+  testRetenu?: PendingTestRetenu;
   stake?: StakeRef;
   meta?: CascadeStepMeta;
 }
@@ -210,7 +213,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
       ...(spec.auMJ ? { auMJ: spec.auMJ } : {}),
     },
-    ...champsPortes(spec, 'wardSave', 'absorption', 'casse', 'stake', 'meta'),
+    ...champsPortes(spec, 'wardSave', 'absorption', 'casse', 'testRetenu', 'stake', 'meta'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `dieStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

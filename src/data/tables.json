@@ -50125,7 +50125,7 @@
         "id": "eau-profonde",
         "min": 3,
         "max": 3,
-        "label": "Une eau profonde",
+        "label": "Un passage inondé",
         "ops": [],
         "obstacle": {
           "voies": [

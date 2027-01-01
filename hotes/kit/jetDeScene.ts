@@ -75,7 +75,7 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   const libelles = dits.length || !jet ? dits : [jet.libelle];
   const enFace = testeurs.filter((x) => x !== courant).map((x) => contre(x.jet, issue?.ton)), duel = enFace.some((j) => OPPOSE.test(j.id));
   const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
-  return `<div class="gs-jet">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
+  return `<div class="gs-jet${vise && !defend ? ' au-coup' : ''}">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${jet?.reserves?.length && !tombe ? `<small>${esc(jet.reserves.map(puceDite).join(' · '))}</small>` : ''}</div>${
     jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '', enFace.length && !duel ? jet.dr : null) : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`
     + (tombe ? '' : issuesDuTest(enjeux)) + enPuces(suites) + tables.map((e) => laTable(e, [titre, nom, ...libelles])).join('')
     + (presents.length ? `<ul class="gs-autres-jets">${presents.map((e) => auPres(e.id.split('/')[1], e.nom, de(e.elements, 'ligne').filter((l) => !l.id.startsWith('issue/')).map((l) => l.texte).join(' · '), enPuces(de(e.elements, 'puce').filter((p) => p.id === 'blessures')), d)).join('')}</ul>` : '')

@@ -156,7 +156,7 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
 }
 
 /** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants et les volontaires y sont cuits en héros). */
-const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'morts', 'captifs', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
 
 /** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
  *  jouerait sur tout le groupe. */

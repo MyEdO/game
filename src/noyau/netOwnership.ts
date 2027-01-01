@@ -729,6 +729,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // La compagnie de destination d'une recrue (2ᵉ argument) en est le sujet.
     ['recruterLeHeros', { ...TOUJOURS, sujets: (_s, args) => [idArg(args[1])] }],
     ['renvoyerLeHeros', COMPOSITION_PAR_ARG0],
+    ['changerLaMutation', TOUJOURS],
     ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
     ['engagerLeHeros', COMPOSITION_PAR_ARG0],
     ['mettreEnReserve', COMPOSITION_PAR_ARG0],
@@ -815,7 +816,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
-      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression',
+      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression', 'verserUnePrime',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
       'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'poserLeRangement', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',

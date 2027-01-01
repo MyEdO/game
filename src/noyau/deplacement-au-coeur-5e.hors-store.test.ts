@@ -38,7 +38,7 @@ const fiches = (...f: ({ id: string } & Record<string, unknown>)[]) => f;
 const LIVRE = {
   ...BIBLIOTHEQUE,
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', fiches(
-    { id: 'mouvement', type: 'regles', label: 'Mouvement de fixture', desc: '', source: sourceDuCoeur('4e'), variants: [{ ...QUAND_5E, allure: 'course' }] },
+    { id: 'mouvement', type: 'regles', label: 'Mouvement de fixture', desc: '', source: sourceDuCoeur('4e'), metresParPoint: { marche: 2, course: 4 }, variants: [{ ...QUAND_5E, allure: 'course' }] },
     { id: 'tir-en-mouvement', type: 'regles', label: 'Tir mobile de fixture', desc: '', source: sourceDuCoeur('4e'), rangees: rangee({ value: -10 }),
       variants: [{ ...QUAND_5E, rangees: rangee({ dr: -1 }), avantLeTir: true }] },
   )),

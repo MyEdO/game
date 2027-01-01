@@ -68,6 +68,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   statutDouble: 'Bonus et pénalités de Statut doublés',
   reussiteDOffice: 'Réussite d’office à des Tests',
   decalageDuDe: 'Décaler un dé de météo ou de site',
+  trouvaillesAuMaximum: 'Porter les trouvailles d’une fouille à leur maximum',
+  coursMajore: 'Vendre plus cher les biens à cours',
   determinationAuTestEtendu: 'Détermination contre les Critiques à un Test étendu',
   disponibilite: 'Modif. des Tests de Disponibilité',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',

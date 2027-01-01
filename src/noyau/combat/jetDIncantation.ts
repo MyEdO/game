@@ -12,11 +12,12 @@ import {
   incantationCritique,
   rederiveCastSL,
   withCastTestDRMods,
+  lignesDuTestDeMagie,
 } from '../../engine/testDeMagie';
 import { castInfo, castInfoIsPrayer, castingCharKey, estUneRune, testDuLancement } from '../../engine/canauxDeMagie';
 import { castingNumberOf, malepierreDR, malepierreReserveOf, reserveAuDr } from '../../engine/magic';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, LigneDeDR } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Get, Set } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
@@ -25,7 +26,7 @@ import type { RollFlowHandlers } from '../fluxDeJet/contrat';
 import { makeRollFlow } from '../rollFlowFactory';
 import { TestOutcome } from '../../engine/testOutcome';
 import type { TestResult } from '../../engine/tests';
-import { bestForcedRoll, bumpSL, cibleDe, cibleMesuree, clampTarget, evaluateTest, forcedTR, verdictNaturel } from '../../engine/tests';
+import { bestForcedRoll, bumpSL, cibleDe, cibleMesuree, clampTarget, evaluateTest, forcedTR, ligneQuiDoitSesDes, verdictNaturel } from '../../engine/tests';
 import { actorIn, porteurParId } from '../monde/combatants';
 import { aiDriven } from '../netOwnership';
 import { avecLIncantation, incantationCourante, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
@@ -36,6 +37,7 @@ import { effectiveSpellOf, overcastReset } from './surincantation';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { jetNaturelDIncantation, jeterLIncantation, lancerLIncantation, surincantationDuMoteur } from './incantation';
 import { jeterAuDe } from '../rollSeam';
+import { revealPurpose } from '../effets/journal';
 import { journaliser } from '../combatLog';
 import { malusDeLaLigne } from '../ligneDeJet';
 import { paresseux } from '../../lib/paresseux';
@@ -47,7 +49,9 @@ import { renoncerALIncantation } from './lancement';
 import { touchActors } from '../combatOrParty';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { nomEnVue } from '../visionDuGroupe';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomOuAbsence } from '../../engine/nom';
+import { pushDie } from '../etapesSansTest';
 
 /** Le nom en vue du porteur `id`, ou son absence nommée quand il n'est plus au combat. */
 const nomDuPorteurOuAbsence = (s: Jeu, id: string): NomDeDonnee => (actorIn(s, id) ? garanti(nomEnVue(s, id), id, 'acteur du jet') : nomOuAbsence(undefined, 'combattant', id));
@@ -83,6 +87,34 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Inca
   const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
   const result = rederiveCastSL(actor, target, spell, courant, missile, n, sea, env, cat, p.rituel?.niMods);
   return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
+}
+
+/** La ligne du lieu dont le d100 de l'incantation `p` de `lanceur` fait lancer les dés et qui les attend toujours. EDO 21 l.25 */
+function ligneDuLieuQuiDoitSesDes(s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCours, lanceur: Combatant): LigneDeDR | undefined {
+  const cat = catalogueDu(s);
+  const cible = actorIn(s, p.targetId);
+  const spell = sortDuJet(s, p);
+  if (!cible || !spell || !p.result || p.result.target <= 0) return undefined;
+  const { sea, env } = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat);
+  const lignes = lignesDuTestDeMagie(lanceur, 'incantation', 'toujours', { spell, sea, env }, cat);
+  return lignes[ligneQuiDoitSesDes(lignes, p.result.roll)];
+}
+
+/** Ce qui pousse à la porte les dés que doit une ligne du lieu au jet de l'incantation `p` de `lanceur`, son jet encore
+ *  ouvert ; `undefined` : aucun. EDO 21 l.25 */
+export function desDuTestDus(set: Set, s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCours, lanceur: Combatant): (() => void) | undefined {
+  const ligne = p.garanti || p.counterspellRouted ? undefined : ligneDuLieuQuiDoitSesDes(s, p, lanceur);
+  return ligne?.auDe && (() => pushDie(set, {
+    id: `desDuTest-${lanceur.id}`, kind: 'desDuTest', actorId: lanceur.id, icon: 'magie/puissance', spec: garanti(ligne.auDe, lanceur.id, 'dés de la ligne').dr, label: dataLabel(ligne.label),
+  }, revealPurpose('sequence', false)));
+}
+
+/** Les dés d'une ligne du lieu sont tombés sur `dr` : l'incantation en attente les retient, son jet relu. EDO 21 l.25 */
+export function poserLesDesDuTest(get: Get, set: Set, dr: number): void {
+  const pc = garanti(incantationEnCours(get()), 'incantation', 'dés du Test');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'dés du Test');
+  const ligne = garanti(ligneDuLieuQuiDoitSesDes(get(), pc, lanceur), pc.spellId, 'ligne du lieu');
+  reglerLIncantation(set, { ...incantationAvecDR(get(), pc, lanceur, dr - ligne.dr), desDuTest: { roll: garanti(pc.result, pc.spellId, 'jet').roll, dr } });
 }
 
 /** Le lanceur de l'incantation en attente perd `n` Blessures contre `n` DR (`blessuresContreDREnAttente`), et l'objet qui l'offre

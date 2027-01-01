@@ -2,6 +2,7 @@
  * LE GESTE QU'UN SORT OFFRE à son lanceur pendant ses Rounds : son coût (Action, Mouvement, gratuit), la cible au choix du geste,
  * son terme, le siège qui le joue, et l'IA qui le prend. Sorts de fixture. LDB 13 l.106 ; LDB 21 l.33 ; LDB 48 l.100 ; VDM 63 l.149
  */
+import { GESTE_D_UNE_REGLE } from './visee';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { findSpellById, type SpellData } from '../data';
@@ -54,7 +55,7 @@ const lancer = (qui: string, s: SpellData): void => {
   applyCast(g, banc.setState, PASSE, lu(qui), [lu(qui)], s, res, false, undefined, {});
   donnerUnTourNeuf(banc, qui);
 };
-const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId);
+const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId && !o.args.gesteOffertId.startsWith(GESTE_D_UNE_REGLE));
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });

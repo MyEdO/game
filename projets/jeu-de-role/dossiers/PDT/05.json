@@ -1,0 +1,1291 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le Carnaval commence quand les Personnages ont exploré la ville deux ou trois jours, et il dure une semaine.",
+      "ref": [
+        "PDT 29 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les grands événements sont l'occasion d'approcher les décideurs de la ville : c'est là que se rencontrent les PNJ principaux.",
+      "ref": [
+        "PDT 34 l.5"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Rien n'est organisé le neuvième et dernier jour du Carnaval.",
+      "ref": [
+        "PDT 34 l.9"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Dieter n'accepte aucun pot-de-vin et s'offense à la moindre suggestion.",
+      "ref": [
+        "PDT 34 l.464"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Dieter ne perd jamais contre un PNJ.",
+      "ref": [
+        "PDT 34 l.468"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "À la fin de la fête, les jeux sont faits et les Personnages ne peuvent plus rien changer.",
+      "ref": [
+        "PDT 29 l.11"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "La veille du Carnaval, le jour de jeûne",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit la coutume sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 30 l.18",
+        "PDT 30 l.20"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Jouer de la musique dans la rue",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Joueurs peuvent eux aussi essayer de gagner quelques pièces ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 31 l.9",
+        "PDT 31 l.15"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Lancer des sorts en spectacle de rue",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les lanceurs de sorts peuvent essayer ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 31 l.25"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Une démonstration de combat dans la foule",
+      "statut": "optionnel",
+      "preuveDuStatut": "« prennent beaucoup de risques ».",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 31 l.29"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Les Juges de spectacles et le pilori",
+      "statut": "optionnel",
+      "preuveDuStatut": "« un spectacle particulièrement mal reçu… pourrait être rapporté ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 31 l.36"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Vendre à la criée ou dire la bonne aventure",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent tenter de se faire un peu d'argent ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 31 l.40",
+        "PDT 31 l.46"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Prêcher à la foule",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent improviser un sermon ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 31 l.50"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Poursuites et filatures dans la foule",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne la règle sans qualifier de scène.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 32 l.9",
+        "PDT 32 l.36"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "La chasse aux bouseux",
+      "statut": "optionnel",
+      "preuveDuStatut": "« pour être utilisées à votre discrétion ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 33 l.9",
+        "PDT 33 l.11"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Glugnur, le Tueur de Trolls",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet incident peut se produire dans n'importe quel lieu public ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 33 l.19",
+        "PDT 33 l.21"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Le racket de l'étal des Holschtweig",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut se faire dans toute zone commerciale ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 33 l.46",
+        "PDT 33 l.133"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "L'embuscade des brutes masquées",
+      "statut": "optionnel",
+      "preuveDuStatut": "« le groupe pourrait bien se faire surprendre ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 33 l.139"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Karl et la tarte volée",
+      "statut": "optionnel",
+      "preuveDuStatut": "« pour être utilisées à votre discrétion ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 33 l.144",
+        "PDT 33 l.148"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Embaucher les gamins des rues",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages embauchent Karl et ses amis ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 33 l.171",
+        "PDT 33 l.177"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Le Festival des Bières",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 34 l.37"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "La Foire aux chevaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 34 l.49"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La Démonstration de figures aériennes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.60"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Les Parades et les Joutes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.68",
+        "PDT 34 l.70"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Les Illuminations du Sombre Bassin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.84"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Les Combats de minotaures",
+      "statut": "optionnel",
+      "preuveDuStatut": "« au cas où l'un des Personnages souhaiterait participer ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 34 l.111",
+        "PDT 34 l.115"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Les cracheurs de feu de Carroburg",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.139"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Le tournoi de Middenball",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.151",
+        "PDT 34 l.216"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Les Déclamations des Bardes et des Poètes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.261"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Les Récitals d'opéra",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.273"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Le Barbare de Vessile",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.281"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "La Chorale de la Vallée des nains",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.300"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Les Chansons galantes par les ménestrels elfes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.310"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Le chœur liturgique de Giuseppe Pastrami",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.318"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "L'Anneau des Unberogens",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.328"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "L'Exposition permanente de sculptures",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.357"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "L'Exhibition de gymnastes elfes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.363"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Songe d'une nuit d'épée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.373"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Mimes et théâtre improvisé",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.389"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "La Réception en plein air",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Il s'agit du plus gros événement mondain du Carnaval ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 34 l.395",
+        "PDT 34 l.404"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "L'Exposition d'Arbotecture",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.416"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Défier le Champion du Graf",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si un Joueur qualifié le défie ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 34 l.445",
+        "PDT 34 l.449"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "L'audience du nouveau Champion",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Après la cérémonie, le nouveau champion est convoqué ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 34 l.482",
+        "PDT 34 l.488",
+        "PDT 34 l.490"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Le Tournoi de tir à l'arc",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 34 l.509",
+        "PDT 34 l.511"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "Les Incroyables Éléphants de Barnumbel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.544"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "L'Exposition des Arts Héraldiques",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.554"
+      ]
+    },
+    {
+      "id": "b41",
+      "titre": "Le Championnat de danse sur glace",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.564"
+      ]
+    },
+    {
+      "id": "b42",
+      "titre": "Le Tournoi de ballon-aquatique",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Événement du calendrier.",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 34 l.574"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "La saison du Carnaval est laissée libre : il change de saison chaque année.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 30 l.12",
+        "PDT 30 l.16"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Changer ou remplacer n'importe lequel des événements.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 34 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Limiter le temps passé aux rencontres mineures.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 33 l.5"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Les conséquences d'un sort lancé dans la rue, de l'avertissement à l'arrestation.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 31 l.25"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "La densité de la foule, tirée ou choisie.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 32 l.11"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "La victime de la chasse aux bouseux : un Personnage ou un autre.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 33 l.15"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Ce que les gamins des rues peuvent apprendre au groupe.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 33 l.177"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Encart pour les anciens joueurs : changer les résultats des matchs ou reprendre les gains.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 34 l.208",
+        "PDT 34 l.210",
+        "PDT 34 l.212"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Consacrer une séance entière à la Réception, avec le guide du Compagnon.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 34 l.412"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les petits ennuis de la Réception : piquet, plateau, abeille, boisson poivrée.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 34 l.410"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Les compagnons de taverne de Dieter après une défaite.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDT 34 l.472"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "L'éclair de lucidité du Graf devant un champion respectueux.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 34 l.490"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Glugnur dit que sa drogue vient de « La Fosse ».",
+      "ref": [
+        "PDT 33 l.41"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le Graf divague, perd le fil et se répète.",
+      "ref": [
+        "PDT 34 l.490"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les Marshalls disent leurs inquiétudes politiques à qui les a impressionnés.",
+      "ref": [
+        "PDT 34 l.484"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les sorciers profitent de leur vol pour protester contre les taxes.",
+      "ref": [
+        "PDT 34 l.60"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Katarina remet la Coupe à la place de son père indisposé.",
+      "ref": [
+        "PDT 34 l.261"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Un amateur de chevaux apprend que Dieter espère en faire commerce.",
+      "ref": [
+        "PDT 36 l.92"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "La victime du vol à la tire rejoint, sans le savoir, la Place des parades où tout le monde l'attend.",
+      "ref": [
+        "PDT 33 l.11"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Le faux voleur choisit sa victime le premier jour.",
+      "condition": "« célébrée le premier jour du Carnaval ».",
+      "ref": [
+        "PDT 33 l.9",
+        "PDT 33 l.11"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le nain marche droit sur le groupe.",
+      "condition": "« Si quelqu'un lui bloque le passage ».",
+      "ref": [
+        "PDT 33 l.21"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Antonia frappe Gustav.",
+      "condition": "« Si les Personnages menacent Antonia et Bruno ».",
+      "ref": [
+        "PDT 33 l.133"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Les brutes fuient.",
+      "condition": "« si leur jauge descend à 3 Blessures ou moins ».",
+      "ref": [
+        "PDT 33 l.133"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Une patrouille arrive.",
+      "condition": "« dans les 5-10 minutes après l'altercation ».",
+      "ref": [
+        "PDT 33 l.137"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Antonia, Bruno et quatre complices tendent une embuscade.",
+      "condition": "« Si les voyous ont pu s'échapper… quelques jours plus tard ».",
+      "ref": [
+        "PDT 33 l.139"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Le gamin trébuche sur un Personnage.",
+      "condition": "« À quelques mètres du groupe ».",
+      "ref": [
+        "PDT 33 l.144"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Des pierres de fronde tombent sur le groupe.",
+      "condition": "« Si le groupe livre tout simplement Karl ».",
+      "ref": [
+        "PDT 33 l.177"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les harceleurs sautent dans l'arène.",
+      "condition": "« Si le compétiteur perd le combat ».",
+      "ref": [
+        "PDT 34 l.126"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les Middenmarshalls puis le Graf reçoivent le champion.",
+      "condition": "« Après la cérémonie ».",
+      "ref": [
+        "PDT 34 l.482",
+        "PDT 34 l.488"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Glugnur",
+      "role": "Tueur de Trolls drogué, engagé contre un minotaure.",
+      "motivation": "Se battre, puis manger.",
+      "ref": [
+        "PDT 33 l.25",
+        "PDT 33 l.41"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gustav Holschtweig",
+      "role": "Colporteur racketté.",
+      "motivation": "Vivre honnêtement de son étal.",
+      "ref": [
+        "PDT 33 l.54"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hildi Holschtweig",
+      "role": "Colporteuse, femme de Gustav.",
+      "motivation": "Aider ceux qui ont moins qu'elle.",
+      "ref": [
+        "PDT 33 l.72"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Antonia Fiegling",
+      "role": "Rançonneuse des marchés.",
+      "motivation": "Prendre l'argent des faibles.",
+      "ref": [
+        "PDT 33 l.93"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Bruno Hansgorp",
+      "role": "Coupe-jarret, complice d'Antonia.",
+      "motivation": "L'argent facile.",
+      "ref": [
+        "PDT 33 l.113"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Karl Matthaus",
+      "role": "Orphelin voleur, chef d'une bande de cinq.",
+      "motivation": "Nourrir ses amis.",
+      "ref": [
+        "PDT 33 l.152",
+        "PDT 33 l.169"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Le marchand de tartes",
+      "role": "Halfling volé par Karl.",
+      "motivation": "Récupérer sa tarte ou son prix.",
+      "ref": [
+        "PDT 33 l.144"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Alchred von Hintz",
+      "role": "Noble déchu d'Altdorf, inscrit contre un minotaure.",
+      "motivation": "Se refaire un nom.",
+      "ref": [
+        "PDT 34 l.111"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Barnumbel",
+      "role": "Halfling, montreur d'éléphants.",
+      "motivation": "Émerveiller la foule.",
+      "ref": [
+        "PDT 34 l.544"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Giuseppe Pastrami",
+      "role": "Maître de chœur luccinien.",
+      "motivation": "Défendre l'honneur de ses chanteurs.",
+      "ref": [
+        "PDT 34 l.318"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Capitaine Mordigan",
+      "role": "Mercenaire estalien, metteur en scène du Barbare de Vessile.",
+      "motivation": "Tenir sa troupe de soldats.",
+      "ref": [
+        "PDT 34 l.281"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le Grand Parc et le Sombre Bassin.",
+      "ref": [
+        "PDT 34 l.37",
+        "PDT 34 l.84"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le stade Bernabau et sa fosse.",
+      "ref": [
+        "PDT 34 l.111",
+        "PDT 34 l.161"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Le Collège royal de Musique.",
+      "ref": [
+        "PDT 34 l.261"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Les Jardins Royaux et leurs sculptures.",
+      "ref": [
+        "PDT 34 l.357"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La Place des parades et sa lice.",
+      "ref": [
+        "PDT 34 l.445",
+        "PDT 34 l.564"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "L'atmosphère des rues pendant la semaine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 29 l.9",
+        "PDT 29 l.11"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La phrase d'Artur : « Longue a été notre errance… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 30 l.5"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Le siège de 1812 et la grande saumure.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 30 l.7"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "L'affiche de la Chorale de la Vallée des Nains.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 34 l.336",
+        "PDT 34 l.338",
+        "PDT 34 l.340"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Le programme du Carnaval, lieu par lieu.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 34 l.13",
+        "PDT 34 l.95",
+        "PDT 34 l.240",
+        "PDT 34 l.343",
+        "PDT 34 l.426"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Le boniment de Karl.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 33 l.146",
+        "PDT 33 l.148"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Le discours du nouveau champion.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 34 l.480"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Jouer dans la rue.",
+      "competence": "Divertissement, Représentation ou Musicien",
+      "difficulte": "−20, −10 ou sans malus selon l'art",
+      "ref": [
+        "PDT 31 l.17",
+        "PDT 31 l.18",
+        "PDT 31 l.19"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Vendre à la criée.",
+      "competence": "Marchandage",
+      "difficulte": "+10 pour les remèdes, −10 pour le reste",
+      "ref": [
+        "PDT 31 l.42",
+        "PDT 31 l.44"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Courir dans la foule.",
+      "competence": "Athlétisme",
+      "difficulte": "+0, −10 ou −20 selon la vitesse",
+      "ref": [
+        "PDT 32 l.15",
+        "PDT 32 l.16",
+        "PDT 32 l.17",
+        "PDT 32 l.19"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Filer quelqu'un dans la foule.",
+      "competence": "Perception et Discrétion",
+      "difficulte": "−20, −10 ou −5 en Perception",
+      "ref": [
+        "PDT 32 l.36",
+        "PDT 32 l.40",
+        "PDT 32 l.45"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Voir que Glugnur est drogué.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 33 l.21"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Désarçonner à la joute.",
+      "competence": "Corps à corps (Cavalerie)",
+      "difficulte": "opposé, 4 DR d'écart",
+      "ref": [
+        "PDT 34 l.72"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Le punch de Pavarotti.",
+      "competence": "Résistance à l'alcool",
+      "difficulte": "−20",
+      "ref": [
+        "PDT 34 l.395"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Faire baisser de moitié les billets de la finale.",
+      "competence": "Marchandage",
+      "difficulte": "non précisée",
+      "ref": [
+        "PDT 34 l.214"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Trois flèches à 30 m.",
+      "competence": "Projectiles (Arc)",
+      "difficulte": "Intermédiaire (+0), Complexe (−10) à l'arc court, +20 en visant",
+      "ref": [
+        "PDT 34 l.513",
+        "PDT 34 l.518"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Passer inaperçu à la joute ou à la Réception.",
+      "competence": "Savoir-vivre (Nobles)",
+      "difficulte": "Talent",
+      "ref": [
+        "PDT 34 l.70",
+        "PDT 34 l.408"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Glugnur, tueur de trolls.",
+      "ref": [
+        "PDT 33 l.27",
+        "PDT 33 l.31"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Antonia Fiegling et Bruno Hansgorp, puis quatre complices.",
+      "ref": [
+        "PDT 33 l.95",
+        "PDT 33 l.115",
+        "PDT 33 l.139"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Le minotaure du stade, à coups retenus pour le guerrier.",
+      "ref": [
+        "PDT 34 l.113",
+        "PDT 34 l.120"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Dieter Schmiedehammer, à coups retenus.",
+      "ref": [
+        "PDT 34 l.460"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "5d10 pistoles pour un minotaure vaincu.",
+      "ref": [
+        "PDT 34 l.115"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "La coupe (30 CO, à rendre) et le médaillon d'argent (1 CO) du Champion.",
+      "ref": [
+        "PDT 34 l.474"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Un médaillon d'argent par jour et le médaillon d'or (3 CO) du tournoi de tir.",
+      "ref": [
+        "PDT 34 l.511"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Un repas offert par Gustav.",
+      "ref": [
+        "PDT 33 l.137"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Un Personnage est Champion du Graf.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 34 l.480"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Les brutes sont en fuite et reviendront.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 33 l.139"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Karl et ses amis travaillent pour le groupe.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 33 l.169",
+        "PDT 33 l.177"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Le vainqueur du minotaure est remarqué des Middenmarshalls.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 34 l.115"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Les agissements du groupe sont signalés à Schutzmann.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 33 l.137"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Huit jours de spectacles, de Wellentag à Festag, puis un jour vide.",
+      "ref": [
+        "PDT 34 l.9",
+        "PDT 34 l.11"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Un combat du Champion à 11 h 30, l'autre à 12 h 30, frais d'inscription de 3 CO.",
+      "ref": [
+        "PDT 34 l.445",
+        "PDT 34 l.447"
+      ]
+    }
+  ],
+  "matiereCompagnons": [
+    {
+      "id": "comp1",
+      "texte": "Le guide complet de la Réception en plein air.",
+      "categorie": "lieu",
+      "pourCeChapitre": "La Réception du Marktag se joue avec les événements du Compagnon.",
+      "ref": [
+        "PDTC 08 l.3",
+        "PDTC 10 l.3"
+      ]
+    }
+  ]
+}

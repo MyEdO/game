@@ -23,5 +23,5 @@ const veillee = (gisants: readonly string[], membres: readonly string[], d: Dess
 export const GRAVURE_DU_CHOIX = { cite: 'moment-cite', camp: 'moment-camp' } as const;
 
 export const momentDeScene = ({ gravure, titre, sousTitre, dits, listes = [], membres = [], gisants = [], corps = '', suite }: VueDuMoment, d: DessinsDeLHote): string =>
-  `<div class="gs-chrome gs-devant gs-fenetre gs-moment${gravure ? ' a-gravure' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${gisants.length ? veillee(gisants, membres, d) : membres.length ? troupeDeScene(membres, d) : ''}${
+  `<div class="gs-chrome gs-devant gs-fenetre gs-moment${gravure ? ` a-gravure" data-gravure="${esc(gravure)}` : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${gisants.length ? veillee(gisants, membres, d) : membres.length ? troupeDeScene(membres, d) : ''}${
     panneauDeScene({ titre, sousTitre, pied: suite ? appelDeScene(suite) : '', corps: dits.map((x) => `<p>${esc(x)}</p>`).join('') + listes.map((l) => listeDeScene(l, d)).join('') + corps }, d)}</div>`;

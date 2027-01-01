@@ -44,6 +44,7 @@ import {
   campSchema,
 } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
+import { sexeSchema } from '../../../data/schemas/grammaire/valeurs/apparence';
 import { libelleDElan } from '../../../engine/elan';
 import { natureDObjetSchema, stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { graviteSchema } from '../../../data/schemas/grammaire/justice';
@@ -302,6 +303,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
     case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('especes', { id: c.id }, undefined, cat) });
     case 'race': return t(neg ? 'codex.c.race.non' : 'codex.c.race', { sujet: sujetDuGroupe(c.who), nom: refLabel('races', { id: c.id }, undefined, cat) });
+    case 'sexe': return t(neg ? 'codex.c.sexe.non' : 'codex.c.sexe', { sujet: sujetDuGroupe(c.who), nom: libelleDeValeur(sexeSchema, c.sex).toLowerCase() });
     case 'motivation': return t(neg ? 'codex.c.motivation.non' : 'codex.c.motivation', { sujet: sujetDuGroupe(c.who), nom: refLabel('motivations', { id: c.id }, undefined, cat) });
     case 'classeDeCarriere': {
       const cle = c.depuis === 'toujours'

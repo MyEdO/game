@@ -492,6 +492,7 @@
     "id": "tentacule-epais",
     "type": "mutations",
     "label": "Tentacule épais",
+    "icon": "creature/tentacules",
     "descRef": {
       "book": "livre-de-base",
       "ch": "19",
@@ -996,6 +997,7 @@
     "id": "ecailles-epineuses",
     "type": "mutations",
     "label": "Écailles épineuses",
+    "icon": "objet/armure",
     "descRef": {
       "book": "livre-de-base",
       "ch": "19",
@@ -1053,6 +1055,7 @@
     "id": "cornes-asymetriques",
     "type": "mutations",
     "label": "Cornes asymétriques",
+    "icon": "creature/cornes",
     "descRef": {
       "book": "livre-de-base",
       "ch": "19",
@@ -2674,6 +2677,7 @@
     "id": "pattes-chevre",
     "type": "mutations",
     "label": "Pattes (Chèvre)",
+    "icon": "journal/mouvement",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
       "ch": "82",
@@ -3944,6 +3948,7 @@
     "id": "sang-acide",
     "type": "mutations",
     "label": "Sang acide",
+    "icon": "etat/empoisonne",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "084",
@@ -4335,6 +4340,7 @@
     "id": "griffes",
     "type": "mutations",
     "label": "Griffes",
+    "icon": "creature/morsure",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "084",
@@ -4807,6 +4813,7 @@
     "id": "bras-multiples",
     "type": "mutations",
     "label": "Bras multiples",
+    "icon": "creature/etreinte",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "084",
@@ -5090,6 +5097,7 @@
     "id": "queue",
     "type": "mutations",
     "label": "Queue",
+    "icon": "creature/caudale",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "084",

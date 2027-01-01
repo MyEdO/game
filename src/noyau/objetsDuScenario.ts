@@ -67,7 +67,7 @@ export function poserLeScenario(get: Get, set: Ecrire, pose: PoseDuScenario, res
     if ('case' in ou) deposerAuSol(get, set, lot, ou.case);
     if ('porteur' in ou) rangerLesObjets(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), lot, cat);
   }
-  aguerrirLesChefs(get().battle!, get().battle!.combatants);
+  aguerrirLesChefs(get().battle!, get().battle!.combatants, cat);
 }
 
 /** Fouille le lieu où se tient un combattant debout : ce qu'il cache s'y dépose à ses pieds, et il ne se fouille plus. */

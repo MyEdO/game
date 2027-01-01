@@ -21,7 +21,7 @@ import { pratiqueLActe } from '../acteDeSoin';
 import { refusDuLancer } from '../combat/incantation';
 import { openPortAt } from '../voyageEnMer/journee';
 import { setVesselHull } from '../voyageEnMer/coque';
-import { prendreLaMer } from '../navireDeCampagne';
+import { prendreLaMer, quitterLeNavire } from '../navireDeCampagne';
 import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
 import { CHASSE, choixDeChasse, herbesARecolter, sitesAUneJournee } from '../recolte';
@@ -29,7 +29,6 @@ import { activityById } from '../../engine/activities';
 import { refusCandidatActivite } from '../../engine/equipageDEtape';
 import { AVAILABILITIES } from '../../engine/types';
 import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from '../tavernFlow';
-import { offrirDesRecrues, refusDOffrirDesRecrues } from '../piloteDesCompagnies';
 import { refusDeQuitterLaScene, jouerLArrivee } from '../entreeEnScene';
 import { refusDOuvrirLaCarte } from '../avanceeDuTrajet';
 import { refusDAmorcerLaBataille } from '../massBattleFlow';
@@ -60,9 +59,10 @@ import { creatureSemee, chasseSemee, lancerDeLEffet, enjeuDuTestEtendu } from '.
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
 import { refermer } from '../stateFields';
+import { offrirDesRecrues, refusDOffrirDesRecrues } from '../offreDeRecrues';
 
 /** Les Effets d’un lieu : passages, navire, combat, commerce, Tests et sorts. */
-export const EFFETS_DU_LIEU: Pick<EffectHandlerMap, 'transition' | 'transitionBack' | 'openWorldMap' | 'setVessel' | 'adjustVessel' | 'startCombat' | 'changerDeBloc' | 'startPursuit' | 'startMassBattle' | 'openMerchant' | 'ouvrirLEtablissement' | 'offrirDesRecrues' | 'developper' | 'batir' | 'recolter' | 'chasser' | 'openPort' | 'openTavernGames' | 'medicalAid' | 'castSpell' | 'extendedTest' | 'forceDoor'> = {
+export const EFFETS_DU_LIEU: Pick<EffectHandlerMap, 'transition' | 'transitionBack' | 'openWorldMap' | 'setVessel' | 'adjustVessel' | 'leaveVessel' | 'startCombat' | 'changerDeBloc' | 'startPursuit' | 'startMassBattle' | 'openMerchant' | 'ouvrirLEtablissement' | 'offrirDesRecrues' | 'developper' | 'batir' | 'recolter' | 'chasser' | 'openPort' | 'openTavernGames' | 'medicalAid' | 'castSpell' | 'extendedTest' | 'forceDoor'> = {
   // ── Navigation ─────────────────────────────────────────────────────────
   transition: {
     group: 'Navigation', label: libelleEffet('transition'), icon: 'navigation/point-d-entree',
@@ -154,7 +154,7 @@ export const EFFETS_DU_LIEU: Pick<EffectHandlerMap, 'transition' | 'transitionBa
       if (e.crew && e.crew.length) next.crew = e.crew.filter((h) => h.role && h.count > 0);
       // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
       // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
-      const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
+      const hullMax = e.hullMax ?? vessel.wounds?.max ?? avant?.wounds.max;
       const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
       env.set({ vessel: next });
       const coque = navireVise(env.get())?.coque;
@@ -179,6 +179,16 @@ export const EFFETS_DU_LIEU: Pick<EffectHandlerMap, 'transition' | 'transitionBa
         }
         setVesselHull(env.get, env.set, cible, hullMax);
       }
+    },
+  },
+
+  leaveVessel: {
+    group: 'Navigation', label: libelleEffet('leaveVessel'), icon: 'voyage/ancre',
+    make: () => ({ type: 'leaveVessel', devenir: 'a-quai' }),
+    refusDOuverture: (_e, s) => (s.vessel ? null : { motif: 'sansNavire' }),
+    apply: (e, env) => {
+      const source = sourceDuLot({ label: libelleEffet('leaveVessel') });
+      env.get().ecrireAuJournal(env.get().vessel ? quitterLeNavire(env.get, env.set, e.devenir, source) : entreeDeConsequencePerdue(source, 'navire'), env.porteurId);
     },
   },
 

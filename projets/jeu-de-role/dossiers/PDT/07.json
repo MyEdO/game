@@ -1,0 +1,1404 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les Personnages doivent pouvoir suivre Frau Kenner jusqu'au repaire le soir de Festag.",
+      "ref": [
+        "PDT 46 l.95",
+        "PDT 46 l.105"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Le soutien public d'Ar-Ulric, d'Emmanuelle et d'Ehrlich ne s'obtient pas avant la nuit de Festag.",
+      "ref": [
+        "PDT 49 l.34",
+        "PDT 49 l.36"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le véritable Graf est celui qu'on étrangle.",
+      "ref": [
+        "PDT 49 l.79"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les Personnages ne doivent pas arriver trop tard pour intervenir : le repaire vers 23 h 30, le meurtre une heure après.",
+      "ref": [
+        "PDT 49 l.36"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Wasmeier est encore en vie à la fin du tome et se cache dans la Drakwald.",
+      "ref": [
+        "PDT 52 l.78",
+        "PDT 51 l.138"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Le graf Boris et sa famille vivent.",
+      "ref": [
+        "PDT 52 l.90"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Gottfried Jarmund et Erich Kalzbad restent cachés.",
+      "ref": [
+        "PDT 52 l.82"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Le repaire skaven sous la ville reste inconnu.",
+      "ref": [
+        "PDT 52 l.88"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Les Personnages restent près de Middenheim, en bons termes avec quelques PNJ.",
+      "ref": [
+        "PDT 52 l.80"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les pions espionnent ou frappent le groupe",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S'il décide de les faire éliminer ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 45 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Intercepter un pigeon et déchiffrer son message",
+      "statut": "optionnel",
+      "preuveDuStatut": "« si les aventuriers en interceptent un ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 46 l.84"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Suivre Frau Kenner depuis le Palais",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« il est crucial que les Personnages soient en mesure de suivre ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 46 l.95",
+        "PDT 46 l.103",
+        "PDT 46 l.105"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Suivre Frau Kenner depuis La Fosse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S'ils ont parlé à Josef Gropius ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 46 l.107"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Un informateur vend l'adresse du repaire",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages ont du mal à traquer Frau Kenner ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 46 l.109"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Faire courir le bruit qu'on cherche une experte en déguisement",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le groupe peut aussi faire semblant ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 46 l.111"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Entrer dans la maison en ruines",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit le lieu sans le qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 47 l.5",
+        "PDT 47 l.7",
+        "PDT 47 l.10",
+        "PDT 47 l.12"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Combattre les pions",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 48 l.5",
+        "PDT 49 l.40"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Dagmar défend Reya",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Klaglich peut rejoindre le combat… ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.40",
+        "PDT 47 l.36"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Délivrer Reya",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« c'est Reya qui apporte le plus de réponses ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 48 l.9",
+        "PDT 49 l.44"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Trouver les lettres d'amour",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit la cachette sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 47 l.44",
+        "PDT 47 l.47"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Le repaire pris avant Festag",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le groupe s'occupe des quatre pions avant la nuit de Festag ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "PDT 48 l.13",
+        "PDT 48 l.15",
+        "PDT 48 l.17"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Rendre Reya à son oncle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.46",
+        "PDT 49 l.48"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "La course à travers la fête",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Jouez le trajet entièrement ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 49 l.56",
+        "PDT 49 l.58",
+        "PDT 49 l.60"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Le Collège royal, trop tard",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S'il est encore avant minuit ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.54",
+        "PDT 49 l.64"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Le Palais et les deux Grafs",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.69",
+        "PDT 49 l.75",
+        "PDT 49 l.77"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Le faux Graf se sert du vrai comme bouclier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 49 l.81",
+        "PDT 49 l.83",
+        "PDT 49 l.85"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Ranimer le Graf",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous le voulez, un sort ou un Test de Guérison réussi ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 49 l.87",
+        "PDT 49 l.89"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "La poursuite dans les jardins",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 49 l.91",
+        "PDT 49 l.93",
+        "PDT 49 l.95"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "L'interrogatoire des Middenmarshalls",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.101",
+        "PDT 49 l.103",
+        "PDT 49 l.105"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Le corps de Hoflich et les trois papiers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.113",
+        "PDT 49 l.115",
+        "PDT 49 l.117"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Reconnaître l'écriture",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Tout ce que les Personnages ont à faire ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.123"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "La chambre vide de Wasmeier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.127",
+        "PDT 49 l.131",
+        "PDT 50 l.13"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "L'audience du Graf alité",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 49 l.135",
+        "PDT 49 l.139",
+        "PDT 49 l.141"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Se préparer : soins, armes, sceau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne l'aide sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 50 l.19",
+        "PDT 50 l.21",
+        "PDT 50 l.25",
+        "PDT 50 l.29"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "La maison de ville de Wasmeier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit le lieu sans le qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 50 l.33",
+        "PDT 51 l.117"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "La chambre forte et ses papiers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit le lieu sans le qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 50 l.128",
+        "PDT 50 l.130",
+        "PDT 50 l.132",
+        "PDT 50 l.136"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Le chariot de bataille quitte l'écurie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Au premier signe d'ennuis, il fonce vers l'écurie ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 51 l.125",
+        "PDT 51 l.127"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "La poursuite à cheval jusqu'à la porte Sud",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "PDT 51 l.129"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Le viaduc s'effondre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre enchaîne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 51 l.134",
+        "PDT 51 l.136",
+        "PDT 51 l.138"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Le retour au Palais",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre conclut sans qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 52 l.7"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Le compte rendu à l'Âne Rieur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre conclut sans qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 52 l.12",
+        "PDT 52 l.22"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "La proposition de Schutzmann",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre conclut sans qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 52 l.31",
+        "PDT 52 l.33",
+        "PDT 52 l.35"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Ce que devient la cour",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre conclut sans qualifier.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 52 l.39",
+        "PDT 52 l.41",
+        "PDT 52 l.60"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Quand et comment les pions frappent.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 45 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Un pion s'échappe pour presser le groupe.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 49 l.42"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Encart pour les anciens joueurs : un faux repaire.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 46 l.97",
+        "PDT 46 l.99",
+        "PDT 46 l.101"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Encart pour les anciens joueurs : le chariot de bataille déplacé ou piégé.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 50 l.82",
+        "PDT 50 l.84",
+        "PDT 50 l.86",
+        "PDT 50 l.88",
+        "PDT 50 l.90",
+        "PDT 50 l.92"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le trajet choisi ne change rien au cours des événements.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 49 l.60"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Un ami de la cour accompagne le groupe chez Wasmeier.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDT 50 l.29"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Le doppelgänger est tué, pris, ou perdu dans la foule.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 49 l.101"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Wasmeier saute dans le vide, ou passe le péage.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 51 l.138"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Le nombre et la force des serviteurs de Wasmeier.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 51 l.5"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "La suite se joue aussitôt ou après un repos.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 52 l.68"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Les points recommandés mais non obligatoires pour la suite.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 52 l.94",
+        "PDT 52 l.96",
+        "PDT 52 l.98",
+        "PDT 52 l.100"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Les points d'expérience d'interprétation.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 74 l.5",
+        "PDT 74 l.9"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Des plumes, des graines et des fientes à la fenêtre du fond.",
+      "ref": [
+        "PDT 47 l.7"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Une charrette chargée de meubles devant la maison.",
+      "ref": [
+        "PDT 47 l.5"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Un tas de cendres près de la volière.",
+      "ref": [
+        "PDT 47 l.40"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Le carnet de codes de Klaglich.",
+      "ref": [
+        "PDT 47 l.47",
+        "PDT 46 l.84"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les lettres à « Em », signées « Le Grand Méchant Loup ».",
+      "ref": [
+        "PDT 47 l.47"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Un message à demi brûlé donne un lieu d'Altquartier et 23 h 30, Festag.",
+      "ref": [
+        "PDT 48 l.13"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Ehrlich accuse Hoflich.",
+      "ref": [
+        "PDT 49 l.48"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "La note tombée derrière le coffre, de la main du véritable chef.",
+      "ref": [
+        "PDT 49 l.121",
+        "PDT 49 l.123"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Le diagramme d'influence.",
+      "ref": [
+        "PDT 49 l.117"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Une fiole vide et de la cendre chez Wasmeier.",
+      "ref": [
+        "PDT 50 l.13"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "La lettre de MM au service des Quatre Saisons, chiffrée.",
+      "ref": [
+        "PDT 50 l.132",
+        "PDT 52 l.24",
+        "PDT 76 l.246"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Schutzmann a l'air coupable.",
+      "ref": [
+        "PDT 52 l.7"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Klaglich seule connaît le maître, et ne parlera pas.",
+      "ref": [
+        "PDT 46 l.82"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Wasmeier veut faire accuser Hoflich.",
+      "ref": [
+        "PDT 49 l.24",
+        "PDT 49 l.26",
+        "PDT 49 l.28"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Reya est promise à l'Ordo Novitiae.",
+      "ref": [
+        "PDT 49 l.11"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "La broche d'opale fera voler Wasmeier.",
+      "ref": [
+        "PDT 51 l.138",
+        "PDT 50 l.124"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Wasmeier connaît la formule qui détruit le viaduc.",
+      "ref": [
+        "PDT 51 l.134"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Klaglich change de repaire.",
+      "condition": "« si un seul des autres pions est démasqué ».",
+      "ref": [
+        "PDT 45 l.7"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Klaglich boit la potion d'ivresse.",
+      "condition": "« si elle pense être sur le point d'être capturée ».",
+      "ref": [
+        "PDT 46 l.82"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Frau Kenner arrive à La Fosse vers 20 h, au Palais vers 21 h, au repaire à 23 h 30.",
+      "condition": "« le soir de Festag ».",
+      "ref": [
+        "PDT 46 l.105",
+        "PDT 46 l.107"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Le faux Hoflich entre chez le Graf.",
+      "condition": "« les deux hommes seront rentrés au Palais à 00h30 ».",
+      "ref": [
+        "PDT 49 l.13",
+        "PDT 49 l.15"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Le Graf s'écroule.",
+      "condition": "« en seulement deux Rounds ».",
+      "ref": [
+        "PDT 49 l.79",
+        "PDT 49 l.85"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Wasmeier s'envole de sa chambre.",
+      "condition": "« quand un chevalier arrive à sa porte ».",
+      "ref": [
+        "PDT 49 l.127",
+        "PDT 49 l.129"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Wasmeier part sur le chariot.",
+      "condition": "« Au premier signe d'ennuis », ou « à l'approche de l'aube ».",
+      "ref": [
+        "PDT 51 l.125"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Lurk met le feu à la chambre forte.",
+      "condition": "« Si quelqu'un essaie d'entrer dans la chambre forte ».",
+      "ref": [
+        "PDT 50 l.136"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Le viaduc met un Round à s'effondrer.",
+      "condition": "« Alors que le groupe approche ».",
+      "ref": [
+        "PDT 51 l.134",
+        "PDT 51 l.136"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Brunhilde Klaglich",
+      "role": "Maître espion, bras droit de Wasmeier.",
+      "motivation": "Servir le maître et s'en tirer.",
+      "ref": [
+        "PDT 46 l.7",
+        "PDT 46 l.82"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Dagmar Mitschuldige",
+      "role": "Mercenaire attachée à Reya.",
+      "motivation": "Sa paie, puis la vie de Reya.",
+      "ref": [
+        "PDT 46 l.30",
+        "PDT 49 l.40"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hultz Fleischer",
+      "role": "Coupe-jarret prêt à négocier.",
+      "motivation": "Son pardon.",
+      "ref": [
+        "PDT 46 l.48"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Anton Hundisch",
+      "role": "Sorcier novice déchu.",
+      "motivation": "Ne pas mourir.",
+      "ref": [
+        "PDT 46 l.66"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Reya Ehrlich",
+      "role": "Nièce du Seigneur des Lois, otage.",
+      "motivation": "Retrouver son oncle.",
+      "ref": [
+        "PDT 48 l.9",
+        "PDT 49 l.44"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Swelt Tunger",
+      "role": "Cuisinier et cambrioleur.",
+      "motivation": "Protéger sa cuisine et son chien.",
+      "ref": [
+        "PDT 51 l.9"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Gaston",
+      "role": "Majordome et tortionnaire bretonnien.",
+      "motivation": "L'ordre et la douleur.",
+      "ref": [
+        "PDT 51 l.31"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Faucon",
+      "role": "Jardinier et braconnier.",
+      "motivation": "Se venger des guildes.",
+      "ref": [
+        "PDT 51 l.49"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Lurk",
+      "role": "Garde du corps de Wasmeier.",
+      "motivation": "Protéger le trésor et les secrets.",
+      "ref": [
+        "PDT 51 l.99"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Le graf Boris Todbringer",
+      "role": "Le Graf, étranglé puis sauvé.",
+      "motivation": "Retrouver le traître.",
+      "ref": [
+        "PDT 49 l.77",
+        "PDT 49 l.141"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La cave du repaire et ses chambres.",
+      "ref": [
+        "PDT 47 l.14",
+        "PDT 47 l.18",
+        "PDT 47 l.22",
+        "PDT 47 l.26",
+        "PDT 47 l.30",
+        "PDT 47 l.34",
+        "PDT 47 l.38",
+        "PDT 47 l.49",
+        "PDT 47 l.53"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Les appartements du Graf et leurs fenêtres sur les jardins.",
+      "ref": [
+        "PDT 49 l.75",
+        "PDT 49 l.91"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Les appartements de Hoflich.",
+      "ref": [
+        "PDT 49 l.113"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La maison de Wasmeier, rez-de-chaussée et jardins.",
+      "ref": [
+        "PDT 50 l.35",
+        "PDT 50 l.39",
+        "PDT 50 l.43",
+        "PDT 50 l.51",
+        "PDT 50 l.56",
+        "PDT 50 l.60",
+        "PDT 50 l.64",
+        "PDT 50 l.68"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "L'écurie et le chariot de bataille.",
+      "ref": [
+        "PDT 50 l.72",
+        "PDT 50 l.76",
+        "PDT 50 l.80"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "La maison de Wasmeier, l'étage.",
+      "ref": [
+        "PDT 50 l.96",
+        "PDT 50 l.100",
+        "PDT 50 l.104",
+        "PDT 50 l.108",
+        "PDT 50 l.112",
+        "PDT 50 l.116",
+        "PDT 50 l.120",
+        "PDT 50 l.126"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Le viaduc Sud, 48 mètres condamnés.",
+      "ref": [
+        "PDT 51 l.136"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La lettre de Margaretha Moll… signée MM.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 76 l.246",
+        "PDT 76 l.248",
+        "PDT 76 l.250",
+        "PDT 76 l.252",
+        "PDT 76 l.254",
+        "PDT 76 l.256"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La note « Pour Karl » et les trois papiers.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 76 l.244",
+        "PDT 49 l.117",
+        "PDT 49 l.119",
+        "PDT 49 l.121"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "« C'était Hoflich ! »",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 49 l.48"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "L'adresse du Graf au groupe.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 49 l.141"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Le chariot de bataille.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 50 l.78",
+        "PDT 50 l.80"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Le viaduc qui se fend.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 51 l.134",
+        "PDT 51 l.136"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Déchiffrer un message.",
+      "competence": "Intelligence, Savoir ou Recherche",
+      "difficulte": "Difficile (−20), Intermédiaire (+0), ou étendu 10 DR",
+      "ref": [
+        "PDT 46 l.84"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Voir les plumes de la fenêtre.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 47 l.7"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Les portes du repaire.",
+      "competence": "Crochetage",
+      "difficulte": "Loquet",
+      "ref": [
+        "PDT 47 l.10"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Ne pas être Surpris devant deux Grafs.",
+      "competence": "Force Mentale",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDT 49 l.77"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Ranimer le Graf.",
+      "competence": "Guérison",
+      "difficulte": "non précisée",
+      "ref": [
+        "PDT 49 l.89"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "La fiole et la cendre chez Wasmeier.",
+      "competence": "Perception",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDT 50 l.13"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Approcher la maison.",
+      "competence": "Discrétion",
+      "difficulte": "−2 DR sur le gravier",
+      "ref": [
+        "PDT 50 l.37"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Les serrures de la maison.",
+      "competence": "Crochetage",
+      "difficulte": "classique, sécurisée, blindée, coffre",
+      "ref": [
+        "PDT 50 l.102",
+        "PDT 50 l.106",
+        "PDT 50 l.122",
+        "PDT 50 l.124",
+        "PDT 50 l.128"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "La bibliothèque du salon pivote.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 50 l.58"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Le piège à ours de l'écurie.",
+      "competence": "Perception",
+      "difficulte": "opposé au Piégeage",
+      "ref": [
+        "PDT 51 l.65"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Monter sur le chariot.",
+      "competence": "Athlétisme",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDT 50 l.80"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Lire la gêne de Schutzmann.",
+      "competence": "Intuition",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDT 52 l.7"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Klaglich, Dagmar, Hultz et Anton.",
+      "ref": [
+        "PDT 46 l.9",
+        "PDT 46 l.32",
+        "PDT 46 l.50",
+        "PDT 46 l.68"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Le doppelgänger.",
+      "ref": [
+        "PDT 49 l.81",
+        "PDT 49 l.95"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Swelt, Gueulard, Gaston, Faucon, Sénestre et Lurk.",
+      "ref": [
+        "PDT 51 l.11",
+        "PDT 51 l.21",
+        "PDT 51 l.33",
+        "PDT 51 l.51",
+        "PDT 51 l.76",
+        "PDT 51 l.101"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Wasmeier, qui se bat jusqu'à la mort ou saute.",
+      "ref": [
+        "PDT 51 l.138"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Le trésor caché de Klaglich.",
+      "ref": [
+        "PDT 47 l.44"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Le coffre de Wasmeier et ses objets magiques.",
+      "ref": [
+        "PDT 50 l.124"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "200 PX et 1 point de Destin pour avoir sauvé la ville, 100 PX et 1 point pour les documents.",
+      "ref": [
+        "PDT 75 l.70"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Les points par objectif : voyage, enquête, Carnaval, PNJ, final.",
+      "ref": [
+        "PDT 75 l.9",
+        "PDT 75 l.14",
+        "PDT 75 l.28",
+        "PDT 75 l.47",
+        "PDT 75 l.63"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Une couronne par semaine, l'auberge, armes et armures non magiques.",
+      "ref": [
+        "PDT 52 l.33"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Un Statut plus haut de trois rangs à Middenheim.",
+      "ref": [
+        "PDT 52 l.62"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Wasmeier s'est enfui et vit caché.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.78"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Le groupe travaille pour Schutzmann.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.31",
+        "PDT 52 l.33"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "La porte Sud et le viaduc sont détruits.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.5"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Wallenstein est libre ou emprisonné.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.96"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Jarrick Valgeir démissionne, Emil le remplace.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.41"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Trois nouveaux Seigneurs des Lois, dont Erich Kalzbad.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.43",
+        "PDT 52 l.82"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Le double de Kastor Lieberung vit, ou non.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 52 l.100"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Les soutiens gagnés à la cour pèsent à l'audience.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 49 l.139"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "De 21 h à l'aube, dans la nuit du huitième jour.",
+      "ref": [
+        "PDT 49 l.11",
+        "PDT 49 l.13",
+        "PDT 51 l.125"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "La diligence rapide met six jours d'Altdorf à Middenheim.",
+      "ref": [
+        "PDT 76 l.110",
+        "PDT 76 l.117"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Les 1d10 minutes et les Rounds : le Graf meurt en deux Rounds.",
+      "ref": [
+        "PDT 49 l.79"
+      ]
+    }
+  ],
+  "matiereCompagnons": [
+    {
+      "id": "comp1",
+      "texte": "La fiche étendue de Klaglich.",
+      "categorie": "pnj",
+      "pourCeChapitre": "Son caractère pendant la filature.",
+      "ref": [
+        "PDTC 45 l.3"
+      ]
+    }
+  ]
+}

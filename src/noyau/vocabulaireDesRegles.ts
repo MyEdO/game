@@ -31,6 +31,7 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
+export { mutationsDuPlan } from '../engine/gages';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -205,12 +206,13 @@ export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 export { qualitesSues } from '../engine/items/connaissance';
 export { passifsDeLaFiche } from '../engine/qualities/dispatch';
 export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port';
+export { itemCapability } from '../engine/capabilities';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
-export { equipConflicts, objetsDeLInventaire, recomputeLoadout } from '../engine/items/armesDuPorteur';
+export { armesDuSet, equipConflicts, objetsDeLInventaire, recomputeLoadout } from '../engine/items/armesDuPorteur';
 export { essaiPour, itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 export { gabaritDObjet, itemFromTrappingById, type ObjetDAuteur, type GabaritDObjet } from '../engine/items/gabarit';
-export { isOffHandEligible, setADeuxMains } from '../engine/items/maniement';
+export { isOffHandEligible, maniementDeLaForme, setADeuxMains } from '../engine/items/maniement';
 export { itemLabel } from '../engine/items/don';
 export { loadoutCreate, loadoutSetSlot, profilDArmeDuGabarit } from '../engine/items/lots';
 export { preparerLesObjetsDuCatalogue, type DotationResolue } from '../engine/items/dotations';
@@ -230,7 +232,7 @@ export { texteDeLaFaute } from '../engine/fauteDeDonnee';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
-export { BOURSE_TRAPPING_ID } from '../engine/bourse';
+export { BOURSE_TRAPPING_ID, bourseOf } from '../engine/bourse';
 export { predictionDuTalent, talentMaxById } from '../engine/acquisitionTalents';
 export {
   availableChars,

@@ -52,6 +52,7 @@ import {
   REGLAGES_DU_BUTIN,
   VERBES_DE_LA_DETERMINATION,
   reposEnVue,
+  sequenceAbandonOf,
   stepInteraction,
   VERBES_D_INTERACTION,
   catalogueDu,
@@ -336,7 +337,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const fermeture = fermetures.get(cle) ?? null;
       const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));
       const ouvert = (!regle(g) || duVerbe.length > 0) && (!fermeture || FERMETURES_DITES.has(fermeture)) && !sansValeur;
-      return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
+      return { cle, verbe, libelle: garanti((valeurRegle && regle(g) ? lu?.libelle : null) ?? (g.flux === 'cascade' && g.reglage === 'abandon' ? sequenceAbandonOf(() => etat)?.label : null) ?? libelleDuGeste(g, catalogueDu(etat), etat, deCompteParLeGeste(etat, g, f.pid)), cle, 'libellé du geste'), arguments: args, ...renduDe(args), attendu: cle === attendu, ...(f.autres && f.pid && influenceUneRangee(g) ? { rangee: f.pid } : {}), ouvert, raison: fermeture && libelleDeLaFermeture(fermeture), reglage: effetDuGeste(g) ? effetDuGeste(g) !== 'clot' : regle(g) };
     });
   };
   const influences = fenetre.gestes.filter(influenceUneRangee);

@@ -447,7 +447,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  VDM 69 l.40-41 ; MSR 54 l.183 */
   tourImpose: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('attaquer'), parmi: enumNomme({ adversaires: 'le plus proche de ses adversaires', tous: 'la plus proche des créatures, alliées comprises', allies: 'le plus proche de ses alliés', designee: 'celle que son invocateur désigne' }), acharne: z.literal(true).optional(), proiesDAbord: z.literal(true).optional(), connu: z.string().min(1).optional(), durationRounds: formulaSchema.optional() }).refine((o) => !o.connu || o.parmi === 'designee', { path: ['connu'], message: 'La personne connue se désigne à `designee`.' }).refine((o) => !o.acharne || o.parmi === 'adversaires', { path: ['acharne'], message: 'Sans trêve, le porteur passe de ses adversaires à toute créature.' }).refine((o) => !o.proiesDAbord || o.parmi === 'tous', { path: ['proiesDAbord'], message: 'Une proie se préfère parmi toutes les créatures.' }), { acharne: { label: 'sans trêve', hint: 'Ses adversaires tombés, il attaque l’être conscient le plus proche, et le combat dure' }, proiesDAbord: { label: 'ses proies d’abord', hint: 'Les Groupes que sa fiche préfère passent avant la plus proche' }, connu: { label: 'personne connue désignée', hint: 'Vide : la cible du Sort', texte: { regime: 'technique' } }, op: { label: 'opération' }, geste: { label: 'geste' }, parmi: { label: 'cible' }, durationRounds: { label: 'durée en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), { label: 'attaquer' }),
-    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer'), sansSorcier: z.literal(true).optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, sansSorcier: { label: 'tant qu’aucun sorcier de son camp ne tient debout' } }), { label: 'errer au hasard' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('errer'), sansSorcier: z.literal(true).optional(), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, sansSorcier: { label: 'tant qu’aucun sorcier de son camp ne tient debout' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'errer au hasard' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('rejoindre'), who: enumNomme({ plusProche: 'la créature la plus proche', lanceur: 'le lanceur', objet: 'qui tient l’objet du Sort', point: 'le point où se tient le Sort' }), durationRounds: formulaSchema.optional() }), { op: { label: 'opération' }, geste: { label: 'geste' }, who: { label: 'qui' }, durationRounds: { label: 'durée en Rounds' } }), { label: 'rejoindre quelqu’un' }),
     nommerNoeud(nommerChamps(z.strictObject({ ...nomDOpTourImpose, geste: z.literal('fuir') }), { op: { label: 'opération' }, geste: { label: 'geste' } }), { label: 's’éloigner du lanceur' }),
   ]),
@@ -493,6 +493,11 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  qu'il est debout (`decalageDuDeDeSite`, `noyau/sites.ts`). HEPG 46 l.73 ; Lustria 84 l.11 ; Salzenmund 65 l.44 */
   decalageDuDe: nommerChamps(z.strictObject({ op: z.literal('decalageDuDe'), table: enumNomme({ meteo: 'de la météo', site: 'd’un site' }), mod: z.number().int() })
     .refine((o) => o.table !== 'site' || o.mod > 0, { path: ['mod'], message: 'Le dé d’un site ne se décale que vers le haut.' }), { op: { label: "opération" }, table: { label: "dé" }, mod: { label: "décalage du dé" } }),
+  /** `trouvaillesAuMaximum` — passif : les dés de ce que rend une fouille du site de sa compagnie valent leur face haute
+   *  (`trouvailleAuMaximum`). MyEdO/game#5215 */
+  trouvaillesAuMaximum: nommerChamps(z.strictObject({ op: z.literal('trouvaillesAuMaximum') }), { op: { label: "opération" } }),
+  /** `coursMajore` — passif : ce que le marché d'un bien à cours paie de plus à sa compagnie (`noyau/coursDesBiens.ts`). MyEdO/game#5215 */
+  coursMajore: nommerChamps(z.strictObject({ op: z.literal('coursMajore'), pct: z.number().int().positive() }), { op: { label: "opération" }, pct: { label: "payé de plus (%)" } }),
   /** `determinationAuTestEtendu` — passif : le porteur peut dépenser sa Détermination pour ignorer les pénalités de ses Blessures
    *  critiques à un Test étendu (`refusDeDepenserLaDetermination`, `noyau/determinationDuJet.ts`). HEPG 45 l.73 */
   determinationAuTestEtendu: nommerChamps(z.strictObject({ op: z.literal('determinationAuTestEtendu') }), { op: { label: "opération" } }),
@@ -685,12 +690,12 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   penalitesDeStatutIgnorees: nommerChamps(z.strictObject({ op: z.literal('penalitesDeStatutIgnorees'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: perteDeCaracteristiqueSchema,
   /** Le porteur relance, sans rien dépenser, un jet de chacun de ces genres, une fois par jet ; le second résultat tient.
-   *  `skills` : le seul Test de ces Compétences. TT 11 l.96, l.100, l.104, l.294 */
+   *  `skills` : le seul Test de ces Compétences ; `enCharge` : au tour où il a Chargé (`chargedThisTurn`). TT 11 l.96, l.100, l.104, l.294 ; MyEdO/game#5215 */
   relanceTenue: nommerChamps(z.strictObject({
     op: z.literal('relanceTenue'), jets: z.array(jetRelanceSchema).min(1),
-    skills: refs('skill', { min: 1 }).optional(), surReussiteSeulement: z.literal(true).optional(),
+    skills: refs('skill', { min: 1 }).optional(), surReussiteSeulement: z.literal(true).optional(), enCharge: z.literal(true).optional(),
   }), {
-    op: { label: 'opération' }, jets: { label: 'jets relancés' }, skills: { label: 'Compétences relancées', texte: { regime: 'technique' } },
+    op: { label: 'opération' }, enCharge: { label: 'au tour de sa Charge seulement' }, jets: { label: 'jets relancés' }, skills: { label: 'Compétences relancées', texte: { regime: 'technique' } },
     surReussiteSeulement: { label: 'après une réussite seulement' },
   }),
   /** Le porteur compte pour sa magie des combattants que la scène n'a pas (`castBonus`, `contrecoup.imparfaites.foule`) : `nombre`

@@ -136,6 +136,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   coldBlooded: z.boolean().optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
+  /** EDOC, page 87 */
+  frappeMortelle: z.boolean().optional(),
   /** LDB 14 l.180 */
   skittishMount: z.boolean().optional(),
   /** LDB 85 l.112 ; AA 67 l.9 */
@@ -235,6 +237,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   coldBlooded: { label: 'À sang-froid' },
   stupid: { label: 'Stupide' },
   territorial: { label: 'Territorial' },
+  frappeMortelle: { label: 'Frappe mortelle', hint: 'Contre un adversaire de toute Taille' },
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },

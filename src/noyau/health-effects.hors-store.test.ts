@@ -352,6 +352,14 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(banc.getState().vessel?.wounds).toEqual({ current: 25, max: 30 });
   });
 
+  it('patch hullCurrent seul (coque encore intacte) → max du navire', () => {
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
+    applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', hullCurrent: 1 }]);
+    const coque = banc.getState().vessel?.wounds;
+    expect(coque?.current).toBe(1);
+    expect(coque?.max).toBeGreaterThan(1);
+  });
+
   it('#241 — patch waterLitres seul → posé, clampé à ≥0, reste des champs INTACT', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', waterLitres: -5 }]);
@@ -363,6 +371,36 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ semaine: 3, notes: ['maladie-fait-rage'] }) } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', morale: 20 }]);
     expect(moralDe(banc.getState().vessel)).toEqual(moralDe({ jauges: moralDeTest({ score: 20, semaine: 3, notes: ['maladie-fait-rage'] }) }));
+  });
+});
+
+describe('Effet leaveVessel (le groupe n’a plus de navire de campagne, #7704)', () => {
+  const ABORD = () => ({ uid: 'navire-1', vehicleId: 'barge-fluviale', label: 'Le Héron', jauges: moralDeTest(), wounds: { current: 7, max: 30 }, crew: [{ role: 'timonier' as const, count: 1 }] });
+  const quitter = (devenir: 'perdu' | 'a-quai', possessions: object[] = []) => {
+    banc.setState({ vessel: ABORD(), possessions: possessions as never, journal: [], party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'leaveVessel', devenir }]);
+    return banc.getState();
+  };
+
+  it('perdu : plus de navire, rien au registre', () => {
+    const { vessel, possessions, journal } = quitter('perdu');
+    expect([vessel, possessions]).toEqual([null, []]);
+    expect(journal.map((e) => redigerLEntree(e))).toEqual([expect.stringContaining('n’a plus son navire : Le Héron')]);
+  });
+
+  it('à quai : au registre, dans son état, sans équipage', () => {
+    const { vessel, possessions, journal } = quitter('a-quai');
+    expect(vessel).toBeNull();
+    expect(possessions).toEqual([expect.objectContaining({ uid: 'navire-1', nature: 'navire', label: 'Le Héron', wounds: { current: 7, max: 30 } })]);
+    expect(possessions[0]).not.toHaveProperty('crew');
+    expect(journal.map((e) => redigerLEntree(e))).toEqual([expect.stringContaining('laisse le navire à quai : Le Héron')]);
+  });
+
+  it.each(['perdu', 'a-quai'] as const)('%s : la bête qui le halait lâche ses traits', (devenir) => {
+    const mule = { uid: 'mule', ownerId: 'a', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [], corps: { station: 'attelage' } };
+    const bete = quitter(devenir, [mule]).possessions.find((p) => p.uid === 'mule');
+    expect(bete).toBeDefined();
+    expect((bete as { corps?: { station?: string } }).corps?.station).toBeUndefined();
   });
 });
 

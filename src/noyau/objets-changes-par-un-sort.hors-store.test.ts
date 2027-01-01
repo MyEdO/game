@@ -382,7 +382,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [], adroit), pion('pres', 'ennemis', 3, [objet('miroir-a-main'), objet('hallebarde')], distrait), pion('loin', 'ennemis', 12, [objet('dague')], distrait)], true);
     lancer(banc, 'mage', 'longue-allonge');
     banc.setState((e) => ({ battle: { ...e.battle!, acted: false } }));
-    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage');
+    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.ref.category !== 'regles');
     expect(offres().map((o) => o.geste.args[2])).toEqual(['pres']);
     banc.actions.jouerLeGesteOffert('mage', offres()[0].id, 'pres');
     draineCascade(banc.getState);
@@ -397,7 +397,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
       emitCombatEvent('onHit', { get: banc.getState, set: banc.setState, battle: s.battle!, self: mage, sink: (l) => s.ecrireAuJournal(l), triggerCtx: { victim: lu(banc, 'a'), weapon: mage.weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     };
     expect([refus('a'), refus('b')]).toEqual(['conditionDeLancement', 'conditionDeLancement']);
-    expect(offresDesGestesOfferts(banc.getState(), 'mage').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
+    expect(offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.ref.category !== 'regles').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
     toucher(); toucher();
     expect(biens(banc, 'mage').map((i) => [i.trappingId, i.provenance])).toEqual([['meche-de-cheveux', 'a']]);
     expect([refus('a'), refus('b')]).toEqual([null, 'conditionDeLancement']);

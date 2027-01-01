@@ -569,6 +569,7 @@
     "id": "bouclier",
     "type": "trappings",
     "label": "Bouclier",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -652,6 +653,7 @@
     "id": "bouclier-grand",
     "type": "trappings",
     "label": "Bouclier (Grand)",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -734,6 +736,7 @@
     "id": "bouclier-targe",
     "type": "trappings",
     "label": "Bouclier (Targe)",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -6579,6 +6582,7 @@
     "label": "Calotte de cuir",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "cuir-souple"
     },
@@ -6999,6 +7003,7 @@
     "label": "Coiffe de mailles",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "mailles"
     },
@@ -7218,6 +7223,7 @@
     "label": "Heaume",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -7305,6 +7311,7 @@
     "label": "Heaume ouvert",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -7613,6 +7620,7 @@
     "label": "Cale matelassée",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "doublure"
     },
@@ -7645,6 +7653,7 @@
     "label": "Camail",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "doublure"
     },
@@ -7759,6 +7768,7 @@
     "label": "Bassinet",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -7827,6 +7837,7 @@
     "label": "Armet",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -7930,6 +7941,7 @@
     "label": "Salade",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -26010,6 +26022,7 @@
     "id": "bouclier-de-jezail",
     "type": "trappings",
     "label": "Bouclier de jezaïl",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -43859,7 +43872,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 39,
-      "note": "LRCC 21 l.308"
+      "note": "LRCC 21 l.308-321"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -43878,7 +43891,446 @@
     "shape": {
       "id": "fiole"
     },
-    "liquide": true
+    "liquide": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 29,
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "min": 30,
+                "max": 59,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "haine",
+                      "arg": "tout"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 60,
+                "max": 89,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "frenesie"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 90,
+                "max": 100,
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "enrage",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "op": "weaponDamageMod",
+                        "flat": 2
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "enrage",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 1,
+                                "ignoreTB": true,
+                                "ignoreAP": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "Chez qui n’est pas skaven, le contrecoup tire sa propre durée."
   },
   {
     "id": "condensateur-d-energie",
@@ -52590,6 +53042,7 @@
     "label": "Coiffe de maille silencieuse",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "mailles"
     },
@@ -52718,6 +53171,7 @@
     "label": "Heaume ouvert en gromril",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -52878,6 +53332,7 @@
     "label": "Heaume en gromril",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -54300,6 +54755,69 @@
     ]
   },
   {
+    "id": "anneau-de-skretth",
+    "type": "trappings",
+    "label": "Anneau de Skretth",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "lecture": {
+      "sansTest": true,
+      "spell": {
+        "id": "reanimation"
+      },
+      "dr": 6,
+      "effects": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "niveau": "moderee",
+              "nature": "spirituelle"
+            }
+          ]
+        }
+      }
+    },
+    "doses": 2,
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-anneau-magique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "62b964c12bd8deee"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 94,
+      "note": "PDTC 63 l.126"
+    },
+    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 21 l.463), dont il suit l’usage, sans Test, et dont il garde l’Exposition modérée d’un Sort de Nécromancie (ADE II 21 l.416). Le « bonus de +6 au DR » est le DR auquel il lance le Sort. Il a « assez de puissance magique pour lancer le sort deux fois » : sa puissance épuisée au second lancement, il disparaît de l’inventaire."
+  },
+  {
     "id": "missile-tonnerre-de-feu",
     "type": "trappings",
     "label": "Missile de batterie tonnerre de feu",
@@ -55033,6 +55551,7 @@
     "label": "Heaume de mineur",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -57117,6 +57636,7 @@
     "label": "Heaume ouvert en ithilmar",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -57173,6 +57693,7 @@
     "label": "Heaume ouvert draconique",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -57449,6 +57970,7 @@
     "label": "Heaume en ithilmar",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -57508,6 +58030,7 @@
     "label": "Heaume draconique",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -57567,6 +58090,7 @@
     "label": "Heaume ithiltaen",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },
@@ -58890,6 +59414,7 @@
     "label": "Heaume elfe noir à visière",
     "accord": "masculin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "plate"
     },

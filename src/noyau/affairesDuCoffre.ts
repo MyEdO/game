@@ -11,6 +11,7 @@ import { toBrass } from '../engine/money';
 import { t } from '../i18n';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { verser } from './bourseDuLieu';
+import { vivantsDe } from './besoinsDeCompagnie';
 import { auCoffre, changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from './coffre';
 import { changerLaCompagnie, compagnieParId, compagnieQuiAgit, designeLaCompagnie, tenantDeLaCompagnie } from './compagnies';
 import { prixDesExemplaires, ventesDuCoffre } from './coursDesBiens';
@@ -64,13 +65,18 @@ export const gesteDeVendreDuCoffre = (s: EnJeu, id: IdDeCompagnie, objet: Id<'tr
 export const gesteDUtiliserLeCoffre = (s: EnJeu, id: IdDeCompagnie, activite: string): GesteFermable =>
   ({ geste: { verbe: 'utiliserLeCoffre', args: [id, activite] }, refus: refusDUtiliser(s, id, activite) });
 
-/** Les compagnies de l'IA vendent de leur coffre, chaque semaine, ce que leur marché paie encore à sa pleine valeur, et gardent le reste. */
+/** Les compagnies de l'IA vendent de leur coffre, chaque semaine, ce que leur marché paie encore à sa pleine valeur, et un exemplaire de plus par homme qui
+ *  manque à leur effectif de départ (`ProfilDeCompagnie.depart`) ; elles gardent le reste. */
 export function menerLesCoffres(get: Get, set: Set): void {
   for (const objet of get().reglageDuTour?.coffre?.objets ?? []) {
+    const prix = entreeDe('trappings', objet, catalogueDu(get()))?.price;
+    if (!prix || typeof prix !== 'object') continue;
     for (const { id, pilotage } of get().compagnies) {
-      const plein = pilotage && auCoffre(compagnieParId(get(), id), objet) ? prixDesExemplaires(get(), id, objet, 1) : null;
-      const prix = entreeDe('trappings', objet, catalogueDu(get()))?.price;
-      if (plein !== null && prix && typeof prix === 'object' && plein >= toBrass(prix)) vendre(get, set, id, objet, 1);
+      if (!pilotage) continue;
+      const enStock = () => auCoffre(compagnieParId(get(), id), objet), manque = (get().profilsDeCompagnie[pilotage.profil]?.depart ?? 0) - vivantsDe(get(), id).length;
+      if (enStock() && (prixDesExemplaires(get(), id, objet, 1) ?? 0) >= toBrass(prix)) vendre(get, set, id, objet, 1);
+      const deTrop = Math.min(manque, enStock());
+      if (deTrop > 0 && prixDesExemplaires(get(), id, objet, deTrop) !== null) vendre(get, set, id, objet, deTrop);
     }
   }
 }

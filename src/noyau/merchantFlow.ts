@@ -99,7 +99,15 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { partDuCours } from './coursDesBiens';
 import { acheteurDe, avecLAchatDuJour } from './tenirLesComptes';
 import { ecrireLesPorteurs, porteurDeLObjet, patchDeLaRemise } from './monde/carrier';
-import { avecLaPosition, compagnieDeLaPlace, designeLaCompagnie, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
+import {
+  avecLaPosition,
+  compagnieDeLaPlace,
+  designeLaCompagnie,
+  effectifDeLaCompagnie,
+  membreParId,
+  placeDuHeros,
+  compagnieParId,
+} from './compagnies';
 import { estIncessible, semaineCourante } from '../engine/gages';
 import { receleurDuHeros, type Receleur } from './adhesions';
 import { entreeDeGeste, entreeDeRefus, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
@@ -136,30 +144,19 @@ import {
   tailleDeLArticle,
   vendLeTrapping,
   porteursDeLaVisite,
-  rayonDeLEtal,
+  sansLInterdit,
+  lignesSurCommande,
 } from './etalDuMarchand';
 import { MERCHANT_RAGOT_KIND } from './genresDuMarchand';
 import { currentSeason } from '../engine/saisons';
-import { offreDuMarchand, sousLOffre } from './offreDuMarchand';
+import { offreDuMarchand, sousLOffre, lotDeLAchat } from './offreDuMarchand';
+import { raretesTirees, rayonDeLEtal } from './raretesDeLEtal';
+import { changerLeCoffre, direLeCoffre } from './coffre';
 
 /** La graine des dés d'un réassort : l'échoppe, sa période, et la journée de recherche, qui fait un autre tirage de la même
  *  période. */
 export function graineDuReassort({ entityId, now, restockPeriod, gossipDay }: ReassortATirer): string {
   return `${entityId}:${restockPeriod === 0 ? now : Math.floor(now / restockPeriod)}:${gossipDay ? 'g' : ''}`;
-}
-
-/** Les raretés qu'expose un réassort de l'archétype `arch` : à chaque tirage, des objets distincts, chacun à une seule de ses
- *  spécialisations. MyEdO/game#5215 */
-function raretesTirees({ raretes = [] }: MerchantArchetypeDef, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
-  return raretes.flatMap(({ count, parmi }, n) => {
-    const un = <T,>(liste: readonly T[], de: string): number => (liste.length === 1 ? 0 : tirer({ id: `rarete-${n}-${de}`, label: t('mf.de.rarete'), spec: { n: 1, sides: liste.length }, auMJ: true }) - 1);
-    const restantes = [...parmi];
-    return Array.from({ length: count }, (_, rang) => {
-      const [id] = restantes.splice(un(restantes, `${rang}`), 1);
-      const cles = clesDeLObjet(garanti(entreeDe('trappings', id, cat), id, 'rareté du rayon'), cat);
-      return cles[un(cles, `${rang}-sorte`)];
-    });
-  });
 }
 
 /** Le stock frais du réassort `r`, ses dés à `tirer`, que seul le MJ lit, avec le bonus de Disponibilité du groupe (Carrière
@@ -212,8 +209,10 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
     ? { stock: fullStock(fullCat, settlement, lancer, curated, cat), echecs: [] }
     : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat);
-  const raretes = raretesTirees(arch, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
-  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes], tested: stock.filter((l) => l.test), echecs };
+  const faction = compagnieParId(s, compagnie)?.faction;
+  const raretes = raretesTirees(arch, entreeDe('factions', faction, cat)?.raretesEnPlus ?? 0, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
+  const betes = (arch.betes ?? []).map((id): LigneDeStock => ({ id, qty: 1 }));
+  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes, ...betes], tested: stock.filter((l) => l.test), echecs };
 }
 
 /** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */
@@ -338,7 +337,7 @@ export function lignesDuLieu(s: EtatDeLEtal, heroId: string): LigneDAchat[] {
 /** Les lignes d'achat de la visite `visite` que son étal porte encore. PUR. */
 function lignesEnStock(s: EtatDeLEtal, visite: MerchantState): LigneDAchat[] {
   const contexte = contexteDAchat(s, visite, s.catalogue);
-  return lignesDeLEtal(visite, contexte, devisDuPanier(visite, contexte, s.catalogue).total, s.catalogue).filter((l) => l.qty > 0);
+  return lignesDeLEtal(visite, contexte, devisDuPanier(visite, contexte, s.catalogue), s.catalogue).filter((l) => l.qty > 0);
 }
 
 /** Chaque échoppe ouverte et achetable (`echoppesAchetables`) du lieu où se tient la compagnie `compagnie`, et sa visite sans
@@ -371,6 +370,26 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
   const reassort: ReassortATirer = { entityId, compagnie, archetype: svc.merchantArchetype, settlement, resaleRate, buyMarkup, now, restockPeriod, gossipDay: false, recherche: false };
   const stock = prev?.stock ?? tirerLeReassort(s, reassort, tirerALaGraine(graineDuReassort(reassort))).stock;
   return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup, offre }, stock);
+}
+
+/** Une échoppe d'un lieu et ce qu'elle vend à une compagnie des articles demandés ; `ouverte` : la compagnie qui s'y tiendrait y entre. */
+export interface EtalDAilleurs { echoppe: Echoppe; ouverte: boolean; lignes: LigneDAchat[] }
+
+/** Ce que la compagnie `compagnie` trouverait des objets `ids` au lieu `lieu` si elle s'y tenait : à chaque échoppe qui vend, ouverte ou non
+ *  (`refusDuService`), les lignes de son étal en stock (`visiteDUneEchoppeDuLieu`), sinon celles qu'elle fabrique (`lignesSurCommande`), hors ce que
+ *  sa faction n'achète pas. PUR. MyEdO/game#5215 */
+export function etalsDAilleurs(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu, ids: ReadonlySet<string>): EtalDAilleurs[] {
+  const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) }, ici = lieuDuGroupe(la, compagnie);
+  const demandes = (id: string) => ids.has(parseRefKey(id).id);
+  return !ici ? [] : echoppesAchetables(la, compagnie).flatMap(({ echoppe }) => {
+    const visite = visiteDUneEchoppeDuLieu(la, ici, echoppe, compagnie);
+    if (!visite) return [];
+    const contexte = contexteDAchat(la, visite, s.catalogue), du = devisDuPanier(visite, contexte, s.catalogue);
+    const tenues = lignesDeLEtal({ ...visite, stock: visite.stock.filter((l) => l.qty > 0 && demandes(l.id)) }, contexte, du, s.catalogue);
+    const absents = [...ids].filter((id) => !tenues.some((l) => parseRefKey(l.id).id === id));
+    const lignes = sansLInterdit(la, visite, [...tenues, ...absents.flatMap((id) => lignesSurCommande(la, visite, contexte, du, s.catalogue, id as IdDArticle))], s.catalogue);
+    return lignes.length ? [{ echoppe, ouverte: refusDuService(la, echoppe, compagnie) === null, lignes }] : [];
+  });
 }
 
 /** L'étal du lieu `lieu` qui prend des prises que portent les membres de la compagnie `compagnie` (objets à
@@ -555,6 +574,10 @@ export function payerLesAchats(get: Get, set: Set): void {
   const source = { libelle: t('mf.achat') };
   const paye = devis.refus ? null : debiterLAchat(get, set, m, contexte, total, source);
   if (!paye) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
+  for (const { objet, count } of devis.coffre) {
+    changerLeCoffre(set, m.compagnie, objet.id, -count);
+    direLeCoffre(get, m.compagnie, objet.id, -count);
+  }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -677,8 +700,10 @@ function remettreAQuiPeut(get: Get, set: Set): boolean {
   for (const d of get().merchant?.pendingDistribution ?? []) {
     const s = get();
     const destinataire = membreParId(s, d.heroId);
-    if (!('item' in d) || !destinataire || !refusDEquiperLHomme(s, destinataire, [d.item])) continue;
-    const receveur = receveurDuLot(s, contexteDAchat(s, garanti(s.merchant, 'marchand', 'échoppe ouverte'), s.catalogue).receveurs, [d.item]);
+    if (!('item' in d) || !destinataire) continue;
+    const m = garanti(s.merchant, 'marchand', 'échoppe ouverte'), lot = lotDeLAchat(d, m.offre);
+    if (!refusDEquiperLHomme(s, destinataire, lot)) continue;
+    const receveur = receveurDuLot(s, contexteDAchat(s, m, s.catalogue).receveurs, lot);
     if (receveur && receveur.id !== d.heroId && !reaffecterLAchat(get, set, d.uid, receveur.id)) return false;
   }
   return true;

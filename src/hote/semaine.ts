@@ -25,7 +25,6 @@ import {
   lieuDuGroupe,
   objetQuiExpose,
   opsDuFlow,
-  participantDeLInterlude,
   precisionsDuParticipant,
   porteurParId,
   refusDeRecuperation,
@@ -47,6 +46,7 @@ import {
   t,
   listeEt,
 } from '../i18n';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { datesDeLaPeriode } from './citeEnScene';
 import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
 import { redigerLEntree, seLitAuSiege } from './journal';
@@ -235,7 +235,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     apercu?.partie.fermer();
     apercu = base = null;
   };
-  const vue = () => interludeEnVue(apercu!.partie.etat())!;
+  const vueDe = memoParIdentite((s: Partie) => interludeEnVue(s)!);
+  const vue = () => vueDe(apercu!.partie.etat());
 
   /** Les missions qu'un geste joue sans composer : une commande, une faveur, une bataille à préparer, un niveau ou un métier à prendre. */
   function directes(h: HerosDInterlude): { nom: string | null; missions: Omit<MissionEnVue, 'tenue'>[] }[] {
@@ -282,9 +283,11 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Essaie une fois chaque mission ouverte au membre `id` : ce que nul choix ouvert ne complète se ferme avant qu'il ne la choisisse, et la sienne lui reste. */
   function eprouver(id: string): void {
     if (impossibles.has(id)) return;
+    const h = vue().heros.find((x) => x.id === id);
+    if (!h || h.restantes <= 0) return;
     const avant = ordres.get(id), fermees = new Map<string, string>();
     const cat = catalogueDu(etat());
-    for (const m of composees(participantDeLInterlude(apercu!.partie.etat(), id)!)) {
+    for (const m of composees(h)) {
       if (m.refus !== null || avant?.compose[0]?.args[2] === m.id || jouerEnApercu(m.jeu) !== null) continue;
       const { pratiquer, choix } = precisionsDuParticipant(apercu!.partie.etat(), id);
       if (!pratiquer?.refus || choixLibre(choix) || choix.some((c) => c.quantite)) continue;
@@ -360,12 +363,12 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     /** La semaine telle qu'elle se présente, et ce qui s'offre aux membres `ids`. */
     enVue(ids: readonly string[]): SemaineEnVue {
       relire();
-      for (const id of ids) if (vue().heros.some((h) => h.id === id && h.restantes > 0)) eprouver(id);
+      for (const id of ids) eprouver(id);
       const s = etat(), cat = catalogueDu(s), v = vue();
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
+        const membre = bande.get(h.id) ?? { rang: undefined, nommable: false, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
         return { ...membre, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);

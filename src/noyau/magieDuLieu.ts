@@ -47,7 +47,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { acteursEnJeu } from './monde/combatants';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
-function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
+function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle'> & { readonly partyPos: Jeu['partyPos'] | null; readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
   const cat = catalogueDu(etat);
   const rayon = findArcanePhenomenonById(occ.id, cat)?.radiusM;
   if (rayon === undefined) return true;
@@ -126,7 +126,7 @@ export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'o
   };
 }
 
-type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
+type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelRecap'> & Partial<Pick<Jeu, 'travelPlan'>>;
 
 /**
  * La scène où se tient le groupe de `etat`, `null` en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
@@ -178,7 +178,7 @@ export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 's
  * phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un
  * lanceur qui se tient dans ce rayon de sa case. TT 11 l.444
  */
-export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' | 'partyPos'>, lanceur: Combatant): MagicEnvironment {
+export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party'> & { readonly partyPos: Jeu['partyPos'] | null }, lanceur: Combatant): MagicEnvironment {
   const cat = catalogueDu(etat), scene = sceneDuLieu(etat)?.magie, region = regionMagique(etat), regionale = magieDeLaRegion(etat);
   const ecrit: MagicEnvironment = { ...regionale, ...(scene ?? siteDeLActivite(etat, lanceur)) };
   const saturationLevelId = scene && (scene.saturationLevelId !== undefined || regionale.saturationLevelId === undefined) ? palierDuLieu(scene, etat.gameTime, cat) : ecrit.saturationLevelId;

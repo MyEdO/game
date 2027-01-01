@@ -5,25 +5,32 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
+import { poserLInventaire } from '../../engine/items/pose';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
-  competencesDUnNiveau,
   niveauAcheve,
   seuilsDAchevement,
+  competencesAAmeliorer,
+  contexteDeCarriere,
 } from '../../engine/advancement';
 import { caracteristiqueInexistante } from '../../engine/caracteristiqueInexistante';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { equipConflicts } from '../../engine/items/armesDuPorteur';
-import { gabaritDObjet } from '../../engine/items/gabarit';
+import { ensureDefaultLoadout, equipConflicts, objetDeSlot, panoplierChaqueArme, recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { isShieldItem } from '../../engine/items/arme';
+import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from '../../engine/items/charge';
+import { gabaritDObjet, type GabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { leDieuReprouveLePort } from '../../engine/magic';
+import {
+  leDieuReprouveLePort,
+  poserLesSetsPermis,
+} from '../../engine/magic';
 import { priestCult } from '../../engine/canauxDeMagie';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
@@ -35,7 +42,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
 import { charAbr, planDesigne, refLabel } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -48,6 +55,7 @@ import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { prixDAchat } from '../etalDuMarchand';
+import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
 import { remettreEtPorter } from '../remiseDObjets';
 import { gesteDAchatDuSort } from '../partyFlow';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../progressionDuHeros';
@@ -71,7 +79,10 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }, cat), competences: competencesDUnNiveau(cat) };
+    case 'completion': {
+      const { niveau: entree = { niveau }, skillSlots } = contexteDeCarriere(c, c.career ?? '', niveau, cat);
+      return { type: 'completion', points: seuilsDAchevement(entree, cat), competences: competencesAAmeliorer(skillSlots.length, cat) };
+    }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
@@ -297,13 +308,16 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
   }
 }
 
-/** Les pas de `plan` jusqu'au niveau `jusquA`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
+/** Les pas de `plan` (`tousLesPas`) jusqu'au niveau `jusquA`. */
+export const pasDuPlan = (plan: PlanDeCarriere, jusquA = Infinity): readonly PasDuPlan[] => (jusquA === Infinity ? tousLesPas(plan) : tousLesPas(plan).filter((p) => p.niveau <= jusquA));
+
+/** Les pas de `plan`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
  *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
-export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
+const tousLesPas = memoParIdentite((plan: PlanDeCarriere): readonly PasDuPlan[] => {
   const sorts = plan.spells ?? {};
   const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
-    .filter((n) => n <= jusquA).sort((a, b) => a - b);
+    .sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
     const cle = String(n) as keyof PlanDeCarriere['talents'];
@@ -320,7 +334,7 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
       return { niveau: n, achat, cible: cibleDuPas(achat, fois) };
     });
   });
-}
+});
 
 /** Un objet de l'équipement d'un plan de carrière : son niveau de carrière et sa référence au catalogue. */
 export interface ObjetDuPlan { niveau: number; ref: Pick<ObjetDeCatalogue, 'id' | 'spec'> }
@@ -340,13 +354,19 @@ export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity, cat: C
     }));
 }
 
-/** L'équipement que `plan` attend au niveau `n` : ses objets jusqu'à `n` (`equipementDuPlan`), moins chacun qu'un objet
- *  plus tardif du plan jusqu'à `n` remplace (`equipConflicts`). MyEdO/game#5601 */
-function equipementAttendu(plan: PlanDeCarriere, n: number, cat: Catalogue): ObjetDuPlan[] {
+/** Le niveau `n`, puis chaque niveau suivant où `plan` attend un objet de plus. MyEdO/game#7875 */
+export const niveauxAEquiper = (plan: PlanDeCarriere, n: number): number[] => [n, ...Object.keys(plan.equipement).map(Number).filter((x) => x > n).sort((a, b) => a - b)];
+
+/** L'objet du plan d'id `id`, tel que le catalogue le donne, lu et jamais posé dans l'état. */
+const piecesDuPlan = memoParIdentite((cat: Catalogue) => memoParValeur((id: string): Readonly<GabaritDObjet> => garanti(gabaritDObjet(id, undefined, undefined, cat), id, 'objet du plan')));
+
+/** L'équipement qu'un plan attend au niveau donné : ses objets jusqu'à ce niveau (`equipementDuPlan`), moins chacun qu'un objet
+ *  plus tardif du plan jusque-là remplace (`equipConflicts`). MyEdO/game#5601 */
+const equipementAttendu = memoParIdentite((cat: Catalogue) => memoParIdentite((plan: PlanDeCarriere) => memoParValeur((n: number): readonly ObjetDuPlan[] => {
   const objets = equipementDuPlan(plan, n, cat);
-  const portes = objets.map((o, i) => ({ ...garanti(gabaritDObjet(o.ref.id, undefined, undefined, cat), o.ref.id, 'objet du plan'), uid: String(i), equipped: true }));
+  const portes = objets.map((o, i) => ({ ...piecesDuPlan(cat)(o.ref.id), uid: String(i), equipped: true }));
   return objets.filter((_, i) => !portes.slice(i + 1).some((tardif) => equipConflicts({ items: [portes[i]] }, tardif, cat).length));
-}
+})));
 
 /** La possession d'id `id` couvre-t-elle l'objet `ref` du plan : par `couvre`, ou, armure d'une pièce (`remplace`), par
  *  des PA au moins égaux à ceux de la plus petite bande de l'objet (`bandesDe`, l'objet lui-même s'il est une armure d'une pièce).
@@ -358,8 +378,18 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
 }
 
+/** `c`, qui n'emporterait que ce qu'il porte et ses possessions `tient` de son plan, serait-il surchargé une fois mis l'armure ou le bouclier `ref`, celle
+ *  qu'elle remplace (`equipConflicts`) ôtée ? LDB 61 l.5 ; CRB 085 l.38 ; MyEdO/game#5215 */
+function ploieraitSous(c: Combatant, tient: ReadonlySet<ItemInstance>, ref: ObjetDuPlan['ref'], cat: Catalogue): boolean {
+  const piece = { ...piecesDuPlan(cat)(ref.id), uid: ref.id, equipped: true };
+  if (piece.kind !== 'armor' && !isShieldItem(piece)) return false;
+  const otes = equipConflicts(c, piece, cat);
+  const emportes = (c.items ?? []).filter((i) => (i.equipped || tient.has(i)) && !otes.includes(i));
+  return itemsEncumbrance([...emportes, piece], cat, c) > maxEncumbrance(c, cat);
+}
+
 /** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`), hors l'objet que son dieu
- *  réprouve (`leDieuReprouveLePort`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
+ *  réprouve (`leDieuReprouveLePort`) et l'armure ou le bouclier sous lesquels il ploierait (`ploieraitSous`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
  *  possessions qui en couvrent un (`tient`) ; une possession qui sert encore ou se répare (`isRepairable`) compte pour un
  *  objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
  *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.133 ; MyEdO/game#5601 ; MyEdO/game#5602 */
@@ -368,15 +398,15 @@ function planEtPossessions(c: Combatant, cat: Catalogue): { manque: ObjetDuPlan[
   const tient = new Set<ItemInstance>();
   if (!plan) return { manque: [], tient };
   const libres = (c.items ?? []).filter((i) => i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)));
-  const manque = equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
-    if (leDieuReprouveLePort(c, garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), cat)) return false;
+  const manque = equipementAttendu(cat)(plan)(c.careerLevel ?? 1).filter(({ ref }) => {
+    if (leDieuReprouveLePort(c, piecesDuPlan(cat)(ref.id), cat)) return false;
     const i = libres.findIndex((it) => couvreAuPlan(ref, it.trappingId!, cat));
     if (i < 0) return true;
     tient.add(libres[i]);
     if (!entreeDe('trappings', libres[i].trappingId, cat)?.remplace) libres.splice(i, 1);
     return false;
   });
-  return { manque, tient };
+  return { manque: manque.filter(({ ref }) => !ploieraitSous(c, tient, ref, cat)), tient };
 }
 
 /** Les objets du plan de `c` à son niveau courant qu'il ne possède pas (`planEtPossessions`). */
@@ -545,8 +575,8 @@ function* etapesDuPas(simuler: () => PasSimule | null): Generator<EtapeDeProgres
  *  vue, une étape au-delà : de la carrière, un Talent et ses sorts inclus ou un pas (`PAS`) d'une Compétence d'emplacement ou d'une
  *  Caractéristique, que `selection` retient, le nommé au plan d'abord, puis le moins cher, puis le premier au plan, le
  *  suivant si le noyau le refuse. Chaque étape se simule quand elle est demandée, et le
- *  pas d'un Talent de nouveau sur demande (`etapesDuPas`). LDB 07 l.118-160 ; CRB 045 l.25, l.58 ; CRB 048 l.45 */
-function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): Generator<EtapeDeProgression, void, true | undefined> {
+ *  pas d'un Talent de nouveau sur demande (`etapesDuPas`). `rangDAbord` : le niveau suivant dès que le courant est achevé, ce qui reste du plan après lui. LDB 07 l.118-160 ; CRB 045 l.25, l.58 ; CRB 048 l.45 */
+function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus(), rangDAbord = false): Generator<EtapeDeProgression, void, true | undefined> {
   const plan = planDe(c, cat);
   const HORS_DU_PLAN = Number.MAX_SAFE_INTEGER;
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? HORS_DU_PLAN;
@@ -558,11 +588,15 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
   };
   if (vue.careerLevel < (premierNiveau(vue.career, cat)?.niveau ?? 1)) return yield* passage();
+  let offert = false;
+  const desQuIlPeut = (): EtapeDeProgression[] => { const prochain = rangDAbord && !offert ? passage() : []; offert ||= prochain.length > 0; return prochain; };
+  yield* desQuIlPeut();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = yield* etapesDuPas(() => simulerLePasDuPlan(heros, vue, pas, des, selection, cat));
     if (!r) continue;
     heros = r.heros;
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
+    yield* desQuIlPeut();
   }
   const exigence = exigenceDuNiveau(c, cat);
   const complet = () => !exigence || vue.completed;
@@ -614,7 +648,7 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
-  if (exigence) yield* passage();
+  if (exigence && !offert) yield* passage();
   if (heros !== depart || niveauSuivant(vue)) return;
 
   const talentsAuDela = talents.filter(({ t, palier }) => palier && !t.auMaxi && !dUnAutreCulte(heros, t.ref, cat));
@@ -691,16 +725,49 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
   return niveau > (premierNiveau(carriere, cat)?.niveau ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
 }
 
-/** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : tour après tour, l'équipement de
+/** Les objets de `c` sans ceux qu'il ne porte pas et que son plan n'attend pas (`possessionsDuPlan`), un contenant plein gardé, le plus lourd d'abord, tant qu'il est
+ *  surchargé. MyEdO/game#5215 */
+function sansPoidsDeTrop(c: Combatant, cat: Catalogue): readonly ItemInstance[] {
+  const duPlan = possessionsDuPlan(c, cat);
+  const pese = (i: ItemInstance) => encombrementPorte(i, c, cat);
+  let items = c.items ?? [];
+  const deTrop = (i: ItemInstance) => !i.equipped && !duPlan.has(i) && pese(i) > 0 && !items.some((x) => x.inside === i.uid);
+  for (const objet of items.filter(deTrop).sort((a, b) => pese(b) - pese(a))) {
+    if (itemsEncumbrance(items, cat, c) <= maxEncumbrance(c, cat)) break;
+    items = items.filter((i) => i !== objet);
+  }
+  return items;
+}
+
+/** `c` doté de l'équipement de son plan (`equiperDuPlan`) et armé de lui : ses armes hors de son sac, ses sets par défaut (`ensureDefaultLoadout`) des seules armes que ce plan porte, celui de la première
+ *  en main, puis un set pour chaque autre arme qu'il garde (`sansPoidsDeTrop`). MyEdO/game#5215 */
+function armerDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
+  const arme = structuredClone(equiperDuPlan(c, idNeuf, cat).heros);
+  const plan = planDe(arme, cat);
+  if (!plan) return arme;
+  const portes = new Set<string>(equipementDuPlan(plan, arme.careerLevel ?? 1, cat).map(({ ref }) => ref.id));
+  poserLInventaire(arme, sansPoidsDeTrop({ ...arme, items: arme.items?.map((i) => (portes.has(i.trappingId ?? '') && (i.kind === 'melee' || i.kind === 'distance') ? { ...i, inside: undefined } : i)) }, cat));
+  const { uid } = [...portes].flatMap((id) => (arme.items ?? []).filter((i) => i.trappingId === id && (i.kind === 'melee' || i.kind === 'distance') && !isShieldItem(i)))[0] ?? {};
+  if (uid === undefined) return arme;
+  const duPlan: Combatant = { ...arme, loadouts: undefined, items: arme.items?.filter((i) => portes.has(i.trappingId ?? '') || !objetDeSlot(arme, i.uid, cat)) };
+  ensureDefaultLoadout(duPlan, cat);
+  arme.loadouts = duPlan.loadouts;
+  arme.activeLoadoutId = arme.loadouts?.find((set) => set.main === uid)?.id ?? duPlan.activeLoadoutId;
+  poserLesSetsPermis(arme, panoplierChaqueArme, cat);
+  recomputeLoadout(arme, cat);
+  return arme;
+}
+
+/** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie, d'abord porté au niveau `naissance` où il naît, s'il en naît, et armé (`porterAuNiveau`, `armerDuPlan`) : tour après tour, l'équipement de
  *  son plan qui lui manque (`objetsManquants`), objet par objet payé de sa Bourse au prix du catalogue (`prixDAchat`)
  *  jusqu'au premier trop cher, après lequel il n'achète plus d'objet ; puis les étapes de son plan conseillé
  *  (`planDuNiveau`), chacune entière (`simulerAchatsDeProgression`), le plan relu tant qu'un tour en achète une, jusqu'à la
- *  première dont le coût dépasse ses PX restants, ou jusqu'au plan vide ; le plan conseillé aux dés de `des`, sous `selection`. Lève si le noyau refuse
+ *  première dont le coût dépasse ses PX restants, qu'il passe, elle et ce qui l'attend, pour une autre du même niveau à sa portée s'il en naît, ou jusqu'au plan vide ; le plan conseillé aux dés de `des`, sous `selection`. Lève si le noyau refuse
  *  une étape payée. MyEdO/game#5600 ; MyEdO/game#5601 ; MyEdO/game#6622 */
 export function porterParLeBudget(
-  c: Combatant, { px, argent }: { px: number; argent: Money }, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true,
+  c: Combatant, { px, argent, naissance }: { px: number; argent: Money; naissance?: number }, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true,
 ): Combatant {
-  let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };
+  let porte: Combatant = { ...(naissance ? armerDuPlan(porterAuNiveau(c, naissance, idNeuf, des, cat, selection), idNeuf, cat) : c), xp: (c.xp ?? 0) + px };
   porte = withBourseMoney(porte, add(bourseOf(c), argent), idNeuf, cat);
   let argentTari = false;
   for (;;) {
@@ -712,10 +779,16 @@ export function porterParLeBudget(
       }
       porte = remettreEtPorter(withBourseMoney(porte, reste, idNeuf, cat), [{ ref }], idNeuf, cat);
     }
-    let achete = false;
+    let achete = false, passee = false;
     for (const etape of etapesDuNiveau(porte, des, selection, cat)) {
-      if (etape.cout > (porte.xp ?? 0)) return porte;
+      if (passee && etape.genre === 'niveau') return porte;
+      if (etape.cout > (porte.xp ?? 0)) {
+        if (!naissance) return porte;
+        passee = true;
+        continue;
+      }
       const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, porte, gestesDuPlan([etape]));
+      if (r.refus !== null && passee) continue;
       if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${JSON.stringify(r.refus)})`);
       porte = r.heros;
       achete = true;
@@ -756,10 +829,11 @@ export type LanceurDuPlan<R> = (jet: JetDeSource, reprise: RepriseDuPlan<R>) => 
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (au dernier tour, sans étape, le refus du niveau suivant) et celui de
  *  l'objet refusé. Un Talent dont l'achat est admis (`offreDAchat`) à la face de la graine tire d'abord ses dés et ceux de
- *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `objetsSeuls` : sans une étape de PX. MyEdO/game#5600 ; MyEdO/game#5601 ;
- *  #7589 */
+ *  ses sorts inclus, un à un, par `lancer` ; `enAttente` : l'un d'eux attend un siège. `objetsSeuls` : sans une étape de PX ; `rangDAbord` : le niveau suivant
+ *  dès le courant achevé ; refusé, ses PX se gardent et le surplus suit le plan. MyEdO/game#5600 ; MyEdO/game#5601 ; #7589 */
 export function suivreLePlan<R>(
-  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null }, objetsSeuls = false,
+  canal: CanalDAchat<R>, heroId: string, lancer: LanceurDuPlan<R>, selection?: SelectionDuJeu, reprise: RepriseDuPlan<R> = { faces: {}, refusDObjet: null },
+  { objetsSeuls = false, rangDAbord = false }: { objetsSeuls?: boolean; rangDAbord?: boolean } = {},
 ): { achats: EtapeDuPlan[]; cout: number; refus: R | RaisonDuRefus | null; refusDObjet: R | null; enAttente: boolean } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
@@ -784,7 +858,8 @@ export function suivreLePlan<R>(
     }
     if (objetsSeuls) return fin(null);
     let achete = false;
-    const plan = etapesDuNiveau(membre(), des, selection, cat);
+    let passage: { cout: number; refus: R } | undefined;
+    const plan = etapesDuNiveau(membre(), des, selection, cat, rangDAbord);
     for (let pas = plan.next(); !pas.done;) {
       const etape = pas.value;
       const achat = achatDeLEtape(etape, depart.careerLevel ?? 1);
@@ -803,7 +878,8 @@ export function suivreLePlan<R>(
       const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;
       let fois = 0;
       let refus: R | null = null;
-      while (fois < etape.fois && !(refus = canal.acheter(achat))) fois++;
+      const payable = () => !passage || (membre().xp ?? 0) - etape.cout / etape.fois >= passage.cout;
+      while (fois < etape.fois && payable() && !(refus = canal.acheter(achat))) fois++;
       const apres = membre();
       if (fois) {
         achats.push({
@@ -812,9 +888,13 @@ export function suivreLePlan<R>(
         });
         achete = true;
       }
-      if (refus) return fin(refus);
+      if (refus && !(rangDAbord && etape.genre === 'niveau')) return fin(refus);
+      if (refus) passage = { cout: etape.cout, refus };
+      else if (fois < etape.fois) return fin(passage!.refus);
+      else if (etape.genre === 'niveau') break;
       pas = plan.next();
     }
+    if (passage) return fin(passage.refus);
     if (!achete) return fin(niveauSuivant(buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, membre()))?.refus ?? null);
   }
 }

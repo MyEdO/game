@@ -130,6 +130,14 @@ describe('le bilan de la semaine', () => {
     expect(ailleurs).toEqual([x, y].map(({ nom }) => ({ icone: 'creature/cornes', nom: 'Fouille : La tour de l’Horloge', dit: expect.stringContaining(nom) })));
   });
 
+  it('une Exposition se lit au quartier d’où elle vient, jamais à celui qui rapporte avant elle', () => {
+    const exposition = (origine: string) => ({ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: MIRA.id, nom }, test: 'exposition', niveau: 'mineure', origine } }) as unknown as EntreeDuJournal;
+    const { quartiers } = semaine((s) => bilanDeLaSemaine(s, {
+      entrees: [{ sorte: 'tour', fait: { numero: 1, genre: 'rapport', compagnie: { id: s.compagnieDuGroupe, nom: 'Le groupe' }, lieu: TOUR } } as unknown as EntreeDuJournal, exposition(TOUR.nom), exposition('Malepierre (brute)')], depart: 0,
+    }), []);
+    expect(quartiers).toEqual([{ nom: TOUR.nom, lignes: [t('ecran.bilan.expose', { nom })] }]);
+  });
+
   it('des rivaux levés pour prendre un lieu de la bande sont une menace, pour prendre celui d’une autre une nouvelle (Lustria 86 l.100)', () => {
     const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
     const { bande, ailleurs } = bilan([], (nous) => [nous, adverse].map((tenante, i) => ({ genre: 'levee', compagnie: { id: `rapaces-${i}`, nom: 'Les rapaces' }, lieu: { id: 'le-port', nom: 'Le port' }, pretention: { lieu: TOUR, tenante } })));

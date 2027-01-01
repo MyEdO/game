@@ -375,7 +375,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
-    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false }, cat);
+    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false, roll: 100 }, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
   });

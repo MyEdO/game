@@ -213,6 +213,12 @@ export function reglesIgnorees(
   return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...(deLArme ?? [])]);
 }
 
+/** À plus de combien de mètres de tout adversaire `c` se place avant la bataille, hors de sa vue (`infiltration`) ; `undefined` : il se place à son bord. MyEdO/game#5215 */
+export const distanceDInfiltration = (c: Combatant, cat: Catalogue): number | undefined => featuresOf(c, cat).find(({ def }) => def.infiltration)?.def.infiltration?.distanceM;
+
+/** Ce que pèse `c` dans l'effectif et les pertes de sa bande (`demiPerte`). MyEdO/game#5215 */
+export const poidsDansLaBande = (c: Combatant, cat: Catalogue): number => (featuresOf(c, cat).some(({ def }) => def.demiPerte) ? 0.5 : 1);
+
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */
 export function sniperRangeAdjust(c: Combatant, band: RangeBandId, mod: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (mod >= 0 || !featuresOf(c, cat).some(({ def }) => def.sniper)) return mod;

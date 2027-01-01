@@ -162,6 +162,7 @@ import {
   withDerivedStake,
   type TestAEnjeu,
   type WhenHolds,
+  jetAuxDesDeSesLignes,
 } from './jetDuTestDeclenche';
 import {
   agressesDuGroupe,
@@ -678,7 +679,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
   const duTesteur = lignesDuTesteur(c, face, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuSujet({ ...decision.sujet, adversaire }, cat) };
   const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value + duTesteur.mods.reduce((n, l) => n + l.value, 0), getTestPolicy(cat), apports.dr + sommeDesModificateursDR([...duTesteur.modsDR, ...contreLePorteur.surLeDR]));
-  const t = deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat);
+  const t = jetAuxDesDeSesLignes(deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat), apports.surLeDR);
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   if (opp && aT && adversaire) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du

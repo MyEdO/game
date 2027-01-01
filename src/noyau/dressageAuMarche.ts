@@ -26,13 +26,13 @@ export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
   m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
 
 /** La créature de l'article `id`, une bête du rayon. */
-const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
+export const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
   const bete = garanti(catalogEntryOf(id, cat)?.unit, id, 'bête du rayon');
   return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
 };
 
 /** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 68 l.5 */
-function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
+export function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
   const { traits, purchase } = beteDeLArticle(id, cat);
   return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
 }

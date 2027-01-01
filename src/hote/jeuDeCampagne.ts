@@ -165,4 +165,4 @@ function guideDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): Guide {
 
 /** La campagne du projet `p`, sa carte et ses compagnies de départ, que sa page joue et observe, sous le contenu `jeu`. */
 export const campagneDuProjet = <L extends Livre>(p: ProjetDeCampagne<L>, jeu: ContenuDUnJeu<L>): PartieDeCampagne =>
-  partieDeCampagne(p.campagne, jeu, { ouverture: ouvertureDuJeu(p), semaine: p.reglages.semaine, guide: guideDuJeu(p) });
+  partieDeCampagne(p.campagne, jeu, { ouverture: ouvertureDuJeu(p), semaine: p.reglages.semaine, guide: guideDuJeu(p), films: p.reglages.films });

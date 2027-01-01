@@ -18,18 +18,18 @@ import {
 } from './tests';
 
 /** Ce qu'un jet neuf reçoit de son porteur, hors de sa cible : le solde net de ses sources d'Avantage et de Désavantage,
- *  ses modificateurs de DR, ceux d'une seule réussite, et le Test jeté deux fois. CRB 024 l.50-54 ; LDB 10 l.19 ; VDM 45 l.187 */
-export interface ModulationDuJet extends Readonly<Pick<ReturnType<LectureDuPorteur>, 'deuxJets'>> { readonly solde: number; readonly dr: number; readonly reussite?: number; readonly office?: number }
+ *  ses modificateurs de DR, ceux d'une seule réussite, ceux que change son dé, et le Test jeté deux fois. CRB 024 l.50-54 ; LDB 10 l.19 ; VDM 45 l.187 */
+export interface ModulationDuJet extends Readonly<Pick<ReturnType<LectureDuPorteur>, 'deuxJets'>> { readonly solde: number; readonly dr: number; readonly reussite?: number; readonly office?: number; readonly auDe?: (roll: number) => number }
 
 /** L'issue du dé `roll` contre `cible`, modulé comme `jeterLeDe` le module (`moduleParLeSolde`), sans porteur ni
  *  observateur : l'atome des probabilités et des espérances. CRB 024 l.50-63 */
 export function issueModulee(
   roll: number, cible: Cible, modulation: ModulationDuJet, base: number | undefined, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  const { dr, reussite = 0, office } = modulation;
+  const { dr, reussite = 0, office, auDe } = modulation;
   if (office !== undefined) return reussiteForcee({ porteur: null, teste: { puissance: true } }, 1, fabriquerCible({ ...cible, reussite: cible.reussite + dr + reussite }), { impose: office }, base, policy, cat);
   const m = moduleParLeSolde(roll, cible, modulation.solde, policy);
-  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr, reussite: cible.reussite + reussite }), base, policy, cat);
+  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + dr + (auDe?.(m.roll) ?? 0), reussite: cible.reussite + reussite }), base, policy, cat);
 }
 
 /** Le nombre de paires de dés, sur dix mille, qui gardent chacun des cent dés d'un Test contre `cible` : cent chacun, ou,
@@ -47,11 +47,11 @@ function pairesDesCentDes(cible: Cible, deuxJets: ModulationDuJet['deuxJets'], p
  *  Test se jette deux fois (`jeterLeD100`). CRB 024 l.50-54 ; VDM 45 l.187 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  { solde = soldeDesSources(cible.sources), dr = 0, deuxJets, office }: Partial<ModulationDuJet> = {}, requis = 0,
+  { solde = soldeDesSources(cible.sources), dr = 0, deuxJets, office, auDe }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
   return pairesDesCentDes(cible, deuxJets, p, cat)
-    .reduce((somme, paires, i) => (auDRRequis(issueModulee(i + 1, cible, { solde, dr, office }, undefined, p, cat), requis) ? somme + paires : somme), 0) / 10000;
+    .reduce((somme, paires, i) => (auDRRequis(issueModulee(i + 1, cible, { solde, dr, office, auDe }, undefined, p, cat), requis) ? somme + paires : somme), 0) / 10000;
 }
 
 /** Le DR moyen des cent dés contre `cible`, chacun modulé (`issueModulee`) et pesé comme `probabiliteDeReussite` : ce que

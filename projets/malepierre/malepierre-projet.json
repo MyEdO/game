@@ -8923,10 +8923,7 @@
      "label": "Sœur Walburga",
      "facing": "S",
      "creature": {
-      "id": "humain"
-     },
-     "carrieres": {
-      "nonne": 2
+      "id": "doktor"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -8994,16 +8991,13 @@
              "type": "medicalAid",
              "acts": [
               {
-               "act": "blessures",
-               "montant": {
-                "brass": 48
-               }
+               "act": "blessures"
               },
               {
-               "act": "hemorragique",
-               "montant": {
-                "brass": 48
-               }
+               "act": "hemorragique"
+              },
+              {
+               "act": "traumatisme"
               }
              ],
              "entityId": {
@@ -9060,7 +9054,7 @@
       },
       {
        "id": "ou",
-       "desc": "« Ici, je bande et je prie. Pour recoudre, il faut un hospice. Il y en a un au Havre de Sigmar, au nord. Et des lits au Temple de Morr et au Roc, si leurs maîtres vous laissent entrer. »",
+       "desc": "« Ici même, et pour rien. Laissez-moi un blessé grave toute la semaine : trois fois sur quatre, je vous le rends debout. La quatrième, on recommence. En ville, le Temple de Morr et le Roc ont aussi des lits, si leurs maîtres vous laissent entrer. »",
        "choix": [
         {
          "id": "r1",
@@ -59168,6 +59162,62 @@
       "x": 7,
       "y": 19
      }
+    },
+    {
+     "id": "gernot",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 13
+     },
+     "label": "Gernot Creuse-Profond",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "pilleur-de-tombes": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "fosses"
+     }
+    },
+    {
+     "id": "wolfram",
+     "kind": "personnage",
+     "pos": {
+      "x": 14,
+      "y": 11
+     },
+     "label": "Wolfram Kutscher",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "cocher": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
     }
    ],
    "dialogues": [],
@@ -64046,6 +64096,34 @@
      },
      "etablissement": {
       "id": "comptoir"
+     }
+    },
+    {
+     "id": "dietmar",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 15
+     },
+     "label": "Dietmar Trois-Doigts",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "soldat": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "aguerris"
      }
     },
     {
@@ -98923,6 +99001,34 @@
       "x": 7,
       "y": 6
      }
+    },
+    {
+     "id": "ruprecht",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 9
+     },
+     "label": "Ruprecht Halm",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -124678,6 +124784,46 @@
      },
      "etablissement": {
       "id": "recruteur"
+     }
+    },
+    {
+     "id": "gratte-haie",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 12
+     },
+     "label": "Gratte-Haie",
+     "facing": "S",
+     "creature": {
+      "id": "goule"
+     },
+     "appearance": {
+      "species": "goule",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "aguerris"
+     }
+    },
+    {
+     "id": "bogg",
+     "kind": "personnage",
+     "pos": {
+      "x": 24,
+      "y": 16
+     },
+     "label": "Bogg Groin-Cassé",
+     "facing": "S",
+     "creature": {
+      "id": "guerrier-orc"
+     },
+     "appearance": {
+      "species": "orcs",
+      "sex": "M"
+     },
+     "etablissement": {
+      "id": "montures"
      }
     }
    ],
@@ -187944,6 +188090,34 @@
      }
     },
     {
+     "id": "hanno",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 17
+     },
+     "label": "Hanno, le gardien des cages",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
+    },
+    {
      "id": "pourtour-tente-1",
      "kind": "prop",
      "decor": {
@@ -239215,6 +239389,34 @@
      "etablissement": {
       "id": "recruteur"
      }
+    },
+    {
+     "id": "jost",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 7
+     },
+     "label": "Jost Haferkamp",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "messager": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "montures"
+     }
     }
    ],
    "dialogues": [],
@@ -269357,7 +269559,7 @@
      "kind": "personnage",
      "label": "Frère Ottmar",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "pos": {
       "x": 10,
@@ -269380,28 +269582,16 @@
           "type": "medicalAid",
           "acts": [
            {
-            "act": "blessures",
-            "montant": {
-             "brass": 48
-            }
+            "act": "blessures"
            },
            {
-            "act": "hemorragique",
-            "montant": {
-             "brass": 48
-            }
+            "act": "hemorragique"
            },
            {
-            "act": "traumatisme",
-            "montant": {
-             "brass": 60
-            }
+            "act": "traumatisme"
            },
            {
-            "act": "chirurgie",
-            "montant": {
-             "brass": 72
-            }
+            "act": "chirurgie"
            }
           ],
           "entityId": {
@@ -270330,7 +270520,7 @@
      "kind": "personnage",
      "label": "Sœur Adelheid",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "pos": {
       "x": 10,
@@ -270353,28 +270543,16 @@
           "type": "medicalAid",
           "acts": [
            {
-            "act": "blessures",
-            "montant": {
-             "brass": 48
-            }
+            "act": "blessures"
            },
            {
-            "act": "hemorragique",
-            "montant": {
-             "brass": 48
-            }
+            "act": "hemorragique"
            },
            {
-            "act": "traumatisme",
-            "montant": {
-             "brass": 60
-            }
+            "act": "traumatisme"
            },
            {
-            "act": "chirurgie",
-            "montant": {
-             "brass": 72
-            }
+            "act": "chirurgie"
            }
           ],
           "entityId": {
@@ -271325,7 +271503,7 @@
      "kind": "personnage",
      "label": "Frère Reinhold",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "pos": {
       "x": 10,
@@ -271348,28 +271526,16 @@
           "type": "medicalAid",
           "acts": [
            {
-            "act": "blessures",
-            "montant": {
-             "brass": 48
-            }
+            "act": "blessures"
            },
            {
-            "act": "hemorragique",
-            "montant": {
-             "brass": 48
-            }
+            "act": "hemorragique"
            },
            {
-            "act": "traumatisme",
-            "montant": {
-             "brass": 60
-            }
+            "act": "traumatisme"
            },
            {
-            "act": "chirurgie",
-            "montant": {
-             "brass": 72
-            }
+            "act": "chirurgie"
            }
           ],
           "entityId": {
@@ -272298,7 +272464,7 @@
      "kind": "personnage",
      "label": "Sœur Mathilde",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "pos": {
       "x": 10,
@@ -272321,28 +272487,16 @@
           "type": "medicalAid",
           "acts": [
            {
-            "act": "blessures",
-            "montant": {
-             "brass": 48
-            }
+            "act": "blessures"
            },
            {
-            "act": "hemorragique",
-            "montant": {
-             "brass": 48
-            }
+            "act": "hemorragique"
            },
            {
-            "act": "traumatisme",
-            "montant": {
-             "brass": 60
-            }
+            "act": "traumatisme"
            },
            {
-            "act": "chirurgie",
-            "montant": {
-             "brass": 72
-            }
+            "act": "chirurgie"
            }
           ],
           "entityId": {
@@ -273746,7 +273900,7 @@
      "label": "Snikt le Recouseur",
      "facing": "S",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "maitre-des-hybridation"
      },
      "appearance": {
       "species": "skavens",
@@ -273807,28 +273961,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -273859,7 +273998,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Trois-quatre. Peut-être deux. »\n\n*Il compte sur ses griffes, s’arrête, et cache sa patte.*\n\n« Les morts ne paient pas. Alors Snikt fait attention-attention. »",
+       "desc": "« Tous-tous ! Une semaine sous l’emplâtre, et ça remarche. »\n\n*Il compte sur ses griffes, s’arrête, et cache sa patte.*\n\n« Presque pareil qu’avant. »",
        "choix": [
         {
          "id": "retour",
@@ -273876,7 +274015,7 @@
       },
       {
        "id": "n2",
-       "desc": "« Non-non-non ! Ça guérit trop. Ça guérit des choses qui n’étaient pas là avant. »",
+       "desc": "« Oui-oui, dans l’emplâtre ! Un grain, pas deux. Ça guérit trop. Ça guérit des choses qui n’étaient pas là avant. »",
        "choix": [
         {
          "id": "retour",
@@ -275375,7 +275514,7 @@
      "label": "Volkmar, le bourreau",
      "facing": "S",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -275439,28 +275578,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -275491,7 +275615,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Qui d’autre ? Je connais chaque os par le bruit qu’il fait. Un os qui casse et un os qu’on remet, c’est le même bruit, à l’envers. »",
+       "desc": "« Qui d’autre ? Je connais chaque os par le bruit qu’il fait. Laissez-moi l’homme une semaine : le fer rouge ferme la plaie, et il brûle aussi un peu de ce que la cité a mis dedans. »",
        "choix": [
         {
          "id": "retour",
@@ -276884,7 +277008,7 @@
      "label": "Mère Brunhild",
      "facing": "S",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "pretresse-de-shallya"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -276940,28 +277064,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -276992,7 +277101,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Alors on aurait de la chance. »\n\n*Elle remonte son châle sur son cou. Trop tard : le cou a cligné.*",
+       "desc": "« Alors le Maître du Changement t’aurait vu. Il m’a donné une prière pour refermer les plaies. Même un bras perdu, elle le fait repousser. »\n\n*Elle remonte son châle sur son cou. Trop tard : le cou a cligné.*\n\n« Une fois sur six, elle fait repousser autre chose. »",
        "choix": [
         {
          "id": "retour",
@@ -278491,7 +278600,7 @@
      "label": "Cornelis Zeeman",
      "facing": "S",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -278555,28 +278664,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -278607,7 +278701,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Non. Page quatre du contrat, en petits caractères. Je les ai lus après, moi aussi. »",
+       "desc": "« Oui. Page quatre du contrat, en petits caractères. C’est la seule bonne surprise que j’y aie trouvée. Une semaine sur ma table, et je rends un marin sur deux. Mettons un peu plus. »\n\n*Il ouvre un coffre : des crochets, des jambes de bois, un nez doré.*\n\n« Ce qui manque, je le remplace. »",
        "choix": [
         {
          "id": "retour",
@@ -280009,7 +280103,7 @@
      "label": "Dame Elfriede, l’embaumeuse",
      "facing": "E",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -280070,28 +280164,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -280122,7 +280201,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Du fil, de la cire, un peu de rembourrage. Eux, au moins, ne bougent pas pendant qu’on travaille. Sauf un. »",
+       "desc": "« Du fil, de la cire, un peu de rembourrage. Eux, je ne les rate jamais. Les vivants bougent, ils saignent, ils se plaignent : il me faut une semaine, et j’en perds trois sur dix. »",
        "choix": [
         {
          "id": "retour",
@@ -281619,7 +281698,7 @@
      "label": "Sœur Kunigunde",
      "facing": "E",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "pretresse-de-shallya"
      },
      "appearance": {
       "species": "humains-reiklander",
@@ -281683,28 +281762,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -281735,7 +281799,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Je leur tiens la main. Puis je garde le marteau, et je le donne à la suivante. »",
+       "desc": "« Je leur tiens une main. Shallya leur tient l’autre. »",
        "choix": [
         {
          "id": "retour",
@@ -281752,7 +281816,7 @@
       },
       {
        "id": "n2",
-       "desc": "« Elle tient l’hospice, dehors, pour qui franchit la porte. Moi, je tiens les Sœurs. Ce sont de plus mauvaises malades. »",
+       "desc": "« Elle tient l’hospice, dehors, pour qui franchit la porte. Moi, je prie pour vos Sœurs, chaque semaine qu’elles passent ici. Quand Shallya pleure, les plaies se ferment, et la blessée retourne à l’entraînement le jour même. »",
        "choix": [
         {
          "id": "retour",
@@ -283242,7 +283306,7 @@
      "label": "Morvik le Rafistoleur",
      "facing": "S",
      "creature": {
-      "id": "medecin-de-bord"
+      "id": "doktor"
      },
      "appearance": {
       "species": "orcs",
@@ -283293,28 +283357,13 @@
            "type": "medicalAid",
            "acts": [
             {
-             "act": "blessures",
-             "montant": {
-              "brass": 48
-             }
+             "act": "blessures"
             },
             {
-             "act": "hemorragique",
-             "montant": {
-              "brass": 48
-             }
+             "act": "hemorragique"
             },
             {
-             "act": "traumatisme",
-             "montant": {
-              "brass": 60
-             }
-            },
-            {
-             "act": "chirurgie",
-             "montant": {
-              "brass": 72
-             }
+             "act": "traumatisme"
             }
            ],
            "entityId": {
@@ -283345,7 +283394,7 @@
       },
       {
        "id": "n1",
-       "desc": "« Sur Brogg. Et sur Zag. Et sur l’aut’ Zag. »\n\n*Il réfléchit.*\n\n« Maint’nant y a plus qu’un Zag. »",
+       "desc": "« Sur Brogg. Et sur Zag. Et sur l’aut’ Zag. »\n\n*Il réfléchit.*\n\n« Maint’nant y a plus qu’un Zag. Mais Brogg, sa plaque, elle a t’nu ! Y s’prend des haches dessus et y rigole. Laisse-moi le gars une s’maine, on verra. »",
        "choix": [
         {
          "id": "retour",
@@ -286936,66 +286985,85 @@
      "id": "quartier-riche"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
-       },
-       {
-        "op": "rollTable",
-        "die": {
-         "n": 1,
-         "sides": 3
-        },
-        "entries": [
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
          {
-          "min": 1,
-          "max": 1,
-          "ops": [
-           {
-            "op": "giveTrapping",
-            "objet": {
-             "id": "joyau"
-            }
-           }
-          ]
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
          },
          {
-          "min": 2,
-          "max": 2,
-          "ops": [
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 3
+          },
+          "entries": [
            {
-            "op": "giveTrapping",
-            "objet": {
-             "id": "joyau"
-            },
-            "count": 2
-           }
-          ]
-         },
-         {
-          "min": 3,
-          "max": 3,
-          "ops": [
+            "min": 1,
+            "max": 1,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "joyau"
+              }
+             }
+            ]
+           },
            {
-            "op": "giveTrapping",
-            "objet": {
-             "id": "joyau"
-            },
-            "count": 3
+            "min": 2,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "joyau"
+              },
+              "count": 2
+             }
+            ]
+           },
+           {
+            "min": 3,
+            "max": 3,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "joyau"
+              },
+              "count": 3
+             }
+            ]
            }
           ]
          }
         ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "trouvaillesAuMaximum"
+         }
+        ],
+        "label": "Les coffres du Quartier Riche",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -287058,24 +287126,43 @@
      "id": "quartier-horloge"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "giveTrapping",
-        "objet": {
-         "id": "malepierre-brute"
-        }
-       },
-       {
-        "op": "corruptionExposure",
-        "niveau": "moderee",
-        "nature": "physique"
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "malepierre-brute"
+          }
+         },
+         {
+          "op": "corruptionExposure",
+          "niveau": "moderee",
+          "nature": "physique"
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "trouvaillesAuMaximum"
+         }
+        ],
+        "label": "La vue de l’Horloge",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -287269,6 +287356,15 @@
             "kind": "factionDuGroupe",
             "faction": {
              "id": "morts-vivants"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "peaux-vertes"
             }
            }
           }
@@ -287848,6 +287944,11 @@
            "id": "perception"
           },
           "mod": 20
+         },
+         {
+          "op": "decalageDuDe",
+          "table": "site",
+          "mod": 1
          }
         ],
         "label": "Les aveux du gibet",
@@ -288245,6 +288346,22 @@
          ]
         }
        }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "decalageDuDe",
+          "table": "site",
+          "mod": 1
+         }
+        ],
+        "label": "Les caves du Quartier Pauvre",
+        "pendantJours": 8
+       }
       }
      ]
     },
@@ -288573,6 +288690,30 @@
         }
        },
        {
+        "id": "tireur-au-jezail",
+        "label": "« Ça sent la poudre de Skryre. Où est son tireur, vite-vite ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "tireur-au-jezail",
+          "label": "Tireur au jezaïl"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        },
+        "when": {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "clan-eshin"
+         }
+        },
+        "refus": {
+         "texte": "Les technomages du clan Skryre ne prêtent leurs tireurs qu’au clan Eshin."
+        }
+       },
+       {
         "id": "chercher-la-comtesse",
         "label": "« On parle d’une comtesse qui ne sort que la nuit. »",
         "flow": {
@@ -288890,6 +289031,165 @@
       },
       "refus": {
        "texte": "On ne vient ici qu’aux siens, maîtres du quartier."
+      }
+     },
+     {
+      "id": "aguerris",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Ils sont assis sur des caisses, dos au mur. Aucun ne s’est laissé surprendre.*\n\n« On a déjà servi. On a déjà enterré ceux qui servaient avec nous. Alors on coûte plus cher. »",
+      "label": "Les vieux de la rive",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Je paie ce qu’il faut. »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "bande-de-mordheim"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-bande-de-mordheim",
+             "label": "Les vieux de la rive"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "mercenaires-de-marienburg"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-mercenaires-de-marienburg",
+             "label": "Les vieux de la rive"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "soeurs-de-sigmar"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-soeurs-de-sigmar",
+             "label": "Les vieux de la rive"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-repurgateurs",
+             "label": "Les vieux de la rive"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "culte-des-possedes"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-culte-des-possedes",
+             "label": "Les vieux de la rive"
+            }
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 0
+        },
+        "when": {
+         "kind": "any",
+         "of": [
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "bande-de-mordheim"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "mercenaires-de-marienburg"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "soeurs-de-sigmar"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "repurgateurs"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "culte-des-possedes"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Ces gens-là ne suivent que des hommes."
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "quais"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
       }
      }
     ],
@@ -289461,6 +289761,21 @@
         "temps": {
          "minutes": 0
         }
+       },
+       {
+        "id": "chercher-luthor",
+        "label": "« Et cet homme au bandeau, qui se dit la Lame pourpre ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "luthor",
+          "label": "Luthor Wolfenbaum"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
        }
       ],
       "when": {
@@ -289842,6 +290157,43 @@
         ],
         "label": "Les soins des prêtres de Morr"
        }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "morts",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "ranimer",
+              "depuis": {
+               "minutes": 11520
+              },
+              "blessures": 1
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "label": "La clémence de Morr"
+       }
       }
      ]
     },
@@ -289959,6 +290311,40 @@
         ],
         "label": "La bénédiction de Sigmar"
        }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 6
+          },
+          "entries": [
+           {
+            "min": 1,
+            "max": 4,
+            "ops": []
+           },
+           {
+            "min": 5,
+            "max": 6,
+            "ops": [
+             {
+              "op": "cureCriticalWound",
+              "count": 1
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "label": "Les prières du temple"
+       }
       }
      ]
     },
@@ -289986,6 +290372,7 @@
    {
     "id": "jardins",
     "label": "Les Jardins du Souvenir",
+    "taille": 2,
     "pos": {
      "x": 31.11,
      "y": 27.77
@@ -290095,6 +290482,168 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
+      }
+     },
+     {
+      "id": "aguerris",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Les haies bougent sans vent. Puis elles se redressent, et elles ont des yeux.*\n\n« On a survécu ici tout seuls. Montre que ta bande vaut mieux que les haies. »",
+      "label": "Ceux des haies noires",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Sortez de là, et suivez-moi. »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "clan-eshin"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-clan-eshin",
+             "label": "Ceux des haies noires"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-morts-vivants",
+             "label": "Ceux des haies noires"
+            }
+           }
+          },
+          {
+           "kind": "si",
+           "condition": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "peaux-vertes"
+            }
+           },
+           "alors": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aguerris-peaux-vertes",
+             "label": "Ceux des haies noires"
+            }
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 0
+        },
+        "when": {
+         "kind": "any",
+         "of": [
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "clan-eshin"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "morts-vivants"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "peaux-vertes"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Rien ne bouge dans les haies tant que des hommes approchent."
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "jardins"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     },
+     {
+      "id": "montures",
+      "kind": {
+       "id": "bauge-des-jardins"
+      },
+      "label": "La bauge",
+      "hostLine": "*La haie a un trou à la taille d’une charrette. Rien ne l’a taillé, quelque chose est passé au travers.*\n\n« Çui-là, y mord. Çui-ci aussi. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Je prends celui qui mord. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "peaux-vertes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "jardins"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "Les sangliers chargent quiconque n’a pas la peau verte. Et il faut tenir le quartier."
       }
      }
     ]
@@ -290623,19 +291172,37 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "captifs",
+        "ops": [
+         {
+          "op": "liberer"
+         }
+        ],
+        "label": "Les clés des Geôles"
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -291006,6 +291573,21 @@
         "label": "Les prières du Roc",
         "pendantJours": 8
        }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "coursMajore",
+          "pct": 20
+         }
+        ],
+        "label": "La garantie du Roc",
+        "pendantJours": 8
+       }
       }
      ]
     },
@@ -291162,6 +291744,7 @@
    {
     "id": "cimetiere",
     "label": "Saint-Voller",
+    "taille": 2,
     "pos": {
      "x": 32.57,
      "y": 61.02
@@ -291227,7 +291810,118 @@
     },
     "region": {
      "id": "zone-cimetiere"
-    }
+    },
+    "services": [
+     {
+      "id": "fosses",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Les fosses de Saint-Voller",
+      "hostLine": "*La terre est fraîche partout. Quelque chose gratte dessous, sans se presser.*",
+      "offres": [
+       {
+        "id": "relever",
+        "label": "Relever un mort",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "engagerAGages",
+          "personne": {
+           "profil": {
+            "id": "zombie"
+           },
+           "sansGages": true
+          }
+         }
+        },
+        "price": {
+         "montant": {
+          "brass": 240
+         },
+         "payeur": "compagnie"
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "morts-vivants"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "cimetiere"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "Les morts de Saint-Voller ne se lèvent que pour les leurs, maîtres du quartier."
+      }
+     },
+     {
+      "id": "montures",
+      "kind": {
+       "id": "stalles-de-saint-voller"
+      },
+      "label": "Les stalles de Saint-Voller",
+      "hostLine": "*Les chevaux des corbillards sont enterrés derrière la chapelle. L’un d’eux tape du sabot contre le couvercle.*",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Debout. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "morts-vivants"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "cimetiere"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "Ces bêtes-là ne se lèvent que pour les Morts-Vivants, maîtres du quartier."
+      }
+     }
+    ]
    },
    {
     "id": "fosse",
@@ -291460,6 +292154,7 @@
    {
     "id": "porte-est",
     "label": "La porte Est",
+    "taille": 2,
     "pos": {
      "x": 85.48,
      "y": 46.88
@@ -291534,6 +292229,21 @@
         "temps": {
          "minutes": 0
         }
+       },
+       {
+        "id": "chercher-luthor",
+        "label": "« Et cet homme au bandeau, qui se dit la Lame pourpre ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "luthor",
+          "label": "Luthor Wolfenbaum"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
        }
       ],
       "when": {
@@ -291549,6 +292259,78 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
+      }
+     },
+     {
+      "id": "montures",
+      "kind": {
+       "id": "ecuries-du-guet"
+      },
+      "label": "Les écuries du guet",
+      "hostLine": "*Trois stalles sur douze sont occupées. Les autres sentent encore la fumée.*\n\n« Il mange plus que toi, et il court plus vite. À toi de voir lequel des deux tu nourris. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Sors-moi ta meilleure bête. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "any",
+         "of": [
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "bande-de-mordheim"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "mercenaires-de-marienburg"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "soeurs-de-sigmar"
+           }
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "repurgateurs"
+           }
+          }
+         ]
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "porte-est"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "Le palefrenier ne sert que des hommes, maîtres du quartier."
       }
      }
     ]
@@ -291632,6 +292414,45 @@
      }
     ],
     "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "caserne"
+      },
+      "label": "Le poste de la porte Ouest",
+      "hostLine": "*Un seul garde, et il regarde vers la ville plutôt que vers la route.*\n\n« Rien n’entre plus. Je surveille ce qui voudrait sortir. »",
+      "offres": [
+       {
+        "id": "chercher-luthor",
+        "label": "« Et cet homme au bandeau, qui se dit la Lame pourpre ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "luthor",
+          "label": "Luthor Wolfenbaum"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "porte-ouest"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     },
      {
       "id": "campement",
       "kind": {
@@ -291793,6 +292614,7 @@
    {
     "id": "amphitheatre",
     "label": "L’Amphithéâtre",
+    "taille": 2,
     "pos": {
      "x": 64.34,
      "y": 46.22
@@ -291839,6 +292661,55 @@
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
       }
+     },
+     {
+      "id": "montures",
+      "kind": {
+       "id": "enclos-de-l-arene"
+      },
+      "label": "L’enclos de l’arène",
+      "hostLine": "*On ne les a jamais montrés au public. Ils ont des cornes que leur mère n’avait pas.*",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Ouvre la grille. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "all",
+       "of": [
+        {
+         "kind": "factionDuGroupe",
+         "faction": {
+          "id": "culte-des-possedes"
+         }
+        },
+        {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "amphitheatre"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        }
+       ]
+      },
+      "refus": {
+       "texte": "La grille ne s’ouvre qu’au Culte des Possédés, maître du quartier."
+      }
      }
     ],
     "tenant": {
@@ -291881,7 +292752,7 @@
         "ops": [
          {
           "op": "px",
-          "amount": 10
+          "amount": 20
          }
         ],
         "label": "L’entraînement de l’arène"

@@ -355,7 +355,7 @@ export interface RollFlowHandlers {
    *  pending est fermé ou le `pid` inconnu. */
   slotOf: (get: Get, pid?: string) => PendingBase | null;
   /** Le verbe `relancer` ne coûte-t-il rien au slot visé (`RollActorView.freeReroll`). */
-  relanceGratuite: (get: Get<Jeu>, pid?: string) => boolean;
+  relanceGratuite: (get: Get<JeuLu>, pid?: string) => boolean;
   /** Les ids des rangées du flux ouvert (`multi.idOf` de chaque slot) ; vide : un flux à un jet, ou fermé. */
   rangees: (get: Get<Jeu>) => string[];
   /** Le jet sans rangée d'un flux multi : son corps propre (`multi.sansRangee`), sinon chaque rangée à lancer, sans jet

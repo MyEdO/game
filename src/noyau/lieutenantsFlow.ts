@@ -10,7 +10,7 @@ import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { IdDeHerosPlace } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { aLaFondation, chefDeBande, ecrireLesLieutenants, lieutenantsDe, rangsDeLaBande, sansCommandement } from './lieutenants';
+import { chefDeBande, ecrireLesLieutenants, horsDesRangs, lieutenantsDe, peutCommander, rangsDeLaBande } from './lieutenants';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refuserGeste } from './refusVisible';
 import { affecterAuPatron, refusDAffecterAuPatron } from './affectationAuPatron';
@@ -29,11 +29,9 @@ export function refusDeNommer(s: EnJeu, heros: string): RaisonDuRefus | null {
   if (rang) return { motif: rang === 'chef' ? 'dejaChef' : 'dejaLieutenant', qui };
   const composition = refusDAffecterAuPatron(s, heros, null);
   if (composition && composition.motif !== 'sansPatron') return composition;
-  if (place.heros.dead || sansCommandement(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
-  const nommes = lieutenantsDe(s, id).length;
-  if (nommes >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
-  return (aLaFondation(s, id) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null
-    : { motif: 'pasAssezDeBatailles', qui, batailles: regle.batailles };
+  if (place.heros.dead || horsDesRangs(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
+  if (lieutenantsDe(s, id).length >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
+  return peutCommander(place.heros, regle, catalogueDu(s)) ? null : { motif: 'niveauTropBas', qui, niveau: regle.niveau };
 }
 
 /** Ce qui empêche le héros `heros` de redevenir Homme de main du chef ; `null` : il le redevient. PUR. MyEdO/game#7875 */

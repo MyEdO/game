@@ -2,7 +2,6 @@ import { placeAPrendre, stationsAPrendre } from '../stationABord';
 import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
-import { gestesDesEffets } from '../../engine/gesteOffert';
 import type { BattleState } from '../etatDeBataille';
 import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get } from '../flowTypes';
@@ -86,6 +85,7 @@ import { moveEnv } from '../monde/combatGeometry';
 import { combatAdvanceBlocked } from '../combatGate';
 import { perceivedTiles } from '../visionState';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { gestesAuGreDe } from '../visee';
 import { aiDriven } from '../netOwnership';
 import { gratuiteDeLaPrise, OFFRE_D_EMPOIGNADE_PAR_TENTACULE, availableAttacks, attaqueImmediate, refusDeLaPiece, enginMene } from '../effetsDeManoeuvre';
 import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre, valeurDeLaZone } from '../combatManeuvers';
@@ -285,7 +285,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
-  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestesDesEffets(enemy).length
+  const gestes = gestesAuGreDe(get(), enemy, get().catalogue);
+  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.some((g) => !g.ferme)
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
     : [];
   const surSoi = ouvertes.flatMap(({ args: { maneuverId } }) => {
@@ -325,7 +326,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.159
   const contreurs = new Map<string, Combatant | undefined>();
   const contreurSur = (cible: Combatant): Combatant | undefined => {
-    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
+    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(get(), counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue)));
     return contreurs.get(cible.id);
   };
   const chancesDuContreSort = new Map<string, number>();
@@ -448,11 +449,11 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     arriveesDesManoeuvres: Object.fromEntries(selfManeuversOf(enemy, get().catalogue).filter((m) => surSoi.includes(m.id)).map((m) =>
       [m.id, arriveeEsperee(get, enemy, maneuverEffects(m).flatMap((e) => spellOps(e.flow, 'caster'))).arrivee])),
     gestesOfferts: ouvertes.flatMap(({ args: { gesteOffertId, targetId } }) => {
-      const geste = gesteOffertId && gestesDesEffets(enemy).find((g) => g.id === gesteOffertId);
+      const geste = gesteOffertId && gestes.find((g) => g.id === gesteOffertId);
       if (!geste) return [];
       const lancer = flowPorteUneOp(geste.effet.gesteOffert.flow, (o) => o.op === 'deplacerLaZone') ? lancerDe(geste.effet) : undefined;
       const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer)[0]?.perRound };
-      return [{ gesteId: geste.id, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
+      return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, genre: geste.effet.source?.kind, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
     }),
     // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
     attaquesDeZone: availableAttacks(scene, enemy, battle, get().catalogue).flatMap((o) => {

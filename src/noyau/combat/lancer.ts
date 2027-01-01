@@ -13,7 +13,7 @@ import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
-import { toucheAuJetPose } from '../../engine/toucheResolue';
+import { toucheAuJetPose, lieuDeLaTouche } from '../../engine/toucheResolue';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { campAdvantageHooks } from './advantagePool';
 import { encDeLObjet } from '../../engine/qualities/dispatch';
@@ -321,6 +321,14 @@ export interface ToucheAppliquee {
   lignes: EntreeDuJournal[];
   /** Les Blessures que la cible reçoit de la touche close. */
   blessures: number;
+}
+
+/** La touche `ch`, sa Localisation de Coup Critique une fois tirée portée au DR que le Sort garde contre `cible` (`lieuDeLaTouche`).
+ *  PDTC 78 l.222 */
+export function aSaLocalisation(ch: ToucheDeProjectile, caster: Combatant, cible: Combatant, cat: Catalogue): ToucheDeProjectile {
+  if (!ch.critLocation || ch.critLocation === 'aTirer') return ch;
+  const sl = spellSLFor(ch.mres.sl, cible, ch.zoneTalentMod, cat, auDomaineDuLancement(caster, ch.spell, cat));
+  return { ...ch, critLocation: lieuDeLaTouche(cible, ch.critLocation, sl, cat) };
 }
 
 /** La touche d'un Projectile magique dans le vocabulaire partagé des touches (`AttackResult`), décisions de ses fenêtres

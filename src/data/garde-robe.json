@@ -32181,6 +32181,115 @@
     }
   },
   {
+    "id": "habit-de-recrue",
+    "type": "garde-robe",
+    "label": "Habit de recrue",
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouille"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "chemise": {
+        "id": "chemise-retroussee"
+      },
+      "gilet": {
+        "id": "gilet-de-cuir"
+      },
+      "haut-de-chausses": {
+        "id": "culotte"
+      },
+      "ceinture": {
+        "id": "cordeliere"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "bonnet": {
+        "id": "coiffe-a-oreillettes"
+      }
+    }
+  },
+  {
+    "id": "tenue-habit-de-recrue",
+    "type": "garde-robe",
+    "label": "Habit de recrue",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-recrue",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "gilet",
+      "foulard",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "couverture-roulee",
+      "bonnet"
+    ]
+  },
+  {
+    "id": "habit-de-champion",
+    "type": "garde-robe",
+    "label": "Habit de champion",
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-cramoisi"
+      },
+      "vet2": {
+        "id": "tissu-ocre"
+      },
+      "fourrure": {
+        "id": "fourrure-grise"
+      }
+    },
+    "variantesPieces": {
+      "pourpoint": {
+        "id": "justaucorps-lace"
+      },
+      "haut-de-chausses": {
+        "id": "bouffants-au-genou"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      },
+      "bottes": {
+        "id": "bottes-a-col-de-fourrure"
+      },
+      "cape": {
+        "id": "peau-de-loup"
+      }
+    }
+  },
+  {
+    "id": "tenue-habit-de-champion",
+    "type": "garde-robe",
+    "label": "Habit de champion",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-champion",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "ceinture",
+      "bottes",
+      "gants",
+      "cape",
+      "collier-d-or",
+      "balafre"
+    ]
+  },
+  {
     "id": "arme-lance",
     "type": "garde-robe",
     "label": "Lance",
@@ -32324,6 +32433,7 @@
     "port": "courte",
     "longueur": 19.4,
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-1.8,-4L-1.6,-15L0,-19.4L1.6,-15L1.8,-4Z\" fill=\"#e2e6ec\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-4V-19.4L1.6,-15L1.8,-4Z\" fill=\"#8e96a4\"/><path d=\"M-1.8,-4L-1.6,-15L0,-19.4L1.6,-15L1.8,-4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-4H4\" stroke=\"#15100c\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4,-4H4\" stroke=\"#c9a14a\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3V3.2\" stroke=\"#15100c\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3V3.2\" stroke=\"#4a2f1c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.9,-1.4L.9,-2.2M-.9,2.2L.9,1.4000000000000001\" stroke=\"#8a623e\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"0\" cy=\"4.4\" r=\"1.4\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>",
+    "svgAuFourreau": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-2.6,-4L-2.3,-15.6L0,-20.6L2.3,-15.6L2.6,-4Z\" fill=\"#4a2f1c\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M.2,-4V-20L1.9,-15.6L2.2,-4Z\" fill=\"#342114\"/><path d=\"M-2.3,-15.4L0,-20.6L2.3,-15.4Z\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-4H4\" stroke=\"#15100c\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4,-4H4\" stroke=\"#c9a14a\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3V3.2\" stroke=\"#15100c\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-3V3.2\" stroke=\"#4a2f1c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.9,-1.4L.9,-2.2M-.9,2.2L.9,1.4000000000000001\" stroke=\"#8a623e\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"0\" cy=\"4.4\" r=\"1.4\" fill=\"#c9a14a\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>",
     "factures": {
       "brutale": {
         "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 -90 80 135\"><path d=\"M-2,-4L-2.6,-14L3.4,-20.4L2.6,-12L3.6,-10L2,-4Z\" fill=\"#c3bdb0\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M.6,-4L.8,-12L3.4,-20.4L2.6,-12L3.6,-10L2,-4Z\" fill=\"#726c66\"/><path d=\"M-2,-4L-2.6,-14L3.4,-20.4L2.6,-12L3.6,-10L2,-4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M0,-4V4\" stroke=\"#15100c\" stroke-width=\"3.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M0,-4V4\" stroke=\"#4a2f1c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,3L1.5,1.7999999999999998\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,3L1.5,1.7999999999999998\" stroke=\"#b99b6b\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-2.4L1.5,-3.6\" stroke=\"#15100c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1.5,-2.4L1.5,-3.6\" stroke=\"#b99b6b\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"

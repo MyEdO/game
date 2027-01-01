@@ -122,8 +122,8 @@ describe('coutures du héros en combat (#2312)', () => {
 
   it('faim, soif et Chance gagnée en combat reviennent au groupe à finalizeBattle', () => {
     const cas: [unknown, (c: Combatant) => unknown][] = [
-      [{ type: 'inflictHunger', jours: 2, target: 'party' }, (c) => c.hunger],
-      [{ type: 'inflictThirst', jours: 2, target: 'party' }, (c) => c.thirst],
+      [{ type: 'inflictHunger', jours: 2, target: 'groupe' }, (c) => c.hunger],
+      [{ type: 'inflictThirst', jours: 2, target: 'groupe' }, (c) => c.thirst],
       [{ type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1 }] }, (c) => c.fortune],
     ];
     for (const [e, lire] of cas) {
@@ -379,7 +379,9 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
     'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').niveau] }]);': 'lecture',
-    'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
+    'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...(naissance ? armerDuPlan(porterAuNiveau(c, naissance, idNeuf, des, cat, selection), idNeuf, cat) : c), xp: (c.xp ?? 0) + px };': 'creation',
+    'src/hote/planEnScene.ts | xp: number;': 'type',
+    'src/hote/planEnScene.ts | xp: vue.xp, rang: { niveau: vue.careerLevel, nom: vue.levelLabel }, faites, toutes: faites + etapes.length, etapes, passage,': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/progressionDuHeros.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
     'src/noyau/progressionDuHeros.ts | return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };': 'moteur',

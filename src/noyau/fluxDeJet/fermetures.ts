@@ -93,9 +93,9 @@ export const competenceDuTest = (teste: CeQueTeste | undefined): RefDesignee | u
 export type JetLuParLaRelance = Partial<Pick<JetDeTest, 'teste' | 'relanceOfferte'>> & JetARelancer & { readonly compagnons?: readonly Combatant[] };
 
 /** La relance gratuite de `actor` pour `jet`, à défaut celle que porte un de ses `compagnons`. DSLF 079 l.69 */
-export function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean): { porteur: Combatant; effet: ActiveEffect } | undefined {
+export function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean, cat: Catalogue): { porteur: Combatant; effet: ActiveEffect } | undefined {
   for (const porteur of [actor, ...(jet?.compagnons ?? [])]) {
-    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste)?.id, echec, { ...jet, dAutrui: porteur !== actor });
+    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste)?.id, echec, { ...jet, dAutrui: porteur !== actor }, cat);
     if (effet) return { porteur, effet };
   }
   return undefined;
@@ -111,8 +111,8 @@ export function voyageDuJet(s: JeuLu, id: string | null | undefined, jet: Pick<J
 
 /** Relance GRATUITE du jet `jet` de l'acteur, qu'elle soit armée sur lui ou offerte au jet : après quelle issue elle vaut,
  *  les deux sans `apres`. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 ; HEPG 09 l.158 ; TT 11 l.96 */
-export function freeRerollAvailable(actor: Combatant | null | undefined, jet: JetLuParLaRelance | null | undefined): RollActorView['freeReroll'] {
-  const vaut = (echec: boolean): boolean => (!!actor && !!relanceDuJet(actor, jet, echec)) || relanceVautApres(jet?.relanceOfferte, echec);
+export function freeRerollAvailable(actor: Combatant | null | undefined, jet: JetLuParLaRelance | null | undefined, cat: Catalogue): RollActorView['freeReroll'] {
+  const vaut = (echec: boolean): boolean => (!!actor && !!relanceDuJet(actor, jet, echec, cat)) || relanceVautApres(jet?.relanceOfferte, echec);
   const [echec, reussite] = [vaut(true), vaut(false)];
   if (!echec && !reussite) return undefined;
   return echec && reussite ? {} : { apres: echec ? 'echec' : 'reussite' };
@@ -139,7 +139,7 @@ export function actorInfluenceView(
     gagnerUnAvantage: depenseOfferteDe('chance', 'gagnerUnAvantage', cat),
     forcerLaReussite,
     relanceUnique: !!entreeOfferteDe('regles', 'relance', cat),
-    freeReroll: freeRerollAvailable(actor, jet),
+    freeReroll: freeRerollAvailable(actor, jet, cat),
     chanceInterdite: !!actor && chanceInterdite(actor, teste && !('puissance' in teste) ? teste : undefined, cat),
   };
 }

@@ -37,11 +37,18 @@ import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import { creditBourse, patchDuCredit, perHead, soloPayer, totalDesBourses, payerLesGagesDuHeros, refusDesGages } from './bourseFlow';
-import { contratDe, francTireur, semaineCourante, sansSesGages } from '../engine/gages';
+import {
+  contratDe,
+  francTireur,
+  semaineCourante,
+  sansSesGages,
+  mutationsDuPlan,
+  rationDe,
+} from '../engine/gages';
 import { refusDeLaBande } from '../engine/factions';
 import { entreeDeFait, faitDeGages, type CauseDuDepart, faitDeConnaissance } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
-import { fabriqueLocale, type FabriqueDId } from '../engine/fabriqueDId';
+import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -98,7 +105,7 @@ import {
   alliesDuHeros,
   couchageDeLaRecrue,
 } from './compagnies';
-import { nommerALaFondation, porteursDuPot, tientSaBourse } from './lieutenants';
+import { nommerALEngagement, porteursDuPot, tientSaBourse } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
 import { seedStartingPossessions } from './possessionsFlow';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
@@ -214,7 +221,7 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?
 
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
  *  le héros engagé (`verdictDEngagement`), son avance s'il entre à gages (`avanceDesGages`), à l'équipement qu'il apportera
- *  (`apercuDeLEngagement`, sur une fabrique jetable, #2907), ou le refus de l'entrée, celui
+ *  (`apercuDeLEngagement`), ou le refus de l'entrée, celui
  *  de l'engagement, puis celui de l'avance. La résolution que `refusDeRecruter` et `recruterLeHeros` consomment.
  *  MyEdO/game#5251 ; MyEdO/game#7489 */
 function recrutement(s: EtatDeLEntree, heros: HerosEngage | HerosABatir, compagnie: IdDeCompagnie | undefined, options: OptionsDeRecrutement): { entree: EntreeDuRecrute; seat: number; avance: AvanceDesGages | undefined } | { refus: RaisonDuRefus } {
@@ -225,8 +232,8 @@ function recrutement(s: EtatDeLEntree, heros: HerosEngage | HerosABatir, compagn
   if ('refus' in entree) return { refus: entree.refus };
   if ('refus' in verdict) return verdict;
   const cat = catalogueDu(s);
-  const items = options.aGages && apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }, fabriqueLocale('essai')).items;
-  const avance = avanceDesGages(s, { creatureId: creature, ...(items && { items }) }, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
+  const { items, planDeCarriere, mutations }: Partial<Combatant> = options.aGages ? apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }) : {};
+  const avance = avanceDesGages(s, { creatureId: creature, items, planDeCarriere, mutations }, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
   return avance?.refus ? { refus: avance.refus } : { entree, seat, avance };
 }
 
@@ -320,7 +327,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
       net: { ...s.net, ownership },
     });
   }
-  nommerALaFondation(get, set, recrute.id);
+  nommerALEngagement(get, set, recrute.id);
   poserLesBiensDuHeros(get, set, recrute);
   poserLesContactsDeDepart(get, set, recrute.id);
   poserLEntrepriseDeDepart(get, set, recrute);
@@ -453,11 +460,11 @@ export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]):
 }
 
 /** Ouvre, pour le héros `heroId` né de la création, le dé de mutation de chaque Niveau qu'il a atteint dans chaque
- *  carrière qui la déclare (`ouvrirLaMutationDEntreeDeNiveau`). EDOC 095 l.13 ; MSRC 60 l.29 */
+ *  carrière qui la déclare (`ouvrirLaMutationDEntreeDeNiveau`), aucun quand il est né avec une de celles de son plan (`mutationsDuPlan`). EDOC 095 l.13 ; MSRC 60 l.29 */
 function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void {
   const hero = membreParId(get(), heroId);
-  if (!hero) return;
   const cat = get().catalogue;
+  if (!hero || mutationsDuPlan(hero, cat).length) return;
   for (const [carriere, atteint] of Object.entries(carrieresAtteintes(hero))) {
     const risque = entreeDe('careers', carriere, cat)?.mutationALEntreeDeNiveau;
     if (risque) for (const { niveau: level } of levelsForCareer(carriere, cat)) if (level <= atteint) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, level, risque);
@@ -489,7 +496,7 @@ function avanceDesGages(
   const { promis } = options;
   if (options.dejaPaye) return { montant: fromBrass(0), recu: fromBrass(0), ...(promis !== undefined && { promis }), compagnie, refus: null };
   const { semaine, avance: montant } = contratDe(heros, statut, catalogueDu(s), promis);
-  return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
+  return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : rationDe(heros, catalogueDu(s)) ? fromBrass(0) : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }
 
 /** Met `heros` à gages, sa semaine payée, puis lui paie l'avance `avance` par la compagnie qui le paie (`payerLesGagesDuHeros`), où il tient
@@ -888,7 +895,7 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
   const membre = resterAuLieu ? { ...place.membre, heros } : { heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
-  nommerALaFondation(get, set, heroId);
+  nommerALEngagement(get, set, heroId);
   const griefs = faitsDesGriefs(s, get());
   if (griefs.length) get().ecrireAuJournal(griefs);
   if (avance) payerLAvanceDesGages(get, set, heros, avance);

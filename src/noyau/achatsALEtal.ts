@@ -74,13 +74,13 @@ export function payerALEtal(actions: ActionsDuNoyau, get: Get, achats: readonly 
  *  `refusDeLOffreDuService`, `prendreLOffre`), jusqu'au premier qui rend un verdict : le sien, `undefined` pour passer au
  *  suivant. L'étal est une décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; celui dont le
  *  tirage pose son jet au lieu de s'ouvrir (#273) rend `tirageEnAttente`. */
-export function auxEtalsDuLieu(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, geste: () => RaisonDuRefus | null | undefined): RaisonDuRefus | null | undefined {
+export function auxEtalsDuLieu(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, geste: (echoppe: string) => RaisonDuRefus | null | undefined): RaisonDuRefus | null | undefined {
   const duGroupe = refusDeDecisionDeGroupe(get());
   if (duGroupe) return duGroupe;
   for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
     actions.prendreLOffre(svc.id, offre.id, compagnie);
     if (!get().merchant && get().pendingCascade) return { motif: 'tirageEnAttente' };
-    const verdict = geste();
+    const verdict = geste(svc.id);
     fermerLEtal(actions, get);
     if (verdict !== undefined) return verdict;
   }

@@ -214,6 +214,11 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
   it('pas de cleave si l’attaquant n’est pas plus grand', () => {
     expect(resolveMeleePassive(mk(), mk(), sword, hit, { catalogue: cat }).cleave).toBeFalsy();
   });
+  it('le Trait Frappe mortelle balaie à Taille égale, jamais sur un coup manqué (EDOC, page 87)', () => {
+    const felin = mk({ traits: [{ id: 'frappe-mortelle' }] });
+    expect(resolveMeleePassive(felin, mk(), sword, hit, { catalogue: cat }).cleave).toBe(true);
+    expect(resolveMeleePassive(felin, mk(), sword, evaluateTest(90, cibleDuTest(60)), { catalogue: cat }).cleave).toBeFalsy();
+  });
   it('Piétinement : Test OPPOSÉ de Corps à corps (Bagarre) — LDB 13 l.123 ; LDB 85 l.387', () => {
     const grand = mk({
       size: 'enorme', characteristics: { ...mk().characteristics, 'capacite-de-combat': 60 },

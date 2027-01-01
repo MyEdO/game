@@ -15,7 +15,7 @@ const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
 const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'climatDeVisite',
-  'animationDuCoup', 'ecranDeCombat', 'figurinesDuCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'immersion', 'mainDuJoueur', 'page',
+  'animationDuCoup', 'ecranDeCombat', 'figurinesDuCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
   'pageDAtelierDeVille', 'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 

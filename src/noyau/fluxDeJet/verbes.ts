@@ -17,6 +17,7 @@ import {
   jetARelancer,
   jetAVenir,
   jetDUnTiers,
+  jetSansSiege,
   jetDuDe,
   jetPose,
   bonusOffert,
@@ -128,7 +129,7 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
     const s = get(); const p = pendingOf(spec, s); const slot = p && slotLu(spec, get, p, pid);
     if (!slot) return false;
     const actor = spec.actor(s, slot, p);
-    return relanceVautApres(freeRerollAvailable(actor, jetARelancer(spec, s, slot, actor, p)), isFailed(spec, slot, s));
+    return relanceVautApres(freeRerollAvailable(actor, jetARelancer(spec, s, slot, actor, p), catalogueDu(s)), isFailed(spec, slot, s));
   },
   slotOf(get, pid) { return slotVise(spec, get, pid); },
   rangees(get) {
@@ -240,6 +241,7 @@ export const influencesSurLeJet = <P extends PendingBase, Slot extends PendingBa
   relancer(get, set, pid) {
     const vise = viser(spec, get, set, pid); if (!vise) return;
     const { s, p, loc, actor } = vise;
+    if (jetSansSiege(spec, s, loc.slot, p)) { refuserFermeture(get, set, 'rangeeTemoin'); return; }
     if (impose(spec, loc.slot, s)) return;
     const issueDe = (patch: Partial<Slot>) => spec.outcome({ ...loc.slot, ...patch }, s);
     const pire = (a: Partial<Slot>, b: Partial<Slot>): Partial<Slot> => {
@@ -267,12 +269,14 @@ export const influencesSurLeJet = <P extends PendingBase, Slot extends PendingBa
     if (!bonus) return;
     const vise = viser(spec, get, set, pid); if (!vise) return;
     const { s, p, loc, actor } = vise;
+    if (jetSansSiege(spec, s, loc.slot, p)) { refuserFermeture(get, set, 'rangeeTemoin'); return; }
     if (verdictImpose(spec, loc.slot, s)) return;
     opBonusSL(actor, spec.rolled(loc.slot, s), bonusOffert(spec, loc.slot), () => bonus.derive(s, loc.slot, actor!, p), get, set, loc.commit, jetARelancer(spec, s, loc.slot, actor, p), s.catalogue);
   },
   pactiser(get, set, pid) {
     const vise = viser(spec, get, set, pid); if (!vise) return;
     const { s, p, loc, actor } = vise;
+    if (jetSansSiege(spec, s, loc.slot, p)) { refuserFermeture(get, set, 'rangeeTemoin'); return; }
     if (impose(spec, loc.slot, s)) return;
     const cat = catalogueDu(s);
     opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(spec, s, loc.slot, actor!, get, p), get, set, loc.commit, cat, actor && faveurDuPacte(actor, jetDuDe(spec, s, loc.slot, actor, p)?.teste, cat));

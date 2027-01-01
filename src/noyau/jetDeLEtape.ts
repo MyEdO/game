@@ -62,6 +62,7 @@ import {
   type JetPose,
   type TestResult,
   contexteDuJet,
+  drAuDe,
   drCompte,
   forcedTR,
   jetPose,
@@ -317,17 +318,26 @@ export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<Casca
   return dr ? { ...bumpSL(nu, dr), drSiRate: dr } : nu;
 }
 
+/** Le jet `t` de l'étape ou de la rangée `p`, à `dr` DR de plus, ré-opposé au jet figé `opposed` que le DR peut faire
+ *  basculer. LDB 17 l.24 ; EDO 21 l.25 */
+export function jetAvecDR(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'> & { target: number; base?: number }, t: CascadeRoll, opposed: OpposedRowFreeze | undefined, dr = 1): CascadeRoll {
+  const jet = avecLeDRSiRate(p, bumpSL(t, dr));
+  return opposed ? opposedCascadeRoll(hydrateTR({ ...jet, base: p.base }), opposed, p.target, p.base) : jet;
+}
+
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
- *  `meta.modificateurDR` sur tout jet, `drSiRate` sur un Test raté (`avecLeDRSiRate`), puis la ré-opposition au jet figé
- *  `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 */
+ *  ce que le dé change à ses lignes (`drAuDe`) et `meta.modificateurDR` sur tout jet, `drSiRate` sur un Test raté (`avecLeDRSiRate`), puis la ré-opposition au jet figé
+ *  `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 ; EDO 21 l.25 */
 export function drDuJetDeCascade(
-  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL'>,
+  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL' | 'modsDR'>,
   t: TestResult,
   opposed?: OpposedRowFreeze,
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t);
+  const duDe = drAuDe(t, p.modsDR);
+  const lu = duDe ? bumpSL(t, duDe) : t;
+  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(lu, drCompte(lu, mod)) : lu);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }

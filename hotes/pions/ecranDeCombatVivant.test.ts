@@ -345,7 +345,9 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const ranger = (nom: string) => cliquer([...liste()!.querySelectorAll('[data-jeu]')].find((b) => b.textContent === nom)!);
     const clicDroit = (rang: number) => t.racine.querySelectorAll('.main .gs-rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     try {
-      jouerAuClic(t.ecran, () => !!t.close() || !!libre());
+      jouerAuClic(t.ecran, () => !!t.close() || noms().length > 0);
+      clicDroit(5);
+      ranger('Vider la case');
       const depart = noms();
       const vide = depart.indexOf('');
       cliquer(libre()!);

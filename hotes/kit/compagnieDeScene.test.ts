@@ -10,7 +10,7 @@ const DESSINS = {
 } as unknown as DessinsDeLHote;
 const LEGER: MarcheurEnScene['charge'] = { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9 : −1 en Mouvement', immobile: false };
 const homme = (id: string, troupe: string | null, vie: [number, number] = [10, 10], rang?: MarcheurEnScene['rang']): MarcheurEnScene =>
-  ({ id, nom: id, qui: troupe, caractere: null, vie, etats: [], rang, px: 0, charge: LEGER, troupe, bete: false, renvoi: { jeu: { type: 'renvoyerLeHeros', args: [id] }, refus: null }, roles: [] });
+  ({ id, nom: id, qui: troupe, caractere: null, vie, etats: [], rang, px: 0, charge: LEGER, troupe, nommable: false, bete: false, renvoi: { jeu: { type: 'renvoyerLeHeros', args: [id] }, refus: null }, roles: [] });
 const BANDE = [
   homme('chef', null, [12, 12], 'chef'), homme('second', null, [12, 12], 'lieutenant'),
   ...['s1', 's2', 's3', 's4', 's5'].map((id, i) => homme(id, 'Skaven', [i ? 10 : 4, 10])), ...['r1', 'r2'].map((id) => homme(id, 'Rat géant')),

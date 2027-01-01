@@ -94,6 +94,17 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(dernierTour()).toBe(t0 + 3 * PERIODE);
   });
 
+  it('la progression du jeu multiplie la récompense ; qui n’a pas de carrière n’en reçoit rien', () => {
+    const { banc, g, journal, membres } = ouvrir();
+    banc.setState({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees', progression: 3 } });
+    g().avancerLeTemps(2 * PERIODE);
+    const [a, b] = membres();
+    expect([pxRecus(journal, a), pxRecus(journal, b)]).toEqual([3 * RECOMPENSE, 0]);
+    banc.setState((s) => ecrireActeur(s, a.id, (h) => ({ ...h, career: undefined })));
+    g().avancerLeTemps(PERIODE);
+    expect([pxRecus(journal, a), pxRecus(journal, b)]).toEqual([3 * RECOMPENSE, 3 * RECOMPENSE]);
+  });
+
   it('à l’effectif visé, elle n’engage plus personne de sa liste', () => {
     const { g, membres } = ouvrir(1, 1);
     g().avancerLeTemps(3 * PERIODE);
@@ -248,6 +259,10 @@ describe('le tour d’une compagnie de l’IA', () => {
 
   it.each([0, 1.5])('un profil à %s renfort est refusé', (renforts) => {
     expect(refusDuProfil({ ...PROFIL, renforts }, CATALOGUE, null)).toEqual({ motif: 'profilRenforts', renforts });
+  });
+
+  it.each([0, 1.5, 3])('un profil qui engage %s recrue au départ, pour un effectif de deux, est refusé', (depart) => {
+    expect(refusDuProfil({ ...PROFIL, depart }, CATALOGUE, null)).toEqual({ motif: 'profilDepart', depart });
   });
 
   it('une compagnie que la mort a vidée ne recrute plus (MyEdO/game#5959)', () => {

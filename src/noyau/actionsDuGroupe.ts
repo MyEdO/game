@@ -42,11 +42,9 @@ import {
 import {
   compositionRefusee,
   recruterLeHeros,
-  renvoyerLeHeros,
   creerLaCompagnie,
   engagerLeHeros,
   mettreEnReserve,
-  changerDeCompagnie,
   remplacerLeHeros,
 } from './compositionDuGroupe';
 import { affecterAuPatron } from './affectationAuPatron';
@@ -54,9 +52,7 @@ import { affecterAuPatron } from './affectationAuPatron';
 export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
     recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
-    renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label, profil, o) => creerLaCompagnie(get, set, label, profil, o),
-    changerDeCompagnie: (herosPlaceId, compagnie, options) => changerDeCompagnie(get, set, herosPlaceId, compagnie, options),
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),

@@ -269,10 +269,10 @@ export function mainsNuesSiDesarme(c: Combatant, weapons: Weapon[], tenue: boole
 /** Les Mains nues de `c`, sous les altérations qu'il porte (`armesAlterees`). LDB 62 l.28 ; HEPG 29 l.11 */
 export const mainsNuesDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon => armesAlterees(c, [unarmedWeapon(undefined, cat)], cat)[0];
 
-/** Une de ces ops passives altère-t-elle les armes du porteur (`armesAlterees`) ? */
-const altereLesArmes = (ops: readonly OpPassive[] | undefined): boolean => !!ops?.some((o) => o.op === 'augmentWeapon' || (o.op === 'suspendreLObjet' && !!o.enMain));
+/** Une de ces ops altère-t-elle les armes du porteur, ou lui prête-t-elle un Trait, qui en porte (`synchroniserLesTraitsConferes`) ? */
+const altereLesArmes = (ops: readonly OpPassive[] | undefined): boolean => !!ops?.some((o) => o.op === 'augmentWeapon' || o.op === 'grantTrait' || (o.op === 'suspendreLObjet' && !!o.enMain));
 
-/** Le Talent `talentId` altère-t-il les armes de qui le possède ? */
+/** Le Talent `talentId` altère-t-il les armes ou les Traits de qui le possède ? */
 export const talentAltereLesArmes = (talentId: string, cat: Catalogue): boolean => altereLesArmes(entreeDe('talents', talentId, cat)?.passive);
 
 /** Poser ou retirer l'effet `e` change-t-il les armes du porteur, à re-dériver (`recomputeLoadout`) ? */

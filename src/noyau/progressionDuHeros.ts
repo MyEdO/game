@@ -561,21 +561,22 @@ export const recoitEnPropre = (c: Combatant): boolean => !c.dead && c.patron ===
 
 /** Ce que chaque porteur gagne quand les héros `ids` reçoivent `montant` PX, par porteur crédité : chaque héros `ids` vivant
  *  et sans patron, `montant` lu sur lui (arrondi) ; chacun de ses Hommes de main vivants, et chacune de ses bêtes nées en
- *  Personnage (`estNeeEnPersonnage`), vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain. LDB 75 l.11 ;
- *  CRB 101 l.17 */
+ *  Personnage (`estNeeEnPersonnage`), vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain ; sous `ReglageDuTour.progression`, qui
+ *  n'a pas de carrière ne gagne rien. LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#5215 */
 function gainsDePx(s: Jeu, ids: readonly string[], montant: (patron: Combatant) => number): Map<string, { porteur: Combatant; n: number }> {
   const gains = new Map<string, { porteur: Combatant; n: number }>();
+  const apprend = (h: Combatant): boolean => s.reglageDuTour?.progression === undefined || h.career !== undefined;
   for (const id of ids) {
     const patron = membreParId(s, id);
     if (!patron || !recoitEnPropre(patron)) continue;
-    const n = Math.round(montant(patron));
+    const n = apprend(patron) ? Math.round(montant(patron)) : 0;
     if (n === 0) continue;
     gains.set(patron.id, { porteur: patron, n });
     const part = n > 0 ? Math.floor(n / 2) : 0;
     if (part === 0) continue;
     for (const lie of hommesDeMainDe(s, patron.id)) {
       const homme = membreParId(s, lie.id);
-      if (homme && !homme.dead) gains.set(homme.id, { porteur: homme, n: part });
+      if (homme && !homme.dead && apprend(homme)) gains.set(homme.id, { porteur: homme, n: part });
     }
     for (const p of s.possessions) {
       if (p.nature !== 'bete' || p.ownerId !== patron.id || p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !estNeeEnPersonnage(p)) continue;

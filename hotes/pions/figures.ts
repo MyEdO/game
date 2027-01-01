@@ -532,14 +532,19 @@ function auDos(g: Gabarit): string {
 /** L'échelle d'une arme rangée à la ceinture, où elle pend plus petite que dans la main. */
 const ECHELLE_A_LA_CEINTURE = 0.56;
 
+/** À quelle part de sa longueur la ceinture serre le manche d'une arme lourde, sous sa tête. */
+const SOUS_LA_TETE = 0.56;
+
 /** Les armes rangées à la ceinture, chacune accrochée à la hanche du corps de `g` (`accroche`), à son abscisse : la poignée
- *  à la hanche, le bout en bas, vers l'arrière à gauche, vers l'avant à droite, à une taille où il reste au-dessus du sol. */
+ *  à la hanche, le bout en bas, vers l'arrière à gauche, vers l'avant à droite, à une taille où il reste au-dessus du sol ;
+ *  une arme lourde, le manche en bas. */
 function aLaCeinture(g: Gabarit): string {
   const aLaHanche = (x: number, s: string) => accroche(g, { x, y: ETALON.hanche }, s);
   return g.rangees.filter(({ rangement }) => rangement !== 'dos').map((a, rang) => {
     const cote = a.rangement === 'ceintureGauche' ? -1 : 1, x = cote * (8 + rang * 4);
     const k = n(Math.min(ECHELLE_A_LA_CEINTURE, (-1 - CARRURES[g.corps].hanche) / Math.max(1, a.longueur)));
-    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.port === 'pendante' ? k : -k})" data-rigide="">${dessinDroit(a.rangee)}</g>`);
+    const parLeManche = a.port === 'lourde', dessin = dessinDroit(a.rangee);
+    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.port === 'pendante' || parLeManche ? k : -k})" data-rigide="">${parLeManche ? `<g transform="translate(0,${n(SOUS_LA_TETE * a.longueur)})">${dessin}</g>` : dessin}</g>`);
   }).join('');
 }
 

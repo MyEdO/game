@@ -28,6 +28,7 @@ import {
   type Cible,
   ECHEC_SANS_JET,
   drCompte,
+  lignesAuDe,
   type CeQueTeste,
   deTombe,
   type De,
@@ -122,6 +123,7 @@ import {
   testDuLancement,
   ventDuDomaine,
 } from './canauxDeMagie';
+import { lieuDeLaTouche } from './toucheResolue';
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
  *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`)
@@ -186,12 +188,14 @@ export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: Tes
   return modulateurDuTestDeMagie(caster, kind, ctx, cat)(t);
 }
 
-/** `withCastTestDRMods` pour tous les jets d'un même Test : ses lignes se lisent une fois, celles d'une réussite à la première. */
-export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue): (t: TestResult) => TestResult {
+/** `withCastTestDRMods` pour tous les jets d'un même Test : ses lignes se lisent une fois, celles d'une réussite à la première ;
+ *  `estime` : le jet n'est pas joué (`lignesAuDe`). */
+export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue, estime = false): (t: TestResult) => TestResult {
   const policy = getTestPolicy(cat);
-  const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
+  const lignes = [...lignesDuTestDeMagie(caster, kind, 'toujours', ctx, cat), ...lignesDuTestDeMagie(caster, kind, 'porteur', ctx, cat)];
   let surReussite: number | undefined;
   return (t) => {
+    const toujours = sommeDesModificateursDR(lignesAuDe(lignes, t.roll, estime)); // EDO 21 l.25
     const m = toujours ? bumpSL(t, drCompte(t, toujours), policy) : t;
     if (!m.success) return m;
     surReussite ??= castTestDRModsSurReussite(caster, kind, ctx, cat);
@@ -199,10 +203,17 @@ export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, c
   };
 }
 
-/** Le lancement d'un Sort sans Test, au d100 de Localisation `localisation` de sa touche s'il en porte une.
- *  ADE II 21 l.457, l.463 */
-export const lancementSansTest = (localisation = 0): CastResult =>
-  ({ cast: true, sansTest: true, roll: localisation, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false });
+/** Le lancement d'un Sort sans Test, au DR `sl` et au d100 de Localisation `localisation` de sa touche s'il en porte une.
+ *  ADE II 21 l.457, l.463 ; PDTC 63 l.126 */
+export const lancementSansTest = (sl = 0, localisation = 0): CastResult =>
+  ({ cast: true, sansTest: true, roll: localisation, target: 0, base: 0, sl: issueAgregee(sl, true).sl, isCritical: false, isFumble: false });
+
+/** Le lancement sans Test de `spell` par l'objet qui le porte, à son DR, dont le surplus se mesure au NI du Sort.
+ *  ADE II 21 l.457, l.463 ; PDTC 63 l.126 ; LDB 47 l.17 */
+export function lancementDeLObjet(caster: Combatant, spell: SpellLike, env: MagieDuTest, niMods: readonly CastingNumberMod[], localisation: number, cat: Catalogue): CastResult {
+  const ni = castingNumberOf(spell, env, niMods, caster, cat);
+  return { ...lancementSansTest(castInfo(spell).drSansTest, localisation), ...(ni === undefined ? {} : { niDeReference: ni }) };
+}
 
 /** Test d'Incantation / de Prière, sur son d100 tombé `de`. */
 export function resolveCasting(
@@ -230,7 +241,8 @@ export function resolveCasting(
   /** La cible du jet : celle du Test qu'il refait (`cibleDuLancement`), sinon celle du lanceur. LDB 12 l.40 */
   cible: Cible | null = castTestTarget(caster, spell, difficulty, extraMod, cat, sources),
 ): CastResult {
-  if (castInfo(spell).sansTest) return lancementSansTest(toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0);
+  const info = castInfo(spell);
+  if (info.sansTest) return lancementDeLObjet(caster, spell, env, niMods, toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0, cat);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
@@ -281,7 +293,7 @@ export function castLandProbability(
   if (!cible || !modulation) return 0;
   const policy = getTestPolicy(cat);
   const reserve = estUneRune(spell) ? 0 : malepierreReserveOf(caster, cat);
-  const moduler = modulateurDuTestDeMagie(caster, 'incantation', { ...ctx, spell }, cat);
+  const moduler = modulateurDuTestDeMagie(caster, 'incantation', { ...ctx, spell }, cat, true);
   const juger = jugeDeLIncantation(caster, spell, !!ctx.sea?.atSea, ctx.env, ctx.niMods, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
@@ -538,14 +550,16 @@ export const peutDissiper = (c: Combatant, cat: Catalogue, persistant = false): 
   dissipeParLangue(c, cat) || dissipeParResistance(c, cat, persistant);
 
 /** Le Test de Contre-sort de `c`, ou de dissipation d'un Sort `persistant` : Langue (Magick) sur sa Caractéristique
- *  d'incantation, ou sa Résistance à la Magie quand elle vaut mieux ou qu'il ne peut tenter l'autre. LDB 46 l.159 ; ADE II 13 l.15 ;
- *  DPG 34 l.219 */
-export function voieDuContreSort(c: Combatant, cat: Catalogue, persistant = false): SujetContextualise {
+ *  d'incantation, ou sa Résistance à la Magie quand elle vaut mieux, le DR que le lieu `env` donne à chacune compris, ou qu'il
+ *  ne peut tenter l'autre. LDB 46 l.159 ; LDB 12 l.28 ; ADE II 13 l.15 ; DPG 34 l.219 */
+export function voieDuContreSort(c: Combatant, env: MagicEnvironment, cat: Catalogue, persistant = false): SujetContextualise {
   const test = incantationArcane();
   const langue: SujetContextualise = { ...sujetDIncantation(c, test, cat), contexte: 'dissipation' };
   if (!dissipeParResistance(c, cat, persistant)) return langue;
   if (!dissipeParLangue(c, cat) || cannotDefend(c, cat, test.skill)) return RESISTANCE_A_LA_MAGIE;
-  return testValue(c, langue, undefined, cat) + castPenaltyMod(c, 'langue', undefined, cat) >= testValue(c, RESISTANCE_A_LA_MAGIE, undefined, cat) ? langue : RESISTANCE_A_LA_MAGIE;
+  const valeur = (teste: SujetContextualise): number =>
+    testValue(c, teste, undefined, cat) + 10 * sommeDesModificateursDR(lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, teste }, cat));
+  return valeur(langue) + castPenaltyMod(c, 'langue', undefined, cat) >= valeur(RESISTANCE_A_LA_MAGIE) ? langue : RESISTANCE_A_LA_MAGIE;
 }
 
 /** Le Test de Prière. LDB 40 l.36 */
@@ -796,7 +810,7 @@ export function evaluateMissile(
   }
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
-  const loc = spell.localisation ?? locOverride ?? localisationTouchee(reverseRoll(cr.roll), target, cat);
+  const loc = lieuDeLaTouche(target, spell.localisation ?? locOverride ?? localisationTouchee(reverseRoll(cr.roll), target, cat), sl, cat);
   const spellDmg = missileDamage(spell, caster, cat, target);
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.

@@ -55,6 +55,8 @@ export interface CombattantProjete {
   camp: CampEnVue;
   /** Le camp nommé où il se bat, quand la bataille en oppose plus de deux (`banniereDe`) ; `null` sinon. */
   banniere: Banniere | null;
+  /** Son rang de carrière en chevrons (`chevronsDuCombattant`). */
+  chevrons: number | undefined;
   pb: [courant: number, max: number];
   avantage: number;
   /** L'unité de `avantage` (`uniteDElan`). */

@@ -22,6 +22,7 @@ import { bordQuiSepare, motifDeSeparation, posteDeLaBataille, vehiculeDeBord } f
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
+import { magieDuLieu } from './magieDuLieu';
 import { conditionsTenues, chancesDuJet } from './soldeDuJet';
 import { evDuGeste, journaliser } from './combatLog';
 import {
@@ -542,7 +543,7 @@ function etapesDeDefense(
       },
     } as const;
     // LDB 85 l.290 ; CRB 115 l.198
-    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, cat) : undefined;
+    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, magieDuLieu(s, actor), cat) : undefined;
     if (contreSort?.skill) {
       return monoStep({ ...etape, groupe: groupeDUnSeul(actor), ligne: { whenHolds: conditionsTenues(s) }, test: [{ test: reaction.teste }, { test: contreSort }] }, cat) ?? [];
     }

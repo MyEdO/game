@@ -211,7 +211,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => l.admet(sp) && sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota ou `libre` qui l'admet, sinon sur la

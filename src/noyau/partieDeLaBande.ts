@@ -241,7 +241,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const regard = regardDe(partie, garanti(compagnieParId(partie, sienne), sienne, 'bande du siège'));
   const compagnies = vue.compagnies.map((c): Compagnie => (siennes.has(c.id) ? c : {
     ...compagnieAuLoin(c), ...(regard(c).vue ? {} : { position: null }), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
-    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
+    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true, ...(c.offre !== undefined && { offre: c.offre }) } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
   }));
   const neuf = etatInitialDuJeu(partie.gameTime);
   const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');

@@ -189,9 +189,9 @@ describe('le Bourbier vivant', () => {
     return b;
   };
   const enlisee = (b: Banc) => [navalTestTypeDR(lu(b, 'nef'), 'manoeuvre', cat(b)), effectiveMovement(lu(b, 'nef'), cat(b))];
-  const offre = (b: Banc, id = 'marin') => offresDesGestesOfferts(b.getState(), id)[0];
+  const offre = (b: Banc, id = 'marin') => offresDesGestesOfferts(b.getState(), id).find((o) => o.ref.category !== 'regles');
   const couper = (b: Banc, d100: number) => lesDesA(5, d100, () => {
-    const { geste } = offre(b);
+    const { geste } = offre(b)!;
     b.getState().jouerLeGesteOffert(...(geste.args as [string, string]));
     draineCascade(b.getState, 40);
   });
@@ -200,9 +200,9 @@ describe('le Bourbier vivant', () => {
     const b = embourber(creatureId, 5);
     expect([enlisee(b), offre(b, 'mage'), offre(b)?.refus]).toEqual([[libre[0] - 3, libre[1] - 2], undefined, null]);
     couper(b, 1);
-    expect([enlisee(b)[0], offre(b).refus?.motif]).toEqual([libre[0] - 3, 'actionSpent']);
+    expect([enlisee(b)[0], offre(b)?.refus?.motif]).toEqual([libre[0] - 3, 'actionSpent']);
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf() } }));
-    expect(offre(b).refus?.motif).toBe('gesteOffertJoue');
+    expect(offre(b)?.refus?.motif).toBe('gesteOffertJoue');
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), round: 2 } }));
     couper(b, 1);
     expect([enlisee(b), offre(b)]).toEqual([libre, undefined]);

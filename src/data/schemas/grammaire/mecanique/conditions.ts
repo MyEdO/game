@@ -16,6 +16,7 @@ import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeur
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
+import { sexeSchema } from '../valeurs/apparence';
 import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
@@ -98,7 +99,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', morts: 'Les morts de la compagnie', captifs: 'Les siens que l’on retient captifs', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
 export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
@@ -260,6 +261,9 @@ const conditionDeRaceSchema = ref(idDe('race', undefined, { nue: true }), {
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
+/** `{ kind: 'sexe' }` — un héros du groupe est de ce sexe (`sexeDuPorteur`). PDT 53 l.30 ; PDT 55 l.30 ; PDT 64 l.36 */
+const conditionDeSexeSchema = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sexe'), sex: sexeSchema, who: partySelectorSchema.optional() }), { kind: { label: 'type' }, sex: { label: 'sexe' }, who: { label: 'acteur' } }), 'conditionDe', 'condition.sexe');
+
 /** `{ kind: 'motivation' }` — un héros du groupe a cette Motivation. LDB 17 l.81 */
 const conditionDeMotivationSchema = ref(idDe('motivation', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('motivation'), { nom: 'type' }),
@@ -374,6 +378,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
     variante('Race du groupe', conditionDeRaceSchema),
+    variante('Sexe du groupe', conditionDeSexeSchema),
     variante('Motivation du groupe', conditionDeMotivationSchema),
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu'), trompeur: z.literal(true).optional() }), { kind: { label: "type"  }, trompeur: { label: 'beau parleur' } }), 'conditionDe', 'condition.expertConnu')),

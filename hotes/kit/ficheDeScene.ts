@@ -5,21 +5,21 @@
  * dessinent `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { ZonesDeLaFiche } from '../../src/hote/fiche';
-import type { FicheEnScene } from '../../src/hote/ficheEnScene';
+import type { FicheEnScene, OngletDeFiche } from '../../src/hote/ficheEnScene';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Portrait, Puce } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, type DessinsDeLHote } from './elements';
 import { aLaSuite, gesteDe, ligneDuBouton, mesure, puceDe } from './elementsDeScene';
 import { esc } from './kit';
 import { prose } from './pages';
+import { achatsDuPlan, bourseDuPlan, enTeteDuRang, etapesDuPlan, objetsDuPlan, panneauDeLAchat, pxEtModes, TOUT } from './planDeScene';
 import {
   appelDeScene, bourseDeScene, chargeDeScene, faitsDeScene, insigneDeScene, ligneDeScene, mesureDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
 /** Les onglets de la fiche, dans leur ordre. */
-const ONGLETS = { combat: 'Combat', possessions: 'Possessions', sorts: 'Sorts', progression: 'Progression' } as const;
-export type OngletDeFiche = keyof typeof ONGLETS;
+const ONGLETS: Readonly<Record<OngletDeFiche, string>> = { combat: 'Combat', possessions: 'Possessions', sorts: 'Sorts', progression: 'Progression', achats: 'Achats' };
 
 export interface VueDeLaFiche {
   zones: ZonesDeLaFiche;
@@ -166,7 +166,14 @@ function auxSorts({ section }: Lue): Page {
   return { tete: '', corps: partie(MOTS.sorts, section('sorts')) + partie('Foi et prières', section('prieres')) };
 }
 
-function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
+function enProgression(lue: Lue, d: DessinsDeLHote): Page {
+  const { scene, objet, deroule, ouvrir } = lue, duPlan = scene.plan?.progression;
+  if (!duPlan) return touteLaProgression(lue, d);
+  const toute = deroule === TOUT;
+  return { tete: enTeteDuRang(duPlan), corps: pxEtModes(duPlan, toute) + (toute ? touteLaProgression(lue, d).corps : etapesDuPlan(duPlan, objet, ouvrir, d) + objetsDuPlan(duPlan, d)) };
+}
+
+function touteLaProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
   const parcours = section('parcours'), desc = elementDe(section('desc'), 'ligne', 'desc');
   const etre = puces(porteur.elements).filter((p) => ['espece', 'carriere', 'conscience'].includes(p.id));
   const carriere = etre.some((p) => p.id === 'carriere') ? elementDe(parcours, 'entite', 'carriere') : undefined;
@@ -182,17 +189,24 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d
     [MOTS.caracs, scene.caracs.map((c) => ({ nom: c.nom, mot: String(c.valeur), valeur: c.px === null ? '' : `${c.px} ${MOTS.px}`, bon: c.refus === null, attrs: ouvrir(`carac/${c.cle}`), tenue: objet === `carac/${c.cle}` }))],
     ...([['competences', MOTS.competences], ['talents', MOTS.talents], ['traits', MOTS.traits]] as const).map(([id, titre]): [string, EntreeDeListe[]] => [titre, puces(section(id)).flatMap(achetable)]),
   ];
+  const lePlan = scene.plan && carriere ? ['suivre-le-plan', 'plan-d-office'].flatMap((id) => elementDe(carriere.elements, 'bouton', id) ?? []) : [];
   const partage = porteur.elements.filter((e) => ['proprietaire', 'proprietaire/px', 'donner-des-px'].includes(e.id));
   return {
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
       <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
-    corps: (desc ? prose([desc.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
+    corps: outilsDeScene(lePlan.map((b) => gesteDe(b))) + (desc ? prose([desc.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
       + aLaSuite(partage, d) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'), d)
       + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s], d) : ''; }).join('') + aLaSuite(zones['fiche.source'], d),
   };
 }
 
-const PAGES: Record<OngletDeFiche, (l: Lue, d: DessinsDeLHote) => Page> = { combat: enCombat, possessions: auSac, sorts: auxSorts, progression: enProgression };
+/** Ce que l'argent lui achètera. */
+function auxAchats({ scene, objet, ouvrir }: Lue, d: DessinsDeLHote): Page {
+  const achats = scene.plan?.achats;
+  return achats ? { tete: bourseDuPlan(achats, d), corps: achatsDuPlan(achats, objet, ouvrir, d) } : { tete: '', corps: '' };
+}
+
+const PAGES: Record<OngletDeFiche, (l: Lue, d: DessinsDeLHote) => Page> = { combat: enCombat, possessions: auSac, sorts: auxSorts, progression: enProgression, achats: auxAchats };
 
 /** La chose que l'onglet `onglet` ouvre de lui-même : sa première arme, sa première possession, son premier sort, sa carrière. */
 function premiereChose(z: ZonesDeLaFiche, onglet: OngletDeFiche): string | undefined {
@@ -203,13 +217,25 @@ function premiereChose(z: ZonesDeLaFiche, onglet: OngletDeFiche): string | undef
     return premiere?.id.slice('possession/'.length);
   }
   if (onglet === 'sorts') return [...section('sorts')?.elements ?? [], ...section('prieres')?.elements ?? []].find((e) => e.type === 'puce')?.id;
+  if (onglet === 'achats') return undefined;
   return section('parcours') && elementDe(z['fiche.porteur'][0]?.elements ?? [], 'puce', 'carriere')?.id;
 }
 
 /** La chose que la fiche ouvre à droite quand le joueur n'en a pressé aucune : la première de l'onglet `onglet`, sinon, hors de la page
  *  d'une carrière, celle du combat. */
 export const choseDOffice = (z: ZonesDeLaFiche, onglet: OngletDeFiche): string | undefined =>
-  premiereChose(z, onglet) ?? (onglet === 'progression' && elementDe(z['fiche.sections'], 'entite', 'section/parcours') ? undefined : premiereChose(z, 'combat'));
+  premiereChose(z, onglet) ?? (onglet === 'achats' || onglet === 'progression' && elementDe(z['fiche.sections'], 'entite', 'section/parcours') ? undefined : premiereChose(z, 'combat'));
+
+/** Une Caractéristique du profil se lit à toute page. */
+const DU_PROFIL = 'profil/';
+/** La chose que le plan ouvre à droite à l'onglet `onglet`, `objet` pressé ou non : l'étape ou l'achat pressé, sinon le premier ; `undefined` hors du plan. */
+export function choseDuPlan({ plan }: Pick<FicheEnScene, 'plan'>, onglet: OngletDeFiche, deroule: string, objet: string | undefined): string | undefined {
+  if (!plan || objet?.startsWith(DU_PROFIL)) return undefined;
+  if (onglet === 'achats') return plan.achats?.choisi?.cle;
+  if (onglet !== 'progression' || !plan.progression || deroule === TOUT) return undefined;
+  const cles = [...plan.progression.etapes, ...(plan.progression.passage ? [plan.progression.passage] : []), ...plan.progression.ensuite].map((e) => e.cle);
+  return cles.find((cle) => cle === objet) ?? cles[0];
+}
 
 /** Au bout de la ligne qui donne à un membre de la bande `bande`, ce qu'il porte sur sa limite. */
 function chargeDuReceveur({ jeu }: Bouton, bande: FicheEnScene['bande']): string {
@@ -253,9 +279,11 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   const desFaits = puces(page).filter((p) => p.id.startsWith('fait/'));
   const gestes = v.elements.filter((e): e is Bouton | Choix => e.type === 'bouton' || e.type === 'liste');
   const offert = PRINCIPAUX.flatMap((id) => gestes.find((g): g is Bouton => g.type === 'bouton' && g.id === id && g.refus === null && !g.presse && !(id === 'porter' && v.ton === 'reussite')) ?? [])[0];
-  const principal = onglet === 'progression' && plan ? plan : offert ?? (plan?.refus === null ? plan : undefined);
+  const etape = onglet === 'progression' && deroule !== TOUT ? [...scene.plan?.progression?.etapes ?? [], scene.plan?.progression?.passage, ...scene.plan?.progression?.ensuite ?? []].find((e) => e?.cle === objet) : undefined;
+  const visee = etape && gestes.find((g): g is Bouton => g.type === 'bouton' && PRINCIPAUX.includes(g.id));
+  const principal = visee ? { ...visee, libelle: etape.appel } : onglet === 'progression' && plan ? plan : offert ?? (plan?.refus === null ? plan : undefined);
   const combien = elementDe(v.elements, 'choix', 'combien');
-  const { enTete, fermes, pied } = gestesDeLaChose(gestes, principal, principal === plan ? TOUCHE_DU_PLAN : 'Entrée', deroule, scene.bande);
+  const { enTete, fermes, pied } = gestesDeLaChose(gestes.filter((g) => g !== visee), principal, principal === plan ? TOUCHE_DU_PLAN : 'Entrée', deroule, scene.bande);
   const corps = [
     combien ? aLaSuite([combien], d) : '',
     enTete,
@@ -312,7 +340,7 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
     section: (id) => elementDe(sections, 'entite', `section/${id}`)?.elements ?? [],
     page: (id) => elementDe(sections, 'entite', `section/${id}`)?.page?.elements ?? [],
   };
-  const pages = (Object.keys(ONGLETS) as OngletDeFiche[]).map((o) => ({ o, page: PAGES[o](lue, d) })).filter(({ page }) => page.tete || page.corps);
+  const pages = (Object.keys(ONGLETS) as OngletDeFiche[]).map((o) => ({ o, page: PAGES[o](lue, d) })).filter(({ o, page }) => page.tete || page.corps || (o === 'achats' && scene.plan));
   const ouverte = pages.find(({ o }) => o === v.onglet) ?? pages[0];
   const objet = zones['fiche.objet'][0], bien = objet?.id.startsWith('dossier/') ? objet : undefined;
   if (bien) return dossierDeScene(bien, v.deroule, d);
@@ -320,16 +348,17 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   const blessures = elementDe(porteur.elements, 'jauge', 'blessures'), px = elementDe(porteur.elements, 'puce', 'experience');
   const chiffres: ScoreDeScene[] = zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' }));
   const reserves = puces(porteur.elements).filter((p) => p.id.startsWith('reserve/'));
-  const plan = elementDe(parcours, 'bouton', 'suivre-le-plan');
-  const ouvertAuVolet = scene.arme ?? objet;
+  const plan = scene.plan ? undefined : elementDe(parcours, 'bouton', 'suivre-le-plan');
+  const ouvertAuVolet = scene.arme ?? objet, achat = scene.plan?.achats?.choisi;
+  const auPlan = ouverte?.o === 'achats' || (ouverte?.o === 'progression' && (!!plan || (!!scene.plan?.progression && v.deroule !== TOUT)));
   const cle = `${porteur.id}/${ouverte?.o}`;
   return auxPlaces({
-    cle, appel, auPlan: !v.pressee && !!plan && ouverte?.o === 'progression', replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
+    cle, appel, auPlan: !v.pressee && auPlan, replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : auPlan ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
     mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, 7)
       + (reserves.length ? `<dl class="gs-reserves">${reserves.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : ''),
-    onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
+    onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && !scene.plan && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
     page: ouverte?.page ?? { tete: '', corps: '' },
-    panneau: ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, plan, cle, d) : '',
+    panneau: achat && ouverte?.o === 'achats' && achat.cle === v.objet ? panneauDeLAchat(achat, d) : ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, plan, cle, d) : '',
   });
 }
 

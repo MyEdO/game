@@ -12,22 +12,20 @@ import { t } from '../../../src/i18n';
 import type { Bande } from '../livre';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { leverLaBande } from '../partie';
-import { ouvrirLaCampagne } from './bandes.testkit';
+import { ouvrirLaCampagne, prendre } from './bandes.testkit';
 
 let ouverte: PartieDeLHote | undefined;
 afterEach(() => { ouverte?.partie.fermer(); ouverte = undefined; });
 
 /** La campagne de la bande `faction`, trois membres au groupe. */
 function campagneDe(faction: Bande): PartieDeLHote {
-  const o = (ouverte = ouvrirLaCampagne(2, [faction]));
+  const o = (ouverte = ouvrirLaCampagne(1, [faction]));
   leverLaBande(o, 3);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   return o;
 }
 const cite = (o: PartieDeLHote, choisi: string | null = null) => citeEnScene(o.partie.etat(), mondeEnVue(o.partie.etat())!, choisi)!;
 const offerts = (o: PartieDeLHote) => cite(o).lieux.filter((l) => l.etat === 'offert').map((l) => l.id).sort();
-const prendre = (o: PartieDeLHote, lieu: string, faction: Bande) =>
-  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: faction } } }] as GameOp[] }]) }).issue).toBe('appliquee');
 
 describe('la cité vue du camp (MyEdO/game#7875)', () => {
   it('le clan vit au Quartier Pauvre, sort chez ses quatre voisins ; un quartier pris étend sa portée', () => {
@@ -104,11 +102,11 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     expect(cite(o, 'porte-sud').choisi).toMatchObject({ menaces: [], lignes: expect.arrayContaining([expect.objectContaining({ nom: expect.stringMatching(/^De passage : /), dit: expect.stringContaining('cette semaine') })]) });
   });
 
-  it('la bourse dit la fin de la semaine : la paie d’abord, en perte, puis ce que rapportent les quartiers ; elle manque quand la paie la dépasse', () => {
+  it('la bourse dit la fin de la semaine : les repas d’abord, en perte, nuls gages sans franc-tireur, puis ce que rapportent les quartiers ; elle manque quand les repas la dépassent', () => {
     const o = campagneDe('clan-eshin');
     prendre(o, 'porte-sud', 'clan-eshin');
     const lignes = () => bourseDeLaBande(o.partie.etat()).fin!.comptes.lignes!.map((l) => [l.nom, l.ton]);
-    const paie = [[t('ecran.bourse'), undefined], [t('ecran.gages'), 'perte'], [t('ecran.bourse.repas'), 'perte']];
+    const paie = [[t('ecran.bourse'), undefined], [t('ecran.bourse.repas'), 'perte']];
     expect([lignes(), bourseDeLaBande(o.partie.etat()).fin!.manque]).toEqual([[...paie, [t('ecran.bourse.quartiers'), undefined], [t('ecran.bourse.reste'), 'somme']], null]);
     const vider = <H extends { items?: readonly { money?: unknown }[] }>(h: H): H => ({ ...h, items: h.items?.map((i) => (i.money ? { ...i, money: { gold: 0, silver: 0, brass: 0 } } : i)) });
     changer(o.partie, ({ party, compagnies }) => ({ party: party.map(vider), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: vider(m.heros) })) })) }));

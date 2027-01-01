@@ -1,0 +1,330 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Le faux pilote",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les tactiques des naufrageurs dépendent de leur emplacement et de leur tempérament. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 42 l.19-23"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Bathilda Fischer prévient les Personnages",
+      "statut": "optionnel",
+      "preuveDuStatut": "Accroche d'aventure.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 42 l.35-39"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Isabelle Landsmaan et les cochons",
+      "statut": "optionnel",
+      "preuveDuStatut": "Accroche d'aventure.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 43 l.39"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "L'attaque pirate",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il arrive que les pirates attirent leurs proies »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 43 l.66-74"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Un pirate honnête",
+      "statut": "optionnel",
+      "preuveDuStatut": "Accroche d'aventure.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 43 l.78"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Culpabilité par association",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Voici quelques idées »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 44 l.21-23"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Faites-nous une faveur",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Voici quelques idées »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 44 l.25-29"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Le nombre des naufrageurs, à combattre ou non.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 42 l.29-31"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les autres pièges des naufrageurs : faux balisage, dangers artificiels.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 42 l.9-17",
+        "MSRC 42 l.25-27"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Les Taureaux Noirs et le Don, pirates célèbres.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSRC 42 l.79-85"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Flottes et carrières de pirates.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 43 l.5-19"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Trahir les contrebandiers.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 44 l.29"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Bathilda en sait trop.",
+      "ref": [
+        "MSRC 42 l.37"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Bathilda veut la place de Ritter et se retournera contre les Personnages.",
+      "ref": [
+        "MSRC 42 l.35-39"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le chapeau de Vieth cache un aileron.",
+      "ref": [
+        "MSRC 43 l.58"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "La cargaison est de l'eau-de-vie bretonnienne.",
+      "ref": [
+        "MSRC 44 l.27"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Bathilda rappelle ses fidèles et laisse Ritter seul.",
+      "condition": "si les Personnages plongent dans l'embuscade",
+      "ref": [
+        "MSRC 42 l.39"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Boris se ferme.",
+      "condition": "quand sa sœur dit qu'il manque aussi aux cochons",
+      "ref": [
+        "MSRC 43 l.39"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "La Patrouille paraît et les contrebandiers s'enfuient.",
+      "condition": "au cours de la conversation",
+      "ref": [
+        "MSRC 44 l.23"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Bathilda Fischer",
+      "role": "naufrageuse",
+      "motivation": "diriger l'équipage",
+      "ref": [
+        "MSRC 42 l.43-57"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Dederick Ritter",
+      "role": "capitaine naufrageur",
+      "motivation": "vivre de son malheur en le transmettant",
+      "ref": [
+        "MSRC 42 l.61-77"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Boris Landsmaan",
+      "role": "pirate",
+      "motivation": "ne plus nettoyer de porcheries",
+      "ref": [
+        "MSRC 43 l.23-37"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Isabelle Landsmaan",
+      "role": "sœur de Boris",
+      "motivation": "ramener son frère",
+      "ref": [
+        "MSRC 43 l.39"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Reginhard Vieth",
+      "role": "capitaine pirate, ancien patrouilleur",
+      "motivation": "l'argent, et qu'on cesse de l'adorer",
+      "ref": [
+        "MSRC 43 l.42-58"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Marisella Gurt",
+      "role": "adoratrice de Stromfels",
+      "motivation": "servir son dieu incarné",
+      "ref": [
+        "MSRC 43 l.78"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Sophie van Haagen",
+      "role": "contrebandière de bonne famille",
+      "motivation": "des produits vraiment exotiques",
+      "ref": [
+        "MSRC 44 l.33-49"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Démasquer le faux nautonier.",
+      "competence": "Intuition opposée à la compétence du naufrageur",
+      "difficulte": "opposé",
+      "ref": [
+        "MSRC 42 l.21"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Le chef pirate garde ses gens au combat.",
+      "competence": "Commandement",
+      "difficulte": "Accessible (+20), puis Intermédiaire (+0) à l'abordage",
+      "ref": [
+        "MSRC 43 l.72-74"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Ritter et ceux qui lui restent, puis Bathilda et les siens.",
+      "ref": [
+        "MSRC 42 l.39"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Deux pirates par Personnage de combat, un par autre ; grappins de BE 3 et 8 Blessures.",
+      "ref": [
+        "MSRC 43 l.68-70"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "25 CO tout de suite et 25 CO à la livraison.",
+      "ref": [
+        "MSRC 44 l.27"
+      ]
+    }
+  ],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

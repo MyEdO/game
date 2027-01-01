@@ -804,7 +804,7 @@ export type JalonDeFlux =
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'defaite'; touches: number }
   | { flux: 'batailleDeMasse'; moment: 'cloture'; issue: IssueDeLaBataille; allie: Designe; ennemi: Designe; detruite: boolean }
-  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel }
+  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel; origine?: string }
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'seuil'; sujet: SujetDuCamp };
 
 /** L'entrée du Test secret `test` que `nom` a jeté. LDB 23 l.116 ; CRB 048 l.90 */
@@ -927,7 +927,7 @@ export type GesteJoue =
   | { verbe: 'puiser'; objet: ObjetTenu }
   /** La personne qu'un scénario met en jeu. MyEdO/game#5215 */
   | { verbe: 'emmener' | 'delivrer' | 'attacher'; qui: Designe }
-  | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
+  | { verbe: 'prendreLeNavire' | 'laisserLeNavire' | 'perdreLeNavire'; navire: Designe }
   | { verbe: 'armerLePoste'; piece: NomDeDonnee; navire: Designe }
   /** EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
   | { verbe: 'laisserLeVehicule' | 'reprendreLeVehicule'; vehicule: Designe }

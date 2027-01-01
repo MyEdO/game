@@ -32,6 +32,8 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
 export const CIBLES_D_EFFET_DE_SCENE = [
   { on: 'groupe', label: libelleDeValeur(cibleDeFeuilleSchema, 'groupe') },
   { on: 'porteurs', label: libelleDeValeur(cibleDeFeuilleSchema, 'porteurs') },
+  { on: 'morts', label: libelleDeValeur(cibleDeFeuilleSchema, 'morts') },
+  { on: 'captifs', label: libelleDeValeur(cibleDeFeuilleSchema, 'captifs') },
   { on: 'heros', label: libelleDeValeur(cibleDeFeuilleSchema, 'heros') },
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },

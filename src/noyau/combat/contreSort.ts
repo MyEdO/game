@@ -21,7 +21,6 @@ import {
   dissipeParResistance,
   parLaResistance,
   resisteSansPortee,
-  voieDuContreSort,
 } from '../../engine/testDeMagie';
 import type { CounterspellOutcome } from '../../engine/testDeMagie';
 import type { PassiveMod } from '../../engine/ops/passifs';
@@ -69,7 +68,13 @@ import { inversionsDeLIncantation } from '../soldeDuJet';
 import type { JeuAvecCatalogue } from './arme';
 import { effectiveSpellOf, overcastReset } from './surincantation';
 import { ciblesDeLIncantation, jetNaturelDIncantation, surincantationDuMoteur, assistantsLibres } from './incantation';
-import { isDispellableCast, contreSortUni, contreLanceurDOffice, refusDeSUnir } from './dissipation';
+import {
+  isDispellableCast,
+  contreSortUni,
+  contreLanceurDOffice,
+  refusDeSUnir,
+  voieDuLieu,
+} from './dissipation';
 import { aidesAdmises, etapeDeDissipation } from './etapesDuMage';
 import type { LigneDuContreSort } from './dissipation';
 import type { VoieDeDissipation } from './incantation';
@@ -162,7 +167,7 @@ export const CONTRE_SORT_KIND = 'contre-sort';
  *  déclarations précèdent les jets. LDB 46 l.159, l.165 ; LDB 12 l.189 */
 export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
   const s = get();
-  const office = contreLanceurDOffice(campSansSiege(s, candidats), s.catalogue);
+  const office = contreLanceurDOffice(s, campSansSiege(s, candidats));
   pousserLaSuiteDuContreSort(get, set, candidats.map((c): DeclarationDeContreSort =>
     (tenuParUnHumain(s, c.id) ? { id: c.id } : { id: c.id, choix: c.id === office?.id ? 'solo' : 'passer' })));
 }
@@ -254,7 +259,7 @@ function jetsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonly Decl
   const seuls = candidats.flatMap((d) => (d.choix === 'solo' || d.choix === 'imposer' || d.choix === 'inverser' ? [{ membres: [porteur(d)], choix: d.choix }] : []));
   const unis = candidats.filter((d) => d.choix === 'soutenu' && d.soutient === undefined).map(porteur);
   return [...seuls, ...(unis.length ? [{ membres: unis, choix: 'soutenu' as const }] : [])].flatMap(({ membres, choix }) => {
-    const voie: VoieDeDissipation = choix === 'imposer' || choix === 'inverser' ? () => RESISTANCE_A_LA_MAGIE : (c) => voieDuContreSort(c, s.catalogue);
+    const voie: VoieDeDissipation = choix === 'imposer' || choix === 'inverser' ? () => RESISTANCE_A_LA_MAGIE : voieDuLieu(s);
     const aides = candidats.filter((d) => d.choix === 'soutenu' && membres.some((c) => c.id === d.soutient)).map(porteur);
     const jet = contreSortUni(membres, [...membres, ...aides].map((c) => c.id), s.catalogue, aides, ligne, voie);
     return 'refus' in jet ? [] : [{ jet, membres, aides, choix, voie }];
@@ -294,7 +299,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré');
   const domaine = domaineAssocie(auDomaineDuLancement(caster, spell, cat), cat);
   const cibles = new Set(ciblesDeLIncantation(s, pc, spell).map((c) => c.id));
-  const jets = jetsDuContreSort(s, candidats, { domaine, surLeDR: (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: magieDuLieu(s, c), dissipe: spell, vise: cibles.has(c.id) }, cat) }).map((j) => ({
+  const jets = jetsDuContreSort(s, candidats, { domaine, surLeDR: (c, teste) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: magieDuLieu(s, c), dissipe: spell, vise: cibles.has(c.id), teste }, cat) }).map((j) => ({
     ...j,
     charge: j.choix === 'imposer' ? deImposeALaDissipation(s, j.membres[0]) : undefined,
     inversion: j.choix === 'inverser' ? inverses.find(({ c }) => c.id === j.membres[0].id)?.passif : undefined,

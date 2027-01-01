@@ -2,6 +2,7 @@
  * LECTURES de l'ENJEU d'une clé de dataset sous un catalogue (#5070) : ses catégories d'entrée à pool, le texte que
  * `resolveStake` (`src/data/index.ts`) rendrait et ses trous.
  */
+import { sansRenvoiDePage } from '../../../lib/sansRenvoiDePage';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from './catalogue';
 import { findArcanePhenomenonById } from './arcanePhenomena';
 import { rangeesNommees } from './effectTables';
@@ -160,7 +161,7 @@ const TROU_D_ENJEU = /\{(\w+)\}/g;
 export function interpolerLEnjeu(
   ref: { key: StakeKey; values?: Record<string, string | number> }, texte: string | undefined,
 ): string | undefined {
-  return texte?.replace(TROU_D_ENJEU, (_m, nom: string) => {
+  return texte && sansRenvoiDePage(texte).replace(TROU_D_ENJEU, (_m, nom: string) => {
     const valeur = ref.values?.[nom];
     if (valeur == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${nom} »`);
     return String(valeur);

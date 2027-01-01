@@ -16,6 +16,7 @@ import type { Jeu } from '../../../src/hote/elements';
 import { composer, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
 import { ouvrirLaPromenade } from './gestesDePromenade';
 import { rendre } from './rendu';
+import { projeterLeFilm } from '../film';
 import { composerLaSuite, entrerALaSuite, renoncerALaSuite } from './heritier';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
@@ -34,8 +35,8 @@ import { combatOuvert } from '../combatALEcran';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
-import type { RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
-import type { OngletDeFiche } from '../../kit/ficheDeScene';
+import { RECOMMANDE, REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
+import type { OngletDeFiche } from '../../../src/hote/ficheEnScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
 import { presserDevant } from '../touches';
 
@@ -68,7 +69,7 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, je
   if ('coeur' in jeu) return rouvrir(seance, coeurARouvrir(etat(seance), jeu.coeur), jeu.coeur, seance.joueur.faction() ?? undefined);
   if ('faction' in jeu) {
     seance.regardee = `faction/${jeu.faction}`;
-    return seance.campagne.guide && !seance.tableEnLigne ? choisirLaFaction(seance, jeu.faction) : rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
+    return seance.campagne.guide && !seance.tableEnLigne ? projeterLeFilm(seance.section, seance.campagne.films?.factions[jeu.faction], seance.vie, () => tenter(seance, () => choisirLaFaction(seance, jeu.faction))) : rouvrir(seance, factionARouvrir(etat(seance), jeu.faction), seance.joueur.coeur(), jeu.faction);
   }
   const raison = refusDuGeste(seance, jeu);
   if (raison) throw new Error(raison);
@@ -231,6 +232,14 @@ const cliquerLeRecit = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
+  const aAcheter = cible.closest<HTMLElement>('[data-a-acheter]')?.dataset.aAcheter;
+  if (aAcheter && seance.panneau && 'fiche' in seance.panneau) {
+    seance.onglet = 'achats';
+    seance.deroule = '';
+    seance.panneau = { fiche: { porteur: seance.panneau.fiche.porteur, objet: aAcheter } };
+    rendre(seance);
+    return true;
+  }
   const versLOnglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]')?.dataset.ongletDeFiche;
   if (versLOnglet && seance.panneau && 'fiche' in seance.panneau) {
     seance.onglet = versLOnglet as OngletDeFiche;
@@ -257,6 +266,8 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
   const aOuvrir = cible.closest<HTMLElement>('[data-ouvrir]')?.dataset.ouvrir;
   const choisi = cible.closest<HTMLElement>('[data-membre-en-scene]')?.dataset.membreEnScene;
   if (choisi) { tenter(seance, () => { seance.membre = choisi; seance.troupe = null; seance.renvoyer = false; }); return true; }
+  const besoins = cible.closest<HTMLElement>('[data-besoins]')?.dataset.besoins;
+  if (besoins !== undefined) { tenter(seance, () => { seance.besoins = besoins || null; }); return true; }
   const versLaTroupe = cible.closest<HTMLElement>('[data-troupe-en-scene]')?.dataset.troupeEnScene;
   if (versLaTroupe) { tenter(seance, () => { seance.troupe = versLaTroupe; seance.renvoyer = false; }); return true; }
   if (cible.closest('[data-renvoyer]')) { tenter(seance, () => { seance.renvoyer = !seance.renvoyer; }); return true; }
@@ -360,6 +371,11 @@ export function brancherLaSeance(seance: Seance) {
   addEventListener('keydown', (e) => {
     if (!section.hidden && !combatOuvert()) presserDevant(section, e);
   }, { signal: vie });
+  // L'échoppe s'ouvre à la chose que la bande veut, avant que le même clic n'y mène.
+  section.addEventListener('click', (e) => {
+    const voulu = (e.target as Element).closest<HTMLElement>('[data-voulu]')?.dataset.voulu;
+    if (voulu) seance.regard = { ...REGARD_NEUF, onglet: RECOMMANDE, choisi: voulu };
+  }, { capture: true });
   section.addEventListener('click', (e) => { seance.regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? seance.regarde; }, { capture: true });
   const clics = [cliquerLaPage, cliquerLaSemaine, cliquerLeRecit, cliquerLeLieu, cliquerLOrigine, cliquerLaRoute];
   section.addEventListener('click', (e) => { clics.some((cliquer) => cliquer(seance, e.target as Element)); });

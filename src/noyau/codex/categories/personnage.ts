@@ -29,7 +29,7 @@ import { charAbr, libelleOuAbsence, refLabel as refLabelAuCatalogue, specLabel }
 import type { SpecsSource } from '../../../data/schemas/grammaire/valeurs/sources';
 import { specCatalogOf } from '../../../data/schemas/catalogue/ids';
 import { type NiveauDeCarriere, entreesDeNiveau, levelsForCareer } from '../../../data/schemas/catalogue/porteurs';
-import { libelleDuStatut, memeStatut } from '../../../engine/money';
+import { formatMoney, libelleDuStatut, memeStatut } from '../../../engine/money';
 import { CHAR_KEYS, CHAR_LABELS, type CharKey } from '../../../engine/types';
 import { BASE_HUMAINE, baseDEspece } from '../../../engine/character';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -417,7 +417,7 @@ export const CATEGORIES_PERSONNAGE = {
       }
       return depuisEnveloppe(p, {
         meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label), fact(tr('codex.plan.titre'), p.titre)),
-        sections: () => sections(p.aLEngagement ? { title: tr('codex.plan.aLEngagement'), rows: opRows(p.aLEngagement, undefined, cat) } : null, ...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
+        sections: () => sections(p.aLEngagement ? { title: tr('codex.plan.aLEngagement'), rows: opRows(p.aLEngagement, undefined, cat) } : null, p.mutations ? { title: tr('codex.plan.mutations'), rows: p.mutations.map((m) => idRefRow('mutations', m.mutation.id, undefined, formatMoney(m.price), cat)) } : null, ...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
       }, cat);
     }),
   },

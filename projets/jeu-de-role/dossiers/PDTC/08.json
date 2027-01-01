@@ -1,0 +1,541 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "La galerie est dans le noir complet : sans lumière, personne n’y voit.",
+      "ref": [
+        "PDTC 63 l.23"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Un cri dans une rue de Königsgarten",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Idéalement » ; le livre prévoit aussi le refus d’entrer.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 61 l.5",
+        "PDTC 61 l.7",
+        "PDTC 61 l.9",
+        "PDTC 61 l.11"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Tavelli, l’escalier et le tonneau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 62 l.5",
+        "PDTC 62 l.7"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La cave et la dalle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "C’est le seul chemin vers Klauss.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 62 l.67",
+        "PDTC 63 l.5"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Les égouts et le chemin des cultistes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.62",
+        "PDTC 63 l.64"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Le fil tendu et le gaz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.76",
+        "PDTC 63 l.80",
+        "PDTC 63 l.82"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "La salle des gardes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Leurs actions dépendront de celles des Personnages ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.90",
+        "PDTC 63 l.94",
+        "PDTC 63 l.96"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Captifs du Croc Jaune",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les skavens capturent les Personnages ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 64 l.5"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Les deux sentinelles skavens",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.112"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Klauss, seul, avant minuit",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les aventuriers atteignent la chambre avant le début du rituel ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.144"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Le rituel interrompu",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages doivent interrompre le rituel ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 63 l.140",
+        "PDTC 63 l.146",
+        "PDTC 63 l.148"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Klauss rentre chez lui",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 65 l.24"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Un groupe qui s’aventure plus loin sous la ville.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 63 l.37",
+        "PDTC 63 l.45",
+        "PDTC 63 l.47"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les tunnels s’effondrent derrière le groupe.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 65 l.20"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Les rencontres au hasard des galeries.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 63 l.51",
+        "PDTC 63 l.55",
+        "PDTC 63 l.56",
+        "PDTC 63 l.57",
+        "PDTC 63 l.58"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le fermoir aux trois os, dans la mare de sang.",
+      "ref": [
+        "PDTC 62 l.27"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Deux paires de pas, et deux sillons entre elles.",
+      "ref": [
+        "PDTC 63 l.31"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Une forme couchée que personne n’aurait enjambée : ce n’est pas le chemin.",
+      "ref": [
+        "PDTC 63 l.68",
+        "PDTC 63 l.70"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le fermoir est le signe du Rat Cornu.",
+      "ref": [
+        "PDTC 62 l.27"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Skretth croit tirer de la malepierre des morts ; rien ne se passe.",
+      "ref": [
+        "PDTC 60 l.7",
+        "PDTC 60 l.9",
+        "PDTC 63 l.15",
+        "PDTC 63 l.142"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Le groupe passe son chemin et se fait prendre.",
+      "condition": "Il refuse d’entrer dans la maison.",
+      "ref": [
+        "PDTC 61 l.17"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Klauss est sacrifié.",
+      "condition": "Minuit est passé.",
+      "ref": [
+        "PDTC 63 l.140",
+        "PDTC 63 l.142"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Ernest Dralst",
+      "role": "Le fils, tué sur le seuil.",
+      "motivation": "Sauver son père.",
+      "ref": [
+        "PDTC 61 l.7",
+        "PDTC 61 l.11"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Peter Tavelli",
+      "role": "Cultiste du Croc Jaune.",
+      "motivation": "Couvrir la retraite des siens.",
+      "ref": [
+        "PDTC 61 l.13",
+        "PDTC 61 l.15",
+        "PDTC 66 l.25"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Klauss Dralst",
+      "role": "Marchand de Königsgarten, la victime.",
+      "motivation": "Survivre, puis payer sa dette.",
+      "ref": [
+        "PDTC 65 l.24"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Tigrati « la Tronche » Parvisch",
+      "role": "Geôlier.",
+      "motivation": "Dormir.",
+      "ref": [
+        "PDTC 64 l.5",
+        "PDTC 66 l.33"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Skretth",
+      "role": "Prophète gris, renégat.",
+      "motivation": "Une source sans fin de malepierre.",
+      "ref": [
+        "PDTC 60 l.5",
+        "PDTC 60 l.7",
+        "PDTC 60 l.9"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La maison Dralst.",
+      "ref": [
+        "PDTC 62 l.11"
+      ]
+    }
+  ],
+  "textes": [],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Le tonneau.",
+      "competence": "Agilité",
+      "difficulte": "Complexe (−10) ou Intermédiaire (+0)",
+      "ref": [
+        "PDTC 62 l.5"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Reconnaître le fermoir.",
+      "competence": "Savoir (Théologie ou Middenheim)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 62 l.27"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Le double fond de la penderie.",
+      "competence": "Perception",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDTC 62 l.59"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "La dalle.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 62 l.67"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Lire les traces.",
+      "competence": "Pistage",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "PDTC 63 l.31"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Le mur lisse.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 63 l.33"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Le second passage.",
+      "competence": "Pistage",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 63 l.64",
+        "PDTC 63 l.74"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Le fil, puis le gaz.",
+      "competence": "Perception, Agilité, Endurance",
+      "difficulte": "+0, −10, −20",
+      "ref": [
+        "PDTC 63 l.76",
+        "PDTC 63 l.80"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Tromper les gardes, les sentinelles, le geôlier.",
+      "competence": "Charme",
+      "difficulte": "Selon l’interlocuteur",
+      "ref": [
+        "PDTC 63 l.94",
+        "PDTC 63 l.112",
+        "PDTC 64 l.5"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Marchander la récompense.",
+      "competence": "Marchandage",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDTC 65 l.24"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Peter Tavelli.",
+      "ref": [
+        "PDTC 62 l.7"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "La goule blessée.",
+      "ref": [
+        "PDTC 63 l.68",
+        "PDTC 63 l.70"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Les cultistes du Croc Jaune.",
+      "ref": [
+        "PDTC 63 l.82",
+        "PDTC 63 l.94",
+        "PDTC 63 l.98"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Les deux guerriers des clans du carrefour.",
+      "ref": [
+        "PDTC 63 l.112"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Skretth et ses deux gardes.",
+      "ref": [
+        "PDTC 63 l.120"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Le chœur entier.",
+      "ref": [
+        "PDTC 63 l.146"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Ce que laisse la bombe, et les six morts.",
+      "ref": [
+        "PDTC 63 l.126",
+        "PDTC 63 l.142",
+        "PDTC 63 l.148"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "La réserve et ses quatre bombes.",
+      "ref": [
+        "PDTC 62 l.37",
+        "PDTC 62 l.39"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Trois couronnes par héros, ou cinq.",
+      "ref": [
+        "PDTC 65 l.24"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "La cachette de Klauss.",
+      "ref": [
+        "PDTC 62 l.59"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Ce que gardent Skretth et l’armurerie.",
+      "ref": [
+        "PDTC 63 l.102",
+        "PDTC 63 l.122"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les skavens de Skretth ont quitté le dessous de la maison.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDTC 65 l.22"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Klauss Dralst est mort.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDTC 63 l.142",
+        "PDTC 65 l.7"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Un soir du Carnaval, dans les beaux quartiers.",
+      "ref": [
+        "PDTC 61 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Le rituel commence à minuit.",
+      "ref": [
+        "PDTC 63 l.21",
+        "PDTC 63 l.140"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

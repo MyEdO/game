@@ -12,7 +12,7 @@ import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { ciblesDesignables } from './cibleDesignee';
-import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
+import { gagesDeLaPersonne, type EngageAuCatalogue } from './creation/engagement';
 import { IDENTITE, identitesAuxRevenus, nomDeLIdentite, SENS, VISE } from './choixDIdentite';
 import { walkFlow } from '../engine/flowCore';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -42,7 +42,6 @@ import { plaiesNommees } from './medicFlow';
 import { conversationRepond, reponsesDuNoeud } from './dialogue';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { Reglage, ValeurDuReglage } from './reglages';
-import { porteUnSort } from '../engine/activities';
 import { type ActivityDef } from '../engine/equipageDEtape';
 import { describeQuality } from '../engine/qualities/describe';
 import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
@@ -62,7 +61,6 @@ import {
   refusDeLaValeur,
   refusDAbandonner,
   type CompositionDActivite,
-  refusDeLaCapacite,
 } from './verdictsDInterlude/composition';
 import {
   difficulteDuSavoir,
@@ -70,7 +68,7 @@ import {
   optionsOffertes,
   NOUVEAU_CHANTIER,
   type OptionOfferte,
-  groupesAViser,
+
   groupesDeLaComposition,
   sortsALier,
   ingredientsDeLaSeance,
@@ -114,7 +112,7 @@ import {
   destinatairesDesAchats,
 } from './etalDuMarchand';
 import { coutDeReparation, objetsAReparer, refusDeMarchandage } from './inspectionDeLEtal';
-import { ouvragesALEchoppe, pieceEnCours, refusDeLaPiece } from './pieceAuComptoir';
+import { lotDeLAchat } from './offreDuMarchand';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { couchagesDeLaNuit, foodOptions, nourrituresDeTroupe } from './restFlow';
@@ -490,7 +488,7 @@ export const OUVERTS_DU_CHOIX = {
       return (m.pendingDistribution ?? []).map((d) => {
         const objet = libelleDeLaRepartition(d, cat), porteur = membreParId(s, d.heroId);
         const receveur = pid === undefined ? undefined : membreParId(s, pid);
-        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet, receveur && 'item' in d ? refusDEquiperLHomme(s, receveur, [d.item]) : null);
+        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet, receveur && 'item' in d ? refusDEquiperLHomme(s, receveur, lotDeLAchat(d, m.offre)) : null);
       });
     })),
     destinataire: aLEchoppe('destinataire', (s, m, cat) => [ouverte(null, t('valeur.destinataire.plusTard')), ...destinatairesDesAchats(s, m, cat).map((h) => ouverte(h.id, nomDuMembre(s, h)))], (s) => s.merchant?.destinataire ?? null),
@@ -544,23 +542,6 @@ export const OUVERTS_DU_CHOIX = {
     troquer: aLEchoppe('troquer', (s, m, cat) => {
       const demande = demandeDuTroc(m);
       return demande ? [ouverte(true, libelleDuChoix('marchand', 'troquer'), devisDeTroc(m, s, demande, objetDuNarratif(s.campaignNarratif, cat), cat).refus)] : [];
-    }),
-    // ADE II 21 l.79-85
-    pieceOuvrage: aLEchoppe('pieceOuvrage', (s, m, cat) => {
-      const ouvrages = ouvragesALEchoppe(s, m, cat);
-      return ouvrages.length ? [ouverte(null, t('valeur.piece.autre')), ...ouvrages.map(({ trapping }) => ouverte(trapping.id, trapping.label))] : [];
-    }, (s) => s.merchant?.piece?.ouvrage ?? null),
-    pieceCapacite: aLEchoppe('pieceCapacite', (s, m, cat) => {
-      const lu = pieceEnCours(s, m, cat);
-      if (!lu) return [];
-      const { ouvrage, atouts } = lu.composition;
-      return ouvrage === undefined ? [] : capacitesACommander(lu.def, ouvrage, cat).map((id) => qualite(id, cat, atouts.includes(id) ? null : refusDeLaCapacite(ouvrage, id, cat, atouts)));
-    }),
-    pieceSort: aLEchoppe('pieceSort', (s, m, cat) => (porteUnSort(entreeDe('trappings', pieceEnCours(s, m, cat)?.composition.ouvrage, cat)) ? sortsEnCommande(cat).map((x) => ouverte(x.id, x.label)) : []), (s) => s.merchant?.piece?.cibles.spellId ?? null),
-    pieceGroupe: aLEchoppe('pieceGroupe', (s, m, cat) => groupesAViser(pieceEnCours(s, m, cat)?.composition.ouvrage, cat).map((id) => ouverte(id, libelleDuGroupe(id, cat, s))), (s) => s.merchant?.piece?.cibles.groupId ?? null),
-    commanderLaPiece: aLEchoppe('commanderLaPiece', (s, m, cat) => {
-      const refus = refusDeLaPiece(s, m, cat);
-      return refus === undefined ? [] : [ouverte(true, libelleDuChoix('marchand', 'commanderLaPiece'), refus)];
     }),
   },
   butin: { ligne: reglage('butin', 'ligne', (s, pid) => (duGroupe(s, pid) ? (s.pendingLoot?.gear ?? []).map((g) => ouverte(g.uid, g.label, refusDuButin(s, pid))) : [])) },
@@ -852,7 +833,7 @@ const coutsDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
   const h = membreParId(s, pid);
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
     if (h && def.price) return [[def.id, { prix: resoudreLePrix(s, prixDeLActivite(s, pid, { id: def.id, price: def.price }), pid).montant }] as const];
-    const engages: PersonneAEngager[] = [];
+    const engages: EngageAuCatalogue[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
       if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && ('entite' in n.effet.personne || n.effet.personne.sansGages))) return;
       const personne = n.effet.personne === 'expert' ? h?.expertConnu : n.effet.personne;

@@ -10,7 +10,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { refusDeLuiDestinerLeButin, tientSaBourse } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
-import { porteursDeLaCotisation } from './bourseFlow';
+import { porteursDeLaCotisation, conditionCtxDe } from './bourseFlow';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
 import { facteursDuConstat, jaugeDuMoral, payChoiceCostBrass, recommendedPayChoiceId, type PayChoice } from '../engine/crewMorale';
 import { facteurDeLaJauge } from '../engine/jauges';
@@ -54,6 +54,7 @@ import { sortesABatir } from './verdictsDInterlude/contacts';
 import { developpeLEntreprise, niveauAFinancer } from './verdictsDInterlude/entreprises';
 import { seJoueParUnVerbe } from './verdictsDInterlude/ouverture';
 import { joue } from '../engine/effetsDActivite';
+import { fermeALaFaction } from '../engine/flowCore';
 
 /** Le réglage de l'axe `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : ses valeurs `valeurs`,
  *  chacune avec la raison qui la ferme, et sa valeur `courant`. */
@@ -183,14 +184,14 @@ export const nomDuPorteur = (s: Jeu, id: string): string => garanti(nomEnVue(s, 
 export const combattant = (s: Jeu, id: string): ValeurDuReglage => ouverte(id, nomDuPorteur(s, id));
 
 /** Les Activités que compose le héros `h` de l'interlude : celles de son catalogue en ce lieu (`interludeCatalog`), hors
- *  de la préparation de bataille (`menerLActionDeBataille`) et de ce qu'un verbe joue (`seJoueParUnVerbe`) ; d'une bête, celles de son espèce (`activitesDuFamilier`). LDB 23 l.5 ;
+ *  de la préparation de bataille (`menerLActionDeBataille`), de ce qu'un verbe joue (`seJoueParUnVerbe`) et de ce qui est fermé à sa faction (`fermeALaFaction`) ; d'une bête, celles de son espèce (`activitesDuFamilier`). LDB 23 l.5 ;
  *  VDM 13 l.19-26 */
 export const activitesComposables = (
   s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat: Catalogue = catalogueDu(s),
 ): ActivityDef[] => (possessionEnJeu(s, h.id)
   ? (entreeDe('species', h.species, cat)?.activitesDuFamilier ?? []).map((id) => garanti(activityById(id, cat), id, 'Activité de l’espèce'))
   : interludeCatalog({ ...s, catalogue: cat }, h))
-  .filter((d) => !d.contexts.includes('bataille') && !seJoueParUnVerbe(d));
+  .filter((d) => !d.contexts.includes('bataille') && !seJoueParUnVerbe(d) && !fermeALaFaction(d, conditionCtxDe(s)));
 
 /** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son Flow),
  *  le héros `h`, la composition `c`, et les ouvrages en cours de l'état `s`. */

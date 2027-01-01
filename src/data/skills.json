@@ -1725,6 +1725,16 @@
           "note": "EDOC 076 l.27"
         },
         "pool": false
+      },
+      {
+        "id": "strigany",
+        "label": "Strigany",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 49,
+          "note": "MSRC 36 l.402"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2329,6 +2339,16 @@
           "page": 32,
           "note": "ADE I 15 l.238"
         }
+      },
+      {
+        "id": "taxidermiste",
+        "label": "Taxidermiste",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 110,
+          "note": "MSR 69 l.75"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -4067,6 +4087,16 @@
           "book": "l-enfer-deferle-sur-hallt",
           "page": 13,
           "note": "EDSH 06 l.83"
+        },
+        "pool": false
+      },
+      {
+        "id": "musique",
+        "label": "Musique",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 104,
+          "note": "MSR 66 l.65"
         },
         "pool": false
       }

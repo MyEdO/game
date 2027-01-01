@@ -78,6 +78,7 @@ import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { raconter } from './nouvelles';
+import { sansRenvoiDePage } from '../lib/sansRenvoiDePage';
 import { dir8Schema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   fragmentDeSource,
@@ -191,7 +192,7 @@ function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): strin
 
 function texteDeLEntree(e: EntreeDuJournal): string | null {
   switch (e.sorte) {
-    case 'donnee': return texteDeDonnee(e);
+    case 'donnee': return sansRenvoiDePage(texteDeDonnee(e));
     case 'fait': return texteDuFait(e.fait, e.nom, e.source);
     case 'jet': return texteDuJet(e);
     case 'opposition': return texteDeLOpposition(e);
@@ -332,7 +333,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
     case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
-    case 'prendreLeNavire': case 'laisserLeNavire': return t(`journal.geste.${g.verbe}`, { name, navire: g.navire.nom });
+    case 'prendreLeNavire': case 'laisserLeNavire': case 'perdreLeNavire': return t(`journal.geste.${g.verbe}`, { name, navire: g.navire.nom });
     case 'armerLePoste': return t('journal.geste.armerLePoste', { name, piece: g.piece, navire: g.navire.nom });
     case 'laisserLeVehicule': case 'reprendreLeVehicule': return t(`journal.geste.${g.verbe}`, { name, vehicule: g.vehicule.nom });
     case 'fouillerLeLieu': return g.trouves.length
