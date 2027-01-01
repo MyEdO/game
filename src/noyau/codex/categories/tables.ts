@@ -8,9 +8,9 @@ import { pluriel, t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
-import { type OutcomeBand, testCombine, voiesDeclarees } from '../../../engine/activities';
+import { type OutcomeBand, testCombine } from '../../../engine/activities';
+import { voiesDeclarees } from '../../../engine/equipageDEtape';
 import {
-  epreuveDite,
   type CodexCategorySpec,
   type FicheDeSpec,
   type CodexRow,
@@ -34,16 +34,15 @@ import {
   testDeTemperature,
   trappingChips,
   valeurFR,
+  epreuveDite,
 } from '../fiche';
 import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, outcomeOnSchema } from '../../../data/schemas/grammaire/issuesDActivite';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
-import { humanizeCondition } from '../mots/conditions';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
 import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
-import { valeurSansActeur } from '../../../engine/formule';
 import { avecSigne } from '../../../lib/avecSigne';
 import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -51,7 +50,7 @@ import type { RuleValue } from '../../../engine/policy';
 import { file as fichierDisponibilite } from '../../../data/schemas/defs/objets/disponibilite';
 import * as surincantation from '../../../data/schemas/defs/magie/surincantation';
 import { file as fichierTailles } from '../../../data/schemas/defs/creatures/sizes';
-import { SIZE_LABEL, SIZE_ORDER, type SizeCategory } from '../../../engine/size';
+import { SIZE_ORDER, type SizeCategory } from '../../../engine/size';
 import { file as fichierRecolte } from '../../../data/schemas/defs/objets/recolte';
 import {
   conservationSchema,
@@ -86,13 +85,16 @@ import { file as fichierDetails } from '../../../data/schemas/defs/personnages/d
 import { formatDice } from '../../../engine/dice';
 import { file as fichierSemencesDeScene } from '../../../data/schemas/defs/scene/semences-de-scene';
 import { libelleDuChamp } from '../editFields';
-import { reliefDefaultsSchema } from '../../../data/schemas/defs-scenes/scene';
+import { reliefDefaultsSchema } from '../../../data/schemas/defs-scenes/architecture';
 import { file as fichierDefautsDeCompilation } from '../../../data/schemas/defs/scene/defauts-de-compilation';
 import { obsessionsDie } from '../../../data/schemas/catalogue/obsessions';
 import { porteurDuDeDeCarrieres } from '../../../data/schemas/catalogue/carrieresAleatoires';
 import { file as fichierReglesOptionnelles } from '../../../data/schemas/defs/regles/reglesOptionnelles';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { type TableauDeCouleur, deDuTableauDeCouleur, documentDuTableau } from '../../../data/schemas/catalogue/creation';
+import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
+import { humanizeCondition } from '../mots/conditions';
+import { valeurSansActeur } from '../../../engine/formule';
 
 
 /** L'équipement qui protège d'une température (`equipement`) : ses capacités d'objet, l'abri, la dispense quand rien ne
@@ -141,14 +143,14 @@ function valeurDuGroupeDOptions(o: OuvrageFixe, g: GroupeDOptions, cat: Catalogu
 function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): CodexSection | null {
   if (!bands?.length) return null;
   const rows: CodexRow[] = [];
-  for (const [i, b] of bands.entries()) {
+  for (const b of bands) {
     const head = [
       b.on ? libelleDeValeur(outcomeOnSchema, b.on) : tr('codex.fiche.touteIssue'),
       b.drMin != null || b.drMax != null ? `DR ${fourchette(b.drMin ?? null, b.drMax ?? null)}` : null,
       b.when ? libelleDeValeur(battleCondSchema, b.when) : null,
     ].filter(Boolean).join(' · ');
     rows.push({ t: 'sub', label: head });
-    if (b.note) rows.push({ t: 'text', text: b.note, porteur: { chemin: `issues[${i}].note` } });
+    if (b.note) rows.push({ t: 'text', text: b.note });
     // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
     // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
@@ -221,10 +223,10 @@ function fichesDeSurincantation(tableId: string, cat: Catalogue): FicheDeSpec[] 
 type SecretsDuPretire = NonNullable<EntreeDuDataset<'pregens'>['secrets']>;
 type SecretDuPretire = SecretsDuPretire['auChoix'][number] | NonNullable<SecretsDuPretire['grand']>;
 
-/** Le secret `secret` d'un prétiré, à son `chemin` : sa prose, puis ses effets. EDOC 145 l.508 */
-const sectionDuSecret = (title: string, secret: SecretDuPretire, chemin: string, cat: Catalogue): CodexSection => ({
+/** Le secret `secret` d'un prétiré : sa prose, puis ses effets. EDOC 145 l.508 */
+const sectionDuSecret = (title: string, secret: SecretDuPretire, cat: Catalogue): CodexSection => ({
   title, layout: 'list',
-  rows: [...(secret.desc ? [{ t: 'text' as const, text: secret.desc, porteur: { chemin: `${chemin}.desc` } }] : []), ...opRows([...(secret.ops ?? [])], undefined, cat)],
+  rows: [...(secret.desc ? [{ t: 'text' as const, text: secret.desc }] : []), ...opRows([...(secret.ops ?? [])], undefined, cat)],
   ...(secret.maison && { maison: secret.maison }),
 });
 
@@ -256,7 +258,7 @@ export const CATEGORIES_TABLES = {
       const cats = (Object.keys(SIZE_ORDER) as SizeCategory[]).sort((a, b) => SIZE_ORDER[a] - SIZE_ORDER[b]);
       const table = (title: string, t: Record<string, number>, fmt: (n: number) => string): CodexSection => ({
         title, layout: 'list',
-        rows: cats.map((c) => ({ t: 'kv', k: SIZE_LABEL[c], v: fmt(t[c]) }) as CodexRow),
+        rows: cats.map((c) => ({ t: 'kv', k: libelleDeValeur(sizeCategorySchema, c), v: fmt(t[c]) }) as CodexRow),
       });
       return [{
         id: s.id, label: tr('codex.fiche.taillesBarresParCategorie'),
@@ -463,8 +465,8 @@ export const CATEGORIES_TABLES = {
         sub: join(libelleDe('species', p.species.id, cat), careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
         meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
         sections: () => sections(
-          p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, 'secrets.grand', cat) : null,
-          ...(p.secrets?.auChoix ?? []).map((x, i) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, `secrets.auChoix[${i}]`, cat)),
+          p.secrets?.grand ? sectionDuSecret(tr('codex.fiche.grandSecret', { secret: p.secrets.grand.label }), p.secrets.grand, cat) : null,
+          ...(p.secrets?.auChoix ?? []).map((x) => sectionDuSecret(tr('codex.fiche.secretAuChoix', { secret: x.label }), x, cat)),
         ),
       }, cat);
     }),
@@ -538,7 +540,7 @@ export const CATEGORIES_TABLES = {
   semencesDeScene: {
     label: 'codex.fiche.semencesDeScene', group: 'tables',
     // UNE seule entrée (objet `fichierSemencesDeScene`) — ce qu'une scène NEUVE reçoit à sa création
-    // (`emptyScene`, `noyau/monde/scene.ts`). Les valeurs s'ÉDITENT ici (atelier, `edit.object: 'single'`).
+    // (`emptyScene`, `noyau/monde/sceneNeuve.ts`). Les valeurs s'ÉDITENT ici (atelier, `edit.object: 'single'`).
     build: (_bibliotheque, cat) => {
       const semencesDeScene = cat[fichierSemencesDeScene];
       if (!semencesDeScene) return [];

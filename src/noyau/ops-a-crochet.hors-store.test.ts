@@ -8,7 +8,7 @@
 import type { Duration } from '../engine/duration';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

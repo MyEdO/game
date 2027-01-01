@@ -1,6 +1,6 @@
 /** Ce qu'un facteur environnemental d'une bataille de masse a en propre (`mass-battle.json#hazards`, `src/noyau/aleaDeBataille.ts`). */
 import { z } from 'zod';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';

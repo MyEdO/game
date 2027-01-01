@@ -10,7 +10,7 @@ import type { IdDePorte } from '../../designations';
 import type { LosMemo, VoileDeVue } from '../lineOfSight';
 import type { AttackEnv } from '../../combat/environnement';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
-import type { OpEvalCtx, SuitesDeLaTouche } from '../aiSpellValue';
+import type { OpEvalCtx, SuitesDeLaTouche } from '../pesees';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import type { Flow } from '../../../engine/flowCore';
 import type { GesteOffertPorte } from '../../../engine/gesteOffert';

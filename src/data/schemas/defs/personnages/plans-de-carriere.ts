@@ -23,15 +23,16 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refOuSpec } from '../../grammaire/ref';
+import { ref, refOuSpec } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { levelsForCareer } from '../../catalogue/porteurs';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { mutationOfferteSchema } from '../../grammaire/avancement';
 import { nommerNoeud } from '../../grammaire/meta';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';
@@ -52,7 +53,7 @@ const doc = document(
     archetypeDe: ref('planDeCarriere').optional(),
     titre: z.string().min(1).optional(),
     price: moneySchema.optional(),
-    aLEngagement: executeesDe().optional(),
+    aLEngagement: opsExecutees().optional(),
     mutations: z.array(mutationOfferteSchema).min(1).optional(),
     commandement: enumNomme({ engagement: 'Dès l’engagement', jamais: 'Jamais' }).optional(),
     sansProtection: z.literal(true).optional(),

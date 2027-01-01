@@ -1,6 +1,5 @@
 /** LE RÉVEIL d'un dormeur (`isMagicallyAsleep`) : la seule porte qui ôte son sommeil avant son terme. */
-import { COND, removeActiveEffects } from '../../engine/conditions';
-import { isMagicallyAsleep, sommeilsDe } from '../../engine/sommeil';
+import { removeActiveEffects } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { spellOps } from '../../engine/flowCore';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -8,6 +7,8 @@ import type { Combatant } from '../../engine/types';
 import { emitCombatEvent } from '../combatEvents';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { sourcesDesEffetsActifs } from '../triggeredEffects';
+import { COND } from '../../engine/etatsNommes';
+import { isMagicallyAsleep, sommeilsDe } from '../../engine/sommeil';
 
 /** Ce qui dérange un dormeur : un coup reçu, un bruit fort, ou qui le déplace ou le bouscule. LDB 47 l.275 */
 export type CauseDeReveil = { par: 'attaque'; auteur: Combatant } | { par: 'bruit' | 'contact' };

@@ -8,7 +8,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { charDRBonusOf } from '../engine/ops/passifs';

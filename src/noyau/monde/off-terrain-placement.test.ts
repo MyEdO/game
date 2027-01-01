@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { placeCombatant } from './spawn';
 import type { Scene } from './scene';
 import type { Combatant } from '../../engine/types';
-import { gameOpSchema } from '../../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { OPS_NON_TYPEES } from '../../data/schemas/grammaire/mecanique/regimes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';

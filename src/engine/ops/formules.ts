@@ -37,7 +37,7 @@ export type TermeDeJet =
 export type TermeDeDR = { dr: true | 'incantation' };
 
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
- *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/tiragesDeFlow.ts`) avant
+ *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/marcheDuFlux.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
  *  (`noyau/effets/ops.lierLaSuite`). MDG 79 l.164. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
@@ -207,7 +207,7 @@ export function isValidFormula(f: unknown): f is Formula {
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
 /** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */
-export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
+export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combatant, now: number, cat: Catalogue = catalogueDuProcessus()): Extract<Duration, { scale: 'rounds' | 'clock' }> | undefined {
   if (w === undefined) return { scale: 'rounds', left: 1 };
   if (w === 'none') return undefined;
   if (w.echelle === 'rounds') return { scale: 'rounds', left: valeurSansTirage(w.left, ref, cat) };

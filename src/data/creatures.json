@@ -24570,7 +24570,9 @@
       {
         "id": "savoir",
         "value": 30,
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur",
@@ -26548,7 +26550,9 @@
       {
         "id": "savoir",
         "value": 59,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -27044,7 +27048,9 @@
       {
         "id": "savoir",
         "value": 58,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -27173,7 +27179,9 @@
       {
         "id": "savoir",
         "value": 37,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28057,7 +28065,9 @@
       {
         "id": "savoir",
         "value": 51,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -28628,7 +28638,9 @@
       {
         "id": "savoir",
         "value": 56,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28887,7 +28899,9 @@
       {
         "id": "savoir",
         "value": 69,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation",
@@ -30192,7 +30206,9 @@
       {
         "id": "savoir",
         "value": 58,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -35485,7 +35501,9 @@
       {
         "id": "savoir",
         "value": 41,
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -39005,8 +39023,10 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
-        "value": 35
+        "value": 35,
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "commandement",
@@ -39175,7 +39195,9 @@
           },
           {
             "id": "savoir",
-            "spec": "local",
+            "choix": {
+              "groupe": "region"
+            },
             "value": 40
           },
           {
@@ -39397,7 +39419,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -39587,7 +39611,9 @@
           },
           {
             "id": "savoir",
-            "spec": "local",
+            "choix": {
+              "groupe": "region"
+            },
             "value": 45
           },
           {
@@ -39835,7 +39861,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 80
       },
       {
@@ -40427,7 +40455,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -40656,7 +40686,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -41505,12 +41537,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region",
-        "value": 60
-      },
-      {
-        "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -42129,7 +42158,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -42362,7 +42393,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -42922,7 +42955,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -43139,7 +43174,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -43356,7 +43393,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -43507,7 +43546,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 70
       },
       {
@@ -43642,7 +43683,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -43792,7 +43835,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 70
       },
       {
@@ -44990,7 +45035,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -45192,7 +45239,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -45405,7 +45454,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 80
       },
       {
@@ -45771,7 +45822,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -46571,7 +46624,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -46766,12 +46821,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 35
       },
       {
@@ -46957,7 +47016,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -47143,12 +47204,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 66
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -49301,7 +49366,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -49663,7 +49730,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -49834,7 +49903,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -50011,7 +50082,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -50201,7 +50274,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -50384,7 +50459,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -50577,7 +50654,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -51807,7 +51886,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -51985,7 +52066,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -52849,7 +52932,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -53049,7 +53134,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -53251,7 +53338,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -53464,7 +53553,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 90
       },
       {
@@ -53529,7 +53620,9 @@
       },
       {
         "id": "savant",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "times": 3
       },
       {
@@ -53681,7 +53774,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -53885,12 +53980,16 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 66
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 60
       },
       {
@@ -54276,7 +54375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -54462,7 +54563,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -54691,7 +54794,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -54879,7 +54984,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -55070,7 +55177,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -55266,7 +55375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -55470,7 +55581,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -56064,7 +56177,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -56238,7 +56353,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -56746,7 +56863,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -56939,7 +57058,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -58097,7 +58218,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -58295,7 +58418,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -58509,7 +58634,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -58871,7 +58998,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -59061,7 +59190,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 60
       },
       {
@@ -59271,7 +59402,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 85
       },
       {
@@ -60523,7 +60656,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -60922,7 +61057,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -61072,7 +61209,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -61676,7 +61815,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -61838,7 +61979,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -62012,7 +62155,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 65
       },
       {
@@ -62174,7 +62319,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -62350,7 +62497,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -62513,7 +62662,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -62694,7 +62845,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -63365,7 +63518,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       }
     ],
@@ -63875,7 +64030,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -64054,7 +64211,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 65
       },
       {
@@ -64282,7 +64441,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -64450,7 +64611,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -64626,7 +64789,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -64825,7 +64990,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -65125,7 +65292,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -65444,7 +65613,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -73625,7 +73796,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -73821,7 +73994,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -74012,7 +74187,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -74220,7 +74397,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 75
       },
       {
@@ -74794,7 +74973,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -75025,7 +75206,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 70
       },
       {
@@ -78062,7 +78245,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 95
       },
       {
@@ -81714,7 +81899,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -83152,7 +83339,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -84478,7 +84667,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -85365,7 +85556,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -86062,7 +86255,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 90
       },
       {
@@ -86264,7 +86459,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 15
       },
       {
@@ -86447,7 +86644,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -86650,7 +86849,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -86867,7 +87068,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -89119,7 +89322,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -89263,7 +89468,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 30
       },
       {
@@ -89442,7 +89649,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -89661,7 +89870,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 110
       },
       {
@@ -89689,7 +89900,9 @@
       },
       {
         "id": "savant",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "times": 4
       },
       {
@@ -90961,7 +91174,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 25
       },
       {
@@ -92647,7 +92862,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 20
       },
       {
@@ -113498,7 +113715,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -113679,7 +113898,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -113877,7 +114098,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 40
       },
       {
@@ -114107,7 +114330,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 45
       },
       {
@@ -114340,7 +114565,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -125444,7 +125671,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 50
       },
       {
@@ -125662,7 +125891,9 @@
       },
       {
         "id": "savoir",
-        "spec": "local",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 55
       },
       {
@@ -125685,7 +125916,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde",
+        "choix": {
+          "groupe": "guilde"
+        },
         "value": 50
       },
       {
@@ -134128,7 +134361,9 @@
       {
         "id": "savoir",
         "value": 40,
-        "spec": "local"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -137102,7 +137337,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {
@@ -138602,6 +138839,9 @@
       },
       {
         "id": "foulee"
+      },
+      {
+        "id": "frappe-mortelle"
       },
       {
         "id": "furtif"

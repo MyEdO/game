@@ -8,8 +8,9 @@ import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { faitsDe } from '../engine/faits';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { toMoney } from '../engine/money';
-import { resolveStake } from '../data';
-import { findEffectTableById } from '../data/effectTables';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { redigerLEntree } from '../hote/journal';
 import { testOuvert } from './testDeScene.testkit';
 
@@ -84,12 +85,12 @@ describe('Remaniement du contremaître — la mission (AA 85 l.54-58)', () => {
     for (; get().pendingCascade && !testOuvert(get()); tirages++) avanceEtapeCascade(get, () => 40);
     expect(tirages, 'aucun Test tant qu’un dé de la mission reste à tirer').toBe(3);
     const rangees = get().journal.slice(j0).flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune' && 'id' in e.cible ? [e.cible.id] : []));
-    expect(rangees.map((r, i) => findEffectTableById(TABLES[i]).entries.some((e) => 'id' in e && e.id === r)), 'une rangée de chaque table').toEqual([true, true, true]);
+    expect(rangees.map((r, i) => findEffectTableById(TABLES[i], catalogueDuProcessus()).entries.some((e) => 'id' in e && e.id === r)), 'une rangée de chaque table').toEqual([true, true, true]);
     expect(testOuvert(get())).toMatchObject({
       actorId: id, difficulty: 'complexe', sujet: { skill: { id: 'corps-a-corps' } },
     });
     const { stake } = get().pendingCascade!.participants[get().pendingCascade!.cursor];
-    expect(resolveStake(stake!).text).toContain('Mission réussie : ');
+    expect(resolveStake(stake!, catalogueDuProcessus()).text).toContain('Mission réussie : ');
   });
 
   it.each([

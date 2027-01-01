@@ -4,6 +4,7 @@
  * barrage ou s'y arrête ; arrêtée, la bourse ou la vie. En mer, elle court devant le navire de la bande (MyEdO/game#8024). DSLF 099 l.3-21 ;
  * MDG 65 l.5-50
  */
+import { displayStep } from './etapesSansTest';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
@@ -41,7 +42,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { partagerLeGain } from './bourseFlow';
-import { issueOpposee } from './cascade';
+import { issueOpposee } from './jetDeLEtape';
 import { previsionDuTour } from './prevision';
 import { faitsDeCargaison, persistCarriersCargo, porteurAQuai } from './carriers';
 import { applyEffects } from './effets/effets';
@@ -61,7 +62,12 @@ import { issueDeCrise } from './voyageEnMer/poursuite';
 import { ballotsDe, livraisonsDe } from './convoi';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, displayStep, monoStep, openSequence, type GroupeDuTest } from './rollSeam';
+import {
+  choiceStep,
+  monoStep,
+  openSequence,
+} from './rollSeam';
+import { type GroupeDuTest } from './jetDeGroupe';
 import { estTenueParUnSiege } from './sieges';
 import { designeLaRoute, routeEnMer, type MapRoute } from './worldMap';
 

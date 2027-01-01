@@ -4,11 +4,7 @@
  * le dé. Lecteur PUR, sans dé. LDB 12 l.160 ; CRB 024 l.50-54, l.81-83 ; CRB 025 l.7-13
  */
 import {
-  attaqueDuTest,
   chancesDuCoupOppose,
-  defaultParryWeapon,
-  frozenDifficulty,
-  hydrateAttackTR,
   jetDAttaque,
   testDuDefenseur,
   type CampDuCoup,
@@ -22,17 +18,12 @@ import {
   cibleDe,
   cibleMesuree,
   estJete,
-  issueTombee,
-  issuesDistinctes,
-  issuesDuRejet,
-  issuesPesees,
-  partDesPaires,
   soldeDesSources,
   sommeDesDRComptes,
   type Cible,
-  type IssuePesee,
   type TestResult,
 } from '../engine/tests';
+import { issueTombee, issuesDistinctes, issuesDuRejet, issuesPesees, partDesPaires, type IssuePesee } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { gagnerLElan } from '../engine/elan';
 import type { Combatant, HitLocation, LigneDeDR, LigneDeSource } from '../engine/types';
@@ -44,7 +35,6 @@ import { reglagesDuCombat } from './combat/fenetres';
 import { activeCombatant, attackWeaponOf } from './combat/arme';
 import { distanceDeLAttaque } from './combat/environnement';
 import { cibleDeLaDefense, defenseDeLEtape, defenseSubOf, parryWeaponOf, porteeDuCoup } from './combat/oppositionDuCoup';
-import { drDuJetDeCascade, jetDeLEtape, jetDeLaRangee, jetDeLOpposition, opposedCascadeRoll, stepOpposedFreeze } from './cascade';
 import { attaqueDeLEtape } from './etapeDAttaque';
 import type { Jeu } from './etat';
 import type { Set as Poser } from './flowTypes';
@@ -62,7 +52,11 @@ import type { CascadeRollStep } from './pendings/etape';
 import { FLOWS } from './rollFlowSpecs';
 import { compagnieDuCombattant } from './sieges';
 import { modulationDuJet } from './soldeDuJet';
-import { apercuSurLaCible } from './targetingModes';
+import { attaqueDuTest } from '../engine/attaqueSansOpposition';
+import { defaultParryWeapon } from '../engine/modeDeCombat';
+import { frozenDifficulty, hydrateAttackTR } from '../engine/modificateursDAttaque';
+import { drDuJetDeCascade, jetDeLEtape, jetDeLaRangee, jetDeLOpposition, opposedCascadeRoll, stepOpposedFreeze } from './jetDeLEtape';
+import { apercuSurLaCible } from './apercusDuCiblage';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 

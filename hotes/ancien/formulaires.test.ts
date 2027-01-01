@@ -26,6 +26,16 @@ function formulaireRendu(verbe: string, champs: Saisie[]): HTMLElement {
 /** Une saisie de texte `nom`, optionnelle ou requise, à la valeur `valeur`. */
 const texte = (nom: string, optionnel: boolean, valeur = ''): Saisie => ({ type: 'saisieTexte', id: nom, ton: 'neutre', nom, optionnel, libelle: nom, valeur });
 
+describe('une ligne', () => {
+  it('rend le gras et l’italique d’une prose en Markdown, et montre tel quel tout autre texte (#6744)', () => {
+    const rendue = (markdown?: true) => dessinerLesElements([{
+      type: 'ligne', id: 'journal/0', ton: 'neutre', texte: '**Lueur :** la lame <b>luit</b>.', detail: null, touche: null, ...(markdown ? { markdown } : {}),
+    }], DESSINS);
+    expect(rendue(true)).toContain('<b>Lueur :</b> la lame &lt;b&gt;luit&lt;/b&gt;.');
+    expect(rendue()).toContain('**Lueur :** la lame &lt;b&gt;luit&lt;/b&gt;.');
+  });
+});
+
 describe('les saisies d’un formulaire', () => {
   it('une saisie objet : un champ optionnel vide en est absent, un champ requis vide vaut null', () => {
     const objet: Saisie = { type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'patch', champs: [texte('libre', true), texte('requis', false), texte('dit', true, 'oui')] };

@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -8,9 +9,12 @@ import type { ItemInstance } from '../engine/types';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -42,7 +46,7 @@ const top = { x: 2, y: 0 };
 describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
   it('seul héros à 0 PB, conscient : refus NOMMÉ au journal, le groupe ne bouge pas, rien ne lève', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.wounds.current = 0;
+    poserLesBlessures(hero, { ...hero.wounds, current: 0 });
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
       expect(() => banc.getState().franchirLArete(top, 'escalade')).not.toThrow();
@@ -103,7 +107,7 @@ describe('franchirLArete, escalade — exploration', () => {
       const objet = (id: string): ItemInstance => ({ uid: id, trappingId: id, label: id, kind: 'misc', qualities: [], equipped: false, enc: 1, ...(id === 'grappin' ? { capabilities: { accrocheAvec: { id: 'corde' } } } : {}) }) as ItemInstance;
       const [meneur] = banc.getState().party, second = structuredClone(meneur);
       second.id = 'second';
-      [meneur.items, second.items] = [portes.slice(0, 1).map(objet), portes.slice(1).map(objet)];
+      poserLInventaire(meneur, portes.slice(0, 1).map(objet)); poserLInventaire(second, portes.slice(1).map(objet));
       banc.setState({ party: [meneur, second], scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }), partyPos: foot });
       banc.getState().franchirLArete(top, 'escalade');
       expect([banc.getState().refus?.raison ?? null, !!banc.getState().pendingCascade]).toEqual(ouvre ? [null, true] : [{ motif: 'paroiTropDifficile', qui: meneur.label }, false]);

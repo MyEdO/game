@@ -2,7 +2,7 @@
  * L'humeur d'un visage : ce qu'elle redessine d'une tête ou d'une barbe, aux yeux, aux sourcils et à la bouche que marque leur
  * dessin (`data-visage`). MyEdO/game#6425
  */
-import type { TeteDessinee } from '../../src/hote/projection';
+import type { TeteDessinee } from '../../src/hote/figurinesEnVue';
 import { ENCRE, p, trait } from './trace';
 
 type Humeur = NonNullable<TeteDessinee['humeur']>;

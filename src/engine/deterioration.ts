@@ -2,6 +2,7 @@
  * La DÉTÉRIORATION d'une potion bue (`regles.json › brassage-de-potion`, tables de nature `deterioration`) : son risque,
  * ce qu'elle tire, et les temps de ce qu'elle fait. VDM 75 l.50-221
  */
+import { reecrireFlow } from './marcheDuFlux';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BrassageDePotion } from '../data/schemas/grammaire/fabrication';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -11,7 +12,7 @@ import { MINUTES_PER_DAY } from './clock';
 import { preparationVisee, type UsageVise } from './consumables';
 import type { LancerUnDe } from './dice';
 import { estUnDelai, tablesDeplieesAuDe, TEMPS_DU_DIFFERE, UNITES_DE_TEMPS, type RangeeDeTirage } from './faitsDOp';
-import { reecrireFlow, type Flow } from './flowCore';
+import { type Flow } from './flowCore';
 import { valeurAuxDes } from './formule';
 import type { Formula } from './ops/formules';
 import type { Combatant, ItemInstance } from './types';

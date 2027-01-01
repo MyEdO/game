@@ -32,7 +32,7 @@ import { damageVesselHull } from './voyageEnMer/coque';
 import { fixtureText } from '../i18n/fixtureText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { shipManeuverParams } from './shipManeuver';
-import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
+import { propulsionEnJeu, ventSurLaCoque } from './conseilDeBord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { jeterLIncantation } from './incantation.testkit';
 

@@ -7,8 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { attackModifiers } from './combat';
-import { poserLEtat } from './conditions';
+import { attackModifiers } from './modificateursDAttaque';
+import { poserLEtat } from './poseDesEtats';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { sommeDesModificateursDR, type Combatant, type LigneDeModificateur, type Weapon } from './types';

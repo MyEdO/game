@@ -1,6 +1,5 @@
 /**
- * Schéma de `gods.json` — dérivé du contenu RÉEL (script d'inventaire) et de
- * `GodData` (`src/data/index.ts`). `blessings`/`miracles`/`chaosSpells` = ids de sort (`refs('spell')`).
+ * Schéma de `gods.json` — les cultes (LDB 41). `blessings`/`miracles`/`chaosSpells` = ids de sort (`refs('spell')`).
  */
 import { z } from 'zod';
 import { listeCle } from '../../grammaire/collection-cle';
@@ -17,7 +16,7 @@ export const file = 'gods.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante de `gods.json` republie, lus sur l'entrée effective du catalogue composé (`entreeDe`). CRB 060 l.41 ; CRB 074 */
-export const VARIANT_RESOLVED_FIELDS = ['commandements', 'penitences', 'chaosSpells', 'effects', 'source'] as const;
+const VARIANT_RESOLVED_FIELDS = ['commandements', 'penitences', 'chaosSpells', 'effects', 'source'] as const;
 
 const doc = document(
   'gods',
@@ -95,4 +94,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

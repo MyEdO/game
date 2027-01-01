@@ -10,12 +10,12 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { opValue } from './aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
-import { emptyScene } from './scene';
 import { findSpellById, type SpellData } from '../../data';
-import { isDispellableSpell } from '../../engine/magic';
+import { isDispellableSpell } from '../../engine/testDeMagie';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 

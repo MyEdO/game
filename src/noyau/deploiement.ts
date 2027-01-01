@@ -3,11 +3,11 @@
  * du plateau, à l'œil de tous les camps, et qui s'infiltre (`distanceDInfiltration`) hors de vue, où il veut ; les camps que le jeu mène ont déjà pris leur place.
  */
 import { catalogueDu } from '../engine/catalogueDu';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { distanceDInfiltration } from '../engine/combatFeatures/dispatch';
 import { distanceEntre } from '../engine/grid';
-import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isVehicle } from '../engine/coque';
 import { maxBy } from '../engine/pick';
 import { CAMPS_ADVERSES, campOf, type Camp } from '../engine/relations';
@@ -44,8 +44,9 @@ export const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
   !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
-export const combattantsAPlacer = (s: Jeu): string[] =>
-  (estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : []);
+export function combattantsAPlacer(s: Jeu): string[] {
+  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : [];
+}
 
 /** Les cases libres du plateau où `c`, qui s'infiltre, tient hors de vue de tout adversaire et à plus de sa distance (`distanceDInfiltration`), avec leur écart au plus proche ; aucune
  *  pour qui ne s'infiltre pas. PUR. MyEdO/game#5215 */

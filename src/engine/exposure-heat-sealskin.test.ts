@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { applyExposureFailure, exposureCoatMods, drDExposition, exposureTestCount } from './exposure';
 import { perteSansCritique } from './conditions';
 import { catalogueDExposition, LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
-import { d10, makeRNG } from './dice';
+import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
@@ -28,7 +28,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
   it('1er échec : −10 Int/FM, dits par le fait de privation, et le fait de +1 Exténué à la source de l’Exposition', () => {
     const c = dummy({});
-    const { log } = applyExposureFailure(c, 1, d10(makeRNG(1)), 'chaleur', 0, cat, perteSansCritique(cat));
+    const { log } = applyExposureFailure(c, 1, makeRNG(1).int(1, 10), 'chaleur', 0, cat, perteSansCritique(cat));
     const chars = (c.activeEffects ?? []).map((e) => e.characteristic).sort();
     expect(chars).toEqual(['force-mentale', 'intelligence']);
     expect(log.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation')).toEqual([
@@ -41,7 +41,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
 
   it('3e échec : 1d10 Blessures (ignore PA), pas d’Inconscient (spécifique au froid)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 3) });
-    const r = applyExposureFailure(c, 3, d10(makeRNG(1)), 'chaleur', 0, cat, perteSansCritique(cat));
+    const r = applyExposureFailure(c, 3, makeRNG(1).int(1, 10), 'chaleur', 0, cat, perteSansCritique(cat));
     expect(r.wounds).toBeGreaterThanOrEqual(1);
     expect((c.conditions ?? []).some((x) => x.id === 'inconscient')).toBe(false);
   });
@@ -49,7 +49,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
   it.each(['chaleur', 'froid'] as const)('%s, 3e échec : le BE se déduit du 1d10, au moins 1 Blessure (LDB 18 l.328, l.332)', (kind) => {
     for (let graine = 1; graine <= 20; graine++) {
       const coriace = dummy({ characteristics: { ...dummy().characteristics, endurance: 100 }, wounds: blessuresDeBase(12, 12) });
-      const r = applyExposureFailure(coriace, 3, d10(makeRNG(graine)), kind, 0, cat, perteSansCritique(cat));
+      const r = applyExposureFailure(coriace, 3, makeRNG(graine).int(1, 10), kind, 0, cat, perteSansCritique(cat));
       expect(r.wounds, `graine ${graine}`).toBe(1);
       expect(coriace.wounds.current).toBe(11);
       expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }));
@@ -58,7 +58,7 @@ describe('applyExposureFailure — volet CHALEUR (LDB 18 l.328)', () => {
 
   it('froid, 2e échec : le maximum baissé emporte les derniers PB, et 0 PB rend Inconscient, dit par son seul fait (LDB 18 l.332)', () => {
     const c = dummy({ wounds: blessuresDeBase(12, 1) });
-    const r = applyExposureFailure(c, 2, d10(makeRNG(1)), 'froid', 0, cat, perteSansCritique(cat));
+    const r = applyExposureFailure(c, 2, makeRNG(1).int(1, 10), 'froid', 0, cat, perteSansCritique(cat));
     expect(c.wounds.current).toBe(0);
     expect(faitsDe(r.log)).toContainEqual(expect.objectContaining({ genre: 'blessures', valeur: -1 }));
     expect(faitsDe(r.log).filter((f) => f.genre === 'etat' && f.id === 'inconscient')).toMatchObject([{ genre: 'etat', cible: c.id, id: 'inconscient', valeur: 1 }]);

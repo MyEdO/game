@@ -52,7 +52,7 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { MapPlace } from './worldMap';
 import { t } from '../i18n';
 import { codexLookupById } from './codex/registry';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 
 const source = sourceDuCoeur('4e');
 const ARTISANAT = 'craft';

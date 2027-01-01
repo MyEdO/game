@@ -2,19 +2,18 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
-import { applyEffects } from './effets/effets';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
-import { stacks, projeterLesEtats } from '../engine/conditions';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { type Scene, type SceneEntity } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -35,6 +34,10 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { applyEffects } from './effets/effets';
+import { sommeDesModificateursDR } from '../engine/types';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -576,13 +579,13 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
       const compagnon = timoreux('Compagnon');
       const item = itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!;
       if (cas !== 'absent') {
-        (cas === 'à soi' ? h : compagnon).items = [{
+        poserLInventaire(cas === 'à soi' ? h : compagnon, [{
           ...item,
           equipped: cas !== 'non équipé',
           ...(cas === 'dans un sac' ? { inside: 'sac-de-test' } : {}),
           ...(cas === 'détruit' ? { destroyed: true } : {}),
           ...(cas === 'sans fiche' ? { trappingId: 'symbole-inconnu' } : {}),
-        }];
+        }]);
       }
       banc.setState({ party: [h, compagnon] });
       banc.getState().lancerLaScene(scene([]), narratif);
@@ -593,7 +596,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
   it('un compagnon qui montre son propre symbole déclenche le Test de l’autre héros', () => {
     const h = adversite();
     const compagnon = adversite();
-    compagnon.items = [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }];
+    poserLInventaire(compagnon, [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }]);
     banc.setState({ party: [h, compagnon] });
     banc.getState().lancerLaScene(scene([]), narratif);
     const bande = banc.getState().pendingCascade?.participants[0];

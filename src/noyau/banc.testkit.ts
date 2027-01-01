@@ -14,31 +14,34 @@
  */
 import { onTestFinished } from 'vitest';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
+import type { JeuDeLHote, JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { CADENCE_DEFAULT } from '../engine/cadence';
 import { campaignStart } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
 import { DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { effacerLesSurcharges } from '../engine/policy';
-import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
+import { type EtatDeJeu, type Jeu } from './etat';
 import { horlogeVirtuelle } from './horlogeVirtuelle';
 import { ouvrirLeProprietaire, type Ecrit } from './proprietaireDuJeu';
 import type { EntreesDeLaPartie, Partie } from './partie';
 import type { ResultatDeLAppel } from './partie/appels';
 import type { Jeton } from './plateforme';
-import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
+import { gesteDeLOffre, offreDeId } from './verbesDeLaBarre';
+import { type ContexteDOffre } from './gestesOfferts';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
 import type { CandidatDuTest } from './pendings/test';
-import { candidatsDeLEtape } from './rollSeam';
+import { candidatsDeLEtape } from './jetDeGroupe';
 import { nomDuSiege, worldSeat } from './sieges';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
 import { avecActivite } from '../engine/activiteMer.testkit';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -259,3 +262,6 @@ export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): 
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
 export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): RaisonDuRefus => ({ motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) });
+
+/** Le noyau de la partie `partie`, l'écrivain de son journal compris, qu'aucun hôte n'atteint (`JeuDeLHote`). */
+export const noyauDe = (partie: { etat: () => JeuDeLHote }): JeuDuNoyau => partie.etat() as JeuDuNoyau;

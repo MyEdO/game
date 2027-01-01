@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { carte, cartouche } from './figures';
 import { rond, picto } from '../kit/kit';
-import { uneFois, cadre, caseObjet, jauge, medaillon, onglets, outil, plaque, rondEnMarque, sceau } from './primitives';
+import { cadre, caseObjet, jauge, medaillon, onglets, outil, plaque, sceau } from './primitives';
 import { puce } from '../kit/listes';
 import { mention } from './primitives';
 import { fondDeCarton } from './ecran';
@@ -23,13 +23,6 @@ describe('les pièces de base de l’ancien kit', () => {
     expect([contenu(7), contenu('05')].map((e) => e.querySelector('b')?.textContent)).toEqual(['7', '05']);
     expect(contenu({ trace: '<path d="M0 0"/>' }).querySelector('svg[data-primitive="picto"]')).not.toBeNull();
     expect(contenu('').children.length).toBe(0);
-  });
-
-  it('le rond en marque est une image nommée à l’habit du rond, qui ne se presse pas', () => {
-    const r = poser(rondEnMarque({ trace: '<path d="M1 1h2"/>' }, 'Fait', 'menu', true));
-    const m = r.querySelector<HTMLElement>('.bouton-rond')!;
-    expect([r.querySelector('button'), m.tagName, m.getAttribute('role'), m.getAttribute('aria-label'), m.dataset.bulle]).toEqual([null, 'SPAN', 'img', 'Fait', undefined]);
-    expect(m.className).toBe(poser(rond({ trace: '<path d="M1 1h2"/>' }, 'Fait', '', 'menu', { arme: true })).querySelector('button')!.className);
   });
 
   it('le pictogramme peint un tracé nu au trait de la primitive qui le porte, et laisse une pièce peinte telle quelle', () => {
@@ -163,16 +156,4 @@ describe('les pièces de base de l’ancien kit', () => {
     expect(f.querySelector('[data-place="tete"] .nom-propre')?.textContent).toBe('Le pont');
     expect(f.querySelector('[data-place="gestes"] > .gestes > button')?.textContent).toBe('Continuer');
   });
-});
-
-it('ce qui se joue une fois se rejoue après un échec, jamais après une réussite (MyEdO/game#7810)', () => {
-  const essais: string[] = [];
-  const ouvrir = uneFois(() => {
-    essais.push(essais.length ? 'ouverte' : 'coupure');
-    if (essais.length === 1) throw new Error('coupure');
-  });
-  expect(ouvrir).toThrow('coupure');
-  ouvrir();
-  ouvrir();
-  expect(essais).toEqual(['coupure', 'ouverte']);
 });

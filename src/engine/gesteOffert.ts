@@ -3,8 +3,10 @@
  * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 10 l.113 ; LDB 47 l.190 ; LDB 48 l.100 ; VDM 63 l.149 ; RM 48 l.83
  */
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
-import type { EntreeDuJournal, RaisonDuRefus } from './journal';
-import { castBlockedBy, TEST_DE_PRIERE } from './magic';
+import type { RaisonDuRefus } from './raisonsDuRefus';
+import { castBlockedBy } from './canauxDeMagie';
+import { TEST_DE_PRIERE } from './testDeMagie';
+import type { EntreeDuJournal } from './journal';
 import { nomDe } from './nom';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';

@@ -1,5 +1,5 @@
 import { Group, type Mesh, MeshBasicMaterial } from 'three';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { LotDeBati } from '../../src/noyau/index';
 import { creuserLesBassins } from './bassins';
 import { oeilAuDessusDe, renduDePapier } from './carte.testkit';
@@ -35,6 +35,20 @@ it('rend la place d’un lot oublié', async () => {
   a.lot.montre = b.lot.montre = true;
   a.oublier();
   expect(triangles(0, 500)).toEqual([2]);
+});
+
+it('publie ensemble les écritures de deux quartiers avant de montrer le premier', async ({ onTestFinished }) => {
+  const horloge = vi.spyOn(performance, 'now').mockReturnValue(0);
+  onTestFinished(() => { horloge.mockRestore(); });
+  const tailles: number[] = [];
+  const { rendu } = renduDePapier({ bufferSubData(_: GLenum, __: number, v: ArrayBufferView) { tailles.push(v.byteLength); } });
+  const bassins = creuserLesBassins(rendu, tracerLesCellules(), new Group(), async () => new MeshBasicMaterial());
+  const [a, b] = await Promise.all([bassins.verser(lot('oak', 0)), bassins.verser(lot('roof', 5))]);
+  expect(tailles).toEqual([]);
+  a.lot.montre = true;
+  expect(tailles).toEqual([144, 48, 96, 48, 48, 24]);
+  b.oublier();
+  expect(tailles).toHaveLength(6);
 });
 
 it('donne d’un lot la sphère du milieu de sa boîte', async () => {

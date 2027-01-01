@@ -1,11 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { touchActors, combatantClickActs } from './combatOrParty';
+import { touchActors } from './combatOrParty';
+import { validTargets } from './targeting';
 import { actorIn } from './monde/combatants';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { poserLeCombat } from './combatOrParty.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -32,30 +35,27 @@ describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () 
     });
   });
 
-  describe('combatantClickActs : décideur PARTAGÉ carte ⇄ frise/curseur — DÉRIVÉ du mode courant', () => {
+  describe('validTargets : les cibles offertes, dérivées du mode courant', () => {
+    const offertes = () => validTargets(banc.getState).map((x) => x.id);
     const combat = (over?: Record<string, unknown>) => poserLeCombat(banc.setState, over);
 
-    it('ennemi en mode NEUTRE → action (attaque)', () => {
+    it('ennemi en mode NEUTRE → offert à l’attaque, l’allié non', () => {
       const { enemy } = combat();
-      expect(combatantClickActs(banc.getState, enemy)).toBe(true);
+      expect(offertes()).toEqual([enemy.id]);
     });
-    it('allié en mode NEUTRE → pas d’action (son inspection est le geste secondaire)', () => {
-      const { ally } = combat();
-      expect(combatantClickActs(banc.getState, ally)).toBe(false);
-    });
-    it('allié blessé en mode SOIN → action (le mode cible les alliés soignables)', () => {
+    it('allié blessé en mode SOIN → offert', () => {
       const { ally } = combat({ action: 'soins' });
-      ally.wounds.current = Math.max(0, ally.wounds.max - 3); // soignable
+      poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 3) }); // soignable
       banc.setState({ battle: { ...banc.getState().battle! } });
-      expect(combatantClickActs(banc.getState, ally)).toBe(true);
+      expect(offertes()).toEqual([ally.id]);
     });
-    it('allié sain en mode SOIN → pas d’action (rien à soigner)', () => {
-      const { ally } = combat({ action: 'soins' });
-      expect(combatantClickActs(banc.getState, ally)).toBe(false);
+    it('allié sain en mode SOIN → rien d’offert', () => {
+      combat({ action: 'soins' });
+      expect(offertes()).toEqual([]);
     });
-    it('battle absent → pas d’action', () => {
+    it('hors combat → rien d’offert', () => {
       banc.setState({ battle: null });
-      expect(combatantClickActs(banc.getState, c('z'))).toBe(false);
+      expect(offertes()).toEqual([]);
     });
   });
 

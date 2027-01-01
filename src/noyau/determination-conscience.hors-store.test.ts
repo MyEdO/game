@@ -1,3 +1,4 @@
+import { diseasePassiveOps, symptomSuppressed } from '../engine/passifsDeMaladie';
 import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.164, verbatim :
@@ -26,18 +27,18 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { contractDisease, symptomSuppressed, diseasePassiveOps } from '../engine/disease';
+import type { BattleState } from './etatDeBataille';
+import { contractDisease } from '../engine/disease';
 import {
   syncDerivedConditions,
   derivedStacks,
-  stacks,
   raisonRefusDetermination,
   fenetreDetermination,
   poseDeterminationCanceller,
-  poserLEtat,
   projeterLesEtats,
 } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './entretien/horloge';
 import { determinationWindowId } from './combat/determination';
@@ -48,6 +49,7 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -223,7 +225,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.182)',
   it('la Détermination de LDB 17 l.60 (Critique) ne lève AUCUN passif de maladie', () => {
     const h = doubleMalade();
     const avant = diseasePassiveOps(h).length;
-    poseDeterminationCanceller(h, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', []);
+    poseDeterminationCanceller(h, []);
     syncDerivedConditions(h);
     expect(diseasePassiveOps(h).length, 'les passifs de maladie ont sauté').toBe(avant);
     expect(passiveMods(h).some((m) => m.kind === 'maladie'), 'le canal maladie a été annulé').toBe(true);
@@ -243,7 +245,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.182)',
 describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille quand même (LDB 16 l.115/l.117)', () => {
   it('le point est DÉBITÉ et la conscience revient', () => {
     const h = malade();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // KO à 0 PB — le pion est partagé avec la Fièvre
     expect(stacks(h, 'inconscient'), 'les deux causes ont empilé deux pions').toBe(1);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
@@ -255,7 +257,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
 
   it('la fièvre le rendort à l’échéance de la fenêtre (la cause tient toujours)', () => {
     const h = malade();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');

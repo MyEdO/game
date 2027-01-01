@@ -14,6 +14,7 @@ import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue, vis
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
 import { premierTour } from './tourDeCampagne/reglage';
 import { refusDeDepart } from './travelFlow';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLaTableDesSites(true);
 
@@ -61,7 +62,7 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
   expect(poursuites()).toEqual([]);
   const objets = sauvegarde.data.party[0].items!;
   const [pris] = objets.filter((i) => i.grief);
-  sauvegarde.data.party[0].items = objets.map((i) => (i === pris ? { ...i, grief: { ...i.grief!, poursuite: FOUILLES.sansTest as never } } : i));
+  poserLInventaire(sauvegarde.data.party[0], objets.map((i) => (i === pris ? { ...i, grief: { ...i.grief!, poursuite: FOUILLES.sansTest as never } } : i)));
   expect(lireSave(JSON.stringify(sauvegarde), null, cat), 'un grief à une activité sans poursuite').toBe('sceneInvalide');
 });
 

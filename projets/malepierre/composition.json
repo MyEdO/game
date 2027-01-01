@@ -7,7 +7,64 @@
    "revenus-5e": {
     "contexts": []
    },
-   "mendier": {
+   "craft": {
+    "contexts": []
+   },
+   "craft-5e": {
+    "contexts": []
+   },
+   "learn": {
+    "contexts": []
+   },
+   "learn-5e": {
+    "contexts": []
+   },
+   "entrainement": {
+    "contexts": []
+   },
+   "entrainement-5e": {
+    "contexts": []
+   },
+   "penitence": {
+    "contexts": []
+   },
+   "entrainement-arme-inhabituelle": {
+    "contexts": []
+   },
+   "tester-objets-magiques": {
+    "contexts": []
+   },
+   "mecenat": {
+    "contexts": []
+   },
+   "recherche-universitaire": {
+    "contexts": []
+   },
+   "dressage": {
+    "contexts": []
+   },
+   "consulter-un-expert": {
+    "contexts": []
+   },
+   "chercher-un-autre-expert": {
+    "contexts": []
+   },
+   "engager-votre-expert": {
+    "contexts": []
+   },
+   "consulter-un-expert-5e": {
+    "contexts": []
+   },
+   "chercher-un-autre-expert-5e": {
+    "contexts": []
+   },
+   "engager-votre-expert-5e": {
+    "contexts": []
+   },
+   "equipement-sur-mesure-5e": {
+    "contexts": []
+   },
+   "equipement-sur-mesure": {
     "contexts": []
    },
    "invention": {
@@ -16,10 +73,25 @@
    "invention-5e": {
     "contexts": []
    },
+   "dressage-5e": {
+    "contexts": []
+   },
+   "laver-son-nom-5e": {
+    "contexts": []
+   },
    "observer-une-cible": {
     "contexts": []
    },
    "observer-une-cible-5e": {
+    "contexts": []
+   },
+   "recherche-de-savoir": {
+    "contexts": []
+   },
+   "recherche-de-savoir-5e": {
+    "contexts": []
+   },
+   "reunir-des-herbes-5e": {
     "contexts": []
    },
    "reputation": {
@@ -28,20 +100,286 @@
    "reputation-5e": {
     "contexts": []
    },
+   "semer-dissension": {
+    "contexts": []
+   },
+   "semer-dissension-5e": {
+    "contexts": []
+   },
+   "fanmaris": {
+    "contexts": []
+   },
+   "leitdorf": {
+    "contexts": []
+   },
+   "alcatani": {
+    "contexts": []
+   },
+   "punchausen": {
+    "contexts": []
+   },
+   "remaniement-contremaitre": {
+    "contexts": []
+   },
+   "accomplir-un-rituel": {
+    "contexts": []
+   },
+   "ameliorer-un-familier": {
+    "contexts": []
+   },
+   "brasser-une-potion": {
+    "contexts": []
+   },
+   "reunir-des-ingredients": {
+    "contexts": []
+   },
+   "recolter": {
+    "contexts": []
+   },
+   "chasser-entre-deux-aventures": {
+    "contexts": []
+   },
+   "braconner": {
+    "contexts": []
+   },
+   "alchimie-ordinaire": {
+    "contexts": []
+   },
+   "haute-alchimie": {
+    "contexts": []
+   },
+   "trouver-un-client": {
+    "contexts": []
+   },
+   "augure": {
+    "contexts": []
+   },
+   "mendier": {
+    "contexts": []
+   },
+   "marche-noir-vente": {
+    "contexts": []
+   },
+   "tripot": {
+    "contexts": []
+   },
    "identite-d-emprunt": {
     "contexts": []
    },
    "campagne-de-rumeurs": {
     "contexts": []
    },
+   "intrigue-observer": {
+    "contexts": []
+   },
+   "intrigue-se-renseigner": {
+    "contexts": []
+   },
+   "intrigue-persuader": {
+    "contexts": []
+   },
+   "calomnier": {
+    "contexts": []
+   },
+   "redorer-sa-reputation": {
+    "contexts": []
+   },
    "etablir-un-contact": {
+    "contexts": []
+   },
+   "vol-a-la-tire": {
+    "contexts": []
+   },
+   "extorsion": {
+    "contexts": []
+   },
+   "cambriolage": {
+    "contexts": []
+   },
+   "grand-larcin": {
+    "contexts": []
+   },
+   "payer-l-amende": {
+    "contexts": []
+   },
+   "appeler-son-protecteur": {
+    "contexts": []
+   },
+   "deforestation": {
+    "contexts": []
+   },
+   "communion-avec-les-anciens": {
+    "contexts": []
+   },
+   "divertir-les-colons": {
+    "contexts": []
+   },
+   "financer-une-expedition": {
+    "contexts": []
+   },
+   "construction-navale": {
+    "contexts": []
+   },
+   "patrouille-de-la-frontiere": {
+    "contexts": []
+   },
+   "rationnement": {
+    "contexts": []
+   },
+   "construction": {
+    "contexts": []
+   },
+   "courtiser-un-mecene": {
     "contexts": []
    },
    "fonder-une-entreprise": {
     "contexts": []
    },
+   "developper-son-entreprise": {
+    "contexts": []
+   },
+   "rembourser-sa-dette": {
+    "contexts": []
+   },
+   "nouveau-numero": {
+    "contexts": []
+   },
+   "debaucher-chez-un-concurrent": {
+    "contexts": []
+   },
+   "intimider-un-concurrent": {
+    "contexts": []
+   },
+   "envoyer-ses-gros-bras": {
+    "contexts": []
+   },
    "fonder-un-gang": {
     "contexts": []
+   },
+   "agrandir-son-gang": {
+    "contexts": []
+   },
+   "rejoindre-une-bande": {
+    "contexts": []
+   },
+   "former-une-bande": {
+    "contexts": []
+   },
+   "soigner-le-camp": {
+    "contexts": []
+   },
+   "amenager-un-antre": {
+    "contexts": []
+   },
+   "batir-un-fief": {
+    "contexts": []
+   },
+   "lever-le-camp": {
+    "contexts": []
+   },
+   "reprendre-l-ancien-repaire": {
+    "contexts": []
+   },
+   "organiser-le-crime": {
+    "contexts": []
+   },
+   "entretenir-son-influence": {
+    "contexts": []
+   },
+   "rejoindre-un-gang": {
+    "contexts": []
+   },
+   "rejoindre-la-guilde-des-chasseurs": {
+    "contexts": []
+   },
+   "ranconner-pour-son-gang": {
+    "contexts": []
+   },
+   "chercher-un-animal-doue-la-nuit": {
+    "contexts": []
+   },
+   "chercher-un-gite-d-animal-doue": {
+    "contexts": []
+   },
+   "mediter-pour-un-animal-doue": {
+    "contexts": []
+   },
+   "reparer-une-armure": {
+    "contexts": []
+   },
+   "defendre-la-forteresse": {
+    "contexts": []
+   },
+   "suivre-l-ost": {
+    "contexts": []
+   },
+   "deblayer-l-eboulement": {
+    "contexts": []
+   },
+   "jurer-un-serment": {
+    "contexts": []
+   },
+   "prononcer-le-serment-de-tueur": {
+    "contexts": []
+   },
+   "tatouer-les-gardes-de-grimnir": {
+    "contexts": []
+   },
+   "concocter-du-feu-dragon": {
+    "contexts": []
+   },
+   "prospecter": {
+    "contexts": []
+   },
+   "rajuster-une-armure": {
+    "contexts": []
+   },
+   "passer-une-arme-a-la-flamme-eternelle": {
+    "contexts": []
+   },
+   "s-abandonner-aux-plaisirs": {
+    "contexts": []
+   },
+   "s-abstenir-des-plaisirs": {
+    "contexts": []
+   },
+   "mediter-avec-un-eclat": {
+    "contexts": []
+   },
+   "don-au-culte": {
+    "contexts": []
+   },
+   "graver-une-rune": {
+    "contexts": []
+   },
+   "rituel-de-purification": {
+    "contexts": []
+   },
+   "se-defaire-de-son-obsession": {
+    "contexts": []
+   },
+   "brasser-un-brassin": {
+    "contexts": []
+   },
+   "creuser-un-tunnel": {
+    "contexts": []
+   },
+   "reprendre-un-tunnel": {
+    "contexts": []
+   },
+   "marche-noir": {
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "factionDuGroupe",
+      "faction": {
+       "id": "mercenaires-de-marienburg"
+      }
+     }
+    },
+    "refus": {
+     "texte": "Les vôtres écrivent aux Princes marchands."
+    }
    }
   },
   "creatures": {
@@ -5255,6 +5593,507 @@
     }
    },
    {
+    "id": "escorter-un-marchand",
+    "type": "activities",
+    "label": "Escorter un marchand",
+    "icon": "voyage/charrette",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Un marchand à conduire d’un camp à l’autre ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "le marchand arrive entier, et paie 2d10 pistoles d’argent."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "des pillards prennent les ballots, et le marchand ne paie pas."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "corps-a-corps"
+      },
+      "difficulty": "intermediaire",
+      "ou": [
+       {
+        "skill": {
+         "id": "projectiles"
+        }
+       }
+      ]
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 2,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "bande-de-mordheim"
+     }
+    },
+    "refus": {
+     "texte": "Ce marchand n’a confiance qu’en des mercenaires de l’Empire."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "ecrire-aux-princes-marchands",
+    "type": "activities",
+    "label": "Écrire aux Princes marchands",
+    "icon": "fichier/lettre",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Le commerce de Marienburg ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "l’objet cherché arrive par bateau, payé deux fois son prix au lieu de trois."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "aucun navire ne l’apporte, et rien n’est dépensé."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "marchandage"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "aComposer": {
+          "foisSonPrix": 2
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "mercenaires-de-marienburg"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les hommes de Marienburg ont leur oreille."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "traquer-un-heretique",
+    "type": "activities",
+    "label": "Traquer un hérétique",
+    "icon": "interface/rechercher",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "L’hérétique que cherche un Répurgateur ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "l’hérétique avoue : 1d10 pistoles d’argent de prime, et 20 PX."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "le suspect était innocent."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "intuition"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 1,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        },
+        {
+         "op": "px",
+         "amount": {
+          "bareme": "objectifMineur",
+          "value": 20
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "repurgateurs"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les Répurgateurs ont ce droit."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "veiller-en-priere",
+    "type": "activities",
+    "label": "Veiller en prière",
+    "icon": "foi/priere",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "La veillée des Sœurs de Sigmar ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "À coup sûr",
+      "effet": "un point de Corruption en moins, et un jet de Calme raté à relancer à la prochaine bataille."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "on": "heros",
+      "ops": [
+       {
+        "op": "corruption",
+        "amount": -1
+       },
+       {
+        "op": "freeReroll",
+        "skills": [
+         "calme"
+        ],
+        "pourLaProchaineAventure": "pendant"
+       }
+      ]
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "soeurs-de-sigmar"
+     }
+    },
+    "refus": {
+     "texte": "Cette veillée est celle des Sœurs de Sigmar."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "flairer-la-malepierre",
+    "type": "activities",
+    "label": "Flairer la Malepierre",
+    "icon": "objet/cristal",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Le flair des skavens ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "un éclat de Malepierre."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "la piste se perd dans les égouts."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "tresDifficile"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "malepierre-brute"
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "clan-eshin"
+     }
+    },
+    "refus": {
+     "texte": "Il faut le museau d’un skaven."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "ouvrir-une-tombe",
+    "type": "activities",
+    "label": "Ouvrir une tombe",
+    "icon": "journal/mort",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "Les tombes des cimetières de Mordheim ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "2d10 pistoles d’argent, prises au mort."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "la tombe était déjà vide."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "perception"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "money",
+         "montant": {
+          "brass": {
+           "times": {
+            "of": {
+             "dice": {
+              "n": 2,
+              "sides": 10
+             }
+            },
+            "facteur": 12
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "morts-vivants"
+     }
+    },
+    "refus": {
+     "texte": "Seuls les morts ouvrent ces tombes sans trembler."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
+    "id": "bagarre-au-camp",
+    "type": "activities",
+    "label": "Bagarre au camp",
+    "icon": "melee/empoignade",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "deft-steps-light-fingers",
+     "page": 28
+    },
+    "maison": "La bagarre des Peaux-Vertes ; Test, gains et issues, valeurs d’adaptation MyEdO/game#7875.",
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "le plus fort, c’est lui : 20 PX."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "rien que des bosses."
+     }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+     "kind": "test",
+     "test": {
+      "skill": {
+       "id": "corps-a-corps"
+      },
+      "difficulty": "intermediaire"
+     },
+     "reussite": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "heros",
+       "ops": [
+        {
+         "op": "px",
+         "amount": {
+          "bareme": "objectifMineur",
+          "value": 20
+         }
+        }
+       ]
+      }
+     },
+     "echec": {
+      "kind": "sequence",
+      "etapes": []
+     }
+    },
+    "when": {
+     "kind": "factionDuGroupe",
+     "faction": {
+      "id": "peaux-vertes"
+     }
+    },
+    "refus": {
+     "texte": "Il faut des Peaux-Vertes pour s’en amuser."
+    },
+    "temps": {
+     "activites": 1
+    }
+   },
+   {
     "id": "pelerinage-a-la-fosse",
     "type": "activities",
     "label": "Pèlerinage à la Fosse",
@@ -10346,7 +11185,9 @@
      },
      {
       "id": "savoir",
-      "spec": "local",
+      "choix": {
+       "groupe": "region"
+      },
       "value": 50
      },
      {

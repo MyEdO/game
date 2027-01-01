@@ -18,11 +18,12 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
-import { testScene } from '../scenes/test-fixture';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { remedeDe, remedesPour } from './remede';
 import { testOuvert } from './testDeScene.testkit';
+import { testScene } from '../scenes/scene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const vide = catalogueDeTest({});
 const source = { book: 'core-rulebook-5e', page: 154 } as const;
@@ -101,7 +102,7 @@ describe('préparer un remède (CRB 031 l.50-64)', () => {
   it('un usage d’un quart d’heure se refuse en combat', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.items = [porte(HERBES, 'herbes')];
+    poserLInventaire(H, [porte(HERBES, 'herbes')]);
     banc.setState(touchActors(banc.getState()));
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('herbes')).refus).toEqual({ motif: 'usageTropLongEnCombat', objet: HERBES, minutes: 15 });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.items).toHaveLength(1);

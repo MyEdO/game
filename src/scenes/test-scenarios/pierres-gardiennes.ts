@@ -1,3 +1,4 @@
+import { poserLInventaire } from '../../engine/items/pose';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import { buildScene } from '../../noyau/mapSpec';
@@ -17,7 +18,7 @@ const construireScene = (cat: Catalogue): Scene => ({
     size: [14, 9],
     heroStart: [3, 4],
     startMessage: { texte:
-      `Fiche de Morwen, onglet « ${t('sheet.tab.magie')} » : « Créer une propriété de pierre gardienne », « Graver une pierre d’ogham » ou « Corrompre une pierre gardienne ». ` +
+      `Fiche de Morwen, onglet « ${t('ecran.statbloc.sorts')} » : « Créer une propriété de pierre gardienne », « Graver une pierre d’ogham » ou « Corrompre une pierre gardienne ». ` +
       'Parlez ensuite à Albrecht pour attendre une semaine : la magie de la pierre corrompue croupit. L’idole de Gork, au nord-est, dort encore.' },
     entities: [
       { id: 'pierre', kind: 'prop', decor: { id: 'menhir' }, label: 'Pierre gardienne', pos: { x: 6, y: 4 } },
@@ -54,7 +55,7 @@ export const scenario: TestScenario = {
     boostSkill(morwen, { id: 'resistance' }, 'endurance', 30, cat);
     boostSkill(morwen, { id: 'art', spec: 'gravure' }, 'dexterite', 60, cat);
     addTalents(morwen, [{ id: 'lire-ecrire' }], cat);
-    morwen.items = [...morwen.items ?? [], garanti(itemFromTrappingById('bloc-de-granite', idNeuf, undefined, undefined, cat), 'bloc-de-granite', 'objet')];
+    poserLInventaire(morwen, [...morwen.items ?? [], garanti(itemFromTrappingById('bloc-de-granite', idNeuf, undefined, undefined, cat), 'bloc-de-granite', 'objet')]);
     return { party: [morwen], scene: construireScene(cat) };
   },
 };

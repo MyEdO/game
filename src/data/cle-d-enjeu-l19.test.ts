@@ -5,8 +5,9 @@
  * résolu par son id, enjeu d'une autre famille refusé à la porte, clé inconnue refusée au typecheck, Test
  * d'équipage sans enjeu refusé au parse ; au document, ni valeurs calculées ni entrée à trous ou inconnue.
  */
+import { resolveStake, stakeRef } from './schemas/catalogue/enjeuDeCascade';
 import { describe, expect, it } from 'vitest';
-import { STAKES, combatStakeRef, flowStakeRef, nightStakeRef, resolveStake, voyageStakeRef } from './index';
+import { STAKES, combatStakeRef, flowStakeRef } from './index';
 import type { z } from 'zod';
 import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique/tests';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
@@ -26,10 +27,10 @@ const entree = (id: string) => STAKES.find((e) => e.id === id)!;
 
 describe('L19 — un enjeu, une identité : son id', () => {
   it('chaque porte résout l’enjeu que son id nomme, son gabarit et son foyer', () => {
-    expect(resolveStake(combatStakeRef('combat-fatigue')).text).toBe(entree('combat-fatigue').template);
-    expect(resolveStake(voyageStakeRef('equipage-progression')).rule).toEqual({ category: 'regles', id: 'test-equipage-progression' });
-    expect(resolveStake(nightStakeRef('marche-forcee')).text).toBe(entree('marche-forcee').template);
-    expect(resolveStake(flowStakeRef('course-test')).text).toBe(entree('course-test').template);
+    expect(resolveStake(combatStakeRef('combat-fatigue'), catalogueDuProcessus()).text).toBe(entree('combat-fatigue').template);
+    expect(resolveStake(stakeRef('voyage', 'equipage-progression', undefined, catalogueDuProcessus()), catalogueDuProcessus()).rule).toEqual({ category: 'regles', id: 'test-equipage-progression' });
+    expect(resolveStake(stakeRef('nuit', 'marche-forcee', undefined, catalogueDuProcessus()), catalogueDuProcessus()).text).toBe(entree('marche-forcee').template);
+    expect(resolveStake(flowStakeRef('course-test'), catalogueDuProcessus()).text).toBe(entree('course-test').template);
     expect(combatStakeRef('combat-fatigue').key).toEqual({ dataset: 'combat', kind: 'combat-fatigue' });
   });
 
@@ -37,13 +38,13 @@ describe('L19 — un enjeu, une identité : son id', () => {
     // @ts-expect-error — `equipage-progression` est un enjeu de voyage
     expect(() => combatStakeRef('equipage-progression')).toThrow(/aucune entrée d'enjeu/);
     // @ts-expect-error — `combat-fatigue` est un enjeu de combat
-    expect(() => nightStakeRef('combat-fatigue')).toThrow(/aucune entrée d'enjeu/);
-    expect(() => resolveStake({ key: { dataset: 'voyage', kind: 'exposition-nocturne' } })).toThrow(/aucune entrée d'enjeu/);
+    expect(() => stakeRef('nuit', 'combat-fatigue', undefined, catalogueDuProcessus())).toThrow(/aucune entrée d'enjeu/);
+    expect(() => resolveStake({ key: { dataset: 'voyage', kind: 'exposition-nocturne' } }, catalogueDuProcessus())).toThrow(/aucune entrée d'enjeu/);
   });
 
   it('une clé qui n’est l’id d’aucun enjeu est refusée au typecheck, puis à la construction', () => {
     // @ts-expect-error — `enjeu-inconnu` n'est l'id d'aucun enjeu de voyage
-    expect(() => voyageStakeRef('enjeu-inconnu')).toThrow(/aucune entrée d'enjeu/);
+    expect(() => stakeRef('voyage', 'enjeu-inconnu', undefined, catalogueDuProcessus())).toThrow(/aucune entrée d'enjeu/);
   });
 
   it('un Test d’équipage de Flow nomme son enjeu : sans lui, il est refusé au parse', () => {
@@ -51,12 +52,12 @@ describe('L19 — un enjeu, une identité : son id', () => {
     const r = parserSousCatalogue(flowTestSchema, test, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toMatch(/Test d’équipage SANS enjeu/);
-    expect(parserSousCatalogue(flowTestSchema, { ...test, stake: voyageStakeRef('equipage-affaler') }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(flowTestSchema, { ...test, stake: stakeRef('voyage', 'equipage-affaler', undefined, catalogueDuProcessus()) }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un document authore la clé d’un enjeu au catalogue, jamais les valeurs de ses trous, que le flux calcule (#3606 M2e3)', () => {
     const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' };
-    const { key } = voyageStakeRef('equipage-affaler');
+    const { key } = stakeRef('voyage', 'equipage-affaler', undefined, catalogueDuProcessus());
     const r = parserSousCatalogue(flowTestSchema, { ...test, stake: { key, values: { metres: 3 } } }, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.code, i.path.join('/'), 'keys' in i ? i.keys : []])).toEqual([['unrecognized_keys', 'stake', ['values']]]);
     expect(parserSousCatalogue(flowTestSchema, { ...test, stake: { key } }, catalogueDuProcessus()).success).toBe(true);
@@ -77,7 +78,7 @@ describe('L19 — un enjeu, une identité : son id', () => {
     };
     expect(refus(combatStakeRef('saut-test', { values: { metres: 3 } }).key)).toEqual([['key', 'l’entrée d’enjeu « combat/saut-test » a des trous que seul le moteur remplit (metres) : un document ne peut pas la viser']]);
     expect(refus({ dataset: 'voyage', kind: 'enjeu-inconnu' })).toEqual([['key', 'aucune entrée d’enjeu « voyage/enjeu-inconnu »']]);
-    expect(refus(voyageStakeRef('equipage-affaler').key)).toEqual([]);
+    expect(refus(stakeRef('voyage', 'equipage-affaler', undefined, catalogueDuProcessus()).key)).toEqual([]);
   });
 
   it('chaque enjeu au catalogue authoré par `tables.json` vise une entrée sans trou', () => {
@@ -97,7 +98,7 @@ describe('L19 — un enjeu, une identité : son id', () => {
 
   it('le Test d’un nœud de SCÈNE n’authore que la phrase de son enjeu : une clé du catalogue y est refusée au parse (#4056 E7)', () => {
     const noeud = (stake: unknown) => ({ kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', stake }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
-    const r = parserSousCatalogue(sceneFlowSchema, noeud({ key: voyageStakeRef('equipage-affaler').key }), catalogueDuProcessus());
+    const r = parserSousCatalogue(sceneFlowSchema, noeud({ key: stakeRef('voyage', 'equipage-affaler', undefined, catalogueDuProcessus()).key }), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.code, i.path.join('/')])).toEqual([['invalid_type', 'test/stake/authored'], ['unrecognized_keys', 'test/stake']]);
     expect(parserSousCatalogue(sceneFlowSchema, noeud({ authored: 'La corde tient-elle ?' }), catalogueDuProcessus()).success).toBe(true);
   });

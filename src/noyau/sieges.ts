@@ -5,7 +5,7 @@ import type { Compagnie, Jeu, NetState, EtatObserve } from './etat';
 import type { Intention } from './partie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeCompagnie } from './designations';
@@ -37,7 +37,7 @@ import {
 } from './participantsDeCampagne';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /**
@@ -385,7 +385,7 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
  * LE SIÈGE DU MONDE — celui qui tient l'environnement (météo, périls, marché, désertion) : le siège
  * MJ quand il existe (bac-à-sable) ; dans la bataille des seules bandes d'autres joueurs, le premier siège présent qui s'y bat
  * (`joueursDeLaRencontre`, MyEdO/game#6358) ; l'hôte (siège 0) sinon. Il existe TOUJOURS, et il est humain :
- * c'est ce qui rend un jet de monde surfaçable au même titre que celui d'un héros (`rollSeam.surfaceOf`).
+ * c'est ce qui rend un jet de monde surfaçable au même titre que celui d'un héros (`surfaceDesJets.surfaceOf`).
  */
 export function worldSeat(s: Pick<Jeu, 'net'> & Partial<Pick<Jeu, 'battle' | EtatDeLaRencontre>>): number {
   if (s.net.gmSeat !== undefined && s.net.gmSeat !== null) return s.net.gmSeat;
@@ -575,7 +575,7 @@ export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant)
  * UN SIÈGE HUMAIN TIENT-IL CE PORTEUR ? (#1426) — LE prédicat de possession HUMAINE, keyé par ID, pour
  * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, le MONDE (`WORLD_STEP_OWNER`), la compagnie
  * qu'une étape de monde nomme (`cascade.porteurDe`), et le porteur sans fiche de la création en cours (`porteurDeLaCreation`). C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
- * (`rollSeam.surfaceOf`) n'y ajoute que la cadence.
+ * (`surfaceDesJets.surfaceOf`) n'y ajoute que la cadence.
  *
  * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : sans siège MJ, un ennemi est au siège du monde (`siegeDe`),
  * qui exécute pour l'automate qui le conduit — c'est l'ACTION, pas la TENUE du dé. Un ennemi sans siège MJ, un héros `aiControlled`, un porteur inconnu

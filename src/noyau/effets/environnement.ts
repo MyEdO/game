@@ -4,7 +4,7 @@ import type { EtatDeJeu, Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { RevealEntry } from '../pendings/critique';
 import type { ObjetEnJeu, PorteurDuFlow } from '../pendings/dialogue';
-import type { Combatant } from '../../engine/types';
+import type { Combatant, EffectSource } from '../../engine/types';
 import { assiste } from '../../engine/skills';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { membresDeLaCotisation } from '../bourseFlow';
@@ -35,8 +35,8 @@ export interface EffectEnv {
   /** Libellé du Flow qui applique ce lot (`runFlow`) : la SOURCE d'un effet durable ou d'un état du navire
    *  qu'une feuille ne nomme pas (`EffectOp.label`). */
   label?: string;
-  /** La rangée de table qui a tiré ce lot (`PorteurDuFlow.source`, id stable) : les ops du monde s'écrivent sous elle. */
-  source?: string;
+  /** Ce qui a tiré ce lot : la source de son porteur (`PorteurDuFlow.source`), sinon son Activité ; ses faits et ses poses s'écrivent sous elle. MyEdO/game#6851 */
+  source?: EffectSource;
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
@@ -75,12 +75,13 @@ export interface EffectEnv {
 
 /** L'environnement d'un lot d'Effets, sous son `porteur` quand il en a un. */
 export function makeEffectEnv(get: Get, set: SetFn, issue?: IssueDeTest, label?: string, porteur?: PorteurDuFlow): EffectEnv {
+  const source = porteur?.source ?? (porteur?.activite === undefined ? undefined : { kind: 'activite' as const, id: porteur.activite });
   return {
     get,
     set,
     issue,
     label,
-    ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
+    ...(source !== undefined ? { source } : {}),
     ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     ...(porteur?.objet !== undefined ? { objet: porteur.objet } : {}),

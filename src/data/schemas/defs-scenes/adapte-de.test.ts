@@ -8,14 +8,14 @@ import type { z } from 'zod';
 import { documentNarratifSchema, indiceStadeSchema, presetPnjSchema } from './narratif';
 import { ouvertureSchema } from '../grammaire/campagne';
 import { dialogueNodeSchema } from './scene';
-import { journalSchema } from './effets';
+import { journalSchema } from './variantesDEffet';
 import { projetSchema } from './projet';
 import { coDescendre, type PointDeDonnee } from '../grammaire/descente';
 import { sourceHeritee } from '../grammaire/prose';
-import { emptyScene } from '../../../noyau/monde/scene';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
 const ADAPTE = { book: 'ennemi-dans-l-ombre', page: 14 };
 const SOURCE = { book: 'ennemi-dans-l-ombre', page: 12 };

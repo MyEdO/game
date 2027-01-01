@@ -25,6 +25,7 @@ import {
   sceneDuVolume as sceneSansLeBati,
   sourcesPoseesDeLaScene,
 } from '../../../src/noyau/index';
+import { boiteDe, indexDeBoites } from '../../../src/geometry/indexDeBoites';
 import type { Reglages, Respirer, Servis, Ville } from './contrat';
 import { type BufferGeometry, type Material, TextureLoader } from 'three';
 import { imagesDuVolume, matiereDuVolume, mettreAuDedans, texturesDEmblemes, texturesServies } from '../matieres';
@@ -51,23 +52,24 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const chargeur = new TextureLoader();
   const lire = texturesServies(image, servis.textures);
   const releve = ville?.base ?? servis.releve;
-  const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
+    const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, ville?.signal, true) : undefined;
-    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
+    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) {
+      if (!servi.dessins?.length) return { batiment: lireLeReleve(servi), dessins: undefined };
+      const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
+      return { batiment: lireLeReleve(servi), dessins: { fichiers: servi.dessins, siennesDe } };
+    }
     return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }
   const rez = (scene3d.emprises ?? []).map((e) => contourAuNiveau(e, 0, mpc));
 
-  const cadres = rez.map((contour) => {
-    const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
-    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
-  });
+  const toits = indexDeBoites(rez.map((contour) => [boiteDe(contour), contour] as const), 16 / mpc);
   const { enScene, enReleve } = reperesDuReleve(scene3d);
   const caves = (scene3d.batiments ?? []).flatMap((b) => (b.pieces ?? []).filter((p) => p.niveau < 0 && !p.dehors).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z }))));
   /** Le point `p` de la scène, en cases, est-il dans une maison ? */
-  const sousUnToit = (p: Pt) => cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
+  const sousUnToit = (p: Pt) => toits(p, p, (contour) => dansLeContour(p, contour));
   /** Ce qui couvre le point `p` de la scène, en cases, à `hM` mètres de la rue : la terre d'une cave, qui court aussi hors des maisons, ou un toit. */
   const abriDe = (p: Pt, hM: number): Abri => hM < 0 && caves.some((c) => dansLeContour(p, c)) ? 'terre' : sousUnToit(p) ? 'toit' : 'ciel';
 
@@ -103,27 +105,30 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const altitude = altitudeDeLaScene(scene3d, portes);
   const eau = eauDuReleve && scene3d.fleuve && { ...eauDuReleve, fleuve: scene3d.fleuve };
   const { origine } = milieu;
-  const relief = altitude && reliefDuSol(altitude, origine);
-  if (relief) {
-    milieu.atmosphere.carteDuSol.value = relief.carte;
-    milieu.atmosphere.cadreDuSol.value = relief.cadre;
-  }
   /** L'altitude (m) où se dessine ce qui se tient au point `x`, `z` de la scène, en mètres, `h` au-dessus de la rue. */
   const altitudeA = (x: number, z: number, h?: number) => altitude?.a(x + origine.x, z + origine.z, h) ?? 0;
-  /** Un sol à plat, percé au-dessus des caves et levé sur les courbes de niveau. */
-  const poserLeSol = (geometrie: BufferGeometry) => {
-    const perce = ouvrirLeSol(geometrie, surLesCaves);
-    return relief ? relief.epouser(perce) : perce;
-  };
-  const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
-    .flatMap((c) => c.trous).concat(p.planchers.filter(estUneFosse).flatMap((c) => convexesDe(c.contour)))).map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })));
+  function preparerLeSol() {
+    const relief = altitude && reliefDuSol(altitude, origine);
+    if (relief) {
+      milieu.atmosphere.carteDuSol.value = relief.carte;
+      milieu.atmosphere.cadreDuSol.value = relief.cadre;
+    }
+    const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
+      .flatMap((c) => c.trous).concat(p.planchers.filter(estUneFosse).flatMap((c) => convexesDe(c.contour)))).map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })));
+    /** Un sol à plat, percé au-dessus des caves et levé sur les courbes de niveau. */
+    return (geometrie: BufferGeometry) => {
+      const perce = ouvrirLeSol(geometrie, surLesCaves);
+      return relief ? relief.epouser(perce) : perce;
+    };
+  }
+  const poserLeSol = preparerLeSol();
   const { lots, cheminees, feux, escaliers, conduits } = batiment, maisonsDOffice = mobilierDOffice(scene3d, batiment, cat);
   return {
     lieu: {
-      porteesM: reglages.leger ? PORTEES_LEGERES_M : PORTEES_M, scene3d, cat, saison, sceneDuVolume, mpc, plateau, lire, releve, morceaux, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
-      flotte, panorama, altitude, eau, origine, altitudeA, poserLeSol, enScene, enReleve,
+      porteesM: reglages.leger ? PORTEES_LEGERES_M : PORTEES_M, scene3d, cat, saison, mpc, plateau, lire, releve, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
+      panorama, altitude, eau, origine, altitudeA, enScene, enReleve,
     },
-    apports: { lots, cheminees, feux, aretes, decors, decorsServis },
+    apports: { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux, aretes, decors, decorsServis },
   };
 }
 type LieuLu = Awaited<ReturnType<typeof lireLeLieu>>;

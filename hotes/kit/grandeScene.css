@@ -663,6 +663,10 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-qui > div > small { display: none; }
   .gs-creation { grid-template-columns: calc(260 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
   .gs-heros > .gs-pied { display: none; }
+  .gs-compagnie > header:has(> .gs-modes) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .gs-ecran.gs-compagnie > header > .gs-modes ~ .gs-bourse { grid-area: 2 / 3; place-self: center end; }
+  .gs-compagnie > header > .gs-modes ~ .gs-outils { grid-area: 1 / 3; }
+  .gs-ecran.gs-compagnie > header > .gs-modes ~ :is(.gs-refus, .gs-dit) { grid-area: 3 / 1 / 4 / 4; }
   .gs-compagnie > .gs-rang { grid-auto-rows: 88%; }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(600 * var(--u)); }
   .gs-a-droite { grid-area: 2 / 2 / 4 / 3; }

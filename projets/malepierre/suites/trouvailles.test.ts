@@ -1,5 +1,6 @@
 /** CE QUE LA CITÉ DONNE À CHAQUE FACTION (MyEdO/game#5215) : le vieux cimetière et les galeries de la fouille, les recrues aguerries des Quais et des
  *  Jardins, les morts de Saint-Voller, les montures, le pèlerinage à la Fosse. */
+import { noyauDe } from '../../../src/noyau/banc.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
@@ -150,7 +151,7 @@ describe('les montures', () => {
   it('un chef que l’ordinateur mène y prend de sa bourse la bête la plus chère qui le porte, une seule', () => {
     const o = auQuartier('soeurs-de-sigmar', 'porte-est'), or = bourseDeLaBande(o);
     changer(o.partie, { possessions: [] });
-    const prendre = () => { prendreUneMonture(etat(o), o.partie.etat, chef(o).id); auRepos(o); return heroCombatMount(chef(o), etat(o).possessions, JEU)?.ref; };
+    const prendre = () => { prendreUneMonture(etat(o), () => noyauDe(o.partie), chef(o).id); auRepos(o); return heroCombatMount(chef(o), etat(o).possessions, JEU)?.ref; };
     expect([prendre(), or - bourseDeLaBande(o)]).toEqual([{ id: 'cheval-de-guerre-leger' }, toBrass(priceToMoney(entreeDe('creatures', 'cheval-de-guerre-leger', JEU)!.purchase!.price))]);
     const reste = bourseDeLaBande(o);
     expect([prendre(), bourseDeLaBande(o)]).toEqual([{ id: 'cheval-de-guerre-leger' }, reste]);
@@ -214,7 +215,7 @@ it('un Mutant qui monte de rang choisit sa mutation parmi celles de son plan, ho
   const o = campagne('culte-des-possedes');
   Object.assign(chef(o), { planDeCarriere: 'mutant', mutations: [] });
   const duPlan = entreeDe('plansDeCarriere', 'mutant', JEU)!.mutations!.map((m): string => m.mutation.id);
-  ouvrirLaMutationDEntreeDeNiveau(o.partie.etat, (p) => changer(o.partie, (s) => (typeof p === 'function' ? p(s) : p)), chef(o), 'mutant', 2, { chance: 100 });
+  ouvrirLaMutationDEntreeDeNiveau(() => noyauDe(o.partie), (p) => changer(o.partie, (s) => (typeof p === 'function' ? p(s) : p)), chef(o), 'mutant', 2, { chance: 100 });
   const choix = () => etat(o).pendingCascade?.participants.find((e) => e.kind === 'choixDeLaMutation');
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => (choix() ? true : null));
   expect(choix()?.options?.map((x) => x.key), 'hors celles qui franchiraient ses Limites').toEqual(duPlan.filter((id) => choix()!.options!.some((x) => x.key === id)));

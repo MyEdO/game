@@ -4,15 +4,14 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
   resolveCasting,
-  castingValue,
   castLandProbability,
   castTestDRModsInconditionnels,
   castTestDRModsSurReussite,
-  incantationArcane,
   drDuJetDeFocalisation,
   lignesDuTestDeMagie,
-} from '../engine/magic';
-import type { SpellLike } from '../engine/magic';
+} from '../engine/testDeMagie';
+import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
+import type { SpellLike } from '../engine/canauxDeMagie';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
@@ -334,7 +333,7 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
 });
 
 /**
- * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `withCastTestDRMods`, `engine/magic.ts`) : à dé
+ * PORTÉE de l'armure sur les TROIS voies de l'incantation (#948, cf. `withCastTestDRMods`, `engine/testDeMagie.ts`) : à dé
  * égal, PA 0 et PA 2 rendent un DR d'Incantation qui DIFFÈRE de 2. LDB 46 l.153
  */
 describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {

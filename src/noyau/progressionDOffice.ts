@@ -4,11 +4,11 @@
  * intermédiaire : un passage qui prend une Activité s'y refuse (`refusDuChangementDeCarriere`). CRB 048 l.43-45, l.70-72
  */
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membreParId, placeDuHeros } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { depenserLesPxDuPlan } from './delegationDuPlan';
 import type { IdDeHerosPlace } from './designations';
 import type { Jeu } from './etat';

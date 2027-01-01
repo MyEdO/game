@@ -4,7 +4,7 @@
  * VDM 45 l.208 ; VDM 51 l.310 ; VDM 69 l.237, l.251
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -14,7 +14,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { tirerLesVents } from './combat/roundHooks';
@@ -33,6 +33,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jetSeul, jeterAuRound, testEtendu } from './testEtendu.testkit';
 import { jeterLeRole } from './equipageEnCombat.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 let e1: string;
@@ -47,7 +48,7 @@ const effets = (id: string): number => (lu(id).activeEffects ?? []).filter((e) =
 const enCombat = (): void => {
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 };
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel' }); enCombat(); });

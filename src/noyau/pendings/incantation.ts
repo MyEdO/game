@@ -5,7 +5,8 @@ import type { PoseDeZone } from '../monde/zones';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
-import type { CastResult, CritChoice, MissileResult } from '../../engine/magic';
+import type { CastResult, CritChoice } from '../../engine/magic';
+import type { MissileResult } from '../../engine/testDeMagie';
 import type { AllocationDeSurincantation } from '../../engine/overcast';
 import type { CastingNumberMod } from '../../engine/castingNumber';
 import type { SuiteDeCorruption } from '../../engine/corruption';
@@ -122,6 +123,8 @@ export interface IncantationDue {
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
   desDuSort?: DesDuSort;
+  /** Les dés qu'a fait lancer son jet par une ligne du lieu (`MagicEnvironment.desDuTest`). EDO 21 l.25 */
+  desDuTest?: { roll: number; dr: number };
 }
 
 /** L'incantation que joue une étape, avec ce que ses influences y ont fait : DÉRIVÉE de l'étape

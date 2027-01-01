@@ -13,6 +13,7 @@ export type SeaHazardDef = Catalogue['sea-perils.json']['hazards'][number];
 /** MDG 67 l.55-78 */
 export type WhirlpoolDef = Catalogue['sea-perils.json']['tourbillons'][number];
 
+/** Le danger de mer `id` du catalogue `cat`. */
 export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus()): SeaHazardDef | undefined {
   const document = cat['sea-perils.json'];
   return document && entreeDeLaCollection(document.hazards, id, cat);
@@ -21,11 +22,13 @@ export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus(
 /** MDG 67 l.37-47 */
 export type StraitDef = Catalogue['sea-perils.json']['detroits'][number];
 
+/** Le détroit `id` du catalogue `cat`. */
 export function findStrait(id: string, cat: Catalogue = catalogueDuProcessus()): StraitDef | undefined {
   const document = cat['sea-perils.json'];
   return document && entreeDeLaCollection(document.detroits, id, cat);
 }
 
+/** Le tourbillon `id` du catalogue `cat`. */
 export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus()): WhirlpoolDef | undefined {
   const document = cat['sea-perils.json'];
   return document && entreeDeLaCollection(document.tourbillons, id, cat);

@@ -7,19 +7,30 @@
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castSpell, ouvrirLIncantation } from './combat/incantation';
 import { pousserLeContreSort } from './combat/contreSort';
 import { entreesDuContreSort } from './combatDeTest.testkit';
-import { rollBatchParticipant, stepOpposedFreeze, passerDevant } from './cascade';
+import { rollBatchParticipant, stepOpposedFreeze } from './jetDeLEtape';
+import { passerDevant } from './piloteDeCascade';
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
+import {
+  castTestDRModsInconditionnels,
+  castTestDRModsSurReussite,
+  castTestOf,
+  lignesDuTestDeMagie,
+  RESISTANCE_A_LA_MAGIE,
+  voieDuContreSort,
+} from '../engine/testDeMagie';
+import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
+import { chancesDuJet } from './soldeDuJet';
 import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -43,9 +54,13 @@ import { nomDe } from '../engine/nom';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { lesDesA } from './battleRng.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { COND, testStatePenalty, projeterLesEtats } from '../engine/conditions';
+import { testStatePenalty } from '../engine/porteeDUnTest';
+import { projeterLesEtats } from '../engine/conditions';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
+import { contreSortUni, type LigneDuContreSort } from './combat/dissipation';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -406,6 +421,66 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
   });
 });
 
+describe('Contre-sort à Altdorf (EDO 21 l.25)', () => {
+  const ouvrir = (phenomena: { id: string }[]) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 60, 20), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    banc.setState({ enSceneDepuis: 0, scene: { ...g().scene!, magie: { phenomena } } as never });
+    contrer(['ilyanwe']);
+    declarer('solo');
+  };
+  /** Le DR de la rangée au dé `de`, et le genre des étapes qu'ouvre son application. */
+  const contre = (de: number, phenomena: { id: string }[]) => {
+    ouvrir(phenomena);
+    onTestFinished(resetDesFixes);
+    setDesFixes(true);
+    g().jetLancer('cascadeEnBande', 'ilyanwe');
+    g().jetImposerLeResultat('cascadeEnBande', de, 'ilyanwe');
+    g().jetValider('cascade');
+    if (de === 19 && phenomena.length) {
+      expect(courante()).toMatchObject({ kind: 'desDeLigne', actorId: 'ilyanwe' });
+      g().jetImposerLeResultat('cascadeTirage', 7, courante().id);
+      g().jetValider('cascade');
+      g().jetValider('cascade'); // la bande, revenue de son dé
+    }
+    const { sl } = bandeDuContreSort().participants![0].result as { sl: number };
+    return { sl, imparfaite: g().pendingCascade!.participants.filter((st) => st.table?.tableId.includes('majeure')).map((st) => st.actorId) };
+  };
+  const ALTDORF = [{ id: 'influence-d-altdorf' }];
+
+  it('un DR de plus ; au 9 du dé, 1d10 à la place et une Imparfaite Majeure pour qui contre', () => {
+    expect(contre(18, ALTDORF)).toEqual({ sl: contre(18, []).sl + 1, imparfaite: [] });
+    const nu = contre(19, []), neuf = contre(19, ALTDORF);
+    expect(nu.imparfaite).toEqual([]);
+    expect(neuf.imparfaite).toEqual(['ilyanwe']);
+    expect(neuf.sl - nu.sl).toBe(7);
+  });
+
+  it('la voie retenue compte le DR du lieu : la Langue (Magick) y passe devant une Résistance à la Magie de 5 points plus haute', () => {
+    const w = lanceur('w', 'groupe', 40, 20, undefined, [{ talentId: 'resistance-a-la-magie', times: 1 }]);
+    w.characteristics['force-mentale'] = 65;
+    const parLangue = (phenomena: { id: string }[]) => !!voieDuContreSort(w, { phenomena }, g().catalogue).skill;
+    expect([parLangue([]), parLangue(ALTDORF)]).toEqual([false, true]);
+  });
+
+  it('les chances comptent le d10 du 9 pour sa moyenne, comme le joueront les cent dés', () => {
+    const w = lanceur('w', 'groupe', 30, 20);
+    banc.setState({ battle: null, party: [w] });
+    const modsDR = lignesDuTestDeMagie(w, 'dissipation', 'toujours', { env: { phenomena: ALTDORF }, teste: { skill: { id: 'langue', spec: 'magick' } } }, g().catalogue);
+    const chances = (lignes: typeof modsDR) => chancesDuJet(g(), { porteur: 'w', teste: { skill: { id: 'langue', spec: 'magick' } }, contexte: 'dissipation' }, cibleDuTest(50, 'intermediaire', 0, undefined, 1), 6, lignes);
+    // 1 à 9 atteignent 6 DR sans le d10 ; avec ses 5 DR de moyenne, 19, 29, 39 et 49 aussi.
+    expect([chances([]), chances(modsDR)]).toEqual([expect.closeTo(0.09, 5), expect.closeTo(0.13, 5)]);
+  });
+
+  it('chaque jeteur lit ses lignes sous ce qu’il teste : par Résistance à la Magie, le lieu ne lui donne rien', () => {
+    const w = lanceur('w', 'groupe', 60, 20);
+    const ligne: LigneDuContreSort = { surLeDR: (c, teste) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: { phenomena: ALTDORF }, teste }, g().catalogue) };
+    const resistant: Combatant = { ...w, traits: [{ id: 'resistance-a-la-magie', value: 1 }] } as never;
+    const jet = (c: Combatant, voie?: () => typeof RESISTANCE_A_LA_MAGIE) => { const j = contreSortUni([c], ['w'], g().catalogue, [], ligne, voie); return 'refus' in j ? j.refus : (j.modsDR ?? []).map((l) => l.dr); };
+    expect([jet(w), jet(resistant, () => RESISTANCE_A_LA_MAGIE)]).toEqual([[1], []]);
+  });
+});
+
 describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', () => {
   /** Le dé commun aux trois voies : celui que la Résilience prend d'elle-même en policy standard. */
   const DE = 1;
@@ -413,7 +488,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
    *  sa rangée après la voie `voie`. */
   function rangeeApres(voie: (id: string) => void): { sl?: number; roll?: number; target: number } {
     const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21, undefined, [{ talentId: TALENT_LIE, times: 1 }]);
-    ilyanwe.items = [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }];
+    poserLInventaire(ilyanwe, [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }]);
     ilyanwe.resilience = 1;
     incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
@@ -427,7 +502,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
   it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 21 l.477)', () => {
     const drDuTalisman = (porte: boolean): number => {
       const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21);
-      ilyanwe.items = [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }];
+      poserLInventaire(ilyanwe, [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }]);
       incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe], 'chamane', 'ilyanwe', { roll: 50, target: 50, sl: 0 });
       contrer(['ilyanwe']);
       declarer('solo');

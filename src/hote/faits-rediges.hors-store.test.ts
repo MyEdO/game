@@ -3,11 +3,13 @@
  * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
  * mêlée se rédige dans son ordre.
  */
-import { DRUNK_CARACS } from '../engine/drunkenness';
+import { entreeDeNarration } from '../engine/journal';
+import { DRUNK_CARACS } from '../engine/passifsDIvresse';
 import { describe, it, expect } from 'vitest';
-import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
+import { type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
-import { redigerLEntree, tonDeLEntree } from './journal';
+import { redigerLEntree } from './journal';
+import { tonDeLEntree } from './recitDuCoup';
 import { revealToStep } from '../noyau/revealStep';
 import { refLabel, type Jeu } from '../noyau/index';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
@@ -292,8 +294,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 4, reste: 22 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } },
       { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
-      { genre: 'privation', ...lui, besoin: 'froid', valeur: 0, heuresAvantMort: 3 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
+      { genre: 'privation', ...lui, besoin: 'froid', valeur: 0, heuresAvantMort: 3 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
       { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
       { genre: 'chute', ...lui, valeur: 4 },
@@ -324,8 +326,8 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['Déchirure musculaire (Mineure) (Bras gauche)', '−4 j (reste 22 j)', null, 'neutre'],
       ['Déchirure musculaire (Mineure) (Bras gauche)', 'soin manqué', null, 'neutre'],
       ['Exposition (froid)', '+1', null, 'echec'],
-      ['Exposition (froid)', 'mort dans 3 h', null, 'neutre'],
       ['Suffocation', '10 s d’air', null, 'neutre'],
+      ['Exposition (froid)', 'mort dans 3 h', null, 'neutre'],
       ['Suffocation', '+1', null, 'echec'],
       ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
       ['Chute de 4\u00a0m', null, null, 'echec'],
@@ -368,29 +370,33 @@ describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
   });
 });
 
-/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.309 */
-describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
+/** La pose hors de toute op, la fin et la prolongation d'un effet actif (#6926, #6708). LDB 17 l.59-61 ; LDB 47 l.309 */
+describe('l’hôte rédige la pose, la fin et la prolongation d’un effet actif (#6926, #6708)', () => {
   const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
   it('C11 : chaque fait, sa phrase et son ton', () => {
     const entrees: EntreeDuJournal[] = [
       fait({ genre: 'effet', ...sur, effetActif, valeur: -1 }),
       fait({ genre: 'effet', ...sur, effetActif, valeur: -1, demeure: true }),
       fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } }),
+      fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 1, duree: { rounds: 2 } }),
     ];
     expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
       ['Cobaye : Bénédiction (fixture) se dissipe.', 'neutre'],
       ['Cobaye : Bénédiction (fixture) agit encore, l’un de ses effets prend fin.', 'neutre'],
       ['Cobaye : Arme (fixture) est prolongé pendant 1 Round.', 'neutre'],
+      ['Cobaye : Arme (fixture) pendant 2 Rounds.', 'neutre'],
     ]);
   });
 
-  it('C12 : la puce d’une fin dit son effet et −1, celle d’une prolongation sa durée', () => {
+  it('C12 : la puce d’une fin dit son effet et −1, celle d’une pose ou d’une prolongation sa durée', () => {
     expect(pucesDesFaits((lui) => [
       { genre: 'effet', ...lui, effetActif, valeur: -1 },
       { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } },
+      { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 1, duree: { rounds: 2 } },
     ])).toEqual([
       ['Bénédiction (fixture)', '−1', null, 'neutre'],
       ['Arme (fixture)', '1 Round', null, 'neutre'],
+      ['Arme (fixture)', '2 Rounds', null, 'neutre'],
     ]);
   });
 });

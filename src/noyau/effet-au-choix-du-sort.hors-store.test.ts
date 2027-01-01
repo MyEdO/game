@@ -5,10 +5,10 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORT = 'sort-a-effet-au-choix-de-test';
 const INVOQUE = 'invoque-du-sort-a-effet-au-choix-de-test';

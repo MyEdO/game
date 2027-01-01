@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../engine/grid';
-import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -20,7 +21,9 @@ import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { ObjetTire, PoseDuScenario } from './scenariosDeBataille';
-import type { PersonneEnBataille } from './etat';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import type { PersonneEnBataille } from './etatDeBataille';
 
 const cat = catalogueDuProcessus();
 const [ECLAT, COFFRE, JOYAU] = ['malepierre-brute', 'coffre', 'joyau'];
@@ -49,7 +52,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
     banc, get, de,
     porte: (id: string) => (de(id).items ?? []).filter((i) => i.trappingId === ECLAT || i.trappingId === COFFRE).map((i) => i.trappingId),
     auSol: () => Object.entries(get().objetsAuSol).map(([id, lot]) => ({ pos: get().scene!.entities.find((e) => e.id === id)!.pos, lot: lot.map((i) => i.trappingId) })),
-    tomber: (...ids: string[]) => { for (const id of ids) { de(id).wounds.current = 0; poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); } constaterLesMisesHorsDeCombat(get, banc.setState); },
+    tomber: (...ids: string[]) => { for (const id of ids) { poserLesBlessures(de(id), { ...de(id).wounds, current: 0 }); poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); } constaterLesMisesHorsDeCombat(get, banc.setState); },
     aller: (id: string, x: number, y: number) => { de(id).pos = { x, y }; constaterLesMisesHorsDeCombat(get, banc.setState); },
     /** Le tour de `id`, son Action entière, à ramasser le premier objet au sol : au geste du joueur, ou à la décision de l'IA. */
     ramasser: (id: string) => {
@@ -214,9 +217,9 @@ describe('un camp anéanti ne gagne rien (MyEdO/game#5215)', () => {
     for (const egalite of ['groupe', 'ennemis'] as const) {
       const { get, banc, de } = ouverte({}, TENIR(egalite));
       get().fenetreValider('debutDuRound');
-      for (const id of ['b2', 'b3', 'b4']) { de(id).wounds.current = 0; poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); }
+      for (const id of ['b2', 'b3', 'b4']) { poserLesBlessures(de(id), { ...de(id).wounds, current: 0 }); poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); }
       const b1 = de('b1');
-      b1.wounds.current = 1;
+      poserLesBlessures(b1, { ...b1.wounds, current: 1 });
       b1.fate = 0;
       poserLEtat(b1, COND.hemorragique, 10, cat, { auteur: null });
       const b = get().battle!;

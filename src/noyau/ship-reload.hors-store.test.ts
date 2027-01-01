@@ -5,11 +5,11 @@ import type { Combatant, ItemInstance, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tomberLesDes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyShipPostes } from './monde/shipPostes';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { etapeDuGenre } from './cargaison.testkit';
 import { bordeeEnCours } from './equipageEnCombat.testkit';
 

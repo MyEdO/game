@@ -3,7 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { skillModSum, cannotWieldTwoHanded, amputationCombatPenalty } from '../engine/trauma';
+import { skillModSum, cannotWieldTwoHanded } from '../engine/trauma';
+import { amputationCombatPenalty } from '../engine/evolutionDesTraumas';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 

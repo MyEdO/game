@@ -1,6 +1,6 @@
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { IdDArticle } from '../designations';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { isTradable, outOfTradeReason } from '../../engine/disponibilite';
 import { fromBrass } from '../../engine/money';
 import { composantsACommander, orderBlockOf, articleACommander } from '../../engine/activities';

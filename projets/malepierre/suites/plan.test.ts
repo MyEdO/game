@@ -11,10 +11,10 @@ import {
 } from '../../../src/noyau';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { casesDuNiveau } from '../../../src/engine/casesDeCarriere';
-import { jouerPourLIA } from '../../../src/noyau/cascade';
 import { sEquiperDeSaBourse } from '../../../src/noyau/delegationDuPlan';
 import type { Bande } from '../livre';
 import { fonder, ouvrirLaCampagne, quitterLeLieu, recharger, sauver } from './bandes.testkit';
+import { jouerPourLIA } from '../../../src/noyau/piloteDeCascade';
 
 const ouvertes: PartieDeLHote[] = [];
 afterEach(() => { for (const o of ouvertes.splice(0)) o.partie.fermer(); });

@@ -19,6 +19,7 @@ import type { TestScenario } from './_shared';
 import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   negociant: {
@@ -62,7 +63,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
   maille.equipped = true;
   const dague = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // un objet à vendre
   const selle = itemFromTrappingById('selle-et-harnais', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  h.items = [epee, maille, dague, selle];
+  poserLInventaire(h, [epee, maille, dague, selle]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
@@ -78,7 +79,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
     it.equipped = equipped;
     return it;
   };
-  h.items = [
+  poserLInventaire(h, [
     take('justaucorps-de-cuir', true), // la Veste (même couche) doit l'ÉCHANGER à l'équipement
     take('veste-de-cuir'),
     take('chemise-de-mailles'), // Flexible : se superpose au cuir souple ET à la plate
@@ -91,7 +92,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
     take('epee-batarde'), // 2M au sac → grisage du slot secondaire
     take('arc'), // Set II distance
     take('fleche'),
-  ];
+  ]);
   h.loadouts = undefined; // inventaire de carrière REMPLACÉ → régénérer les sets par défaut
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
@@ -110,7 +111,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     { texte: 'Quatre échoppes : un armurier (parlez-lui directement), un marchand elfe (de même : ithilmar et denrées d’Ulthuan), une herboriste (engagez la conversation puis demandez ' +
     'à voir ses marchandises) et un maquignon (parlez-lui directement, il vend montures et véhicules). Faites ' +
     'évaluer l’épée mystérieuse du Négociant, marchandez, réparez sa maille, vendez sa dague. Ouvrez la fiche du ' +
-    `Maître d’armes (onglet ${t('sheet.tab.possessions')}) pour l’écran d’emplacements (couches d’armure, cape, bascule Set I/Set II).` },
+    `Maître d’armes (onglet ${t('ecran.statbloc.possessions')}) pour l’écran d’emplacements (couches d’armure, cape, bascule Set I/Set II).` },
   entities: [
     // Armurier : interaction directe → la boutique s'ouvre tout de suite.
     { id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, label: 'Armurier', pos: { x: 7, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } },

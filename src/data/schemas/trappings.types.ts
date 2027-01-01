@@ -265,8 +265,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   price: Money | 'ND' | null;
   source: SourceRef;
   /** Emplacement SECONDAIRE (#563) — même objet réimprimé/à cheval prose⇄ligne-de-stats ailleurs
-   *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). Accessors `allLocations`/`sourceBooks`
-   *  (`src/data/schemas/sourceRefs.ts`), aucun lecteur n'inline `alsoIn`. */
+   *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). */
   alsoIn?: SecondaryRef[];
   /** L'arme que l'objet est aussi, tant qu'il est porté, ou tenu s'il est lui-même une arme : son profil propre, ou
    *  l'arme du catalogue qu'il vaut (`armeDeriveeDe`). LDB 73 l.19 ; AA 62 l.11, l.40 */

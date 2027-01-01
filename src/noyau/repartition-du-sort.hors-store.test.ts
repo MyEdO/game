@@ -6,14 +6,15 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
-import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -22,11 +23,14 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { spellFlowSection } from './codex/describe';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { etatInitialDuJeu, type BattleState } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { harmOfOps, spellActionValue } from './monde/aiSpellValue';
-import { emptyScene } from './monde/scene';
+import { harmOfOps } from './monde/aiSpellValue';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuProcessus();
 const CIBLES = ['c1', 'c2', 'c3'];
@@ -36,7 +40,7 @@ function auCombat({ lanceurEn = 'groupe', ciblesEn = 'ennemis', groupes = [], si
   const lanceur = combattantDeTest({ id: 'l', label: 'L', camp: lanceurEn, pos: { x: 4, y: 4, z: 0 }, characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 }, wounds: blessuresDeBase(60) });
   const cibles = CIBLES.map((id, i) => combattantDeTest({ id, label: id.toUpperCase(), camp: ciblesEn, groups: groupes, pos: { x: 3 + i, y: 5, z: 0 }, wounds: blessuresDeBase(60) } as Partial<Combatant>));
   const tous = [lanceur, ...cibles];
-  for (const c of tous) { c.items = [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]; recomputeLoadout(c, CAT); }
+  for (const c of tous) { poserLInventaire(c, [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]); recomputeLoadout(c, CAT); }
   const order = tous.map((c) => c.id);
   const battle: BattleState = {
     combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

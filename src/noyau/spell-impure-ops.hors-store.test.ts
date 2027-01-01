@@ -8,17 +8,20 @@
  *     appliqués depuis le Flow. L'invocation (`summon`) est couverte de bout en bout par
  *     `summon-flow.test.ts` ; on vérifie ici qu'elle vit dans le Flow.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { findCreatureById, findSpellById } from '../data';
+import { findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar } from '../engine/characteristics';
-import type { CastResult, MissileResult } from '../engine/magic';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
+import type { CastResult } from '../engine/magic';
+import type { MissileResult } from '../engine/testDeMagie';
 import type { Combatant } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -42,7 +45,7 @@ describe('effets « lourds » présents dans le Flow éditable (données app-own
     for (const [id, creature] of summons) {
       const creatureId = opOf(id, 'summon')?.creature.id;
       expect(creatureId, id).toBe(creature);
-      expect(findCreatureById(creatureId), `${id}: la référence résout une vraie créature`).toBeTruthy();
+      expect(entreeDe('creatures', creatureId, catalogueDuProcessus()), `${id}: la référence résout une vraie créature`).toBeTruthy();
     }
   });
 
@@ -62,7 +65,7 @@ describe('résolution au lancement depuis le Flow', () => {
   it('Forme bestiale : la métamorphose (op polymorph) remplace les Caractéristiques du lanceur', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [w] as Combatant[] });
-    const ours = findCreatureById('ours')!;
+    const ours = entreeDe('creatures', 'ours', catalogueDuProcessus())!;
     expect(typeof ours.char.force).toBe('number');
     applyCast(banc.getState, banc.setState, PASSE, w, [w], effectiveSpellOf({ spellId: 'forme-bestiale', effetAuChoix: 'forme/ours' }, w)!, ok(2), false);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
@@ -73,8 +76,8 @@ describe('résolution au lancement depuis le Flow', () => {
 
   it('Vol de vie : l’op lifeSteal (on:caster) draine une fraction des Blessures infligées', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.wounds.current = w.wounds.max - 5;
-    cible.wounds.current = cible.wounds.max; // ≥ 3 PB encaissables
+    poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 5 });
+    poserLesBlessures(cible, { ...cible.wounds, current: cible.wounds.max }); // ≥ 3 PB encaissables
     banc.setState({ party: [w, cible] as Combatant[] });
     const before = w.wounds.current;
     const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 6, woundsLost: 3, defenderDefeated: false, issue: TOUCHE_DE_TEST };

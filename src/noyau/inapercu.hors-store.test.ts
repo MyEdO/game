@@ -2,7 +2,8 @@
  *  VDM 27 l.185 ; VDM 75 l.447 */
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { combattantsTries, ordreEnVue, plateauEnVue } from '../hote/projection';
+import { combattantsTries, plateauEnVue } from '../hote/figurinesEnVue';
+import { ordreEnVue } from '../hote/projection';
 import { findSpellById } from '../data';
 import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';
@@ -14,18 +15,17 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { apercoit } from '../engine/perception';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
-import { fireTriggers } from './triggeredEffects';
 import { lancerLAttaque } from './combat/lancement';
 import { doAttack } from './combat/porterLeCoup';
 import { runPreemptShots } from './combat/tirsPreventifs';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { buildAiInput } from './combat/vueIA';
-import { caseDeLaMontureEmportee, castOutOfSightTargetIds, computeMoveReach } from './combat/deplacement';
+import { caseDeLaMontureEmportee, computeMoveReach } from './combat/deplacement';
 import { castTargetBlock } from './combat/incantation';
 import { counterspellCandidates } from './combat/contreSort';
 import { jeterLeD100 } from './battleRng.testkit';
@@ -42,6 +42,9 @@ import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
+import { fireTriggers } from './declenchement';
+import { poserLInventaire } from '../engine/items/pose';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
@@ -66,13 +69,13 @@ beforeEach(() => {
   setCadence('manuel');
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1, e2] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 });
 afterEach(() => setCadence('manuel'));
 
 it('la Potion d’invisibilité, bue en combat, cache son buveur de tous une fois son temps de réaction passé, sauf le Round où il fait du bruit', () => {
-  lu('h1').items = [{ ...itemFromTrappingById('potion-d-invisibilite', idsDeTest)!, uid: 'potion' }];
+  poserLInventaire(lu('h1'), [{ ...itemFromTrappingById('potion-d-invisibilite', idsDeTest)!, uid: 'potion' }]);
   ouvrirLeTourSuivant(banc, 'h2', 'h1');
   const voient = () => [e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue));
   expect(voient()).toEqual([true, true]);
@@ -112,7 +115,6 @@ describe('viser l’inaperçu', () => {
     poserSur(e1, INVISIBLE);
     expect(attackEnv(banc.getState, lu('h1'), lu(e1), MELEE).blocked).toBe('ligneDeVue');
     expect(castTargetBlock(banc.getState, lu('h1'), FLECHE, lu(e1))).toEqual({ reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: FLECHE.id } } });
-    expect([...castOutOfSightTargetIds(banc.getState)]).toEqual([e1]);
     expect(castTargetBlock(banc.getState, lu(e1), FLECHE, lu('h1'))).toBeNull();
   });
   it('un sort exige de voir sa cible : le noir le refuse, la pénombre et l’Infravision le laissent', () => {

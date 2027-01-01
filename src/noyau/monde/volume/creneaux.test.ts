@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonEdge, emptyScene, setTileCollapsed, type Scene } from '../scene';
+import { canonEdge, setTileCollapsed, type Scene } from '../scene';
 import { setEdgeWall } from '../../sceneEdit/murs';
 import { displayHeightAt } from './pente';
 import { couronnesDesParcours, cretesDesFacades, type AreteCouronnee } from './creneaux';
@@ -9,6 +9,7 @@ import { gpToWorld, polyNormal } from './worldTris';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { scenePlanDefects } from '../../planDefects';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

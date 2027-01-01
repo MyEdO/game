@@ -18,12 +18,13 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CONVIVE, LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCatalogue.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf } from './monde/seating';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({ ...LIVRE_DES_ASSISES, ...LIVRE_DU_CONVIVE });
 const ID_CONVIVE = idDuPretire(CONVIVE);
@@ -172,11 +173,11 @@ describe('la couture d’occupation est UNIQUE', () => {
     expect(appelants).toEqual(['src/noyau/transitionDuJeu.ts']);
   });
 
-  it('le module qui RECOMPOSE le groupe n’écrit PAS l’assise lui-même', () => {
-    // `partyFlow` ajoute, retire, remplace : il écrit le GROUPE, jamais la scène. La politique
+  it('les modules qui RECOMPOSENT le groupe n’écrivent PAS l’assise lui-même', () => {
+    // `compositionDuGroupe` ajoute, retire, remplace : il écrit le GROUPE, jamais la scène. La politique
     // d'occupation n'a donc qu'un auteur — un `set({ scene })` ici en ferait un second, libre de
     // diverger de la couture rang par rang.
-    const src = lire('src/noyau/partyFlow.ts');
+    const src = ['partyFlow', 'compositionDuGroupe'].map((nom) => lire(`src/noyau/${nom}.ts`)).join('\n');
     const ecritures = [...src.matchAll(/set\(\s*(?:\([^)]*\)\s*=>\s*)?\(?\{[^}]*\bscene\s*:/g)].map((m) => m[0]);
     expect(ecritures).toEqual([]);
   });

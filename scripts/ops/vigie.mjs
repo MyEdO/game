@@ -16,7 +16,10 @@
 // Usage : node scripts/ops/vigie.mjs --json --arbre <racine> [--depuis <etat>]
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { GitIndisponible, TRONC, arbrePrincipal, brancheDe, depotDe, shaDe, tetesDistantes } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible } from '../guards/lib/git/verdict.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { arbrePrincipal, brancheDe, depotDe, tetesDistantes } from '../guards/lib/gitPorte.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { coursesCi, jobsEnEchecDe, verdictJuge } from '../guards/lib/coursesCi.mjs'
 import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import { cheminsDeJournal, lireJournal } from './publicationDonnee.mjs'

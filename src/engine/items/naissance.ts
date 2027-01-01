@@ -1,3 +1,4 @@
+import { conditionGating } from '../porteeDUnTest';
 import type { Combatant, ItemInstance, Weapon } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDuCoeurDe, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -7,7 +8,6 @@ import { apparencesAdmissiblesDObjet, messageDApparenceDObjet } from '../../data
 import { sourceDeLieux } from '../../data/schemas/grammaire/sourcesDeSpecs';
 import { tailleALaNaissance, versionnable } from '../size';
 import type { SizeCategory } from '../size';
-import { conditionGating } from '../conditions';
 import { itemCapability } from '../capabilities';
 import { objetSourceDeLArme } from '../weaponLoad';
 import { arcaneDomainOf } from '../combatFeatures/dispatch';
@@ -15,7 +15,9 @@ import { classesDeCarriere } from '../groups';
 import type { GabaritDObjet } from './gabarit';
 import { choisirApparenceDObjet } from './apparence';
 
+/** Le résolveur d'objets par id, sur les entrées effectives de `cat`. */
 export const trappingDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDe('trappings', id, cat);
+/** Le résolveur d'objets par id, sur les entrées du cœur de règles de `cat`. */
 export const trappingDuCoeurDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDuCoeurDe('trappings', id, cat);
 
 /** Fiche d'un objet déjà né pour les règles qui la consultent à l'usage. #2967 */

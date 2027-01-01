@@ -1,14 +1,8 @@
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import {
-  gods,
-  cultIds,
-  blessingsOf,
-  miraclesOf,
-  findGodById,
-  findSpellById,
-  SPEC_SOURCES,
-} from './index';
+import { gods, findSpellById } from './index';
 import { validateDataset } from './schemas/validate';
+import { poolDeSpecs } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { slugId } from './schemas/slug';
 
@@ -29,7 +23,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
     for (const g of gods) {
       expect(g.id, g.label).toBe(slugId(g.label)); // id = slug du label (convention id/label commune)
       expect(g.label, g.id).toBeTruthy();
-      if (g.desc != null) expect(g.desc, g.id).toBeTruthy(); // desc OPTIONNELLE (GodData.desc?) — non vide si présente
+      if (g.desc != null) expect(g.desc, g.id).toBeTruthy(); // desc OPTIONNELLE (`godsDef`) — non vide si présente
       expect(g.source?.book, g.id).toBeTruthy();
       expect(g.source?.page, g.id).toBeGreaterThan(0);
     }
@@ -44,8 +38,8 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
       const { beni, invocation } = g.prieresAuChoix!;
       expect(g.blessings.length, g.id).toBeGreaterThan(beni + invocation);
       expect(g.miracles, g.id).toEqual([]);
-      expect(SPEC_SOURCES.cultMiracles.pool(), g.id).toContain(g.id);
-      expect(SPEC_SOURCES.cultBlessings.pool(), g.id).toContain(g.id);
+      expect(poolDeSpecs({ specsSource: 'cultMiracles' }, catalogueDuProcessus()), g.id).toContain(g.id);
+      expect(poolDeSpecs({ specsSource: 'cultBlessings' }, catalogueDuProcessus()), g.id).toContain(g.id);
     }
   });
   it('un dieu sans Compétences associées se refuse à la donnée (LDB 40 l.61, l.67)', () => {
@@ -59,7 +53,7 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
     for (const a of aspects) {
       expect(a.blessings, a.id).toEqual([]);
       expect(a.miracles.length, a.id).toBeGreaterThan(0);
-      const dieu = findGodById(a.aspectDe!.id);
+      const dieu = entreeDe('gods', a.aspectDe!.id, catalogueDuProcessus());
       expect(dieu?.aspectDe, a.id).toBeUndefined();
       expect(dieu?.blessings, a.id).toHaveLength(6);
     }
@@ -68,19 +62,5 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
     const flavor = dieux.filter((g) => g.blessings.length === 0);
     expect(flavor.length).toBeGreaterThan(0);
     for (const g of flavor) expect(g.miracles.length === 0 || reserve(g), g.id).toBe(true);
-  });
-  it('cultIds() = cultes à Bénédictions, choix « Béni (Au choix) » : les dieux à prières, jamais un aspect', () => {
-    expect(cultIds()).toEqual(gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
-    expect(cultIds()).toEqual(expect.arrayContaining(dieux.filter((g) => (g.miracles.length > 0 && !reserve(g)) || g.prieresAuChoix).map((g) => g.id)));
-    expect(aspects.filter((g) => cultIds().includes(g.id))).toEqual([]);
-  });
-  it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte ; culte inconnu → []', () => {
-    for (const g of gods) {
-      expect(findGodById(g.id), g.id).toBe(g);
-      expect(blessingsOf(g.id), g.id).toEqual(g.blessings);
-      expect(miraclesOf(g.id), g.id).toEqual(g.miracles);
-    }
-    expect(blessingsOf('inexistant-xyz')).toEqual([]);
-    expect(miraclesOf('inexistant-xyz')).toEqual([]);
   });
 });

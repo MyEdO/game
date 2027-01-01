@@ -8,19 +8,11 @@ import { preuveValide } from '../docs/lib/fraicheur-docs.mjs'
 import { CODE_DIFFERE, codeEnfant } from '../guards/lib/codesDeSortie.mjs'
 import { cheminsDeLEcrivain, preempterLesDerives } from '../docs/lib/ecrivain-derives.mjs'
 import { etapeProfilee } from '../etape-profilee.mjs'
-import {
-  ceQuEmporteLIndex,
-  ceQuiChange,
-  depotDe,
-  estAncetre,
-  fusionnesEnCours,
-  parentsDe,
-  racineDe,
-  refusDeGit,
-  shaDe,
-  shaPrecedentDeHead,
-  TIMEOUT_DU_HOOK_MS,
-} from '../guards/lib/gitPorte.mjs'
+import { ceQuEmporteLIndex, ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { depotDe, fusionnesEnCours, racineDe } from '../guards/lib/gitPorte.mjs'
+import { estAncetre, parentsDe, shaDe, shaPrecedentDeHead } from '../guards/lib/git/histoire.mjs'
+import { refusDeGit } from '../guards/lib/git/verdict.mjs'
+import { TIMEOUT_DU_HOOK_MS } from '../guards/lib/git/ecriture.mjs'
 import { journaliserLeHook } from './journal.mjs'
 import { jouerLesMiroirs } from './miroirs-d-agents.mjs'
 import { attendreLaReconstruction, CODE_MORT_SANS_VERDICT, demanderLaReconstruction, ligneDeDemande } from './reconstruction.mjs'

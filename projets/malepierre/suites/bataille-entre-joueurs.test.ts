@@ -8,7 +8,6 @@ import {
   exporterLaSauvegarde,
   fenetreDuJeu,
   flowFromEffects,
-  hasCondition,
   lireSave,
   partieVueDuSiege,
   type Combatant,
@@ -16,6 +15,7 @@ import {
   type ResultatDeLAppel,
   type SaveGame,
 } from '../../../src/noyau';
+import { hasCondition } from '../../../src/engine/conditions';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../../src/noyau/coop';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
@@ -32,7 +32,7 @@ import { objetsDeLaLigne } from '../../../src/noyau/effets/butin';
 import { runFlow } from '../../../src/noyau/effets/effets';
 import { avanceEtapeCascade } from '../../../src/noyau/cascade.testkit';
 import { initialNet, type EtatDeJeu, type Jeu, type NetState } from '../../../src/noyau/etat';
-import { aiDriven, controlsCombatant, humanControlled, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
+import { aiDriven, controlsCombatant, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
 import { fermerLeSiege, jetSurfaced, siegeDe, siegeDuCombattant, worldSeat } from '../../../src/noyau/sieges';
 import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
@@ -45,10 +45,11 @@ import { appliquerLIntentionDUnSiege, intentionAuJeu } from '../../../src/noyau/
 import { applyMiscast } from '../../../src/noyau/combat/contrecoupDuSort';
 import { franchirLeTour } from '../../../src/noyau/combat/passageDuTour';
 import { attackEnv } from '../../../src/noyau/combat/environnement';
-import { castSpell, zoneSousLeCurseur, ouvrirLIncantation } from '../../../src/noyau/combat/incantation';
+import { castSpell, ouvrirLIncantation } from '../../../src/noyau/combat/incantation';
+import { zoneSousLeCurseur } from '../../../src/noyau/combat/poseDuSort';
 import { crochetsDInvocation } from '../../../src/noyau/combat/crochets';
 import { heldGroundStanceBlock, intoCrowdStanceBlock } from '../../../src/noyau/combat/defense';
-import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
+import { finishCombatEnd } from '../../../src/noyau/combat/victoire';
 import { openAttackCascade } from '../../../src/noyau/combat/attaque';
 import { ev } from '../../../src/noyau/combatLog';
 import { fenetreDAttaque } from '../../../src/noyau/fenetreDAttaque';
@@ -762,7 +763,7 @@ describe('la bataille entre deux joueurs', () => {
     const s = etat(d);
     for (const c of s.battle!.combatants) {
       const siege = garanti(siegeDuCombattant(s, c), c.id, 'siège du combattant');
-      expect([aiDriven(s, c), withActingSeat(siege, () => humanControlled(s, c))], c.label).toEqual([siege === MARC, siege !== MARC]);
+      expect(aiDriven(s, c), c.label).toBe(siege === MARC);
     }
     expect(jouer(d, [ANNA], auRound(d, 3), recus), 'Anna seule finit des tours').toEqual([ANNA]);
   }, 240_000);

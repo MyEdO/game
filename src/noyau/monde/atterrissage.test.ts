@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, setTileCollapsed, surfaceDAtterrissage, type Scene } from './scene';
+import { setTileCollapsed, type Scene } from './scene';
+import { surfaceDAtterrissage } from './escalade';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
+import { emptyScene } from './sceneNeuve';
 
 // `surfaceDAtterrissage` (LDB 15 l.82) : la surface du premier plancher présent, toutes couches, dont la hauteur ne
 // dépasse pas le départ d'un pas, si on peut s'y tenir — l'unique réponse à « où atterrit-on ? ».

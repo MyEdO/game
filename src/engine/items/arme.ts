@@ -20,7 +20,13 @@ export function damageString(d: WeaponDamageSpec): string {
 /** Axe d'ALLONGE de mêlée : ids STABLES, ordonnés du plus COURT au plus LONG (LDB 62 l.154-162).
  *  Toute logique d'Allonge se keye sur `ReachId` (jamais sur le libellé, qui est de l'affichage). */
 export const REACH_IDS = ['personnelle', 'tres-courte', 'courte', 'moyenne', 'longue', 'tres-longue', 'considerable'] as const;
+/** L'id d'une Allonge, parmi `REACH_IDS`. */
 export type ReachId = (typeof REACH_IDS)[number];
+
+/** Le contact de chaque Allonge, en mètres. LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
+export const CONTACT_DE_L_ALLONGE: Readonly<Record<ReachId, number>> = {
+  personnelle: 2, 'tres-courte': 2, courte: 2, moyenne: 2, longue: 2, 'tres-longue': 4, considerable: 6,
+};
 
 /** Id d'axe porté par le champ d'authoring `Weapon.reach` (`ReachValue`) — dérivation mécanique du
  *  texte par la primitive `slugId` (couture texte→id du CHARGEMENT), aucune table de correspondance.
@@ -83,6 +89,7 @@ export type ProprietesIntrinsequesDObjet = Partial<Pick<TrappingData, keyof type
 /** #2967 */
 export type ProprietesIntrinsequesDArme = Pick<ProprietesIntrinsequesDObjet, ClesIntrinsequesDArme>;
 
+/** Une copie indépendante des propriétés intrinsèques d'une arme. */
 export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme: true): ProprietesIntrinsequesDArme;
 export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme?: false): ProprietesIntrinsequesDObjet;
 export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme = false): ProprietesIntrinsequesDObjet {
@@ -165,6 +172,7 @@ export function buildWeapon(spec: WeaponSpec): Weapon {
   return construireLeProfilDArme(spec);
 }
 
+/** Le profil d'arme en jeu que décrit `spec`. */
 export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: string }): Weapon {
   const w: Weapon = {
     ...copierIntrinseques(spec, true),

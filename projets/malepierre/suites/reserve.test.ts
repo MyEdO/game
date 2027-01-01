@@ -1,5 +1,6 @@
 /** LA RÉSERVE DE MALEPIERRE d'une bande (MyEdO/game#5215) : ce qui y entre et en sort, ce que sa faction en fait, ce que l'IA en vend, qui la
  *  pille, et la campagne qu'elle gagne ou perd. */
+import { noyauDe } from '../../../src/noyau/banc.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -107,7 +108,7 @@ describe('la réserve d’une bande', () => {
     ouvertes.push(o);
     const { depart } = etat(o).profilsDeCompagnie[compagnieParId(etat(o), bande)!.pilotage!.profil], reste = (hommes: number) => {
       changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.id === bande ? { ...c, coffre: { [ECLAT]: 10 }, ventes: undefined, reserve: c.reserve.slice(0, hommes) } : c)) }));
-      menerLesCoffres(o.partie.etat, (p) => changer(o.partie, (s) => (typeof p === 'function' ? p(s) : p)));
+      menerLesCoffres(() => noyauDe(o.partie), (p) => changer(o.partie, (s) => (typeof p === 'function' ? p(s) : p)));
       return reserve(o, bande);
     };
     expect([reste(depart!), reste(depart! - 3)]).toEqual([9, 6]);

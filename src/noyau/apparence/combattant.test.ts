@@ -253,6 +253,17 @@ describe('porteeDuCombattant', () => {
     expect([points(), points(POINT_DU_COIFFANT)]).toEqual([['main', RANGEMENT], ['main', POINT_DU_COIFFANT]]);
   });
 
+  it('son métier donne sa forme à l’arme simple qu’il tient, sauf une forme qui tire : elle reste une arme de corps à corps (#7981)', () => {
+    const lame = { type: 'apparences', id: 'combattant-lame', label: 'Lame de test' } as const, masse = { ...lame, id: 'combattant-masse', label: 'Masse de test' }, tir = { ...lame, id: 'combattant-tir', label: 'Arc de test', maniement: 'arc' } as const;
+    const simple = { ...trappings, id: 'arme-simple', label: 'Arme simple de test', shape: { id: lame.id }, formChoices: [lame.id] } as const;
+    const apparences = (arme: string) => {
+      const metier = catalogueDeTest({ ...livreDe(cat), 'trappings.json': [...cat['trappings.json'], simple as never], 'apparences.json': [...cat['apparences.json'], lame, masse, tir], 'garde-robe.json': cat['garde-robe.json'].map((l) => (l.id === TENUE ? { ...l, arme: { id: arme } } : l)) as never });
+      const c = heros({ career: CARRIERE, weapons: [buildWeapon({ label: 'Arme simple', uid: 'simple', trappingId: simple.id, type: 'melee', hand: 'main', damage: { aucun: true }, shape: { id: lame.id } })] });
+      return porteeDuCombattant(c, metier)!.portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.point]);
+    };
+    expect([apparences(masse.id), apparences(tir.id)]).toEqual([[[masse.id, 'main']], [[lame.id, 'main']]]);
+  });
+
   describe('l’arme générique d’un statbloc et les mains nues (#5409)', () => {
     const mainsNues = buildWeapon({ label: 'Mains nues', uid: 'mains-nues', unarmed: true, hand: 'main', damage: { aucun: true } });
     const generique = (uid: string, hand?: 'main' | 'secondaire') => buildWeapon({ label: 'Arme', uid, sizeless: true, ...(hand ? { hand } : {}), damage: { aucun: true }, shape: { id: FORME } });

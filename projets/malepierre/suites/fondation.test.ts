@@ -25,7 +25,7 @@ import {
 import { idDuMetier, metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
-import { ficheEnBref } from '../../../src/hote/fiche';
+import { ficheEnBref } from '../../../src/hote/pagesDeLaFiche';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';

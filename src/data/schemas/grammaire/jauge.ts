@@ -2,7 +2,8 @@
 import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
-import { raffinementDeCatalogue, ref } from './ref';
+import { ref } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { enumNomme } from './valeurs/enums';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).

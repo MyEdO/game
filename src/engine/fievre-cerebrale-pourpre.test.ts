@@ -1,3 +1,4 @@
+import { diseasePassiveOps } from './passifsDeMaladie';
 import { enJours, auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
 /**
  * Tests comportementaux — Fièvre Cérébrale Pourpre + symptômes Délire / Gonflement
@@ -19,9 +20,10 @@ import type { Combatant } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
-import { contractDisease, diseasePassiveOps } from './disease';
+import { contractDisease } from './disease';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import { findSymptomById, findDiseaseById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { deFixe, desDuTest } from './dice.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
@@ -85,7 +87,7 @@ describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
   });
 
   it("findDiseaseById résout la maladie", () => {
-    const def = findDiseaseById('fievre-cerebrale-pourpre');
+    const def = entreeDe('maladies', 'fievre-cerebrale-pourpre', catalogueDuProcessus());
     expect(def).toBeTruthy();
     expect(def!.label).toBe('Fièvre Cérébrale Pourpre');
     expect(def!.contractDifficulty).toBe('accessible');
@@ -96,7 +98,7 @@ describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
 
 describe('Symptôme Délire — EDO 81 l.25-38', () => {
   it("existe dans le catalogue avec id, label et source corrects", () => {
-    const s = findSymptomById('delire');
+    const s = entreeDe('symptoms', 'delire', catalogueDuProcessus());
     expect(s).toBeTruthy();
     expect(s!.id).toBe('delire');
     expect(s!.label).toBe('Délire');
@@ -104,14 +106,14 @@ describe('Symptôme Délire — EDO 81 l.25-38', () => {
   });
 
   it("purely descriptif : pas de passive ni onTick ni capabilities (test FM toutes les heures = non exprimable dans le moteur actuel)", () => {
-    const s = findSymptomById('delire')!;
+    const s = entreeDe('symptoms', 'delire', catalogueDuProcessus())!;
     expect(s.passive).toBeUndefined();
     expect(s.onTick).toBeUndefined();
     expect(s.capabilities).toBeUndefined();
   });
 
   it("desc contient la table d10 (heures-scale) et le traitement", () => {
-    const s = findSymptomById('delire')!;
+    const s = entreeDe('symptoms', 'delire', catalogueDuProcessus())!;
     expect(s.desc).toContain('Force Mentale');
     expect(s.desc).toContain('toutes les heures');
     expect(s.desc).toContain('Épisode lucide');
@@ -124,7 +126,7 @@ describe('Symptôme Délire — EDO 81 l.25-38', () => {
 
 describe('Symptôme Gonflement — EDO 81 l.40-46', () => {
   it("existe dans le catalogue avec id, label et source corrects", () => {
-    const s = findSymptomById('gonflement');
+    const s = entreeDe('symptoms', 'gonflement', catalogueDuProcessus());
     expect(s).toBeTruthy();
     expect(s!.id).toBe('gonflement');
     expect(s!.label).toBe('Gonflement');
@@ -136,13 +138,13 @@ describe('Symptôme Gonflement — EDO 81 l.40-46', () => {
   });
 
   it("purely descriptif : pas de passive ni onTick (effets dépendent de la localisation)", () => {
-    const s = findSymptomById('gonflement')!;
+    const s = entreeDe('symptoms', 'gonflement', catalogueDuProcessus())!;
     expect(s.passive).toBeUndefined();
     expect(s.onTick).toBeUndefined();
   });
 
   it("desc contient la table de localisation (Tête, Bras, Corps, Jambe)", () => {
-    const s = findSymptomById('gonflement')!;
+    const s = entreeDe('symptoms', 'gonflement', catalogueDuProcessus())!;
     expect(s.desc).toContain('Tête');
     expect(s.desc).toContain('Bras');
     expect(s.desc).toContain('Corps');

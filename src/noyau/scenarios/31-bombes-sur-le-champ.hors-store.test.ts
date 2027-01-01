@@ -1,14 +1,14 @@
+import { HEROS_DE_SCENARIO } from '../../scenes/test-scenarios/_heros';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant } from '../../engine/types';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
-import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { scenario } from '../../scenes/test-scenarios/31-bombes-sur-le-champ';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { availableAttacks } from '../combatManeuvers';
+import { availableAttacks } from '../effetsDeManoeuvre';
 import { commitPlacedZone } from '../combat/lancement';
 import { runEnemyAI } from '../combat/tourDeLIA';
 import { lancerLeScenario } from '../lancementDeScenario';
@@ -18,8 +18,8 @@ import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
 
 /** « Des bombes sur le champ », jusqu'au largage de chaque camp. DPG 27 l.109-117 ; DPG 29 l.52-58 */
 const [BOMBARDIER, PILOTE_ENNEMI, GYROCOPTERE] = [0, 1, 2].map((i) => `enemy-bombardier-${i}`);
-const PILOTE = idDuHerosDeScenario('apothicaire');
-const AU_SOL = (['soldat', 'chasseur', 'repurgateur'] as const).map(idDuHerosDeScenario);
+const PILOTE = HEROS_DE_SCENARIO['apothicaire'].id;
+const AU_SOL = (['soldat', 'chasseur', 'repurgateur'] as const).map((cle) => HEROS_DE_SCENARIO[cle].id);
 const PILLARDS = [3, 4].map((i) => `enemy-bombardier-${i}`);
 
 let banc: Banc;

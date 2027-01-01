@@ -7,7 +7,7 @@ import type {
 import type { CascadeStep } from './cascade';
 import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
-import type { ModeDeMarche } from '../merchantFlow';
+import type { ModeDeMarche } from '../etalDuMarchand';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';
@@ -38,7 +38,7 @@ type FicheDuCandidat = {
   teste?: TestDesigne;
 };
 
-/** Un membre qui peut jeter un Test de groupe, tel que la porte (`rollSeam.candidatsDuTest`) l'a précalculé : sa chance
+/** Un membre qui peut jeter un Test de groupe, tel que la porte (`jetDeGroupe.candidatsDuTest`) l'a précalculé : sa chance
  *  et sa valeur seule, ses aidants éligibles, sa ligne à chaque cran de Soutien et, au Test étendu, celle de chaque aidant
  *  qui jette avec lui. Les participants que les joueurs retiennent (réglage `participants`) en composent le jet sans
  *  recalcul (`composerLeJet`). LDB 12 l.187-200 ; CRB 076 l.115 ; #6561 */

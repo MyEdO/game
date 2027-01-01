@@ -35,7 +35,6 @@ export const mer = {
   // donnée par `refLabel`. ──
   'sv.sourceRepasDeLEquipage': 'Repas de l’équipage',
   'sv.forcePace': 'Forcer le rythme',
-  'sv.navigation': 'Navigation',
   'sv.progression': 'Progression',
   'sv.degagement': 'Dégagement',
   'sv.overspeed': 'Ça va lâcher, capitaine !',

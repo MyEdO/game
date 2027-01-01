@@ -4,8 +4,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { declaresNonProduits, lusSansProducteur } from '../../../src/data/schemas/defs-scenes/lectureEtProduction.testkit';
 
 describe('#2219 · #2539 — lu → producteur, sur chaque paquet livré', () => {

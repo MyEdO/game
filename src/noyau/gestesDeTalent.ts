@@ -5,7 +5,7 @@ import type { GateDAction } from '../data/schemas/defs/combat/actions';
 import { armeLeModeDeTouche, hasBattement, hasCommandTeam, hasDesarmer, sourceDeLaCapacite } from '../engine/combatFeatures/dispatch';
 import { isFrenzyCapable } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
-import { meilleurTestDuDistraire } from './combatManeuvers';
+import { meilleurTestDuDistraire } from './battement';
 
 const SAVOIRS = {
   'frenesie-possible': isFrenzyCapable,

@@ -14,9 +14,10 @@ import { seedBattleRng } from './battleRng';
 import { applierDe } from './cascade';
 import { trajetsDepuis } from './carteEnVue';
 import { buildScene } from './mapSpec';
-import { buildRiverDayCascade, buildRiverPlan, continueRiverDayAfterCascade } from './riverVoyageFlow';
-import { baseHoursPerDay } from './travelFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
 import type { WorldMap } from './worldMap';
+import { buildRiverPlan } from './etatDeLaDescente';
+import { baseHoursPerDay } from './devisDeTrajet';
 
 let banc: Banc;
 const get = () => banc.getState();

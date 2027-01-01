@@ -27,7 +27,7 @@ import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catal
 import type { Combatant, ShipPoste } from '../engine/types';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { shipCrewHitSchema } from '../data/schemas/grammaire/mecanique/usages';
-import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../data/schemas/grammaire/mecanique/tests';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

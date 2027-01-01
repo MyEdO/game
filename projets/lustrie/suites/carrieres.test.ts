@@ -2,11 +2,20 @@
  *  compagnie de sa faction lui offre à son lieu, payé de ses gages par elle, et y fait son affaire ; ou il mène le groupe,
  *  payé de ses Revenus au travail. Les contrats du tableau d'annonces de la tour d'Eriksson.
  *  Lustria 81 l.11-27 ; LDB 75 ; CRB 048 l.143 ; MyEdO/game#7021 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { degreDuCiel } from '../../../src/engine/ciel';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
-  siteEnVue, toBrass, withCareer, withSpecies,
+  bourseDeLaCompagnie,
+  brouillonDeLaPartie,
+  carriereSousLEdition,
+  especesOffertes,
+  paquetDuJeu,
+  rencontreAuxDesDuMonde,
+  siteEnVue,
+  toBrass,
+  withCareer,
+  withSpecies,
 } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
@@ -14,7 +23,8 @@ import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe }
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
 import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
-import { activityById, travelActivitySpec } from '../../../src/engine/activities';
+import { activityById } from '../../../src/engine/activities';
+import { travelActivitySpec } from '../../../src/engine/equipageDEtape';
 import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
@@ -242,8 +252,8 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 51));
-const auSite = detenteur(laPremiere(suivreAuSite, 10));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 52));
+const auSite = detenteur(laPremiere(suivreAuSite, 11));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */

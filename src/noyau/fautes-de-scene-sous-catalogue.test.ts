@@ -16,18 +16,22 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { affinerAvecCatalogues, idDe, sousLeCatalogue } from '../data/schemas/grammaire/ref';
+import { idDe } from '../data/schemas/grammaire/ref';
+import { affinerAvecCatalogues } from '../data/schemas/grammaire/raffinement';
+import { sousLeCatalogue } from '../data/schemas/grammaire/lectures-d-ids';
 import { sceneEntitySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { NAVIRE, navire, navireDuLivreDeTest } from './navireDuLivreDeTest.testkit';
-import { ouvrirLEdition, editer } from './edition/session';
+import { ouvrirLEdition } from './edition/session';
+import { editer } from './edition/gestes';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { validateScene } from './validateScene';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CustomStatblock } from '../engine/statblock';
 import { inspecteurDeLaSession } from '../hote/editeur/scene';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PIECE = 'piece-du-livre-de-test';
 const BOULET = 'boulet-du-livre-de-test';

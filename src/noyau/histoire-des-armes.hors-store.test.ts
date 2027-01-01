@@ -14,7 +14,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { etatDeTourNeuf } from './combat/tour';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const JETE = 'groupe-fx', AUTRE = 'autre-groupe-fx';
 const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'particularite', agit: 'fourreau', ...champs });

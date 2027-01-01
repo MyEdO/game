@@ -22,16 +22,18 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { armerLeCarreau, lancerLeCarreau, netDuTest as NET, repondantDuContreSort } from '../../noyau/contre-sort.testkit';
 import { imposerLesD100 } from '../../noyau/battleRng.testkit';
 import { fermetureDuReglage } from '../../noyau/rollFlowSpecs';
-import { PROJECTION_SANS_BORNE, projeter } from '../projection';
+import { PROJECTION_SANS_BORNE } from '../formesDeLaProjection';
+import { projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
 import { zonesDeLEcran } from '../ecran/ensemble';
 import { rendreLaVue } from '../../../hotes/texte/vue';
 import { t } from '../../i18n';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
-import { etatInitialDuJeu, type BattleState, type Jeu } from '../../noyau/etat';
+import { type Jeu } from '../../noyau/etat';
+import { type BattleState } from '../../noyau/etatDeBataille';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -46,6 +48,7 @@ import { lancerLAttaque } from '../../noyau/attaque.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../noyau/incantation.testkit';
 import { incantationEnCours } from '../../noyau/etapeDIncantation';
 import { fixtureText } from '../../i18n/fixtureText';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 

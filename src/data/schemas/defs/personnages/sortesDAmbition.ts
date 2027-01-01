@@ -10,7 +10,7 @@ import { document } from '../../grammaire/document';
 import { ambitionDUnCoeurSchema, refuserLesAmbitionsFautives, type SorteLue } from '../../grammaire/ambition';
 import { exempleDAmbitionSchema } from '../../grammaire/campagne';
 import { listeCle } from '../../grammaire/collection-cle';
-import { affinerAvecCatalogues } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { coeurSchema, enumNomme } from '../../grammaire/valeurs/enums';
 
 export const file = 'sortesDAmbition.json';

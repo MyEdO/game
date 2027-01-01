@@ -1,3 +1,4 @@
+import { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
@@ -17,12 +18,10 @@ import {
   rationsDuSac,
   rationsDeLaCale,
   isStarving,
-  hungerCharPenalties,
   rationCount,
   dailyWaterUpkeep,
   isThirsty,
   isDeprived,
-  thirstCharPenalties,
   feedFromMeal,
   lotPerime,
   joursALaTable,
@@ -43,15 +42,17 @@ import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isRation } from './items/inventaire';
 import { lotsDeCale } from './caleDeTest.testkit';
-import { effectiveChar } from './characteristics';
+import { effectiveChar, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { needsRecoveryRoll, nuitDuDormeur } from './rest';
-import { stacks, poserLEtat } from './conditions';
+import { stacks } from './pionsDEtat';
+import { poserLEtat } from './poseDesEtats';
 import { deSelonLaPlage } from './dice.testkit';
 import { nomDe } from './nom';
 import { MINUTES_PER_DAY } from './clock';
 import { fabriqueLocale } from './fabriqueDId';
+import { poserLInventaire } from './items/pose';
 
 const RATION = 'ration';
 const SOUPE = 'ration-soupe-chou-fermente' as Id<'trapping'>;
@@ -275,7 +276,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.340)', () 
     jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue);
     expect(effectiveChar(c, 'force', catalogue)).toBe(20);
     const neuve = ration('r9');
-    c.items!.push(neuve);
+    poserLInventaire(c, [...c.items!, neuve]);
     const r = jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(r.ate).toBe(true);
     expect(faitsDe([...r.vivres, ...r.log])).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
@@ -344,7 +345,7 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
   it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, un repas en fait sortir', () => {
     const c = hero({ rations: 0, endurance: 30 });
     const jours = Array.from({ length: 4 }, () => privations(jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue).log));
-    c.items!.push(ration('r9'));
+    poserLInventaire(c, [...c.items!, ration('r9')]);
     const repas = privations(jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue).log);
     expect([...jours, repas]).toEqual([
       [], [faitDePrivation(c, 'faim', { valeur: 1 })], [], [faitDePrivation(c, 'faim', { valeur: 1, aggrave: true })], [faitDePrivation(c, 'faim', { valeur: -1 })],
@@ -370,7 +371,7 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 
   it('la Faim baisse le maximum : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
     const c = hero({ endurance: 30 });
-    c.wounds = { ...c.wounds, current: 2 };
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     const { log } = testDePrivation(c, 'faim', false, fixed(95));
     expect(c.wounds).toMatchObject({ current: 0 });
     expect(faitsDe(log)).toEqual([
@@ -391,7 +392,7 @@ describe('Faim & repos (LDB 18 l.336) : pas de récupération naturelle sans pro
   const dormir = (rations: number, hunger?: Combatant['hunger']) => {
     const c = hero({ rations });
     Object.assign(c, hunger && { hunger });
-    c.wounds.current = 5;
+    poserLesBlessures(c, { ...c.wounds, current: 5 });
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     const tests: string[] = [];
     const log = nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }, catalogue);
@@ -533,7 +534,7 @@ describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 12 l.1
     expect(opSansObjet(c, EN_CAS, ctx)).toEqual({ op: 'nourrir', cause: 'enCasDeSuite' });
     const parLaRation = structuredClone(c);
     expect(manger(c, REPAS)).toEqual([entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))]);
-    parLaRation.items = [ration('r')];
+    poserLInventaire(parLaRation, [ration('r')]);
     for (const h of [c, parLaRation]) {
       jour(h);
       expect(h.hunger).toBeUndefined();
@@ -606,7 +607,7 @@ describe('régime de bord — écrit en mangeant (MDG 75 l.29-31)', () => {
 
   it('une ration ordinaire : un jour de plus sans frais ; une ration de soupe : et un jour de soupe', () => {
     const c = hero({ rations: 1 });
-    c.items = [...c.items!, soupe('s1')];
+    poserLInventaire(c, [...c.items!, soupe('s1')]);
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 1, joursDeSoupe: 0 });
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
@@ -615,7 +616,7 @@ describe('régime de bord — écrit en mangeant (MDG 75 l.29-31)', () => {
 
   it('porter de la soupe sans la manger ne compte pas : seul le vivre mangé fait le jour', () => {
     const c = hero({ rations: 1 });
-    c.items = [...c.items!, soupe('s1')];
+    poserLInventaire(c, [...c.items!, soupe('s1')]);
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(c.items!.map((it) => it.trappingId)).toEqual([SOUPE]);
     expect(c.regimeDeBord!.joursDeSoupe).toBe(0);
@@ -631,7 +632,7 @@ describe('régime de bord — écrit en mangeant (MDG 75 l.29-31)', () => {
 
   it('Brouet (LDB 10 l.137) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
     const c = hero({ rations: 0, brouet: true });
-    c.items = [soupe('s1')];
+    poserLInventaire(c, [soupe('s1')]);
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 2, joursDeSoupe: 2 });

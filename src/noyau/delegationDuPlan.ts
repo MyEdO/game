@@ -6,7 +6,7 @@
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `achatsALEtal`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
 import { objetsACocher } from '../engine/casesDeCarriere';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -32,13 +32,16 @@ import { gabaritDObjet } from '../engine/items/gabarit';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { encombrementPorte } from '../engine/items/charge';
 import { estLeBienDeLHomme, tientSaBourse } from './lieutenants';
+import { jouerPourLIA, runCascadeImmediate } from './piloteDeCascade';
 import { amovibles } from './repartitionDeLaCharge';
 import { refusDuChoixNomme } from './choixDeFenetre';
-import { jouerPourLIA, runCascadeImmediate } from './cascade';
 import { confierLaSuite } from './effets/suites';
-import { dieStep, idDansLaSequence, stepDetail, type JetDeSource } from './rollSeam';
+import { dieStep } from './etapesSansTest';
+import { idDansLaSequence, type JetDeSource } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
-import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
+import { lignesDuLieu, selectionDuLieu } from './merchantFlow';
+import { type LigneDAchat } from './etalDuMarchand';
 import { tenirSiMieux, porterSiPossible } from './affairesDesMorts';
 import { auxEtalsDuLieu, enStock, faireReparer, fermerLEtal, payerALEtal } from './achatsALEtal';
 import { compagnieDeLaPlace, compagnieParId, membreParId, placeDuHeros } from './compagnies';

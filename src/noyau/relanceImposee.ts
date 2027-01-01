@@ -6,7 +6,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { cadenceAuto } from '../engine/cadence';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { lancerDe } from '../engine/dispel';
 import { chanceInterdite } from '../engine/skills';
 import { effetsAgissants } from '../engine/suspension';

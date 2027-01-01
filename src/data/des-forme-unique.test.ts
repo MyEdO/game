@@ -11,11 +11,12 @@
  *
  * La sonde marche la DONNÉE des 2 racines authorées (`src/data`, `src/scenes`), jamais le code.
  */
+import { EXPRESSION_DE_DE } from './schemas/grammaire/valeurs/des.testkit';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { EXPRESSION_DE_DE, diceSpecSchema } from './schemas/grammaire/valeurs/des';
+import { diceSpecSchema } from './schemas/grammaire/valeurs/des';
 import { fragmentBlocsSchema } from './schemas/grammaire/valeurs/source';
 import { fragmentCelluleSchema } from './schemas/grammaire/valeurs/prose';
 

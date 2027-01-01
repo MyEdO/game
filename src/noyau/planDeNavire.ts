@@ -13,8 +13,8 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { Combatant, NavalTraitRef } from '../engine/types';
-import type { DerivationDeTir } from '../engine/combat';
-import type { RaisonDuRefusDePose } from '../engine/journal';
+import type { DerivationDeTir } from '../engine/modeDeCombat';
+import type { RaisonDuRefusDePose } from '../engine/raisonsDuRefus';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -30,7 +30,6 @@ import {
   collapsedTileKey,
   dansLaZoneJouable,
   edgeOf,
-  escaladeDuPas,
   FABRIQUES_DE_CLE_D_ARETE,
   heightAt,
   isWalkable,
@@ -39,6 +38,7 @@ import {
   porteAuteur,
   tileAt,
 } from './monde/scene';
+import { escaladeDuPas } from './monde/escalade';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
 import { targetArc } from './monde/fireArc';
@@ -57,7 +57,7 @@ import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
 import { corpsQuiPorte } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { tireLaCoque } from '../engine/shipCritical';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { tileKey } from './monde/path';
 import { estNavire } from '../engine/coque';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
@@ -500,26 +500,6 @@ export function coquesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProces
 /** L'emprise libre des cases des ponts d'un navire que son modèle rogne (`cases` du manifeste de son élément `vehicule`,
  *  #3767) : par case `x,y,z` de son plan, [x0, y0, x1, y1] en cases du plan, la case (x, y) couvrant [x, x+1] × [y, y+1]. */
 export type EmprisesDesCases = Readonly<Record<string, readonly [number, number, number, number]>>;
-
-/** Où se tient l'occupant d'une case de la scène que le modèle d'un navire rogne : la case, à son étage, et le point de la
- *  scène, en cases continues (la case centrée sur l'entier). */
-export interface StationDeNavire {
-  x: number;
-  y: number;
-  z: number;
-  point: Pt;
-}
-
-/** Les stations des cases des ponts du navire `id` de `scene` que son modèle rogne (`emprises`) : le centre de l'emprise
- *  de chacune, posé avec ses ponts. PUR. */
-export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDesCases, cat: Catalogue = catalogueDuProcessus()): StationDeNavire[] {
-  const { pose, navire } = garanti(naviresPoses(scene, cat).find((n) => n.pose.id === id), id, 'pose de navire');
-  const vers = versLaScene(navire, pose);
-  return Object.entries(emprises).map(([cle, [x0, y0, x1, y1]]) => {
-    const [x, y, z] = cle.split(',').map(Number);
-    return { ...vers(x, y), z: pose.z + z, point: vers((x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2) };
-  });
-}
 
 /** Une pose demandée d'un navire à ponts : la case d'ancrage de son entité et son cap. */
 export interface PoseDemandee {

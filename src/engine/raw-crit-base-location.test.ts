@@ -1,12 +1,14 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { resolveMeleePassive, woundsAtCritLocation, type AttackResult } from './combat';
+import { woundsAtCritLocation } from './combat';
+import { type AttackResult } from './modeDeCombat';
 import { evaluateTest, cibleDuTest } from './tests';
 import { effectiveWeapon } from './weaponDamage';
 import type { Combatant, Weapon } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from './journal.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { resolveMeleePassive } from './attaqueSansOpposition';
 
 /** #80 ; LDB 18 l.53, l.55 ; LDB 62 l.133. */
 const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;

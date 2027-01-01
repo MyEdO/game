@@ -3,7 +3,7 @@
  * (`gestesDeLIA.ts`) et l'achat d'une Action (`depensesDeLIA.ts`).
  */
 import { aiApproachPlan, budgetDeCharge, budgetDeCourse } from './combat/deplacement';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Get } from './flowTypes';
 import { frappeEsperee } from './monde/ai/frappe';
 import type { EnemyAction, EnemyTurnInput } from './monde/ai/contrat';

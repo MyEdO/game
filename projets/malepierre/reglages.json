@@ -1821,7 +1821,7 @@
     },
     {
      "nom": "Attaques contre vous",
-     "valeur": "à tout moment"
+     "valeur": "après la semaine 2"
     },
     {
      "nom": "Chances de l’emporter",
@@ -1833,6 +1833,9 @@
     "effectif": 11
    },
    "tour": {
+    "repit": {
+     "tours": 2
+    },
     "chancesAdverses": "dejaVu"
    }
   },

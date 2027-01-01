@@ -1,7 +1,8 @@
+import { editEntity, propRefPatch } from './sceneEdit/entites';
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isDescriptiveZone, Scene } from './monde/scene';
+import { isDescriptiveZone, Scene } from './monde/scene';
 import { propFootTiles } from './monde/footprint';
 import {
   apparencesCrenelables,
@@ -10,7 +11,6 @@ import {
   hitAt,
   EFFECT_ZONE_SEEDS,
   effectZoneRect,
-  flowEffectCount,
   poigneeDeLaSelection,
   selRect,
   sameSel,
@@ -21,7 +21,6 @@ import {
 import { eraseAt, moveSel, resizeSel, deleteSel, placeEntity } from './sceneEdit/selection';
 import { pasteEntity } from './sceneEdit/copies';
 import { addMember, addEnemyMember, removeMember } from './sceneEdit/rencontres';
-import { changePropRef } from './sceneEdit/entites';
 import { paintTiles, fillTerrainRect, addLayer, removeLayer } from './sceneEdit/terrain';
 import { paintHeight, patchWall } from './sceneEdit/murs';
 import { placeEntry, renameEntry, addTrigger } from './sceneEdit/entrees';
@@ -33,7 +32,6 @@ import { type Pt } from './sceneEdit/toitures';
 import { TOUS_CALQUES } from './sceneEdit.testkit';
 import { validateScene } from './validateScene';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { sceneZoneTiles } from './monde/zones';
 import { nomDEntite } from './monde/sceneNpc';
@@ -44,6 +42,7 @@ import {
   decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, TABLE_DU_BANC, terrainDeTest,
 } from './monde/sceneCatalogue.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const [personnage] = LIVRE_DU_PERSONNAGE['creatures.json'];
 const [apparenceDuPersonnage] = LIVRE_DU_PERSONNAGE['planDeBestiaire.json'];
@@ -773,38 +772,6 @@ describe('paintEffectZone — pinceau d\'emprise de zone', () => {
   });
 });
 
-describe('flowEffectCount — l’atelier annonce les effets de TOUTE profondeur', () => {
-  const journal = (desc: string): Effect => ({ type: 'journal', desc });
-
-  it('compte les effets de premier niveau', () => {
-    expect(flowEffectCount({ kind: 'sequence', etapes: [{ kind: 'effet', effet: journal('a') }, { kind: 'effet', effet: journal('b') }] })).toBe(2);
-  });
-
-  it('compte l’effet niché sous un « si » — les deux branches', () => {
-    const flow: Flow = {
-      kind: 'si',
-      condition: { kind: 'flag', expr: 'porte_ouverte' },
-      alors: { kind: 'effet', effet: journal('entrée') },
-      sinon: { kind: 'effet', effet: journal('refoulé') },
-    };
-    expect(flowEffectCount(flow)).toBe(2);
-  });
-
-  it('compte les effets des branches d’un « test » (réussite ET échec)', () => {
-    const flow: Flow = {
-      kind: 'test',
-      test: { skill: { id: 'escalade' } },
-      reussite: { kind: 'effet', effet: journal('gravi') },
-      echec: { kind: 'sequence', etapes: [{ kind: 'effet', effet: journal('chute') }, { kind: 'effet', effet: journal('bruit') }] },
-    };
-    expect(flowEffectCount(flow)).toBe(3);
-  });
-
-  it('un Flow VIDE annonce zéro', () => {
-    expect(flowEffectCount(EMPTY_FLOW)).toBe(0);
-  });
-});
-
 /**
  * ASSISE AUTHORÉE — un geste d'éditeur qui invalide une place la RETIRE dans la MÊME mutation. Rien
  * n'est laissé à une renormalisation au prochain chargement : la scène rendue par le geste est déjà
@@ -823,7 +790,7 @@ describe('éditeur — les places assises suivent le geste, atomiquement', () =>
   }
 
   it('changer la ref ou supprimer le prop élague dans la même mutation', () => {
-    expect(changePropRef(attablee(), 'table-1', 'tonneau', CAT).seatAssignments).toEqual({});
+    expect(editEntity(attablee(), 'table-1', propRefPatch('tonneau', attablee().entities.find((e) => e.id === 'table-1')!, CAT), CAT).seatAssignments).toEqual({});
     expect(deleteSel(attablee(), { type: 'entity', id: 'table-1' }, CAT).seatAssignments).toEqual({});
   });
 

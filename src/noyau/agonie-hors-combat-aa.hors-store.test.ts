@@ -1,7 +1,7 @@
 /** La perte de sang d'Aux Armes hors combat. AA 42 l.5, l.7 ; MyEdO/game#2917 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition} from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
@@ -10,6 +10,9 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { poser } from './combatDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -20,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: pose(true), cadence: 'manuel
 /** Un héros à 0 Blessure qui saigne de `pions` pions ; `camarade` le suit. */
 function saigne(pions = 1): Combatant {
   const c = combattantDeTest({ id: 'h', camp: 'groupe', fate: 0, characteristics: { endurance: 30 } });
-  c.wounds.current = 0;
+  poserLesBlessures(c, { ...c.wounds, current: 0 });
   poserLEtat(c, COND.hemorragique, pions, g().catalogue, { auteur: null });
   return c;
 }

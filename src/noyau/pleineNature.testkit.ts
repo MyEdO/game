@@ -2,12 +2,13 @@
  * Banc du GROUPE en marche hors des routes, sous la règle `voyage-en-pleine-nature` : le départ de Hilda et de Karl, et le jour qu'ils
  * jouent, dés posés, jusqu'au camp du soir. DSLF 108 l.5 ; DSLF 116 l.5-13
  */
+import { emptyScene } from './monde/sceneNeuve';
+import { stacks } from '../engine/pionsDEtat';
 import { expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { livreDeLaBete } from './betesDeFixture.testkit';
 import { avanceEtapeCascade, poseSansEffet, type PoseDe } from './cascade.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { stacks } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { campaignStart } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -16,7 +17,6 @@ import type { StagePosting } from '../engine/postesDEtape';
 import type { Combatant, QualityInstance, SkillInstance } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { emptyScene } from './monde/scene';
 import { carteEcrite, type MapRoute } from './worldMap';
 
 export let banc: Banc;

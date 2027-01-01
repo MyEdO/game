@@ -5,7 +5,7 @@ import { opsRetenues } from '../../../src/engine/flowCore';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 import { opsAuxFaces } from '../../../src/engine/opsAuxDes.testkit';
-import { avecSequelles, traumaAvecConvalescence } from '../../../src/engine/trauma';
+import { avecSequelles } from '../../../src/engine/trauma';
 import type { Combatant } from '../../../src/engine/types';
 import { garanti } from '../../../src/lib/garanti';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -20,6 +20,7 @@ import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { partie } from '../partie';
 import { fonder, ouvrirLaCampagne, quitterLeLieu } from './bandes.testkit';
+import { traumaAvecConvalescence } from '../../../src/engine/evolutionDesTraumas';
 
 const SOIGNEURS: Record<Bande, string> = {
   'bande-de-mordheim': 'soins-de-walburga', 'mercenaires-de-marienburg': 'soins-de-cornelis', repurgateurs: 'soins-de-volkmar', 'clan-eshin': 'soins-de-snikt',
@@ -32,7 +33,7 @@ const PLAIES = [
   { label: 'Déchirure majeure', traumaId: 'dechirure-bras-majeure', location: 'brasD', kind: 'dechirure', severity: 'majeur' },
 ] as const;
 const blesse = (over: Partial<Combatant> = {}): Combatant => ({ ...combattantDeTest(), criticalWounds: PLAIES.length, traumas: avecSequelles([], PLAIES.map((p) => ({ ...p }))), ...over });
-const CTX = { idNeuf: idsDeTest, auteurId: null, catalogue };
+const CTX = { idNeuf: idsDeTest, auteurId: null, catalogue, onCorruptionExposure: () => {} };
 /** Un borgne, son œil perdu par le critique `crit-1`. */
 function borgne(): Combatant {
   const c = blesse({ criticalWounds: 0, traumas: [], corruption: 3 });

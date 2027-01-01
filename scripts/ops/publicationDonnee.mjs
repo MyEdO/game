@@ -5,7 +5,7 @@ import { estObjet } from '../../src/lib/objet.mjs'
 import { DELAI_DE_REPONSE_MINUTES } from './ruleset-main.mjs'
 import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import { NAISSANCE_ABSENTE, estPidVivantDepuis } from '../guards/lib/pid.mjs'
-import { GitIndisponible, refusDeGit } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, refusDeGit } from '../guards/lib/git/verdict.mjs'
 
 export const FILE_TIMEOUT_MIN = 2 * DELAI_DE_REPONSE_MINUTES
 

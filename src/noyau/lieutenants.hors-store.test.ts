@@ -12,8 +12,9 @@ import { chefDeBande, lieutenantsDe, rangerLesBandes, rangsDeLaBande } from './l
 import { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 import { interludeCatalog } from './interlude/catalogue';
 import { ecrireActeur } from './monde/combatants';
-import { crediterLesPx } from './partyFlow';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { crediterLesPx } from './progressionDuHeros';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { REGLAGE } from './tourDeCampagne.testkit';
 
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];

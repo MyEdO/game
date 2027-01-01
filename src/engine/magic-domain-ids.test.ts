@@ -12,7 +12,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { canauxDuSort, focusSkillFor } from './magic';
+import { canauxDuSort } from './canauxDeMagie';
+import { focusSkillFor } from './magic';
 import { eligibleTalent } from './grimoire';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 

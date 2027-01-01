@@ -11,7 +11,8 @@ import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUni
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES } from '../../src/data/schemas/grammaire/mecanique/declarationsRecursives.ts'
+import { OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
 import { CONDITIONS_RESERVEES, REGIMES_DU_MONDE } from '../../src/data/schemas/grammaire/mecanique/regimes.ts'
 import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/conditions.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
@@ -395,7 +396,7 @@ function rendu() {
   out += sectionDeSchema(
     'EffectTrigger — les déclencheurs d\'effet',
     'effectTriggerSchema', 'Déclencheur',
-    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/triggeredEffects.ts`).',
+    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/declenchement.ts`).',
   )
   out += sectionDeSchema(
     'EffectTargeting — la ou les cibles d\'un effet déclenché',

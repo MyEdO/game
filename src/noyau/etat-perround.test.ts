@@ -1,40 +1,48 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { fireConditionEffects } from './triggeredEffects';
-import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { fireConditionEffects } from './declenchement';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { slugId } from '../data/schemas/slug';
 import type { Characteristics, Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { emptyArmour } from '../engine/items/charge';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combattantDeTest({
   id: 'x', label: 'X', camp: 'ennemis', characteristics: { endurance: 40, ...characteristics }, armour: { corps: 5 } as Combatant['armour'],
   wounds: blessuresDeBase(10),
 });
 
-describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd → wounds {stacks:self})', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] }, net: {} })) as never;
+/** L'état d'une bataille que `c` est seul à livrer. */
+const get = (c: Combatant) => {
+  const banc = ouvrirLeBanc();
+  banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
+  return banc.getState;
+};
 
+describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd → wounds {stacks:self})', () => {
   it('1 pion → 1 PB perdu, en IGNORANT BE+PA (le défaut de wounds)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+    fireConditionEffects(get(c), c, 'onRoundEnd', {});
     expect(before - c.wounds.current).toBe(1); // BE=4 et PA=5 IGNORÉS (sinon 0)
   });
 
   it('3 pions → 3 PB perdus ({stacks:self} = nombre de pions)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+    fireConditionEffects(get(c), c, 'onRoundEnd', {});
     expect(before - c.wounds.current).toBe(3);
   });
 
   it('aucun Empoisonné → aucun dégât (inerte)', () => {
     const c = mk();
     const before = c.wounds.current;
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+    fireConditionEffects(get(c), c, 'onRoundEnd', {});
     expect(c.wounds.current).toBe(before);
   });
 });
@@ -71,8 +79,7 @@ describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → 
 });
 
 describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd → wounds {stacks:self}, réduit par Endurci)', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-  const fire = (c: Combatant) => fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+  const fire = (c: Combatant) => fireConditionEffects(get(c), c, 'onRoundEnd', {});
 
   it('2 pions, sans Endurci → 2 PB perdus, en IGNORANT BE+PA', () => {
     const c = mk(); poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
@@ -99,9 +106,8 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
 });
 
 describe('Auto-dissipation en fin de Round en DONNÉES (effects: onRoundEnd → removeCondition)', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
   const fire = (c: Combatant) =>
-    fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
+    fireConditionEffects(get(c), c, 'onRoundEnd', {});
 
   // LDB 16 : Aveuglé (l.47) / Assourdi (l.33) / Surpris (l.135) sont retirés à la fin du Round.
   for (const name of [COND.aveugle, COND.assourdi, COND.surpris] as const) {

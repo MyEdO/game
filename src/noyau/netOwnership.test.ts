@@ -17,13 +17,14 @@ import {
 import { modalOwnerOf } from './modalArbiter';
 import { fermerLeSiege, seatOwns } from './sieges';
 import { setCadence, resetCadence } from '../engine/cadence';
-import { etatInitialDuJeu, initialNet, type Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { etapeDIncantation } from './incantation.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 

@@ -10,6 +10,8 @@
  * Le garde statique `roll-modal-invariant` exempte en bloc `combat/` et `combatManeuvers` (scan incapable de
  * distinguer défenseur héros vs IA) — d'où ce garde COMPORTEMENTAL complémentaire.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -20,13 +22,14 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveManeuver } from './combatManeuvers';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { creatureAttacks } from '../engine/creatureAttacks';
-import { findConditionById, resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -54,7 +57,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     for (const h of [h1, h2]) {
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
       h.characteristics.agilite = 1; h.characteristics.force = 30; // BF 3 → blast 2 cases ; Ag 1 → Esquive quasi nulle → l'attaquant l'emporte
-      h.wounds = blessuresDeBase(40, 40, h);
+      poserLesBlessures(h, blessuresDeBase(40, 40, h));
       h.skills = h.skills.filter((s) => s.id !== 'esquive');
       projeterLesEtats(h, []); // PAS Surpris → PEUT se défendre → étape de cascade influençable
     }
@@ -84,9 +87,9 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       expect(step.meta?.opposed?.aT).toBeTruthy(); // jet d'attaquant CT FIGÉ (opposition RAW)
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');
       // LDB 85 l.324 : le défenseur lit la règle du Type dans l'enjeu.
-      const enjeu = resolveStake(step.stake!).text;
+      const enjeu = resolveStake(step.stake!, catalogueDuProcessus()).text;
       expect(enjeu).toContain('ignorant les PA');
-      expect(enjeu).toContain(findConditionById('en-flammes')!.label);
+      expect(enjeu).toContain(entreeDe('etats', 'en-flammes', catalogueDuProcessus())!.label);
       expect(['groupe']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.camp);
     }
     // Les effets restent différés à la validation de chaque étape (non appliqués à ce stade).
@@ -156,7 +159,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);
     E.characteristics.endurance = 99; projeterLesEtats(E, [{ id: 'surpris', value: 1 }]); // sans défense : Indice 1 + DR 1 < BE 9
     if (forme) E.bodyShape = forme;
-    E.wounds = blessuresDeBase(50, 50, E);
+    poserLesBlessures(E, blessuresDeBase(50, 50, E));
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = E.wounds.current;
     resolveManeuver(banc.getState, banc.setState, PASSE, h1, a.def, a.indice, { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, a.avantage);

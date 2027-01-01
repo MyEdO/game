@@ -6,10 +6,11 @@
  * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 57 l.36, MyEdO/game#6083).
  */
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
-import type { Compagnie, Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
-import type { PendingRest, RestFood, RestLodging } from './restFlow';
+import type { Compagnie, Jeu } from './etat';
+import type { Logement, MembreDeLaReserve, SejourDeLaReserve } from './etatDesCompagnies';
+import type { PendingRest, RestFood, RestLodging } from './chambresDuRepos';
 import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import { betesALEntretien, betesEntretenues, type BeteEntretenue } from './monde/combatants';
@@ -26,7 +27,8 @@ import {
 } from './worldMap';
 import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
-import { couchageDuRepos, couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
+import { couchageDuRepos, partsDuRepos } from './chambresDuRepos';
+import { couchagesDeLaNuit, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import {
   compagnieDeLaPlace,
   compagnieParId,

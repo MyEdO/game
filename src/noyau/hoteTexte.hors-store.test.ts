@@ -4,11 +4,22 @@
  * lit sa vue par les lecteurs de la surface. Le scénario est `pastilles-entite` (combat direct, monture, pièce et
  * tas au sol).
  */
+import { offresParPorteur } from './verbesDeLaBarre.testkit';
+import { type ActionCtx } from './gestesOfferts';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  creerPartie, etatInitialDuJeu, activeCombatant, actionGate, endTurnArmed, offresDeLActif, offresParPorteur,
-  type ActionCtx, type EntreesDeLaPartie, type Jeton, type LancementDeScenario, type Partie, type ResultatDeLAppel,
+  creerPartie,
+  etatInitialDuJeu,
+  activeCombatant,
+  actionGate,
+  endTurnArmed,
+  offresDeLActif,
+  type EntreesDeLaPartie,
+  type Jeton,
+  type LancementDeScenario,
+  type Partie,
+  type ResultatDeLAppel,
 } from './index';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';

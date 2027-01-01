@@ -1,9 +1,11 @@
+import { HORS_GRILLE } from './translationDeLaScene.testkit';
 import { describe, expect, it } from 'vitest';
 import { coDescendre, defDe, descendre, enfantsDe, ouverts } from '../data/schemas/grammaire/descente';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
-import { emptyScene, tileAt, type Scene } from './monde/scene';
+import { tileAt, type Scene } from './monde/scene';
 import { resizeGrid } from './sceneEdit/terrain';
-import { HORS_GRILLE, POSITIONS_DE_CASE, translaterLaScene } from './translationDeLaScene';
+import { POSITIONS_DE_CASE, translaterLaScene } from './translationDeLaScene';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le nœud porte-t-il un nombre, sous ses enveloppes transparentes ? */
 const estNombre = (n: unknown): boolean => ouverts([n]).some((o) => defDe(o)?.type === 'number');

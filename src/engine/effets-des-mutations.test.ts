@@ -2,10 +2,13 @@
  * Ce que porte une mutation, lu par les coutures génériques : Localisations tirées, armure et Allonge, Mouvement, Exposition,
  * cicatrices, coups détournés, Tests. LDB 19 l.122-163 ; EDOC 084 l.15-187. #8033
  */
+import { traumaById } from './evolutionDesTraumas';
+import { testDuLancement } from './canauxDeMagie';
+import { stacks } from './pionsDEtat';
+import { combatTestPenaltyParts, drPassifs } from './porteeDUnTest';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { combatTestPenaltyParts, drPassifs, stacks } from './conditions';
 import { charModLines } from './characteristics';
 import { attachMutation, localisationsDeLaMutation, tablesDeCiblesDe, type Mutation } from './corruption';
 import { effectiveMovement } from './encumbrance';
@@ -18,10 +21,9 @@ import { itemFromTrappingById } from './items/gabarit';
 import { fixeeALaMain } from './items/naissance';
 import { attacherLaMutation } from './items/usure';
 import { localisationTouchee } from './localisationDuCoup';
-import { testDuLancement } from './magic';
 import { incomingTestLines } from './ops/passifs';
 import { testValue } from './skills';
-import { echelleDeMouvement, poserLesSequelles, traumaById } from './trauma';
+import { echelleDeMouvement, poserLesSequelles } from './trauma';
 import type { Combatant, HitLocation } from './types';
 
 const cat = catalogueDuProcessus();

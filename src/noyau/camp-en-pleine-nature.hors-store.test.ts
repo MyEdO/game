@@ -2,9 +2,10 @@
  * CE QUE LE CAMP LAISSE, HORS DES ROUTES (MyEdO/game#8014), joué par le groupe : la cuisine et sa table, le cru qui rend malade, les
  * pièges du matin, le journal du trajet, la nuit d'un camp joué et celle du jour de repos. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-55
  */
+import { finishCombatEnd } from './combat/victoire';
+import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setCadence } from '../engine/cadence';
-import { stacks } from '../engine/conditions';
 import { dayIndex } from '../engine/clock';
 import { prixListeDeLObjet, unitesDeLObjet } from '../engine/items/inventaire';
 import { estRationCrue } from '../engine/provisions';
@@ -14,7 +15,6 @@ import { garanti } from '../lib/garanti';
 import { A_L_EAU, CAMPER, CARTO, RECUPERER, RIEN, banc, extenues, get, hanter, jouerLeJour, partir, plan, resultat, type Jouee } from './pleineNature.testkit';
 import { aCampeParActivite } from './campDuTrajet';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
-import { finishCombatEnd } from './combat/finDeCombat';
 import { avecLaReserve } from './compagnies';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';

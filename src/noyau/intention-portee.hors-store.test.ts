@@ -28,9 +28,9 @@ import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { chargeReach } from '../engine/movement';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Combat témoin : un héros au tour ENTIER, les ennemis au-delà de sa Marche, à portée de sa charge (grille libre autour de lui). */

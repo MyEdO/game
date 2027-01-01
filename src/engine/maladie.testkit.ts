@@ -6,10 +6,8 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { rollDice, type RNG } from './dice';
 import { MINUTES_PER_DAY, dayIndex } from './clock';
-import {
-  avancerLesMaladies, contractDisease, differerLeTestDeFinTire, poserLeTemps, suivieJusqua,
-  type CycleDeFiche, type Disease, type OuvreurDeTemps, type PorteurDeMaladies,
-} from './disease';
+import { avancerLesMaladies, differerLeTestDeFinTire, poserLeTemps, type CycleDeFiche } from './cycleDesMaladies';
+import { contractDisease, suivieJusqua, type Disease, type OuvreurDeTemps, type PorteurDeMaladies } from './disease';
 import { perteSansCritique } from './conditions';
 import { dailyDiseaseUpkeep, vivreLesMaladiesDeLaFiche } from './rest';
 import type { Applique } from './faits';

@@ -13,7 +13,7 @@ import {
   rayonEnCases,
   type LightField,
 } from './vision';
-import { Scene, WallSeg, emptyScene, wallBetween } from './scene';
+import { Scene, WallSeg, wallBetween } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { couvertDArete, losClear } from './lineOfSight';
 import { pathTo } from './path';
@@ -25,6 +25,7 @@ import { computeStateVisible, sceneLightSources } from '../visionState';
 import { parseWalledAscii } from './asciiMap';
 import { sceneMer } from '../../scenes/fixtures/volumes.testkit';
 import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const structures = collectionDuCatalogue('structures', CAT);
@@ -487,7 +488,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
       .toEqual(POSTES.map(([x, y, z, attendue]) => `${x},${y},${z} → ${attendue}`));
   });
 
-  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/scene.ts`). */
+  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/vueDesAretes.ts`). */
   it('la refend pleine coupe ; la porte, la croisée et le clayonnage laissent voir', () => {
     const carte = carteTemoin();
     expect(vueAu(carte, 4, 1, 0).has('5,1,0'), 'à travers la refend PLEINE').toBe(false);

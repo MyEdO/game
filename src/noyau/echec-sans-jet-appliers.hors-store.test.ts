@@ -3,6 +3,7 @@
  * sans jet : il lit l'issue (`success`, `sl`), jamais le dé (LDB 09 l.30 ; #2588 Q1). Les étapes naissent
  * des monteurs de production (`rollStep`, `monoStep`, `bandStep`) ou de leur producteur réel.
  */
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -11,10 +12,11 @@ import { seaActivityRefus } from './seaActivities';
 import { applierDe, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { ECHEC_SANS_JET } from '../engine/tests';
-import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
+import { activityById, applyTravelActivityResult } from '../engine/activities';
+import { travelActivitySpec } from '../engine/equipageDEtape';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
-import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import { entreeDeRefus } from '../engine/journal';
@@ -22,7 +24,9 @@ import { hasCondition } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { type CombatStakeId, combatStakeRef, symptoms } from '../data';
 import { t } from '../i18n';
-import { bandStep, monoStep, rollStep } from './rollSeam';
+import { bandStep } from './bandes';
+import { monoStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import type { PortProfile } from '../engine/seaVoyage';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
@@ -136,7 +140,7 @@ describe('Activités en mer non tentables', () => {
   });
 
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.
-  const enregistrement = () => validateDataset(datasetFile('activities'), datasetSerializeRoot('activities'), catalogueDuProcessus());
+  const enregistrement = () => validateDataset('activities.json', versDisque(datasetArray('activities')), catalogueDuProcessus());
 
   it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 80 l.3-37)', () => {
     const { test: _test, difficulty: _difficulty, ...sansCompetence } = activiteMer();

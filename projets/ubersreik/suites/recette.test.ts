@@ -124,21 +124,35 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     } } }))];
     const save = lireSave(JSON.stringify(lue), null);
     if (typeof save === 'string') throw new Error(`sauvegarde refusée : ${save}`);
-    const j = recharger(save);
+    const jeux = [recharger(save)];
     try {
+      const [j] = jeux;
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
       // La place de chacun au jour de sa sortie, à la fin sinon : un rendu vit ensuite sa vie, et peut y mourir.
       const aLaSortie = new Map<string, NonNullable<ReturnType<typeof placeDuHeros>>>();
-      const tousAuCachot = () => [...aLaSortie.values()].every((place) => place.ou === 'geole');
-      // Le jour des premiers jugés suffit : les autres attendent leur terme.
-      for (let jour = 1; jour <= 13 && tousAuCachot(); jour++) {
-        jouerLeTour(j);
-        for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+      const releverLesPlaces = ({ partie }: typeof j) => {
         for (const { heros } of pris) {
-          const place = placeDuHeros(j.partie.etat(), heros.id);
+          const place = placeDuHeros(partie.etat(), heros.id);
           if (place && (aLaSortie.get(heros.id)?.ou ?? 'geole') === 'geole') aLaSortie.set(heros.id, place);
         }
+      };
+      const tousJuges = () => aLaSortie.size > 0 && [...aLaSortie.values()].every((place) => place.heros.casier?.gravite === undefined);
+      for (let jour = 1; jour <= 13 && !tousJuges(); jour++) {
+        jouerLeTour(j);
+        for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+        releverLesPlaces(j);
       }
+      // Les peines qui restent, au terme du lendemain : ce que le verdict tire ne décide pas de ce que la fin d'une peine rend.
+      const jugee = JSON.parse(exporterLaSauvegarde(sauver(j, DATE))) as SaveGame;
+      const demain = jugee.data.gameTime + 1;
+      const auxFers = new Set<string>(pris.map(({ heros }) => heros.id));
+      jugee.data.detenus = jugee.data.detenus!.map((d) => (auxFers.has(d.heros.id) && estDetention(d) && d.terme !== undefined ? { ...d, terme: demain } : d));
+      jugee.data.scheduledEffects = jugee.data.scheduledEffects!.map((e) => (e.detenu !== undefined && auxFers.has(e.detenu) ? { ...e, executeAt: demain } : e));
+      const purgee = lireSave(JSON.stringify(jugee), null);
+      if (typeof purgee === 'string') throw new Error(`sauvegarde refusée : ${purgee}`);
+      jeux.push(recharger(purgee));
+      jouerLeTour(jeux[1]);
+      releverLesPlaces(jeux[1]);
       expect([...sejours.values()].map((e) => [...e]), 'le poste, puis les cellules').toEqual(pris.map(() => ['caserne-du-guet', 'cellules-du-guet']));
       const places = pris.map(({ heros }) => aLaSortie.get(heros.id)!);
       expect(places.map((p) => p.heros.casier?.condamnations ?? 0).reduce((a, b) => a + b), 'des condamnés').toBeGreaterThan(0);
@@ -146,7 +160,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       expect(rendus.length, 'des rendus à leur bande').toBeGreaterThan(0);
       expect(rendus.map(([ici]) => ici)).toEqual(rendus.map(([, origine]) => origine));
     } finally {
-      j.partie.fermer();
+      for (const { partie } of jeux) partie.fermer();
     }
   }, 360_000);
 });

@@ -1,4 +1,5 @@
 /** Les gestes qui dépensent sur un slot de jet, chacun sous sa fenêtre, et les relances jouées sans fenêtre. */
+import { issuesDuTest } from '../../engine/porteeDUnTest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, LigneDeSource } from '../../engine/types';
 import { RULE_REF } from '../../engine/ruleRefs';
@@ -20,8 +21,8 @@ import { chanceDisponible } from '../reserveCommune';
 import { acteursEnJeu, porteurParId } from '../monde/combatants';
 import { consommerLaRelance, relanceVautApres } from '../../engine/activeFlags';
 import { journaliser } from '../combatLog';
-import { finDEffet, issuesDuTest } from '../../engine/conditions';
-import { payerLaRelance } from '../combat/triggeredTest';
+import { finDEffet } from '../../engine/conditions';
+import { payerLaRelance } from '../combat/testsSubis';
 import { corrompreParLaChance, depenserLaChance, payerLePacte } from '../corruptionFlow';
 import { payeurDeLaRelance, relanceDOffice } from '../relanceImposee';
 import { effectivelyHostile } from '../../engine/relations';

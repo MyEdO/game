@@ -6,7 +6,7 @@ import { chancesDeReperage, findSeaHazard } from '../../engine/seaPerils';
 import { evitementDuPeril } from '../../engine/seaVoyage';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { accueilDuMonde, pushStep } from '../cascade';
+import { pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -16,6 +16,7 @@ import { etapesDOrientation } from './orientation';
 import { heurterLePeril } from './perils';
 import { issueDeCrise, rompreEnMer } from './poursuite';
 import { EVITEMENT_DU_PERIL, REPERAGE_DU_PERIL } from './tirages';
+import { accueilDuMonde } from '../sequenceOuverte';
 
 type Croisement = { applique: EntreeDuJournal[]; insert?: BuiltCascadeStep[] };
 

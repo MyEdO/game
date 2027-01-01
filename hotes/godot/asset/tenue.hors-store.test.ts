@@ -1,10 +1,11 @@
 // La tenue d'une portée et ses GLB locaux (#4338), sur les modèles commités et une composition de fixture, et les règles
 // du montage sur une base de test.
+import { lireComposition } from '../../../src/noyau/apparence/composition';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { cataloguesDeComposition, emplacementsDeRangement, findTeinteById, lireComposition, porteeDeComposition } from '../../../src/noyau/index';
+import { afterAll, describe, expect, it, beforeAll } from 'vitest';
+import { cataloguesDeComposition, emplacementsDeRangement, findTeinteById, porteeDeComposition } from '../../../src/noyau/index';
 import { listage } from '../listage.mjs';
 import { empreinte } from './empreinte.ts';
 import { baseDeTest, elementSchema3, glbDElement } from './modeles.testkit.ts';

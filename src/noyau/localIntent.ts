@@ -14,7 +14,7 @@
  * Chaque action du registre qui arme une intention déclare, en donnée (`intent` de `actions.json`),
  * l'id de la PORTÉE que le champ doit peindre ; le code de cette portée vit ici, jamais en JSON.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get } from './flowTypes';
 import { computeChargeReach, computeLeapReach, computeRunReach, displayedReach } from './combat/deplacement';
 import { ACTIONS, findActionById } from '../data/index';
@@ -22,7 +22,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { unSiegeAgit } from './netOwnership';
 import type { Jeu } from './etat';
 import type { ActionDeClasse } from './classesDesActions';
-import { armerLOffre, refusDuGeste } from './actionRegistry';
+import { armerLOffre, refusDuGeste } from './verbesDeLaBarre';
 import type { VerbesDeLaBarre } from './actionsDuNoyau';
 import type { IdDIntention } from './designations';
 import type { OptionsDuClic } from './targetingModes';

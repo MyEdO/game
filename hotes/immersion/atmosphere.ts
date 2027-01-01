@@ -6,6 +6,7 @@
 
 import { Matrix4, type DataTexture, type DepthTexture, Vector3, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
+import { PORTEE_M, USURE } from './champDuSol';
 
 /** Le facteur qui porte une énergie du noyau à une intensité three. */
 export const ENERGIE_EN_THREE = Math.PI;
@@ -62,7 +63,9 @@ export const FORME_DE_LA_RUE = `
  uniform highp sampler2D champDuSol;
  uniform vec3 cadreDuChamp;
  vec2 murEtUsure(vec2 p) {
-   return cadreDuChamp.z > 0. ? texture2D(champDuSol, (p - cadreDuChamp.xy) / cadreDuChamp.z).rg : vec2(9., 0.);
+   if (cadreDuChamp.z <= 0.) return vec2(9., 0.);
+   vec2 q = (p - cadreDuChamp.xy) / cadreDuChamp.z;
+   return any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.))) ? vec2(${PORTEE_M.toFixed(1)}, ${USURE}) : texture2D(champDuSol, q).rg;
  }
  float flaque(vec2 p) {
    float relief = grain(p * .63) * .62 + grain(p * 2.7) * .30 + grain(p * 14.) * .08;

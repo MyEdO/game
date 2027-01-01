@@ -1,25 +1,26 @@
 /** Une campagne livrée : un paquet commité (`{<identité>, scenes, worldMap, narratif}`, `src/data/schemas/defs-scenes/projet.ts`)
  *  qu'un projet remet. À l'import, son IDENTITÉ est validée à la racine du paquet selon le schéma de projet
  *  (`campagneDuPaquet`) ; la jouer ou l'ouvrir dans l'éditeur fait passer le paquet entier par `parseProject` AU GESTE
- *  (#1692), comme une entrée de bibliothèque (`campagneDUneEntree`). */
+ *  (#1692), jamais avant. */
 import { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
-import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './worldMap';
-import { campagneDuDocument, type CampagneLancee } from './persistance/bibliotheque';
+import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './documentDeProjet';
+import type { Scene } from './monde/scene';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
 import { refuserSansProvenance } from '../data/schemas/grammaire/document';
 import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
-import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps, parId } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { retenirLaFormeProuvee } from './validateScene/schema';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le paquet d'une campagne livrée tel que commité, NON PARSÉ : seul le compte de ses scènes se lit
- *  sans la porte (liste de la bibliothèque, comme `SavedProject.project.scenes`). */
+ *  sans la porte (liste des campagnes). */
 interface PaquetDuJeu {
   readonly scenes: readonly unknown[];
 }
@@ -45,30 +46,28 @@ function paquetCommite(c: BuiltinCampaign) {
 
 /** Le paquet d'une campagne livrée passé par la porte `parseProject`, AU GESTE, sous le catalogue de son jeu, en copie : un
  *  refus lève `ProjetRefuse`, laissé à l'appelant. Sa première scène est l'entrée. #2097 */
-export function paquetDuJeu(c: BuiltinCampaign): ProjectDoc {
+export const paquetDuJeu = (c: BuiltinCampaign): ProjectDoc => structuredClone(prouver(c));
+
+/** La scène `id` d'une campagne livrée, en copie, sous la même porte que son paquet (`paquetDuJeu`). */
+export const sceneDuJeu = (c: BuiltinCampaign, id: string): Scene => structuredClone(garanti(parId(prouver(c).scenes, id), id, `scène de la campagne ${c.id}`));
+
+function prouver(c: BuiltinCampaign): ProjectDoc {
   const { paquet, cat = catalogueDuProcessus() } = paquetCommite(c);
-  return structuredClone(paquetProuve(c, [cat], () => parseProject(paquet, cat)));
+  return paquetProuve(c, [cat], () => parseProject(paquet, cat));
 }
 /** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
 const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
 
-/** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte. */
+/** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte ; la porte les a prouvés (`retenirLaFormeProuvee`). */
 export function campagneEnPartie(c: BuiltinCampaign) {
-  const { id, scenes, worldMap, narratif } = paquetDuJeu(c);
+  const doc = paquetDuJeu(c), { id, scenes, worldMap, narratif } = doc;
+  retenirLaFormeProuvee(doc, paquetCommite(c).cat ?? catalogueDuProcessus());
   return { campaignDoc: { scenes, startSceneId: scenes[0].id, narratif, projet: { id } }, worldMap };
 }
 
-/** Le paquet d'une campagne livrée en forme DISQUE (`projetSchema`), en copie : ce que lit le Compendium (`PaquetLu`). */
+/** Le paquet d'une campagne livrée en forme DISQUE (`projetSchema`), en copie : ce que lit le Compendium (`PaquetLu`). @internal */
 export function paquetDisqueDuJeu(c: BuiltinCampaign): PaquetDuJeu & Record<string, unknown> {
   return structuredClone(paquetCommite(c).paquet);
-}
-
-/** La campagne LANCÉE depuis une campagne livrée (`campagneDuDocument`) : son paquet passe la porte à l'appel
- *  (`paquetDuJeu`), l'`id` est celui de la campagne, l'entrée sa première scène. */
-export function campagneDuJeu(c: BuiltinCampaign): CampagneLancee {
-  const doc = paquetDuJeu(c);
-  retenirLaFormeProuvee(doc, paquetCommite(c).cat ?? catalogueDuProcessus());
-  return campagneDuDocument(doc, c.id, doc.scenes[0].id);
 }
 
 const CLES_IDENTITE_DU_PAQUET = [

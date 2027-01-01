@@ -19,7 +19,7 @@ import { compagnieParId, enLice, membresDebout, tenantDeLaCompagnie, menaceDe } 
 import { estRentreeDefendre } from './croisement';
 import type { IdDeCompagnie } from './designations';
 import { factionQuiTient } from './carteEnVue';
-import type { Compagnie, Jeu, PersonneEnBataille } from './etat';
+import type { Compagnie, Jeu} from './etat';
 import { CAMPS_ADVERSES, type CampDeLaRencontre } from '../engine/relations';
 import { introductionDuScenario, nombreDArrivees } from './objectifDeBataille';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -31,6 +31,7 @@ import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencon
 import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { placeById } from './worldMap';
 import { tableTotale } from '../lib/tableTotale';
+import type { PersonneEnBataille } from './etatDeBataille';
 
 /** Un scénario de bataille du jeu (`scenarioDeBatailleSchema`), ses objets et ses situations. */
 export type ScenarioDeBataille = z.output<typeof scenarioDeBatailleSchema>;

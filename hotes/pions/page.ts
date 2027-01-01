@@ -9,11 +9,11 @@
 import {
   apparenceDuCombattant,
   combattantDeLEcran,
-  dessinDuPaysage,
   apparenceEnVue,
   armesAuPoing,
   auJeuDArmes,
-} from '../../src/hote/projection';
+} from '../../src/hote/figurinesEnVue';
+import { dessinDuPaysage } from '../../src/hote/projection';
 import { banniereDuCombattant, campEnVue, chevronsDuCombattant, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { pretPourSonRang } from '../../src/hote/planEnScene';
 import { motifsDesPlans } from '../../src/hote/elements';

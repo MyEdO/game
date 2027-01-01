@@ -3,6 +3,7 @@
  * en prévient, le détour, la relance gagnée à la planification, et la réserve que celle-ci partage avec les Tests d'Activité.
  * DSLF 113 ; DSLF 115 l.17-35 ; DSLF 118 l.61
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { rouverte } from '../bancDeLExpedition.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -23,7 +24,6 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, poseSansEffet, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { effectifDeLaCompagnie, type VoyageursDuTrajet } from './compagnies';
 import { initialNet, type Jeu } from './etat';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { lireSave, snapshotSave } from './persistance/save';
 import { JEU_D_UN_JOUR, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';

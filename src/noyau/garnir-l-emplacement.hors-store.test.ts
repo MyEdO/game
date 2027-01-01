@@ -7,10 +7,10 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { DESIGNATIONS } from './designations';
 import { cleEntree } from './dispositionConsole';
 import { emplacementsRapides, garnituresDe } from './emplacementsRapides';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DEFENSIVE = cleEntree({ actionId: 'defensive', cle: 'defense-esquive' });
 /** « Sur la défensive » sur la Compétence dont le héros du banc se défend le mieux. */

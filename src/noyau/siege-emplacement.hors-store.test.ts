@@ -7,10 +7,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { applyShipPostes, leaveChef, rechargeDuTour, serveAtPoste } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
+import { hasQuality } from '../engine/qualities/dispatch';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
-import { tirInterdit } from '../engine/combat';
+import { tirInterdit } from '../engine/modeDeCombat';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -163,7 +164,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
     applyShipPostes(all);
     const w = firedWeapon(findTrappingById, banc.getState().scene, chef, all[3], poste.item.uid, all);
     expect(w.reload).toBe(6); // Recharge 3 ×2 (sous-effectif)
-    expect(w.qualities.some((q) => q.id === 'arme-d-equipe')).toBe(false); // équipage RÉEL résolu → retirée
+    expect(hasQuality(w, 'arme-d-equipe')).toBe(false); // équipage RÉEL résolu → retirée
   });
 
   it('effectif COMPLET (2/2) → arme nette : recharge normale, Arme d’équipe retirée (pas de double)', () => {

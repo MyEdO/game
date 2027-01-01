@@ -51,7 +51,8 @@ import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } fr
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
-import { profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
+import { profilDeLaFiche, reservesDuPorteur } from './enTeteDeLaFiche';
+import { talentsDeLaFiche } from './pagesDeLaFiche';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import {
   entite,

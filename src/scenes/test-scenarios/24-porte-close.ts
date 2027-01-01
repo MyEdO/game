@@ -1,6 +1,7 @@
 import { tousLesHerosDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
-import { toggleDoorIn, type Scene } from '../../noyau/monde/scene';
+import { toggleDoorIn } from '../../noyau/monde/gestesDePorte';
+import { type Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 

@@ -9,7 +9,6 @@ import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import type { CascadeStep } from '../pendings/cascade';
 import type { OpposedFreeze } from '../pendings/gels';
 import type { Get } from '../flowTypes';
-import { weaponSkillId } from '../../engine/combat';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { regleDElanJoue, type RegleDElan } from '../../engine/elan';
 import { entreeDeFait } from '../../engine/faits';
@@ -17,6 +16,7 @@ import { CONTRE_SORT_KIND } from './contreSort';
 import { inBattleId } from '../monde/combatants';
 import { gagnerALOppose } from './advantagePool';
 import { perdreToutLElan } from './tourPilote';
+import { weaponSkillId } from '../../engine/modeDeCombat';
 
 /** Un camp d'un Test opposé : son combattant, absent quand nulle fiche ne s'oppose, et ce qu'il teste. */
 export interface CampDOppose { c: Combatant | undefined; teste: CeQueTeste | undefined }

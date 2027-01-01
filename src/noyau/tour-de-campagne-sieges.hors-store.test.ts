@@ -8,7 +8,7 @@ import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { fromBrass, toBrass } from '../engine/money';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import { redigerLEntree } from '../hote/journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';

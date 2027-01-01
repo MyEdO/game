@@ -8,7 +8,7 @@ import { spells, type SpellData } from '../../../src/data/index';
 import { opsDuSort, spellSupportOf } from '../../../src/engine/spellspec';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { resoudreProse } from '../../source/resoudre.mjs';
-import { aligner, unitesDuTexte } from '../../../src/data/schemas/source/decoupe';
+import { aligner, unitesDuTexte } from '../../../src/data/schemas/source/decoupe/unites';
 import type { LecteurDeLivres } from '../../source/lieux.mjs';
 import type { Site } from '../../guards/lib/stock.mjs';
 

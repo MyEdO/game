@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
-import { fragmentBlocs } from '../../src/data/schemas/source/decoupe.ts';
+import { fragmentBlocs } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs';
 
 const chemin = (nom) => fileURLToPath(new URL(`../../src/data/${nom}`, import.meta.url));

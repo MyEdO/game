@@ -24,6 +24,7 @@ export interface HullProfile {
   woundsB: number;
 }
 
+/** Ce dont un combattant inanimé se construit : structure, véhicule ou décor. */
 export interface InanimateSpec {
   id: string;
   label: string;

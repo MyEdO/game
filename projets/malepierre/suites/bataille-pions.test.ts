@@ -2,13 +2,15 @@
 /** La bataille des ruines rejouée dans `pions` (MyEdO/game#5203) : chaque pas posé jusqu'au dernier, chaque vaincu
  *  dessiné selon son état. */
 import { describe, expect, it } from 'vitest';
-import { fermerLeCombat, ouvrirLeCombat, pionsDu, poserLePas } from '../../../hotes/pions/ecranDeCombat';
+import { poserLePas } from '../../../hotes/pions/animationDuCoup';
+import { fermerLeCombat, ouvrirLeCombat } from '../../../hotes/pions/ecranDeCombat';
 import { gisant } from '../../../hotes/pions/pionCouche';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { livrerBataille } from '../bataille';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { deuxBandes } from './bandes.testkit';
+import { pionsDu } from '../../../hotes/pions/mesuresDesPions';
 
 describe('la bataille des ruines posée pas à pas sur le plateau des pions', () => {
   sousLaCadence('auto');

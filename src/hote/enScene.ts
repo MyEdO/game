@@ -96,7 +96,6 @@ import {
 } from '../noyau/index';
 import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { listeEt, pluriel, t, type MsgKey } from '../i18n';
-import { nommable } from './fiche';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
@@ -106,8 +105,9 @@ import { bandeLibreDe, recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
 import { texteDeLaGeole } from './geole';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { nommable } from './enTeteDeLaFiche';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 type ReponseDuNoyau = ConversationEnVue['reponses'][number];

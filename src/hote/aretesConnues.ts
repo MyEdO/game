@@ -1,6 +1,6 @@
 /** LES ARÊTES MONTRÉES (`TerrainEnVue.aretes`) : celles que le groupe connaît, chacune avec les étages qu'elle monte. PUR. */
+import type { CaseEnVue, TerrainEnVue } from './formesDeLaProjection';
 import type { AreteDessinee } from '../noyau/index';
-import type { CaseEnVue, TerrainEnVue } from './projection';
 
 type Bord = AreteDessinee['cases'][number];
 type AreteEnVue = TerrainEnVue['aretes'][number];

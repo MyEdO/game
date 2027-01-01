@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { zoneSousLeCurseur } from './combat/incantation';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';

@@ -5,7 +5,8 @@ import { conditionSchema, conditionSurLaVue, type EcartDeStatut } from '../data/
 import { flowTestDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { buildActorView } from './actorView';
 import { auStatut, testeur } from './auStatut.testkit';
-import { evalCondition, type CompareOp, type Condition, type FlowTest } from './flowCore';
+import { evalCondition, type CompareOp } from './conditionsDuFlux';
+import { type Condition, type FlowTest } from './flowCore';
 import type { MondeEnLecture } from './factions';
 import { ECHELONS_DE_STATUT, type Status, type StatusTier } from './money';
 import { testValue, testValueParts } from './skills';

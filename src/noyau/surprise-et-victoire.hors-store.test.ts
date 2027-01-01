@@ -15,14 +15,15 @@ import { applyIncomingAdvantage } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { checkBattleOver } from './combat/finDeCombat';
 import { hitProbability } from './monde/chanceDeToucher';
-import { valeurDeLaVictoire } from './monde/aiSpellValue';
+import { valeurDeLaVictoire } from './monde/valeurDUneManoeuvre';
 import { mirrorPools } from '../engine/advantagePool';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { elanDe } from '../engine/elan';
 import { faitsDe } from '../engine/faits';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
 
 const OPTION = 'combat-aa-avantage-groupe';
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { plusBF: false, flat: 4 }, qualities: [], uid: 'arc' } as unknown as Weapon;
@@ -52,10 +53,10 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
   it.each([['à la lame', MELEE], ['à l’arc', ARC]])('attaquer %s un ennemi Surpris donne +1, au héros comme à l’adversaire ; sur un autre, rien', (_cas, arme) => {
     const { H, E } = duel();
     for (const [attaquant, cible] of [[H, E], [E, H]]) {
-      applyIncomingAdvantage(g, attaquant, cible, arme);
+      applyIncomingAdvantage(g, banc.setState, attaquant, cible, arme);
       expect(elanDe(attaquant)).toBe(0);
       surprendre(cible);
-      applyIncomingAdvantage(g, attaquant, cible, arme);
+      applyIncomingAdvantage(g, banc.setState, attaquant, cible, arme);
       expect([elanDe(attaquant), attaquant.gainedAdvThisRound]).toEqual([1, true]);
     }
   });
@@ -76,7 +77,7 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
     const { H, E } = duel(true);
     surprendre(E);
     expect(previewAttack(g, H, E).target).toBe(previewAttack(g, H, { ...E, conditions: [] }).target + 20);
-    applyIncomingAdvantage(g, H, E, MELEE);
+    applyIncomingAdvantage(g, banc.setState, H, E, MELEE);
     expect(g().battle!.advantagePools).toEqual({ groupe: 1, ennemis: 0 });
   });
 

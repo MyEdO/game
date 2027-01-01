@@ -1,4 +1,3 @@
-import { emptyScene } from '../monde/scene';
 import type { Scene } from '../monde/scene';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
@@ -12,6 +11,7 @@ import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { reecritSites } from './racine';
 import { sansDesignationDuNavire } from './entites';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Les scènes d'un projet autour de la scène éditée : l'ordre du document, la première est l'entrée. */
 export type ProjectScenes = { avant: Scene[]; scene: Scene; apres: Scene[] };
@@ -67,11 +67,3 @@ export function deleteProjectScene(p: ProjectScenes): ProjectScenes | null {
   return null;
 }
 
-/** Édite la scène `id` du projet, à sa place dans l'ordre du document. null si `id` est la scène éditée
- *  ou n'est pas au projet. */
-export function switchProjectScene(p: ProjectScenes, id: string): ProjectScenes | null {
-  if (id === p.scene.id) return null;
-  const toutes = [...p.avant, p.scene, ...p.apres];
-  const i = toutes.findIndex((s) => s.id === id);
-  return i < 0 ? null : { avant: toutes.slice(0, i), scene: toutes[i], apres: toutes.slice(i + 1) };
-}

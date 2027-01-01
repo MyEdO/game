@@ -1,0 +1,506 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Bernhardt ne laisse pas ouvrir la caisse, à moins d'un Test opposé de Charme contre son Calme.",
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Bernhardt veut une preuve irréfutable avant de toucher à sa cargaison, et préfère que le corps reste intact.",
+      "ref": [
+        "MSRC 16 l.11",
+        "MSRC 17 l.9"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "L'arrivée en fanfare du comte Boorman au port de Kemperbad",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 13 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Découvrir l'identité du Comte, son rang et sa mission",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 14 l.5"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le dîner donné en l'honneur du Comte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 14 l.7"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Entrer au service du Comte",
+      "statut": "optionnel",
+      "preuveDuStatut": "« s'ils le souhaitent » : « ils peuvent tenter de se faire embaucher »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 14 l.9"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Retrouver le Comte à Middenheim ou sur la route",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 14 l.31-35"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Bernhardt appelle à l'aide depuis la Maria Borger",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut survenir à n'importe quel moment alors que les aventuriers voyagent sur les cours d'eau de l'Empire »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 15 l.5-19"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Examiner Hans et Karl",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut survenir à n'importe quel moment alors que les aventuriers voyagent sur les cours d'eau de l'Empire »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 15 l.21-31"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Ouvrir la cargaison spéciale",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut survenir à n'importe quel moment alors que les aventuriers voyagent sur les cours d'eau de l'Empire »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Se débarrasser du vampire endormi",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut survenir à n'importe quel moment alors que les aventuriers voyagent sur les cours d'eau de l'Empire »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 16 l.9-11"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Le Comte et sa Comtesse réveillés",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut survenir à n'importe quel moment alors que les aventuriers voyagent sur les cours d'eau de l'Empire »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 16 l.17",
+        "MSRC 17 l.51"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "La charte de Kemperbad : pots-de-vin, documents égarés, agitateurs payés ; les Personnages choisissent leur camp.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 14 l.11"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "La mission du Comte réussit ou échoue ; dans les deux cas on l'envoie à Middenheim.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 14 l.33-35"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Le Comte peut reparaître dans L'Empire en Ruines.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSRC 14 l.37"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "La Comtesse existe déjà, ou pas encore.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 16 l.15-17"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Hans et Karl sont devenus des vampires à leur tour.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 17 l.67-69"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Si la caisse reste fermée, l'équipage arrive vidé de son sang.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 18 l.7"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Un vampire est l'hôte des Wittgenstein.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 18 l.23-25"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Un vampire mécène guide le groupe jusqu'au château.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 18 l.27-29"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "L'histoire des vampires de l'Empire et qui peut en parler.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 18 l.11-21"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Deux petites marques rouges au cou de Hans.",
+      "ref": [
+        "MSRC 15 l.21"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le pendentif de Taal que Hans a dû enlever.",
+      "ref": [
+        "MSRC 15 l.29-31"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Le sceau de plomb aux armes des Orlok, famille éteinte.",
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Deux cercueils, l'un vide, l'autre occupé par un corps intact vêtu à l'ancienne.",
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le Comte cherche à contourner une clause fiscale de la charte de Kemperbad.",
+      "ref": [
+        "MSRC 12 l.9"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "La caisse porte un vampire qui change de résidence.",
+      "ref": [
+        "MSRC 16 l.7"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Le Comte débarque avec sa suite, qui occupe tous les monte-charge.",
+      "condition": "alors que les Personnages approchent du port",
+      "ref": [
+        "MSRC 13 l.5"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Un faux serveur vise le Comte avec une soupière pleine de bouse.",
+      "condition": "pendant un dîner ou une réception",
+      "ref": [
+        "MSRC 14 l.7"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le vampire se nourrit de l'équipage.",
+      "condition": "chaque nuit, tant que la caisse reste fermée",
+      "ref": [
+        "MSRC 18 l.7"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Comte Otto Boorman",
+      "role": "plénipotentiaire impérial",
+      "motivation": "il exagère son snobisme, car il y a des avantages à être sous-estimé",
+      "ref": [
+        "MSRC 14 l.15-27"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Bernhardt Dampfer",
+      "role": "patron de la Maria Borger",
+      "motivation": "livrer à temps pour ne pas perdre son bateau, sauver son fils",
+      "ref": [
+        "MSRC 17 l.7-23"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hans Vollrat, Reiner et Karl Dampfer",
+      "role": "canotiers, deux malades et un épuisé",
+      "motivation": "reprendre l'entreprise familiale",
+      "ref": [
+        "MSRC 17 l.27-45"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "« Graf » Orlok",
+      "role": "vampire en voyage",
+      "motivation": "tromper l'ennui",
+      "ref": [
+        "MSRC 17 l.51-63"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "L'embarcadère de Kemperbad et ses monte-charge.",
+      "ref": [
+        "MSRC 13 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La Maria Borger.",
+      "ref": [
+        "MSRC 15 l.9"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "L'arrivée au son des cuivres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSRC 13 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Ce que dit Bernhardt de ses malades et de sa cargaison.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSRC 15 l.15-33"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Se lier avec le Comte à un dîner.",
+      "competence": "Charme",
+      "difficulte": "non dite",
+      "ref": [
+        "MSRC 14 l.7"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Reconnaître une morsure de vampire.",
+      "competence": "Savoir (Mort-vivant)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSRC 15 l.25"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Trouver le pendentif sous la couchette de Karl.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSRC 15 l.29"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Reconnaître les armoiries du sceau.",
+      "competence": "Savoir (Héraldique)",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Convaincre Bernhardt d'ouvrir la caisse.",
+      "competence": "Charme contre Calme",
+      "difficulte": "opposé",
+      "ref": [
+        "MSRC 16 l.5"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Soigner Hans.",
+      "competence": "Guérison",
+      "difficulte": "non dite",
+      "ref": [
+        "MSRC 15 l.21"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Le graf Orlok et sa Comtesse.",
+      "ref": [
+        "MSRC 16 l.17",
+        "MSRC 17 l.53-61"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "25 CO des temples de Morr, versées par la Guilde des Thanatopracteurs.",
+      "ref": [
+        "MSRC 18 l.5"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Entre 20 et 50 PX.",
+      "ref": [
+        "MSRC 18 l.9"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Une relation haut placée, qui présente aux membres de la cour de Middenheim.",
+      "ref": [
+        "MSRC 12 l.7",
+        "MSRC 14 l.31"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le Comte connaît les Personnages.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSRC 14 l.31"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Le sort du graf Orlok.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSRC 18 l.5-7"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

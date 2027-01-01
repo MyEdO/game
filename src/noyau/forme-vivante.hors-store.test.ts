@@ -4,13 +4,15 @@
  * le reçu, à ses trois sites : `parseProject`, `parseSceneDeProjet` et `validateScene`.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject, parseSceneDeProjet, projetVersDepot, ProjetRefuse, emptyWorldMap } from './worldMap';
+import { parseProject, parseSceneDeProjet, projetVersDepot, ProjetRefuse } from './documentDeProjet';
+import { emptyWorldMap } from './worldMap';
 import { validateScene } from './validateScene';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { emptyNarratif } from './monde/campaignNarratif';
-import type { DescRef } from '../data/schemas/grammaire/valeurs/prose';
+import type { DescRef } from '../data/schemas/source/decoupe/bloc';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DESC_REF = {
   book: 'ennemi-dans-l-ombre',

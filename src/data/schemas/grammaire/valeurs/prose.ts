@@ -2,13 +2,14 @@ import { nommerChamps } from '../meta';
 import { z } from 'zod';
 import { idDe } from '../ref';
 import { marquerProduit, produitDe } from '../interne/produits';
-import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../../source/decoupe';
+import { MAX_FRAGMENTS } from '../../source/decoupe/bloc';
+import { estGraphieDeChapitre } from '../../source/decoupe/chapitre';
 import { fragmentBlocsSchema } from './source';
 
 /**
  * FRAGMENT DE CELLULE : une case de table, adressée par clé de LIGNE × en-tête de COLONNE — jamais
  * par indices, qu'une ré-extraction déplacerait. `row`/`col` sont des CHAÎNES : la clé de ligne d'une
- * table de d100 (`01-10`) n'est pas un nombre. `table` : `TableDeSection.cle` (`decoupe.ts`).
+ * table de d100 (`01-10`) n'est pas un nombre. `table` : `TableDeSection.cle` (`tables-de-section.ts`).
  */
 export const fragmentCelluleSchema = nommerChamps(z.strictObject({
   kind: z.literal('cellule'),
@@ -23,21 +24,9 @@ export const fragmentCelluleSchema = nommerChamps(z.strictObject({
 /**
  * Nombre de fragments qu'une adresse doit porter pour ADRESSER quelque chose. En dessous, il n'y a
  * pas d'adresse : il y a un livre choisi, et un passage encore à désigner. SEUIL UNIQUE — le schéma
- * `descRefSchema` le pose (`.min`), et `adresseUnPassage` le lit : l'écran et le disque tranchent pareil.
+ * `descRefSchemaDe` le pose (`.min`), et `adresseUnPassage` le lit : l'écran et le disque tranchent pareil.
  */
 export const MIN_FRAGMENTS = 1;
-
-/**
- * L'adresse portée par une entrée DÉSIGNE-t-elle effectivement un passage ? C'est la définition
- * d'une adresse COMPLÈTE côté écran : en cours de composition (`{ book, ch: '', parts: [] }`, ce que
- * `DescRefField` rend dès le choix du livre), l'adresse ne résout rien — la prose appartient encore à
- * l'auteur. Accepte de l'`unknown` : l'appelant édite des objets de donnée non typés (`estDerive`,
- * `src/noyau/codex/editFields.ts`).
- */
-export function adresseUnPassage(ref: unknown): boolean {
-  const parts = (ref as { parts?: unknown } | null | undefined)?.parts;
-  return Array.isArray(parts) && parts.length >= MIN_FRAGMENTS;
-}
 
 /** Genres de fragment d'une adresse : le `kind` de `fragmentBlocsSchema` et de `fragmentCelluleSchema`. */
 export const GENRES_DE_FRAGMENT = [fragmentBlocsSchema.shape.kind.value, fragmentCelluleSchema.shape.kind.value] as const;
@@ -62,7 +51,7 @@ export function descRefSchemaDe(fragmentsAdmis: readonly GenreDeFragment[] = GEN
     .strictObject({
       book: idDe('book', undefined, { nue: true }),
       /** Numéro de chapitre dans la GRAPHIE de son fichier d'extraction (`07`, `21`, `105`), jugée par
-       *  le prédicat de sa maison (`estGraphieDeChapitre`, `src/data/schemas/source/decoupe.ts`) : des
+       *  le prédicat de sa maison (`estGraphieDeChapitre`, `src/data/schemas/source/decoupe/chapitre.ts`) : des
        *  chiffres, deux au minimum, et un numéro de chapitre — `00` désigne l'index. La largeur JUSTE
        *  pour le livre se juge contre le disque, là où le livre est connu
        *  (`src/data/prose-resolution.test.ts`, volet F). */
@@ -103,12 +92,6 @@ export function descRefSchemaDe(fragmentsAdmis: readonly GenreDeFragment[] = GEN
       });
     }), { book: { label: "livre", texte: { regime: 'technique', usage: 'id du livre de l’adresse de prose' } }, ch: { label: "chapitre", texte: { regime: 'technique', usage: 'adresse du chapitre extrait' } }, parts: { label: "parties" } }), 'descRefSchemaDe', 'descRef');
 }
-
-/** L'adresse de prose qui admet tous les genres de fragment (`descRefSchemaDe`). */
-export const descRefSchema = descRefSchemaDe();
-
-/** Vue TS de `descRefSchema` — la MÊME forme que `DescRef` du parseur (`src/data/schemas/source/decoupe.ts`). */
-export type DescRef = z.infer<typeof descRefSchema>;
 
 /** Le nœud `noeud` est-il une adresse de prose (`descRefSchemaDe`), quels que soient les genres de fragment qu'il admet ? */
 export const estAdresseDeProse = (noeud: unknown): boolean => produitDe(noeud)?.fabrique === 'descRefSchemaDe';

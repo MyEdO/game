@@ -3,10 +3,11 @@
  * qui le manie, et ce que chaque membre y gagne une fois équipé (`essaiDe`) : son score, ses Dégâts, ses Points d'Armure, sa charge.
  * Lecteur PUR.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance, VehicleData, Weapon } from '../engine/types';
 import type { Money } from '../engine/money';
-import { armeDeMainPrincipale, attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
+import { armeDeMainPrincipale } from '../engine/combat';
+import { attackTestOf, hasWeaponGroupSkill } from '../engine/modeDeCombat';
 import { catalogEntryOf } from '../engine/articles';
 import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
 import { chargementDuVehicule } from '../engine/coque';
@@ -34,19 +35,12 @@ import { armesDuCombattant } from './equipementDessine';
 import { accordDeLObjet } from './ficheDuPorteur';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
-import {
-  destinatairesDesAchats,
-  lignesDAchat,
-  objetDeLArticle,
-  porteursDeLaVisite,
-  RAGOT_AU_MARCHE,
-  sellRefusal,
-  type MerchantState,
-} from './merchantFlow';
+import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, type MerchantState } from './etalDuMarchand';
+import { sellRefusal } from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
 import { facteurDePreference } from './preneurDeLEtal';
 import { effectifDeLaCompagnie } from './compagnies';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
 import { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -128,6 +122,12 @@ function manie(s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue): boolean 
 export function objetDuCatalogue(id: string, cat: Catalogue): Omit<ObjetAuComptoir, 'manie'> | null {
   const objet = objetALEtal({}, id, cat);
   return objet && { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat) };
+}
+
+/** L'objet `id` du catalogue est-il une munition qu'aucune arme de `h` ne charge ? */
+export function munitionSansArme(s: Jeu, h: Combatant, id: string, cat: Catalogue): boolean {
+  const objet = objetALEtal({}, id, cat);
+  return objet?.kind === 'ammo' && chargeUneArme(s, h, objet, cat) === undefined;
 }
 
 /** L'article `id` de l'étal `m` (`ObjetAuComptoir`), `null` s'il n'est pas un objet. */

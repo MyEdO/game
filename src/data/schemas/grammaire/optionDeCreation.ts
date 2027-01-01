@@ -5,11 +5,13 @@
 import { z } from 'zod';
 import { listeSansCle } from './liste-sans-cle';
 import { conditionSchema } from './mecanique/conditions';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref } from './ref';
 import { diceSpecSchema } from './valeurs/des';
 import { chanceSurCentSchema, plageOuverteSchema } from './valeurs/plages';
+import { opsExecutees } from './mecanique/opsExecutees';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Les ops que la rangée choisie octroie : `appliquerLesOpsDeNaissance`, puis `appliquerLesOptions` au héros assemblé. */
 const opsDeNaissance = () => executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp);
@@ -23,7 +25,7 @@ const ageSchema = nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, de:
 /** HEPG 20 l.22, l.26 */
 const reservesSchema = nommerChamps(z.strictObject({
   supplementairesAuPlus: z.number().int().min(0).optional(),
-  sansSupplementaire: executeesDe().optional(),
+  sansSupplementaire: opsExecutees().optional(),
   plafond: z.number().int().min(0).optional(),
 }), {
   supplementairesAuPlus: { label: 'Points supplémentaires au plus', hint: 'Points de l’espèce à répartir entre Destin et Résilience' },
@@ -32,7 +34,7 @@ const reservesSchema = nommerChamps(z.strictObject({
 });
 
 /** Une branche des ops de la naissance : la première dont `when` est tenue joue, seule. DPG 19 l.99 */
-const brancheSchema = nommerChamps(z.strictObject({ when: conditionSchema.optional(), ops: executeesDe() }).superRefine((b, ctx) => {
+const brancheSchema = nommerChamps(z.strictObject({ when: conditionSchema.optional(), ops: opsExecutees() }).superRefine((b, ctx) => {
   b.ops.forEach((op, i) => { if (op.op === 'rollMutation' && !op.table) ctx.addIssue({ code: 'custom', path: ['ops', i, 'table'], message: 'À la création, un tirage de mutation nomme sa table.' }); });
 }), {
   when: { label: 'Condition' },

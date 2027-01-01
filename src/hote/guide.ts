@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import type { bulleSchema, niveauDeDifficulteSchema } from '../data/schemas/defs-scenes/reglages';
 import { ficheDEntite, sourceDeLaGraine, type Livre, type RecrueDuProfil, type SceneEntity } from '../noyau';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { apparenceDuCombattant } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
 
 /** Ce que le guide dit devant ce qu'il montre (`bulleSchema`). */
 export type Bulle = z.output<typeof bulleSchema>;

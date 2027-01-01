@@ -8,20 +8,19 @@ import {
   type CeQueTeste,
   type Cible,
   type CibleMesuree,
-  type IssueDecidee,
   type JetDeTest,
   type MalusDuJet,
   type TestResult,
-  type VerdictDuJet,
   cibleDe,
   type ContexteDuJet,
 } from '../../engine/tests';
+import { type IssueDecidee, type VerdictDuJet } from '../../engine/paliersDeTest';
 import type { SourceDUsage } from '../../engine/issueDeSeance';
 import type { MenaceId } from '../../engine/menace';
 import type { DiceSpec } from '../../engine/dice';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { FermetureDuJet, RaisonDuRefus } from '../../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { TestOutcome } from '../../engine/testOutcome';
 import type { IssueDuDe } from '../../engine/reverseToken';
 import type { TestPolicy } from '../../engine/testPolicy';

@@ -1,4 +1,4 @@
-import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu } from '../../../src/noyau/index';
+import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu, poserLInventaire, scenesDepuis } from '../../../src/noyau/index';
 import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { areneCampaign } from '../campagnes';
 
@@ -21,12 +21,11 @@ export const scenario = scenarioDuJeu({
     // De quoi tester voyage (rations) et marchands sans grinder la zone 1.
     for (const h of heros) {
       const ration = itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(h));
-      if (ration) h.items = [...(h.items ?? []), ration];
+      if (ration) poserLInventaire(h, [...(h.items ?? []), ration]);
     }
     const { scenes, worldMap, narratif } = paquetDuJeu(areneCampaign);
     return {
-      scene: scenes.find((s) => s.id === 'arene-hub')!,
-      extraScenes: scenes.filter((s) => s.id !== 'arene-hub'),
+      ...scenesDepuis(scenes, 'arene-hub'),
       worldMap,
       narratif,
     };

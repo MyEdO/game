@@ -43,7 +43,6 @@ import {
 import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
 import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
-import { nouvelleLocalisationDuProjectile } from './combat/lancer';
 import { libelleDuLancement, previewCast } from './combat/apercu';
 import { ancreDeLaZdE, choixDuLancement } from '../engine/spellRange';
 import { aUnNi, domaineDuLancement } from '../engine/grimoire';
@@ -69,34 +68,33 @@ import type { SpellData } from '../data';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
-  castInfo,
-  castInfoIsPrayer,
   incantationCritique,
-  castingNumberOf,
   castOvercastBudget,
   issueDuJetDIncantation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  type CritChoice,
-  type FormeDeZdE,
   castOvercastSurplus,
   coutDuPasDeSurincantation,
-} from '../engine/magic';
+} from '../engine/testDeMagie';
+import { castInfo, castInfoIsPrayer} from '../engine/canauxDeMagie';
+import { castingNumberOf, type CritChoice, type FormeDeZdE } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import {
   cransDOption,
-  jetsSurLeTableauPermis,
   missileOvercastDamageBonus,
   overcastSourceOf,
   SANS_SURINCANTATION,
   type OvercastAxis,
   drRestantsDeSurincantation,
+  jetsSurLeTableauPermis,
 } from '../engine/overcast';
 import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
-import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
-import { coupDuProjectile } from '../engine/combat';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { coupDuProjectile } from '../engine/toucheResolue';
+import { nouvelleLocalisationDuProjectile } from './combat/lancer';
 
 type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 

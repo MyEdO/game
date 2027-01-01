@@ -2291,9 +2291,8 @@
       "testMods": [
         {
           "tests": [
-            "incantation",
-            "focalisation",
-            "dissipation"
+            "langue-magick",
+            "focalisation"
           ],
           "dr": -3,
           "source": {
@@ -2520,23 +2519,23 @@
       "testMods": [
         {
           "tests": [
-            "incantation",
+            "langue-magick",
             "focalisation"
           ],
           "dr": 1,
+          "siLeDe": {
+            "contient": 9,
+            "dr": {
+              "n": 1,
+              "sides": 10
+            },
+            "imparfaite": "majeure"
+          },
           "source": {
             "book": "ennemi-dans-l-ombre",
             "page": 32,
             "note": "EDO 21 l.25"
           }
-        }
-      ],
-      "chiffres": [
-        {
-          "resultat": {
-            "contient": 9
-          },
-          "imparfaite": "majeure"
         }
       ],
       "descRef": {

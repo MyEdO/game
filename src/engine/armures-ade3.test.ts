@@ -165,7 +165,7 @@ describe('bascule de la règle sur les pièces possédées', () => {
       { ...plastron, usure: { corps: 1 }, qualities: [...plastron.qualities, { id: 'raffine' }] },
       { ...brassards, usure: { brasG: 3 } }, chemise, jambieres,
     ];
-    let items = depart;
+    let items: readonly ItemInstance[] = depart;
     for (let tour = 0; tour < 2; tour++) {
       const allumees = armuresSousLesRegles(items, ARCHIVES);
       expect(allumees.map((i) => [i.uid, i.pa, i.enc, i.usure, i.penalitesDePort ?? []])).toEqual([

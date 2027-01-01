@@ -9,22 +9,14 @@ import { inBattleId } from './monde/combatants';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { toucheSauvee, hitModifiers } from './combat/hitModifiers';
 import { createHero } from '../engine/character';
-import {
-  rederivePassiveAttack,
-  coupAuJet,
-  compteDuCoup,
-  woundsAtCritLocation,
-  apresDeviations,
-  coupAApplique,
-  coupApplique,
-  localisationATirer,
-  type AttackResult,
-} from '../engine/combat';
+import { woundsAtCritLocation, localisationATirer } from '../engine/combat';
+import { coupAuJet, compteDuCoup, apresDeviations, coupAApplique, coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { reverseRoll } from '../engine/tests';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';
@@ -36,6 +28,9 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaquePosee } from './attaque.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,11 +57,11 @@ function auJet({ seed, roll, paTouche = 0, pieces, tenue, current = 20 }: Jet, l
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
-  cible.items = [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...(lieu && pieces ? pieces(lieu) : [])];
+  poserLInventaire(cible, [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...(lieu && pieces ? pieces(lieu) : [])]);
   cible.armour = { tete: 0, corps: paTouche, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
   recomputeLoadout(cible);
   cible.armour = { ...cible.armour, corps: Math.max(cible.armour.corps, paTouche) };
-  cible.wounds = blessuresDeBase(20, current, cible);
+  poserLesBlessures(cible, blessuresDeBase(20, current, cible));
   cible.important = true;
   const res = rederivePassiveAttack(H, cible, epee, { roll, target: 90, success: true, sl: 0, isDouble: roll % 11 === 0 } as never, 'melee', {}, 'corps');
   return { H, cible, res };
@@ -183,7 +178,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
       H.spells = ['flechette'];
       H.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 });
-      cible.wounds = blessuresDeBase(20, current, cible);
+      poserLesBlessures(cible, blessuresDeBase(20, current, cible));
       cible.important = true;
       if (sauve) cible.traits = [...(cible.traits ?? []), { id: 'protection', value: 1 }];
       banc.setState({ ...incantationPosee({ casterId: H.id, targetId: cible.id, spellId: 'flechette', missile: true, result: null } as never) });
@@ -231,7 +226,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const b = banc.getState().battle!;
   const [H, A] = b.combatants.filter((c) => c.camp === 'groupe');
   const [e1, e2] = b.combatants.filter((c) => c.camp === 'ennemis');
-  for (const c of [A, e1, e2]) c.wounds = blessuresDeBase(20, 20, c);
+  for (const c of [A, e1, e2]) poserLesBlessures(c, blessuresDeBase(20, 20, c));
   e2.important = true;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
   b.combatants.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });

@@ -234,7 +234,7 @@
    },
    {
     "id": "savoir",
-    "spec": "region",
+    "spec": "altdorf",
     "characteristic": "intelligence",
     "advances": 5
    },
@@ -378,7 +378,7 @@
    },
    {
     "id": "savoir",
-    "spec": "region",
+    "spec": "altdorf",
     "characteristic": "intelligence",
     "advances": 5
    },

@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { COND } from '../../../../src/engine/conditions';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import { MINUTES_PER_DAY } from '../noyau';
 import {
@@ -24,6 +23,7 @@ import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { EVT } from '../../../../src/noyau';
 import { lesDesA } from '../../../../src/noyau/battleRng.testkit';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 const ROUTE: Salle[] = [{ type: 'tresor', ennemis: [], faite: false }];
 const porteATerre = (h: Heros) => h.c.conditions.some((x) => x.id === COND.aTerre);

@@ -24,7 +24,8 @@ import { espaceDeLaScene } from './monde/espaceDeLaScene';
 import { footprintN, footprintTiles, porteeDuContact } from './monde/footprint';
 import { serrureDe } from './monde/moyensDOuverture';
 import { portesBatiesAuContact } from './monde/roomPortals';
-import { basculerLaPorteBatie, defaireLesVerrous, porteEnJeu, setDoorOpen, setStructureDown, structureIsDown, verrousMis, type Verrou } from './monde/scene';
+import { basculerLaPorteBatie, setDoorOpen } from './monde/gestesDePorte';
+import { defaireLesVerrous, porteEnJeu, setStructureDown, structureIsDown, verrousMis, type Verrou } from './monde/scene';
 import { cederALaForce } from './verrous';
 
 /** `cible` brise ce que nomme `op` de plus proche à sa portée : une porte ou un mur s'abat (sans Structure déclarée, dès que l'op brise une porte), une porte du bâti s'ouvre, un décor disparaît. Vide sans

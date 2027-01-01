@@ -3,20 +3,23 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
 import {
-  defaultParryWeapon,
-  rangedDefenseModes,
   testDuDefenseur,
+} from './combat';
+import { maxBy } from './pick';
+import { rangedOpposeWeapon } from './qualities/dispatch';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import { sommeDesDRComptes } from './tests';
+import type { Combatant, Weapon } from './types';
+import {
+  defaultParryWeapon,
   type ContexteDeDefense,
   type DefenseMode,
   type LignesDeDefense,
   type ModeDeDefenseArmee,
   type SubstitutionJetee,
-} from './combat';
-import { maxBy } from './pick';
-import { rangedOpposeWeapon } from './qualities/dispatch';
-import type { TrappingResolver } from '../data/schemas/trappings.types';
-import { drMoyen, sommeDesDRComptes } from './tests';
-import type { Combatant, Weapon } from './types';
+} from './modeDeCombat';
+import { rangedDefenseModes } from './toucheResolue';
+import { drMoyen } from './probabilitesDeTest';
 
 /** Une défense à juger : son mode, et la Compétence du mode `substituee`. */
 export interface DefenseCandidate<M extends DefenseMode = DefenseMode> { mode: M; sub?: SubstitutionJetee }

@@ -5,14 +5,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type Cadence, type Partie, type ResultatDeLAppel } from './index';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
-import { ProjetRefuse } from './worldMap';
+import { ProjetRefuse } from './documentDeProjet';
 import { EVT, type TestJete } from './bus';
 import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';

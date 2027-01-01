@@ -17,13 +17,14 @@ import {
   itemFromTrappingById,
   loadoutCreate,
   loadoutSetSlot,
+  poserLInventaire,
   recomputeLoadout,
   type Combatant,
   type FabriqueDId,
   type Scene,
 } from '../../../src/noyau';
-import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { batimentDeLaDiligence } from './_batiment';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 
 /** Départ du groupe : allée EST des écuries — cale les héros en (32,37)/(32,38) au démarrage du combat. */
 const DEPART = { x: 33, y: 37 };
@@ -41,7 +42,7 @@ function poserDepart(base: Scene): Scene {
 function armerLeChasseur(h: Combatant, idNeuf: FabriqueDId): void {
   const arc = itemFromTrappingById('arc', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   const fleches = itemFromTrappingById('fleche', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  h.items = [...(h.items ?? []), arc, fleches];
+  poserLInventaire(h, [...(h.items ?? []), arc, fleches]);
   loadoutSetSlot(h, loadoutCreate(h), 'main', arc.uid);
   recomputeLoadout(h);
 }

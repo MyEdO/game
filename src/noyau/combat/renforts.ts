@@ -2,7 +2,7 @@
  * LES RENFORTS QU'UNE BATAILLE FAIT ENTRER À SON BALAYAGE : la vague d'abordage d'une coque, la relève des gens du bord, la
  * réserve du scénario. MDG 65 l.68 ; MDG 79 l.62, l.68
  */
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get } from '../flowTypes';
 import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { releverLesGensDuBord } from '../gensDuBordEnBataille';

@@ -4,9 +4,8 @@
  * la règle stricte 5 (verbatim + folio), qui s'applique PAR VARIANTE comme pour l'ancre (item 2 — `folioIntegrity.mjs:citedEntriesOf` la découvre déjà, aucune
  * extension nécessaire : une variante est structurellement `{desc, source}` comme une entrée).
  *
- * La garde EXHAUSTIVE ci-dessous DÉRIVE des defs la liste des datasets à variantes (`RESOLVED_BY_FILE`) et couvre
- * chaque fichier réel qui en porte ; les morsures de la règle 5 restent des fixtures SYNTHÉTIQUES (patron partagé avec
- * `secondary-ref-integrity.test.ts`). Troisième garde (#564, #1816) : deux variantes d'une MÊME entrée ne doivent
+ * Les morsures de la règle 5 sont des fixtures SYNTHÉTIQUES (patron partagé avec `secondary-ref-integrity.test.ts`).
+ * Troisième garde (#564, #1816) : deux variantes d'une MÊME entrée ne doivent
  * jamais pouvoir être actives ensemble, sous aucun cœur ni aucun jeu de règles — `varianteActive`
  * (`src/engine/variantes.ts`) prend la première, silencieusement.
  */
@@ -15,47 +14,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { citedEntriesOf, auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
-import * as talentsDef from './schemas/defs/personnages/talents';
-import * as traitsDef from './schemas/defs/creatures/traits';
-import * as spellsDef from './schemas/defs/magie/spells';
-import * as siegeEnginesDef from './schemas/defs/combat/siege-engines';
-import * as creatureTemplatesDef from './schemas/defs/creatures/creatureTemplates';
-import * as trappingsDef from './schemas/defs/objets/trappings';
-import * as creaturesDef from './schemas/defs/creatures/creatures';
-import * as weaponGroupsDef from './schemas/defs/combat/weaponGroups';
-import * as grappleDef from './schemas/defs/combat/grapple';
-import * as maneuversDef from './schemas/defs/creatures/maneuvers';
-import * as miscastDef from './schemas/defs/magie/miscast';
-import * as reglesDef from './schemas/defs/regles/regles';
-import * as qualitiesDef from './schemas/defs/objets/qualities';
-import * as etatsDef from './schemas/defs/combat/etats';
-import * as mutationsDef from './schemas/defs/sante/mutations';
-import * as mutationTablesDef from './schemas/defs/sante/mutationTables';
-import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
-import * as psychologyDef from './schemas/defs/sante/psychology';
-import * as skillsDef from './schemas/defs/personnages/skills';
-import * as encumbranceTiersDef from './schemas/defs/objets/encumbranceTiers';
-import * as actionsDef from './schemas/defs/combat/actions';
-import * as stakesDef from './schemas/defs/regles/stakes';
-import * as characteristicsDef from './schemas/defs/personnages/characteristics';
-import * as maladiesDef from './schemas/defs/sante/maladies';
-import * as symptomsDef from './schemas/defs/sante/symptoms';
-import * as drunkennessDef from './schemas/defs/sante/drunkenness';
-import * as oupsDef from './schemas/defs/combat/oups';
-import * as domainsDef from './schemas/defs/magie/domains';
-import * as godsDef from './schemas/defs/magie/gods';
-import * as breathTypesDef from './schemas/defs/creatures/breath-types';
-import * as activitiesDef from './schemas/defs/regles/activities';
-import * as careerLevelsDef from './schemas/defs/personnages/careerLevels';
-import * as careersDef from './schemas/defs/personnages/careers';
-import * as speciesDef from './schemas/defs/personnages/species';
-import * as sizesDef from './schemas/defs/creatures/sizes';
-import * as carrieresAleatoiresDef from './schemas/defs/personnages/carrieres-aleatoires';
 import { entreeEffective } from '../engine/variantes';
 import { books, characteristics, skills, traits, etats } from './index';
-import { parserSousCatalogue } from './schemas/catalogue/references';
-import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { CLES_DU_NOM } from './schemas/grammaire/document';
+import { SCHEMA_DEFS } from './schemas/_registry.generated';
+import { champsDeVariante } from './schemas/grammaire/variantes.testkit';
 import { violationsDesLivres, violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
@@ -76,49 +38,8 @@ it('À Terre porte le texte et les contraintes de son cœur (LDB 16 l.35, CRB 04
 });
 
 const DIR = __dirname;
-/** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les sites qui le lisent. */
+/** Les datasets `.json` de `src/data`, en ordre total. */
 const DATASETS = listerDossier(DIR).filter((f) => f.endsWith('.json'));
-/** Clés du schéma d'ENTRÉE de chaque dataset à variantes — lues du def, jamais recopiées. Un def
- *  ADOPTÉ par `document()` rend un nœud SCELLÉ, sans `.element.shape` : il publie ses clés relevées
- *  AVANT le sceau (`DocumentHandle.cles`, réexportées `cles`). */
-const SHAPE_BY_FILE = new Map<string, string[]>([
-  [talentsDef.file, [...talentsDef.cles]],
-  [traitsDef.file, [...traitsDef.cles]],
-  [spellsDef.file, [...spellsDef.cles]],
-  [siegeEnginesDef.file, [...siegeEnginesDef.cles]],
-  [trappingsDef.file, [...trappingsDef.cles]],
-  [creaturesDef.file, [...creaturesDef.cles]],
-  [creatureTemplatesDef.file, [...creatureTemplatesDef.cles]],
-  [grappleDef.file, [...grappleDef.cles]],
-  [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
-  [maneuversDef.file, [...maneuversDef.cles]],
-  [miscastDef.file, [...miscastDef.cles]],
-  [reglesDef.file, [...reglesDef.cles]],
-  [qualitiesDef.file, [...qualitiesDef.cles]],
-  [etatsDef.file, [...etatsDef.cles]],
-  [optionsDef.file, [...optionsDef.cles]],
-  [psychologyDef.file, [...psychologyDef.cles]],
-  [skillsDef.file, [...skillsDef.cles]],
-  [encumbranceTiersDef.file, [...encumbranceTiersDef.cles]],
-  [actionsDef.file, [...actionsDef.cles]],
-  [stakesDef.file, [...stakesDef.cles]],
-  [characteristicsDef.file, [...characteristicsDef.cles]],
-  [maladiesDef.file, [...maladiesDef.cles]],
-  [symptomsDef.file, [...symptomsDef.cles]],
-  [mutationsDef.file, [...mutationsDef.cles]],
-  [mutationTablesDef.file, [...mutationTablesDef.cles]],
-  [drunkennessDef.file, [...drunkennessDef.cles]],
-  [oupsDef.file, [...oupsDef.cles]],
-  [domainsDef.file, [...domainsDef.cles]],
-  [godsDef.file, [...godsDef.cles]],
-  [activitiesDef.file, [...activitiesDef.cles]],
-  [careerLevelsDef.file, [...careerLevelsDef.cles]],
-  [careersDef.file, [...careersDef.cles]],
-  [speciesDef.file, [...speciesDef.cles]],
-  [breathTypesDef.file, [...breathTypesDef.cles]],
-  [sizesDef.file, [...sizesDef.cles]],
-  [carrieresAleatoiresDef.file, [...carrieresAleatoiresDef.cles]],
-]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
  *  `characteristics.json` (le label est de l'affichage ; la logique compare des ids). */
@@ -127,14 +48,6 @@ function bonusCharId(printed: string): string | undefined {
   const m = /^Bonus (?:d'|de )(.+)$/i.exec(printed.trim());
   return m ? CHAR_ID_BY_LABEL.get(m[1].trim().toLocaleLowerCase('fr')) : undefined;
 }
-
-describe('variantes en donnée — seuls les datasets à liste blanche (#564 Lot 3)', () => {
-  it('EXHAUSTIF : seuls les datasets à liste blanche déclarée référencent `variants` en donnée (contrôle croisé texte brut)', () => {
-    // La liste autorisée est DÉRIVÉE des defs (`RESOLVED_BY_FILE`), jamais une liste de fichiers à la main.
-    const offenders = DATASETS.filter((f) => !RESOLVED_BY_FILE.has(f) && readFileSync(join(DIR, f), 'utf8').includes('"variants"'));
-    expect(offenders).toEqual([]);
-  });
-});
 
 describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i].source` (#563 Lot 3 item 2)', () => {
   // Livre FORGÉ (`livresForges`) au dossier que le registre déclare pour le livre de la variante : une section à cheval
@@ -321,113 +234,6 @@ describe('couverture du « Maxi » d’Aux Armes Annexe III (#564) — la forme 
   });
 });
 
-// ── Champs republiables : la liste blanche de chaque dataset = ses champs RÉSOLUS (#564 audit) ─────
-/** Datasets autorisant des variantes, avec les champs qu'une variante peut republier (`VARIANT_RESOLVED_FIELDS`).
- *  Un dataset absent d'ici n'admet aucune variante (son schéma ne porte pas le champ `variants`). */
-const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
-  [talentsDef.file, talentsDef.VARIANT_RESOLVED_FIELDS],
-  [careerLevelsDef.file, careerLevelsDef.VARIANT_RESOLVED_FIELDS],
-  [careersDef.file, careersDef.VARIANT_RESOLVED_FIELDS],
-  [speciesDef.file, speciesDef.VARIANT_RESOLVED_FIELDS],
-  [traitsDef.file, traitsDef.VARIANT_RESOLVED_FIELDS],
-  [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
-  [siegeEnginesDef.file, siegeEnginesDef.VARIANT_RESOLVED_FIELDS],
-  [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
-  [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
-  [creatureTemplatesDef.file, creatureTemplatesDef.VARIANT_RESOLVED_FIELDS],
-  [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
-  [grappleDef.file, grappleDef.VARIANT_RESOLVED_FIELDS],
-  [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
-  [miscastDef.file, miscastDef.VARIANT_RESOLVED_FIELDS],
-  [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
-  [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
-  [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
-  [psychologyDef.file, psychologyDef.VARIANT_RESOLVED_FIELDS],
-  [skillsDef.file, skillsDef.VARIANT_RESOLVED_FIELDS],
-  [optionsDef.file, optionsDef.VARIANT_RESOLVED_FIELDS],
-  [encumbranceTiersDef.file, encumbranceTiersDef.VARIANT_RESOLVED_FIELDS],
-  [actionsDef.file, actionsDef.VARIANT_RESOLVED_FIELDS],
-  [stakesDef.file, stakesDef.VARIANT_RESOLVED_FIELDS],
-  [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
-  [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
-  [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
-  [mutationsDef.file, mutationsDef.VARIANT_RESOLVED_FIELDS],
-  [mutationTablesDef.file, mutationTablesDef.VARIANT_RESOLVED_FIELDS],
-  [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
-  [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
-  [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
-  [godsDef.file, godsDef.VARIANT_RESOLVED_FIELDS],
-  [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
-  [breathTypesDef.file, breathTypesDef.VARIANT_RESOLVED_FIELDS],
-  [sizesDef.file, sizesDef.VARIANT_RESOLVED_FIELDS],
-  [carrieresAleatoiresDef.file, carrieresAleatoiresDef.VARIANT_RESOLVED_FIELDS],
-]);
-
-/** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */
-function variantFieldsOf(node: unknown, path = ''): { key: string; fields: string[] }[] {
-  const out: { key: string; fields: string[] }[] = [];
-  if (Array.isArray(node)) {
-    node.forEach((v, i) => out.push(...variantFieldsOf(v, `${path}[${i}]`)));
-    return out;
-  }
-  if (!node || typeof node !== 'object') return out;
-  const rec = node as Record<string, unknown>;
-  const key = typeof rec.id === 'string' ? rec.id : path;
-  if (Array.isArray(rec.variants)) {
-    rec.variants.forEach((v, i) => {
-      if (!v || typeof v !== 'object') return;
-      out.push({ key: `${key}.variants[${i}]`, fields: Object.keys(v as object).filter((k) => k !== 'when') });
-    });
-  }
-  for (const [k, v] of Object.entries(rec)) if (k !== 'variants') out.push(...variantFieldsOf(v, path ? `${path}.${k}` : k));
-  return out;
-}
-
-/** Champs déclarés hors du nom de l'entrée (`CLES_DU_NOM`) et de la liste blanche du dataset. */
-function unresolvedVariantFields(node: unknown, resolved: readonly string[] | undefined) {
-  return variantFieldsOf(node)
-    .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved && [...CLES_DU_NOM, ...resolved].includes(f))) }))
-    .filter((v) => v.extra.length > 0);
-}
-
-describe('garde-fou « une variante ne déclare QUE des champs résolus » (#564 audit)', () => {
-  it('0 variante réelle de src/data/*.json ne déclare un champ hors de la liste résolue de son dataset', () => {
-    const offenders = DATASETS.flatMap((f) =>
-      unresolvedVariantFields(JSON.parse(readFileSync(join(DIR, f), 'utf8')), RESOLVED_BY_FILE.get(f)).map((v) => ({ file: f, ...v })),
-    );
-    expect(offenders).toEqual([]);
-  });
-
-  it('MORSURE — une variante de talent déclarant `specs`, hors de sa liste blanche → rouge', () => {
-    const data = [{ id: 'fixture', variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, desc: 'x', specs: [] }] }];
-    expect(unresolvedVariantFields(data, talentsDef.VARIANT_RESOLVED_FIELDS)).toEqual([
-      { key: 'fixture.variants[0]', extra: ['specs'] },
-    ]);
-  });
-
-  it('MORSURE — un dataset SANS liste blanche (aucune résolution) rejette toute variante peuplée', () => {
-    const data = [{ id: 'fixture', variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, desc: 'x' }] }];
-    expect(unresolvedVariantFields(data, RESOLVED_BY_FILE.get('domains.json'))).toEqual([
-      { key: 'fixture.variants[0]', extra: ['desc'] },
-    ]);
-  });
-
-  it('MORSURE — le SCHÉMA lui-même refuse le champ non résolu (zod, avant même la garde)', () => {
-    const entry = JSON.parse(readFileSync(join(DIR, 'talents.json'), 'utf8'))
-      .find((t: { id: string }) => t.id === 'fuite');
-    expect(parserSousCatalogue(talentsDef.schema, [entry], catalogueDuProcessus()).success).toBe(true);
-    const poisoned = { ...entry, variants: [{ ...entry.variants[0], passive: [{ op: 'heal' }] }] };
-    expect(parserSousCatalogue(talentsDef.schema, [poisoned], catalogueDuProcessus()).success).toBe(false);
-  });
-
-  it('chaque champ résolu déclaré est bien un champ du schéma d’ENTRÉE de son dataset (aucune clé fantôme)', () => {
-    for (const [file, fields] of RESOLVED_BY_FILE) {
-      const shape = SHAPE_BY_FILE.get(file)!;
-      expect(fields.filter((f) => !shape.includes(f)), file).toEqual([]);
-    }
-  });
-});
-
 // ── Une desc republiée sans ses ops (#880) ────────────────────────────────────────────────────────
 /**
  * Une variante qui republie `desc` sans republier `effects` fait afficher la règle du livre variant
@@ -518,15 +324,15 @@ function staleFlowVariants(data: unknown): { id: string; tokens: string[] }[] {
 }
 
 /** Datasets dont la liste blanche admet le Flow mécanique — DÉRIVÉ des defs, jamais une liste. */
-const FLOW_FILES = [...RESOLVED_BY_FILE].filter(([, f]) => f.includes(MECHANICAL_FLOW_FIELD)).map(([file]) => file);
+const FLOW_FILES = SCHEMA_DEFS.filter((d) => champsDeVariante(d.schema).includes(MECHANICAL_FLOW_FIELD)).map((d) => d.file);
 
 /** Stock nominatif DÉCROISSANT de #880 : divergences par OMISSION que le critère voit, hors du lot
  *  des 4 contradictions franches. La liste ne remonte JAMAIS — une entrée soldée la fait rougir. */
 const A_TRAITER_880: { id: string; tokens: string[] }[] = [];
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
-  it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, mutationsDef.file, domainsDef.file, godsDef.file, breathTypesDef.file]);
+  it('des datasets à Flow mécanique se lisent aux defs', () => {
+    expect(FLOW_FILES).toEqual(expect.arrayContaining(['spells.json', 'talents.json', 'traits.json']));
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

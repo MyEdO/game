@@ -8,7 +8,7 @@
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
+import { type ActionAuthoree, type SceneEntity } from './monde/scene';
 
 type Flow = ActionAuthoree['flow'];
 import { gestesDExploration } from './gestesDExploration';
@@ -22,14 +22,15 @@ import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -37,6 +38,7 @@ import type { Jeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -240,6 +242,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['corruptionExposure', { type: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['learnSpell', { type: 'learnSpell', spell: { id: 'arme-aethyrique' } }, () => ({}), null, { motif: 'sansApprenti', sort: { id: 'arme-aethyrique' } }],
     ['adjustVessel', { type: 'adjustVessel', morale: 5 }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
+    ['leaveVessel', { type: 'leaveVessel', devenir: 'perdu' }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
     ['grantFavor', { type: 'grantFavor', niveau: 'mineure', owedTo: 'x', desc: 'y' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['ops (rôle sans titulaire)', { type: 'ops', on: { role: { id: 'navigateur' } }, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, { motif: 'roleSansTitulaire', role: { id: 'navigateur' } }],
     ['ops (navire absent)', { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],

@@ -9,19 +9,20 @@ import { chancesDuCoupVise, chancesEnVue } from './chancesEnVue';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { MELEE, reluDans } from './combatDeTest.testkit';
 import { combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import type { Jeu } from './etat';
 import { setEngaged } from '../engine/engagement';
-import { resolveOpposed, type TestResult } from '../engine/tests';
+import { type TestResult } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { projeter } from '../hote/projection';
 import { fenetreADessiner } from '../hote/gestes';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { resolveOpposed } from '../engine/testOppose';
+import { testScene } from '../scenes/scene.testkit';
 
 const DES = Array.from({ length: 100 }, (_, i) => i + 1);
 

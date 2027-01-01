@@ -10,9 +10,9 @@ import { setCadence } from '../engine/cadence';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
-import type { Famille } from './iaDuContenu.stock.testkit';
+import { ACCORD, ecartsAuStock, jugeeEn4e, type Famille } from './iaDuContenu.stock.testkit';
 import {
-  ACCORD, catalogueDeLaPasse, ecartsAuStock, gestesNonServis, gestesOffertsNonServis, jugeeEn4e, manoeuvresNonServies, releveDesSorts, sortsDuCombat,
+  catalogueDeLaPasse, gestesNonServis, gestesOffertsNonServis, manoeuvresNonServies, releveDesSorts, sortsDuCombat,
   sourcesDeGeste, type CombatsDeScenario, type NonServie,
 } from './iaDuContenu.testkit';
 

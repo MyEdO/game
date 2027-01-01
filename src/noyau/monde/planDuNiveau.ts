@@ -5,7 +5,8 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
-import type { RaisonDuRefus } from '../../engine/journal';
+import { poserLInventaire } from '../../engine/items/pose';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
   competencesAAmeliorer,
   contexteDeCarriere,
@@ -26,7 +27,11 @@ import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { leDieuReprouveLePort, poserLesSetsPermis, priestCult } from '../../engine/magic';
+import {
+  leDieuReprouveLePort,
+  poserLesSetsPermis,
+} from '../../engine/magic';
+import { priestCult } from '../../engine/canauxDeMagie';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
@@ -49,10 +54,11 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
+import { prixDAchat } from '../etalDuMarchand';
 import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
-import { prixDAchat } from '../merchantFlow';
 import { remettreEtPorter } from '../remiseDObjets';
-import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
+import { gesteDAchatDuSort } from '../partyFlow';
+import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../progressionDuHeros';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
 
@@ -721,7 +727,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
 
 /** Les objets de `c` sans ceux qu'il ne porte pas et que son plan n'attend pas (`possessionsDuPlan`), un contenant plein gardé, le plus lourd d'abord, tant qu'il est
  *  surchargé. MyEdO/game#5215 */
-function sansPoidsDeTrop(c: Combatant, cat: Catalogue): ItemInstance[] {
+function sansPoidsDeTrop(c: Combatant, cat: Catalogue): readonly ItemInstance[] {
   const duPlan = possessionsDuPlan(c, cat);
   const pese = (i: ItemInstance) => encombrementPorte(i, c, cat);
   let items = c.items ?? [];
@@ -740,7 +746,7 @@ function armerDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue): Combata
   const plan = planDe(arme, cat);
   if (!plan) return arme;
   const portes = new Set<string>(equipementDuPlan(plan, arme.careerLevel ?? 1, cat).map(({ ref }) => ref.id));
-  arme.items = sansPoidsDeTrop({ ...arme, items: arme.items?.map((i) => (portes.has(i.trappingId ?? '') && (i.kind === 'melee' || i.kind === 'distance') ? { ...i, inside: undefined } : i)) }, cat);
+  poserLInventaire(arme, sansPoidsDeTrop({ ...arme, items: arme.items?.map((i) => (portes.has(i.trappingId ?? '') && (i.kind === 'melee' || i.kind === 'distance') ? { ...i, inside: undefined } : i)) }, cat));
   const { uid } = [...portes].flatMap((id) => (arme.items ?? []).filter((i) => i.trappingId === id && (i.kind === 'melee' || i.kind === 'distance') && !isShieldItem(i)))[0] ?? {};
   if (uid === undefined) return arme;
   const duPlan: Combatant = { ...arme, loadouts: undefined, items: arme.items?.filter((i) => portes.has(i.trappingId ?? '') || !objetDeSlot(arme, i.uid, cat)) };

@@ -10,7 +10,8 @@ import { BANDAGES } from '../engine/healing';
 import { encombrementPorte, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { isRation } from '../engine/items/inventaire';
 import { refusDOter } from '../engine/items/mecanisme';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { isHeld } from '../engine/weaponLoad';
@@ -22,7 +23,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { possessionsDuPlan } from './monde/planDuNiveau';
 import { refusDePoser } from './objetsAuSol';
 import type { DonDeSac } from './partageDesSacs';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { refuserGeste } from './refusVisible';
 import { refusDInventaire } from './verrousDeFiche';
 

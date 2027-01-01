@@ -8,8 +8,9 @@ import type { TraitChiffre } from '../../engine/creation';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { documentDeRace, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
-import { draftSpecies, prisesDuBrouillon, withEtatCivil, type CreatorDraft } from './brouillon';
 import { procedureDe } from './procedure';
+import { draftSpecies, prisesDuBrouillon, type CreatorDraft } from './tiragesDuBrouillon';
+import { withEtatCivil } from './choixDuBrouillon';
 
 /** Ce que l'espèce du brouillon `d` propose au joueur qui choisit l'âge et l'apparence (`ProcedureDeCreation.physique`) :
  *  les bornes de son âge (celles de l'option prise, s'il en est une) et de sa taille, ses couleurs ; sans fiche 5e, celles de sa race.

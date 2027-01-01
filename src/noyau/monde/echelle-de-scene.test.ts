@@ -35,7 +35,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'geometry/grid.ts', texte: 'return scene?.metresPerTile ?? 2;', role: 'sceneMetresPerTile — LE défaut du monde (LDB 15 l.12), lu par tous les autres' },
 
   // ── LES COUTURES du décor volumique (#1507) : une par CONCEPT, jamais deux pour le même
-  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = rotatePropLocal(echelle * p.xM / mpt, echelle * p.yM / mpt, ancrage);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
+  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = tourner(echelle * p.xM / mpt, echelle * p.yM / mpt);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, orientation);', role: 'ANCRE d’une place assise → case du corps assis' },
   { fichier: 'noyau/monde/vision.ts', texte: 'const [x, y] = emettrice ? rotatePropLocal(echelle * emettrice.center.xM / mpt, echelle * emettrice.center.yM / mpt, ent) : [0, 0];', role: 'FOYER d’une lampe (centre de la primitive émettrice) → offset en cases' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const axe = (c: number, [lo, hi]: readonly [number, number]) => (c >= 0 ? c * hi : -c * lo) / mpt;', role: 'CALAGE d’un décor (part de son jeu libre, en mètres) → décalage de son ancre en cases' },
@@ -60,7 +60,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/sceneEdit/toitures.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
   { fichier: 'noyau/monde/volume/creneaux.ts', texte: 'const enCases = (metres: number): number => metres / mpt;', role: 'LONGUEUR et PROFONDEUR d’une couronne (m, `structureAppearance.json` `parapet`) → cases de son parcours' },
   { fichier: 'noyau/monde/volume/passagesDuCorps.ts', texte: 'const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))', role: 'JEU (m) entre deux pièces d’un décor accroché → cases' },
-  { fichier: 'noyau/monde/volume/toits.ts', texte: 'const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
+  { fichier: 'noyau/monde/volume/pansDuToit.ts', texte: 'const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
 ];
 
 describe('échelle de la scène — les sites de traduction mètres ⇄ cases sont NOMMÉS', () => {

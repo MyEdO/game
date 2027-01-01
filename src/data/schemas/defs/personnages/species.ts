@@ -11,7 +11,8 @@ import { estObjet } from '../../../../lib/objet.mjs';
 import { document } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { traitInstanceSchema } from '../../grammaire/reference';
-import { affinerAvecCatalogues, idDe, ref, refs } from '../../grammaire/ref';
+import { idDe, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { avancement, talentDEspece } from '../../grammaire/avancement';
 import {
@@ -142,7 +143,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

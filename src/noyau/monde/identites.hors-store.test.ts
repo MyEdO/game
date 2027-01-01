@@ -10,15 +10,15 @@ import { createHero } from '../../engine/character';
 import { emptyNarratif } from './campaignNarratif';
 import { coupleDIdentite, identitesDe, identitesResolues, nommer } from './identites';
 import { narratifSchema, type NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
-import { emptyScene } from './scene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runFlow } from '../effets/effets';
-import { newDraft, withSpecies } from '../creation/brouillon';
+import { newDraft, withSpecies } from '../creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../creation/remplir.testkit';
 import type { RemplacantEngage } from '../creation/engagement';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { emptyScene } from './sceneNeuve';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 

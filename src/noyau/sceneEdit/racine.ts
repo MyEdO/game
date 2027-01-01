@@ -1,5 +1,5 @@
 import type { Scene, Emprise } from '../monde/scene';
-import type { SceneRoofDefaults, ReliefDefaults } from '../../data/schemas/defs-scenes/scene';
+import type { SceneRoofDefaults, ReliefDefaults } from '../../data/schemas/defs-scenes/architecture';
 import { champ } from '../edition/formulaire';
 import { sitesDeLaPortee } from '../../data/schemas/grammaire/collection-cle';
 import { SCENES_DU_PROJET } from '../../data/schemas/defs-scenes/communs';

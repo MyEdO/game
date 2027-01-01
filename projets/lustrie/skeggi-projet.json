@@ -123012,7 +123012,7 @@
          "label": "« Servez-nous à boire. »",
          "offre": {
           "etablissement": {
-           "id": "la-quille-en-l-air"
+           "id": "comptoir-de-la-quille"
           },
           "offre": "entrer"
          }
@@ -123050,7 +123050,7 @@
          "label": "« Servez-nous à boire. »",
          "offre": {
           "etablissement": {
-           "id": "la-quille-en-l-air"
+           "id": "comptoir-de-la-quille"
           },
           "offre": "entrer"
          }
@@ -132469,7 +132469,7 @@
          "label": "« Une bière, alors. »",
          "offre": {
           "etablissement": {
-           "id": "brasserie-commune"
+           "id": "comptoir-de-la-brasserie"
           },
           "offre": "entrer"
          }
@@ -132507,7 +132507,7 @@
          "label": "« Une bière, alors. »",
          "offre": {
           "etablissement": {
-           "id": "brasserie-commune"
+           "id": "comptoir-de-la-brasserie"
           },
           "offre": "entrer"
          }
@@ -134801,6 +134801,21 @@
       }
      },
      {
+      "id": "comptoir-de-la-quille",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le comptoir de la Quille en l’Air",
+      "when": {
+       "kind": "etat",
+       "etat": "peage-de-port-reaver",
+       "value": "paye"
+      },
+      "refus": {
+       "texte": "Le péage du capitaine en chef n’est pas payé : Nielsa attend sur le quai."
+      }
+     },
+     {
       "id": "mules-de-port-reaver",
       "kind": {
        "id": "marche-aux-bestiaux"
@@ -134904,6 +134919,13 @@
        "id": "fournitures-d-expedition"
       },
       "label": "L’étal aux vivres"
+     },
+     {
+      "id": "comptoir-de-la-brasserie",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "Le comptoir de la brasserie commune"
      }
     ],
     "region": {
@@ -145308,6 +145330,10 @@
        }
       ]
      }
+    },
+    "savoir": "skeggi",
+    "provenanceDuSavoir": {
+     "maison": "La colonie de Skeggi et ses alentours."
     }
    },
    {

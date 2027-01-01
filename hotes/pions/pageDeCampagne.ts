@@ -46,7 +46,7 @@ import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, type ReponseDuFond } from '../../src/hote/bataillesEnFond';
 import { redigerLEntree } from '../../src/hote/journal';
-import { quandDuMonde } from '../../src/hote/projection';
+import { quandDuMonde } from '../../src/hote/formesDeLaProjection';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel, type EntreeDeLAccueil, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
@@ -482,7 +482,7 @@ export function explorer(page: HTMLElement, visite: Visite, retour: () => void, 
   vue.tabIndex = -1;
   const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>
     poserLEcran(barre, monterLeGabarit('visite', { retour: 'Retour ' + retourVers, dit }, dessins));
-  dire({ texte: 'Chargement de la visite…' });
+  dire({ texte: 'Chargement de la visite…', part: 0 });
   const controle = new AbortController();
   const { signal } = controle;
   let noterSaPlace = () => {}, silence: ReturnType<typeof setTimeout> | undefined;

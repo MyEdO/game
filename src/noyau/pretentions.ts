@@ -5,7 +5,6 @@
 import { siegesDuLieu } from '../engine/croissances';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tenantDe, type Partie } from '../engine/factions';
-import { evalCondition } from '../engine/flowCore';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -17,6 +16,7 @@ import { tenantEnPersonne } from './garde';
 import { reclame } from './griefs';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { placeById, type OuSurLaCarte } from './worldMap';
+import { evalCondition } from '../engine/conditionsDuFlux';
 
 type Monde = Jeu & Partial<CatalogueDeLaPartie>;
 

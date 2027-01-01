@@ -6,7 +6,9 @@
 //
 // Le filigrane ne JETTE JAMAIS : il est imprimé juste avant les refus d'un hook, et une exception ici
 // emporterait les refus nommés avec elle. Git indisponible donne une ligne DÉGRADÉE qui le dit.
-import { depotDe, etatDeLArbre, journalDe, shaDe } from './gitPorte.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { etatDeLArbre } from './git/images.mjs'
+import { journalDe, shaDe } from './git/histoire.mjs'
 
 /** Les trois QUESTIONS du filigrane au dépôt de `racine` : le nombre de fichiers non committés
  *  (`etatDeLArbre`), le sha court de HEAD (`shaDe`) et le sujet de son commit (`journalDe`), `null`

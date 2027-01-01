@@ -7,22 +7,23 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, ASSAUT, TUEUR, RENVERSEMENT, DETERMINE, ENFLAMMEE } from './elanDuDuel.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveFreeAttacks, subirLaCharge } from './combat/gratuites';
 import { elanDe, poserLElan } from '../engine/elan';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { bus, EVT } from './bus';
 import { PASSE } from './laissezPasser.testkit';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { COND } from '../engine/etatsNommes';
 
 describe('Talents du Momentum', () => {
   let banc: Banc;

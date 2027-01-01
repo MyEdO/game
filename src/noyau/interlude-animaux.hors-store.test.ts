@@ -6,7 +6,7 @@ import { peutTenter } from '../engine/skills';
 import { ECHEC_SANS_JET } from '../engine/tests';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const IMPREVU = 11;
 const MALADE = 74;

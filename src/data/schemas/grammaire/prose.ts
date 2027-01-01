@@ -17,7 +17,7 @@ import { enfantsDe, type PointDeDonnee } from './descente';
 import { marquerProduit } from './interne/produits';
 import { entreeDe } from '../catalogue/catalogue';
 import { estLivreExtrait } from '../source/livre-extrait';
-import { raffinementDeCatalogue } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
 import { PROSES_NOMMEES, type CheminProseDeScene, type ProseNommee } from './champs-prose-de-scene';
 import { nommerChamps, metaDesChamps, type MetaDesChamps } from './meta';

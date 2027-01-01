@@ -10,9 +10,9 @@ import { willAutoResolve } from './combatAuto';
 import { MELEE } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
-import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** `h`, tenu par le siège local, au contact de `e` ; `heros` corrige sa fiche. */
 function duel(cadence: Cadence, heros: Partial<Combatant> = {}) {

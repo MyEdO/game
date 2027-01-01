@@ -2,12 +2,13 @@
  * Les armes des Skavens, jouées telles que la donnée les livre : les profils des trois livres, leurs tableaux de ratés, les
  * nuages de gaz, la mitrailleuse et sa cartouchière, la foreuse. ZI 43 ; LRCC 21 ; LRC 008, 073
  */
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLesBlessures } from '../engine/characteristics';
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { findTrappingById } from '../data';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { stacks } from '../engine/conditions';
 import { hasTrait } from '../engine/traits/dispatch';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -23,7 +24,7 @@ import { avecLaPosition } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { incomingAttackLines } from '../engine/ops/passifs';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
@@ -32,6 +33,7 @@ import { combatReduit, heroDuDuel, reluDans } from './combatDeTest.testkit';
 import { firedWeapon } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { firedAttackBlock } from './combat/environnement';
+import { stacks } from '../engine/pionsDEtat';
 
 type Livre = 'zi' | 'lrcc' | 'lrc';
 const jeu = (livre: Livre) => composerLeJeu({ regles: { 'profils-du-rat-cornu': livre } });
@@ -45,10 +47,10 @@ function tireurArme(id: string, { livre = 'zi', munition, charge, distance = 8, 
   const { H, E } = combatReduit(banc, { ...testScene(), metresPerTile: 1 }, [duel, { ...structuredClone(duel), id: 'camarade', label: 'Camarade' }], 2);
   const arme = { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'Arme skaven'), ...charge };
   const [tireur] = H;
-  tireur.items = [arme, ...(munition ? [garanti(itemFromTrappingById(munition, idsDeTest, undefined, undefined, cat), munition, 'Munition')] : [])];
+  poserLInventaire(tireur, [arme, ...(munition ? [garanti(itemFromTrappingById(munition, idsDeTest, undefined, undefined, cat), munition, 'Munition')] : [])]);
   tireur.loadouts = [{ id: 'j', main: arme.uid }];
   tireur.activeLoadoutId = 'j';
-  for (const c of [...H, ...E]) { c.wounds = blessuresDeBase(60); c.characteristics = { ...c.characteristics, endurance: 30, agilite: 5, esquive: 5 } as Combatant['characteristics']; }
+  for (const c of [...H, ...E]) { poserLesBlessures(c, blessuresDeBase(60)); c.characteristics = { ...c.characteristics, endurance: 30, agilite: 5, esquive: 5 } as Combatant['characteristics']; }
   tireur.characteristics = { ...tireur.characteristics, 'capacite-de-tir': 60, 'capacite-de-combat': 60, force: 30 };
   tireur.skills = [...tireur.skills, { id: 'projectiles', spec: arme.subType, characteristic: 'capacite-de-tir', advances: 0 }];
   recomputeLoadout(tireur, cat);

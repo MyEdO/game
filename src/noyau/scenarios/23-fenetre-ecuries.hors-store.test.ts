@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, heightAt, isWalkable, porteMasquee, startOf, type WallSeg } from '../../noyau/monde/scene';
+import { heightAt, isWalkable, porteMasquee, startOf, type WallSeg } from '../../noyau/monde/scene';
 import { validateScene } from '../../noyau/validateScene';
 import { planFranchissement } from '../../noyau/fallMove';
 import { scenePlanDefects } from '../../noyau/planDefects';
@@ -15,6 +15,7 @@ import { computeVisible } from '../../noyau/monde/vision';
 import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
 import { testOuvert } from '../testDeScene.testkit';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

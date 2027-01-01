@@ -12,7 +12,7 @@ import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { rencontresDuJour, tableDuJourDuProfil } from './rencontresDeVoyage';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

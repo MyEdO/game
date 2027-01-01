@@ -1,7 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { IdDIntention } from '../designations';
-import type { Jeu, BattleState, AllureDeLIA } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState, AllureDeLIA } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
@@ -11,14 +12,14 @@ import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique, FaitDAvantage } from '../../engine/faits';
-import { issuesSelonLaTaille, GRAPPLE_TEST_CTX, baseTestModLines } from '../../engine/combat';
+import { issuesSelonLaTaille, GRAPPLE_TEST_CTX } from '../../engine/combat';
+import { baseTestModLines } from '../../engine/modificateursDAttaque';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
-import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -45,8 +46,9 @@ import { apercoit } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import { unarmedWeapon } from '../../engine/items/mainsNues';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { isOutOfAction, peutPrendrePourCible, COND, isActionLocked, poserLEtat } from '../../engine/conditions';
-import type { EtatTestCtx } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, isActionLocked } from '../../engine/conditions';
+import type { EtatTestCtx } from '../../engine/porteeDUnTest';
 import { casesContiennent, casesCouvrent, zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -103,28 +105,20 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { controlsCombatant } from '../netOwnership';
 import { runCombatFlow } from './triggeredTest';
 import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
-import { refusDuPrixDeLEmpoignade, testDeCombatBrut } from '../combatManeuvers';
+import { refusDuPrixDeLEmpoignade } from '../effetsDeManoeuvre';
+import { testDeCombatBrut } from '../battement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { refuserGeste } from '../refusVisible';
 import { monoStep, idDansLaSequence, choiceStep, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { effetAgissant, suspendSource } from '../../engine/suspension';
 import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
 import { peursDApproche, groupesDesSources } from './psychologie';
-
-/** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
- *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
- *  n'attaque pas au fusil/à l'épée → `previewAttack` n'est pas appelé sur lui (et planterait faute d'arme). */
-export function activeHeroAttacker(get: Get): Combatant | null {
-  const battle = get().battle;
-  if (!battle) return null;
-  const active = activeCombatant(battle);
-  return active && controlsCombatant(get(), active) && !!active.pos && active.weapons.length > 0 ? active : null;
-}
+import { COND } from '../../engine/etatsNommes';
 
 /** Ligne de Vue d'un SORT (LDB 46 l.124 : « sauf indication contraire, vous devez toujours être
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
@@ -300,22 +294,6 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   const path = cheminDuDeplacement(scene, battle, active, depart, pt, get().catalogue, { enCourse: !inWalk || undefined });
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
-}
-
-/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.124) — même grisage
- *  que le tir, mais indépendant de l'arme portée (mode incantation). */
-export function castOutOfSightTargetIds(get: Get): Set<string> {
-  const battle = get().battle;
-  const ids = new Set<string>();
-  if (!battle) return ids;
-  const active = activeCombatant(battle);
-  if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
-  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
-  for (const c of battle.combatants) {
-    if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
-  }
-  return ids;
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode

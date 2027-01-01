@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { resolveMelee } from './combat';
+import { resolveMelee } from './toucheResolue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

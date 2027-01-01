@@ -10,7 +10,7 @@ import type { BodyShape, HitLocation } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { TableStepDef } from './cascade';
+import type { TableStepDef } from './tableDEtape';
 
 /** La table d'une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
 export const TABLE_DE_LA_JAMBE = 'localisation-jambe';

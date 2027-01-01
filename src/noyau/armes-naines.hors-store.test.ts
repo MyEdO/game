@@ -11,7 +11,7 @@ import { weaponFromItem } from '../engine/items/lots';
 import { incidentDeTir } from '../engine/oups';
 import { hasQuality, qualityIndice, resolveQualities } from '../engine/qualities/dispatch';
 import { composerLeJeu } from '../hote/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { attackerFumbled } from './combat/focalisation';
@@ -20,6 +20,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 import { fixtureText } from '../i18n/fixtureText';
 
 const jeu = (dpg: boolean) => composerLeJeu({ regles: { 'armement-nain-dpg': dpg } });
@@ -71,7 +72,7 @@ describe('Flèche Vif Frisson (ADE I 41 l.82)', () => {
     const voisin = autres[0];
     voisin.dead = undefined; voisin.pos = { x: 16, y: 10 };
     const arc = arme('arc');
-    H.weapons = [arc]; H.items = [objet('fleche-vif-frisson')];
+    H.weapons = [arc]; poserLInventaire(H, [objet('fleche-vif-frisson')]);
     H.characteristics = { ...H.characteristics, 'capacite-de-tir': 95 };
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const options = fenetreDAttaque(banc.getState())?.choixDAtout?.options.map((o) => o.valeur);

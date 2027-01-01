@@ -9,7 +9,8 @@
 import { offresParCible, type EtatDesCibles } from './cibleDesignee';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
+import { memeCleDObjectif } from './etatDeBataille';
+import { type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { poserLeGroupe } from './marcheDuGroupe';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -33,8 +34,8 @@ import {
 import { refusDesEvites } from './accueil';
 import { ecrireAuLieu, lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { laisserLesBateauxAQuai } from './bateauDuVoyage';
-import type { RaisonDuRefus } from '../engine/journal';
 import { eprouverLaRegion, retenirLaRegion } from './maladiesDeRegion';
 import { controlerALEntree } from './controleDeCargaison';
 import { avecLeSiteVu } from './rumeurs';
@@ -42,7 +43,7 @@ import { emettreLeDeplacement } from './combatPlacement';
 import { meneurDuMonde } from './monde/combatants';
 import { campDe } from './camps';
 import { quitterLeTravail } from './travailDesCompagnies';
-import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
+import { jouerLaCompagnie, refusDEntretienDu } from './compositionDuGroupe';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
 import { aLInterieur, entreeDansLaScene } from './sortiesDeLaScene';
 import {
@@ -68,7 +69,8 @@ import { fenetreDuJeu } from './combatAuto';
 import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
+import { poserEnjeu, refusDAcces, walkFlow } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique/conditions';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

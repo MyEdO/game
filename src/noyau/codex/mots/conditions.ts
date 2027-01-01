@@ -1,21 +1,16 @@
 /** Les conditions du Codex en mots. */
+import { findSaturationLevelById } from '../../../data/schemas/catalogue/arcanePhenomena';
+import { LIBELLES_DE_TAILLE } from '../../../data/schemas/defs-scenes/worldmap';
+import { dataLabel } from '../../../data/schemas/dataLabel';
+import type { CreneauHoraire } from '../../../engine/clock';
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
 import { pluriel, t } from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
-import { dataLabel } from '../../../data/schemas/dataLabel';
-import { findSaturationLevelById } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
-import {
-  type ActorRef,
-  type CompareOp,
-  type CompareSubject,
-  type Condition,
-  type NoeudDeRepartition,
-  type PartySelector,
-  designeLArgument,
-} from '../../../engine/flowCore';
+import { type ActorRef, type CompareOp, type CompareSubject, type PartySelector, designeLArgument } from '../../../engine/conditionsDuFlux';
+import { type Condition, type NoeudDeRepartition } from '../../../engine/flowCore';
 import { type EcartDeStatut, abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 import {
   effetDesigne,
@@ -35,10 +30,8 @@ import type { RefDeLieuEcrite } from '../../../data/schemas/grammaire/lieu';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { libelleDEtat } from '../libellesNarratifs';
-import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut } from '../../../engine/money';
-import type { CreneauHoraire } from '../../../engine/clock';
-import { LIBELLES_DE_TAILLE } from '../../../data/schemas/defs-scenes/worldmap';
-import { seuilDuPalier } from '../../../engine/tests';
+import { formatMoney, fromBrass, libelleDuStatut, libelleDEchelon } from '../../../engine/money';
+import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
 import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
@@ -51,6 +44,7 @@ import {
   campSchema,
 } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
+import { sexeSchema } from '../../../data/schemas/grammaire/valeurs/apparence';
 import { libelleDElan } from '../../../engine/elan';
 import { natureDObjetSchema, stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { graviteSchema } from '../../../data/schemas/grammaire/justice';
@@ -65,13 +59,6 @@ export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText 
   ? t('distance.metres', { m: (Math.round(distance * echelle.metresParUnite * 10) / 10).toLocaleString('fr-FR') })
   : t('distance.cases', { n: distance, s: pluriel(distance) }));
 
-/** Libellés JOUEUR d'un camp / d'une relation (enum FERMÉ, pas un id de registre) — pendant naturel des
- *  libellés d'atelier (« adversaire (camp ≠) »). */
-const REL_PLAYER: Record<Extract<Condition, { kind: 'relation' }>['is'], string> = {
-  soi: 'lui-même', allie: 'un allié', adversaire: 'un adversaire',
-  groupe: 'un membre du groupe', neutre: 'un neutre', ennemis: 'un ennemi',
-};
-
 /** L'objet `id` et l'article indéfini de son `accord`. */
 const nomAvecArticle = (id: string, cat: Catalogue): string =>
   t(`codex.un.${garanti(entreeDe('trappings', id, cat), id, 'objet nommé').accord}` as const, { nom: refLabel('trappings', { id }, undefined, cat) });
@@ -81,15 +68,7 @@ const nomAvecArticle = (id: string, cat: Catalogue): string =>
 // ---------------------------------------------------------------------------
 
 /** Comparateur en toutes lettres (`neg` inverse l'opérateur, De Morgan pour une négation naturelle). */
-function opWord(op: CompareOp, neg: boolean): string {
-  const table: Record<CompareOp, string> = {
-    '>=': 'est au moins', '<=': 'est au plus', '==': 'égale', '<': 'est inférieur à', '>': 'est supérieur à',
-  };
-  const negTable: Record<CompareOp, string> = {
-    '>=': 'est inférieur à', '<=': 'est supérieur à', '==': 'ne vaut pas', '<': 'est au moins', '>': 'est au plus',
-  };
-  return neg ? negTable[op] : table[op];
-}
+const opWord = (op: CompareOp, neg: boolean): string => t(neg ? `codex.comparateur.non.${op}` : `codex.comparateur.${op}`);
 
 /** Ce que mesure un écart de Statut, en tête de phrase. */
 const libelleDeLEcart = (ecart: EcartDeStatut): PlayerText => t(ecart === 'echelon' ? 'codex.ecart.echelon' : 'codex.ecart.statut');
@@ -109,13 +88,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('jauge' in s) return t('codex.sujet.jauge', { jauge: refLabel('jauges', s.jauge, undefined, cat), qui: who });
   if ('ecartAvecLeLieu' in s) return t('codex.sujet.ecart.lieu', { ecart: libelleDeLEcart(s.ecartAvecLeLieu), qui: who });
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
-  const FIELD: Record<typeof s.field, string> = {
-    woundsCurrent: 'les PB', woundsMax: 'les PB maximum', altitude: 'la hauteur au-dessus du sol', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", armureDeLaTete: "l'Armure portée à la tête", armureTouchee: "l'Armure portée à la Localisation touchée", armureDeLObjet: "l'Armure de cet objet à la Localisation touchée", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', allonge: 'le rang d’Allonge de l’arme de mêlée', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitudeEnPieds: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre', mats: 'le nombre de mâts',
-    chance: 'les Points de Chance', focalisation: 'le DR de Focalisation en cours', minutesDepuisCorruption: 'les minutes depuis le dernier gain de Corruption',
-    heuresDepuisLaMort: 'les heures depuis la mort', corruption: 'les Points de Corruption', peche: 'les Points de Péché', echelonDeStatut: "l'Échelon de Statut (0 Bronze, 1 Argent, 2 Or)",
-  };
-  return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
+  return t('codex.sujet.champ', { champ: t(`codex.champ.${s.field}`), qui: who });
 }
 
 /** Comparaison NATURELLE — cas privilégié « porte / ne porte pas l'État X » quand le sujet est un État. */
@@ -290,7 +263,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'nearestAlly': return t('codex.c.nearestAlly', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
     case 'capability': return `${t(neg ? 'codex.c.capability.non' : 'codex.c.capability', { qui: who(c.who), id: libelleDeValeur(capaciteDeCombatSchema, c.id) })}${c.value != null ? ` (${c.op ?? '>='} ${c.value})` : ''}`;
-    case 'relation': return t(neg ? 'codex.c.relation.non' : 'codex.c.relation', { qui: who(c.who), rel: REL_PLAYER[c.is] });
+    case 'relation': return t(neg ? 'codex.c.relation.non' : 'codex.c.relation', { qui: who(c.who), rel: t(`codex.relation.${c.is}`) });
     case 'has': {
       const qui = who(c.who);
       if (c.what === 'talent') return t(neg ? 'codex.c.has.talent.non' : 'codex.c.has.talent', { qui, nom: refLabel('talents', c.ref, undefined, cat) });
@@ -330,6 +303,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
     case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('especes', { id: c.id }, undefined, cat) });
     case 'race': return t(neg ? 'codex.c.race.non' : 'codex.c.race', { sujet: sujetDuGroupe(c.who), nom: refLabel('races', { id: c.id }, undefined, cat) });
+    case 'sexe': return t(neg ? 'codex.c.sexe.non' : 'codex.c.sexe', { sujet: sujetDuGroupe(c.who), nom: libelleDeValeur(sexeSchema, c.sex).toLowerCase() });
     case 'motivation': return t(neg ? 'codex.c.motivation.non' : 'codex.c.motivation', { sujet: sujetDuGroupe(c.who), nom: refLabel('motivations', { id: c.id }, undefined, cat) });
     case 'classeDeCarriere': {
       const cle = c.depuis === 'toujours'

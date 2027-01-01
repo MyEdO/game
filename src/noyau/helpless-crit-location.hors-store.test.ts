@@ -5,12 +5,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { doAttack } from './combat/porterLeCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,7 +43,7 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 }; // adjacent → frappe directe, pas de charge/approche
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, movementUsed: 0, movedPreAction: false, acted: false } });
@@ -73,7 +75,7 @@ describe('#124 — cible Inconsciente : choix de Localisation (RAW-2 gratuit, LD
     projeterLesEtats(H, [{ id: 'inconscient', value: 1 }]);
     // PA à 0 partout : évite d'entrer dans la Déviation Critique (LDB 63 l.30, feature DISTINCTE de #124)
     // qui suspendrait aussi — on isole ici le comportement du picker de Localisation.
-    H.items = (H.items ?? []).filter((i) => i.kind !== 'armor'); H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+    poserLInventaire(H, (H.items ?? []).filter((i) => i.kind !== 'armor')); H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     const before = H.wounds.current;
     doAttack(banc.getState, banc.setState, PASSE, E, H);
     expect(attaqueEnCours(banc.getState())).toBeNull(); // l'IA ne passe jamais par le picker joueur

@@ -7,7 +7,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { expectedSpellOutput, spellTargetHarm } from './monde/aiSpellValue';
+import { expectedSpellOutput } from './monde/pesees';
+import { spellTargetHarm } from './monde/valeurDUneManoeuvre';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { cat, lancer, loin, lu, mage, ouvrir, pion, tourDe } from './sortsJoues.testkit';
 

@@ -71,9 +71,9 @@ import type {
   IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
+import type { RestFood } from './chambresDuRepos';
+import type { ModeDeMarche } from './etalDuMarchand';
 import type { RefusDeLaDette } from '../engine/dettes';
-import type { RestFood } from './restFlow';
-import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
 import type { CleDeRegistre } from './modalArbiter';
 import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
@@ -164,7 +164,7 @@ export interface ChoixDesFenetres {
     marchander: ModeDeMarche;
     /** LDB 59 l.50 */
     chercher: true;
-    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.62, LDB 62 l.133 ; ADE3 22 l.27 */
+    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `inspectionDeLEtal.ts`). LDB 63 l.62, LDB 62 l.133 ; ADE3 22 l.27 */
     reparer: IdDeTravail;
     /** Un exemplaire du bien cédé, chez son porteur (LDB 59 l.64). */
     trocCeder: IdDObjet;
@@ -403,7 +403,6 @@ export const CHOIX_DES_FENETRES = {
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
     destinataire: reprenable, payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
-   
   },
   butin: { ligne: duHerosParLeMonde },
   victoire: { ligne: duHeros, depecer: figeParLeMonde },

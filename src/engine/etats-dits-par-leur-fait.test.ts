@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { poserLEtat, tickDurations } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { tickDurations } from './conditions';
 import { resolveSoinDEtat } from './healing';
 import { auxDes } from './maladie.testkit';
 import { aucunDe } from './dice.testkit';

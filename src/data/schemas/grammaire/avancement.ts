@@ -16,20 +16,8 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
 import { moneySchema } from './valeurs/monnaie';
-import {
-  idDe,
-  memeSpecialisation,
-  pick,
-  ref,
-  refOuSpec,
-  refs,
-  tirageSurTable,
-  unionDeFormes,
-  type Id,
-  type RefASpecialisation,
-  type TypeEntite,
-  specRef,
-} from './ref';
+import { type Id, idDe, memeSpecialisation, ref, type RefASpecialisation, refOuSpec, refs, specRef, type TypeEntite } from './ref';
+import { pick, tirageSurTable, unionDeFormes } from './formes';
 
 /** LDB 06 l.168, l.198-215 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { MapPlace, WorldMap } from './worldMap';
 import { validateScene } from './validateScene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -15,6 +15,7 @@ import { makeRNG } from '../engine/dice';
 import type { Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { auxDes } from '../engine/dice.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();

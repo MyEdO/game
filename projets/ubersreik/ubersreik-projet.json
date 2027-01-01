@@ -139673,7 +139673,14 @@
       "x": 21,
       "y": 42.5
      }
-    ]
+    ],
+    "savoir": "ubersreik",
+    "provenanceDuSavoir": {
+     "source": {
+      "book": "boite-guide-d-ubersreik",
+      "page": 55
+     }
+    }
    }
   ],
   "depart": {

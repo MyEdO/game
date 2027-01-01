@@ -5,10 +5,10 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
-import { emptyScene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant, Trauma } from '../engine/types';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const FICHE = 'main-bras-ampute';
 const sequelle = (uid: string, traumaId?: string): Trauma => ({ uid, label: `Séquelle ${uid}`, location: 'tete', traumaId });

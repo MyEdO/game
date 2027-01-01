@@ -2,13 +2,13 @@
  * Le dé de surmenage d'un lancement (`domains.surmenage`) : au-delà de la franchise, chaque DR de Surincantation dépensé
  * donne 1 % de risque ; le d100 se jette après le Sort, et son issue se joue sur le lanceur. HEPG 39 l.13-17
  */
+import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage } from '../engine/surmenage';
 import { relanceTenueDe } from '../engine/relanceTenue';
@@ -23,7 +23,8 @@ import { drainPendingLog, revealPurpose } from './effets/journal';
 import { porteurParId } from './monde/combatants';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStep } from './pendings/cascade';
-import { choiceStep, dieStep, pushDie, type ChoiceSpec, type DieStepSpec } from './rollSeam';
+import { choiceStep, type ChoiceSpec } from './rollSeam';
+import { dieStep, pushDie, type DieStepSpec } from './etapesSansTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

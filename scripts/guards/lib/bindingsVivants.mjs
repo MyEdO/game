@@ -65,7 +65,7 @@ function entrees(corps) {
 
 /**
  * Le NOM SURVEILLÉ d'une entrée `clé: valeur` du littéral `ARRAYS`, selon la FORME de sa valeur :
- *  - IDENTIFIANT NU (`axes: allAxes`, `cargoes: CARGO_ENTRIES as CargoEntry[]`) → cet identifiant,
+ *  - IDENTIFIANT NU (`traits`, `cargoes: CARGO_ENTRIES as CargoEntry[]`) → cet identifiant,
  *    c'est lui que les modules importent ;
  *  - MEMBRE (`shipHullSizes: shipConstruction.standard`) → l'objet PORTEUR, vivant et importable ;
  *  - APPEL (`navalProgression: rangeesDe<…>(navalProgressionJson)`) → la CLÉ. Aucun binding n'existe sous
@@ -184,7 +184,7 @@ export const litLeCatalogue = (src) => src.includes('catalogueDuProcessus');
 
 function accesseursDeclares(chemin, src, sourceFile) {
   const noms = new Set();
-  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
+  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*memoParVersion\s*\(/g)) {
     noms.add(m[1]);
   }
   if (!litLeCatalogue(src)) return noms;
@@ -354,7 +354,7 @@ function finDeDeclaration(src, i) {
   return src.length;
 }
 
-const PRIMITIVES_VIVANTES = /\b(indexParId|indexParChamp|memoParVersion)\s*\(/;
+const PRIMITIVES_VIVANTES = /\bmemoParVersion\s*\(/;
 /** Toute méthode qui rend une valeur DÉRIVÉE du contenu : l'APPELER au niveau module fige ce contenu,
  *  qu'on en fasse une `Map` (index) ou un tableau (vue). Les deux ont le même défaut de fond. La
  *  parenthèse d'APPEL fait partie du motif : `FILE.entries` (champ d'un document JSON) n'est pas
@@ -373,8 +373,7 @@ const enveloppes = (expr) => [
 const MUTATEURS = 'push|splice|pop|shift|unshift|sort|reverse|fill|copyWithin';
 
 /** Le VOCABULAIRE d'un fichier : chaque motif désigne une LECTURE du contenu d'un dataset du seam —
- *  binding importé/exporté (`traits.filter`), espace de noms (`D.traits.map`), accès par la clé
- *  (`datasetArray('traits').map`), et `for (const t of traits)`. */
+ *  binding importé/exporté (`traits.filter`), espace de noms (`D.traits.map`), et `for (const t of traits)`. */
 function motifsDeLecture(noms, espaces, parBinding, accesseurs = new Set()) {
   const out = [];
   for (const nom of noms.keys()) {
@@ -390,15 +389,13 @@ function motifsDeLecture(noms, espaces, parBinding, accesseurs = new Set()) {
     out.push([nom, `^\\s*(?:export\\s+)?(?:const|let|var)?\\s*[\\[{][^=;]*[\\]}]\\s*=\\s*${nom}(?![\\w$(])`]);
     for (const m of enveloppes(nom)) out.push([nom, m]);
   }
+  // Le CATALOGUE DU PROCESSUS lu au niveau module : ce qu'il rend est figé, quelle que soit la fonction qui le lit.
+  out.push(['catalogueDuProcessus()', '(?<![.\\w])catalogueDuProcessus\\s*\\(']);
   // ACCESSEUR VIVANT RE-FIGÉ : `const ENGINS = siegeEngines().filter(…)`, `new Map(oupsTable().map(…))`.
   // L'appel au niveau module capture la valeur de la version COURANTE — la dévie de l'accesseur ne
   // change rien, le module servira cette valeur-là jusqu'au rechargement.
   for (const nom of accesseurs) out.push([`${nom}()`, `(?<![.\\w])${nom}\\s*\\(\\s*\\)`]);
-  // Le MEMBRE d'un espace de noms et l'accès par la CLÉ s'enveloppent aussi bien qu'un binding nommé.
-  const parLaCle = `datasetArray\\s*\\(\\s*['"][\\w$-]+['"]\\s*\\)(?:\\s+as\\s[^;=)]*)?`;
-  for (const m of enveloppes(parLaCle)) out.push(['datasetArray(…)', m]);
-  // `entreesDuDataset` (`src/data/overrides.ts`) rend une COPIE : tout appel au niveau module fige le dataset à l'import.
-  out.push(['entreesDuDataset(…)', `(?<![.\\w])entreesDuDataset\\s*\\(`]);
+  // Le MEMBRE d'un espace de noms s'enveloppe aussi bien qu'un binding nommé.
   // `import * as D` ne nomme rien : c'est le MEMBRE qui désigne le dataset — tout le vocabulaire du
   // seam est donc candidat derrière un espace de noms, pas seulement ce que le fichier importe.
   for (const espace of espaces) {
@@ -407,7 +404,6 @@ function motifsDeLecture(noms, espaces, parBinding, accesseurs = new Set()) {
       for (const m of enveloppes(`${espace}\\s*\\.\\s*${binding}`)) out.push([`${espace}.${binding}`, m]);
     }
   }
-  out.push(['datasetArray(…)', `datasetArray\\s*\\(\\s*['"][\\w$-]+['"]\\s*\\)\\s*(?:as\\s[^;=]*?)?\\.\\s*${RECEVEUR}\\s*\\(`]);
   return out;
 }
 
@@ -449,6 +445,10 @@ function declarateurs(texte) {
   return out;
 }
 
+/** Le DÉFAUT D'UN PARAMÈTRE au catalogue du processus (`(c, cat: Catalogue = catalogueDuProcessus()) => …`) : il s'évalue à
+ *  chaque appel. Une déclaration de niveau module finit par `;`, jamais par la virgule ou la parenthèse d'une signature. */
+const DEFAUT_DE_PARAMETRE = /(:\s*Catalogue)\s*=\s*(?:[\w.]+\s*\?\?\s*)?catalogueDuProcessus\(\)(?=\s*[,)])/g;
+
 /** Les VALEURS FIGÉES d'un source : index (`new Map(traits.map(…))`) ET vues dérivées
  *  (`const armes = trappings.filter(…)`) bâtis au niveau module sur un dataset du seam OU sur le
  *  retour d'un ACCESSEUR VIVANT appelé là (`siegeEngines().filter(…)`), sans passer par les primitives
@@ -457,11 +457,12 @@ function declarateurs(texte) {
  *  vue (`new Map(armes.map(…))`) est nommé lui aussi. Rend des lignes `fichier:ligne — …`.
  *  Ce qu'il ne voit pas, mesuré par injection, avec un site témoin par angle : en-tête de
  *  `src/data/index-vivant-guard.test.ts`, rubrique « CE QUE CETTE GARDE NE VOIT PAS ». */
-export function indexFiges(chemin, src, parBinding, vivants = accesseursVivants(), sourceFile) {
+export function indexFiges(chemin, source, parBinding, vivants = accesseursVivants(), sourceFile) {
+  const src = source.replace(DEFAUT_DE_PARAMETRE, '$1');
   const noms = nomsVivantsDuFichier(chemin, src, parBinding);
   const espaces = espacesDeNomsDuFichier(src);
   const accesseurs = accesseursDuFichier(chemin, src, vivants, sourceFile);
-  if (!noms.size && !espaces.length && !accesseurs.size && !/datasetArray|entreesDuDataset/.test(src)) return [];
+  if (!noms.size && !espaces.length && !accesseurs.size && !src.includes('catalogueDuProcessus(')) return [];
   const out = [];
   // Motifs COMPILÉS une fois, refaits seulement quand le vocabulaire grandit (contamination par nom
   // dérivé) : les recompiler à chaque déclaration coûtait |déclarations| × |motifs| regex par fichier.
@@ -502,7 +503,7 @@ const FORMES_RESOLVEUR = [
 ];
 
 /** Les RÉSOLVEURS D'ENTRÉE du dépôt : tout export de `src/data` qui donne accès à la donnée d'un
- *  dataset par un ACCESSEUR VIVANT (`indexParId`/`indexParChamp`/`memoParVersion`), sous l'une des
+ *  dataset par un ACCESSEUR VIVANT (`memoParVersion`), sous l'une des
  *  `FORMES_RESOLVEUR`. Ce qu'un tel résolveur atteint n'est pas une copie : c'est l'ENTRÉE que le
  *  seam splice. La muter écrit dans le dataset sans le versionner (aucun index mémoïsé ne l'apprend)
  *  et change l'ORDRE D'INSERTION de ses clés, dont `JSON.stringify` dépend (#1717).
@@ -610,6 +611,19 @@ function porteeDe(n) {
   return n.getSourceFile();
 }
 
+/** Le document du catalogue que lit une expression (`cat['criticals.json']`, un de ses membres, ou son repli `?? []`) :
+ *  le livre même, `null` sinon. */
+function documentDuCatalogue(expr) {
+  let n = expr;
+  while (n) {
+    if (ts.isElementAccessExpression(n) && ts.isStringLiteral(n.argumentExpression) && n.argumentExpression.text.endsWith('.json')) return n.argumentExpression.text;
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) n = n.left;
+    else if (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n)) n = n.expression;
+    else return null;
+  }
+  return null;
+}
+
 /**
  * La CIBLE VIVANTE d'une expression, nommée — `null` si rien de vivant. Sa BASE tranche à elle seule :
  * un binding importé EST le dataset ; un appel de résolveur, une tireuse posée sur du vivant, ou une
@@ -617,6 +631,8 @@ function porteeDe(n) {
  * deux usages du détecteur : dire d'où sort une valeur, et dire ce qu'une écriture atteint.
  */
 function cibleVivante(expr, noms, resolveurs, resoudre) {
+  const document = documentDuCatalogue(expr);
+  if (document) return `le document « ${document} » du catalogue`;
   const b = baseDe(expr);
   if (ts.isIdentifier(b)) {
     if (noms.has(b.text)) return `le dataset « ${b.text} »`;

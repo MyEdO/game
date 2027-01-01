@@ -13,11 +13,11 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
-import { frappesDArmeDuTour } from './combatManeuvers';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
 import { refusSansFrappeDArme, TIR_RAPIDE } from './refusDuTour';
 import { preemptShooterIds } from './targeting';
+import { frappesDArmeDuTour } from './effetsDeManoeuvre';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 119 } as const;
 const DE_POING = 'de-poing-de-fixture';

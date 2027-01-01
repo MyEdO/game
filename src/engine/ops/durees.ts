@@ -22,9 +22,10 @@ import { type Applique, entreeDeFait, nomDeSource, sourceDuLot } from '../faits'
 import { garanti } from '../../lib/garanti';
 import { changerLesAfflictions } from '../psychology';
 import { objetTenu } from '../items/gabarit';
-import { finDEffet, removeActiveEffects, retirerLesPions } from '../conditions';
-import { type Flow, flowPorteUneOp, reecrireFlow, reecrireLesOps } from '../flowCore';
-import { contreLIncantation } from '../contreLIncantation';
+import { finDEffet, removeActiveEffects } from '../conditions';
+import { retirerLesPions } from '../poseDesEtats';
+import { type Flow, flowPorteUneOp } from '../flowCore';
+import { reecrireFlow, reecrireLesOps } from '../marcheDuFlux';
 import { cumulerLeGesteOffert, fermerLeGesteOffert, viseLesCiblesDuSort } from '../gesteOffert';
 import { effectRef } from '../types';
 import { cleDeSource, estOpAChoix, octroiPsyAuChoix, resoudreLeChoixDOp } from '../opAChoix';
@@ -47,7 +48,6 @@ import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../po
 import { applyActiveEffect } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
 import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
-import { rendreLesRetenus } from '../items/saisie';
 import { itemCapability } from '../capabilities';
 import { remettreEnEtat } from '../repair';
 import { estLEffet } from '../cibleDesignee';
@@ -65,6 +65,8 @@ import { hasQuality } from '../qualities/dispatch';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { oublierLeSort, sortsDeToutDomaine } from '../grimoire';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
+import { rendreLesRetenus } from '../items/saisie';
+import { contreLIncantation } from '../contreLIncantation';
 
 type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {

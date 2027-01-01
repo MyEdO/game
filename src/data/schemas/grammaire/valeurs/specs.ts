@@ -34,3 +34,18 @@ const specEntrySchema = nommerChamps(z.strictObject({
  * le composent, aucun des deux ne le retape.
  */
 export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
+
+/** Un GROUPE de spécialisations qu'une référence laisse à choisir (`choix: { groupe }`) : ses `membres` sont des entrées
+ *  `specs[]` de la même def. LDB 08 l.140 ; LDB 09 l.502 */
+export const groupesDeSpecsSchema = listeCle(nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  source: sourceRefSchema,
+  alsoIn: z.array(secondarySourceRefSchema).optional(),
+  membres: z.array(z.string().min(1)).min(1),
+}), {
+  id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' }, alsoIn: { label: 'autres sources' },
+  membres: { label: 'membres', hint: 'Les spécialisations de la même liste où l’on choisit' },
+}), 'id');
+/** Un groupe de spécialisations (`groupesDeSpecsSchema`). */
+export type GroupeDeSpecs = z.output<typeof groupesDeSpecsSchema>[number];

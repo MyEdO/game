@@ -8,6 +8,11 @@ import type { TrappingData } from '../../data/schemas/trappings.types';
 import { bouclierSangle } from '../qualities/dispatch';
 import { garanti } from '../../lib/garanti';
 import { cocherLaDotation } from '../casesDeCarriere';
+import { faitsParBien } from '../faits';
+import type { Applique } from '../faits';
+import type { SourceDuFait } from '../journal';
+import { unitesDeLObjet } from './inventaire';
+import { poserLInventaire } from './pose';
 import { defaultContainerFor } from './rangement';
 import { armuresSousLesRegles, recomputeLoadout, setCompatibleAvecSangle, objetDeSlot } from './armesDuPorteur';
 import { activeLoadout, casesDeMain, deuxMainsUtilisables, loadoutSetSlot } from './lots';
@@ -39,23 +44,30 @@ function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void 
   else delete it.enchants;
 }
 
-/**
- * SOURCE UNIQUE du « donner un objet à un combattant » : `it` rejoint son inventaire PERSONNEL, rangé
- * (`autoStowNewItem`), ses armures sous les règles en vigueur (`armuresSousLesRegles`), son équipement actif
- * re-dérivé, et la case de carrière d'une dotation du niveau suivant cochée (`cocherLesDotationsRecues`). Mute `c` ; l'appelant crée l'instance UNE fois
- * (`itemFromTrappingById`, `itemFromGive`). Rend l'objet où `it` se trouve : lui-même, ou l'armure d'une pièce qui l'a
- * fondu. CRB 018 l.25 ; #4208
- */
-export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ItemInstance {
-  quitterSesEnchantementsPassagers(c, it);
-  c.items = [...(c.items ?? []), it];
-  autoStowNewItem(c, it, cat);
-  c.items = armuresSousLesRegles(c.items, cat);
+/** Range `objets` dans l'inventaire de `c`, sans fait (`poserLInventaire`) : chacun à sa place (`autoStowNewItem`), ses armures sous les règles
+ *  en vigueur (`armuresSousLesRegles`), son équipement actif re-dérivé, et la case de carrière d'une dotation du niveau suivant cochée
+ *  (`cocherLesDotationsRecues`). Rend, pour chacun, l'objet où il se trouve : lui-même, ou l'armure d'une pièce qui l'a fondu. Mute `c`.
+ *  CRB 018 l.25 ; #4208 */
+export function rangerLesObjets(c: Combatant, objets: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  for (const it of objets) {
+    quitterSesEnchantementsPassagers(c, it);
+    poserLInventaire(c, [...(c.items ?? []), it]);
+    autoStowNewItem(c, it, cat);
+  }
+  poserLInventaire(c, armuresSousLesRegles(c.items ?? [], cat));
   recomputeLoadout(c, cat);
-  if (it.container) rangerSonVrac(c, cat);
-  cocherLesDotationsRecues(c, [it], cat);
-  const recu = c.items.find((i) => i.uid === it.uid) ?? c.items.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id);
-  return garanti(recu, it.uid, 'objet reçu');
+  if (objets.some((it) => it.container)) rangerSonVrac(c, cat);
+  cocherLesDotationsRecues(c, objets, cat);
+  return objets.map((it) =>
+    garanti(c.items?.find((i) => i.uid === it.uid) ?? c.items?.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id), it.uid, 'objet reçu'));
+}
+
+/** SOURCE UNIQUE du « donner des objets à un combattant » : `objets` rejoignent l'inventaire PERSONNEL de `c` (`rangerLesObjets`) ; dit dans `a`,
+ *  sous `source`, un fait `possession` par bien reçu, ses unités sommées. L'appelant crée chaque instance UNE fois (`itemFromTrappingById`,
+ *  `itemFromGive`). Mute `c`. MyEdO/game#6783 */
+export function recevoirLesObjets(c: Combatant, objets: readonly ItemInstance[], a: Applique, source: SourceDuFait | undefined, cat: Catalogue): ItemInstance[] {
+  a.push(...faitsParBien(c, objets.map((it) => ({ it, n: unitesDeLObjet(it) })), source, cat));
+  return rangerLesObjets(c, objets, cat);
 }
 
 /** La plus grande armure d'une pièce que possède `c` et qui peut absorber la pièce `id` (`bandesDe`). #4208 */
@@ -84,10 +96,10 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
 }
 
-/** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
+/** `c` reçoit `it` (`recevoirLesObjets`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
  *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.136 */
-export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
-  recevoirLObjet(c, it, cat);
+export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, a: Applique, source: SourceDuFait | undefined, cat: Catalogue): void {
+  recevoirLesObjets(c, [it], a, source, cat);
   tenirEnMainLibre(c, it.uid, cat);
 }
 
@@ -110,11 +122,3 @@ export function prendreEnMain(c: Combatant, it: ItemInstance, libre: Main | unde
 /** À combien de mètres la main de `c` atteint un objet d'Encombrement `enc`, 0 sans op `prendreEnMain` de `sol`. DSLF 018 l.23 */
 export const allongeDeLaPrise = (c: Combatant, enc: number, cat: Catalogue): number =>
   Math.max(0, ...passifsPosesSur(c).flatMap((o) => (o.op === 'prendreEnMain' && o.de === 'sol' && enc <= valeurSansTirage(o.encMax!, c, cat) ? [valeurSansTirage(o.rangeM!, c, cat)] : [])));
-
-/** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
- *  (`ecrireActeur`, #2312). */
-export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  const clone: Combatant = structuredClone(hero);
-  recevoirLObjet(clone, structuredClone(it), cat);
-  return clone;
-}

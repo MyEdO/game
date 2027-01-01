@@ -1,6 +1,8 @@
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { findEffectTableById } from './schemas/catalogue/effectTables';
 import { describe, it, expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { creatures, effectTables, findEffectTableById, domains, findTalentById } from './index';
+import { creatures, effectTables, domains, findTalentById } from './index';
 import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph';
 
 /**
@@ -85,6 +87,6 @@ describe('Marques Arcaniques (VDM) — 8 tables d10, une par Domaine de Couleur'
   });
 
   it('chaque table est résoluble par `findEffectTableById` (référençable par `rollTable`)', () => {
-    for (const t of marques) expect(findEffectTableById(t.id).id).toBe(t.id);
+    for (const t of marques) expect(findEffectTableById(t.id, catalogueDuProcessus()).id).toBe(t.id);
   });
 });

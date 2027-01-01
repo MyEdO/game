@@ -5,16 +5,16 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { chambresDuRepos, restCost, prixDuCouchage } from './restFlow';
+import { chambresDuRepos, restCost, prixDuCouchage } from './chambresDuRepos';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { refusDuChoix } from './choixDeFenetre';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { toBrass } from '../engine/money';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

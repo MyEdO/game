@@ -23,7 +23,7 @@ import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 // Le NUMÉRO DE CHAPITRE (prédicat, motif, résolution) vient de sa maison PURE, jamais de la couche
 // `scripts/raw` — `guards/lib` n'en dépend pas.
-import { fichierDuChapitre, plageDeLigne1, plageEnTexte } from '../../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, plageDeLigne1, plageEnTexte } from '../../../src/data/schemas/source/decoupe/chapitre.ts'
 import { FOLIO_ATTR, sansTexte } from '../../../src/data/schemas/source/ancre-vide.ts'
 import { join } from 'node:path'
 import { estObjet } from '../../../src/lib/objet.mjs'

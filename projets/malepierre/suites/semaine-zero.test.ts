@@ -166,12 +166,12 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
     expect(reglage({ reprise, niveau: 'aventure' }).lieutenants).toEqual(REGLAGES.tour.lieutenants);
   });
 
-  it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; jamais à l’Aventure', () => {
+  it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; à l’Aventure, deux ; à la Cité maudite, jamais', () => {
     const enPaix = (niveau: string, numero: number) => {
       const { etat } = fondee('bande-de-mordheim', { niveau }), s = etat();
       const { lieu } = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.position!;
       return enRepit({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, numero } }, lieu);
     };
-    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 1)]).toEqual([true, true, false, false]);
+    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 2), enPaix('aventure', 3), enPaix('cite-maudite', 1)]).toEqual([true, true, false, true, false, false]);
   });
 });

@@ -12,7 +12,8 @@ import { partieDuBanc } from './banc.testkit';
 import { banc, freshState, get, poserLeBancDeMer, set } from '../voyageEnMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -66,7 +67,7 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
     semaine([], 10);
     const appris = voileDuMarin();
     semaine([voile(appris + 9), commandement(20)]);
-    creditBourse(get, set, heros().id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(get, set, heros().id, { gold: 10, silver: 0, brass: 0 });
     const bourse = toBrass(partyMoneyTotal(get));
     // Commandement 60 + 20 − 20 = 60 : 21 donne 4 DR.
     expect(entrainer(21, 20)).toEqual(['merFormationChoix', 'merFormationCommandement', 'merFormationCompetence']);
@@ -82,7 +83,7 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
     expect(appris).toBeGreaterThan(0);
     const instructeur = [voile(appris + 3)]; // Commandement 60 − 20 = 40 : 21 donne 2 DR.
     semaine(instructeur);
-    creditBourse(get, set, heros().id, { gold: 20, silver: 0, brass: 0 });
+    verserEnBourse(get, set, heros().id, { gold: 20, silver: 0, brass: 0 });
     entrainer(21, 20);
     semaine(instructeur);
     entrainer(21, 20);
@@ -96,7 +97,7 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
     const appris = voileDuMarin();
     semaine([voile(appris + 2)]);
     set({ party: get().party.map((h, i) => (i === 1 ? { ...h, skills: [voile(appris + 2)] } : h)) });
-    creditBourse(get, set, heros().id, { gold: 20, silver: 0, brass: 0 });
+    verserEnBourse(get, set, heros().id, { gold: 20, silver: 0, brass: 0 });
     const second = get().party[1];
     entrainer({ [second.id]: { activityId: ACTIVITE } }, 21, 20);
     expect(voileDuMarin()).toBe(appris + 2);
@@ -106,7 +107,7 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
 
   it.each([['le Commandement', [95], 2], ['la Compétence enseignée', [21, 95], 3]] as const)('%s raté : ni gain ni dépense', (_quoi, des, etapes) => {
     semaine([voile(9), commandement(20)]);
-    creditBourse(get, set, heros().id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(get, set, heros().id, { gold: 10, silver: 0, brass: 0 });
     const bourse = toBrass(partyMoneyTotal(get));
     expect(entrainer(...des)).toHaveLength(etapes);
     expect([get().vessel!.formation, toBrass(partyMoneyTotal(get))]).toEqual([undefined, bourse]);

@@ -3,9 +3,9 @@
 import { z } from 'zod';
 import { META_DE_L_ACCES, refusSelon } from './acces';
 import { conditionSchema } from './mecanique/conditions';
-import { flowSchema } from './mecanique/opsRecursives';
 import { coutDuGesteOffertSchema } from './mecanique/valeursDOp';
 import { nommerChamps } from './meta';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { rangeDAvanceSchema } from './rangeDAvance';
 
 export const gesteDeRegleSchema = nommerChamps(z.strictObject({

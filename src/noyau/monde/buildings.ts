@@ -71,8 +71,3 @@ export function massFootBBox(footprint: readonly RectDeCases[]): RectDeCases {
   return { x, y, w: x1 - x, h: y1 - y };
 }
 
-/** Le toit d'un bâtiment composé doit-il être masqué (cutaway) ? Vrai dès qu'un allié se tient dans
- *  l'empreinte du toit — l'intérieur est tout-en-scène, sans scène-intérieur séparée. */
-export function roofHidden(foot: RectDeCases, allies: { x: number; y: number }[]): boolean {
-  return allies.some((a) => a.x >= foot.x && a.x < foot.x + foot.w && a.y >= foot.y && a.y < foot.y + foot.h);
-}

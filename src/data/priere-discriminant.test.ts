@@ -13,7 +13,8 @@
 import { describe, it, expect } from 'vitest';
 import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { spells } from './index';
-import { castInfo, isDispellableSpell, type SpellLike } from '../engine/magic';
+import { castInfo, type SpellLike } from '../engine/canauxDeMagie';
+import { isDispellableSpell } from '../engine/testDeMagie';
 import { versDisque } from './schemas/grammaire/prose';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

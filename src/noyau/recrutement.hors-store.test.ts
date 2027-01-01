@@ -5,11 +5,7 @@
  * Carte, compagnies et profils DÉCLARÉS par la suite ; le poste et ses métiers se lisent au catalogue.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  travelActivitySpec,
-  type ActivityDef,
-  testsDeLActivite,
-} from '../engine/activities';
+import { travelActivitySpec, type ActivityDef, testsDeLActivite } from '../engine/equipageDEtape';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';

@@ -11,10 +11,15 @@
 //                                    toutes les nouvelles lignes sont appariées) ;
 //   { ambigue: true, candidates }    tout autre cas — la décision revient au consommateur.
 import { readFileSync } from 'node:fs'
-import { SUIVI, ceQuiChange, depotDe, imageDeHead, lireEnLot } from '../../guards/lib/gitPorte.mjs'
+import { SUIVI } from '../../guards/lib/git/reperes.mjs'
+import { ceQuiChange } from '../../guards/lib/git/changements.mjs'
+import { depotDe } from '../../guards/lib/gitPorte.mjs'
+import { imageDeHead } from '../../guards/lib/git/histoire.mjs'
+import { lireEnLot } from '../../guards/lib/git/images.mjs'
 import { hunksDe } from '../../guards/lib/hunks.mjs'
 import { normalize } from '../_lib.mjs'
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estSeparateur } from '../../../src/data/schemas/source/decoupe/table.ts'
+import { estLigneDeTable, stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 
 /** @typedef {import('../../guards/lib/hunks.mjs').Hunk} Hunk */
 /** @typedef {{ ligne: number } | { supprimee: true } | { ambigue: true, candidates: number[] }} Destin */

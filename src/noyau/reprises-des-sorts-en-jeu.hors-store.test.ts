@@ -7,7 +7,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { SpellData } from '../data';
-import { defenseModifiers, type AttackResult } from '../engine/combat';
+import { defenseModifiers } from '../engine/modificateursDAttaque';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { minutesDeCalendrier } from '../engine/clock';
@@ -25,7 +26,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { plaieDAmputation } from '../engine/trauma';
 import type { Combatant, Trauma } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -55,6 +56,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -79,7 +81,7 @@ const des = (...faces: number[]): void => poserBattleRng(deDeLaPartie(desEnSuite
 const enCombat = (): void => {
   banc = ouvrirLeBanc({ cadence: 'manuel' });
   [e1, e2] = combatReduit(banc, testScene(), ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id, fortune: 0 })), 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 };
 const enScene = (...ids: string[]): void => {

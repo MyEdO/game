@@ -19,15 +19,16 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { maybeHeroCleave } from './combat/attaque';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { pilotedByHuman, defenseSurfaced, aiDriven } from './netOwnership';
 import { tenuParUnHumain, seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -117,7 +118,7 @@ describe('Le héros d’un siège DISTANT garde ses fenêtres chez l’hôte (#1
     const { H, E } = coop();
     E[0].pos = { x: 11, y: 10 };
     E[0].characteristics['capacite-de-combat'] = 90;
-    H[0].wounds = blessuresDeBase(40, 40, H[0]);
+    poserLesBlessures(H[0], blessuresDeBase(40, 40, H[0]));
     H[0].engagedWith = [E[0].id];
     E[0].engagedWith = [H[0].id];
     startDisengage(g, banc.setState, H[0]);

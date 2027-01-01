@@ -9,7 +9,6 @@
  */
 import {
   Scene,
-  areteOcculte,
   casesDeFace,
   tileAt,
   hauteurDe,
@@ -21,11 +20,11 @@ import {
   cransDeCouvertPerdus,
   structureIsDown,
   wallBetween,
-  wallOnSight,
   aDesVolets,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
+import { areteOcculte, wallOnSight } from './vueDesAretes';
 import {
   echelleDe,
   type Echelle,

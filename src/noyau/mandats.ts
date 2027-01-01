@@ -3,7 +3,8 @@
  * dans le monde, l'offre que chacun met au tableau d'annonces de son lieu (`lieux-services.json`, champ `affiche`), et les
  * chasses que mènent les compagnies qui l'ont prise (`Objective.mandat`). DSLF 102 ; DSLF 104
  */
-import type { Jeu, Objective } from './etat';
+import type { Jeu } from './etat';
+import type { Objective } from './etatDeBataille';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { Combatant } from '../engine/types';

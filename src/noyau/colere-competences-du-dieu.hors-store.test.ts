@@ -3,7 +3,7 @@
  * les Compétences [à une Compétence] associées à votre divinité (déterminées par le MJ) pour les 1d10 + (Points
  * de Péché) prochaines heures [prochains jours] ».
  *
- * Contrat : la liste du dieu du prêtre (`GodData.associatedSkills`, maison, arbitrage #1653) porte le malus ;
+ * Contrat : la liste du dieu du prêtre (`associatedSkills` de `godsDef`, maison, arbitrage #1653) porte le malus ;
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
  * d'horloge, le malus tombe. Sans divinité, la rangée tirée par une Prière est sans effet et le dit.
  */
@@ -17,7 +17,7 @@ import { resetDesFixes } from '../engine/fixedDie';
 import type { EntreeDuJournal } from '../engine/journal';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { priestCult } from '../engine/magic';
+import { priestCult } from '../engine/canauxDeMagie';
 import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -25,6 +25,7 @@ import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const MAINTENANT = 8 * 60;
 
@@ -110,7 +111,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
 
   it('la Bénédiction du Monument priée sans culte : 26-30 frappe les Compétences de la divinité du Monument (Lustria 86 l.82 ; #6733)', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
-    soldat.wounds.current = soldat.wounds.max - 5;
+    poserLesBlessures(soldat, { ...soldat.wounds, current: soldat.wounds.max - 5 });
     const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills;
     const avant = valeurs(soldat, skills);
     ouvrirAuMonument(banc, soldat, GUERISON, 'shallya');
@@ -123,7 +124,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
   it('sans divinité : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
     expect(priestCult(soldat)).toBeUndefined();
-    soldat.wounds.current = soldat.wounds.max - 5;
+    poserLesBlessures(soldat, { ...soldat.wounds, current: soldat.wounds.max - 5 });
     const effets = structuredClone(soldat.activeEffects ?? []);
     const journal = prierSousLaColere(banc, soldat, soldat, GUERISON, { peche: 1, deDeTable: 16 }); // 16 + 10 × 1 = 26
     expect(rangeeTiree(journal)).toBe('colere-vous-ne-comprenez-pas-ma-volonte');

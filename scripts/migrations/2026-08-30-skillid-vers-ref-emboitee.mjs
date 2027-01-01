@@ -5,7 +5,7 @@
  * DEUX FORMES CIBLES, selon ce que le porteur EST (frontière jugée du lot) :
  *  - COMPOSITION à plat — l'entrée d'une LISTE DE COMPÉTENCES EST la référence ; ses autres champs
  *    sont des extras de porteur (`ref('skill', extra)` / `specRef('skill', extra)`) :
- *    `activities.skills[]`, `axes.skills[]`, `crewRoles.skills[]`, `creatures.optionals[].grant[]`.
+ *    `activities.skills[]`, `crewRoles.skills[]`, `creatures.optionals[].grant[]`.
  *  - RÉFÉRENCE EMBOÎTÉE `skill: { id, spec? }` — le porteur DÉCRIT un jet (`difficulty`, `totalDR`,
  *    `extendedDR`, `maxAttempts`, `onFail`, `fallM`…) ou est un `GameOp` : la référence s'y emboîte
  *    au lieu de redire ses champs à plat : `incidents-monture.mount.riderTest`,
@@ -36,7 +36,6 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
  *  Un chemin est la suite des clés depuis la racine, `[]` traversant un tableau. */
 const CHEMINS = [
   { fichier: 'activities.json', chemin: ['[]', 'skills', '[]'], forme: 'plat' },
-  { fichier: 'axes.json', chemin: ['[]', 'skills', '[]'], forme: 'plat' },
   { fichier: 'crew-roles.json', chemin: ['[]', 'skills', '[]'], forme: 'plat' },
   { fichier: 'creatures.json', chemin: ['[]', 'optionals', '[]', 'grant', '[]'], forme: 'plat' },
   { fichier: 'incidents-monture.json', chemin: ['entries', '[]', 'mount', 'riderTest'], forme: 'emboitee' },

@@ -1,0 +1,1858 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Prérequis du chapitre : les aventuriers devraient posséder la dernière clé de la bibliothèque secrète sous l'observatoire, savoir que Dagmar von Wittgenstein s'est emparé d'un gros éclat de malepierre des Collines Stériles, et que l'expédition de la Couronne Rouge risque d'atteindre l'objectif avant eux.",
+      "ref": [
+        "MSR 47 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Le chapitre mène d'Unterbaum à Kemperbad puis à la tour à signaux, où les aventuriers découvriront les derniers indices qui les conduiront à Wittgendorf et au château Wittgenstein.",
+      "ref": [
+        "MSR 47 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Sans la dernière clé (trouvée dans les Collines Stériles), l'accès à la bibliothèque secrète est impossible aux adeptes, sauf à percer le sol du hall central avec les outils des nains.",
+      "ref": [
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Si les adeptes sont partis avec les indices, les aventuriers doivent les retrouver, les vaincre et prendre les indices trouvés dans la bibliothèque secrète ; le MJ doit les guider dans la bonne direction, vers Wittgendorf.",
+      "ref": [
+        "MSR 49 l.39",
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Si les joueurs partent dans la mauvaise direction (Altdorf), le MJ devra trouver un moyen de les remettre sur la bonne voie.",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Une fois la tour à signaux résolue, les aventuriers doivent de nouveau faire route vers le sud, en remontant la rivière jusqu'au château Wittgenstein.",
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Après le sort de la Main Pourpre (sauf Test de Calme réussi), les mains du double de Lieberung restent pourpres pendant neuf jours, ce qui pèse sur la suite face aux répurgateurs et aux PNJ avertis.",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Lors de l'attaque de Kemperbad, le « Magister » doit impérativement être capturé vivant par les adeptes ; ses compagnons doivent être tués ou intimidés au point de ne plus revenir à Kemperbad.",
+      "ref": [
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "La rumeur sur le château Wittgenstein ne peut être entendue qu'à quelques kilomètres du château.",
+      "ref": [
+        "MSR 50 l.28",
+        "MSR 50 l.30"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "À la fin de la session, des PX doivent être attribués selon la qualité de l'interprétation et la pertinence des idées.",
+      "ref": [
+        "MSR 51 l.7"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Voyage d'Unterbaum à Kemperbad, sans événement majeur",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Ce chapitre décrit le voyage que doivent effectuer les aventuriers depuis Unterbaum jusqu'à Kemperbad.",
+      "mediasCandidats": [
+        "resume",
+        "coupe",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 47 l.7",
+        "MSR 48 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Arrêt à Kemperbad : commerce, équipement, provisions, entraînement",
+      "statut": "optionnel",
+      "preuveDuStatut": "« les aventuriers peuvent faire un arrêt à Kemperbad ».",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 48 l.9",
+        "MSR 48 l.11"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La Couronne Rouge à Kemperbad : croisement et poursuite",
+      "statut": "optionnel",
+      "preuveDuStatut": "« ils seront susceptibles de faire face aux rencontres et évènements suivants » ; la rencontre suppose les deux groupes en ville en même temps.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 48 l.11",
+        "MSR 48 l.15",
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La lettre de la Main Pourpre à l'auberge et le sort des mains pourpres",
+      "statut": "optionnel",
+      "preuveDuStatut": "« ils seront susceptibles de faire face aux rencontres et évènements suivants » à Kemperbad.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 48 l.11",
+        "MSR 48 l.21",
+        "MSR 48 l.23",
+        "MSR 48 l.31",
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Première arrivée à la tour à signaux : les nains voyageurs",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Si les aventuriers ne sont encore jamais venus ici [...] commencez par l'événement des nains voyageurs ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.5"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Des griffes dans le noir : chantier abandonné et cadavres de nains (goule survivante)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Variante conditionnelle (« Si la goule a survécu ») ; aucun passage ne la dit obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.9"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Des temps meilleurs : chantier avancé et accueil d'Aynjulls (goule détruite)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Variante conditionnelle (« Si les aventuriers ont détruit la goule ») ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Des intrus : la Couronne Rouge tient la tour, nains prisonniers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« voici venu le moment idéal pour un affrontement » parmi les « principaux scénarios possibles » ; ni obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 49 l.17",
+        "MSR 49 l.21"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "À l'attaque : assaut direct, libération des nains, combat contre les sorciers",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les aventuriers peuvent choisir d'attaquer directement ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 49 l.25",
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Surprise : observer les adeptes puis leur tendre une embuscade à la sortie",
+      "statut": "optionnel",
+      "preuveDuStatut": "Option au choix du groupe : « Les aventuriers ont plusieurs options » ; « préféreront sans doute rester en retrait ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 49 l.21",
+        "MSR 49 l.31"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "La bibliothèque secrète : clés magiques et indices vers le château",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Si les aventuriers ne restent pas cachés, « ils devront affronter les adeptes, leur prendre les cinq clés et fouiller eux-mêmes la bibliothèque secrète ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.33",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Piste froide : adeptes déjà repartis, nains morts, autorités possibles, recherche de la direction",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Cas conditionnel (« il est possible que les adeptes aient déjà quitté la tour ») ; aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.37",
+        "MSR 49 l.41",
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le pire moment possible : les adeptes arrivent pendant la fouille (combat ou embuscade)",
+      "statut": "optionnel",
+      "preuveDuStatut": "« L'option la plus satisfaisante consiste sans doute à... ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 49 l.47",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Remontée de la rivière vers le sud jusqu'au château Wittgenstein",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« les aventuriers doivent de nouveau faire route vers le sud ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Un cadavre de mutant à la dérive en approchant du château",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il peut être intéressant que les aventuriers tombent de nouveau sur un cadavre de mutant ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Retour à Kemperbad : attaque de la loge de la Main Pourpre pour enlever le « Magister »",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Scène conditionnelle (« Si les aventuriers s'arrêtent une quatrième fois », plus de trois heures) ; aucun passage ne la dit obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.11",
+        "MSR 50 l.32",
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Délivrer le camarade capturé et expédié à Altdorf dans une cargaison d'oignons",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche « Si la situation tourne mal » ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Nouvelles et rumeurs du voyage",
+      "statut": "optionnel",
+      "preuveDuStatut": "« pourront être entendues pendant cette partie du voyage » ; le voyage peut être agrémenté selon les préférences du MJ.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 50 l.15",
+        "MSR 47 l.7"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Conclusion : récompenses en PX",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« des PX doivent être attribués aux joueurs ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 51 l.7"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Les mains pourpres sous les regards : questions embarrassantes des PNJ, gants jamais retirés, risque qu'un répurgateur les aperçoive",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Suite conditionnelle du sort (« ce sort pourrait attirer des ennuis au Personnage », « Si vous jouez bien ces moments ») ; aucun passage ne la dit obligatoire ou optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Retrouver les adeptes partis pour Wittgendorf, les vaincre et leur prendre les indices de la bibliothèque secrète (suite de la piste froide)",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Dans le cas de la piste froide : « Les aventuriers doivent retrouver les adeptes, les vaincre, et prendre les indices trouvés dans la bibliothèque secrète ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 49 l.39",
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Suites du combat de Kemperbad : interroger un ou deux coupe-jarrets capturés, avertir la Garde en vain",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ils peuvent choisir de capturer un ou deux coupe-jarrets » ; « Les aventuriers n'auront rien à gagner en avertissant les autorités ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Le voyage peut être agrémenté d'événements et de rencontres selon les préférences du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 47 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les moments embarrassants liés aux mains pourpres (questions de PNJ, gants, répurgateur) sont à jouer ou non par le MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Présence de l'expédition de la Couronne Rouge à la tour : suivre la Chronologie ou la faire débarquer au moment le plus dramatique.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 49 l.17"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Surprise : jets de repérage, bruits étouffés aux moments clés, avantage de la surprise si le groupe reste caché.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 49 l.31"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Piste froide : les autorités peuvent déjà être sur les lieux ; le MJ dispose de plusieurs options pour rendre la tâche plus ou moins difficile.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 49 l.37",
+        "MSR 49 l.39"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Un nain survivant peut s'être caché et indiquer que les adeptes sont partis vers le sud.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Semer indices et rumeurs menant à Wittgendorf quand les aventuriers passent dans l'ombre du château.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Remise sur la voie : carte grossière sur un coupe-jarret, ou rêve prophétique d'un clerc ou dévot, avec détails dramatiques au choix.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Le pire moment possible : faire arriver les adeptes pendant la fouille ; combat intérieur ou embuscade à la sortie selon leur stratégie.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 49 l.47",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Un nouveau cadavre de mutant à la dérive peut être rejoué à l'approche du château.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Rumeurs : en choisir une adaptée aux circonstances ou la tirer au 1d10.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 50 l.15"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Le nombre d'ennemis de l'attaque de Kemperbad peut varier à la discrétion du MJ, tant que la rencontre donne du fil à retordre.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Poursuite de la Couronne Rouge au départ de Kemperbad : par la route après achat de chevaux ou par la rivière, les aventuriers n'ont qu'« une chance de les rattraper » ; le livre ne donne ni jet ni issue.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Fuite du sorcier de la Main Pourpre : il « devrait pouvoir s'échapper facilement en ville », mais les aventuriers peuvent le capturer et briser sa volonté s'ils sont « suffisamment habiles et chanceux » ; le livre ne dit pas comment le résoudre.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Retour des deux sorciers en fuite : ils reviennent à la tour « plus tard » et attaquent par surprise « dès que l'occasion se présentera » ; le moment est laissé au MJ.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Délivrance du double de Lieberung : le groupe a quelques jours pour élaborer un plan, identifier le bateau et le délivrer ; le livre ne décrit ni le bateau, ni l'opposition, ni ce qui arrive en cas d'échec.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "La lettre cachetée de cire violette au sceau en forme de main, avec la mèche de cheveux volée à un Personnage, exige 20 000 Couronnes d'or à Altdorf ou Middenheim.",
+      "ref": [
+        "MSR 48 l.23",
+        "MSR 48 l.25",
+        "MSR 48 l.29"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le serveur désigne l'expéditeur : une silhouette encapuchonnée près de la porte, entourée de quatre coupe-jarrets.",
+      "ref": [
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Le sorcier capturé révèle seulement son ordre de délivrer la lettre et l'avertissement ; brisé, il n'identifie que les membres de sa loge, déjà enfuis.",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les cadavres de quatre nains, dont le contremaître Aynjulls Isembart, morts depuis au moins une semaine ; outils et affaires disparus.",
+      "ref": [
+        "MSR 49 l.9"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "De grands trous irréguliers dans le sol du hall central, par où les adeptes sont descendus dans la bibliothèque secrète.",
+      "ref": [
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Les indices de la bibliothèque secrète (détenus par les adeptes ou trouvés par les aventuriers) mènent à Wittgendorf et au château Wittgenstein.",
+      "ref": [
+        "MSR 49 l.39",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Un nain survivant témoigne que les adeptes sont partis vers le sud.",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Une carte grossière de la rivière, avec l'emplacement approximatif du château Wittgenstein, sur le cadavre d'un coupe-jarret.",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Un rêve prophétique montre le château Wittgenstein vu du pont d'un bateau, que le Personnage reconnaît.",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Un cadavre de mutant à la dérive à l'approche du château.",
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Les coupe-jarrets capturés révèlent avoir été payés pour capturer un Personnage vivant et tuer ou blesser le reste du groupe.",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Rumeur : entre Kemperbad et Grissenwald, des cadavres déformés sont repêchés chaque semaine ; quelque chose ou quelqu'un chasserait les mutants.",
+      "ref": [
+        "MSR 50 l.27"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Rumeur : le château Wittgenstein est maudit à cause des péchés du sorcier Dagmar, et Wittgendorf est frappé d'une peste déformante.",
+      "ref": [
+        "MSR 50 l.28"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Dagmar von Wittgenstein s'est emparé d'un gros éclat de malepierre dans les Collines Stériles après avoir assassiné les autres membres de son expédition.",
+      "ref": [
+        "MSR 47 l.5"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "L'expédition de la Couronne Rouge a quitté les Collines Stériles avant les aventuriers et risque d'atteindre le prochain objectif la première.",
+      "ref": [
+        "MSR 47 l.5"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Herzen et Heidlemann s'arrêtent deux jours à Kemperbad, puis prennent la route de Grünburg vers la tour à signaux.",
+      "ref": [
+        "MSR 48 l.15"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "La Main Pourpre prend le double de Lieberung pour un Magister Impedimentae en cavale ; la hiérarchie presse car le double et son prétendu héritage échappent au culte.",
+      "ref": [
+        "MSR 48 l.21",
+        "MSR 48 l.29"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Le sort lancé à l'auberge est une version magique et plus radicale de la « Paume pourpre ».",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La bibliothèque secrète s'ouvre avec six clés magiques : cinq peuvent être récupérées à l'observatoire, la sixième a été trouvée dans les Collines Stériles.",
+      "ref": [
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "La loge de Kemperbad de la Main Pourpre perd patience et la hiérarchie d'Altdorf est mécontente de ses agents.",
+      "ref": [
+        "MSR 50 l.9"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "La Main Pourpre a des agents ou des marionnettes à des postes haut placés dans le système judiciaire de Kemperbad.",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Une fois les indices de la bibliothèque secrète récupérés, l'expédition de la Couronne Rouge fait route vers Wittgendorf, et non vers les Crêtes Noires ni vers Altdorf comme les aventuriers peuvent le supposer.",
+      "ref": [
+        "MSR 49 l.41",
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "L'attaque de la loge de Kemperbad vise à capturer le « Magister » vivant pour l'envoyer à Altdorf, où la hiérarchie du culte l'interrogera.",
+      "ref": [
+        "MSR 50 l.32"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Herzen et Heidlemann font halte à Kemperbad, remplacent leur cheval perdu, puis partent vers la tour à signaux.",
+      "condition": "« À moins qu'ils ne soient rattrapés par les aventuriers aux alentours des Chutes Jumelles » ; arrêt de deux jours.",
+      "ref": [
+        "MSR 48 l.15"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Les adeptes de la Couronne Rouge quittent la ville précipitamment.",
+      "condition": "« S'ils savent qu'ils sont repérés ».",
+      "ref": [
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les agents de la Main Pourpre repèrent les aventuriers et les suivent jusqu'à leur auberge.",
+      "condition": "« dès leur arrivée à Kemperbad ».",
+      "ref": [
+        "MSR 48 l.21"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Un membre du personnel de l'auberge apporte la lettre cachetée.",
+      "condition": "« Pendant que les aventuriers se relaxent autour d'un repas ou de quelques boissons ».",
+      "ref": [
+        "MSR 48 l.23"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Le personnage encapuchonné lance un sort, protégé par ses coupe-jarrets.",
+      "condition": "« Voyant les aventuriers regarder dans sa direction ».",
+      "ref": [
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Le sorcier quitte l'auberge tandis que les coupe-jarrets empêchent la poursuite.",
+      "condition": "« Après avoir lancé le sort ».",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Les membres de la loge du sorcier fuient la ville.",
+      "condition": "« dès qu'ils se seront aperçus qu'il n'était pas venu faire son rapport ».",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Les sorciers font former une ligne de défense, lancent des sorts, puis tentent de fuir à cheval pour revenir attaquer par surprise.",
+      "condition": "« Dès qu'ils sentent que les choses commencent à mal tourner » ; « Si le combat semble tourner à leur désavantage ».",
+      "ref": [
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "L'expédition de la Couronne Rouge part pour Wittgendorf.",
+      "condition": "« Après avoir récupéré les indices dans la bibliothèque secrète ».",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les adeptes rattrapent les aventuriers à la tour et profitent de la situation.",
+      "condition": "« exactement au moment où ces derniers sont occupés et distraits ».",
+      "ref": [
+        "MSR 49 l.47"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Un groupe de la Main Pourpre (trois adeptes dont un sorcier et une demi-douzaine de coupe-jarrets) attaque les aventuriers.",
+      "condition": "« Si les aventuriers passent plus de trois heures en ville », au quatrième arrêt à Kemperbad.",
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.11",
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "La Garde accueille le témoignage avec scepticisme et toute enquête est contrecarrée par la Main Pourpre.",
+      "condition": "Si les aventuriers avertissent les autorités ; la Garde conseille de revenir « dans un mois ou deux ».",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le double de Lieberung capturé est envoyé à Altdorf par la rivière dans une cargaison d'oignons.",
+      "condition": "« Si la situation tourne mal » ; le reste du groupe n'a que quelques jours pour agir.",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les adeptes en fuite doivent ralentir l'allure, ce qui donne aux aventuriers une chance de les rattraper.",
+      "condition": "« lorsque les chevaux des adeptes seront épuisés à force de galoper ».",
+      "ref": [
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Des PNJ interrogent les aventuriers sur les mains du Personnage et ses gants ; le sort peut lui attirer des ennuis.",
+      "condition": "« si un répurgateur ou tout autre PNJ connaissant les Puissances de la Ruine et leurs adeptes venait à apercevoir la couleur de ses mains », pendant les neuf jours du sort.",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les adeptes ont percé le sol du hall central, vidé la bibliothèque secrète et quitté la tour ; les nains sont tous morts, ainsi qu'un ou deux coupe-jarrets.",
+      "condition": "« Si l'expédition de la Couronne Rouge avait beaucoup d'avance sur les aventuriers ».",
+      "ref": [
+        "MSR 49 l.37"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Etelka Herzen",
+      "role": "Sorcière qui mène, avec Heidlemann, l'expédition de la Couronne Rouge : halte à Kemperbad, puis affrontement possible à la tour à signaux.",
+      "motivation": "Atteindre la tour et la bibliothèque secrète avant les aventuriers, puis, indices en main, gagner Wittgendorf ; fuir si elle est repérée ou si le combat tourne mal, pour revenir attaquer par surprise.",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 48 l.17",
+        "MSR 49 l.17",
+        "MSR 49 l.27",
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Ernst Heidlemann",
+      "role": "Second meneur de l'expédition de la Couronne Rouge, l'un des deux sorciers à la tour.",
+      "motivation": "La même que celle d'Etelka Herzen : précéder les aventuriers à la tour ; ordonner aux coupe-jarrets de le couvrir pendant qu'il lance des sorts, et fuir à cheval si le combat tourne mal.",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 49 l.17",
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Les coupe-jarrets de la Couronne Rouge",
+      "role": "Hommes de main à la tour : deux gardent les nains ligotés, deux enfoncent une porte ; ils forment la ligne de défense des sorciers.",
+      "motivation": "Embauchés par les adeptes ; le livre ne leur donne pas d'autre motivation.",
+      "ref": [
+        "MSR 49 l.21",
+        "MSR 49 l.27",
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Aynjulls Isembart",
+      "role": "Contremaître naine du chantier de la tour : morte si la goule a survécu, hôtesse du groupe si la goule a été détruite.",
+      "motivation": "Si la goule a été détruite : elle accueille les aventuriers en vieux amis et est prête à tout pour les aider, sauf à mettre la vie de ses ingénieurs en péril.",
+      "ref": [
+        "MSR 49 l.9",
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Les ingénieurs nains de la tour",
+      "role": "Ouvriers du chantier : morts, remplacés par deux nouveaux venus, captifs blessés des adeptes ou alliés au combat, selon le scénario.",
+      "motivation": "Les nouveaux venus sont impressionnés par les prouesses des aventuriers ; libérés, les captifs combattent à leurs côtés contre l'ennemi commun.",
+      "ref": [
+        "MSR 49 l.13",
+        "MSR 49 l.21",
+        "MSR 49 l.25",
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Un nain survivant resté caché",
+      "role": "Témoin possible (piste froide) qui indique que les adeptes sont partis vers le sud.",
+      "motivation": "S'être caché jusqu'au départ des adeptes, puis renseigner les aventuriers.",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "La goule",
+      "role": "Si elle a survécu à la dernière visite, le chantier est abandonné et les lieux ne sont habités que par les morts-vivants.",
+      "motivation": "Le chapitre n'en donne aucune (il renvoie à la p. 37).",
+      "ref": [
+        "MSR 49 l.9"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Les autorités présentes à la tour",
+      "role": "Complication possible de la piste froide.",
+      "motivation": "Elles n'apprécient guère qu'un groupe de passage mène sa propre enquête.",
+      "ref": [
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les agents de la Main Pourpre à Kemperbad",
+      "role": "Ils repèrent les aventuriers à leur arrivée et les suivent jusqu'à leur auberge.",
+      "motivation": "La pression de la hiérarchie monte : le double de Lieberung et son prétendu héritage échappent toujours au culte.",
+      "ref": [
+        "MSR 48 l.21"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Le membre du personnel de l'auberge (le serveur)",
+      "role": "Apporte la lettre et désigne la silhouette encapuchonnée.",
+      "motivation": "Le livre n'en donne aucune ; il répond si les aventuriers demandent de qui vient la lettre.",
+      "ref": [
+        "MSR 48 l.23",
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Le sorcier encapuchonné de la Main Pourpre",
+      "role": "Porteur de l'avertissement : lance le sort qui teint les mains du double de Lieberung en pourpre, puis quitte l'auberge.",
+      "motivation": "Il a reçu l'ordre de délivrer la lettre et cet avertissement ; il préfère mourir plutôt qu'être capturé ; brisé, il ne peut identifier que les membres de sa loge, déjà en fuite.",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Les quatre coupe-jarrets du sorcier",
+      "role": "Escorte à la mine patibulaire, à l'auberge.",
+      "motivation": "Arrêter quiconque s'en prend au sorcier avant la fin de l'incantation, puis empêcher la poursuite.",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Le chef de la loge de la Main Pourpre de Kemperbad",
+      "role": "Commanditaire de l'attaque au quatrième passage à Kemperbad.",
+      "motivation": "A perdu patience et abandonne la subtilité ; les dirigeants d'Altdorf sont mécontents de l'incompétence de ses agents ; il veut le « Magister » capturé vivant.",
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.11",
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les trois adeptes (dont un sorcier) et la demi-douzaine de coupe-jarrets",
+      "role": "Groupe d'attaque de la loge, déclenché après plus de trois heures en ville.",
+      "motivation": "Capturer le « Magister » vivant pour l'envoyer à Altdorf, tuer ou intimider ses compagnons ; les coupe-jarrets ont été payés une coquette somme.",
+      "ref": [
+        "MSR 50 l.11",
+        "MSR 50 l.32",
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "La Garde de Kemperbad",
+      "role": "Reçoit le témoignage des aventuriers s'ils avertissent les autorités après l'attaque.",
+      "motivation": "Scepticisme à peine voilé, conseil de revenir dans un mois ou deux ; toute enquête est contrecarrée par des agents ou des marionnettes de la Main Pourpre haut placés.",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Dagmar von Wittgenstein",
+      "role": "Figure du passé, à l'origine de la piste (éclat de malepierre) ; évoquée aussi par la rumeur du château.",
+      "motivation": "Il s'est emparé d'un gros éclat de malepierre après avoir assassiné tous les autres membres de son expédition ; le chapitre ne dit pas pourquoi.",
+      "ref": [
+        "MSR 47 l.5",
+        "MSR 50 l.28"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Les dirigeants de la Main Pourpre (le Cercle intérieur, la hiérarchie d'Altdorf)",
+      "role": "Autorité hors scène : ils pressent la loge de Kemperbad, sont invoqués dans la lettre et doivent interroger le « Magister » capturé.",
+      "motivation": "Récupérer les 20 000 Couronnes d'or et le Magister Impedimentae en cavale ; ils sont de plus en plus mécontents de l'incompétence de leurs agents de Kemperbad.",
+      "ref": [
+        "MSR 48 l.21",
+        "MSR 48 l.29",
+        "MSR 50 l.9",
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Un répurgateur ou un PNJ connaissant les Puissances de la Ruine",
+      "role": "Menace possible tant que les mains du double de Lieberung sont pourpres.",
+      "motivation": "Le livre n'en donne aucune ; il dit seulement que le Personnage pourrait avoir des ennuis si ce PNJ apercevait la couleur de ses mains.",
+      "ref": [
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Les nains voyageurs",
+      "role": "Événement d'ouverture de la tour à signaux si les aventuriers n'y sont encore jamais venus.",
+      "motivation": "Le chapitre n'en donne aucune (il renvoie à la p. 27).",
+      "ref": [
+        "MSR 49 l.5"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Trajet de retour d'Unterbaum à Kemperbad, sans événement majeur.",
+      "ref": [
+        "MSR 48 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Kemperbad, troisième visite : commerce, équipement, provisions, entraînement, rencontres.",
+      "ref": [
+        "MSR 48 l.9",
+        "MSR 48 l.11"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Kemperbad : halte de deux jours de la Couronne Rouge, croisement possible des deux groupes et fuite précipitée des adeptes.",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Route et rivière au départ de Kemperbad : poursuite à cheval ou par la rivière des adeptes, sur la route de Grünburg.",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Abords des Chutes Jumelles, où les aventuriers peuvent avoir rattrapé Herzen et Heidlemann avant Kemperbad.",
+      "ref": [
+        "MSR 48 l.15"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Auberge des aventuriers à Kemperbad : remise de la lettre et sort lancé depuis une table près de la porte.",
+      "ref": [
+        "MSR 48 l.21",
+        "MSR 48 l.23",
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Tour à signaux et son chantier : abandonné avec les cadavres de quatre nains, ou très avancé selon le sort de la goule.",
+      "ref": [
+        "MSR 49 l.9",
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Pied de la tour : nains ligotés sous garde, porte de la tour que l'on enfonce, attaque ou embuscade à la sortie.",
+      "ref": [
+        "MSR 49 l.21",
+        "MSR 49 l.31"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Intérieur de la tour, observatoire et hall central : fouille, combat, trous creusés dans le sol.",
+      "ref": [
+        "MSR 49 l.33",
+        "MSR 49 l.37",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Bibliothèque secrète sous l'observatoire, fermée par des clés magiques, source des indices vers le château.",
+      "ref": [
+        "MSR 47 l.5",
+        "MSR 49 l.33",
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Remontée de la rivière vers le sud jusqu'au château, avec découverte possible d'un cadavre de mutant à la dérive.",
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Kemperbad, quatrième passage : attaque de la loge après plus de trois heures en ville.",
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.11"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Bateau à cargaison d'oignons qui emporte le double de Lieberung vers Altdorf, à identifier pour le délivrer.",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Crêtes Noires, chez Etelka, près de Grissenwald : fausse piste possible si les aventuriers perdent la trace des adeptes.",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Château Wittgenstein et village de Wittgendorf : destination, aperçue depuis la rivière.",
+      "ref": [
+        "MSR 47 l.7",
+        "MSR 49 l.41",
+        "MSR 49 l.43",
+        "MSR 50 l.28"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture du chapitre : ce que les aventuriers détiennent (dernière clé) et savent (Dagmar, la malepierre, l'avance de la Couronne Rouge).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 47 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Arrivée de la lettre pendant le repas : enveloppe à la cire violette, sceau en forme de main, mèche de cheveux volée à un Personnage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 48 l.23",
+        "MSR 48 l.25"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Lettre de la Main Pourpre, de « Cher ami, » à « À très bientôt... ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 48 l.27",
+        "MSR 48 l.29"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Le serveur désigne la silhouette encapuchonnée près de la porte, entourée de quatre coupe-jarrets, qui commence à lancer un sort ; les mains du double de Lieberung deviennent pourpres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Questions de PNJ sur les mains pourpres et les gants que le Personnage ne retire jamais.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Aveux du sorcier capturé : ordre de délivrer la lettre et l'avertissement, identité des seuls membres de sa loge.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Découverte du chantier abandonné et des cadavres de nains, dont le contremaître.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.9"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Accueil d'Aynjulls et des nains sur le chantier relancé.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Arrivée devant la tour tenue par la Couronne Rouge : gardes, nains ligotés et blessés, sorciers surveillant la porte que l'on force.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.21"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Bruits étouffés venant de l'intérieur de la tour pendant l'attente en embuscade.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.31"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Piste froide : nains et coupe-jarrets morts, grands trous irréguliers dans le sol du hall central.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Témoignage du nain survivant : les adeptes sont partis vers le sud.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Carte grossièrement dessinée de la rivière avec l'emplacement approximatif du château, trouvée sur un coupe-jarret (le livre n'en donne pas le dessin).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Rêve prophétique d'un dévot : sur le pont d'un bateau, levant les yeux vers le château Wittgenstein, avec nuages sombres et visages déformés aux remparts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Retour des adeptes pendant la fouille : embuscade à la sortie des Personnages, ensanglantés mais porteurs des indices.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 49 l.47",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Cadavre de mutant à la dérive à l'approche du château.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Rumeur 1 : l'apparition publique de l'Empereur et le soupçon d'un double (avec réplique citée).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.17"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Rumeur 2 : affrontements à la frontière entre l'Ostland et le Talabecland.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.18"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Rumeur 3 : convocation des Comtes électeurs à Altdorf.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.19"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Rumeur 4 : déclaration d'Ar-Ulric et foule contre le temple de Sigmar de Middenheim.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.20"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Rumeur 5 : répurgateurs attaqués entre Altdorf et Middenheim, pendus par les chevilles.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.22"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Rumeur 6 : hausse des attaques de mutants sur les rivières et pirate jugé à Altdorf.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.24"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Rumeur 7 : recruteurs de la patrouille fluviale à Marienburg.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.25"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Rumeur 8 : recrutement ciblé des patrouilleurs routiers et fluviaux.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.26"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Rumeur 9 : choses étranges sur le Reik entre Kemperbad et Grissenwald, cadavres déformés repêchés.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.27"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Rumeur 10 : le château Wittgenstein maudit, Dagmar le sorcier, la peste de Wittgendorf ; audible seulement à quelques kilomètres du château.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 50 l.28",
+        "MSR 50 l.30"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Attaque de la loge de Kemperbad par les adeptes et leurs coupe-jarrets (la phrase est coupée par l'encart des rumeurs et reprend plus bas).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 50 l.11",
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Aveux des coupe-jarrets capturés : une somme pour prendre un Personnage vivant et tuer ou blesser les autres.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Réponse de la Garde : scepticisme et invitation à revenir dans un mois ou deux.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Défaite : le double de Lieberung ligoté, bâillonné, mis dans un sac et expédié à Altdorf avec des oignons ; réveil des autres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Croisement avec la Couronne Rouge à Kemperbad : les adeptes se savent repérés et quittent la ville précipitamment à cheval, les aventuriers n'ont pas de chevaux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Ordre des deux sorciers aux coupe-jarrets de former une ligne de défense pour les protéger pendant qu'ils lancent des sorts.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Réaction des autorités présentes à la tour : elles n'apprécient guère qu'un groupe de passage mène sa propre enquête.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 49 l.37"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Sort de la Main Pourpre lancé à l'auberge de Kemperbad : si le double de Lieberung ne réussit pas le Test, ses mains prennent une couleur pourpre très visible pendant neuf jours.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Embuscade à la tour : si les aventuriers restent en retrait à observer la Couronne Rouge, le MJ fait les jets nécessaires pour savoir s'ils sont repérés. S'ils restent cachés, ils ont l'avantage de la surprise.",
+      "competence": "Non nommée par le livre (« les jets nécessaires » de repérage, selon les compétences du groupe)",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "MSR 49 l.31"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Kemperbad, croisement avec l'expédition de la Couronne Rouge (Herzen et Heidlemann) : se sachant repérés, les adeptes fuient à cheval. Poursuite par la route ou par la rivière.",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Kemperbad, auberge : un sorcier encapuchonné de la Main Pourpre lance un sort, protégé par quatre coupe-jarrets qui s'interposent puis empêchent la poursuite.",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Tour à signaux, si la goule a survécu à la première visite : les lieux ne sont habités que par les morts-vivants (effectif non donné), sauf si la Couronne Rouge est arrivée avant. Quatre autres nains sont morts.",
+      "ref": [
+        "MSR 49 l.9"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Reprendre la tour : deux coupe-jarrets gardent les nains ligotés, deux autres enfoncent une porte, sous l'œil des deux sorciers. Les nains libérés combattent aux côtés des aventuriers. Si le combat tourne mal, les sorciers forment une ligne de défense, lancent des sorts, puis tentent de fuir à cheval pour revenir en embuscade.",
+      "ref": [
+        "MSR 49 l.21",
+        "MSR 49 l.25",
+        "MSR 49 l.27"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Surprise : les aventuriers laissent les adeptes et leurs coupe-jarrets fouiller la tour, puis leur tendent une embuscade à la sortie. S'ils sont repérés, ils affrontent les adeptes et leur prennent les clés.",
+      "ref": [
+        "MSR 49 l.31",
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Piste froide : les adeptes sont déjà partis, il faut les retrouver et les vaincre. Des autorités peuvent être sur les lieux, hostiles à une enquête des aventuriers (effectif non donné).",
+      "ref": [
+        "MSR 49 l.37",
+        "MSR 49 l.39"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Le pire moment possible : la Couronne Rouge arrive pendant que les aventuriers fouillent la tour. Combat à l'intérieur, ou embuscade à leur sortie.",
+      "ref": [
+        "MSR 49 l.47",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Quatrième arrêt à Kemperbad, après plus de trois heures en ville : trois adeptes de la Main Pourpre, dont un sorcier, et une demi-douzaine de coupe-jarrets (nombre variable à la discrétion du MJ). But : capturer le « Magister » vivant, tuer ou intimider ses compagnons.",
+      "ref": [
+        "MSR 50 l.11",
+        "MSR 50 l.32"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Si le double de Lieberung est capturé : le reste du groupe doit identifier le bateau qui l'emmène à Altdorf et le délivrer (opposition non chiffrée).",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX attribués à la fin de la session selon la qualité de l'interprétation et la pertinence des idées (aucun montant donné).",
+      "ref": [
+        "MSR 51 l.7"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Kemperbad : occasion de commercer, d'acheter équipement et provisions et de s'entraîner.",
+      "ref": [
+        "MSR 48 l.11"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Objet rendu : la lettre contient la mèche de cheveux volée à un Personnage lors de la visite précédente.",
+      "ref": [
+        "MSR 48 l.25"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Relation : si la goule a été détruite, Aynjulls accueille les aventuriers en vieux amis et est prête à les aider sans mettre ses ingénieurs en péril. Les nains sont impressionnés par leurs prouesses.",
+      "ref": [
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Objets : les cinq clés magiques de la bibliothèque secrète, à reprendre aux adeptes s'ils les ont récupérées.",
+      "ref": [
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Indices de la bibliothèque secrète, qui mènent au château Wittgenstein.",
+      "ref": [
+        "MSR 49 l.41",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Carte grossière de la rivière avec l'emplacement approximatif du château, qui peut être trouvée sur le cadavre d'un coupe-jarret (option de rattrapage).",
+      "ref": [
+        "MSR 49 l.43"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Possession de la dernière clé d'accès à la bibliothèque secrète, trouvée dans les Collines Stériles.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 47 l.5",
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Connaissance acquise : Dagmar von Wittgenstein s'est emparé d'un éclat de malepierre après avoir assassiné son expédition, et l'expédition de la Couronne Rouge a quitté les Collines Stériles avant les aventuriers.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 47 l.5"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Avance ou retard de l'expédition de la Couronne Rouge (Chronologie, rattrapage aux Chutes Jumelles, cheval perdu) : détermine sa présence à Kemperbad et à la tour.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 48 l.15",
+        "MSR 49 l.17",
+        "MSR 49 l.37"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les aventuriers ont déjà eu ou non une confrontation décisive avec Herzen et Heidlemann.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.17"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Nombre de passages à Kemperbad (troisième visite, puis quatrième en cas de nouvel arrêt), qui règle l'escalade de la Main Pourpre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 48 l.9",
+        "MSR 50 l.9"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Traque du Magister Impedimentae : le double de Lieberung et son prétendu héritage, les 20 000 Couronnes réclamées, la mèche de cheveux volée.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 48 l.21",
+        "MSR 48 l.25",
+        "MSR 48 l.29"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Les aventuriers sont déjà venus ou non à la tour à signaux.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.5"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Sort de la goule à la visite précédente : survivante (chantier abandonné, nains morts) ou détruite (chantier avancé, accueil amical).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.9",
+        "MSR 49 l.13"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Les Personnages sont entrés ou non dans l'observatoire auparavant, ce qui conditionne la récupération des cinq autres clés par les adeptes.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Les aventuriers connaissent ou non le château Wittgenstein, ou sont déjà passés devant.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 49 l.41",
+        "MSR 49 l.43"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Mains pourpres du double de Lieberung pendant neuf jours, avec risque d'attirer l'attention d'un répurgateur.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 48 l.31",
+        "MSR 48 l.33"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Sorcier de la Main Pourpre échappé ou capturé (au mieux il identifie les membres de sa loge, qui ont fui).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 48 l.35"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Issue à la tour : nains libérés, morts ou un survivant témoin ; adeptes vaincus, en fuite ou partis pour Wittgendorf.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 49 l.25",
+        "MSR 49 l.27",
+        "MSR 49 l.37",
+        "MSR 49 l.41"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Indices obtenus qui conduisent les aventuriers à Wittgendorf et au château Wittgenstein.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 47 l.7",
+        "MSR 49 l.49"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Double de Lieberung capturé et expédié à Altdorf après le combat de Kemperbad, à délivrer par le groupe.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Morts de Personnages ou points de Destin dépensés au combat de Kemperbad.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Rumeur sur la famille Wittgenstein et la peste déformante de Wittgendorf, audible seulement à quelques kilomètres du château.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 50 l.28",
+        "MSR 50 l.30"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Querelle avec la Main Pourpre de Kemperbad : le « Magister » a encore échappé au culte et la loge est humiliée ; la suite de la campagne s'appuie sur ces tentatives ratées et sur le danger d'un retour à Kemperbad.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.32",
+        "MSR 75 l.9",
+        "MSR 76 l.15"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Les récompenses sont attribuées « à la fin de la session ». Aucun nombre de séances ni durée de voyage en jours n'est donné dans les cinq fichiers du chapitre, lus en entier.",
+      "ref": [
+        "MSR 51 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les trajets peuvent se faire sans événement majeur (retour vers Kemperbad) ou sans encombre (remontée vers le château). Le voyage peut être agrémenté de rencontres au gré du MJ.",
+      "ref": [
+        "MSR 47 l.7",
+        "MSR 48 l.5",
+        "MSR 50 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "La Couronne Rouge s'arrête deux jours à Kemperbad avant de prendre la route de Grünburg vers la tour, sauf si elle est rattrapée aux Chutes Jumelles.",
+      "ref": [
+        "MSR 48 l.15"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Creuser le sol du hall central pour accéder à la bibliothèque sans la dernière clé demande plusieurs heures.",
+      "ref": [
+        "MSR 49 l.33"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "La piste froide est « sans doute » le scénario le plus complexe, avec plusieurs options pour le rendre plus ou moins difficile. L'arrivée des adeptes pendant la fouille est donnée comme l'option la plus satisfaisante.",
+      "ref": [
+        "MSR 49 l.39",
+        "MSR 49 l.47"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "L'embuscade de la Main Pourpre à Kemperbad doit donner du fil à retordre : un rude combat dont les aventuriers sortent idéalement victorieux.",
+      "ref": [
+        "MSR 50 l.32",
+        "MSR 50 l.34"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Dangerosité : si le combat de Kemperbad tourne mal, des Personnages peuvent mourir ou dépenser des points de Destin, et le double de Lieberung être capturé. Le groupe n'a alors que quelques jours pour se soigner et le délivrer.",
+      "ref": [
+        "MSR 50 l.36"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Poursuite de la Couronne Rouge : il faut une heure ou deux aux aventuriers pour acheter des chevaux et partir par la route.",
+      "ref": [
+        "MSR 48 l.17"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Les mains du double de Lieberung restent pourpres pendant neuf jours.",
+      "ref": [
+        "MSR 48 l.31"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Au quatrième arrêt à Kemperbad, l'attaque de la loge survient si les aventuriers passent plus de trois heures en ville.",
+      "ref": [
+        "MSR 50 l.9",
+        "MSR 50 l.11"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "La lettre de la Main Pourpre exige les 20 000 Couronnes d'or à Altdorf avant la fin de la semaine.",
+      "ref": [
+        "MSR 48 l.29"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

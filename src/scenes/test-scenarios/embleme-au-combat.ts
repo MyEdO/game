@@ -9,6 +9,7 @@ import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /**
  * EMBLÈME AU COMBAT (#3253) — le corps d'un combattant porte, posé au combat, l'emblème que nomme sa donnée.
@@ -42,7 +43,7 @@ const PORTE_ECU: FicheDeHeros = {
 function porteEcu(idNeuf: FabriqueDId): Combatant {
   const h = heroDeFiche(PORTE_ECU, idNeuf);
   const tenu = (id: string) => itemFromTrappingById(id, idNeuf)!;
-  h.items = [tenu('arme-simple'), tenu('bouclier')];
+  poserLInventaire(h, [tenu('arme-simple'), tenu('bouclier')]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);

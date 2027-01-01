@@ -1,6 +1,11 @@
 import type { TextesDe } from './domaines';
 
 export const combat = {
+  // Les effets d'un Point de Détermination dépensé. LDB 17 l.59-61 ; LDB 09 l.485
+  'effet.determination.psychologie': 'Détermination (immunité psy)',
+  'effet.determination.critique': 'Détermination (Critique)',
+  'effet.determination.ivresse': 'Détermination (ivresse)',
+  'effet.determination.conscience': 'Détermination (conscience)',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
   'piege.chercher': 'Chercher un piège',
   'piege.desarmer': 'Désarmer : {piege}',
@@ -10,14 +15,14 @@ export const combat = {
   'hitloc.corps': 'Corps',
   'hitloc.jambeG': 'Jambe gauche',
   'hitloc.jambeD': 'Jambe droite',
-  // Ligne de touche sans effet sur une coque (MDG 59-70) — lue par `phraseDeTouche` (`hote/journal.ts`).
+  // Ligne de touche sans effet sur une coque (MDG 59-70) — lue par `phraseDeTouche` (`hote/recitDuCoup.ts`).
   'touche.sansEffetCoque': '{tete}, sans effet sur la coque ({raison}).',
   'touche.coquePetitesArmes': 'les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau',
   'touche.coqueTropPetit': 'trop petit pour entamer cette coque',
   // LDB 18 l.53, l.55 ; AA 45 l.11 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
-  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
+  // La ligne de touche (`phraseDeTouche`, `hote/recitDuCoup.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
@@ -30,7 +35,7 @@ export const combat = {
   'touche.mitigationNulle': 'rien',
   'touche.mitigationBE': 'Endurance',
   'touche.mitigationPA': 'armure',
-  // L'issue d'une attaque sans touche (`AttackResult.log`, `engine/combat.ts`). LDB 12 l.160 ; LDB 85 l.134.
+  // L'issue d'une attaque sans touche (`AttackResult.log`, `engine/modeDeCombat.ts`). LDB 12 l.160 ; LDB 85 l.134.
   'touche.rateEtAvantage': '{attaquant} rate son attaque ; {cible} gagne {gain}.',
   'touche.echangeNeutre': "Échange neutre : ni {attaquant} ni {cible} ne prend l'avantage.",
   'touche.manque': '{attaquant} manque {cible}.',
@@ -173,7 +178,8 @@ export const combat = {
   'fx.soin': '+{n}',
   'fx.encaisse': 'Encaissé',
   'fx.horsDeCombat': '✦ hors de combat',
-  'fx.pareOuEsquive': 'Paré / Esquivé',
+  'fx.parade': 'Paré',
+  'fx.esquive': 'Esquivé',
   'fx.rate': 'Raté',
   'fx.incantationRatee': 'Incantation ratée',
   'fx.etatCumule': '{etat} {n}',
@@ -266,7 +272,6 @@ export const combat = {
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.modPrep': 'Préparation',
-  'mbf.modThreat': 'Menace',
   'mbf.modTenue': 'Rounds tenus',
   'mbf.configurationDuTerrain': 'Configuration du terrain',
   'mbf.facteurEnvironnemental': 'Facteur environnemental',

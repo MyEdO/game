@@ -7,12 +7,12 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { draineCascade } from './cascade.testkit';
-import { offresDeLActif } from './actionRegistry';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { offresDeLActif } from './verbesDeLaBarre';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { tientLeTour } from './monde/combatants';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attachMutation } from '../engine/corruption';
 import { isFrenzied } from '../engine/psychology';
 import type { Combatant, Weapon } from '../engine/types';

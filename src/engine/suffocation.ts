@@ -4,7 +4,8 @@
 import { effectRef, type Combatant, type EffectSource } from './types';
 import { memeSource, passifsRecus, tempsSuspendu } from './suspension';
 import { hasActiveFlag } from './activeFlags';
-import { loseWounds, poserLEtat } from './conditions';
+import { loseWounds } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { bonusDe } from './characteristics';

@@ -13,7 +13,9 @@
 // lu hors de ses inertes), évaluation ; `import.meta` est inerte. Résidu que le test ne garde pas :
 // évaluation par `.constructor`, état mutable posé par un autre module, effet au chargement d'un
 // module de la clôture (#2073).
-import { TRONC, refusDeGit, reussi, urlOrigineAcceptee } from '../guards/lib/gitPorte.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { urlOrigineAcceptee } from '../guards/lib/gitPorte.mjs'
 import { corpsDePr } from '../guards/lib/fusionPr.mjs'
 import { PLAFOND_RELANCES, phraseDesJobs, prefixeDeFile, verdictJuge } from '../guards/lib/coursesCi.mjs'
 import { numerosCites, numerosFermes } from '../guards/lib/fermetures.mjs'
@@ -487,7 +489,7 @@ export const ETAPES = [
   },
   {
     // PUSH DE LA BRANCHE : il déclenche la CI de la tête, que la PR exige verte avant d'entrer dans la
-    // file. `--force-with-lease` : il n'écrase que ce qu'on a lu (`pousser`, gitPorte.mjs).
+    // file. `--force-with-lease` : il n'écrase que ce qu'on a lu (`pousser`, git/ecriture.mjs).
     nom: 'push-branche',
     dejaFaite(ctx, journal) {
       if (!journal.tete) return false

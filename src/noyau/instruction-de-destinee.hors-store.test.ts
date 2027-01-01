@@ -1,26 +1,28 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { fortuneMax } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { aubeApresNuits, dayIndex, joursParSemaine } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
-import { runCascadeImmediate, toutResoudre } from './cascade';
+import { runCascadeImmediate, toutResoudre } from './piloteDeCascade';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { choisirSansJoueur } from '../hote/rencontre';
 import { applyEffects } from './effets/effets';
-import { etatInitialDuJeu, type BattleState, type EtatDeJeu, type Jeu } from './etat';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { type EtatDeJeu, type Jeu } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { amorcerLaBataille } from './massBattleFlow';
 import { creerPartie } from './partie';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { displayStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import { fixtureText } from '../i18n/fixtureText';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';
@@ -29,6 +31,9 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaPosition, compagnieParId } from './compagnies';
 import { nouveauxDossiersDeDestinee } from './instructionDeDestinee';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { etatInitialDuJeu } from './etatInitial';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
 
@@ -221,7 +226,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const allie = combattantDeTest({ id: 'a', camp: 'groupe', progression: '5e', fortune: 0, fortuneDeBase: 2 });
-    allie.wounds.current -= 3;
+    poserLesBlessures(allie, { ...allie.wounds, current: allie.wounds.current - 3 });
     const blessuresAvant = allie.wounds.current;
     const payeur = avecAllie ? allie : victime;
     const finance = withBourseMoney(payeur, fromBrass(500), idsDeTest);
@@ -275,7 +280,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     });
     const allie = combattantDeTest({ id: 'a', camp: 'groupe' });
     const { getState, setState } = ouvrirLeBanc({ desFixes: true, etat: { party: [victime, allie] } });
-    const table = findEffectTableById('tableau-des-destinees-5e');
+    const table = findEffectTableById('tableau-des-destinees-5e', catalogueDuProcessus());
     const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
     if (!table || !rangee?.desc) throw new Error('prophétie de la première rangée absente');
     applyEffects(getState, setState, [{
@@ -288,7 +293,21 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const decision = fenetreDuJeu(getState())?.etape;
     expect(decision?.outcome?.[0]?.entree).toMatchObject({
       sorte: 'donnee', cible: { category: 'talents', id: 'destinee-5e' },
-      detail: { nature: 'prophetieDeDestinee', prediction: rangee.desc },
+      detail: { nature: 'prophetieDeDestinee', rangee: rangee.id },
+    });
+  });
+
+  it('le récit que la campagne donne à la rangée prend la place de sa désignation', () => {
+    const victime = combattantDeTest({
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }],
+      destinee: { nature: 'table', rangee: 'destinee-5e-01' },
+    });
+    const { getState, setState } = ouvrirLeBanc({
+      desFixes: true, etat: { party: [victime], campaignNarratif: { ...emptyNarratif(), recits: [{ rangee: 'destinee-5e-01', prose: 'La tour te prendra.' }] } },
+    });
+    applyEffects(getState, setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
+    expect(fenetreDuJeu(getState())?.etape?.outcome?.[0]?.entree).toMatchObject({
+      detail: { nature: 'prophetieDeDestinee', prediction: 'La tour te prendra.' },
     });
   });
 

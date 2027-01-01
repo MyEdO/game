@@ -3,12 +3,14 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { maxBy } from './pick';
+import { isOutOfAction } from './poseDesEtats';
+import { sourcesDAvantage } from './porteeDUnTest';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { surFichesFigees } from './fichesFigees';
-import { isOutOfAction, sourcesDAvantage } from './conditions';
 import { soldeDuTest } from './reverseToken';
 import { getTestPolicy } from './testPolicy';
-import { avecSource, cibleDuTest, probabiliteDeReussite } from './tests';
+import { avecSource, cibleDuTest } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import {
   aidantsEligibles,
   assistantsDe,

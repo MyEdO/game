@@ -9,8 +9,9 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { possessionCapacity, type Possession } from './possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import {
-  ALLURE_KMH_PER_M, mountProfileById, mountProfileForCreature, mountBE,
+  ALLURE_KMH_PER_M, mountProfileForCreature, mountBE,
   heroMount, heroCombatMount, partyMounts, partyFullyMounted, availableAllures, mountedSpeedKmh,
   allureEnduranceHours, lameLedCapKmh, heuresDeSurEndurance, lignesDesSequelles, sequellesPrisesAForcer,
   type PartyMount, type MountInjury,
@@ -48,14 +49,14 @@ const mountOf = (creatureId: string, injury?: MountInjury): PartyMount => {
 
 describe('montures.json — table EDOC 040-047 verbatim (profils EDOC 041 l.13-92, allures EDOC 041 l.111-122)', () => {
   it('les lignes de la table sont présentes, M/E/trot conformes', () => {
-    expect(mountProfileById('chien')).toMatchObject({ m: 4, e: 20, trot: false });
-    expect(mountProfileById('poney-ane-ou-mule')).toMatchObject({ m: 4, e: 45, trot: false });
-    expect(mountProfileById('cheval-de-trait')).toMatchObject({ m: 5, e: 45, trot: false });
-    expect(mountProfileById('cheval-de-trait-lourd')).toMatchObject({ m: 4, e: 50, trot: false });
-    expect(mountProfileById('boeuf')).toMatchObject({ m: 3, e: 55, trot: false });
-    expect(mountProfileById('cheval-de-monte')).toMatchObject({ m: 7, e: 45, trot: true });
-    expect(mountProfileById('cheval-de-guerre')).toMatchObject({ m: 7, e: 35, trot: true });
-    expect(mountProfileById('cheval-de-guerre-lourd')).toMatchObject({ m: 4, e: 50, trot: true });
+    expect(entreeDe('montures', 'chien', catalogueDuProcessus())).toMatchObject({ m: 4, e: 20, trot: false });
+    expect(entreeDe('montures', 'poney-ane-ou-mule', catalogueDuProcessus())).toMatchObject({ m: 4, e: 45, trot: false });
+    expect(entreeDe('montures', 'cheval-de-trait', catalogueDuProcessus())).toMatchObject({ m: 5, e: 45, trot: false });
+    expect(entreeDe('montures', 'cheval-de-trait-lourd', catalogueDuProcessus())).toMatchObject({ m: 4, e: 50, trot: false });
+    expect(entreeDe('montures', 'boeuf', catalogueDuProcessus())).toMatchObject({ m: 3, e: 55, trot: false });
+    expect(entreeDe('montures', 'cheval-de-monte', catalogueDuProcessus())).toMatchObject({ m: 7, e: 45, trot: true });
+    expect(entreeDe('montures', 'cheval-de-guerre', catalogueDuProcessus())).toMatchObject({ m: 7, e: 35, trot: true });
+    expect(entreeDe('montures', 'cheval-de-guerre-lourd', catalogueDuProcessus())).toMatchObject({ m: 4, e: 50, trot: true });
   });
 
   it('lien créature → profil (cheval-de-monte, mule, destrier)', () => {
@@ -86,7 +87,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
     const mount = heroMount(h, [beast(h.id, 'cheval-de-monte')], cat);
     expect(mount?.profile.m).toBe(attendu);
     expect(mountedSpeedKmh(mount ? [mount] : [], 'trot', cat)).toBe(attendu * 2.5);
-    expect(mountProfileById('cheval-de-monte', cat)?.m).toBe(attendu);
+    expect(entreeDe('montures', 'cheval-de-monte', cat)?.m).toBe(attendu);
   }
 });
 
@@ -119,7 +120,7 @@ describe('allures disponibles et endurance (EDOC 043 l.7-9)', () => {
   });
 
   it('endurance : 12 h au pas ; BE heures au trot ; ½ BE au galop (Palefroi E45 → BE 4)', () => {
-    const p = mountProfileById('cheval-de-monte')!;
+    const p = entreeDe('montures', 'cheval-de-monte', catalogueDuProcessus())!;
     expect(mountBE(p)).toBe(4);
     expect(allureEnduranceHours(p, 'pas')).toBe(12);
     expect(allureEnduranceHours(p, 'trot')).toBe(4);

@@ -20,7 +20,7 @@ import type { Combatant } from '../../engine/types';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { humanizeRefus } from '../../noyau/codex/refus';
 
 /** Un héros riche, à PX, qui doit une Faveur Mineure. */

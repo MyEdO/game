@@ -3,7 +3,6 @@
  * SOURCES de donnée (catalogue `src/data`, paquet de test du commun, scènes, narratif de campagne), et le verdict de la garde
  * de résultat posée après chaque test par `src/test-setup-noyau.ts`.
  */
-import { SPEC_SOURCES, SYMPTOM_SEVERITIES } from '../data';
 import { versionDesDatasets } from '../data/versionDataset';
 import { estUneDonneeGelee } from '../lib/gelerProfond';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -27,13 +26,10 @@ export function atteignables(racine: unknown, chemin: string, vus = new Map<obje
   return vus;
 }
 
-/** Les documents du catalogue et du paquet de test du commun (`src/scenes/fixtures`), avec les registres de données construits
- *  en TypeScript. */
+/** Les documents du catalogue et du paquet de test du commun (`src/scenes/fixtures`). */
 const SOURCES_DU_CATALOGUE: readonly unknown[] = [
   ...Object.values(import.meta.glob('/src/data/**/*.json', { eager: true, import: 'default' })),
   ...Object.values(import.meta.glob('/src/scenes/fixtures/**/*.json', { eager: true, import: 'default' })),
-  SPEC_SOURCES,
-  SYMPTOM_SEVERITIES,
 ];
 
 /** Un ensemble d'objets du catalogue, rebâti par `batir` à chaque version des documents vivants. */

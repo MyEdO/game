@@ -14,15 +14,8 @@ import { VERBES } from '../../../src/hote/verbes.generated';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { documentDeProjet, emptyNarratif, emptyScene, preferenceDef } from '../../../src/noyau';
 import { aiDriven } from '../../../src/noyau/netOwnership';
-import {
-  auProfil,
-  carrieresOuvertes,
-  especeDuPersonnage,
-  personnageDuProfil,
-  profilsDuBestiaire,
-  tirageDuHasard,
-  type SceneEntity,
-} from '../atelier';
+import { auProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
+import { tirageDuHasard } from '../magie';
 import { mesurerLaRencontre, ouvrirLaRencontre } from '../combatDeRencontre';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { cat, choisir, cles, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
@@ -466,6 +459,7 @@ describe('« Jouer » en cadence manuelle', () => {
 });
 
 describe('la cadence du joueur', () => {
+  poserLEcranDeJsdom();
   sousLaCadence();
   const deQui = (aLaMain: { groupe: boolean; ennemis: boolean }) => {
     const r = duel();

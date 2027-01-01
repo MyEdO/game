@@ -28,10 +28,6 @@ export function estOutillageDeQc(rel: string): boolean;
 export const TOMBSTONE_FAMILIES: { rx: RegExp; label: string }[];
 export function tombstonesIn(text: string): string[];
 export function scanTombstones(relPath: string, contenu: string): Finding[];
-/** JSDoc suivie, après des blancs seulement, d'une autre JSDoc, hors bloc d'en-tête du fichier. */
-export function scanJsdocOrphelines(relPath: string, contenu: string): Finding[];
-/** Fichier de code suivi d'un numéro de ligne, cité dans un commentaire. */
-export function scanRenvoisDeLigne(relPath: string, contenu: string): Finding[];
 
 export const LEGACY_VOCAB_FAMILIES: { rx: RegExp; label: string; domaine?: (rel: string) => boolean }[];
 export const LEGACY_VOCAB_EXCLUSIONS: { rx: RegExp; label: string }[];

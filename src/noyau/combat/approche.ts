@@ -1,5 +1,5 @@
 /** L'approche d'un combattant vers sa cible et la frappe qui la suit : les deux temps d'une attaque de mêlée hors d'atteinte. LDB 15 l.35-41 */
-import { isHelplessTarget } from '../../engine/combat';
+import { isHelplessTarget } from '../../engine/modificateursDAttaque';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { armerLaSuite } from './tourDeLIA';

@@ -14,7 +14,7 @@ import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, factionDuMembre, placeDuHeros } from './compagnies';
-import { jouerLaCompagnie } from './partyFlow';
+import { jouerLaCompagnie } from './compositionDuGroupe';
 import { tenueDuLieu } from './carteEnVue';
 import { chargerLaSave, lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';

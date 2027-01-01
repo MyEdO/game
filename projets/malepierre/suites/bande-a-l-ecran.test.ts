@@ -4,13 +4,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
-import { campEnVue, mondeEnVue, type SaveGame } from '../../../src/noyau';
+import { mondeEnVue, campEnVue, type SaveGame } from '../../../src/noyau';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { AUX_ORDRES, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { poserLInventaire } from '../../../src/engine/items/pose';
 import { RESUMEE } from './resumee.testkit';
 
 const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
@@ -154,7 +155,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
 
   /** La bande `p` reprise, `sac` au sac de son premier membre. */
   const chargee = (p: Page, sac: Record<string, number>): Page => retouchee(p, ({ data: { party: [chef] } }) => {
-    chef.items = [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))];
+    poserLInventaire(chef, [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))]);
   });
   const sac = (p: Page, k = 0) => (p.gardee()!.party[k].items ?? []).map((i) => i.trappingId);
   const combien = (p: Page, id: string, k = 0) => sac(p, k).filter((x) => x === id).length;

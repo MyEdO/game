@@ -8,9 +8,11 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant } from '../engine/types';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
-import type { BattleState, Jeu } from './etat';
-import { emptyScene, type Scene, type VictoryCondition } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
+import { type Scene, type VictoryCondition } from './monde/scene';
 import { butDeLIA, butsAuSol, issueDeLObjectif } from './objectifDeBataille';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const S = { possessions: [], objetsAuSol: {}, battle: null } as Pick<Jeu, 'possessions' | 'objetsAuSol' | 'battle'>;

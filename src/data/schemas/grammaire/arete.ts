@@ -108,7 +108,7 @@ export const wallSegSchema = nommerChamps(z.strictObject({
    *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
   suspendu: z.number().positive().optional(),
   /** Porte SECRÈTE — `EDO 58 l.241`. Exige `door` ET `closed`. Masquée tant que non révélée
-   *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
+   *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/gestesDePorte.ts`). */
   secret: wallSecretSchema.optional(),
   /** Exige `door` ET `closed`. Mis tant qu'aucun drapeau ne les défait (`verrousMis`, `noyau/monde/scene.ts`). */
   verrous: verrousSchema.optional(),
@@ -142,7 +142,7 @@ export const wallSegSchema = nommerChamps(z.strictObject({
  * PREMIER (`aretesA(...)[0]`, composé par `noyau/monde/volume/toits.ts`) : un second segment sur la
  * même clé `x,y,side,z` serait une donnée MUETTE, jamais rendue ni lue. `setEdgeWall`
  * (`noyau/sceneEdit/murs.ts`) dédoublonne à la pose, mais l'authoring littéral, `asciiMap` et les
- * documents relus par la porte (`parseProject`, `parseSceneDeProjet`, `noyau/worldMap.ts`) ne passent
+ * documents relus par la porte (`parseProject`, `parseSceneDeProjet`, `noyau/documentDeProjet.ts`) ne passent
  * pas par lui : le verrou est ICI. La clé est la MÊME graphie que l'index d'arêtes.
  */
 export const cleDArete = { nom: 'x,y,side,z', de: (w: z.infer<typeof wallSegSchema>): string => `${w.x},${w.y},${w.side},${w.z ?? 0}` };

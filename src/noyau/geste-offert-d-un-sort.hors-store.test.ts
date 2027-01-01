@@ -13,7 +13,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { applyCast } from './combat/resolutionDuSort';
@@ -21,12 +21,13 @@ import { buildAiInput } from './combat/vueIA';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import type { Jeu } from './etat';
 import { chooseEnemyAction } from './monde/ai';
-import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 type Offre = Extract<GameOp, { op: 'gesteOffert' }>;
@@ -63,7 +64,7 @@ beforeEach(() => {
     combattantDeTest({ id: 'pres', label: 'Près', camp: 'ennemis', pos: { x: 6, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
     combattantDeTest({ id: 'loin', label: 'Loin', camp: 'ennemis', pos: { x: 9, y: 6 }, movement: 4, wounds: blessuresDeBase(20) }),
   ], 'mage');
-  g().battle!.combatants.forEach((c) => { c.wounds.current = 10; });
+  g().battle!.combatants.forEach((c) => { poserLesBlessures(c, { ...c.wounds, current: 10 }); });
 });
 
 describe('le geste offert pendant les Rounds du Sort', () => {
@@ -179,7 +180,7 @@ describe('l’IA prend le geste offert quand il vaut mieux que ses autres gestes
     const auContact = { pos: { x: 2, y: 1 }, weapons: [forte], characteristics: { 'capacite-de-combat': 90, force: 60 } };
     mageEnnemi(auContact, A_L_ACTION);
     expect(decision().kind).toBe('melee');
-    lu('mage').wounds.current -= 5;
+    poserLesBlessures(lu('mage'), { ...lu('mage').wounds, current: lu('mage').wounds.current - 5 });
     lancer('mage', GRATUIT);
     expect(decision()).toEqual({ kind: 'gesteOffert', gesteId: geste(GRATUIT) });
     const avant = pv('mage');

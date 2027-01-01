@@ -1,7 +1,7 @@
-import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
+import { SymbolFlags, TypeFlags } from 'typescript/sync';
 // Mécanique de scan du garde-fou « tout champ d'un document édité a un chemin d'écriture d'auteur » (#841, #4234) :
 // pour chaque racine de `RACINES` (scène, carte du monde, narratif), le verbe `editer` de l'éditeur de campagne
-// (`src/noyau/edition/session.ts`), que tout hôte appelle, est la seule interface d'auteur.
+// (`src/noyau/edition/gestes.ts`), que tout hôte appelle, est la seule interface d'auteur.
 //
 // Le défaut fermé : un champ du document qui n'est joignable QUE par le compilateur d'authoring
 // (`mapSpec.ts`), un script `.mjs` ou l'interface web (`src/ui/**`) — donc jamais par l'éditeur de l'auteur.
@@ -96,45 +96,35 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 // mort.
 //
 // Module ESM pur — consommé par les gardes des trois racines (`garderLesRacines`, `src/ecrituresJouees.testkit.ts`) et
-// par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
+// par les preuves virtuelles de `src/scene-field-credit-guard.test.ts`.
 import path from 'node:path';
 import * as ts from 'typescript/ast';
 import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs';
-import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
-import { dossierDe, porteeDeGarde } from './couches.mjs';
+import { dossierDe } from './couches.mjs';
 import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
 import { cheminsCreditesJoues } from './editabiliteEcritures.mjs';
+import {
+  branchesDeLaSource,
+  branchesOuType,
+  branchesSansVide,
+  convientAuScalaire,
+  estLitteral,
+  estObjetType,
+  flatten,
+  idsCommuns,
+  indexTexte,
+  jetonLitteral,
+  naturesDuType,
+  positionsDeListe,
+  positionsScalaires,
+  qualifierBranche,
+  sansValeur,
+  signaturesDe,
+  typeDuChamp,
+} from './signaturesDeType.mjs';
+import { auteurReachableScopes, calleeDeclarations, fichierSource, isAuthorPath, isTestFile, norm, owningScopes, sous } from './porteesDAuteur.mjs';
 
 export { cheminsCreditesJoues };
-
-/** `rel` (relatif à la racine, séparateurs quelconques) est-il sous le dossier `dossier` ? */
-const sous = (dossier) => (rel) => norm(rel).startsWith(`${dossier}/`);
-
-/** La zone du modèle de vue commun des hôtes, dérivée de `COUCHES` (`porteeDeGarde`, qui lève si elle quitte la table ou
- *  cesse de survivre à la bascule). */
-const [DOSSIER_HOTE] = porteeDeGarde(['hote']);
-
-/** Les points d'entrée de l'éditeur de campagne, que tout hôte appelle, les seules racines de la fermeture d'appels : les
- *  zones qui offrent les gestes à l'auteur, le geste que son jeu porte, et le verbe qui le joue. */
-const ENTREES_DE_L_AUTEUR = [
-  { fichier: `${DOSSIER_HOTE}/editeur/vues.ts`, fonction: 'zonesDeLEditeur' },
-  { fichier: `${DOSSIER_HOTE}/editeur/gestes.ts`, fonction: 'gesteDuJeuDeLEdition' },
-  { fichier: `${dossierDe('noyau')}/edition/session.ts`, fonction: 'editer' },
-];
-
-/** Le chemin d'écriture de l'AUTEUR : le modèle de vue commun des hôtes (`src/hote/`), les modules
- *  d'édition du noyau (`src/noyau/*Edit*.ts`, `src/noyau/sceneEdit/`), la session,
- *  le pointeur et l'historique de l'éditeur (`src/noyau/edition/`, #3508).
- *  Une écriture qui y vit ne crédite QUE si sa fonction porteuse est ATTEINTE par une
- *  chaîne d'appels partant d'`ENTREES_DE_L_AUTEUR`. Une définition, fût-elle exportée, testée et ré-exportée par l'éditeur, ne
- *  crédite rien : `Scene.flags` ← `setSceneFlags`, exportée, testée et appelée par AUCUN geste d'édition, est
- *  précisément le défaut de #841 — le travail s'arrête à la porte de l'éditeur. */
-const AUTHOR_PATH = [
-  sous(DOSSIER_HOTE),
-  (rel) => path.posix.dirname(norm(rel)) === dossierDe('noyau') && /Edit[^/]*\.ts$/.test(rel),
-  sous(`${dossierDe('noyau')}/sceneEdit`),
-  sous(`${dossierDe('noyau')}/edition`),
-];
 
 /** Fichiers qui n'écrivent QUE via le pipeline : compilateur d'authoring, scènes en dur.
  *  Un champ dont c'est le SEUL écrivain est exactement le défaut de #841.
@@ -145,8 +135,6 @@ const PIPELINE_PATH = [(rel) => norm(rel) === `${dossierDe('noyau')}/mapSpec.ts`
 
 /** Un document `.json` importé n'a ni annotation ni appel : ses littéraux ne créditent aucun champ. */
 const isPipelinePath = (rel) => !rel.endsWith('.json') && PIPELINE_PATH.some((dans) => dans(rel));
-const isAuthorPath = (rel) => AUTHOR_PATH.some((dans) => dans(rel));
-const isTestFile = (rel) => estFichierVitest(rel) || estKitDeTest(rel);
 
 /** Les RACINES auditées (#4234) : le schéma d'où part la marche d'IDENTITÉ (`fichierSchema`, `schema`) et le type d'où
  *  part le périmètre (`fichierType`, `type`). */
@@ -201,8 +189,6 @@ const produitDeFabrique = (decl) => {
  *  mappé, produit de fabrique), l'id de son porteur et son nom. */
 const cleDuChamp = (e) => (e.porteur !== undefined ? `${e.porteur}#${e.field}` : e.decl);
 
-const norm = (p) => p.replace(/\\/g, '/');
-
 /** Le Program du dépôt pour le PÉRIMÈTRE de cette garde — les fichiers scannés (chemin de l'auteur,
  *  pipeline) plus le type et le schéma de chacune des `racines` (`RACINES`). Aucune rétention (`tsProgram.mjs`). */
 export function programmeDuPerimetre(root, racines) {
@@ -226,12 +212,6 @@ function typeDeRacine(program, root, racine) {
   const sym = checker.getExportsOfModule(checker.getSymbolAtLocation(sf)).find((s) => s.name === racine.type);
   if (!sym) throw new Error(`type \`${racine.type}\` introuvable dans ${racine.fichierType}`);
   return checker.getDeclaredTypeOfSymbol(sym);
-}
-
-/** Le fichier `fichier` (relatif à `root`) du programme. */
-function fichierSource(program, root, fichier) {
-  const want = norm(path.resolve(root, fichier));
-  return program.program.getSourceFileNames().map((file) => program.program.getSourceFile(file)).find((sf) => norm(sf.fileName) === want);
 }
 
 /** Une déclaration de TYPE de la couche donnée (`interface`, `type`) : la forme DÉCLARÉE d'un schéma (`RefDesignee`,
@@ -488,150 +468,6 @@ export function perimetreDeLaRacine(program, root, racine) {
   return out;
 }
 
-function flatten(type, acc = []) {
-  if (!type) return acc;
-  if (!type.isUnionType() && !type.isIntersectionType()) {
-    acc.push(type);
-    return acc;
-  }
-  for (const m of membresDe(type)) flatten(m, acc);
-  return acc;
-}
-
-const typeDuChamp = (checker, p) => (p.declarations?.length
-  ? checker.getTypeOfSymbolAtLocation(p, p.declarations[0].resolve())
-  : checker.getTypeOfSymbol(p));
-
-const sansValeur = (t) => !!(t.flags & (TypeFlags.Undefined | TypeFlags.Never));
-const estLitteral = (t) => t.isStringLiteralType() || t.isNumberLiteralType() || t.isBooleanLiteralType();
-const estObjetType = (t) => !!(t.flags & (TypeFlags.Object | TypeFlags.Intersection));
-const indexTexte = (checker, t) => checker.getIndexInfosOfType(t).find((i) => i.keyType.flags & (TypeFlags.StringLike | TypeFlags.NumberLike));
-const scalaireType = (t) => !!(t.flags & (TypeFlags.StringLike | TypeFlags.NumberLike | TypeFlags.BooleanLike | TypeFlags.Null));
-
-/** Les positions d'un tuple ont chacune leur type. Une liste ordinaire et le reste d'un tuple sont homogènes. */
-function positionsDeListe(checker, type) {
-  if (!type.isObjectType()) return [];
-  if (checker.isArrayType(type)) return checker.getTypeArguments(type).map((t) => ['[]', t]);
-  if (!checker.isTupleType(type)) return [];
-  const args = checker.getTypeArguments(type);
-  const repos = type.getTarget().elementFlags.findIndex((f) => f & ElementFlags.Variable);
-  return args.map((t, rang) => {
-    if (rang === repos) return ['[]', t];
-    const position = repos >= 0 && rang > repos ? rang - args.length : rang;
-    return ['[' + position + ']', t];
-  });
-}
-
-function positionsScalaires(checker, type) {
-  const out = new Set();
-  const vus = new Set();
-  const descendre = (t, chemin) => {
-    if (vus.has(t)) return;
-    vus.add(t);
-    for (const forme of flatten(t)) {
-      const liste = positionsDeListe(checker, forme);
-      const record = !liste.length && estObjetType(forme) ? indexTexte(checker, forme) : undefined;
-      for (const [position, entree] of record ? [['{}', record.valueType]] : liste) {
-        const ici = chemin + position;
-        if (flatten(entree).some(scalaireType)) out.add(ici);
-        descendre(entree, ici);
-      }
-    }
-    vus.delete(t);
-  };
-  descendre(type, '');
-  return out;
-}
-
-const nonVides = new WeakMap();
-const branchesSansVide = (type) => nonVides.get(type) ?? nonVides.set(type,
-  membresDe(type).filter((b) => !(b.flags & (TypeFlags.Undefined | TypeFlags.Null)))).get(type);
-
-const signaturesDUnion = new WeakMap();
-const SANS_SIGNATURES = { parType: new Map() };
-const naturesScalaires = new WeakMap();
-const ABSENT = { nom: 'absent', optionnel: true, natures: [] };
-const jetonLitteral = (v) => '=' + JSON.stringify(v);
-
-/** Les valeurs scalaires dont le type suffit à distinguer une variante. */
-function naturesDuType(type) {
-  if (naturesScalaires.has(type)) return naturesScalaires.get(type);
-  const membres = flatten(type).filter((t) => !sansValeur(t));
-  const jetons = membres.map((t) => {
-    if (estLitteral(t)) return jetonLitteral(t.value);
-    if (t.flags & TypeFlags.StringLike) return 'string';
-    if (t.flags & TypeFlags.NumberLike) return 'number';
-    if (t.flags & TypeFlags.BooleanLike) return 'boolean';
-    if (t.flags & TypeFlags.Null) return jetonLitteral(null);
-    return undefined;
-  });
-  const natures = jetons.includes(undefined) ? undefined : [...new Set(jetons)].sort();
-  naturesScalaires.set(type, natures);
-  return natures;
-}
-
-function contrainteDuChamp(checker, prop, index) {
-  if (!prop && !index) return ABSENT;
-  const t = prop ? typeDuChamp(checker, prop) : index.valueType;
-  if (sansValeur(t)) return ABSENT;
-  const optionnel = !prop || !!(prop.flags & SymbolFlags.Optional);
-  const natures = naturesDuType(t);
-  const nom = natures?.map((n) => n.startsWith('=') ? n.slice(1) : n).join('|') || 'présent';
-  return { nom: optionnel ? nom + '?' : nom, optionnel, natures };
-}
-
-/** Les seules propriétés qui permettent de distinguer les branches objets de l'union. */
-function signaturesDe(checker, branches) {
-  const memorisees = signaturesDUnion.get(branches);
-  if (memorisees !== undefined) return memorisees;
-  const objets = branches.filter((t) => estObjetType(t) && !positionsDeListe(checker, t).length);
-  if (objets.length < 2) {
-    signaturesDUnion.set(branches, SANS_SIGNATURES);
-    return SANS_SIGNATURES;
-  }
-  const proprietes = objets.map((t) => new Map(checker.getPropertiesOfType(t).map((p) => [p.name, p])));
-  const indexes = objets.map((t) => indexTexte(checker, t));
-  const noms = new Set(proprietes.flatMap((ps) => [...ps.keys()]));
-  const discriminants = [];
-  for (const nom of noms) {
-    const contraintes = proprietes.map((ps, i) => contrainteDuChamp(checker, ps.get(nom), indexes[i]));
-    if (new Set(contraintes.map((c) => c.nom)).size > 1) discriminants.push([nom, contraintes]);
-  }
-  // Un discriminant littéral commun nomme la branche sans y encoder les autres champs.
-  const litteraux = discriminants.filter(([, cs]) => cs.some((c) => c.natures?.some((n) => n.startsWith('='))));
-  const presences = discriminants.filter(([, cs]) => cs.includes(ABSENT) && cs.some((c) => !c.optionnel));
-  const nomment = litteraux.length ? litteraux : presences.length ? presences : discriminants;
-  const parType = new Map(objets.map((type, i) => [type, {
-    tests: discriminants.map(([nom, cs]) => [nom, cs[i]]),
-    nom: nomment.length ? '<' + nomment.map(([nom, cs]) => nom + '=' + cs[i].nom).join(',') + '>' : '',
-  }]));
-  // Un littéral requis dans chaque branche objet permet d'écarter les autres branches avant leurs tests.
-  const commun = litteraux.find(([, contraintes]) => contraintes.every((c) =>
-    !c.optionnel && c.natures?.length === 1 && c.natures[0].startsWith('=')));
-  const parValeur = new Map();
-  if (commun) {
-    const [, contraintes] = commun;
-    for (const [i, type] of objets.entries()) {
-      const jeton = contraintes[i].natures[0];
-      if (!parValeur.has(jeton)) parValeur.set(jeton, []);
-      parValeur.get(jeton).push(type);
-    }
-  }
-  const signatures = { parType, ...(commun ? { index: { cle: commun[0], parValeur } } : {}) };
-  signaturesDUnion.set(branches, signatures);
-  return signatures;
-}
-
-function qualifierBranche(checker, branches, type) {
-  return signaturesDe(checker, branches).parType.get(type)?.nom ?? '';
-}
-
-function convientAuScalaire(natures, valeur) {
-  if (natures === undefined) return true;
-  if (valeur !== null && (estObjet(valeur) || Array.isArray(valeur))) return false;
-  return natures.includes(typeof valeur) || natures.includes(jetonLitteral(valeur));
-}
-
 /** Les branches dont la forme peut porter la valeur relue. Plusieurs peuvent rester compatibles. */
 function branchesDeLaValeur(checker, type, valeur) {
   const branches = membresDe(type);
@@ -653,41 +489,6 @@ function branchesDeLaValeur(checker, type, valeur) {
       return lue === undefined ? optionnel : convientAuScalaire(natures, lue);
     });
   });
-}
-
-const branchesOuType = (type) => type.isUnionType() ? membresDe(type) : [type];
-
-/** Les branches du type cible compatibles avec un porteur source. */
-function branchesDeLaSource(checker, type, source) {
-  if (!type.isUnionType()) return [type];
-  if (source.isUnionType()) {
-    return [...new Set(membresDe(source).flatMap((t) => branchesDeLaSource(checker, type, t)))];
-  }
-  const compatibles = [];
-  const { parType } = signaturesDe(checker, membresDe(type));
-  for (const [t, { tests }] of parType) {
-    if (tests.every(([nom, contrainte]) => {
-      const prop = checker.getPropertyOfType(source, nom);
-      if (!prop || (prop.flags & SymbolFlags.Optional)) return true;
-      const valeur = naturesDuType(typeDuChamp(checker, prop));
-      if (valeur?.length === 0) return contrainte.optionnel;
-      if (contrainte === ABSENT) return false;
-      if (!valeur || !contrainte.natures) return true;
-      return valeur.some((n) => contrainte.natures.includes(n) ||
-        (n.startsWith('=') && contrainte.natures.includes(typeof JSON.parse(n.slice(1)))) ||
-        contrainte.natures.some((c) => c.startsWith('=') && n === typeof JSON.parse(c.slice(1))));
-    })) compatibles.push(t);
-  }
-  const objets = membresDe(type).filter(estObjetType);
-  const candidats = parType.size ? compatibles : objets;
-  // Une écriture partielle ne possède pas forcément tous les champs requis.
-  const assignees = candidats.filter((t) => checker.isTypeAssignableTo(source, t));
-  return assignees.length ? assignees : candidats;
-}
-
-function idsCommuns(ensembles) {
-  const [premier, ...autres] = ensembles;
-  return new Set(premier ? [...premier].filter((id) => autres.every((ids) => ids.has(id))) : []);
 }
 
 /** Ids de champ du périmètre (`cles`, par `cleDuChamp`) auxquels la propriété `name` de `type` se rattache : sa
@@ -990,97 +791,6 @@ function fieldsWrittenIn(checker, sourceFile, cles, fieldNames, creditable = () 
   };
   visit(sourceFile);
   return out;
-}
-
-/** Nœud CANONIQUE d'une déclaration appelable : `export const f = () => …` déclare la fonction sur
- *  son initialiseur, jamais sur la variable. */
-const calleeNode = (decl) =>
-  ts.isVariableDeclaration(decl) &&
-  decl.initializer &&
-  (ts.isArrowFunction(decl.initializer) || ts.isFunctionExpression(decl.initializer))
-    ? decl.initializer
-    : decl;
-
-/** Portées d'EXÉCUTION d'un nœud : chaque fonction qui l'englobe (une fonction imbriquée s'exécute
- *  dans la portée de sa porteuse — un callback de `map` appartient à la fonction qui le passe), ou
- *  le corps du module quand il n'y en a aucune. */
-const owningScopes = (node) => {
-  const out = [];
-  for (let n = node.parent; n; n = n.parent) if (ts.isFunctionLikeDeclaration(n)) out.push(n);
-  return out.length > 0 ? out : [node.getSourceFile()];
-};
-
-/** Déclarations visées par un appel — résolution de SYMBOLE, alias et ré-exports suivis. Jamais un
- *  rapprochement par NOM : un homonyme d'un autre module ne crée aucune arête. */
-function calleeDeclarations(checker, call) {
-  let sym = checker.getSymbolAtLocation(call.expression);
-  if (!sym) return [];
-  if (sym.flags & SymbolFlags.Alias) {
-    try {
-      sym = checker.getAliasedSymbol(sym);
-    } catch {
-      return [];
-    }
-  }
-  return (sym.declarations ?? []).map((d) => d.resolve()).map(calleeNode);
-}
-
-/**
- * Portées d'exécution ATTEIGNABLES par l'auteur, par fermeture transitive des appels depuis les zones de
- * l'éditeur et le verbe `editer` de la session d'édition (`ENTREES_DE_L_AUTEUR`). Le crédit d'un fichier d'`AUTHOR_PATH` en dépend : une
- * primitive que personne n'appelle n'est pas un chemin d'édition, c'est une définition.
- *
- * CE QUE CETTE FERMETURE NE VOIT PAS — donc autant de sources d'orphelins RAPPORTÉS à tort :
- *   - un appel INDIRECT (primitive rangée dans une table de dispatch, passée en callback, atteinte
- *     par `obj[k]()`) : aucun `CallExpression` ne nomme sa cible, aucune arête n'est bâtie ;
- *   - un appel depuis un fichier hors `AUTHOR_PATH` (moteur) que l'éditeur déclencherait ;
- *   - une écriture au CORPS DE MODULE d'un fichier d'`AUTHOR_PATH` (table de constantes, corps neuf par défaut) : elle
- *     ne crédite jamais, un défaut posé n'est pas un geste d'auteur ;
- *   - à l'inverse elle SUR-crédite : un callback jamais rappelé compte pour sa porteuse. La frontière mesurée est
- *     celle de ces entrées : tout ce qu'elles appellent.
- * Un module d'entrée présent au programme sans sa fonction lève : la racine ne se perd pas en silence.
- * @returns {Set<import('typescript/ast').Node>}
- */
-function auteurReachableScopes(checker, program, root) {
-  const reachable = new Set();
-  const queue = [];
-  const seed = (n) => {
-    if (n && !reachable.has(n)) {
-      reachable.add(n);
-      queue.push(n);
-    }
-  };
-  for (const { fichier, fonction } of ENTREES_DE_L_AUTEUR) {
-    const module = fichierSource(program, root, fichier);
-    if (!module) continue;
-    const entrees = [];
-    const chercher = (n) => {
-      if (ts.isFunctionDeclaration(n) && n.name?.text === fonction) entrees.push(n);
-      n.forEachChild(chercher);
-    };
-    chercher(module);
-    if (entrees.length !== 1) throw new Error(`${fichier} : ${entrees.length} fonction(s) \`${fonction}\`, l’entrée de l’auteur en attend une`);
-    seed(entrees[0]);
-  }
-
-  // Fermeture depuis la graine : seuls les appels d'une portée atteinte sont résolus. Une portée d'exécution
-  // (`owningScopes`) est une fonction, dont les appels sont tout le sous-arbre ; une autre cible (un `const` que
-  // `calleeNode` ne déplie pas) n'en a aucun.
-  for (let i = 0; i < queue.length; i++) {
-    const portee = queue[i];
-    const sf = portee.getSourceFile();
-    const rel = path.relative(root, sf.fileName);
-    if (!ts.isFunctionLikeDeclaration(portee) || sf.isDeclarationFile || rel.startsWith('..') || isTestFile(rel) || !isAuthorPath(rel)) continue;
-    const appels = [];
-    const walk = (node) => {
-      if (ts.isCallExpression(node)) appels.push(node);
-      node.forEachChild(walk);
-    };
-    walk(portee);
-    checker.getSymbolAtLocation(appels.map((appel) => appel.expression)); // une seule question pour toute la portée, que `calleeDeclarations` relit
-    for (const appel of appels) for (const to of calleeDeclarations(checker, appel)) seed(to);
-  }
-  return reachable;
 }
 
 /** L'id de chaque champ de `champs` par sa clé (`cleDuChamp`). */

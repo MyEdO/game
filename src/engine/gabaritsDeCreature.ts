@@ -20,9 +20,9 @@ import {
   type PorteurDArme,
 } from './trappingChoices';
 import { entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, specsLuesSous, specsNommees } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
@@ -40,15 +40,15 @@ type Gabarit = EntreeDuDataset<'creatureTemplates'>;
 /** Une désignation concrète : un id, et sa spécialisation. */
 type Designation = { id: string; spec?: string };
 /** Un emplacement d'avancement d'un gabarit : désignation, spécialisation au choix, ou « n parmi ». */
-type Emplacement = { id: string; spec?: string; choix?: true | string[] | 'toutes'; times?: number } | { pick: number; of: readonly Emplacement[] };
+type Emplacement = (RefASpecialisation & { times?: number }) | { pick: number; of: readonly Emplacement[] };
 
 /** Les spécialisations que l'emplacement `e` admet, lues sous le cœur de la partie (`specsLuesSous`), `undefined` s'il
  *  n'en vise aucune ; un Domaine laissé au choix, aux seuls membres de `groupes` qui le pratiquent
  *  (`domaineOuvertAuxGroupes`). TT 03 l.465 ; TT 11 l.25-57 */
-function specsAdmises(e: { id: string; spec?: string; choix?: true | string[] | 'toutes' }, ds: 'skills' | 'talents', cat: Catalogue, groupes?: readonly string[]): readonly (string | undefined)[] {
+function specsAdmises(e: RefASpecialisation, ds: 'skills' | 'talents', cat: Catalogue, groupes?: readonly string[]): readonly (string | undefined)[] {
   const entree = entreeDe(ds, e.id, cat);
   if (e.choix === undefined) return specsLuesSous(entree, [e.spec], cat);
-  const specs = Array.isArray(e.choix) ? specsLuesSous(entree, e.choix, cat) : entree ? poolDeSpecs(entree, cat) : [];
+  const specs = specsNommees(ds, e, cat) ?? (entree ? poolDeSpecs(entree, cat) : []);
   return groupes && (entree?.specsSource === 'arcaneDomains' || entree?.specsSource === 'winds') ? specs.filter((s) => domaineOuvertAuxGroupes(s, groupes, cat)) : specs;
 }
 

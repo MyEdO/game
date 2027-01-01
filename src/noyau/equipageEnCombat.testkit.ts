@@ -2,6 +2,7 @@
  * Kit de TEST des Tests d'équipage du combat : la manœuvre (`combat/manoeuvreDuNavire.ts`) et la bordée
  * (`combat/bordee.ts`) en cours, et la rangée d'un rôle tenu (`bandeDEquipage.ts`). MDG 72 l.9, MDG 73 l.73
  */
+import { aggregateBatchStep } from './agregatDeBande';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -11,15 +12,14 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { Banc } from './banc.testkit';
 import { rangeesDEquipage } from './bandeDEquipage';
-import { rollBatchParticipant } from './cascade';
-import { aggregateBatchStep } from './agregatDeBande';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { cleDeFixture } from './noyau.testkit';
 import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 
 const enCours = (kind: string) => ({ pendingCascade: p }: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined => {
   const etape = p?.participants[p.cursor];

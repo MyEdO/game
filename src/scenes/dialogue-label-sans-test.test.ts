@@ -33,10 +33,11 @@ import { mesurerLibellesDeReponse } from '../../scripts/guards/lib/dialogueLabel
 import { validateScene } from '../noyau/validateScene';
 import { avisLibelleRecopie } from '../noyau/validateScene/recit';
 import { testScenarios } from './test-scenarios';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

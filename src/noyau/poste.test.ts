@@ -1,44 +1,20 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { activityAsPoste, crewRoleAsPoste, stationAsPoste, reposAsPoste, postesOccupes, type Poste } from './poste';
+import { crewRoleAsPoste, reposAsPoste, postesOccupes, type Poste } from './poste';
 import { BENCHED } from './shipCrew';
 import type { Combatant } from '../engine/types';
-import { activitiesFor } from '../engine/activities';
-import { crewRoles, findCrewRoleById, findStation, stations } from '../data';
+import { crewRoles } from '../data';
 
 describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
-  it('activityAsPoste projette une Activité de voyage en Poste', () => {
-    const def = activitiesFor('voyage').find((a) => a.id === 'plein-air')!;
-    expect(def).toBeTruthy();
-    const p = activityAsPoste(def);
-    expect(p.id).toBe('plein-air');
-    expect(p.label).toBe(def.label);
-    expect(p.icon).toBe(def.icon); // les activités portent une icône
-  });
 
   it('crewRoleAsPoste projette un rôle d’équipage en Poste', () => {
-    const r = findCrewRoleById('capitaine')!;
+    const r = entreeDe('crewRoles', 'capitaine', catalogueDuProcessus())!;
     expect(r).toBeTruthy();
     const p = crewRoleAsPoste(r);
     expect(p.id).toBe('capitaine');
     expect(p.label).toBe(r.label);
     expect(p.icon).toBe(r.icon);
-  });
-
-  it('stationAsPoste projette une STATION à bord en Poste', () => {
-    const st = findStation('avirons')!;
-    expect(st).toBeTruthy();
-    const p = stationAsPoste(st);
-    expect(p.id).toBe('avirons');
-    expect(p.label).toBe(st.label);
-    expect(p.icon).toBeUndefined();
-  });
-
-  it('les stations se projettent sans exception', () => {
-    const postes: Poste[] = stations.map(stationAsPoste);
-    expect(postes.map((p) => p.id)).toEqual(stations.map((s) => s.id));
-    for (const p of postes) {
-      expect(p.label, p.id).toBeTruthy();
-    }
   });
 
   it('tous les rôles d’équipage se projettent sans exception (id/label stables)', () => {

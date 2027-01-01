@@ -1,0 +1,659 @@
+/** Les stocks nominatifs lus dans leur image : portée, formes, naissance, identité, fusion. */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import { apportDeFusion, croissanceDesStocks } from '../guards/lib/stocksNominatifs.mjs'
+import { entreesNominatives, estEntreeNominative, estPorteurDeStock, fichierNommePar } from '../guards/lib/sitesNominatifs.mjs'
+import { croissancesNonCouvertes } from '../guards/lib/cliquetsDuMessage.mjs'
+import { e, liste, RACINE, REPLI } from './stocksNominatifs.testkit.mjs'
+
+// ── PORTÉE DE MODULE : une fixture DANS un test n'est pas un stock ────────────────────────────────
+// Les trois « entrées » de `429b9a1a2` et le `+8` de `572e60b8b` étaient des littéraux écrits dans
+// des corps de `test(...)` — des données locales, pas une dette. Le défaut était celui du LECTEUR
+// (précédent `0d6ddeee1` : la classe se règle au garde, jamais à la fixture).
+
+/** L'entrée telle qu'elle vit dans `enregistreur-lectures.test.mjs` (429b9a1a2), copiée ici. */
+const FIXTURE =
+  "  'scripts/docs/build-systemes.mjs': { cibles: ['docs/systemes.md'], fichiers: ['src/engine/store.ts'], dossiers: [] },"
+
+/** Post-image où la fixture vit DANS un corps de test (donnée locale). */
+const POST_LOCALE = [
+  "import { test } from 'node:test'",
+  '',
+  "test('une cible SANS pied est nommée', () => {",
+  '  const par = {',
+  FIXTURE,
+  '  }',
+  '  return par',
+  '})',
+  '',
+].join('\n')
+
+/** Le MÊME littéral, hissé en constante de MODULE : là, c'est un stock. */
+const POST_MODULE = [
+  "import { test } from 'node:test'",
+  '',
+  'const PAR = {',
+  FIXTURE,
+  '}',
+  '',
+  "test('x', () => PAR)",
+  '',
+].join('\n')
+
+/** Diff qui AJOUTE la fixture à la ligne `ligne` du post-image (les `-U0` de git ont cette forme). */
+const diffAjoutA = (fichier, ligne) =>
+  [
+    `diff --git a/${fichier} b/${fichier}`,
+    `--- a/${fichier}`,
+    `+++ b/${fichier}`,
+    `@@ -${ligne},0 +${ligne},1 @@`,
+    `+${FIXTURE}`,
+  ].join('\n')
+
+test('portée — le MÊME littéral compte en constante de module, jamais dans un corps de test', () => {
+  const f = 'scripts/docs/lib/enregistreur-lectures.test.mjs'
+  assert.deepEqual(
+    croissanceDesStocks(diffAjoutA(f, 5), { lirePostImage: () => POST_LOCALE }), [],
+    'une fixture écrite dans un `test(...)` ne s’ajoute à aucune dette',
+  )
+  const [c] = croissanceDesStocks(diffAjoutA(f, 4), { lirePostImage: () => POST_MODULE })
+  assert.deepEqual([c.fichier, c.net], [f, 1])
+})
+
+test('portée — quand le lecteur rend `null`, le REPLI juge et l\'entrée COMPTE', () => {
+  const f = 'scripts/docs/lib/enregistreur-lectures.test.mjs'
+  assert.equal(
+    croissanceDesStocks(diffAjoutA(f, 5), REPLI).length, 1,
+    'fichier supprimé ou binaire : la porte perd sa précision, jamais sa vue',
+  )
+})
+
+test('portée — le RETRAIT se juge sur le PRÉ-image : retirer une fixture ne compense pas un ajout', () => {
+  const f = 'scripts/guards/lib/lintStage.test.mjs'
+  const diff = [
+    `diff --git a/${f} b/${f}`,
+    `--- a/${f}`,
+    `+++ b/${f}`,
+    '@@ -5,1 +4,0 @@',
+    `-${FIXTURE}`,
+    '@@ -4,0 +4,1 @@',
+    `+${FIXTURE}`,
+  ].join('\n')
+  // La fixture vit à la ligne 5 du PRÉ-image (corps de `test`) et à la ligne 4 du POST (module).
+  const [c] = croissanceDesStocks(diff, { lirePostImage: () => POST_MODULE, lirePreImage: () => POST_LOCALE })
+  assert.deepEqual(
+    [c.ajoutees, c.retirees, c.net], [1, 0, 1],
+    'le retrait d’une FIXTURE locale ne solde pas l’ajout d’une entrée de module',
+  )
+})
+
+// Une règle contournable par trois enveloppes d'une ligne ne garde rien : `export const STOCK =
+// (() => […])()`, `export function stock() { return […] }`, `export const stock = () => […]`
+// rendaient le stock INVISIBLE (sonde 2026-09-04). Seul ce qui vit dans une fonction passée en
+// ARGUMENT d'un appel est local — le corps d'un `test`/`it`/`describe`, pas une déclaration.
+test('portée — aucune ENVELOPPE ne cache un stock de module', () => {
+  const f = 'scripts/guards/lib/xStock.mjs'
+  const E = ["  'src/noyau/combat/registre.ts',", "  'src/hote/RollShell.tsx',", "  'src/hote/Tabs.tsx',"]
+  const diff = [
+    `diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, `@@ -2,0 +2,${E.length} @@`, ...E.map((e) => `+${e}`),
+  ].join('\n')
+  const enveloppes = {
+    'const de module': ['export const STOCK = [', ...E, ']'],
+    'IIFE de module': ['export const STOCK = (() => [', ...E, '])()'],
+    'fonction exportée': ['export function stock() { return [', ...E, '] }'],
+    'fléchée exportée': ['export const stock = () => [', ...E, ']'],
+    'objet figé': ['export const STOCK = Object.freeze([', ...E, '])'],
+  }
+  for (const [nom, lignes] of Object.entries(enveloppes)) {
+    const [c] = croissanceDesStocks(diff, { lirePostImage: () => `${lignes.join('\n')}\n` })
+    assert.equal(c?.net, 3, `${nom} : le stock a disparu derrière l'enveloppe`)
+  }
+  const dansUnDescribe = ["describe('x', () => { const S = [", ...E, '] })'].join('\n')
+  assert.deepEqual(
+    croissanceDesStocks(diff, { lirePostImage: () => `${dansUnDescribe}\n` }), [],
+    'un corps de `describe(…)` reste une donnée locale',
+  )
+})
+
+// ── LA DÉFINITION : porteur = tableau OU objet atteignable depuis une liaison de module ───────────
+// Une entrée se lit sur l'IMAGE, par l'AST : c'est la POSITION dans le porteur qui la définit, jamais
+// la forme de son littéral.
+
+/** Les quatre formes de stock du dépôt, et les lignes (1-based) où vivent leurs entrées. */
+const FORMES = {
+  'tableau de chaînes': {
+    corps: ['const STOCK = [', "  'src/noyau/combat/registre.ts',", "  'src/hote/Tabs.tsx',", ']'],
+    entrees: [2, 3],
+  },
+  'tableau d’objets': {
+    corps: [
+      'const STOCK = [',
+      "  { dataset: 'src/data/careers.json', n: 3 },",
+      "  { dataset: 'src/data/spells.json', n: 1 },",
+      ']',
+    ],
+    entrees: [2, 3],
+  },
+  'objet à clés-chemins (le cas FONDATEUR)': {
+    corps: [
+      'const AUTO_RESOLUS = {',
+      "  'criticals.json': 'Blessures critiques (LDB 18) : le noeud est auto-résolu.',",
+      "  'src/hote/Tabs.tsx': 'auto-résolu',",
+      '}',
+    ],
+    entrees: [2, 3],
+  },
+  // Une propriété dont la valeur est un littéral est une RUBRIQUE : on y descend, elle ne compte pas.
+  'objet dont les valeurs sont des tableaux': {
+    corps: [
+      'const ECRIVAINS = {',
+      "  'test:hooks': [",
+      "    'scripts/hooks/a.test.mjs',",
+      "    'scripts/hooks/b.test.mjs',",
+      '  ],',
+      '}',
+    ],
+    entrees: [3, 4],
+  },
+  // Une CLÉ qui nomme un fichier est une entrée, et l'on ne descend pas dans sa valeur.
+  'clé-chemin dont la valeur est un objet': {
+    corps: [
+      'const STOCK = {',
+      "  'src/hote/Tabs.tsx': {",
+      "    raison: 'vocabulaire hérité',",
+      "    voir: 'src/hote/App.tsx',",
+      '  },',
+      '}',
+    ],
+    entrees: [2],
+  },
+}
+
+const lignesDe = (source, chemin) => entreesNominatives(source, chemin).map((e) => e.ligne)
+
+test('définition — les quatre formes de stock sont VUES en portée de module', () => {
+  for (const [nom, { corps, entrees }] of Object.entries(FORMES)) {
+    assert.deepEqual(lignesDe(`${corps.join('\n')}\n`, 'scripts/guards/lib/xStock.mjs'), entrees, nom)
+  }
+})
+
+test('définition — les mêmes formes, écrites DANS un test, ne sont aucune entrée', () => {
+  for (const [nom, { corps }] of Object.entries(FORMES)) {
+    const locale = ["test('x', () => {", ...corps.map((l) => `  ${l}`), '})'].join('\n')
+    assert.deepEqual(lignesDe(`${locale}\n`, 'scripts/guards/lib/xStock.mjs'), [], nom)
+  }
+})
+
+test('définition — une entrée MULTILIGNE vit à la ligne de son PREMIER caractère', () => {
+  const corps = [
+    'export const STOCK = [',
+    '  {',
+    "    fichier: 'src/hote/Tabs.tsx',",
+    "    raison: 'vocabulaire hérité',",
+    '  },',
+    ']',
+  ].join('\n')
+  assert.deepEqual(lignesDe(`${corps}\n`, 'scripts/guards/lib/xStock.mjs'), [2])
+  assert.equal(estEntreeNominative('  {'), false, 'le REPLI de ligne ne voit pas une accolade ouvrante')
+})
+
+test('définition — un FOYER déclaré n’est pas une entrée : la valeur de `foyer` n’est jamais lue', () => {
+  const corps = [
+    "const ICI = 'src/engine/grid.test.ts'",
+    'export const CONSTRUCTIONS = [',
+    "  { ...FORMULE, foyer: 'src/engine/grid.ts' },",
+    "  { ...CANON, foyer: ['src/engine/types.ts', ICI] },",
+    "  { ...CANON, foyer: { src: 'src/engine/types.ts' } },",
+    ']',
+    "export const DECL = { nom: 'x', foyer: 'src/engine/grid.ts' }",
+    "export const STOCK = [{ fichier: 'src/a.ts', foyer: 'src/b.ts' }]",
+    "export const DECL_A_LISTE = { nom: 'y', foyer: ['src/engine/grid.ts', ICI] }",
+  ].join('\n')
+  assert.deepEqual(lignesDe(`${corps}\n`, 'src/engine/grid.test.ts'), [8])
+})
+
+test('définition — un porteur JSON se lit comme les autres', () => {
+  const f = 'scripts/hooks/ecrans-ui.json'
+  const table = ['{', '  "ecrans": [', '    "src/hote/App.tsx",', '    "src/hote/Tabs.tsx"', '  ]', '}'].join('\n')
+  assert.deepEqual(lignesDe(`${table}\n`, f), [3, 4], 'les deux écrans ; la rubrique `ecrans` n’en est pas un')
+  const [c] = croissanceDesStocks(diffAjoutA(f, 3), { lirePostImage: () => table })
+  assert.deepEqual([c.fichier, c.net], [f, 1])
+})
+
+test('repli — sur une image `null`, une entrée à ACCOLADE n’est pas vue, et l’en-tête le dit', () => {
+  const f = 'scripts/guards/lib/xStock.mjs'
+  const post = ['export const STOCK = [', '  {', "    fichier: 'src/hote/Tabs.tsx',", '  },', ']'].join('\n')
+  const diff = [
+    `diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -2,0 +2,3 @@',
+    '+  {', "+    fichier: 'src/hote/Tabs.tsx',", '+  },',
+  ].join('\n')
+  assert.deepEqual(croissanceDesStocks(diff, REPLI), [], 'image `null` : le repli de ligne ne voit pas l’accolade')
+  const [c] = croissanceDesStocks(diff, { lirePostImage: () => `${post}\n` })
+  assert.deepEqual([c.fichier, c.net], [f, 1], 'avec l’image, l’entrée multiligne est vue une fois')
+})
+
+// ── NAISSANCE : le compte d'un fichier qui naît vient du LECTEUR, ou l'appel est REFUSÉ ─────────
+// Sonde 3 de la revue du 2026-09-08 : `croissanceDesStocks(diff)` SANS lecteur rendait
+// `[]` sur `5756d2d2c`, où un stock de `scripts/raw/` NAÎT avec 13 entrées — un zéro
+// qui ment pour tout appelant hors CI (diagnostic, sonde, revue). Un tel appel est un
+// REFUS NOMMÉ : la lib ne devine aucune image, elle exige son unique source.
+
+/** Diff d'un fichier qui NAÎT : la graphie de `git diff` (pré-image `/dev/null`, hunk à partir de 1). */
+const diffNaissance = (fichier, source) => {
+  const lignes = source.replace(/\n$/, '').split('\n')
+  return [
+    `diff --git a/${fichier} b/${fichier}`,
+    'new file mode 100644',
+    'index 0000000..1111111',
+    '--- /dev/null',
+    `+++ b/${fichier}`,
+    `@@ -0,0 +1,${lignes.length} @@`,
+    ...lignes.map((l) => `+${l}`),
+  ].join('\n')
+}
+
+/** Un `*-stock.json` de l'Atlas à sa forme RÉELLE : une entrée = une rubrique dont la propriété
+ *  `sites` nomme les fichiers — aucune de ses lignes, prise seule, ne se lit comme une entrée. */
+const stockJson = (entrees) => [
+  '{',
+  '  "quoi": "fixture — un trou dur par rubrique",',
+  '  "trous": {',
+  entrees.map(([cle, sites]) => [
+    `    "${cle}": {`,
+    `      "sites": [${sites.map((s) => `"${s}"`).join(', ')}],`,
+    '      "lot": "#1709 D3",',
+    '      "date": "2026-09-11"',
+    '    }',
+  ].join('\n')).join(',\n'),
+  '  }',
+  '}',
+  '',
+].join('\n')
+
+// Les rubriques de fixture s'écrivent DANS le corps de chaque test : au MODULE d'un
+// `scripts/**.test.mjs`, le même littéral — fût-il derrière une flèche à corps concis — serait un
+// stock de trois entrées, et cette porte se ferait croître elle-même.
+
+test('lecteur — un appel SANS lecteur d’image est REFUSÉ nommément, jamais compté', () => {
+  const f = 'scripts/raw/fixture-stock.json'
+  const diff = diffNaissance(f, stockJson([
+    ['ADE I 2', ['src/data/talents.json']],
+    ['EDO 10', ['src/data/skills.json']],
+    ['MDG 3', ['src/noyau/seaActivities.ts', 'src/noyau/travelFlow.ts']],
+  ]))
+  const attendu = /aucun lecteur d'image post — un compte sans image ment/
+  assert.throws(() => croissanceDesStocks(diff), attendu)
+  assert.throws(() => croissanceDesStocks(diff, {}), attendu)
+  assert.throws(() => croissanceDesStocks(diff, { lirePostImage: null }), attendu)
+  assert.throws(() => croissancesNonCouvertes({ diff, message: 'muet' }), attendu, 'le refus se propage')
+})
+
+test('naissance — un `*-stock.json` qui naît compte ses entrées sur l’image du lecteur', () => {
+  const f = 'scripts/raw/fixture-stock.json'
+  const source = stockJson([
+    ['ADE I 2', ['src/data/talents.json']],
+    ['EDO 10', ['src/data/skills.json']],
+    ['MDG 3', ['src/noyau/seaActivities.ts', 'src/noyau/travelFlow.ts']],
+  ])
+  assert.deepEqual(
+    source.split('\n').filter((l) => estEntreeNominative(l)), [],
+    'témoin : le REPLI de ligne ne voit AUCUNE de ces entrées — le compte ne peut venir que d’une image',
+  )
+  assert.equal(entreesNominatives(source, f).length, 3)
+  const diff = diffNaissance(f, source)
+  assert.deepEqual(
+    croissanceDesStocks(diff, { lirePostImage: () => source }).map((c) => [c.fichier, c.net]), [[f, 3]],
+    'le lecteur rend le contenu du fichier qui naît : trois entrées',
+  )
+  assert.deepEqual(
+    croissanceDesStocks(diff, REPLI), [],
+    'lecteur qui rend `null` : le repli ne lit aucune de ces entrées — le prix dit en tête de module',
+  )
+})
+
+test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesNominatives` rend `null`', () => {
+  const stock = "export const STOCK = [{ fichier: 'src/a.ts', ref: 'r', occurrence: 1 }]\n"
+  assert.equal(entreesNominatives(stock, 'scripts/x.yaml'), null)
+  assert.deepEqual(entreesNominatives(stock, 'scripts/x.mjs'), [{ ligne: 1, nomme: 1, fin: 1, cle: 'src/a.ts' }])
+})
+
+// STOCKS NOMINATIFS DE L'ATLAS RAW : la porte les voit-elle EN ENTIER ? Un stock à moitié vu est
+// pire qu'un stock invisible — il donne un compte qui a l'air juste (sans `CHEMIN_SOURCE`, les entrées
+// qui nomment un chapitre extrait seraient muettes à la porte de plage, et y en ajouter une vaudrait
+// `net 0`). Le corpus est un GLOB,
+// jamais une liste : un stock neuf tombe sous la mesure le jour où il naît. Les ancres sans contenu
+// y sont entrées par ce chemin (#1727 T2) : `empty-folios-benignes-stock.json` et son pendant perdu
+// nomment leur chapitre par `Source/…md`, et ce corpus les compte sans qu'une ligne ait à les citer.
+test('stocks de `scripts/raw` — la porte voit CHAQUE entrée déclarée (corpus par GLOB)', (t) => {
+  const dossier = join(RACINE, 'scripts', 'raw')
+  const stocks = readdirSync(dossier).filter((nom) => nom.endsWith('-stock.json'))
+  assert.ok(stocks.length > 0, 'corpus vide : aucun stock trouvé sous scripts/raw')
+  for (const nom of stocks) {
+    const rel = `scripts/raw/${nom}`
+    const contenu = readFileSync(join(dossier, nom), 'utf8')
+    const json = JSON.parse(contenu)
+    // Deux formes de stock dans `scripts/raw`, et chacune dit son UNITÉ : la liste `entrees` (une
+    // entrée par occurrence, un objet par entrée), et la table `trous` de la réconciliation (une
+    // entrée par TROU, dont les sites tiennent sur UNE ligne — plusieurs jetons sur une ligne n'en
+    // font qu'un pour la porte, sous-comptage dit en tête de `stocksNominatifs.mjs`). Une
+    // troisième forme ARRÊTE la mesure au lieu de la laisser compter zéro.
+    let declarees
+    if (Array.isArray(json.entrees)) declarees = json.entrees.length
+    else if (json.trous) declarees = Object.keys(json.trous).length
+    else { assert.fail(`${rel} : forme de stock inconnue — la mesure ne sait pas compter ses entrées`) }
+    const vues = (entreesNominatives(contenu, rel) ?? []).length
+    t.diagnostic(`${rel} — ${vues} vue(s) / ${declarees} déclarée(s)`)
+    assert.equal(estPorteurDeStock(rel), true, `${rel} : hors des motifs de porteur, aucune porte ne le lit`)
+    assert.equal(
+      vues, declarees,
+      `${rel} : la porte voit ${vues} entrée(s) sur ${declarees} déclarée(s) — y ajouter une entrée `
+      + 'muette serait `net 0`, donc sans `CLIQUET:` à porter au message',
+    )
+  }
+})
+
+// STOCKS NOMINATIFS `.mjs` DE GARDE (#1727) : même mesure que ci-dessus, même raison — un stock à
+// moitié vu donne un compte qui a l'air juste. Le corpus est un GLOB sur les porteurs de
+// `scripts/guards/lib`, RESSERRÉ à ceux qui portent déjà la forme nominative, lue sur la VALEUR
+// EXPORTÉE (un tableau dont au moins une entrée nomme un `fichier`) et jamais sur la graphie du
+// littéral : `{ fichier: "…" }`, `{fichier:` ou une entrée posée par une fonction resteraient du
+// corpus. Ce qui EST une condition d'entrée, c'est le NOM DE CHAMP `fichier` (graphie canonique de
+// `stock.d.mts`) : un tableau d'entrées à graphie autre (`{ file, ref }`…) n'est pas un stock
+// nominatif pour ce test et reste hors corpus, silencieusement.
+// Les stocks encore à CLÉ AVEUGLE n'ont rien à prouver ici tant qu'ils ne sont pas convertis — le
+// jour où ils le sont, ils tombent sous la mesure sans qu'on écrive une ligne.
+test('stocks `.mjs` de garde à la forme NOMINATIVE — la porte voit CHAQUE entrée déclarée (corpus par GLOB)', async (t) => {
+  const dossier = join(RACINE, 'scripts', 'guards', 'lib')
+  /** Les entrées NOMINATIVES exportées par un module de stock, toutes collections confondues. */
+  const entreesExportees = (mod) => Object.values(mod)
+    .filter((v) => Array.isArray(v))
+    .flatMap((liste) => liste.filter((e) => e && typeof e.fichier === 'string'))
+  const modules = new Map()
+  for (const nom of readdirSync(dossier).filter((n) => n.endsWith('Stock.mjs'))) {
+    modules.set(nom, await import(pathToFileURL(join(dossier, nom)).href))
+  }
+  const convertis = [...modules].filter(([, mod]) => entreesExportees(mod).length > 0).map(([nom]) => nom)
+
+  for (const nom of convertis) {
+    const rel = `scripts/guards/lib/${nom}`
+    const contenu = readFileSync(join(dossier, nom), 'utf8')
+    const declarees = entreesExportees(modules.get(nom)).length
+    const vues = (entreesNominatives(contenu, rel) ?? []).length
+    t.diagnostic(`${rel} — ${vues} vue(s) / ${declarees} déclarée(s)`)
+    assert.equal(estPorteurDeStock(rel), true, `${rel} : hors des motifs de porteur, aucune porte ne le lit`)
+    assert.equal(
+      vues, declarees,
+      `${rel} : la porte voit ${vues} entrée(s) sur ${declarees} déclarée(s) — y ajouter une entrée `
+      + 'muette serait `net 0`, donc sans `CLIQUET:` à porter au message',
+    )
+  }
+})
+
+// L'APPEND sur un stock `.mjs` nominatif : ce que la clé AVEUGLE rendait gratuit. Sonde du juge de
+// design (2026-09-14) promue : la même ligne ajoutée vaut `[]` quand la clé ne nomme aucun fichier
+// (`'apothicaire:tete:back#0'`), et `net 1` dès que l'entrée porte son def. Le cas ANCRE ses hunks :
+// il affirme d'abord où `entreesNominatives` pose les entrées de chaque image.
+test('stock `.mjs` nominatif — une entrée AJOUTÉE est vue par la porte de plage (net 1, exemple nommant)', () => {
+  const f = 'scripts/guards/lib/cssCouchesStock.mjs'
+  const entree = (occ) => `  { fichier: 'src/data/creatures.json', ref: 'bailli', occurrence: ${occ} },`
+  const image = (...lignes) => [
+    "/** @type {import('./stock.mjs').EntreeDeSite[]} */",
+    'export const PALETTE_LITERAL_RATCHET = [', ...lignes, ']', '',
+  ].join('\n')
+  const avant = image(entree(1))
+  const apres = image(entree(1), entree(2))
+  assert.deepEqual(entreesNominatives(avant, f).map((e) => e.ligne), [3], 'ancrage : la première entrée vit à la ligne 3')
+  assert.deepEqual(entreesNominatives(apres, f).map((e) => e.ligne), [3, 4], 'ancrage : la seconde entrée vit à la ligne 4')
+  const diff = [`diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -4,0 +4,1 @@', `+${entree(2)}`].join('\n')
+  assert.deepEqual(
+    croissanceDesStocks(diff, { lirePostImage: () => apres, lirePreImage: () => avant }),
+    [{ fichier: f, ajoutees: 1, retirees: 0, net: 1, exemples: [entree(2).trim().replace(/,$/, '')] }],
+    "l'entrée nomme son def : la porte la compte, et l'exemple qu'elle cite EST l'entrée ajoutée",
+  )
+  // Le témoin NEGATIF : la même dette écrite en clé aveugle (ni chemin, ni extension) n'est vue par
+  // AUCUNE des deux portes — c'est la mesure qui a fondé la conversion #1727.
+  const aveugle = (occ) => `  'bailli:torse:front#${occ}',`
+  const imageAveugle = (...lignes) => ['/** @type {ReadonlySet<string>} */', 'export const PALETTE_LITERAL_RATCHET = new Set([', ...lignes, '])', ''].join('\n')
+  const diffAveugle = [`diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -4,0 +4,1 @@', `+${aveugle(2)}`].join('\n')
+  assert.deepEqual(entreesNominatives(imageAveugle(aveugle(1), aveugle(2)), f), [], 'une clé qui ne nomme aucun fichier n’est pas une entrée pour la porte')
+  assert.deepEqual(
+    croissanceDesStocks(diffAveugle, { lirePostImage: () => imageAveugle(aveugle(1), aveugle(2)), lirePreImage: () => imageAveugle(aveugle(1)) }),
+    [], 'clé aveugle : allonger le stock reste GRATUIT et MUET — la raison d’être de la forme nominative',
+  )
+})
+
+// ── ARGUMENT D'APPEL : un paramètre n'est pas un stock (#1709) ─────────────────────────────────
+// Le discriminant n'est PAS la position d'argument seule (elle s'obtient en UNE ligne d'enveloppe) :
+// c'est qu'un tel argument ne nomme aucun FICHIER — ce sont des RACINES de scan que l'appelé consomme.
+
+const CORPUS = 'scripts/guards/lib/xCorpus.mjs'
+const entreesA = (lignes) => lignesDe(`${lignes.join('\n')}\n`, CORPUS)
+
+test('argument — le stock RÉEL d’un `const` de module reste compté (contre-preuve)', () => {
+  assert.deepEqual(
+    entreesA(['const X = [', "  'src/a.ts',", "  'src/b.ts',", ']']), [2, 3],
+    'la correction d’argument ne doit rien coûter au cas que la porte existe pour voir',
+  )
+  assert.deepEqual(
+    entreesA(['const X = new Set([', "  'src/a.ts',", "  'src/b.ts',", '])']), [2, 3],
+    '`new Set([ … ])` PREND le littéral pour contenu : c’est un porteur',
+  )
+  assert.deepEqual(
+    entreesA(['export const X = Object.freeze([', "  'src/a.ts',", '])']), [2],
+    '`Object.freeze` est transparent : la liaison porte bien le littéral',
+  )
+})
+
+// L'ASYMÉTRIE, écrite ici pour qu'elle ne se découvre pas : la MÊME liste de racines compte
+// au module et ne compte pas en argument. C'est la ligne « un stock de DOSSIERS passé en ARGUMENT est
+// hors de vue » de l'en-tête de `stocksNominatifs.mjs`.
+test('argument — la même liste de RACINES : comptée au module, exempte en argument', () => {
+  const R = ["  'src/hote',", "  'src/engine',"]
+  assert.deepEqual(entreesA(['const R = [', ...R, ']']), [2, 3], 'au module, une racine est une entrée')
+  assert.deepEqual(entreesA(['const R = registre([', ...R, '])']), [], 'en argument, elle ne l’est plus')
+})
+
+test('argument — une liste de RACINES passée à un APPEL n’est une entrée à aucun niveau', () => {
+  for (const [nom, lignes] of Object.entries({
+    'appel nu': ["readCorpus(['src/hote'])"],
+    'appel lié à un const de module': ["const SHEETS = readCorpus(['src/hote/styles'], { exts: ['.css'] })"],
+    'appel imbriqué': ["const X = f(g(['src/hote', 'src/geometry']))"],
+    'argument multiligne': ['const X = readCorpus([', "  'src/hote',", "  'src/geometry',", '])'],
+  })) {
+    assert.deepEqual(entreesA(lignes), [], nom)
+  }
+})
+
+// SONDE DU JUGE DE DIFF (2026-09-07), promue en contrat : exempter TOUT argument ouvrait un
+// contournement d'UNE ligne — la classe que `lignesLocales` refuse nommément (« un stock reste un
+// stock, quelle que soit la façade qui le sert »). Dès qu'un FICHIER est nommé, la façade ne protège
+// rien. Le repli de ligne compte 2 sur chacune de ces formes : l'image ne doit pas voir moins.
+test('argument — sept FAÇADES d’une ligne ne cachent pas un stock qui NOMME des fichiers', () => {
+  const E = ["  'src/a.ts',", "  'src/b.ts',"]
+  for (const [nom, lignes] of Object.entries({
+    'défaut exporté': ['export default defineStock([', ...E, '])'],
+    'fabrique': ['export const X = registre([', ...E, '])'],
+    'Array.from': ['export const X = Array.from([', ...E, '])'],
+    'concat': ['export const X = [].concat([', ...E, '])'],
+    'identité': ['export const X = id([', ...E, '])'],
+    'gel d’une fabrique': ['export const X = Object.freeze(registre([', ...E, ']))'],
+    'objet en argument': ['export const X = table({', "  'src/a.ts': 1,", "  'src/b.ts': 2,", '})'],
+  })) {
+    assert.deepEqual(entreesA(lignes), [2, 3], nom)
+  }
+})
+
+// FRONTIÈRE mesurée : un ÉLÉMENT de stock qui nomme son fichier À TRAVERS un appel reste une
+// entrée — `scripts/test/run.test.mjs` (`abs`) est un
+// stock nominatif à part entière. La règle porte sur le PORTEUR en position d'argument :
+// il n'est exempt que s'il ne nomme AUCUN fichier — un élément qui en nomme un le rend porteur.
+test('argument — un ÉLÉMENT de stock qui nomme son fichier via un appel reste une entrée', () => {
+  assert.deepEqual(
+    entreesA(['const X = [', "  abs('src/a.test.ts'),", "  join(R, '.claude', 'settings.json'),", ']']),
+    [2, 3],
+  )
+})
+
+test('argument — une flèche à corps CONCIS qui APPELLE ne compte rien, mais son littéral NU compte', () => {
+  assert.deepEqual(
+    entreesA(["const ecranFiles = () => readCorpus(['src/hote', 'src/geometry']);"]), [],
+    'le littéral est l’argument de `readCorpus`, pas le stock que la flèche rend',
+  )
+  assert.deepEqual(
+    entreesA(['export const stock = () => [', "  'src/a.ts',", ']']), [2],
+    'la flèche qui rend le littéral LUI-MÊME reste de portée module (enveloppe d’une ligne, 2026-09-04)',
+  )
+})
+
+test('argument — la forme VÉCUE, dans un `describe` comme au module, ne compte rien', () => {
+  const boucle = "for (const { rel, text } of readCorpus(['src/hote'])) {"
+  assert.deepEqual(entreesA([boucle, '  void rel; void text;', '}']), [], 'au niveau du module')
+  assert.deepEqual(
+    entreesA(["describe('x', () => {", `  ${boucle}`, '    void rel; void text;', '  }', '})']), [],
+    'dans un corps de `describe`',
+  )
+  assert.equal(estEntreeNominative(boucle), false, 'le repli de ligne ne l’a jamais vue : c’est l’IMAGE qui la voyait')
+})
+
+
+// ── #2223 : l'IDENTITÉ d'une entrée est le fichier nommé (#1806 D5″), une seule fonction ─────────────
+
+/** `croissanceDesStocks` d'une RÉÉCRITURE de `pre` en `post`, deux images lisibles : le diff, en
+ *  MÉMOIRE, est le hunk `-U0` qui reste une fois ôtés les préfixe et suffixe de lignes communs — il ne
+ *  sert qu'à désigner le porteur touché, les images jugent. */
+function croissanceReelle(pre, post, fichier = 'scripts/guards/lib/x.mjs') {
+  const [a, b] = [pre, post].map((t) => t.split('\n'))
+  let tete = 0
+  while (tete < a.length && tete < b.length && a[tete] === b[tete]) tete += 1
+  let queue = 0
+  while (queue < a.length - tete && queue < b.length - tete && a.at(-1 - queue) === b.at(-1 - queue)) queue += 1
+  const [retirees, ajoutees] = [a.slice(tete, a.length - queue), b.slice(tete, b.length - queue)]
+  assert.ok(retirees.length + ajoutees.length > 0, 'témoin : la réécriture change une ligne')
+  const diff = [`diff --git a/${fichier} b/${fichier}`, `--- a/${fichier}`, `+++ b/${fichier}`,
+    `@@ -${tete + 1},${retirees.length} +${tete + 1},${ajoutees.length} @@`, ...retirees.map((l) => `-${l}`), ...ajoutees.map((l) => `+${l}`)].join('\n')
+  return croissanceDesStocks(diff, { lirePostImage: () => post, lirePreImage: () => pre }).map((c) => c.net)
+}
+const dictionnaire = (ligne) => `export const T = {\n  ${ligne}\n}\n`
+const carte = (ligne) => `export const M = new Map([\n  ${ligne}\n])\n`
+
+test('#2223 IDENTITÉ — dictionnaire : repointer la valeur échange une entrée à net nul', () => {
+  assert.notEqual(fichierNommePar("regle: 'src/a.ts',"), fichierNommePar("regle: 'src/b.ts',"))
+  assert.deepEqual(croissanceReelle(dictionnaire("regle: 'src/a.ts',"), dictionnaire("regle: 'src/b.ts',")), [])
+})
+
+test('#2223 IDENTITÉ — Map : repointer la valeur échange une entrée à net nul', () => {
+  assert.notEqual(fichierNommePar("['k', 'src/a.ts'],"), fichierNommePar("['k', 'src/b.ts'],"))
+  assert.deepEqual(croissanceReelle(carte("['k', 'src/a.ts'],"), carte("['k', 'src/b.ts'],")), [])
+})
+
+test('#2223 IDENTITÉ — dictionnaire : la clé renommée, la valeur égale, ne fait rien naître', () => {
+  assert.deepEqual(croissanceReelle(dictionnaire("regle: 'src/a.ts',"), dictionnaire("autre: 'src/a.ts',")), [])
+})
+
+test('#2223 IDENTITÉ — Map : l’extension ajoutée au fichier nommé ne fait rien naître (`VOCABULARY_TYPES`)', () => {
+  assert.deepEqual(croissanceReelle(carte("['View', 'src/geometry/facing'],"), carte("['View', 'src/geometry/facing.ts'],")), [])
+})
+
+test('#2223 IDENTITÉ — repli MIXTE : image post lisible, pré-image `null`, une seule fonction d’identité', () => {
+  const f = 'scripts/guards/lib/x.mjs'
+  const post = "export const L = [\n  'src/os/bones.ts',\n]\n"
+  const diff = [`diff --git a/${f} b/${f}`, `--- a/${f}`, `+++ b/${f}`, '@@ -2,1 +2,1 @@', "-  'src/os/bones',", "+  'src/os/bones.ts',"].join('\n')
+  assert.deepEqual(croissanceDesStocks(diff, { lirePostImage: () => post, lirePreImage: () => null }), [],
+    'l’entrée retirée (repli de ligne) et l’ajoutée (image) ont la même identité')
+  assert.deepEqual(croissanceDesStocks(diff.replace("+  'src/os/bones.ts',", "+  'src/os/autre.ts',"), { lirePostImage: () => post.replace('bones.ts', 'autre.ts'), lirePreImage: () => null })
+    .map((c) => c.net), [], 'un ajout et un retrait : net nul')
+})
+
+test('#2223 IDENTITÉ — l’extension fait partie du fichier nommé : deux chemins à extension sont deux fichiers', () => {
+  for (const [a, b] of [['src/a.ts', 'src/a.json'], ['src/hote/X.css', 'src/hote/X.tsx'], ['src/hote/editor/vue.ts', 'src/hote/editor/vue.tsx']]) {
+    assert.notEqual(fichierNommePar(JSON.stringify(a)), fichierNommePar(JSON.stringify(b)))
+  }
+  assert.deepEqual(croissanceReelle(liste("'src/a.ts',"), liste("'src/a.json',")), [], 'a.ts → a.json')
+  assert.deepEqual(croissanceReelle(liste("'src/hote/X.css',"), liste("'src/hote/X.tsx',")), [], 'X.css → X.tsx')
+  assert.deepEqual(croissanceReelle(liste("'src/hote/editor/vue.ts',"), liste("'src/hote/editor/vue.tsx',")), [], 'vue.ts → vue.tsx')
+})
+
+test('#2223 IDENTITÉ — un stock de structures repointé échange une entrée à net nul', () => {
+  const ligne = (dataset, champ) =>
+    `{ concept: "reference", dataset: "${dataset}", champ: "${champ}", signature: "versTraumaId+…", statut: "divergente", strate: "Référence", occurrences: 2 },`
+  assert.notEqual(fichierNommePar(ligne('criticals.json', 'apresDelai')), fichierNommePar(ligne('criticals.ts', 'champNeuf')))
+  assert.deepEqual(croissanceReelle(liste(ligne('criticals.json', 'apresDelai')), liste(ligne('criticals.ts', 'champNeuf'))), [])
+  assert.deepEqual(croissanceReelle(liste(ligne('criticals.json', 'apresDelai')), liste(ligne('criticals.json', 'champNeuf'))), [],
+    'témoin : le même fichier, un autre champ, ne fait rien naître')
+})
+
+test('#2223 IDENTITÉ — second rang : l’extension RETIRÉE d’un chemin ne fait rien naître non plus', () => {
+  assert.deepEqual(croissanceReelle(liste("'src/os/bones.ts',"), liste("'src/os/bones',")), [])
+})
+const nets = ({ nees, mortes }) => [nees.map((x) => x.texte), mortes.map((x) => x.texte)]
+
+test('#2223 FUSION (entrées) — les deux côtés ajoutent des entrées DISTINCTES sous la même clé, la fusion garde les deux : rien', () => {
+  const [z1, z2] = [e("'src/z.ts:1',"), e("'src/z.ts:2',")]
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[z1], [z2]], fusion: [z1, z2] })), [[], []])
+})
+
+test('#2223 FUSION (entrées) — même cas, la fusion en ajoute une de sa main : elle naît', () => {
+  const [z1, z2, z3] = [e("'src/z.ts:1',"), e("'src/z.ts:2',"), e("'src/z.ts:3',")]
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[z1], [z2]], fusion: [z1, z2, z3] })), [["'src/z.ts:3',"], []])
+})
+
+test('#2223 FUSION (entrées) — une entrée IDENTIQUE des deux côtés compte une fois : rien', () => {
+  const z1 = e("'src/z.ts:1',")
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[z1], [z1]], fusion: [z1] })), [[], []])
+})
+
+test('#2223 FUSION (entrées) — supprimée d’un côté, retouchée de l’autre, gardée : elle naît (figé)', () => {
+  const [af, ag] = [e("'src/a.ts:f',"), e("'src/a.ts:g',")]
+  assert.deepEqual(nets(apportDeFusion({ base: [af], parents: [[], [ag]], fusion: [ag] })), [["'src/a.ts:g',"], []])
+})
+
+test('#3023 FUSION (entrées) — même cas, le parent TRONC excuse ce qu’il porte : identique au tronc, rien ; ressuscitée contre le tronc, elle naît', () => {
+  const [af, ag] = [e("'src/a.ts:f',"), e("'src/a.ts:g',")]
+  assert.deepEqual(nets(apportDeFusion({ base: [af], parents: [[], [ag]], fusion: [ag], tronc: 1 })), [[], []], 'le tronc l’a retouchée : identique au tronc')
+  assert.deepEqual(nets(apportDeFusion({ base: [af], parents: [[], [ag]], fusion: [ag], tronc: 0 })), [["'src/a.ts:g',"], []], 'le tronc l’a soldée : elle naît')
+})
+
+test('#3023 FUSION (entrées) — le solde d’un côté ne paie jamais une entrée NEUVE, absente des deux parents', () => {
+  const [x, e1, neuve] = [e("'src/x.ts',"), e("'src/e1.ts',"), e("'src/neuve.ts',")]
+  for (const tronc of [null, 0, 1]) {
+    assert.deepEqual(nets(apportDeFusion({ base: [x, e1], parents: [[x], [x, e1]], fusion: [x, neuve], tronc })), [["'src/neuve.ts',"], []], `tronc ${tronc}`)
+  }
+})
+
+test('#3023 FUSION (entrées) — comptée par CLÉ contre l’automatique ET le tronc, et par fichier : aucune clé n’en paie une autre', () => {
+  const k = (cle, texte = cle) => e(`'src/${cle}.ts', // ${texte}`)
+  const croissance = ({ base, chantier, tronc, fusion }) => nets(apportDeFusion({ base, parents: [chantier, tronc], fusion, tronc: 1 }))
+  const [a, b, b2, c, m, x, e1, neuve, k1, k2] = [k('a'), k('k', 'b'), k('k', 'b2'), k('c'), k('k', 'm'), k('x'), k('e', 'e1'), k('e', 'neuve'), k('k1'), k('k2')]
+  assert.deepEqual(croissance({ base: [a, b, c], chantier: [a, b2, c], tronc: [a, b, c, m], fusion: [a, b, b2, c, m] }).map((l) => l.length), [1, 0],
+    'T1 : la réécriture du chantier gardée avec l’original du tronc, dédoublée')
+  assert.deepEqual(croissance({ base: [x, e1], chantier: [x, e1], tronc: [x], fusion: [x, neuve] }), [[neuve.texte], []],
+    'B1 : neuve à la place de e1, que le tronc a soldée, sous la même clé')
+  assert.deepEqual(croissance({ base: [a, x], chantier: [a, x], tronc: [a], fusion: [a, x] }), [[x.texte], []], 'B2 : la résurrection d’un solde du tronc')
+  assert.deepEqual(croissance({ base: [a, x], chantier: [a, c], tronc: [a, x, m], fusion: [a, x, m] }), [[], []], 'identique au tronc')
+  assert.deepEqual(croissance({ base: [a], chantier: [a, c], tronc: [a], fusion: [a, c] }), [[], []], 'une entrée ajoutée par le chantier')
+  assert.deepEqual(croissance({ base: [a, b], chantier: [a, b2], tronc: [a, b], fusion: [a, b2] }), [[], []], 'une réécriture seule')
+  assert.deepEqual(nets(apportDeFusion({ base: [a, k1], parents: [[a, k2], [a, k1]], fusion: [a, k1, k2], tronc: 1 })).map((l) => l.length), [1, 0],
+    'une clé renommée par le chantier, gardée sous ses deux noms : le fichier croît')
+  assert.deepEqual(croissance({ base: [a], chantier: [a, c], tronc: [a, m], fusion: [a, c, m] }), [[], []], 'chaque côté ajoute une entrée, toutes deux gardées')
+})
+
+test('#2223 FUSION (entrées) — gardée des deux côtés, retirée par la fusion : elle meurt', () => {
+  const a = e("'src/a.ts',")
+  assert.deepEqual(nets(apportDeFusion({ base: [a], parents: [[a], [a]], fusion: [] })), [[], ["'src/a.ts',"]])
+})
+
+test('#2223 FUSION (entrées) — née d’un côté, retirée par la fusion : elle meurt', () => {
+  const q = e("'src/q.ts',")
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[q], []], fusion: [] })), [[], ["'src/q.ts',"]])
+})
+
+test('#2223 FUSION (entrées) — les nées des deux côtés forment un MULTIENSEMBLE : deux copies d’un côté, une de l’autre, deux gardées, rien', () => {
+  const k = e("'src/k.ts:1',")
+  const [k1, k2, k3, k4, k5] = [1, 2, 3, 4, 5].map(() => ({ ...k }))
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[k1], [k2, k3]], fusion: [k4, k5] })), [[], []])
+  assert.deepEqual(nets(apportDeFusion({ base: [], parents: [[k1], [k2, k3]], fusion: [k4, k5, { ...k }] })), [["'src/k.ts:1',"], []],
+    'témoin positif : une troisième copie naît')
+})

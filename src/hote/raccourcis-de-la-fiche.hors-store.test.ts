@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import type { BattleState } from '../noyau/etat';
-import { emptyScene } from '../noyau/monde/scene';
+import type { BattleState } from '../noyau/etatDeBataille';
 import type { Bouton, Choix, FicheOuverte } from './elements';
 import { zonesDeLaFiche } from './fiche';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 let banc: Banc;
 let fiche: FicheOuverte;

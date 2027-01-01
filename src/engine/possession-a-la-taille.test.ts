@@ -8,7 +8,7 @@ import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { attackModifiers } from './combat';
+import { attackModifiers } from './modificateursDAttaque';
 import { craftCatalog } from './activities';
 import { itemFromTrappingById } from './items/gabarit';
 import { totalEncumbrance } from './items/charge';

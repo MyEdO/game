@@ -1,9 +1,9 @@
+import { EMPTY_FLOW } from '../../../../src/noyau/index';
 import { describe, expect, it } from 'vitest';
 import {
   achatALEchoppe,
   agirAuComptoir,
   argentAuGroupe,
-  EMPTY_FLOW,
   fromBrass,
   prixDAchat,
   toBrass,

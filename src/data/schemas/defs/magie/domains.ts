@@ -9,12 +9,12 @@ import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { document } from '../../grammaire/document';
 import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usages';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { flowTestSchema } from '../../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
 export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
@@ -62,7 +62,7 @@ export const domainCircumstanceSchema = enumNomme({
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
+const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
 
 const doc = document(
   'domains',
@@ -112,7 +112,7 @@ const doc = document(
 
     missile: nommerChamps(z.strictObject({ bypass: missileBypassSchema, bonusFromBypass: z.boolean().optional() }), { bypass: { label: 'armure ignorée' }, bonusFromBypass: { label: 'bonus tiré de l’armure ignorée' } }).optional(),
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
-    casterOps: executeesDe().optional(),
+    casterOps: opsExecutees().optional(),
 
     /** LDB 48 l.201 ; TT 11 l.21-22 */
     castBonus: foulePorteeSchema.optional(),
@@ -250,4 +250,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

@@ -1,18 +1,19 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
-import type { AttackResult } from '../engine/combat';
-import { stacks, COND } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { armeDePosteDeTest, armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });

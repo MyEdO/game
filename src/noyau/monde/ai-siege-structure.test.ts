@@ -8,7 +8,8 @@ import { structureCombatant, structureAimCell } from '../../engine/structures';
 import { applyShipPostes } from './shipPostes';
 import { hydratePoste } from '../../engine/items/postes';
 import { unloadWeapon } from '../../engine/items/munitions';
-import { findStructureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Scene } from './scene';
 import type { Jeu } from '../etat';
@@ -37,7 +38,7 @@ const siegeScene = (): Scene =>
     entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGate = (): Combatant => {
-  const c = structureCombatant(findStructureById(GATE)!, 'gate');
+  const c = structureCombatant(entreeDe('structures', GATE, catalogueDuProcessus())!, 'gate');
   c.pos = { x: 14, y: 38 };
   c.structureEdge = { x: 14, y: 38, side: 'N', z: 0 };
   return c;
@@ -87,7 +88,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
   const devantLaPorteBlindee = (over: Partial<EnemyTurnInput>) => {
     const scene = siegeScene();
     scene.walls = Array.from({ length: 30 }, (_, x) => (x === 14 ? { x, y: 38, side: 'N' as const, structure: 'porte-blindee' } : { x, y: 38, side: 'N' as const }));
-    const porte = structureCombatant(findStructureById('porte-blindee')!, 'gate');
+    const porte = structureCombatant(entreeDe('structures', 'porte-blindee', catalogueDuProcessus())!, 'gate');
     porte.pos = { x: 14, y: 38 };
     porte.structureEdge = { x: 14, y: 38, side: 'N', z: 0 };
     const soldat = mkActor('soldat', 'ennemis', { x: 14, y: 28 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
@@ -106,7 +107,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     const scene = siegeScene();
     scene.walls = Array.from({ length: 30 }, (_, x) => ({ x, y: 38, side: 'N' as const, ...(x === 14 || x === 15 ? { structure: 'porte-blindee' } : {}) }));
     const battants = [14, 15].map((x) => {
-      const battant = structureCombatant(findStructureById('porte-blindee')!, `battant-${x}`);
+      const battant = structureCombatant(entreeDe('structures', 'porte-blindee', catalogueDuProcessus())!, `battant-${x}`);
       battant.pos = { x, y: 38 };
       battant.structureEdge = { x, y: 38, side: 'N', z: 0 };
       return battant;

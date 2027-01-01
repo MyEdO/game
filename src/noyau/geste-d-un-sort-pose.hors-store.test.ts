@@ -12,7 +12,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { applyCast } from './combat/resolutionDuSort';

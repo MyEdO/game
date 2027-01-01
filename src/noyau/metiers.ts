@@ -4,7 +4,8 @@
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import { isVehicle } from '../engine/coque';
-import { fermeALaFaction, racinesDeFlow, walkFlow } from '../engine/flowCore';
+import { fermeALaFaction, walkFlow } from '../engine/flowCore';
+import { racinesDeFlow } from '../engine/marcheDuFlux';
 import { estUnAnimal } from '../engine/healing';
 import { entreeDeLaCollection } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, sexeDuPorteur } from '../data/schemas/catalogue/libelles';

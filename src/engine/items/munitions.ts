@@ -17,9 +17,13 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDeFait, faitDePossession, objetPossede } from '../faits';
+import type { Applique } from '../faits';
+import type { SourceDuFait } from '../journal';
 import { estUnHeros } from '../relations';
 import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
+import { poserLInventaire } from './pose';
 import { gabaritDObjet, instanceDuGabarit } from './gabarit';
 import { objetAuProfilEffectif } from './profilEffectif';
 
@@ -239,16 +243,19 @@ export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatan
 }
 
 /** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
- *  a décomptée revient là où elle vivait, tirée au coup suivant. Mute en place. DPG 27 l.17 */
+ *  a décomptée revient là où elle vivait, tirée au coup suivant ; revenue à `c`, son fait `possession` se dit dans `a`, sous `source`. Mute en place. DPG 27 l.17 */
 export function garderLeCoup(
-  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, cat: Catalogue = catalogueDuProcessus(),
+  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, a: Applique, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const restants = loadRegister(c, weapon).chambered ?? 0;
   if (munition) {
     const pile = munitionsDisponibles(c, weapon).find((i) => i.uid === munition.uid);
-    if (pile) pile.qty = (pile.qty ?? 0) + (munition.qty ?? 1);
-    else if (c.mannedPoste?.item.uid === weapon.uid) c.mannedPoste!.ammo = [...(c.mannedPoste!.ammo ?? []), { ...munition }];
-    else c.items = [...(c.items ?? []), { ...munition }];
+    const poste = c.mannedPoste?.item.uid === weapon.uid ? c.mannedPoste : undefined;
+    const n = munition.qty ?? 1;
+    if (pile) pile.qty = (pile.qty ?? 0) + n;
+    else if (poste) poste.ammo = [...(poste.ammo ?? []), { ...munition }];
+    else poserLInventaire(c, [...(c.items ?? []), { ...munition }]);
+    if (!poste?.ammo?.some((i) => i.uid === munition.uid)) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(munition, cat), n), source));
   }
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
   const reg = loadRegister(c, weapon, 'ecriture');

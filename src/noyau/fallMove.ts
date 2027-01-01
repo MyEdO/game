@@ -1,17 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import {
-  Scene,
-  WallSeg,
-  wallIsOpen,
-  edgeOf,
-  heightAt,
-  plancherPresent,
-  surfaceDAtterrissage,
-  escaladeDuPas,
-  metresDEscalade,
-  type Atterrissage,
-} from './monde/scene';
+import { Scene, WallSeg, wallIsOpen, edgeOf, heightAt, plancherPresent } from './monde/scene';
+import { surfaceDAtterrissage, escaladeDuPas, metresDEscalade, type Atterrissage } from './monde/escalade';
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import { flancRelie, type Pt } from './monde/path';

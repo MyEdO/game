@@ -2,26 +2,16 @@ import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
+import { arcsDesRoutes, distancesDepuis, otherEnd, routesCliquables, routesConnues } from '../routesDuPlan';
 import { kmDeLaRoute } from '../mesureDesRoutes';
-import {
-  arcsDesRoutes,
-  distancesDepuis,
-  enVille,
-  lieuDuGroupe,
-  otherEnd,
-  placeById,
-  routeEnMer,
-  routesCliquables,
-  routesConnues,
-  estHabite,
-} from '../worldMap';
+import { enVille, lieuDuGroupe, placeById, routeEnMer, estHabite } from '../worldMap';
 import { retenueAuTravail, travailOffert } from '../travailDesCompagnies';
 import { conditionCtxDe } from '../bourseFlow';
-import { maxHoursPerDay } from '../travelFlow';
+import { maxHoursPerDay } from '../devisDeTrajet';
 import { minuteDeMarche } from '../voyageursDuTrajet';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import { refusDAcces } from '../../engine/flowCore';

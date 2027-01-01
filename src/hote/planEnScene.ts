@@ -13,10 +13,11 @@ import { garanti } from '../lib/garanti';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
 import type { Blason, Jeu as JeuDeLHote } from './elements';
-import { achatsDuHeros, idDuTalent, type AchatsDuHeros } from './fiche';
 import type { Pastille } from './pastille';
 import type { MembreDeLaBande } from './enScene';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { achatsDuHeros, type AchatsDuHeros } from './enTeteDeLaFiche';
+import { idDuTalent } from './pagesDeLaFiche';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 

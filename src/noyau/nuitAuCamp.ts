@@ -3,7 +3,6 @@ import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { touchActors } from './combatOrParty';
 import { peutTenter, testValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
 import { type Applique } from '../engine/faits';
 import { applyOps } from '../engine/ops';
 import { activityById } from '../engine/activities';
@@ -12,7 +11,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { mettreALAbri, abritesParLaTente, abritesDeLExposition, type ExposureSeverity, sansMaterielDeCamp } from '../engine/exposure';
 import { type CascadeApplier } from './cascade';
 import { campeursVivants, exposureWaveBand, nightBands } from './nightBands';
-import { idDansLaSequence, monoStep, pousseSi } from './rollSeam';
+import { idDansLaSequence, monoStep} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { aCourtDeVivres, donnerLesRations, nourrirParLeFourrage, vivresAssuresParmi } from '../engine/provisions';
 import { severiteDExposition } from '../engine/ciel';
@@ -27,6 +26,9 @@ import { milieuxDuTest } from './milieuxDeLaCarte';
 import type { Get } from './flowTypes';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { pousseSi } from './bandes';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 export const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);

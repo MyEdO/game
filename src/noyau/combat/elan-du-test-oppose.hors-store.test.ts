@@ -6,8 +6,6 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Ban
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
-import { fireTriggers } from '../triggeredEffects';
-import { testScene } from '../../scenes/test-fixture';
 import { elanDe, plafondDElan, poserLElan } from '../../engine/elan';
 import { faitsDe } from '../../engine/faits';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -17,6 +15,9 @@ import { fixtureText } from '../../i18n/fixtureText';
 import type { GenreDeCascade } from '../tablesPosees';
 import { CONTRE_SORT_KIND } from './contreSort';
 import { departagerLElan, elanDeLEtape, type CampDOppose } from './elanDeLOppose';
+import { fireTriggers } from '../declenchement';
+import { testScene } from '../../scenes/scene.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const COEURS = { '4e': catalogueDuBanc, '5e': catalogueDuJeu5e };
 type Coeur = keyof typeof COEURS;
@@ -30,7 +31,7 @@ const marteau: Weapon = { label: 'Marteau de guerre', type: 'melee', damage: { p
 function table(coeur: Coeur, regles: Composition['regles'] = {}): { banc: Banc; H: Combatant; E: Combatant; vif: (c: Combatant) => Combatant; faits: () => [string, number][] } {
   const banc = ouvrirLeBanc({ catalogue: COEURS[coeur]({ ...SANS_DEROUTE, ...regles }) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  for (const c of [H, E]) { c.wounds = blessuresDeBase(200, 200, c); poserLElan(c, 1); c.gainedAdvThisRound = undefined; }
+  for (const c of [H, E]) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); poserLElan(c, 1); c.gainedAdvThisRound = undefined; }
   const vif = (c: Combatant) => reluDans(banc.getState, c);
   const faits = () => faitsDe(banc.getState().battle!.log.map((e) => e.entree)).flatMap((f): [string, number][] => (f.genre === 'avantage' ? [[f.cible, f.valeur]] : []));
   return { banc, H, E, vif, faits };

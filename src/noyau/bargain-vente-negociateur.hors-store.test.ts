@@ -4,10 +4,10 @@ import { marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.test
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
-import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { faitDePrix } from '../engine/faits';
 import type { Combatant, SkillInstance } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

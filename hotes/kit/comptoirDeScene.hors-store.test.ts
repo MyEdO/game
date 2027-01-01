@@ -12,9 +12,9 @@ import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../../src/noyau/compagnies';
-import { emptyScene } from '../../src/noyau/monde/scene';
 import { comptoirDeScene } from './comptoirDeScene';
 import type { DessinsDeLHote } from './elements';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 const DESSINS = { icone: () => ({ trace: '' }), portrait: (id: string) => `<i>${id}</i>`, figurine: () => '' } as unknown as DessinsDeLHote;
 const objet = (id: string, reste = {}) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet de test'), ...reste });

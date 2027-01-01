@@ -3,8 +3,9 @@
  * symétrie du pas (`src/scenes/path-symetrie.test.ts`) et l'approche de l'IA
  * (`src/noyau/scenarios/approche-de-l-ia-derriere-un-mur.hors-store.test.ts`).
  */
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
+import { emptyScene } from './sceneNeuve';
 
 /** Scène 5×4 : la rangée y=0 portée par un plancher à 4 m sur la couche 1, rien au rez sous lui ; l'arête N de (2,1)
  *  se gravit (`climb` `surface`). LDB 15 l.57. */

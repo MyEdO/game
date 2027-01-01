@@ -11,7 +11,6 @@ import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import { testScene } from '../scenes/test-fixture';
 import { idDeLAttaque } from './attaque.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { openAttackCascade } from './combat/attaque';
@@ -19,6 +18,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import type { AttaqueDue } from './pendings/attaque';
+import { testScene } from '../scenes/scene.testkit';
 
 const SOURCE = { book: 'LDB', page: 0 };
 /** Les manœuvres de fixture, par id : leur sorte et leur enjeu. */

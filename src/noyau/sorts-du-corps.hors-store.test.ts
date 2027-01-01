@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './effets/ops';
 import { advanceTurn } from './combat/passageDuTour';
@@ -28,21 +28,22 @@ import { refusDeTransmettreLElan, sourcesDesGratuitesDArme } from './refusDuTour
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
-import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { attackModifiers, ligneDeLocalisationVisee } from '../engine/combat';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { attackModifiers, ligneDeLocalisationVisee} from '../engine/modificateursDAttaque';
 import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { sommeDesModificateursDR } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { spendableAdvantage } from './combat/advantagePool';
-import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { purgerLesEtats, removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
@@ -52,9 +53,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idDeLIncantation } from './incantation.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 /** Un soin magique d'une Blessure critique, immédiat. LDB 43 l.97 */
 const SOIN_CRITIQUE = sortDeTest('soin-critique', { effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1 }] } } } as Partial<SpellData>);
@@ -650,7 +653,7 @@ describe('Frappe rapide (AA 40 l.63)', () => {
 describe('Trollboyaux (ADE II 13 l.107)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'groupe', 6, plus), loin()]);
-    lu(b, 'cible').wounds.current = 20;
+    poserLesBlessures(lu(b, 'cible'), { ...lu(b, 'cible').wounds, current: 20 });
     lancer(b, 'trollboyaux', { sur: ['cible'] });
     const avant = lu(b, 'cible').mutations?.length ?? 0;
     applyLeafOps(b.getState, b.setState, lu(b, 'cible'), { type: 'ops', ops: [{ op: 'heal', amount: 2 }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });

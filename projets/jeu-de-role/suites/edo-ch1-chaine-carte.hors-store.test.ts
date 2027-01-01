@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { routesEtat, routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
+import { routesEtat, routesFrom, visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { aPorteeDe } from '../../../src/noyau/monde/exploreNav';
 import { startOf } from '../../../src/noyau/monde/scene';
@@ -17,7 +17,7 @@ import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
-import { creditBourse } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from '../../../src/noyau/compagnies';
@@ -146,7 +146,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     expect(objectifs()).toEqual(['edo-ch1-route']);
 
     banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('auberge-des-sept-rayons') }));
-    creditBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
     get().partirEnVoyage(T3, 'diligence', { classeId: 'exterieur' });
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);

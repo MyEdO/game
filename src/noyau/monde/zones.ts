@@ -21,7 +21,8 @@ import { inBattleId } from './combatants';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
-import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
+import { spellSLFor, zoneTalentSpellDRMod } from '../../engine/testDeMagie';
+import { type FormeDeZdE } from '../../engine/magic';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
@@ -41,21 +42,20 @@ import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/t
 import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { EMPTY_FLOW, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { tickRound, type Duration } from '../../engine/duration';
 import {
   isDescriptiveZone,
-  poserLesSols,
   structureAt,
   type Scene,
-  type SceneDeLaPartie,
-  type SolPose,
-  type Trigger,
   type ZoneArea,
   type SceneEffectZone,
+  type Trigger,
 } from './scene';
+import { poserLesSols, type SceneDeLaPartie, type SolPose } from './sceneDeLaPartie';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { VapeursPercees } from '../../engine/perception';
@@ -65,6 +65,7 @@ import { sourceDuLot } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 import { TIME_COST } from '../../engine/timeCost';
 import { idDEtiquetteDeSort } from '../../lib/entityId';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`), une brume
@@ -533,7 +534,7 @@ export function structuresDesZones(presents: Combatant[], zones: readonly Battle
     const pos = milieuDeLaZone(z);
     if (!z.structure || z.id === undefined || !pos || combatants.some((c) => c.id === z.id)) return [];
     const c = structureCombatant(garanti(entreeDe('structures', z.structure.id, cat), z.structure.id, 'structure de la zone'), z.id, cat);
-    if (z.structure.blessures !== undefined) c.wounds.current = z.structure.blessures;
+    if (z.structure.blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: z.structure.blessures });
     c.pos = { x: pos.x, y: pos.y, ...(pos.z ? { z: pos.z } : {}) };
     return [c];
   });
@@ -848,7 +849,7 @@ const dureeEtSortDeLaZone = (z: BattleZone): Pick<OpsCtx, 'defaultDurationRounds
   ({ ...ctxDeLaDuree(z.duration), ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}) });
 
 /** Ce qu'une zone fait à `cible` : le Flow à jouer dans le contexte de son poseur (`jouerLaPriseDeZone`,
- *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */
+ *  `noyau/combat/testsSubis.ts`), ou la raison qui l'en laisse indemne. */
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant; flow: Flow;
   ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'casesDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;

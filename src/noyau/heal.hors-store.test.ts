@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etapeDuSoinDe, lancerLeSoin, poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -5,19 +6,20 @@ import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyEffects } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { jouerUnReglage } from '../hote/reglages';
 import { bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
-import { availableHealModes, type HealMode } from '../engine/healing';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { type HealMode, actesDeSoin, raisonDeModeDeSoin } from '../engine/healing';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 
@@ -336,7 +338,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const p = banc.getState().party.find((c) => c.id === 'p')!;
     expect(p.traumas![0].recoveryDays).toBe(26); // aucun bénéfice…
     expect(p.traumas![0].healAccelerated).toBe(true); // …mais le jet est consommé
-    expect(availableHealModes(p)).not.toContain('traumatisme'); // l'acte n'est plus proposé
+    expect(actesDeSoin(catalogueDuProcessus()).filter((m) => raisonDeModeDeSoin(p, m, catalogueDuProcessus()) === null)).not.toContain('traumatisme'); // l'acte n'est plus proposé
   });
 
   it('soin de Blessures : un jet RATÉ consomme le soin de la rencontre (LDB 09 l.260 : « un jet »)', () => {
@@ -596,7 +598,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   it('PNJ payant : débité au soin joué (DÉPENSE DE GROUPE), jamais à l’étape ouverte, qui s’annule', () => {
     const al = hero({ id: 'al', wounds: blessuresDeBase(12, 4), skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [al], medic: null });
-    creditBourse(banc.getState, banc.setState, 'al', { gold: 0, silver: 10, brass: 0 }); // bourse du groupe (seul membre) = 10 pistoles
+    verserEnBourse(banc.getState, banc.setState, 'al', { gold: 0, silver: 10, brass: 0 }); // bourse du groupe (seul membre) = 10 pistoles
     const purse = () => bourseOf(banc.getState().party.find((h) => h.id === 'al')!);
     ouvrirLeMedecin(banc.getState, banc.setState, 'al', { id: 'med', label: nomDe({ id: 'med', label: 'Médecin' }), skill: { id: 'guerison', value: 55 }, intBonus: 4, acts: [{ act: 'blessures', montant: { gold: 0, silver: 5, brass: 0 } }] });
     expect(soinTenu(banc.getState())!.healerName).toBe('Médecin');
@@ -615,7 +617,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     const al = hero({ id: 'al', wounds: blessuresDeBase(12, 4), skills: [] }); // patient sans le sou
     const bob = hero({ id: 'bob', skills: [] }); // porte la bourse du groupe
     banc.setState({ mode: 'exploration', battle: null, party: [al, bob], medic: null });
-    creditBourse(banc.getState, banc.setState, 'bob', { gold: 0, silver: 10, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'bob', { gold: 0, silver: 10, brass: 0 });
     ouvrirLeMedecin(banc.getState, banc.setState, 'al', { id: 'med', label: nomDe({ id: 'med', label: 'Médecin' }), skill: { id: 'guerison', value: 55 }, intBonus: 4, acts: [{ act: 'blessures', montant: { gold: 0, silver: 5, brass: 0 } }] });
     expect(soinTenu(banc.getState())!.healerName).toBe('Médecin');
     lancerLeSoin(banc);
@@ -681,7 +683,7 @@ describe('Aide Médicale par la Compétence Guérison (LDB 18 l.304-309 ; #4841)
 
   it('PNJ payant : l’acte vendu est débité une fois joué, et l’Aide Médicale reçue (LDB 75 l.19)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [luxe()], medic: null });
-    creditBourse(banc.getState, banc.setState, 'p', { gold: 0, silver: 10, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'p', { gold: 0, silver: 10, brass: 0 });
     ouvrirLeMedecin(banc.getState, banc.setState, 'p', { id: 'med', label: nomDe({ id: 'med', label: 'Médecin' }), skill: { id: 'guerison', value: 55 }, intBonus: 4, acts: [{ act: 'aideMedicale', montant: { gold: 0, silver: 5, brass: 0 } }] });
     expect(soinTenu(banc.getState())).toMatchObject({ mode: 'aideMedicale', healerName: 'Médecin' });
     jouerLActe(true, 0);

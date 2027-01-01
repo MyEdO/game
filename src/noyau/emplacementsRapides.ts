@@ -4,15 +4,16 @@
  * joueur peut y ranger (`garnituresDe`). Lecture pure : rien ne s'écrit ici. Une case pleine sans offre reste à son rang,
  * refusée (fiche `user-arbitrage-barre-materialisee-et-sans-pages`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { competencesDeDefense } from './combat/choixDeDefense';
-import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
+import { offreArmee } from './actionRegistry';
 import { ACTION_PORTEURS } from './porteursDAction';
+import { offreDeId, offresDeLActif, type Offre } from './verbesDeLaBarre';
 import {
   cleEntree,
   CLE_D_ATTAQUE,

@@ -20,15 +20,16 @@ import {
   shieldAdvantageLevel,
   contreSurDefenseGagnee,
   outnumberCountBonus,
-  hasBraveheart,
   pionsIgnores,
   talentFearIndice,
   talentReverseFailed,
   offHandPenalty,
   sourceDeLaCapacite,
+  featureLevel,
 } from './dispatch';
-import { talentSpellDRMod } from '../magic';
-import { attackModifiers, woundsFromHit } from '../combat';
+import { talentSpellDRMod } from '../testDeMagie';
+import { attackModifiers } from '../modificateursDAttaque';
+import { woundsFromHit } from '../combat';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
 import { ligneDeValeur, refDeRegle } from '../reglesChiffrees';
@@ -138,7 +139,7 @@ describe('défense / récupération (LDB 10)', () => {
   // (Mâchoires d'acier est un effet `onGainCondition`
   //  data-driven — couvert par les tests de la brique `noyau/combat/triggeredTest`.)
   it('Cœur vaillant / Résistance à la Magie (talent) / Effrayant', () => {
-    expect(hasBraveheart(mk([{ name: 'Cœur vaillant', times: 1 }]))).toBe(true);
+    expect((featureLevel(mk([{ name: 'Cœur vaillant', times: 1 }]), 'braveheart', catalogueDuProcessus()) > 0)).toBe(true);
     expect(talentSpellDRMod(mk([{ name: 'Résistance à la Magie', times: 2 }]))).toBe(-4); // −2 par point (LDB 10 l.1022)
     expect(talentFearIndice(mk([{ name: 'Effrayant', times: 2 }]))).toBe(2);
   });

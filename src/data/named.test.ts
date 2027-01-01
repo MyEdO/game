@@ -1,5 +1,6 @@
+import { isNamed } from './schemas/catalogue/porteurs';
 import { describe, it, expect } from 'vitest';
-import { isNamed, type CreatureData } from './index';
+import { type CreatureData } from './index';
 import { idDeFixture } from './idDeFixture.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';

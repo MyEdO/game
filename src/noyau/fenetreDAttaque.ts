@@ -11,26 +11,26 @@ import { voileDuLieu } from './meteoDuLieu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { issuesDuTest } from '../engine/conditions';
+import { issuesDuTest } from '../engine/porteeDUnTest';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
 import { FLOWS } from './rollFlowSpecs';
-import { contexteEnMelee, defenseAuTir, defenseChoisie } from './combat/choixDeDefense';
 import { sansSesAcquis } from '../engine/suspension';
-import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
-import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
-import { echelleDe } from '../geometry/grid';
+import { composeRollLabel, stepPrecision, type RollLabelRef } from './libellesDeJet';
+import { oppositionDuCoup } from './jetsEnVue';
+import { type OppositionEnVue } from './detailsDeJet';
+import { echelleDe} from '../geometry/grid';
 import { inBattleId, porteurParId } from './monde/combatants';
 import type { AttaqueDue } from './pendings/attaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
-import { armesDuCoup, attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
+import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte, armesDuCoup } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
-import { faitsAuJet, opposantDuCoup } from './combat/critique';
-import { defenseDuPilote } from './airVoyageFlow';
+import { faitsAuJet, opposantDuCoup } from './combat/deroulementDesCritiques';
+import { defenseDuPilote } from './altitudeDuVol';
 import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -47,27 +47,18 @@ import {
   type Weapon,
   type ShipPoste,
 } from '../engine/types';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { CibleMesuree } from '../engine/tests';
-import {
-  crowdMod,
-  locationLabel,
-  localisationsAbsentes,
-  peutRetenirSesCoups,
-  attackTestOf,
-  jetDAttaque,
-  isHelplessTarget,
-  coupAuJet,
-  coupAApplique,
-  localisationDuCoup,
-  substitutionJetee,
-  type SubstitutionJetee,
-} from '../engine/combat';
+import { crowdMod, isHelplessTarget, localisationDuCoup } from '../engine/modificateursDAttaque';
+import { coupAuJet, coupAApplique } from '../engine/toucheResolue';
+import { locationLabel, localisationsAbsentes, peutRetenirSesCoups, jetDAttaque } from '../engine/combat';
+import { attackTestOf, substitutionJetee, type SubstitutionJetee } from '../engine/modeDeCombat';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items/arme';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
-import { etatNonCumulable, hasCondition } from '../engine/conditions';
+import { etatNonCumulable } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
@@ -92,10 +83,9 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type {
-  EntreeDuCoup,
-  RaisonDuRefus,
-} from '../engine/journal';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { contexteEnMelee, defenseAuTir, defenseChoisie } from './combat/choixDeDefense';
 
 const NOTE_DE_RETENUE = {
   ldb: 'attaque.retenir.noteLdb', aa: 'attaque.retenir.noteAa', crb: 'attaque.retenir.noteCrb',

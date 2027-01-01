@@ -1,7 +1,6 @@
 /** L’influence au combat : intimider, commander, charmer, dresser, donner un ordre à qui a peur. LDB 09 l.103-108, l.204-219, l.273, l.287 ; CRB 037 l.31-37 */
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { BattleState } from './etat';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { regleDElanJoue } from '../engine/elan';
 import { nomDe } from '../engine/nom';
@@ -13,14 +12,12 @@ import { armeADesarmer } from '../engine/combat';
 import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, membreAuTest, possesses, peutTenter, type TestDesigne } from '../engine/skills';
-import { isOutOfAction, stacks, COND } from '../engine/conditions';
 import { groupesDe } from '../engine/groups';
 import { PSY } from '../engine/psych/registry';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { jetDeLOpposition } from './cascade';
 import { tenuParUnHumain } from './sieges';
 import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -49,6 +46,11 @@ import { t } from '../i18n';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import type { BattleState } from './etatDeBataille';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { COND } from '../engine/etatsNommes';
+import { jetDeLOpposition } from './jetDeLEtape';
 
 const INTIMIDATION: TestDesigne = { skill: { id: 'intimidation' } };
 const CALME: TestDesigne = { skill: { id: 'calme' } };

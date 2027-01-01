@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './scene';
+import { type Scene } from './scene';
+import { type WallClimb } from './escalade';
 import { chuteSurEchecDEscalade, planClimb } from './climbMove';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 import { terrainAbsent } from './terrain';
+import { emptyScene } from './sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 165, note: 'LDB 15 l.53-57' } as const;
 const appui = 'appui-de-l-escalade';

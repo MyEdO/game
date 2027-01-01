@@ -5,7 +5,7 @@
 // Le verdict vit dans `scripts/corpus-isole/guards/balayages-non-resolus.test.mjs`.
 import { fileURLToPath } from 'node:url'
 import { balayagesNonResolus } from '../../test/perimetre.mjs'
-import { VALEUR_NULLE } from './racinesBalayees.mjs'
+import { VALEUR_NULLE } from './racines/chemins.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 

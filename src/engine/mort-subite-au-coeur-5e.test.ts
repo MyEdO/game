@@ -4,9 +4,13 @@ import { composer, type Composition } from '../data/schemas/catalogue/catalogue'
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import {
-  applyZeroWounds, basculerHorsDeCombat, hasCondition, isOutOfAction, loseWounds, projeterLesEtats, sourceDeLEtat, tickDeath,
-  usesSuddenDeath,
+  applyZeroWounds,
+  hasCondition,
+  loseWounds,
+  projeterLesEtats,
+  tickDeath,
 } from './conditions';
+import { isOutOfAction, sourceDeLEtat, usesSuddenDeath, basculerHorsDeCombat } from './poseDesEtats';
 import { faitsDe, type Applique } from './faits';
 
 const source = { book: 'livre-de-base', page: 1 };

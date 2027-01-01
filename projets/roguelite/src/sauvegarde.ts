@@ -8,6 +8,7 @@ import {
 
 /** Le stockage de l'hôte, où vivent l'emplacement et les préférences du joueur. */
 export const stockage = () => stockageWeb('localStorage');
+/** @internal */
 export const CLE_DE_LA_SAUVEGARDE = cleDEmplacement(JEU_DU_ROGUELITE, AUTO_SLOT);
 
 export function sauver(e: PartieDuRoguelite): boolean {

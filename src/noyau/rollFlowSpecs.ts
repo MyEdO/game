@@ -20,7 +20,7 @@ import type { Combatant, ReverseQuery } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { IDS_DU_TEST_DE_SOIN } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
-import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -37,7 +37,8 @@ import {
   type VerbeDeReglage,
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
-import { inversionsALaParade, type RollBreakdown } from '../engine/combat';
+import { inversionsALaParade } from '../engine/modificateursDAttaque';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import { rejeter } from './rollSeam';
 import { plageNaturelle } from '../engine/dice';
 import { porteurParId } from './monde/combatants';
@@ -57,7 +58,6 @@ import {
 } from './combat/oppositionDuCoup';
 import {
   clampTarget,
-  bumpSL,
   type TestResult,
   evaluerLeDeChoisi,
   bestForcedRoll,
@@ -74,24 +74,21 @@ import {
   contexteDuJet,
   drCompte,
   verdictNaturel,
-  type VerdictDuJet,
   relireContre,
 } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
+import { bandeEntamee } from './cascade';
 import {
-  bandeEntamee,
   deDEtape,
   poserLeDeDEtape,
   refusDuDeDEtape,
   tirerLeDeDEtape,
   refusDuJetDEtape,
-  toutResoudre,
-  fermetureHoteDeToutResoudre,
-  resoutLaRangeeIci,
   rangeeJetee,
   forceBatchParticipant,
   avecLaSeconde,
   avecLaSecondeInversee,
-  avecLeDRSiRate,
+  jetAvecDR,
   drDuJetDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
@@ -102,15 +99,16 @@ import {
   deciderLEtape,
   issueEntiere,
   stepReady,
-  annulerLEtapeCourante,
-} from './cascade';
+  fermetureHoteDeToutResoudre,
+} from './jetDeLEtape';
+import { toutResoudre, annulerLEtapeCourante, resoutLaRangeeIci } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import {
   chancesDuJet,
-  requeteDeLIntermede,
   seuilDuJet,
+  requeteDeLIntermede,
 } from './soldeDuJet';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
@@ -152,7 +150,7 @@ export function viseeDuSoinDeclare(s: Jeu, soin: SoinPret): { seuil: number; cha
 }
 
 /** Opposition FIGÉE de l'étape de cascade COURANTE (celle dont le flux `cascadeEnBande` lance les
- *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/cascade.ts) décide
+ *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/jetDeLEtape.ts) décide
  *  seul de ce qu'est un freeze. `undefined` hors cascade ou sur une étape non opposée. */
 function currentStepFreeze(s: Jeu) {
   const p = s.pendingCascade;
@@ -356,7 +354,7 @@ export const FLOWS = paresseux({
    * fois (l'étape courante = `participants[cursor]`), chacune son cycle Chance/+1 DR/Pacte/Résilience.
    * Le JET est kind-agnostique (Test « +0 » sur `step.target`, difficulté déjà appliquée) ; la
    * CONSÉQUENCE par `kind` + l'avancée du curseur vivent dans la clôture (`jetValider('cascade')` → `advanceCascade`,
-   * noyau/cascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
+   * noyau/piloteDeCascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
    */
   cascade: () => selonLeJetDeLEtape(makeRollFlow<PendingCascade, CascadeStep>({
     attente: 'sequence',
@@ -463,8 +461,7 @@ export const FLOWS = paresseux({
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
         // `bonusSL` (Piège-lame, LDB 62 l.278) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
-        const jet = avecLeDRSiRate(st, bumpSL(st.result));
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };
+        return { result: jetAvecDR({ ...st, target: st.target! }, st.result, opp) };
       },
     },
   }), fluxDAttaque(), fluxDIncantation()),
@@ -625,8 +622,7 @@ export const FLOWS = paresseux({
       derive: (s, r, actor) => {
         if (!estJete(r.result) || !actor) return null;
         const opp = currentStepFreeze(s);
-        const jet = bumpSL(r.result);
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: r.base }), opp, r.target, r.base) : jet };
+        return { result: jetAvecDR(r, r.result, opp) };
       },
     },
   }),

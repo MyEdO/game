@@ -22,10 +22,12 @@ import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
 import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldMap';
+import { scenesDepuis } from '../../noyau/lancementDeScenario';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   berta: {
@@ -98,7 +100,7 @@ function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(berta, 'resistance-a-l-alcool', 45, undefined, cat);
   // #327
   const convoi: ItemInstance = { uid: 'com-convoi', label: 'Chariot de convoi', trappingId: 'diligence', kind: 'misc', qualities: [], enc: 0, equipped: false };
-  berta.items = [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi];
+  poserLInventaire(berta, [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi]);
   berta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   const gunnar = heroDeFiche(FICHES.gunnar, idNeuf);
@@ -271,8 +273,7 @@ export const scenario: TestScenario = {
     const max = barge.hull!.char.B;
     return {
       party: traders(idNeuf, cat),
-      scene: scenes.find((s) => s.id === `quai-${START_ID}`)!,
-      extraScenes: scenes.filter((s) => s.id !== `quai-${START_ID}`),
+      ...scenesDepuis(scenes, `quai-${START_ID}`),
       worldMap: carte,
       // Adaptation du scénario. La barge commence avec 8 Dégâts et un Moral de 75.
       vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },

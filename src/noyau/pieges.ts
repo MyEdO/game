@@ -11,7 +11,7 @@ import type { GesteOffertPorte } from '../engine/gesteOffert';
 import { issueDeTest } from '../engine/issueDeTest';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { maxBy } from '../engine/pick';
@@ -33,7 +33,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { ecrireLesZones } from './combatPlacement';
 import { combattantsAPlacer, estOuvert, PROFONDEUR, sePlace } from './deploiement';
 import type { IdDeCombattantAPlacer, IdDeSorteDePiege } from './designations';
-import type { Jeu, PoseDePiege } from './etat';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { placesDuCamp } from './monde/bordsDuPlateau';
@@ -47,6 +47,8 @@ import { aiDriven, controlsCombatant } from './netOwnership';
 import { deposerAuSol } from './objetsAuSol';
 import { refuserGeste } from './refusVisible';
 import { jetEnSecret } from './testSansFenetre';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { PoseDePiege } from './etatDeBataille';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 

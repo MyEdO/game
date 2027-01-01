@@ -5,10 +5,12 @@ import { composer, bibliothequeDe, type Catalogue } from '../data/schemas/catalo
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { attackTestOf, combatBaseValue, freeAttackWeapon } from './combat';
+import { attackTestOf, combatBaseValue } from './modeDeCombat';
+import { freeAttackWeapon } from './combat';
 import { attaqueNaturelle } from './creatureAttacks';
-import { drPassifs } from './conditions';
-import { focusSkillFor, type SpellLike } from './magic';
+import { drPassifs } from './porteeDUnTest';
+import { focusSkillFor } from './magic';
+import { type SpellLike } from './canauxDeMagie';
 import { augmentationsDe, hasSkillAdvance, possesses, skillBaseValue, testValue } from './skills';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';

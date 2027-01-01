@@ -16,13 +16,15 @@ import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import { ciblageALaCarte, etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
 import type { Jeu } from './etat';
-import { tourEnCoursDe } from './etat';
+import { tourEnCoursDe } from './etatDeBataille';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { SauvegardeSuite } from './pendings/coup';
 import type { Combatant } from '../engine/types';
-import { meilleureIssue, type VerdictDuJet } from '../engine/tests';
+import { meilleureIssue } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
+import { malDeLaManoeuvre } from './monde/aiSpellValue';
+import { spellTargetHarm } from './monde/valeurDUneManoeuvre';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -30,7 +32,6 @@ import {
   modaleActive,
   pendingOuvert,
   HORS_MODAL,
-  MODAL_DEFS,
   SURFACES_HORS_PENDING,
   AUCUN_VERBE_DE_JOUEUR,
   cleDuGeste,
@@ -45,7 +46,10 @@ import {
   type VerbesDeFenetre,
   estATousLesSieges,
 } from './modalArbiter';
-import { bandesDeLaFinAJeter, porteursDeLEtape, stepReady } from './cascade';
+import {
+  porteursDeLEtape,
+} from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { FLOWS, fermetureDeToutResoudre } from './rollFlowSpecs';
 import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
@@ -66,6 +70,7 @@ import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
 import { axesDeLaFenetre, VERBE_DE_CHOIX, type FenetreAChoix } from './choixDesFenetres';
 import { VERBE_DE_VALIDATION } from './validationDeFenetre';
+import { bandesDeLaFinAJeter } from './piloteDeCascade';
 
 /** Les verbes généraux qu'offre un jet où la Détermination se dépense : le Test de scène et la bande où la Psychologie se joue
  *  (LDB 17 l.59), le Test étendu (HEPG 45 l.73) ; leurs valeurs se règlent à `fenetreDeDetermination`. */
@@ -230,10 +235,6 @@ export const GESTES_DE_LA_CREATION = ((def: SurfaceHorsPendingDef) => ({
   engager: issueDe(def, 'validation')[0],
   abandonner: issueDe(def, 'sortie')[0],
 }))(SURFACES_A_ISSUE.find((d) => d.key === 'creation')!);
-
-/** Les clés que `fenetreDuJeu` peut rendre : chaque modale (`MODAL_DEFS`), chaque situation hors modale (`HORS_MODAL`),
- *  puis chaque surface partagée qui se valide ou se ferme (`SURFACES_A_ISSUE`). */
-export const CLES_DE_FENETRE: readonly CleDeRegistre[] = [...MODAL_DEFS.map((d) => d.key), ...HORS_MODAL.map((d) => d.key), ...SURFACES_A_ISSUE.map((d) => d.key)];
 
 /** La fenêtre qui tient la main : sa clé, son propriétaire, ses gestes, les flux de jet qui les jouent (`flux`, celui
  *  que sa politique résout en tête), l'id que ses gestes désignent (`pid` : l'étape de cascade courante, ou la rangée
@@ -445,6 +446,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep): boolean {
  * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet). Ne s'y résout PAS : le BILAN
  * d'une cascade voyage/nuit (le joueur veut voir le résumé), ni un vrai choix laissé au joueur (surincantation
  * ou Destin en Rapide), ni les fenêtres que l'autorité laisse au joueur.
+ * @internal
  */
 export function willAutoResolve(s: Jeu): boolean {
   const siege = siegeDeLaCadence(s);
@@ -461,13 +463,6 @@ export function willAutoResolve(s: Jeu): boolean {
       return stepAutoResolved(s, pc.participants[pc.cursor]);
     }
   }
-}
-
-/** La fenêtre active de `porteurId` se joue-t-elle sans qu'aucun humain la voie : aucun humain ne tient son porteur, ou
- *  le pilote de cadence la résout masquée (`willAutoResolve`) ? Lue avant que la clôture ferme son pending : son jet
- *  n'a alors que le journal pour surface. */
-export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
-  return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
 }
 
 /** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :

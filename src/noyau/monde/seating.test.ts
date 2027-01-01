@@ -1,11 +1,12 @@
 import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, type Scene, type SceneEntity, type WallSeg } from './scene';
+import { isWalkable, type Scene, type SceneEntity, type WallSeg } from './scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE } from './sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './seatingCatalogue.testkit';
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf } from './seating';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DES_ASSISES);
 

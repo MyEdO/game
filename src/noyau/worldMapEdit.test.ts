@@ -6,23 +6,41 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { couchagesDeLAubergeDeScene, couchagesDuType, type MapPlace, type CouchageDAuberge, type PlaceService, type MapRoute, type WorldMap } from './worldMap';
+import { routesFrom } from './routesDuPlan';
 import {
-  couchagesDeLAubergeDeScene,
-  couchagesDuType,
-  routesFrom,
-  type MapPlace,
-  type CouchageDAuberge,
-  type PlaceService,
-  type MapRoute,
-  type WorldMap,
-} from './worldMap';
-import {
-  BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
-  siegeNeuf, siegeRenomme,
+  BORNES_DE_CARTE,
+  ajouterLieu,
+  retirerDuDecor,
+  ajouterZone,
+  ciblerPoi,
+  etablissementAjoute,
+  etablissementNeuf,
+  etablissementRetire,
+  lierLieux,
+  majCarte,
+  majDuDecor,
+  majLieu,
+  majRoute,
+  couchageAjoute,
+  couchagesAuChoix,
+  couchagesChanges,
+  couchagesDeLaScene,
+  couchagesDeLEtablissement,
+  couchageRetire,
+  supprimerLieu,
+  supprimerRoute,
+  typesDEtablissement,
+  ajouterRegion,
+  deplacerSommetDeRegion,
+  supprimerRegion,
+  siegeNeuf,
+  siegeRenomme,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
@@ -149,22 +167,6 @@ describe('patchs et modes', () => {
   it('un lieu déplacé reste dans les bornes de la carte', () => {
     const m = majLieu(carte([lieu('a', 10)]), 'a', { pos: { x: 120, y: 1 } });
     expect(m.places[0].pos).toEqual({ x: BORNES_DE_CARTE.x.max, y: BORNES_DE_CARTE.y.min });
-  });
-
-  it('basculerMode coche puis décoche ; le dernier mode décoché retombe à pied', () => {
-    let m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { modes: ['diligence'] })]);
-    m = basculerMode(m, 'r', 'monture');
-    expect(m.routes[0].modes).toEqual(['diligence', 'monture']);
-    m = basculerMode(basculerMode(m, 'r', 'diligence'), 'r', 'monture');
-    expect(m.routes[0].modes).toEqual(['pied']);
-  });
-
-  it('retirer un mode qui porte un billet est refusé : la carte reste inchangée', () => {
-    const billets = { diligence: { price: {} } } as unknown as MapRoute['billets'];
-    const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { modes: ['diligence', 'pied'], billets })]);
-    expect(basculerMode(m, 'r', 'diligence')).toBe(m);
-    expect(majRoute(m, 'r', { modes: ['pied'] })).toBe(m);
-    expect(basculerMode(m, 'r', 'pied').routes[0].modes).toEqual(['diligence']);
   });
 
   it('des modes vidés par un patch retombent à pied', () => {

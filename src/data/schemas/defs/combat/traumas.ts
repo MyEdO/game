@@ -3,7 +3,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { effetCrbSchema, extractionSchema } from '../../grammaire/traumatisme';
 import { document } from '../../grammaire/document';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { idDe, ref } from '../../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
 import { enumNomme, graviteDeFractureSchema } from '../../grammaire/valeurs/enums';

@@ -13,12 +13,12 @@ import { cadence, resetCadence, setCadence } from '../engine/cadence';
 import { unpackHouseRules } from './persistance/save';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { setDataset } from '../data/overrides';
 import { etats } from '../data';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { composerLeJeu } from '../hote/catalogue';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ETATS_LIVRES = structuredClone(etats);
 const REGLES_LIVREES = structuredClone(OPTIONAL_RULES);

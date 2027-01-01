@@ -1,6 +1,7 @@
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { acquisDeLaCle, designation } from './acquisPerdus';
-import { flowPorteUneOp, reecrireLesOps } from './flowCore';
+import { flowPorteUneOp } from './flowCore';
+import { reecrireLesOps } from './marcheDuFlux';
 import type { Dir8 } from '../geometry/dir8';
 import type { PlayerText } from '../i18n/playerText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -50,6 +51,7 @@ export type OpSurUnObjet = Extract<GameOp, { op: (typeof OPS_SUR_UN_OBJET)[numbe
 const OPS_SUR_UN_OBJET = ['poserLEtatDeLObjet', 'transformerLObjet', 'prendreEnMain', 'inapercu'] as const satisfies readonly GameOp['op'][];
 const estOpSurUnObjet = (o: GameOp): o is OpSurUnObjet => (OPS_SUR_UN_OBJET as readonly string[]).includes(o.op);
 
+/** Une option qu'une op laisse au choix de la cible ou de l'auteur. */
 export interface ChoixDOp {
   key: string;
   label: PlayerText;

@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dossierDesProjetsLivres, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { findPropById } from '../../../src/data/index';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { type SceneEntity } from '../../../src/noyau/monde/scene';
 import { sceneMetresPerTile } from '../../../src/geometry/grid';
 import { empreinteDuProp } from '../../../src/data/schemas/props.types';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import type { AreneSceneFactory } from '../campagnes/arene/scenes.d.mts';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 
@@ -57,7 +58,7 @@ const LEGACY_AUTHORED_FOOT_SITES: [string, string][] = [
  *  de sa scène (`empreinteDuProp`, #1509) ; le contrat du type : `src/scenes/opera/empreinte-du-type.test.ts`. */
 function authoredPropFoot(scene: string, id: string): [string, number, number] {
   const ent = entitiesOf(scene).find((e) => e.id === id)!;
-  const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent, mptDe(scene));
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, catalogueDuProcessus()), ent, mptDe(scene));
   return [ent.decor!.id, w, h];
 }
 

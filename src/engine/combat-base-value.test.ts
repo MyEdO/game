@@ -1,14 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from './elan.testkit';
-import { combatBaseValue, combatValueMods, combatValue, defenseBaseValue, defenseValueMods, defenseValueModParts, defenseValue, combineMods } from './combat';
-import { dechirureFractureFicheId, avecSequelles } from './trauma';
+import { combatBaseValue, combatValueMods, combatValue, defenseBaseValue, defenseValueMods, defenseValueModParts, defenseValue } from './modeDeCombat';
+import { combineMods } from './modificateursDAttaque';
+import { dechirureFractureFicheId } from './evolutionDesTraumas';
+import { avecSequelles } from './trauma';
 import { traumaAuxDes } from './trauma.testkit';
 import { skillBaseValue } from './skills';
-import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { COND } from './etatsNommes';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 

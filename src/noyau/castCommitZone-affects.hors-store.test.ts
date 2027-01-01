@@ -19,6 +19,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { drFixe } from '../engine/tests.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** ZdE d'un rayon de 2 m (une case autour du centre à 2 m par case) qui donne +30 en Force pour 3 Rounds. */
 const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'radius', metres: 2 };
@@ -41,7 +42,7 @@ const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe
 function caster(x: number, y: number, spellId: string, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');
   h.id = id; h.label = id; h.pos = { x, y, z: 0 };
-  h.wounds = blessuresDeBase(99, 99, h);
+  poserLesBlessures(h, blessuresDeBase(99, 99, h));
   const sk = h.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 40);
   else h.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never);

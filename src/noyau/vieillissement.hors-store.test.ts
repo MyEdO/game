@@ -4,10 +4,11 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { conditionLockCtx } from '../engine/actorView';
 import { daysPerYear, fromDate, MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const AGE_DE_120: Condition = { kind: 'compare', subject: { who: 'target', field: 'age' }, op: '>=', value: 120 };
 const personnage = (id: string, age: number | undefined, plus: Partial<Combatant> = {}): Combatant =>

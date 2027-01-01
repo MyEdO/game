@@ -10,7 +10,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
@@ -20,6 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';

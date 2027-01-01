@@ -18,7 +18,7 @@ import { emptyNarratif } from '../monde/campaignNarratif';
 import type { Scene } from '../monde/scene';
 import { addTrigger } from '../sceneEdit/entrees';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
-import { choixDuChamp } from '../sceneEditLecture';
+import { choixDuChamp } from '../porteursDuProjet';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecLaValeur } from '../edition/formulaire';
 import { champsOfferts, choixDuNoeud, bornesDuNoeud, formeAuPoint } from './editFields';

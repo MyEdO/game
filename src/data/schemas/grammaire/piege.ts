@@ -1,7 +1,7 @@
 /** Les pièges qu'un piégeur pose, ce qui les fait voir, ce qu'ils font et ce qui les désarme. CRB 027 l.97-180 */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { executeesDe } from './mecanique/opsRecursives';
+import { opsExecutees } from './mecanique/opsExecutees';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
@@ -16,8 +16,8 @@ const sorteDePiegeSchema = nommerChamps(z.strictObject({
   lame: z.literal(true).optional(),
   aLaPorte: z.literal(true).optional(),
   autourM: z.number().positive().optional(),
-  maladresse: executeesDe(),
-  declenche: executeesDe(),
+  maladresse: opsExecutees(),
+  declenche: opsExecutees(),
   poids: z.number().positive(),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
@@ -43,7 +43,7 @@ export const piegesSchema = nommerChamps(z.strictObject({
   reperage: z.array(reperageSchema).min(1).refine((t) => t.every((r, i) => !i || r.dr < t[i - 1].dr) && t[t.length - 1].dr === 0, 'les rangées vont du plus haut DR à 0.'),
   fouilleM: z.number().positive(),
   crans: z.number().int().positive(),
-  declenche: executeesDe(),
+  declenche: opsExecutees(),
   sortes: listeCle(sorteDePiegeSchema, 'id', { min: { taille: 1, message: 'au moins une sorte de piège.' } }),
   maison: maisonSchema,
 }), {

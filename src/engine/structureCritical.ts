@@ -11,6 +11,7 @@ export const CATEGORIE_DES_CRITIQUES_DE_STRUCTURE = 'structureCriticals' satisfi
  *  tirage (#4574). AA 77 l.24-35 */
 export interface CritiqueDeStructure { rangee: CodexTarget; triviale?: true; effondree?: true }
 
+/** Un Critique de Structure lu à la table, avec les Blessures qu'il ôte. */
 export interface StructureCriticalResolved {
   critique: CritiqueDeStructure;
   /** AA 77 l.24-35 */

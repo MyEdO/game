@@ -4,8 +4,9 @@
  * du sol de sa case.
  */
 import { Euler, type PerspectiveCamera, Vector3 } from 'three';
-import { regardDuVisiteur, type PlateauDeLaScene, type VolumeDuMonde } from '../../src/noyau/index';
+import type { VolumeDuMonde } from '../../src/noyau/index';
 import type { suivreLesEscaliers } from './escaliers';
+import { regardDuVisiteur } from '../../src/noyau/index';
 
 /** Une vue nommée : le point d'où l'œil regarde, en cases (continu : une case est centrée sur ses coordonnées entières),
  *  et sa couche, son lacet au compas (degrés, 90 à l'est) et son tangage (degrés, négatif vers le bas). Le champ
@@ -33,7 +34,7 @@ const TOUCHES: Readonly<Record<string, readonly [number, number, number]>> = {
 
 /** La hauteur (m) de l'œil au point `x,y` (en cases, continu) de la couche `z` : le sol de la case qui contient le point
  *  (`hauteurs`) plus l'œil debout, ou sous le plafond de cette case qui l'abaisse ; aucune hors des cases de la couche. */
-export function hauteurDeLOeil(hauteurs: VolumeDuMonde['hauteurs'], plateau: Pick<PlateauDeLaScene, 'oeilM' | 'oeilsSousPlafond'>, x: number, y: number, z: number): number | null {
+export function hauteurDeLOeil(hauteurs: VolumeDuMonde['hauteurs'], plateau: { oeilM: number; oeilsSousPlafond: Record<string, number> }, x: number, y: number, z: number): number | null {
   const [cx, cy] = [Math.round(x), Math.round(y)];
   const sol = hauteurs.find((c) => c.z === z)?.rangees[cy]?.[cx];
   return sol === undefined ? null : sol + (plateau.oeilsSousPlafond[`${cx},${cy},${z}`] ?? plateau.oeilM);

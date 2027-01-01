@@ -4,7 +4,7 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { IdDeHerosPlace } from './designations';
@@ -12,8 +12,8 @@ import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { chefDeBande, ecrireLesLieutenants, horsDesRangs, lieutenantsDe, peutCommander, rangsDeLaBande } from './lieutenants';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { affecterAuPatron, refusDAffecterAuPatron } from './partyFlow';
 import { refuserGeste } from './refusVisible';
+import { affecterAuPatron, refusDAffecterAuPatron } from './affectationAuPatron';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 

@@ -1,7 +1,10 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { poserLEtat, testStatePenalty, combatTestPenalty, endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie, recoveredStacks } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { testStatePenalty, combatTestPenalty } from './porteeDUnTest';
+import { endOfRound, deDAgonie, hasCondition, lireLeDeDAgonie } from './conditions';
+import { recoveredStacks } from './pionsDEtat';
 import { applyOps } from './ops';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from './combattantDeTest.testkit';

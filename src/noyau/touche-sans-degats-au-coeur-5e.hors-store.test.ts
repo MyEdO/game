@@ -8,19 +8,20 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, catalogueDuDuel, BATTEMENT, DESARMER } from './elanDuDuel.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { bestDefenseMode } from './combat/choixDeDefense';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { armeDeMainPrincipale, rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { armeDeMainPrincipale, rollMeleeAttacker } from '../engine/combat';
+import { type AttackResult, type RollBreakdown } from '../engine/modeDeCombat';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { scatter } from '../engine/scatter';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -41,6 +42,7 @@ import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bo
 import { d100 } from '../engine/dice';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLInventaire } from '../engine/items/pose';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -406,10 +408,10 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       placerLAllie(H, A);
       if (port === 'sanglé') {
         const porteur = vif(H);
-        porteur.items = [...(porteur.items ?? []), {
+        poserLInventaire(porteur, [...(porteur.items ?? []), {
           uid: 'bouclier-sangle', kind: 'melee', label: BOUCLIER.label, shield: true, equipped: true, enc: 2,
           qualities: BOUCLIER.qualities, damage: BOUCLIER.damage,
-        }];
+        }]);
         recomputeLoadout(porteur, DUEL_5E);
       }
       const pa = () => LOCALISATIONS_DE_COUP.map((loc) => effectiveArmourAt(vif(A), loc, DUEL_5E));

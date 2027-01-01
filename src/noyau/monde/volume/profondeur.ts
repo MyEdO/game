@@ -2,7 +2,7 @@
  * PROFONDEUR d'une `Face` du pivot — UNE résolution matériau → épaisseur MONDE (m), depuis les MÊMES
  * catalogues que la couleur (`couleurDeMatiere`, `./matieres`) : structures (`wallPartDepthM`, par apparence × partie,
  * sur la matière pleine `wallMatterM` ; `uprightCrossM` pour un montant), toiture
- * (`roofFasciaThickM`). Pendant GÉOMÉTRIQUE de la couleur : aucune épaisseur n'est écrite ici, elles
+ * (`FASCIA_THICK_M`). Pendant GÉOMÉTRIQUE de la couleur : aucune épaisseur n'est écrite ici, elles
  * vivent toutes en DONNÉE d'apparence, authorées en MÈTRES.
  *
  * `faceQuadsOriented` (`./worldTris`) reçoit cette profondeur en paramètre et décide de la forme du volume
@@ -13,7 +13,7 @@ import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { facadeStructureAppearance, wallPartDepthM } from './structures';
 import { largeurDUnMontant, wallMatterM } from './montants';
 import type { WallPart } from '../../../data/schemas/structureAppearance.types';
-import { roofFasciaThickM, roofMaterial } from './matieres';
+import { FASCIA_THICK_M } from './matieres';
 import type { Face } from './types';
 
 /** Épaisseur MONDE (m) du volume d'une face, ou `undefined` quand la face reste un PLAN.
@@ -38,6 +38,6 @@ export function faceDepthM(face: Face, cat: Catalogue = catalogueDuProcessus()):
   const montant = largeurDUnMontant(face, wallMatterM(app));
   if (montant !== undefined) return montant;
   if (domain === 'structure') return wallPartDepthM(app!, part as WallPart, wallMatterM(app));
-  if (domain === 'roof' && part === 'fascia') return roofFasciaThickM(roofMaterial(id, cat));
+  if (domain === 'roof' && part === 'fascia') return FASCIA_THICK_M;
   return undefined;
 }

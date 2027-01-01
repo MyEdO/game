@@ -4,7 +4,7 @@
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
-import type { DescRef } from '../grammaire/valeurs/prose';
+import type { DescRef } from '../source/decoupe/bloc';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';

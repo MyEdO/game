@@ -24,7 +24,7 @@ export const sceneDuPaquet = (id: string): Scene => paquetDuJeu(malepierre).scen
 
 const troupes = troupesDuJeu<typeof LIVRE>(troupesDuProjet, 'troupes.json', COMPOSITION, REGLAGES);
 
-/** Les profils de ses compagnies, faits de ses troupes. MyEdO/game#5215 */
+/** Les profils de ses compagnies, faits de ses troupes. MyEdO/game#5215 @internal */
 export const PROFILS = troupes.profils;
 
 /** Le projet, tel que son jeu et sa campagne se bâtissent (`contenuDuJeu`, `campagneDuProjet`). */

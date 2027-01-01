@@ -11,6 +11,8 @@
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
+import { etapesDuJour } from './etapesDuJour';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
@@ -24,25 +26,25 @@ import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
-import { ouvrirLeBanc } from './banc.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { noyauDe, ouvrirLeBanc } from './banc.testkit';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
-import { surfaceDesEtapes } from './rollSeam';
-import { etapesDuJour } from './etapesDuJour';
+import { surfaceDesEtapes } from './surfaceDesJets';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';
 import { jetSurfaced } from './sieges';
-import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
-import { kmDeLaRoute } from './mesureDesRoutes';
-import { type WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
@@ -288,7 +290,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const { o, c } = enMarche(porteur);
     try {
       resoudreLeTour(o);
-      const get = () => o.partie.etat();
+      const get = () => noyauDe(o.partie);
       const km = kmDeLaRoute(get().worldMap, get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!);
       const etapes = etapesDuJour(get, { compagnie: c }, km);
       expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);

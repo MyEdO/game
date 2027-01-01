@@ -1,7 +1,6 @@
 /** Le placement des siens avant le premier tour d'une bataille à scénario. MyEdO/game#7875 */
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat } from '../engine/conditions';
-import { chebyshev } from '../engine/grid';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { applyOps } from '../engine/ops';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -15,6 +14,8 @@ import type { Combatant } from '../engine/types';
 import { casesDuDeploiement, combattantsAPlacer, refusDePlacer } from './deploiement';
 import type { IdDeCombattantAPlacer } from './designations';
 import { buildScene } from './mapSpec';
+import { COND } from '../engine/etatsNommes';
+import { chebyshev } from '../engine/grid';
 
 const GROUPE = ['b1', 'b2'];
 const ADVERSES = ['c1', 'c2'];

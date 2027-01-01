@@ -4,7 +4,7 @@ import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../data/schemas/datasets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';

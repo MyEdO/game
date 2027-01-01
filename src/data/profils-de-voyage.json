@@ -52,7 +52,7 @@
             "skill": {
               "id": "savoir"
             },
-            "duTrajet": true
+            "duLieu": true
           }
         ],
         "difficulty": "intermediaire",
@@ -116,17 +116,9 @@
           "kind": "test",
           "test": {
             "skill": {
-              "id": "savoir",
-              "spec": "region"
+              "id": "savoir"
             },
-            "ou": [
-              {
-                "skill": {
-                  "id": "savoir"
-                },
-                "duTrajet": true
-              }
-            ],
+            "duLieu": true,
             "difficulty": "accessible",
             "stake": {
               "key": {
@@ -852,7 +844,7 @@
             "skill": {
               "id": "savoir"
             },
-            "duTrajet": true
+            "duLieu": true
           }
         ],
         "difficulty": "intermediaire",
@@ -903,17 +895,9 @@
           "kind": "test",
           "test": {
             "skill": {
-              "id": "savoir",
-              "spec": "region"
+              "id": "savoir"
             },
-            "ou": [
-              {
-                "skill": {
-                  "id": "savoir"
-                },
-                "duTrajet": true
-              }
-            ],
+            "duLieu": true,
             "difficulty": "accessible",
             "stake": {
               "key": {

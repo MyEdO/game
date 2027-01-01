@@ -29,13 +29,6 @@ import { valeurSansActeur } from './formule';
 import { effetsAgissants, passifsRecus } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
-/** Indice (niveau) du Trait naval `id` dans une liste de réfs : `value` de la réf (défaut 1 si présent sans
- *  Indice explicite), absent → 0. PUR. Source UNIQUE de lecture de l'Indice (jamais un parsing de libellé). */
-export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string): number {
-  const ref = (traits ?? []).find((t) => t.id === id);
-  return ref ? ref.value ?? 1 : 0;
-}
-
 /** Les Améliorations d'un véhicule de fiche `fiche` : celles de sa conception (`vehicles.json › upgrades`), sauf celles que
  *  `posees` remplace, puis `posees`. EW 04 l.13-30 ; EW 20 l.23-38 */
 export function ameliorationsPosees(fiche: Pick<VehicleData, 'upgrades'> | undefined, posees: readonly NavalTraitRef[] | undefined = [], cat: Catalogue = catalogueDuProcessus()): NavalTraitRef[] {
@@ -93,7 +86,7 @@ export const fichePossedee = ({ vehicleId, upgrades }: { vehicleId: string; upgr
 /**
  * FOYER UNIQUE de la concaténation « Traits du TYPE puis Améliorations de l'INSTANCE » que
  * MDG 54 l.82, MDG 55 l.63 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
- * `navalTraitLevel` rend la PREMIÈRE réf trouvée, donc le Trait du type prime sur une Amélioration
+ * la PREMIÈRE réf trouvée prime, donc celle du type sur une Amélioration
  * de même id. Les deux porteurs du repo se réduisent au même couple (id de véhicule, améliorations)
  * et n'ont chacun qu'un ADAPTATEUR ci-dessous — aucun site ne réécrit ce spread. PUR.
  */

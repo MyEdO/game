@@ -1,25 +1,20 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Get, Set as SetFn } from '../flowTypes';
 import type { GardeDeSeverite } from '../pendings/critique';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import {
-  manieSansAugmentation,
-  tirInterdit,
-  viseLaCible,
-  canFireWhileEngaged,
-  freeAttackWeapon,
-  armeALaBandeDuTir,
-  rangeBandId,
-  paireTenue,
-} from '../../engine/combat';
+import { manieSansAugmentation, tirInterdit } from '../../engine/modeDeCombat';
+import { viseLaCible, rangeBandId, paireTenue } from '../../engine/modificateursDAttaque';
+import { canFireWhileEngaged, freeAttackWeapon } from '../../engine/combat';
+import { armeALaBandeDuTir } from '../../engine/toucheResolue';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { engagesDe, isEngaged, detourneDe, areInContact, seraAverti } from '../../engine/engagement';
-import { campGain } from './advantagePool';
+import { campGain, direAuJournal } from './advantagePool';
 import { impossibleHorsDeSaTaille } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { effectifAuContactParmi } from './surnombre';
@@ -46,13 +41,12 @@ import { apercoit, demasquer, nEstQueTapi } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { assautDuCamp } from '../blocs';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { armeTenueDe } from '../../engine/items/lots';
 import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isUnarmed } from '../../engine/items/arme';
-import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, armeTientUnPion } from '../../engine/poseDesEtats';
+import { incomingAdvantage } from '../../engine/porteeDUnTest';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -77,12 +71,15 @@ import { maniementRetenu, seLargue } from '../../engine/weaponGroup';
 import type { Pt } from '../monde/path';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { memoireDeLInvisible } from './turnHooks';
-import { refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { appliquerAtoutOptionnel } from '../../engine/atoutsOptionnels';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { armeDeLaManoeuvre, manoeuvresAccordees } from '../../engine/manoeuvreDuCoup';
 import type { firedAttackBlock } from './environnement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { COND } from '../../engine/etatsNommes';
+import { armeTenueDe } from '../../engine/items/lots';
+import { isUnarmed } from '../../engine/items/arme';
 
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 
@@ -137,9 +134,9 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 /** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
  *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.202 ; LDB 16 l.125 */
-export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+export function applyIncomingAdvantage(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
-  if (adv > 0) campGain(get, attacker, adv, 'contenu');
+  if (adv > 0) direAuJournal(get, set, attacker, campGain(get, attacker, adv, 'contenu'));
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque, sauf d'un corps caché (effet

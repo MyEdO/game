@@ -18,7 +18,7 @@ import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { t } from '../i18n';
-import { croisementAuLieu, type TemperamentsAuCroisement } from './croisement';
+import { croisementAuLieu } from './croisement';
 import { choixSansSiege } from './tourDeCampagne/deroule';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
@@ -33,7 +33,7 @@ import type { WorldMap } from './worldMap';
 const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
 poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE] }) });
 
-const TEMPERAMENTS: TemperamentsAuCroisement = {
+const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
   orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true, front: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true, front: true },
 };
 const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;

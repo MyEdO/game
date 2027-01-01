@@ -13,7 +13,6 @@ import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { initialNet, type NetState } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { emptyScene } from '../noyau/monde/scene';
 import { resolvePortRef, type WorldMap } from '../noyau/worldMap';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -25,6 +24,7 @@ import type { Appel, Bouton } from './elements';
 import { composerLeJeu } from './catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const REFUSEE = t('refus.jetFerme.horsSiege');
 const HORS_SIEGE = { motif: 'jetFerme', fermeture: 'horsSiege' } as const;

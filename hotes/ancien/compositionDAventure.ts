@@ -1,8 +1,8 @@
 /** Contrat de composition des aventures. Les projets fournissent des données. Seule la page demande le rendu.
  * Les emplacements de composition refusent les chaînes, y compris les attributs de clic. MyEdO/game#5236 */
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { apparenceDuCombattant } from '../../src/hote/projection';
 import { buste } from '../pions/figures';
+import { apparenceDuCombattant } from '../../src/hote/figurinesEnVue';
 import * as membre from './piecesDAventure';
 import * as marques from './marquesDuMembre';
 import * as services from './servicesDeCompagnie';

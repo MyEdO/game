@@ -10,16 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { inanimateCombatant } from '../engine/inanimate';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { spendableAdvantage } from './combat/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc, mettreLeMJ } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { distraireFoes, resolveManeuver } from './combatManeuvers';
-import { adversairesAIntimider } from './influenceAuCombat';
+import { distraireFoes } from './battement';
+import { resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
@@ -29,6 +28,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { adversairesAIntimider } from './influenceAuCombat';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, camp: Combatant['camp'], pos: Combatant['pos']): Combatant =>

@@ -2,13 +2,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { coupApplique, resolveMelee } from '../engine/combat';
+import { coupApplique, resolveMelee } from '../engine/toucheResolue';
 import { vehicleCombatant } from '../engine/vehicle';
 import { isInanimate } from '../engine/structures';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Weapon } from '../engine/types';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -41,7 +42,7 @@ function startWithVehicle() {
 
 describe('Véhicule-coque attaqué en mêlée — inerte comme une structure (isInanimate)', () => {
   it('resolveMelee vs un véhicule : aucun jet de défense, Localisation absente, journal sans membre', () => {
-    const veh = vehicleCombatant(findVehicleById('diligence')!)!; // E45 / B50, bodyShape 'vehicule'
+    const veh = vehicleCombatant(entreeDe('vehicles', 'diligence', catalogueDuProcessus())!)!; // E45 / B50, bodyShape 'vehicule'
     expect(veh.bodyShape).toBe('vehicule');
     expect(isInanimate(veh)).toBe(true);
     const atk = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });

@@ -11,7 +11,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contexteDeLaGarde, corpusDeLaGarde, estDansLeCorpus, scanLabelLogicFichier } from '../guards/lib/labelLogic.mjs';
 import { OUTILS_ECRITURE, cheminDEcriture, ecrituresDe, texteAvant, texteNeuf } from '../guards/lib/contratGarde.mjs';
-import { INDEX, depotDe, lireEnLot } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { depotDe } from '../guards/lib/gitPorte.mjs';
+import { lireEnLot } from '../guards/lib/git/images.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -28,10 +30,11 @@ const MAX_POINTEURS = 3;
 async function voletPoison(rel, reel) {
   // Clôture statique chargeable sous un Node refusé : scripts/node-requis.mjs (#1801).
   const {
-    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
     EXCUSE_GUARD_ACTIVE,
     estFichierScanne,
   } = await import('../guards/lib/commentPoison.mjs');
+  const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
   // MÊME périmètre que la suite Vitest et le pre-commit : `estFichierScanne` (source unique,
   // `commentPoison.mjs`), qui lit `PERIMETRE_DES_GARDES`.
   if (!estFichierScanne(rel)) return [];

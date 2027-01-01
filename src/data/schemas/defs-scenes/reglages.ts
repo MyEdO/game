@@ -10,7 +10,6 @@ import { conduiteSchema } from '../grammaire/campagne';
 import { reglageDuCoffreSchema } from '../grammaire/coffre';
 import { listeCle } from '../grammaire/collection-cle';
 import { conditionSchema } from '../grammaire/mecanique/conditions';
-import { executeesDe, gameOpSchema } from '../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { idDe, recordDIds, refs, ref } from '../grammaire/ref';
 import { offreDiteSchema } from '../grammaire/repriseDeDialogue';
@@ -23,6 +22,8 @@ import { annonceDEvenementSchema } from '../grammaire/evenementDeRound';
 import { idDeLieuSchema } from '../grammaire/lieu';
 import { sceneFlowSchema, type Flow } from './effets';
 import type { GameOp } from '../grammaire/mecanique/typesDesOps';
+import { gameOpSchema } from '../grammaire/mecanique/declarationsRecursives';
+import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
 
 const oui = z.literal(true);
 /** L'Effet d'un document de scène, sous le type que joue le noyau. */
@@ -221,7 +222,7 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   sansLouage: oui.optional(),
   sansEvenements: oui.optional(),
   entretienDOffice: oui.optional(),
-  premiersSoins: executeesDe().optional(),
+  premiersSoins: opsExecutees().optional(),
   desDuMondeDOffice: oui.optional(),
   reperageDOffice: oui.optional(),
   fondSelonLaCadence: oui.optional(),

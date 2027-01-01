@@ -3,17 +3,17 @@
  * refus que le choix `acheter` applique à la halle et que l'écran du marché affiche — lot sous le minimum, sans porteur,
  * contenance dépassée. MSRC 40 l.126-128.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { partyCarriers } from './carriers';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Intention, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import { minCargoEnc } from '../engine/landCargo';
 import type { Possession } from '../engine/possession';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import { conditionCtx } from '../engine/flowCore';
-import { carrierById } from './carriers';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { ditParLAppel, refusAuSiegeDuMonde } from './banc.testkit';
 import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -24,6 +24,7 @@ import { draineCascade } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Achète par les choix de la halle, chacun envoyé comme un hôte l'envoie. */
 const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) =>
@@ -70,7 +71,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
       const devis = devisDAchatDeCargaison(partie.etat(), 'convoi', cargoId, minCargoEnc() - 1);
       expect(devis.refus).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
       acheter(partie, 'convoi', cargoId, minCargoEnc() - 1);
-      expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
+      expect(partyCarriers(partie.etat(), catalogueDuProcessus()).find((c) => c.id === 'convoi')!.cargo).toEqual([]);
       expect(refusPose(partie)).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
     } finally {
       partie.fermer();
@@ -125,7 +126,7 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
       const avant = fenetres();
       acheter(partie, 'convoi', 'metal', 10);
       expect(fenetres()).toEqual(avant);
-      expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
+      expect(partyCarriers(partie.etat(), catalogueDuProcessus()).find((c) => c.id === 'convoi')!.cargo).toEqual([]);
       const refus = { motif: 'bourseSousPlancher', plancher: { gold: 88, silver: 0, brass: 0 } };
       expect(refusPose(partie)).toEqual(refus);
       expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus });
@@ -146,7 +147,7 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
         { type: 'evaluerLeVin', args: ['metal'] },
         { type: 'deplacerLaCargaison', args: ['lot-1', 'convoi', 5] },
       ] satisfies Intention[]).map((intention) => ditParLAppel(partie, partie.envoyer(intention)));
-      expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
+      expect(partyCarriers(partie.etat(), catalogueDuProcessus()).find((c) => c.id === 'convoi')!.cargo).toEqual([lot]);
       const refus = refusAuSiegeDuMonde(partie.etat());
       expect(dits, 'vente, bradage, évaluation et transfert').toEqual(Array(4).fill({ journal: [], refus }));
       const s = partie.etat();
@@ -165,7 +166,7 @@ describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Comm
     try {
       const bourse = bourseOf(partie.etat().party[0]);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-2'] });
-      expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
+      expect(partyCarriers(partie.etat(), catalogueDuProcessus()).find((c) => c.id === 'convoi')!.cargo).toEqual([lot]);
       expect(bourseOf(partie.etat().party[0])).toEqual(bourse);
       expect(refusPose(partie)).toEqual({ motif: 'bradageRefuse', cargaison: { id: 'metal' } });
     } finally {

@@ -7,6 +7,9 @@
  * barre et sur la rangée d'une bande de Psychologie (#3612 L5) : son refus est `refusDImmunite`, sa répercussion sur
  * le Test `jetImmunise` (`determinationDuJet.ts`), sa possession le siège qui influence le testeur.
  */
+import { modificateursSociauxPsy } from '../engine/skills';
+import { socialPsychLabel } from '../engine/skills.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,7 +18,6 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { isPsychImmune, sourceInterlocuteur } from '../engine/psychology';
-import { socialPsychMod, socialPsychLabel } from '../engine/skills';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -74,10 +76,10 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
    */
   it('le Test social SUIVANT de la fenêtre n’a plus le malus — sans nouvelle dépense', () => {
     banc.setState({ party: [avecAnimosite(2)], pendingCascade: ouvert() });
-    expect(socialPsychMod(banc.getState().party[0], sourceInterlocuteur(['elfe'])), 'précondition : Animosité −20 envers Elfe').toBe(-20);
+    expect(modificateursSociauxPsy(banc.getState().party[0], sourceInterlocuteur(['elfe']), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0), 'précondition : Animosité −20 envers Elfe').toBe(-20);
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     const hero = banc.getState().party[0];
-    expect(socialPsychMod(hero, sourceInterlocuteur(['elfe'])), 'Test SUIVANT ouvert dans la fenêtre : plus de malus').toBe(0);
+    expect(modificateursSociauxPsy(hero, sourceInterlocuteur(['elfe']), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0), 'Test SUIVANT ouvert dans la fenêtre : plus de malus').toBe(0);
     expect(socialPsychLabel(hero, sourceInterlocuteur(['elfe'])), 'et plus d’étiquette de malus à afficher').toBeUndefined();
     expect(hero.resolve, 'un seul point dépensé pour toute la fenêtre').toBe(1);
   });

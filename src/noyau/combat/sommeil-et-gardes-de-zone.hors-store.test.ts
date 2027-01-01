@@ -2,7 +2,7 @@
  *  anti-flèches pose UNE zone autour de son lanceur, dont la couverture se lit au moment du coup (LDB 47 l.28, l.354, l.408). */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../../data';
-import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
+import { hasCondition} from '../../engine/conditions';
 import { dissipateSpell } from '../../engine/dispel';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
@@ -17,6 +17,8 @@ import { effrayerDuBruit } from './entreeDansLAura';
 import { domeWardTraits, wardedAgainst } from './hitModifiers';
 import { applyCast } from './resolutionDuSort';
 import { applyAttackResult } from './toucheDuCoup';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const effet = (on: 'target' | 'caster', ops: GameOp[]) => ({ effects: { kind: 'effet', effet: { type: 'ops', on, ops } } }) as unknown as Partial<SpellData>;
 const DUREE = { duration: { kind: 'rounds', value: { bonusOf: 'force-mentale' } } } as Partial<SpellData>;
@@ -68,7 +70,7 @@ describe('un sommeil porté par son Sort (LDB 47 l.275)', () => {
   });
   it('l’Inconscient des Blessures ne cède à rien de cela, même sous le Sort (LDB 16 l.113)', () => {
     const b = endormir();
-    lu(b, 'd').wounds.current = 0;
+    poserLesBlessures(lu(b, 'd'), { ...lu(b, 'd').wounds, current: 0 });
     poserLEtat(lu(b, 'd'), 'inconscient', 1, cat(b), { auteur: null });
     reveillerAuContact(b.getState, b.setState, lu(b, 'd'));
     toucher(b);

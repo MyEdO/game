@@ -1,6 +1,6 @@
 /**
  * L'écran que jsdom ne connaît pas, pour une suite qui pose des effets du kit : la préférence de mouvement réduit
- * (`matchMedia`), une toile dont le contexte ne peint rien, des animations du DOM vides et le défilement
+ * (`matchMedia`), une toile dont le contexte ne peint rien et ses tracés (`Path2D`), des animations du DOM arrêtées à leur début et le défilement
  * d'un élément (`scrollTo`).
  */
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
@@ -32,7 +32,7 @@ export function poserLEcranDeJsdom(): void {
   beforeAll(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     proto.getAnimations = () => [];
-    proto.animate = () => ({});
+    proto.animate = (_: unknown, { duration }: { duration?: number } = {}) => ({ currentTime: 0, playState: 'running', finish() {}, cancel() {}, effect: { getTiming: () => ({ duration }), updateTiming() {} } });
     proto.scrollTo = function (this: Element, vers?: ScrollToOptions | number) {
       if (typeof vers === 'object') Object.assign(this, { scrollLeft: vers.left, scrollTop: vers.top });
       this.dispatchEvent(new Event('scroll'));
@@ -46,6 +46,7 @@ export function poserLEcranDeJsdom(): void {
     delete proto.scrollTo;
   });
   beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: () => () => {} }) as never);
+    vi.stubGlobal('Path2D', class { constructor() { return new Proxy(this, { get: () => () => {} }); } });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: () => () => ({ addColorStop() {} }) }) as never);
   });
 }

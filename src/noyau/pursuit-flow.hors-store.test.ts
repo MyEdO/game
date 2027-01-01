@@ -6,7 +6,6 @@
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { t } from '../i18n';
@@ -19,28 +18,27 @@ import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from '.
 import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
 import { denouerLaPoursuite, roleDansLaPoursuite } from './coureurs';
-import { startGroundPursuit, pursuitBands, pursuitOf, type PursuitSpec } from './pursuitFlow';
+import { startGroundPursuit, pursuitOf, type PursuitSpec } from './pursuitFlow';
 import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, adversaireDeCourse, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import type { IssueDePoursuite } from '../engine/pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
-import { displayStep, libelleDuTeste, monoStep } from './rollSeam';
-import { type BuiltCascadeStep } from './stepBrand';
+import { displayStep } from './etapesSansTest';
+import { libelleDuTeste } from './rollSeam';
 import { effectiveMovement } from '../engine/encumbrance';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
-import type { Combatant } from '../engine/types';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { isDeepStrictEqual } from 'node:util';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
-import { testScene } from '../scenes/test-fixture';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
+import { testScene } from '../scenes/scene.testkit';
 
 const source = { book: 'livre-de-base', page: 166 } as const;
 const PARCOURS = 'parcours-du-banc';
@@ -476,66 +474,3 @@ describe('Poursuite terrestre (#95)', () => {
   });
 });
 
-/**
- * MANCHE RESTAURÉE (#1262 V2 lot 3) — la fabrique de bandification (`pursuitBands`) rendait un
- * littéral SANS possession : `modalOwnerOf` `undefined`, fenêtre au siège du monde, alors que la manche
- * VIVE, elle, était partagée. Depuis la déclaration au socle (`makeBandFactory`), les deux chemins
- * sortent par le MÊME mint.
- */
-describe('Poursuite — une manche bandifiée se possède comme la manche vive', () => {
-  /** Étape MONO de manche (une par coureur), MINTÉE : la fabrique n'accepte que des produits de la
-   *  porte (#1262 V2). */
-  const mono = (h: Combatant, round: string): BuiltCascadeStep => monoStep({
-    id: `pursuit-${round}-${h.id}`, kind: 'mouvementDePoursuite', actor: h, icon: 'voyage/a-pied',
-    label: fixtureText(`Manche ${round}`), rollLabel: 'Athlétisme', difficulty: 'intermediaire',
-    teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, stake: combatStakeRef('poursuite-manche', { values: { distance: 10, evasion: 3 } }, catalogue),
-  }, catalogue)!;
-
-  it('N coureurs → fenêtre PARTAGÉE ; un seul → la manche EST la sienne', () => {
-    const [a, b] = heroes();
-    const deux = pursuitBands([mono(a, '1'), mono(b, '1')]);
-    expect(deux).toHaveLength(1);
-    expect(deux[0].groupOwner, 'deux coureurs : fenêtre de groupe').toBe(true);
-    startCascade(banc.getState, banc.setState, { title: fixtureText('Manche'), purpose: 'sequence', steps: deux });
-    expect(modalOwnerOf(banc.getState()), 'jamais `undefined` : c’était la fenêtre hôte-seul').toBe('*');
-
-    banc.setState({ pendingCascade: null });
-    const seul = pursuitBands([mono(b, '2')]);
-    expect(seul[0].groupOwner).toBeUndefined();
-    expect(seul[0].actorId, 'un seul coureur : la manche EST son étape').toBe(b.id);
-  });
-
-  it('une étape ÉTRANGÈRE traverse INTACTE (même référence — la migration compare pour savoir si rien n’a bougé)', () => {
-    const [a] = heroes();
-    const etrangere = displayStep({ id: 'reveal-x', kind: cleDeFixture('reveal'), label: fixtureText('Une ombre'), worldOwner: true });
-    const out = pursuitBands([mono(a, '1'), etrangere]);
-    expect(out[1]).toBe(etrangere);
-  });
-
-  /**
-   * CE QUI DESCEND de l'étape MONO vers la RANGÉE, NOMMÉ (#1262 V2 lot 3) : la bandification passe par
-   * le pli UNIQUE du socle (`bandRowOfStep`), donc une manche restaurée recopie aussi `menace` et
-   * `meta` — que la fabrique locale d'avant laissait tomber. Inerte aujourd'hui (les monos de manche
-   * sortent de `rollStep` sans `menace`), mais `menace` sur une rangée ALLUME l'affordance Résistance
-   * (Menace) de la modale (`CascadeModal`) : ce test force la décision consciente le jour où un mono
-   * de manche en porterait une.
-   */
-  it('les champs qui DESCENDENT sur la rangée sont ceux-là, et pas d’autres', () => {
-    const [a] = heroes();
-    const source = mono(a, '1');
-    const rangee = pursuitBands([source])[0].participants![0];
-    expect(Object.keys(rangee).sort()).toEqual(['base', 'difficulty', 'id', 'interactive', 'label', 'result', 'target', 'teste']);
-    expect(rangee.menace, 'aucune Menace sur un mono de manche AUJOURD’HUI').toBeUndefined();
-    expect(rangee.meta, 'ni charge de rangée').toBeUndefined();
-    // …et quand l'étape en porte, elles descendent (pli du socle, jamais un oubli local).
-    const avecMenace = monoStep({
-      id: `pursuit-9-${a.id}`, kind: 'mouvementDePoursuite', actor: a, label: fixtureText('Manche 9'), rollLabel: 'Athlétisme',
-      // Tag de catalogue quelconque : ce qui est vérifié ici est le PLI DU SOCLE (le champ descend), pas la Menace.
-      difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, menace: 'maladie', meta: { round: 9 },
-      stake: combatStakeRef('poursuite-manche', { values: { distance: 10, evasion: 3 } }, catalogue),
-    }, catalogue)!;
-    const r2 = pursuitBands([avecMenace])[0].participants![0];
-    expect(r2.menace).toBe('maladie');
-    expect(r2.meta).toEqual({ round: 9 });
-  });
-});

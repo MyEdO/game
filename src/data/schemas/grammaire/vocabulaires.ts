@@ -11,7 +11,7 @@
  * (`VOCABULAIRES_D_ART`, option `vocabulaire` de `scripts/docs/lib/cibles-registres.mjs`).
  */
 import { DIFFICULTY_NAMES } from '../../../engine/types';
-import { SIZE_LABEL } from '../../../engine/size';
+import { sizeCategorySchema } from './valeurs/profil';
 import { metalOuGemmeSchema } from './valeurs/armure';
 import { exposureLevelSchema } from './valeurs/enums';
 import { valeursDe } from './meta';
@@ -30,7 +30,7 @@ function tableDe(noeud: unknown, nom: string): Readonly<Record<string, string>> 
 export const VOCABULAIRES = {
   difficulties: DIFFICULTY_NAMES,
   expositions: tableDe(exposureLevelSchema, 'expositions'),
-  tailles: SIZE_LABEL,
+  tailles: tableDe(sizeCategorySchema, 'tailles'),
   metauxEtGemmes: tableDe(metalOuGemmeSchema, 'metauxEtGemmes'),
   ...VOCABULAIRES_D_ART,
 } as const satisfies Record<string, Readonly<Record<string, string>>>;

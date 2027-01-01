@@ -16,7 +16,7 @@ import {
   sceneZonesToBattle,
   type BattleZone,
 } from './zones';
-import { applyTriggeredEffects } from '../triggeredEffects';
+import { applyTriggeredEffects } from '../declenchement';
 import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity, SceneEffectZone } from './scene';

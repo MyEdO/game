@@ -1,15 +1,17 @@
+import { verdictDeDefenseReactive } from './combat/defense';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castSpell, ouvrirLIncantation } from './combat/incantation';
-import { contreSortAttendu, counterspellCandidates, isDispellableCast, refusDeSUnir } from './combat/contreSort';
-import { refusDeDefenseReactive } from './combat/defense';
-import { cannotDefend, poserLEtat } from '../engine/conditions';
+import { isDispellableCast, refusDeSUnir } from './combat/dissipation';
+import { contreSortAttendu, counterspellCandidates } from './combat/contreSort';
+import { cannotDefend } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { effectivelyHostile } from '../engine/relations';
-import type { SpellLike } from '../engine/magic';
+import type { SpellLike } from '../engine/canauxDeMagie';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
@@ -21,6 +23,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { voileDuLieu } from './meteoDuLieu';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +64,7 @@ function setup() {
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
     e.spells = ['carreau'];
   }
-  heroes.forEach((h, i) => { h.pos = { x: 10, y: 10 + i }; h.wounds = blessuresDeBase(99, 99, h); });
+  heroes.forEach((h, i) => { h.pos = { x: 10, y: 10 + i }; poserLesBlessures(h, blessuresDeBase(99, 99, h)); });
   E.pos = { x: 12, y: 10 };
   if (E2) E2.pos = { x: 12, y: 11 };
   banc.setState({ battle: { ...b }, pendingCascade: null });
@@ -205,7 +208,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(attendus()).toEqual([h2.id]);
     expect(refusDeSUnir(banc.getState(), [{ id: h1.id }], h1.id)).not.toBeNull();
     expect(cannotDefend(h1, banc.getState().catalogue)).toBe(false);
-    expect(refusDeDefenseReactive(banc.getState(), { ...E, pos: { x: 11, y: 10 } }, h1, unarmedWeapon(undefined, banc.getState().catalogue))).not.toBe('ne-peut-se-defendre');
+    expect(verdictDeDefenseReactive(banc.getState(), { ...E, pos: { x: 11, y: 10 } }, h1, unarmedWeapon(undefined, banc.getState().catalogue)).refus).not.toBe('ne-peut-se-defendre');
     banc.recomposer(composer(livreDe(banc.getState().catalogue), { coeur: '5e', regles: {} }));
     expect(attendus()).toEqual(expect.arrayContaining([h1.id, h2.id]));
   });

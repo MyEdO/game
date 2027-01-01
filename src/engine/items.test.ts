@@ -21,6 +21,7 @@ import type { Mutation } from './corruption';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLInventaire } from './items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 294 };
 const CAT = catalogueDeTest({
@@ -385,7 +386,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     } as unknown as Combatant;
     recomputeLoadout(c, CAT);
     expect(c.weapons.map((w) => w.label)).not.toContain('Espadon'); // pas d'arme à 2 mains avec une main amputée
-    c.items!.push(item({ trappingId: 'merveille-d-ingenierie', label: "Merveille d'ingénierie", subType: 'protheses', equipped: true }));
+    poserLInventaire(c, [...c.items!, item({ trappingId: 'merveille-d-ingenierie', label: "Merveille d'ingénierie", subType: 'protheses', equipped: true })]);
     recomputeLoadout(c, CAT);
     expect(c.weapons.map((w) => w.label)).toContain('Espadon'); // prothèse portée → arme à 2 mains de nouveau utilisable
   });

@@ -1,7 +1,6 @@
 /** Le plateau que lisent les notes des gestes de l’IA (`gestesDeLIA.ts`), et les mesures qu’elles partagent. #5042 */
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { canTakeAction, isOutOfAction } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { armeTenueDe } from '../engine/items/lots';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -12,9 +11,13 @@ import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
 import { adversairesDe } from './monde/ai/frappe';
 import type { MomentDeLIA, Plateau } from './noteDeLIA';
-import { bestAttackEV, HORIZON_DE_BENEFICE, valeurDUnAvantage } from './monde/aiSpellValue';
+import { bestAttackEV} from './monde/aiSpellValue';
 import { chanceDuTest } from './monde/chanceDuTest';
 import { inBattleId } from './monde/combatants';
+import { canTakeAction } from '../engine/porteeDUnTest';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { HORIZON_DE_BENEFICE } from './monde/pesees';
+import { valeurDUnAvantage } from './monde/valeurDUneManoeuvre';
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
 

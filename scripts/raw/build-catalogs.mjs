@@ -11,7 +11,7 @@
 import { join } from 'node:path'
 import { BOOKS, chapterFile, coeursDuRegistre, livreDuSigle, livresDeCatalogue, pagesDeLAtlas, readText, classeDePage, texteDuChapitre } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
-import { titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { titreDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 

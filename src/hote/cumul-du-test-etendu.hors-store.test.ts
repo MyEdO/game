@@ -2,13 +2,13 @@
  * LE CUMUL D'UN TEST ÉTENDU, lu dans sa fenêtre : le DR déjà réuni sur celui qu'il faut, avant le premier jet puis au
  * Round suivant. LDB 12 l.174. MyEdO/game#6674
  */
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 import { expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setRule } from '../engine/policy';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { lesDesA } from '../noyau/battleRng.testkit';
 import { applyEffects } from '../noyau/effets/effets';
-import { emptyScene } from '../noyau/monde/scene';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';

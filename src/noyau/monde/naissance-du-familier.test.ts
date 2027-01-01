@@ -30,7 +30,7 @@ import { fortuneMax, resolveMax } from '../../engine/talentEffects';
 import { CHAR_KEYS } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
-import { especesOffertes } from '../creation/brouillon';
+import { especesOffertes } from '../creation/tiragesDuBrouillon';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 import { betesSuivies, porteurParId } from './combatants';
 import { projeterLaBete } from './spawn';

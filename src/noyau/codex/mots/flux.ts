@@ -1,4 +1,5 @@
 /** Les effets et leurs tests en mots. */
+import type { PhenomenonScope } from '../../../data/schemas/catalogue/arcanePhenomena';
 import {
   type CoutDuChoix,
   type PartDeLEntreprise,
@@ -12,7 +13,8 @@ import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { accorder, deElide, enTete, pluriel, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
-import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
+import { type EffectOp, type FlowTest, optionDOffice } from '../../../engine/flowCore';
+import { avecLArgument } from '../../../engine/marcheDuFlux';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -20,7 +22,6 @@ import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficult
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
-import type { PhenomenonScope } from '../../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
 import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';

@@ -6,7 +6,7 @@ import { parseRefKey } from '../engine/careerSlots';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDArticle } from './designations';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 import type { TirerAuLot } from './etalLotFlow';
 import type { SceneEntity } from './monde/scene';
 

@@ -13,8 +13,11 @@ import { findTableEntry, tableOuverte } from './tables';
 import { opsDuPorteur } from './trauma';
 import type { Combatant } from './types';
 
+/** Une jauge de la compagnie ou du navire (`jauges.json`). */
 export type Jauge = EntreeDuDataset<'jauges'>;
+/** Un facteur qui fait bouger une jauge. */
 export type FacteurDeJauge = Jauge['facteurs'][number];
+/** Un palier d'une jauge, avec ce qu'il applique. */
 export type PalierDeJauge = NonNullable<Jauge['paliers']>[number];
 
 /** Une jauge sur son porteur. */

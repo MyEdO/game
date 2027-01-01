@@ -1,20 +1,20 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { createHero } from '../engine/character';
 import { attacherLaMutation } from '../engine/items/usure';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { damageString } from '../engine/items/arme';
 import { hasCondition } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { armeDeLaGratuite, attackWeaponOf } from './combat/arme';
 import { spawnEnemy, statblockToCombatant } from './monde/spawn';
 import { findTrappingById } from '../data/index';
-import { forceDuPorteur } from '../engine/characteristics';
+import { forceDuPorteur, poserLesBlessures } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
@@ -72,7 +72,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const E = enemies[0];
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     if (withTentacle) {
       attacherLaMutation(H, mutTentacule(), [], []);

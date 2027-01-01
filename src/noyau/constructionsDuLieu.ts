@@ -4,7 +4,8 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { routesFrom, type MapPlace } from './worldMap';
+import { routesFrom } from './routesDuPlan';
+import { type MapPlace } from './worldMap';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import {

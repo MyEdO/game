@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ouvrirLIncantation } from './combat/incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';

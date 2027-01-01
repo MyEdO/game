@@ -3,21 +3,15 @@
  * l'application (`combat/`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
  * `combat/`).
  */
-import {
-  apresDeviations,
-  blessuresApresAbsorption,
-  compteDuCoup,
-  localisationRelanceeDe,
-  type CompteDuCoup,
-  sansLesCritiquesIgnores,
-} from '../../engine/combat';
+import { apresDeviations, compteDuCoup, sansLesCritiquesIgnores } from '../../engine/toucheResolue';
+import { blessuresApresAbsorption, localisationRelanceeDe, type CompteDuCoup } from '../../engine/combat';
 import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritique } from '../../engine/critical';
-import { evaluateMissile } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import type { CoupSuspendu } from '../pendings/critique';
-import type { ToucheDeProjectile } from '../pendings/coup';
+import type { SauvegardeSuite, ToucheDeProjectile } from '../pendings/coup';
 
 /** Cause du Coup Critique d'une touche de Projectile. LDB 46 l.30. */
 export const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupCritique | null => (t.critWound ? 'incantation-critique' : null);
@@ -56,3 +50,7 @@ export function recompteurDuCoup(attaquant: Combatant | undefined, cible: Combat
     ? (n, usee) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat, usee)
     : (n, usee = false) => compterLesCritiquesDuProjectile(touche.touche, garanti(attaquant, cible.id, 'lanceur du Projectile magique'), cible, n, cat, usee);
 }
+
+/** Le compte de l'attaque `suite` arrêtée avant ses Dégâts ; `null` d'un sort ou d'une manœuvre, dont les dés restent à lancer. */
+export const compteAvantLesDegats = (assaillant: Combatant, cible: Combatant, suite: SauvegardeSuite, cat: Catalogue): CompteDuCoup['compte'] | null =>
+  (suite.mode === 'sort' || suite.mode === 'manoeuvre' ? null : recompteurDuCoup(assaillant, cible, suite, cat)(0).compte);

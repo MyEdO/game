@@ -2,7 +2,6 @@
 import type { Get, Set } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { AttaqueJetee } from '../pendings/attaque';
-import type { TirRetenu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
 import { porteurParId } from '../monde/combatants';
@@ -18,7 +17,7 @@ import { EVT, bus } from '../bus';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { dualStrikeDefensePenalty } from '../../engine/combatFeatures/dispatch';
-import { poserLeDelai } from '../combatManeuvers';
+import { poserLeDelai } from '../effetsDeManoeuvre';
 import { garanti } from '../../lib/garanti';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { gratuitesDArmeRestantes } from '../refusDuTour';
@@ -31,6 +30,7 @@ import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
 import { autresDuTourbillon } from './critique';
 import { avantageDiffere } from './advantagePool';
 import { refermer } from '../stateFields';
+import type { TirRetenu } from '../etatDeBataille';
 
 /** Applique le Tir rapide jeté `tir` de `tireur` sur `cibleId` ; il se paie même quand sa cible a quitté le combat. Le tireur n'est PAS actif (`turn: -1`), le tour n'avance pas ; il
  *  épuise son tour NORMAL, l'Action (= ce tir) et le Mouvement, consommés à l'ouverture de son slot normal (loseNext*).

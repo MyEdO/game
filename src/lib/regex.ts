@@ -45,24 +45,3 @@ export function alternationDe(
     .join('|');
 }
 
-/**
- * Alternation nue de FRAGMENTS de regex, dans l'ordre de l'appelant : une `RegExp` par sa `.source`,
- * une chaîne telle quelle, chacun entouré de `(?:…)`. Lève sur une `RegExp` qui porte des drapeaux :
- * les drapeaux sont ceux de l'appelant. Une liste vide rend `(?!)`.
- */
-export function alternationDeRegex(fragments: Iterable<RegExp | string>): string {
-  const sources: string[] = [];
-  for (const f of fragments) {
-    if (f instanceof RegExp) {
-      if (f.flags) throw new TypeError(`alternationDeRegex : fragment à drapeaux /${f.source}/${f.flags}`);
-      sources.push(f.source);
-    } else {
-      sources.push(f);
-    }
-  }
-  if (sources.length === 0) return RIEN;
-  return sources.map((s) => `(?:${s})`).join('|');
-}
-
-/** Chaque espace d'une chaîne échappée par `echapperRegex` accepte une suite de blancs (`\s+`). */
-export const espacesExtensibles = (echappee: string): string => echappee.replace(/ /g, '\\s+');

@@ -1922,7 +1922,9 @@
         "coutAction": "gratuit"
       }
     ],
-    "rendu": null
+    "rendu": {
+      "id": "harangue"
+    }
   },
   {
     "id": "intimider",
@@ -1966,7 +1968,9 @@
         "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165)."
       }
     ],
-    "rendu": null
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "dresser",

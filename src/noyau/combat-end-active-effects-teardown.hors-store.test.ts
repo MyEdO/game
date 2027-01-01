@@ -7,12 +7,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { attacherLaMutation } from '../engine/items/usure';
 import { TIME_COST } from '../engine/timeCost';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;

@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema, type Condition } from './mecanique/conditions';
-import { flowSchema, gameOpSchema, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { flowSchema, gameOpSchema, mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import type { EffectOp, FlowTest } from '../../../engine/flowCore';
 import type { GameOp } from './mecanique/typesDesOps';

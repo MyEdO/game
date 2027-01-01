@@ -15,27 +15,11 @@ import type { Combatant } from '../../engine/types';
 import { idDeFixtureSousCatalogue, MAINS_NUES_DE_TEST, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDeCreation, LIVRE_DE_CREATION } from '../../engine/creationDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
-import {
-  apercuDuHeros,
-  buildHero,
-  careerSkillEntries,
-  carrieresOffertes,
-  desDesDotations,
-  draftChars,
-  draftLevel,
-  especesOffertes,
-  newDraft,
-  refusDuBrouillon,
-  speciesSkillRefs,
-  speciesTalentsAcquis,
-  validateStep,
-  withCareer,
-  withSpecies,
-  withSpeciesSkillTier,
-  withStar,
-  type CreatorDraft,
-} from './brouillon';
-import { apresLeGeste, rubriquesDeLaPage, type PageDeCreation } from './vueDeLaCreation';
+import { apercuDuHeros, buildHero, refusDuBrouillon, validateStep } from './choixDuBrouillon';
+import { careerSkillEntries, desDesDotations, draftChars, speciesSkillRefs, speciesTalentsAcquis, withSpeciesSkillTier, withStar } from './brouillon';
+import { carrieresOffertes, draftLevel, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { rubriquesDeLaPage, type PageDeCreation } from './vueDeLaCreation';
 import { avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;

@@ -2,7 +2,6 @@
  * LES RECRUES QU'UN LIEU OFFRE AU GROUPE (MyEdO/game#5215) : une liste où chacune s'offre une fois, ou une bande libre (`ProfilDeCompagnie.places`), dont
  * chaque métier s'offre tant qu'il lui reste une place, sous chacun de ses archétypes, la même personne à chaque arme.
  */
-import type { RaisonDuRefus } from '../engine/journal';
 import { catalogueDu } from '../engine/catalogueDu';
 import { detachMutation } from '../engine/corruption';
 import { mutationsDuPlan } from '../engine/gages';
@@ -17,7 +16,6 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import { graineDuTirage, seedBattleRng } from './battleRng';
 import { metierDeLaRecrue, recruesDeRenfort, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
-import { jouerPourLIA } from './cascade';
 import { changerLaCompagnie, compagnieParId, herosPlaces, nommesPlaces, placeDuHeros, positionDuGroupe } from './compagnies';
 import { mutationFranchitLesLimites } from './corruptionFlow';
 import { candidatsOfferts, type HerosEngage } from './creation/engagement';
@@ -27,6 +25,11 @@ import type { Get, Set as Poser } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ecrireActeur } from './monde/combatants';
 import { decidingSeat } from './netOwnership';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
+import { engagerLEffectifDeDepart, engagerLaRecrue } from './piloteDesCompagnies';
+import { refusDeLaRecrue, type PlacesDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { jouerPourLIA } from './piloteDeCascade';
 import {
   changerDeCompagnie,
   compositionRefusee,
@@ -35,10 +38,7 @@ import {
   refusComposition,
   refusDeComposerLeHeros,
   renvoyerLeHeros,
-} from './partyFlow';
-import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { engagerLEffectifDeDepart, engagerLaRecrue } from './piloteDesCompagnies';
-import { refusDeLaRecrue, type PlacesDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
+} from './compositionDuGroupe';
 
 type EtatDesPlacesPrises = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus'> & Partial<CatalogueDeLaPartie>;
 type Profil = ProfilDeCompagnie<Livre>;

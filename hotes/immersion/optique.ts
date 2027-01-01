@@ -182,7 +182,7 @@ function gradeSous(rendu: WebGLRenderer): string {
 
 /** `lens` (`optics.js`) : rend le dessin d'une image de `scene` vue par `camera`, à travers `GRADE`, sous les uniformes
  *  d'`atmosphere` ; l'œil au repère du relevé (sa position plus `origine`), le portrait éteint. */
-export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, atmosphere: Atmosphere, origine: { x: number; z: number }): () => void {
+export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, atmosphere: Atmosphere, origine: { x: number; z: number }) {
   const rt = new WebGLRenderTarget(1, 1, {
     type: rendu.extensions.has('EXT_color_buffer_float') ? HalfFloatType : UnsignedByteType,
     depthTexture: new DepthTexture(1, 1, UnsignedIntType),
@@ -214,8 +214,18 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
     fragmentShader,
   })));
   const ombres = passe(CONTACT), etalonnage = passe(gradeSous(rendu));
+  const precedent = rendu.getRenderTarget(), face = rendu.getActiveCubeFace(), niveau = rendu.getActiveMipmapLevel();
+  let programmes;
+  try {
+    rendu.setRenderTarget(contact);
+    const premier = rendu.compileAsync(ombres, ecran);
+    rendu.setRenderTarget(null);
+    programmes = Promise.all([premier, rendu.compileAsync(etalonnage, ecran)]);
+  } finally {
+    rendu.setRenderTarget(precedent, face, niveau);
+  }
   const taille = new Vector2();
-  return () => {
+  const peindre = () => {
     camera.updateMatrixWorld();
     uniforms.toWorld.value.setFromMatrix4(camera.matrixWorld);
     uniforms.eye.value.setFromMatrixPosition(camera.matrixWorld);
@@ -238,4 +248,5 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
     rendu.setRenderTarget(null);
     rendu.render(etalonnage, ecran);
   };
+  return { peindre, programmes };
 }

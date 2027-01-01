@@ -8,8 +8,8 @@ import { describe, it, expect } from 'vitest';
 import { appuyer, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { addArchitectureBody, addFacadeSection } from '../sceneEdit/architecture';
-import { emptyScene } from '../monde/scene';
 import type { Layers } from '../sceneEditLecture';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const TOUT: Layers = { triggers: true, spawns: true, roofs: true, entries: true, rest: true, zones: true };
 const ctx = (architecture: ContexteDuPointeur['architecture']): ContexteDuPointeur => ({

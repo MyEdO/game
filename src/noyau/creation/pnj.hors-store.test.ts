@@ -12,13 +12,22 @@ import { fortuneMax } from '../../engine/talentEffects';
 import { garanti } from '../../lib/garanti';
 import type { Combatant } from '../../engine/types';
 import {
-  avecLeJetDEspece, avecLeJetDeCarriere, buildHero, draftSpecies, gainDeCarriere, gainDEspece, gainDeLaMethode, gainDuProchainJet, newDraft,
-  ohFickleFate, recrueDeLaCarriere, refusDuBrouillon, repartition, reservesDeDepart, starXp, stepIds, validateStep, withCareerTalent, withCompteur, xpTotal,
+  avecLeJetDEspece,
+  avecLeJetDeCarriere,
+  draftSpecies,
+  gainDeCarriere,
+  gainDEspece,
+  gainDuProchainJet,
+  newDraft,
+  recrueDeLaCarriere,
   type CreatorDraft,
-} from './brouillon';
+} from './tiragesDuBrouillon';
+import { buildHero, refusDuBrouillon, repartition, stepIds, validateStep, withCompteur } from './choixDuBrouillon';
+import { gainDeLaMethode, ohFickleFate, reservesDeDepart, starXp, withCareerTalent, xpTotal } from './brouillon';
 import { PROCEDURES_DE_CREATION, procedureDe } from './procedure';
 import { herosDeLEngagement } from './engagement';
-import { apresLeGeste, etatCivilDuBrouillon, gestesOfferts, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { etatCivilDuBrouillon, gestesOfferts, rubriquesDeLaPage } from './vueDeLaCreation';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());

@@ -5,16 +5,10 @@
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { LaissezPasser } from '../engine/actesReconnus';
-import {
-  attackTestOf,
-  backstabWeapon,
-  composeAttack,
-  compositionDuCoupDansLeDos,
-  defenseTestOf,
-  rederivePassiveAttack,
-  type RollBreakdown,
-} from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
+import { attackTestOf, defenseTestOf, type RollBreakdown } from '../engine/modeDeCombat';
+import { backstabWeapon, compositionDuCoupDansLeDos } from '../engine/combat';
+import { composeAttack } from '../engine/modificateursDAttaque';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
 import { libelleDElan, regleDElanJoue } from '../engine/elan';
 import { entreeDeFait } from '../engine/faits';
@@ -62,13 +56,14 @@ import { inBattleId } from './monde/combatants';
 import { desengagerLeCouple } from './mount';
 import type { Cloture } from './pendings/cloture';
 import type { CascadeStep } from './pendings/cascade';
-import { regleDeLaCourse } from './poursuiteComplexe';
+import { regleDeLaCourse } from './etapesDeLaPoursuite';
 import { peutQuitterLePlateau, titreDeLaRegle } from './poursuiteDuCombat';
 import { refuserGesteDuSiege } from './refusVisible';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, pushDisplay } from './rollSeam';
 import { jetSurfaced } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 /** Les genres d'étape que ce module applique. */
 export const GENRES_D_ETAPE = ['desengagement', 'esquiveDuDesengagement', 'frapperLesFuyards', 'coupDansLeDos', 'toucheEnFuyant'] as const;

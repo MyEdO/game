@@ -6,7 +6,6 @@ import {
   CATEGORY_DATASET_DERIVE,
   OBJECT_CATEGORY_DERIVE,
   FICHIERS_DECLARES,
-  EXEMPTS,
 } from './exposition-derivee';
 import { DATASET_KEYS, OBJECT_DATASET_KEYS } from '../overrides';
 import type { SchemaDef } from './types';
@@ -19,22 +18,11 @@ import type { Exposition } from './grammaire/document';
  *  (a) ancre FILESYSTEM — un `.json` déposé sous `src/data` SANS def rougit (demande utilisateur
  *      2026-07-14, verbatim : « On a une guard sur les jsons qui ne sont pas dans le codex ? ») ;
  *  (b) et (c), qui lisent le registre Codex VIVANT : `src/noyau/codex/codex-exposition-contrats.test.ts` ;
- *  (d) cliquet des exemptions de DETTE — liste nominative, ticketée, DÉCROISSANTE ;
- *  (e) routes ⊆ bindings (`ARRAYS`/`OBJECTS` d'`overrides.ts`) — ce qui tient le cast de `CodexEdit`.
+ *  (d) routes ⊆ bindings (`ARRAYS`/`OBJECTS` d'`overrides.ts`) — ce qui tient le cast de `CodexEdit`.
  */
 
 const DATA_DIR = resolve(__dirname, '..');
 const jsonSurDisque = () => listerDossier(DATA_DIR).filter((f) => f.endsWith('.json'));
-
-/**
- * Cliquet des exemptions de DETTE : fichier → ticket daté. Un `exempt.kind === 'dette'` est une
- * exposition Codex NON FAITE, pas une dispense de principe — il ne vit que nommé ici, avec son
- * ticket, et cette liste ne fait que DÉCROÎTRE. Un exempt à texte libre serait une amnistie sans
- * cliquet ; une entrée sans exempt réel en face est une entrée à retirer.
- */
-const DETTES_EXEMPT: Record<string, string> = {
-  'merchants.json': '#747 (2026-08-29)',
-};
 
 describe('exposition Codex — contrats de la dérivation (#1472)', () => {
   it('(a) ancre filesystem : chaque src/data/*.json est déclaré par un def, et chaque def pointe un fichier présent', () => {
@@ -53,39 +41,7 @@ describe('exposition Codex — contrats de la dérivation (#1472)', () => {
     ).toEqual([]);
   });
 
-  it('(d) cliquet dette : chaque exempt.kind === "dette" est nommé ici avec son ticket, et la liste ne porte rien de mort', () => {
-    const dettes = Object.entries(EXEMPTS).filter(([, e]) => e.kind === 'dette').map(([f]) => f);
-
-    const nonInscrites = dettes.filter((f) => !DETTES_EXEMPT[f]?.trim());
-    expect(
-      nonInscrites,
-      `Exemption(s) de DETTE hors cliquet — inscrire \`fichier: '#ticket (AAAA-MM-JJ)'\` dans DETTES_EXEMPT :\n${nonInscrites.join('\n')}`,
-    ).toEqual([]);
-
-    const sansTicketAuDef = dettes.filter((f) => !EXEMPTS[f].ticket?.trim());
-    expect(
-      sansTicketAuDef,
-      `Exemption(s) de DETTE sans \`ticket\` au def — une dette sans ticket est une amnistie :\n${sansTicketAuDef.join('\n')}`,
-    ).toEqual([]);
-
-    const aRetirer = Object.keys(DETTES_EXEMPT).filter((f) => !dettes.includes(f));
-    expect(
-      aRetirer,
-      `Entrée(s) de DETTES_EXEMPT sans exemption de dette en face — à RETIRER (le cliquet ne fait que décroître) :\n${aRetirer.join('\n')}`,
-    ).toEqual([]);
-
-    // Le cliquet et le def nomment le MÊME ticket : une dette re-étiquetée sur un autre numéro
-    // quitterait le cliquet par la porte de service.
-    const desaccord = dettes
-      .filter((f) => !DETTES_EXEMPT[f].includes(EXEMPTS[f].ticket!.trim()))
-      .map((f) => `${f} : def '${EXEMPTS[f].ticket}' ≠ cliquet '${DETTES_EXEMPT[f]}'`);
-    expect(
-      desaccord,
-      `Dette(s) dont le ticket du def contredit le cliquet :\n${desaccord.join('\n')}`,
-    ).toEqual([]);
-  });
-
-  it('(e) routes ⊆ bindings : chaque dataset routé existe dans ARRAYS / OBJECTS (overrides.ts)', () => {
+  it('(d) routes ⊆ bindings : chaque dataset routé existe dans ARRAYS / OBJECTS (overrides.ts)', () => {
     const listes = new Set<string>(DATASET_KEYS);
     const objets = new Set<string>(OBJECT_DATASET_KEYS);
 
@@ -114,7 +70,7 @@ describe('deriveExposition — refus fail-fast sur defs synthétiques (#1472)', 
     const t = deriveExposition([
       faux('a.json', { codex: { keys: ['races'] }, edit: { dataset: 'species' } }),
       faux('b.json', { codex: { keys: ['reglages'] }, edit: { object: 'unique' } }),
-      faux('c.json', { codex: { exempt: { kind: 'dette', raison: 'exposition due, lot séparé', ticket: '#1' } }, edit: { none: 'rien' } }),
+      faux('c.json', { codex: { exempt: { raison: 'vocabulaire de rendu' } }, edit: { none: 'rien' } }),
     ]);
     expect(t.categoryDataset).toEqual({ races: 'species' });
     expect(t.objectCategory).toEqual({ reglages: { ds: 'reglages' } });

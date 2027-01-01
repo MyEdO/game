@@ -1,6 +1,6 @@
 /**
  * Le Talent Haine confère le Trait Haine (LDB 10 l.546 ; LDB 21 l.39) sur le chemin réel : achat
- * (`acheterLeTalent`, `partyFlow.ts`) puis entrée de scène (`lancerLaScene`, psychologie de rencontre).
+ * (`acheterLeTalent`, `progressionDuHeros.ts`) puis entrée de scène (`lancerLaScene`, psychologie de rencontre).
  * Flagellant Niveau 2 : Haine (Hérétiques), LDB 08 l.1752.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

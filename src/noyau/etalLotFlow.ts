@@ -13,8 +13,10 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { AchatAuPort, PortState } from './portFlow';
-import type { AchatALaHalle, LandMarketState, VenteALaHalle } from './landMarketFlow';
-import type { ReassortATirer } from './merchantFlow';
+import type { AchatALaHalle } from './marcheTerrestre/achat';
+import type { LandMarketState } from './marcheTerrestre/etat';
+import type { VenteALaHalle } from './marcheTerrestre/vente';
+import type { ReassortATirer } from './etalDuMarchand';
 import type { IdentiteDeLaPrise } from './lieuFlow';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
 import type { DeTombe, LotDeDes } from './pendings/lotDeDes';
@@ -28,9 +30,12 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { piloteIAAgit, tirageVisible } from './netOwnership';
-import { displayStep, idDansLaSequence, surfaceDuMonde } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { idDansLaSequence } from './rollSeam';
+import { surfaceDuMonde } from './surfaceDesJets';
 import { tablesPosees, type PartDeTable } from './tablesPosees';
-import { purposeDeLaCascadeEnCours, pushStep, startCascade, type CascadeApplier } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep, startCascade, type CascadeApplier } from './cascade';
 
 /** L'état qu'un générateur lit. */
 export type EtatDeLEtal = Jeu & CatalogueDeLaPartie;

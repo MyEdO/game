@@ -9,16 +9,17 @@ import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { MAIN_RENDUE } from './effets/marche';
 import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
-import { rederivePassiveAttack } from '../engine/combat';
 import { createHero } from '../engine/character';
 import { woundsFromHit } from '../engine/woundsCalc';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from './monde/scene';
 import type { Combatant, ShipPoste, Weapon, ArmourPoints } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -90,7 +91,7 @@ function combat(seed = 7) {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   const E = b.combatants.find((c) => c.camp === 'ennemis')!;
-  for (const c of [H, E]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; c.characteristics = { ...c.characteristics, endurance: 60 }; }
+  for (const c of [H, E]) { poserLInventaire(c, (c.items ?? []).filter((i) => i.kind !== 'armor')); c.armour = { ...SANS_PA }; c.characteristics = { ...c.characteristics, endurance: 60 }; }
   return { H, E };
 }
 

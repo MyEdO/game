@@ -16,7 +16,8 @@ import {
 } from '../faits';
 import { type DeDeclare, brasVise, cleDeDe, poserLesDes } from '../faitsDOp';
 import { catalogueDu } from '../catalogueDu';
-import { perteSansCritique, pionsQuiBlessent, suiteDUnMalMagique } from '../conditions';
+import { perteSansCritique } from '../conditions';
+import { pionsQuiBlessent, suiteDUnMalMagique } from '../poseDesEtats';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { campOf } from '../relations';
@@ -31,6 +32,7 @@ import { applyHealWounds } from '../healing';
 import { type OpSurUnObjet, estOpAChoix } from '../opAChoix';
 import { garanti } from '../../lib/garanti';
 import { objetsVisables } from '../items/usure';
+import { poserLesBlessures } from '../characteristics';
 
 /** L'op nommée `K`. */
 export type OpDe<K extends GameOp['op']> = { [P in GameOp['op']]: Extract<GameOp, { op: P }> }[K];
@@ -96,7 +98,7 @@ export function ouvrirLApplication(target: Combatant, opsRecues: GameOp[], ctx: 
    *  qui le dépassent. CRB 007 l.121 ; CRB 071 l.87 */
   const varierLAttribut = (c: Combatant, attr: Extract<GameOp, { op: 'attrMod' }>['attr'], n: number, duration: Duration, borne: Pick<ActiveEffect, 'finDeRencontre'> = {}): Applique => {
     const pertes: Applique = [];
-    if (attr === 'wounds' && n < 0) c.wounds = { ...c.wounds, current: Math.min(c.wounds.max, c.wounds.current - n) };
+    if (attr === 'wounds' && n < 0) poserLesBlessures(c, { ...c.wounds, current: Math.min(c.wounds.max, c.wounds.current - n) });
     applyActiveEffect(c, { label: nomDeSource(ctx), bonus: 0, duration, attrMods: { [attr]: n }, ...borne }, pertes, cat);
     return pertes;
   };

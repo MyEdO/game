@@ -99,6 +99,7 @@
     "label": "Voyage aérien",
     "modules": [
       "src/noyau/airVoyageFlow.ts",
+      "src/noyau/altitudeDuVol.ts",
       "src/engine/airNavigation.ts"
     ],
     "etat": "partiel",

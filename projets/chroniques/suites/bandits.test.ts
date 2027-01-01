@@ -3,7 +3,6 @@
  *  bandits ; délaissé, son fief dépérit. Ses coups sur les routes ont leurs complications, jusqu'au chasseur de primes.
  *  Les brigands de l'IA guettent les routes où passe une proie.
  *  DSLF 098 l.5-7 ; DSLF 099 l.3-51 ; DSLF 100 l.5-9 */
-import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
@@ -17,12 +16,13 @@ import { createHero } from '../../../src/engine/character';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
-import { testScene } from '../../../src/scenes/test-fixture';
+import { testScene } from '../../../src/scenes/scene.testkit';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { chroniques, contenu } from '../contenu';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { jouerLeTour, partie } from '../partie';
 import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
+import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 
 const AUBERGE = lieuDeTest('swollen-corpse');
 const RUINE = lieuDeTest('sanglac-castle');

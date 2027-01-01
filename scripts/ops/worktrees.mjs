@@ -32,9 +32,12 @@
 import { rmdirSync, writeSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  TRONC, depotDe, dossierGitCommun, elaguerWorktrees, estAncetre, etatDeLArbre, fetchOrigin, refusDeGit, retirerWorktree, reussi, supprimerBranche, worktreesDe,
-} from '../guards/lib/gitPorte.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { depotDe, dossierGitCommun, worktreesDe } from '../guards/lib/gitPorte.mjs'
+import { elaguerWorktrees, fetchOrigin, retirerWorktree, supprimerBranche } from '../guards/lib/git/ecriture.mjs'
+import { estAncetre } from '../guards/lib/git/histoire.mjs'
+import { etatDeLArbre } from '../guards/lib/git/images.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
 import { natureDuChemin } from '../guards/lib/natureDuChemin.mjs'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { depotDeLArbre, etatDuDemiRetire, mesurerProtectionWorktree } from '../guards/lib/protectionWorktree.mjs'
@@ -162,7 +165,7 @@ export function comptesParClasse(worktrees) {
   return comptes
 }
 
-/** Les GESTES au dépôt de l'inventaire — ses questions et `fetchOrigin` —, ceux de l'hôte (`gitPorte.mjs`) : injectables (mesure). */
+/** Les GESTES au dépôt de l'inventaire — ses questions et `fetchOrigin` —, ceux de l'hôte (`gitPorte.mjs` et `git/`) : injectables (mesure). */
 export const GESTES_DE_L_INVENTAIRE = Object.freeze({ worktreesDe, fetchOrigin, etatDeLArbre, estAncetre, dossierGitCommun })
 
 /** Les GESTES au dépôt de la purge — ses écrivains et les questions de `pertesDeLElagage` —, ceux de l'hôte : injectables (mesure). */

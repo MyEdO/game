@@ -3,9 +3,10 @@
  * villes), en faces d'un dessin vu d'un seul regard. Une maison ne dépend que d'elle : deux poses d'une même ont la même
  * emprise à leur ancre près, donc le même dessin. PUR.
  */
+import { auMillieme } from '../lib/auMillieme';
+import type { CaseEnVue, FaceEnVue } from './formesDeLaProjection';
 import { dehorsDuBati, emptyScene, heightAt, porteeDe, sceneMetresPerTile, trianglesDeLaFace, vantauxDePorte, type Scene } from '../noyau/index';
 import { boiteDe } from '../geometry/indexDeBoites';
-import type { CaseEnVue, FaceEnVue } from './projection';
 
 type Emprise = NonNullable<Scene['emprises']>[number];
 
@@ -19,8 +20,6 @@ export interface BatiEnVue { id: string; ancre: { x: number; y: number }; contou
 
 /** Le côté (en cases) de la scène vide où une maison se bâtit seule, son ancre au milieu. */
 const COTE = 60;
-/** La décimale (en cases) où s'arrondit une maison à son ancre. */
-const auMillieme = (v: number) => Math.round(v * 1000) / 1000;
 
 const enHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 /** Le bois d'une porte qui ne dit pas sa teinte. */

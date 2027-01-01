@@ -2,7 +2,7 @@
  *  États seul. CRB 042 l.11, l.13 ; CRB 024 l.58-63 */
 import { expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cibleDuTest, jeterLeDe } from '../engine/tests';

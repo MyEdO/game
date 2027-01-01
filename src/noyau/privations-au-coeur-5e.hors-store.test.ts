@@ -18,17 +18,19 @@ import { passiveMods } from '../engine/trauma';
 import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applierDe, rollBatchParticipant } from './cascade';
+import { applierDe } from './cascade';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { buildStageSteps } from './travelPostes';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
 import { deferredUpkeepSteps } from './restFlow';
-import { etapesDuCamp } from './nuitAuCamp';
-import { openSequence, rollStep } from './rollSeam';
+import { openSequence } from './rollSeam';
+import { rollStep } from './jetMonte';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { etapesDuCamp } from './nuitAuCamp';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.137 ; CRB 021 l.620 */

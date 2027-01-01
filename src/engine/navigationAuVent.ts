@@ -9,9 +9,9 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { degreDuCiel, degresDeLAxe } from './ciel';
 
-/** Direction du vent (rose des vents, l.250) — `dominant` = vents d'ouest sur la Mer des Griffes (l.253). */
+/** Direction du vent (rose des vents, MDG 63 l.89) — `dominant` = vents d'ouest sur la Mer des Griffes (MDG 63 l.92). */
 export type WindDirection = Exclude<z.output<typeof directionDeLaRoseSchema>, 'dominant'>;
-/** Vent relatif au cap (l.262-270). */
+/** Vent relatif au cap (MDG 63 l.99-107). */
 export type WindAspect = z.output<typeof windAspectSchema>;
 
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
@@ -29,7 +29,7 @@ const OPPOSEE: Record<WindDirection, WindDirection> = { nord: 'sud', sud: 'nord'
 /** La direction opposée à `dir`. PUR. */
 export const directionOpposee = (dir: WindDirection): WindDirection => OPPOSEE[dir];
 
-/** Vent relatif pour un navire faisant route vers `heading` (l.262-270) : un vent du nord souffle
+/** Vent relatif pour un navire faisant route vers `heading` (MDG 63 l.98-106) : un vent du nord souffle
  *  DEPUIS le nord → cap au nord = vent de face ; cap au sud = vent arrière ; est/ouest = latéral. PUR. */
 export function windAspect(heading: WindDirection, windFrom: WindDirection): WindAspect {
   if (heading === windFrom) return 'face';
@@ -53,7 +53,7 @@ export function windEffect(force: string, aspect: WindAspect, rigging: SailRiggi
   return { ...c, ...(c.pctOther == null && std.pctOther != null && !c.affaler && !c.encalmine ? { pctOther: std.pctOther } : {}) };
 }
 
-/** M effectif d'un navire sous le vent (l.274 : « ajoutés au M du bateau … avant d'appliquer tout autre
+/** M effectif d'un navire sous le vent (MDG 63 l.110 : « ajoutés au M du bateau … avant d'appliquer tout autre
  *  modificateur ») : `null` = les voiles n'avancent pas (Encalminé, ou Affaler les voiles). `vent` : la colonne de
  *  la propulsion (`propulsions.json`), Encalminé et Affaler aux seules voiles ; sans elle, aucun effet. Arrondi au plus
  *  proche, plancher 0. MSRC 39 l.248. PUR. */

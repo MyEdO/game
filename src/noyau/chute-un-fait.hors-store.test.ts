@@ -10,10 +10,10 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
-import { COND } from '../engine/conditions';
 import { SOURCE_DE_CHUTE } from '../engine/movement';
 import { dePoseDe } from '../engine/journal.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { COND } from '../engine/etatsNommes';
 
 const source = { book: 'livre-de-base', page: 166 };
 const catalogue = catalogueDeTest({

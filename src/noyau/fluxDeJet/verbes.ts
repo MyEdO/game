@@ -1,6 +1,7 @@
 /** Les verbes d'un flux de jet, joués sur le slot visé. */
+import { bonusAuChoixDuJet } from '../../engine/lecture';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
-import type { FermetureDuJet } from '../../engine/journal';
+import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
 import { sourceDeLEffort } from '../combat/effort';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
 import type { PendingBase, RollFlowHandlers, RollFlowSpec } from './contrat';
@@ -64,7 +65,6 @@ import { influencesLocally } from '../netOwnership';
 import { depenserLaChance } from '../corruptionFlow';
 import { prendreLUsageDeSeance } from '../../engine/usagesDeSeance';
 import { journaliser } from '../combatLog';
-import { bonusAuChoixDuJet } from '../../engine/lecture';
 import { faveurDuPacte } from '../../engine/corruption';
 import type { Applique } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';

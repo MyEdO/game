@@ -25273,7 +25273,8 @@
                         "key": {
                           "dataset": "voyage",
                           "kind": "route-monture-forcee",
-                          "entryId": "boiteux"
+                          "entryId": "boiteux",
+                          "entryCategory": "effectTableRows"
                         }
                       },
                       "skill": {
@@ -50418,7 +50419,7 @@
           ]
         },
         "ops": [],
-        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, son issue tient en une ligne de journal"
+        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, et son enjeu en dit l’issue"
       },
       {
         "id": "karak-trolls-au-garde-manger",
@@ -84113,7 +84114,7 @@
                     "skill": {
                       "id": "savoir"
                     },
-                    "duTrajet": true
+                    "duLieu": true
                   }
                 ],
                 "chacun": "unSuffit",

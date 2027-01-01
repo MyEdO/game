@@ -80,9 +80,8 @@ function rendu() {
 
   const CLE_PERSISTANCE = capture(lire(STORE), /const cleDesRegles = [^`]*`([^`]+)`/, 'la clé de persistance `cleDesRegles`', STORE).replace('${jeu.id}', '<jeu>')
 
-  for (const [f, sym] of [[POLICY, 'export function rule('], [POLICY, 'export function ruleDef(']]) {
-    if (!lire(f).includes(sym)) abandon(`« ${sym.trim()} » introuvable dans ${f} (renommé ?)`)
-  }
+  const LECTEUR = 'export function rule('
+  if (!lire(POLICY).includes(LECTEUR)) abandon(`« ${LECTEUR} » introuvable dans ${POLICY} (renommé ?)`)
 
   // ── Agrégats ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -177,7 +176,7 @@ Ouvrir les réglages du jeu puis la rubrique Règles. L’hôte délègue à
 \`src/hote/reglages.ts\` la projection et l’écriture, avec le verrou du noyau
 \`reglesMaisonMutables\` pendant le combat et pour un invité. Les surcharges passent par
 \`${STORE}\` et la clé \`${CLE_PERSISTANCE}\` du stockage de l’hôte.
-Le moteur lit les valeurs par \`rule(id)\` et \`ruleDef(id)\` (\`${POLICY}\`).
+Le moteur lit les valeurs par \`rule(id)\` (\`${POLICY}\`).
 
 ## Ce doc ne sait pas quelles règles gatent du CONTENU
 

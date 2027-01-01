@@ -1,10 +1,10 @@
 /** Les Elfes noirs de la côte de Skeggi (MyEdO/game#8019) : leurs barques débarquent une bande toutes les dix semaines, qui cherche un temple
  *  à piller. Lustria 39 l.13, l.41, l.49 ; Lustria 54 l.47 */
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
-import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { partie } from '../skeggi';
 import { leGroupeALaTour, rechargerAvec, type Ouverte } from './skeggi.testkit';
 

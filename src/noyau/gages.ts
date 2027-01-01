@@ -28,7 +28,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
+import { payerLesGagesDuHeros } from './bourseFlow';
 import { porteursDuPot, type EtatDesRangs } from './lieutenants';
 import {
   compagnieDeLaPlace,
@@ -43,12 +43,15 @@ import { jouerFlowEntier } from './effets/marche';
 import type { CombatHook } from './combatHooks';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
-import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
-import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
+import { laisserPartirLeSalarie, transfererLeReserviste } from './compositionDuGroupe';
+import { composeRollLabel } from './libellesDeJet';
+import { idDansLaSequence, monoStep, openRoll, ouvrirLEtape } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entrepris } from './gardesDuTest';
@@ -152,8 +155,8 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
     const recu = rationDe(place.heros, get().catalogue) ? fromBrass(0) : montant;
-    const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant, recu);
-    if (!debits) {
+    const paye = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant, recu);
+    if (!paye) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
       else if (transfererLeReserviste(get, set, id, origine, false) === null) dire(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
@@ -161,7 +164,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     }
     const { dangereuse: _payee, ...contrat } = gages;
     set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
-    dire(...faitsDesGagesPayes(get(), debits, place.heros, montant, recu));
+    dire(...paye);
   }
   return faits;
 }

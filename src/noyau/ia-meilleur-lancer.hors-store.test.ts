@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST, tombeDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -14,6 +14,8 @@ import { buildAiInput } from './combat/vueIA';
 import { decisionNotee } from './monde/ai';
 import type { DecisionDeLIA } from './monde/ai/contrat';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 type Ops = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];
 const joue = (ops: Ops, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
@@ -128,7 +130,7 @@ describe('le dernier adversaire, à terre et Brisé', () => {
   };
   it('se finit, plutôt qu’un sort sur soi', () => {
     const [moi, lui] = [mage([VIGUEUR], { weapons: [MELEE] }), vaincu()];
-    lui.wounds = { ...lui.wounds, current: 2 };
+    poserLesBlessures(lui, { ...lui.wounds, current: 2 });
     engage(moi, lui);
     expect(decider(moi, lui).action).toMatchObject({ kind: 'melee', targetId: 'h' });
   });

@@ -8,7 +8,7 @@
  * (`ProprietaireDuJeu.brancher`), et la partie suspendue garde son état, ses jetons en vol et ses singletons.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
@@ -24,18 +24,19 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
-import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
+import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './compositionDuGroupe';
 import { premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './compagnies';
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
+import type { SaveGame } from './persistance/formeDeLaSave';
 import { rappelerLesPretes, type HommePrete } from './offreDeRecrues';
-import type { SaveGame } from './persistance/save';
 import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
-import type { CreatorDraft, StepId } from './creation/brouillon';
-import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
-import type { MachinerieDuNoyau } from './machinerieDuNoyau';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
+import type { StepId } from './creation/choixDuBrouillon';
+import type { GesteDuBrouillon } from './creation/pagesDeLaCreation';
+import type { JeuDeLHote, MachinerieDuNoyau } from './machinerieDuNoyau';
 import {
   appeler,
   brancheePour,
@@ -70,7 +71,7 @@ export interface EntreesDeLaPartie {
 
 export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
-  etat: Get;
+  etat: Get<JeuDeLHote>;
   reprojeterLEquipement: () => void;
   /** Le prochain brouillon de la suite de la partie (`MachinerieDuNoyau.tirerUnBrouillon`), dont il avance le rang, hors
    *  de toute création en cours. #5717 */

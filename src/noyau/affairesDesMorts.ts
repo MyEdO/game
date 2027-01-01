@@ -4,6 +4,7 @@
  * manque, leurs montures, leurs véhicules et leurs engins ; le reste demeure sur les morts. L'IA le joue par les verbes du joueur (`transmettreLObjet`, `equiperLObjet`,
  * `garnirLaPanoplie`).
  */
+import { leguerLaPossession } from './compositionDuGroupe';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { armeDeMainPrincipale } from '../engine/combat';
@@ -30,7 +31,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
-import { applyEquip, leguerLaPossession, refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import { applyEquip, refusDePorter, refusEmplacementDeMain } from './progressionDuHeros';
 import type { LootGear } from './pendings/butin';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 
@@ -41,11 +42,8 @@ export interface PriseSurUnMort { uid: string; vers: string; main?: { set: strin
 export interface Essai { apres: Combatant; gain: number; main?: PriseSurUnMort['main'] }
 
 /** Le vivant `h`, `it` ajouté à son sac. */
-const avec = (h: Combatant, it: ItemInstance): Combatant => {
-  const apres = structuredClone(h);
-  (apres.items ??= []).push({ ...structuredClone(it), equipped: false, inside: undefined });
-  return apres;
-};
+const avec = (h: Combatant, it: ItemInstance): Combatant =>
+  ({ ...structuredClone(h), items: [...structuredClone(h.items ?? []), { ...structuredClone(it), equipped: false, inside: undefined }] });
 
 /** L'essai de l'armure `it` sur `h` : ses Points d'Armure de plus, toutes localisations comprises. */
 function essaiDArmure(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | null {

@@ -1,4 +1,6 @@
 /** L'acteur de scène désigné en donnée d'auteur : l'équipage d'une coque et les servants d'un poste. MDG 71-77 ; MyEdO/game#5403 */
+import { sansLesEntites } from './sceneDeLaPartie';
+import { finalizeBattle } from '../combat/victoire';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { garanti } from '../../lib/garanti';
@@ -7,13 +9,12 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { groupeDeScenario } from '../../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { finalizeBattle } from '../combat/finDeCombat';
 import { pasteEntity } from '../sceneEdit/copies';
 import { buildScene } from '../mapSpec';
 import { emplacementsDuGroupe, idsDesActeurs, personnagesDeScene } from './acteurDeScene';
 import { inBattleId } from './combatants';
 import { HORS_PROJET } from './idsDEntites';
-import { sansLesEntites, type Scene } from './scene';
+import { type Scene } from './scene';
 import { ficheDuPnjDeScene, registreAvecLesFiches } from './sceneNpc';
 
 /** Une coque que mènent le héros de rang 2 et la vigie, son pierrier servi par le héros de rang 1 puis la vigie, devant un gobelin. */

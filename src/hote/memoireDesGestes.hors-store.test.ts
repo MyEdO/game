@@ -12,7 +12,7 @@ import { refaireLaPartie } from './signalement';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { heros } from '../noyau/herosDeRencontre.testkit';
-import { newDraft } from '../noyau/creation/brouillon';
+import { newDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { snapshotSave, type ResultatDeLAppel, type SaveGame } from '../noyau/index';
 
 beforeAll(retenirLesGestes);

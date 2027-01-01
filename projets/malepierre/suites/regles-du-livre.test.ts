@@ -1,7 +1,7 @@
 /** CE QUE LE LIVRE DE MALEPIERRE AJOUTE (MyEdO/game#5215) : ce que rend chaque trouvaille au plus bas et au plus haut de ses dés, ce qu'une
- *  faction n'achète pas, qui n'a jamais de rang ou commande dès son engagement, ce que mange un troll, et la mutation que l'on choisit. */
+ *  faction n'achète pas, qui n'a jamais de rang ou commande dès son engagement, ce que mange un troll, la mutation que l'on choisit, et ce que la semaine propose. */
 import { afterEach, describe, expect, it } from 'vitest';
-import { opsRetenues } from '../../../src/engine/flowCore';
+import { fermeALaFaction, opsRetenues, propreAUneFaction } from '../../../src/engine/flowCore';
 import { rationDe } from '../../../src/engine/gages';
 import { bourseOf } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
@@ -11,6 +11,7 @@ import { opsAuxFaces } from '../../../src/engine/opsAuxDes.testkit';
 import type { Combatant } from '../../../src/engine/types';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
+import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { garanti } from '../../../src/lib/garanti';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
@@ -54,6 +55,26 @@ describe('ce que rend chaque trouvaille', () => {
     expect([1, 2].map((f) => !!descendre(f).dead)).toEqual([true, true]);
     expect([3, 6].map((f) => [!!descendre(f).dead, objets(descendre(f), 'malepierre-brute')])).toEqual([[false, 4], [false, 7]]);
   });
+});
+
+/** Ce qu'un homme peut faire de sa semaine, à toute faction, puis à la sienne seule. */
+const DE_TOUS = [
+  'avancement-de-carriere-5e', 'changement-de-carriere-5e', 'convalescence', 'cueillir-pour-la-magie-naturelle', 'cueillir-pour-la-sorcellerie', 'dernieres-nouvelles', 'dernieres-nouvelles-5e',
+  'descente-dans-la-fosse', 'entrainement-au-combat', 'entrainement-au-combat-5e', 'evasion', 'faites-moi-une-faveur', 'faites-moi-une-faveur-5e', 'identify', 'passer-commande', 'passer-commande-5e',
+];
+const DE_CHACUNE: Readonly<Record<Bande, readonly string[]>> = {
+  'bande-de-mordheim': ['escorter-un-marchand', 'soins-de-walburga'], 'clan-eshin': ['flairer-la-malepierre', 'soins-de-snikt'], 'culte-des-possedes': ['pelerinage-a-la-fosse', 'soins-de-brunhild'],
+  'mercenaires-de-marienburg': ['ecrire-aux-princes-marchands', 'soins-de-cornelis'], 'morts-vivants': ['ouvrir-une-tombe', 'soins-d-elfriede'], 'peaux-vertes': ['bagarre-au-camp', 'soins-de-morvik'],
+  repurgateurs: ['soins-de-volkmar', 'traquer-un-heretique'], 'soeurs-de-sigmar': ['soins-de-kunigunde', 'veiller-en-priere'],
+};
+
+it('la semaine ne propose que ce qui se fait à Mordheim, et à chaque faction une occupation qui n’est qu’à elle', () => {
+  const offertes = collectionDuCatalogue('activities', catalogue).filter((a) => a.contexts.includes('interlude'));
+  const aFaction = (a: (typeof offertes)[number], id: Bande) => !fermeALaFaction(a, { monde: { cat: catalogue, compagnies: [{ id: 'c', faction: id }], compagnieDuGroupe: 'c' } } as never);
+  const propres = offertes.filter((a) => propreAUneFaction(a) && a.id !== 'marche-noir');
+  expect(offertes.filter((a) => !propres.includes(a)).map((a) => a.id).sort()).toEqual([...DE_TOUS, 'marche-noir'].sort());
+  for (const id of IDS_DES_BANDES) expect(propres.filter((a) => aFaction(a, id)).map((a) => a.id).sort(), id).toEqual(DE_CHACUNE[id]);
+  expect(IDS_DES_BANDES.filter((id) => !aFaction(garanti(entreeDe('activities', 'marche-noir', catalogue), 'marche-noir', 'activité'), id)), 'Marienburg a mieux que le marché noir').toEqual(['mercenaires-de-marienburg']);
 });
 
 it('nul marchand ne vend à une faction ce qu’elle n’achète pas, et les autres le trouvent', () => {

@@ -52,8 +52,8 @@ describe('le gabarit d’écran du kit', () => {
   });
 
   it('tenue, la scène reprend son échelle à chaque écran posé et à chaque taille de la fenêtre', () => {
-    const page = document.documentElement.appendChild(document.createElement('i'));
-    onTestFinished(() => page.remove());
+    const page = document.documentElement.appendChild(document.createElement('div'));
+    onTestFinished(() => { page.remove(); });
     tenirLaScene(page);
     vue(1600, 900);
     const scene = poser(ecran({ nom: 'Fiche', cadres: '' })).querySelector<HTMLElement>('.scene-fixe')!;

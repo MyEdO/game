@@ -6,8 +6,7 @@ import { buildOperaFloorplan } from '../../../scenes/opera/floorplan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   AU_DESSUS_DES_TETES_M,
-  aretesNonAppariees,
-  CAP_IDENTITE_PROP,
+    CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
   placesLocalesDuProp,
   PROP_CYLINDER_AXES,
@@ -37,6 +36,7 @@ import {
   sceneWith,
 } from './decorVolumique.testkit';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { aretesNonAppariees } from '../../../data/schemas/props.testkit';
 
 // LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
 // son empreinte dérivée, sa population authorée et sa coquille. La vignette, l'émetteur et la cuisson se

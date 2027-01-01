@@ -8,7 +8,7 @@ import type { Appel, Bouton, Element, Jet, Jeu, Ligne, Plan, Puce, Saisie, Ton }
 import { apercuDe, esc, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { auxSeparateurs } from './listes';
 import { suivreLaPrise } from './marques';
-import { tournerLaPage, type LecteurDeTable } from './pages';
+import { tournerLaPage, type LecteurDeTable, enLigne } from './pages';
 import { installerLesListesAChoisir } from './saisies';
 
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
@@ -110,8 +110,13 @@ export const elementDe = <T extends Element['type']>(els: readonly Element[], ty
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
  *  son aperçu. MyEdO/game#7525 */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Le texte de la ligne `l`, échappé, le Markdown d'une prose rendu. */
+export const texteDeLigne = (l: Ligne): string => (l.markdown ? enLigne(l.texte) : esc(l.texte));
 /** Le texte de la ligne `l`, ce qu'elle nomme au survol ; ses points médians en séparateurs. */
-export const texteSurvole = (l: Ligne): string => (l.apercu ? `<span${apercuDe(l.apercu)}>${auxSeparateurs(l.texte)}</span>` : auxSeparateurs(l.texte));
+export const texteSurvole = (l: Ligne): string => {
+  const texte = l.markdown ? texteDeLigne(l) : auxSeparateurs(l.texte);
+  return l.apercu ? `<span${apercuDe(l.apercu)}>${texte}</span>` : texte;
+};
 /** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
 export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et

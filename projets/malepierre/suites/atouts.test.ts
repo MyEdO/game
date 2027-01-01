@@ -1,12 +1,13 @@
 /** Les atouts propres aux bandes de Mordheim, lus sur deux camps en bataille (`talents.json` de la composition). MyEdO/game#5215 */
+import { poserLesBlessures } from '../../../src/engine/characteristics';
+import { poserLInventaire } from '../../../src/engine/items/pose';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { attaquesNaturelles } from '../../../src/engine/creatureAttacks';
 import { effectiveArmourAt } from '../../../src/engine/characteristics';
 import { blessuresDeBase } from '../../../src/engine/combattantDeTest.testkit';
-import { poserLEtat, stacks } from '../../../src/engine/conditions';
 import { toursImposes } from '../../../src/engine/tourImpose';
 import { severiteEnPlus } from '../../../src/engine/combatFeatures/dispatch';
-import { baseTestMods } from '../../../src/engine/combat';
+import { baseTestModLines } from '../../../src/engine/modificateursDAttaque';
 import { eviterLePremier } from '../../../src/engine/premierEvite';
 import { qualitesGagnees, resolveQualities } from '../../../src/engine/qualities/dispatch';
 import { passiveMods } from '../../../src/engine/trauma';
@@ -25,8 +26,10 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 import { fireTurnStartTriggers } from '../../../src/noyau/combat/turnHooks';
 import { combatReduit, heroDuDuel } from '../../../src/noyau/combatDeTest.testkit';
-import { testScene } from '../../../src/scenes/test-fixture';
+import { testScene } from '../../../src/scenes/scene.testkit';
 import { JEU } from '../partie';
+import { poserLEtat } from '../../../src/engine/poseDesEtats';
+import { stacks } from '../../../src/engine/pionsDEtat';
 
 const CATALOGUE = composerLeJeu(JEU.composition);
 let banc: Banc;
@@ -47,7 +50,7 @@ const attaques = (id: string): string[] => attaquesNaturelles(traitsPortes(lu(id
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'manuel', desFixes: true });
   ennemi = combatReduit(banc, testScene(), ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id })), 1).E[0]!.id;
-  for (const c of banc.getState().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.talents = []; }
+  for (const c of banc.getState().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.talents = []; }
   poser('h1', 5); poser('h2', 6); poser(ennemi, 14);
 });
 
@@ -109,7 +112,7 @@ describe('ce que l’atout ajoute à qui le porte', () => {
     expect(gagnees()).not.toContain('assommante');
     doter('h1', 'cogneur-de-tetes');
     expect(gagnees()).toContain('assommante');
-    c.items = []; c.loadouts = [];
+    poserLInventaire(c, []); c.loadouts = [];
     doter('h1', 'mort-silencieuse');
     const nues = lu('h1').weapons.find((w) => w.uid === undefined || w.subType === 'bagarre')!;
     const vives = resolveQualities(nues, CATALOGUE).map((q) => q.id);
@@ -125,7 +128,7 @@ describe('ce que l’atout ajoute à qui le porte', () => {
   });
 
   it('signe de Sigmar : les morts-vivants Engagés avec elle ont −20 à leurs attaques de mêlée, pas les vivants', () => {
-    const attaque = () => baseTestMods(lu('h1'), 'capacite-de-combat', { attaque: 'melee' }, CATALOGUE);
+    const attaque = () => baseTestModLines(lu('h1'), 'capacite-de-combat', { attaque: 'melee' }, CATALOGUE).reduce((n, l) => n + l.value, 0);
     const nu = attaque();
     poser(ennemi, 6); poser('h2', 12);
     lu('h1').engagedWith = [ennemi]; lu(ennemi).engagedWith = ['h1'];
@@ -177,7 +180,7 @@ describe('le squig et son gobelin', () => {
     poser('h2', 16);
     doter('h2', 'chair-a-canon');
     expect(seul()).toBe(true);
-    lu('h2').items = [{ ...itemFromTrappingById('aiguillon-a-squigs', idsDeTest, undefined, undefined, CATALOGUE)!, equipped: true }];
+    poserLInventaire(lu('h2'), [{ ...itemFromTrappingById('aiguillon-a-squigs', idsDeTest, undefined, undefined, CATALOGUE)!, equipped: true }]);
     recomputeLoadout(lu('h2'), CATALOGUE);
     relire();
     expect(seul()).toBe(false);

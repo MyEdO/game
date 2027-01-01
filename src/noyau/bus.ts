@@ -1,10 +1,12 @@
 /** Bus d'évènements minimal (style mitt) : le noyau émet, chaque hôte écoute. Chaque évènement a sa charge
  *  typée (`ChargesDuBus`), à l'émission comme à l'écoute. */
-import type { AttackResult, IssuesDesCamps } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
+import type { IssuesDesCamps } from '../engine/toucheResolue';
 import type { AttackKind } from '../engine/creatureAttacks';
-import type { CastResult, MissileResult } from '../engine/magic';
+import type { CastResult } from '../engine/magic';
+import type { MissileResult } from '../engine/testDeMagie';
 import type { Weapon } from '../engine/types';
-import type { ReferenceDeJet } from './jetsEnVue';
+import type { ReferenceDeJet } from './detailsDeJet';
 import type { PartDeZone } from './monde/zones';
 import type { EntreeDuCoup, EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';
@@ -107,7 +109,7 @@ export interface ChargesDuBus {
   scene_dirty: undefined;
   anim_attack: ChargeDAttaque;
   anim_impact: { to: string; result: ChargeDAttaque['result'] };
-  anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'etat' | 'soin' };
+  anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'defense' | 'etat' | 'soin' };
   anim_move: ChargeDeDeplacement;
   move_blocked: Record<string, never>;
   anim_aoe: ChargeDeZone;

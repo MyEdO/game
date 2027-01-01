@@ -11,8 +11,8 @@
 //    refusé (`dossierJoker`), `importe: '*'` compris : un projet n'est atteint par aucun joker d'une autre zone. Une zone qui survit
 //    n'écrit aucun JSX et ne lit aucun module de CODE hors des zones (`scripts/`, `server/`… ; `estCode` : une donnée
 //    n'importe rien), sauf, pour un outillage de la zone, les modules que sa ligne déclare (`outillage`,
-//    `horsZoneOuvert`). Elle juge tout fichier d'une zone qui n'est ni suite ni banc (`estFichierVitest`).
-//  - `murs/tests-survivants` (#3058) : une suite ou un banc (`estFichierVitest`) d'une zone qui survit n'a aucun arc,
+//    `horsZoneOuvert`). Elle juge tout fichier d'une zone qui n'est ni suite, ni banc, ni kit (`estInstrument`).
+//  - `murs/tests-survivants` (#3058) : une suite, un banc ou un kit (`estInstrument`) d'une zone qui survit n'a aucun arc,
 //    sous aucune forme et en type compris, vers une zone qui n'y survit pas (`fermeParLaSurvie`) ni vers le projet
 //    d'une autre zone (`fermeParLeProjet`, #4903 H3), ne charge aucun
 //    paquet de l'hôte web (`paquetFerme`), n'écrit aucun JSX, ne lit aucun motif joker vers une zone fermée (`dossierJoker`), et ne
@@ -39,7 +39,7 @@ import { cibleLexicale, posix } from './interneLint.mjs';
 import { nomDe, visiteurDArcs } from './arcsDImport.mjs';
 import {
   COUCHES,
-  SURFACES_DU_NOYAU,
+  MODULES_QUI_REEXPORTENT,
   ZONES_SANS_REEXPORTATION,
   dossierDe,
   estZone,
@@ -55,9 +55,12 @@ import {
 } from './couches.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estOutillageHorsDesZones } from './horsDesZones.mjs';
-import { estFichierVitest, estSuiteVitest } from './fichierVitest.mjs';
+import { estFichierVitest, estKitDeTest, estSuiteVitest } from './fichierVitest.mjs';
 import { correspondGlob } from './lister.mjs';
 import { estDeLaSuiteVitest } from './racinesDeLaSuite.mjs';
+
+/** Une suite, un banc ou le kit qu'ils partagent : ce que la production n'importe pas. */
+const estInstrument = (rel) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const TABLE = 'la table `COUCHES` (`scripts/guards/lib/couches.mjs`)';
 
@@ -147,7 +150,7 @@ const purete = {
   create(context) {
     const racine = context.cwd;
     const de = zoneDe(relative(racine, context.filename));
-    if (!estZone(de) || estFichierVitest(posix(relative(racine, context.filename)))) return {};
+    if (!estZone(de) || estInstrument(posix(relative(racine, context.filename)))) return {};
     const { libres, enType } = ouvertes(de);
     const ouvert = `${nommer(de)} importe ${libres.length ? libres.join(', ') : 'aucune zone'}${enType.length ? ` ; en type seul : ${enType.join(', ')}` : ''}`;
     const importeurRel = posix(relative(racine, context.filename));
@@ -194,27 +197,27 @@ const testsSurvivants = {
     const racine = context.cwd;
     const importeurRel = posix(relative(racine, context.filename));
     const de = zoneDe(importeurRel);
-    if (!estFichierVitest(importeurRel) || !estZone(de) || COUCHES[de].survit !== true) return {};
+    if (!estInstrument(importeurRel) || !estZone(de) || COUCHES[de].survit !== true) return {};
     const rapporter = (node, message) => context.report({ node, message: `${INSTRUMENT} — ${message}` });
     return jugeurDArcs(context, de, {
       surPaquet: (node, paquet) => { if (paquetFerme(de, paquet, importeurRel)) rapporter(node, msgPaquet(de, paquet)); },
       surCible: (node, cibleRel) => {
         const vers = zoneDe(cibleRel);
         if (fermeParLeProjet(de, vers)) {
-          rapporter(node, `Projet fermé (#2882, #4903 H3) : une suite ou un banc de ${nommer(de)} n’importe rien de ${nommer(vers)}, projet que ${TABLE} ferme à toute autre zone (\`fermeParLeProjet\`), ni à l’EXÉCUTION ni pour un TYPE : jouer la forme commune hors du projet, ou poser la suite dans le projet.`);
+          rapporter(node, `Projet fermé (#2882, #4903 H3) : une suite, un banc ou un kit de ${nommer(de)} n’importe rien de ${nommer(vers)}, projet que ${TABLE} ferme à toute autre zone (\`fermeParLeProjet\`), ni à l’EXÉCUTION ni pour un TYPE : jouer la forme commune hors du projet, ou poser la suite dans le projet.`);
           return;
         }
         if (!fermeParLaSurvie(de, vers)) return;
-        rapporter(node, `Zone fermée (#2882) : une suite ou un banc de ${nommer(de)}, qui survit à la bascule, n’importe rien de ${nommer(vers)}, qui n’y survit pas, ni à l’EXÉCUTION ni pour un TYPE — ${TABLE} (\`survit\`, \`fermeParLaSurvie\`) : jouer la règle par une zone qui survit, ou poser le test de l’hôte web dans sa zone.`);
+        rapporter(node, `Zone fermée (#2882) : une suite, un banc ou un kit de ${nommer(de)}, qui survit à la bascule, n’importe rien de ${nommer(vers)}, qui n’y survit pas, ni à l’EXÉCUTION ni pour un TYPE — ${TABLE} (\`survit\`, \`fermeParLaSurvie\`) : jouer la règle par une zone qui survit, ou poser le test de l’hôte web dans sa zone.`);
       },
       surJoker: (node, motif) => rapporter(node, msgJoker(de, motif)),
       surJsx: (node) => rapporter(node, msgJsx(de)),
-      surCalcule: (node) => rapporter(node, `Spécificateur calculé (#2882) : une suite ou un banc de ${nommer(de)} n’importe que par un spécificateur LITTÉRAL — un spécificateur calculé ne se juge pas : écrire le chemin en littéral.`),
+      surCalcule: (node) => rapporter(node, `Spécificateur calculé (#2882) : une suite, un banc ou un kit de ${nommer(de)} n’importe que par un spécificateur LITTÉRAL — un spécificateur calculé ne se juge pas : écrire le chemin en littéral.`),
     });
   },
 };
 
-const MSG_REEXPORTATION = `Réexportation (#2882, #2817 D2) : un module de ${ZONES_SANS_REEXPORTATION.map((z) => `\`${dossierDe(z)}/\``).join(' ou ')} ne réexporte rien, hors des surfaces du noyau (${SURFACES_DU_NOYAU.map((s) => `\`${s}\``).join(', ')}) — repointer chaque importeur vers le module qui déclare.`;
+const MSG_REEXPORTATION = `Réexportation (#2882, #2817 D2) : un module de ${ZONES_SANS_REEXPORTATION.map((z) => `\`${dossierDe(z)}/\``).join(' ou ')} ne réexporte rien, hors de ses modules de surface (${MODULES_QUI_REEXPORTENT.map((s) => `\`${s}\``).join(', ')}) — repointer chaque importeur vers le module qui déclare.`;
 
 const reexportation = {
   meta: { type: 'problem' },

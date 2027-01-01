@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { planFranchissement, mouvementDeLAllege } from './fallMove';
 import { pathTo } from './monde/path';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * `planFranchissement` (LDB 15 l.82 ; #700) : le geste qui QUITTE une surface par une arête. Falaise

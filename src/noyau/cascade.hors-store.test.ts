@@ -5,23 +5,16 @@ import { combatStakeRef } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { createHero } from '../engine/character';
-import {
-  startCascade,
-  type CascadeApplier,
-  stepReady,
-  runCascadeImmediate,
-  pushStep,
-  stepOpposedFreeze,
-  advanceCascade,
-  finalizeCascade,
-  resolveRemainingCascade,
-  resumeSuspendedCascade,
-  setClotureDeCascade,
-  compteurDeSequence,
-} from './cascade';
+import { startCascade, type CascadeApplier, pushStep } from './cascade';
+import { stepReady, stepOpposedFreeze } from './jetDeLEtape';
+import { runCascadeImmediate, advanceCascade, finalizeCascade, resolveRemainingCascade, resumeSuspendedCascade } from './piloteDeCascade';
+import { setClotureDeCascade } from './tableDEtape';
+import { compteurDeSequence } from './sequenceOuverte';
 import { stepInteraction } from './interactionDEtape';
 
-import { monoStep, displayStep, buildBand } from './rollSeam';
+import { monoStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { buildBand } from './bandes';
 import { type BuiltCascadeStep } from './stepBrand';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
@@ -35,17 +28,18 @@ import { pushReveal } from './effets/journal';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Suite } from './pendings/cloture';
 import type { Combatant } from '../engine/types';
-import { entreeDeNarration, type FermetureDuJet } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { type FermetureDuJet } from '../engine/raisonsDuRefus';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { emptyScene } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { etapeDIncantation } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

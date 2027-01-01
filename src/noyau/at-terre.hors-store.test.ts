@@ -4,12 +4,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { hasCondition } from '../engine/conditions';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +36,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
   it('un héros amené à 0 PB par OVERKILL n’est jamais « debout sans état » → À Terre (ou Inconscient/mort)', () => {
     banc.getState().ensemencerLeTirage(5);
     const { H, E } = setup();
-    H.wounds = blessuresDeBase(12, 3, H); // PB bas
+    poserLesBlessures(H, blessuresDeBase(12, 3, H)); // PB bas
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     banc.setState({ battle: { ...banc.getState().battle! } });
     // Touche NON-critique mais qui dépasse les PB courants (overkill 7) → Blessure critique + À Terre.
@@ -54,7 +55,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
   it('un héros amené EXACTEMENT à 0 PB (sans overkill) obtient aussi À Terre', () => {
     banc.getState().ensemencerLeTirage(5);
     const { H, E } = setup();
-    H.wounds = blessuresDeBase(12, 5, H);
+    poserLesBlessures(H, blessuresDeBase(12, 5, H));
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     banc.setState({ battle: { ...banc.getState().battle! } });
     const res: AttackResult = {

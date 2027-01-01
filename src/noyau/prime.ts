@@ -4,7 +4,6 @@
  */
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { coutDUneSemaine } from '../engine/trainDeVie';
@@ -14,8 +13,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { ventesDesObjets, type VenteEnVue } from './achatsEnVue';
 import { auxEtalsDuLieu, payerALEtal } from './achatsALEtal';
-import { cotisationQuiPaieLeHeros, faitsDuMouvement, payerUnHerosDeLaCompagnie, refusDuMontant } from './bourseFlow';
-import { jouerPourLIA } from './cascade';
+import { cotisationQuiPaieLeHeros, payerUnHerosDeLaCompagnie, refusDuMontant } from './bourseFlow';
 import { compagnieDeLaPlace, compagnieParId, placeDuHeros } from './compagnies';
 import { refusDeSuivreLePlan } from './delegationDuPlan';
 import type { IdDeHerosPlace, IdDObjetDuCatalogue } from './designations';
@@ -25,6 +23,8 @@ import { tientSaBourse } from './lieutenants';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeLaBoutique } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { jouerPourLIA } from './piloteDeCascade';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -57,8 +57,7 @@ export function creerActionsDeLaPrime(get: Get, set: SetFn) {
       if (!prime || prime.refus) return void refuserGeste(get, set, prime?.refus ?? { motif: 'achatNonOffert', qui: nomDe(place.heros) });
       const compagnie = compagnieDeLaPlace(get(), place), { montant, vente: { article } } = prime;
       if (toBrass(montant)) {
-        const debits = garanti(payerUnHerosDeLaCompagnie(get, set, compagnie, herosPlaceId, montant, 'gages'), herosPlaceId, 'prime payée'), source = { libelle: t('bourse.prime') };
-        get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [herosPlaceId]: montant }, 1, source)]);
+        get().ecrireAuJournal(garanti(payerUnHerosDeLaCompagnie(get, set, compagnie, herosPlaceId, montant, { motif: 'gages', source: { libelle: t('bourse.prime') } }), herosPlaceId, 'prime payée'));
       }
       let refus: RaisonDuRefus | null | undefined;
       const dit = jouerPourLIA(get, herosPlaceId, (actions) => {

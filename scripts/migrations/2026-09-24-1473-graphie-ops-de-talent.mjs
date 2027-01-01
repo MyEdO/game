@@ -1,17 +1,14 @@
 /**
  * Migration (train 2a du lot « ops à référence typées ») — la référence de Talent prend UNE graphie :
- *  - les ops `grantTalent` / `grantCareerTalent` passent de `{ op, talentId, spec? }` à
- *    `{ op, talent: { id, spec? } }` (`src/data/schemas/grammaire/mecanique.ts`, champ à choix `talent`),
- *    par la primitive `graphieOpsDeTalentDeep` (`src/data/schemas/graphieOpsDeTalent.ts`) ;
- *  - `axes.json › talents[]` passe de `{ talentId, spec? }` à `{ id, spec? }` (`refOuSpec('talent')`,
- *    `src/data/schemas/defs/axes.ts`).
+ * les ops `grantTalent` / `grantCareerTalent` passent de `{ op, talentId, spec? }` à
+ * `{ op, talent: { id, spec? } }` (`src/data/schemas/grammaire/mecanique.ts`, champ à choix `talent`),
+ * par la primitive `graphieOpsDeTalentDeep` (`src/data/schemas/graphieOpsDeTalent.ts`).
  *
  * ENTRÉES : `src/data/*.json` ; `src/data/schemas/graphieOpsDeTalent.ts` (la primitive, chargée par Node nu).
  * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`), vérifié AVANT toute écriture — un document
  * non canonique fait sortir 1, jamais un reflow silencieux.
  * IDEMPOTENT : rejouée sur l'état final, la migration n'écrit rien et sort 0.
- * FAIL-FAST : une op de Talent qui porte À LA FOIS `talentId` et `talent`, ou une réf d'axe qui porte à la
- * fois `talentId` et `id` → rien n'est écrit, sortie 1.
+ * FAIL-FAST : une op de Talent qui porte À LA FOIS `talentId` et `talent` → rien n'est écrit, sortie 1.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +21,6 @@ const DATA = path.join(ROOT, 'src/data');
 const echecs = [];
 const ecritures = [];
 let ops = 0;
-let refsDAxe = 0;
 
 const compter = (node, fichier, where) => {
   if (Array.isArray(node)) { node.forEach((v, i) => compter(v, fichier, `${where}[${i}]`)); return; }
@@ -46,19 +42,7 @@ for (const f of fs.readdirSync(DATA).filter((n) => n.endsWith('.json')).sort()) 
   const echecsAvant = echecs.length;
   compter(data, f, f);
   if (echecs.length > echecsAvant) continue;
-  let sortie = ops > avant ? graphieOpsDeTalentDeep(data) : data;
-  if (f === 'axes.json') {
-    sortie = sortie.map((axe) => {
-      if (!Array.isArray(axe?.talents)) return axe;
-      const talents = axe.talents.map((r, i) => {
-        if (!r || typeof r !== 'object' || !('talentId' in r)) return r;
-        if ('id' in r) { echecs.push(`axes.json ${axe.id}.talents[${i}] : porte À LA FOIS \`talentId\` et \`id\``); return r; }
-        refsDAxe += 1;
-        return Object.fromEntries(Object.entries(r).map(([k, v]) => [k === 'talentId' ? 'id' : k, v]));
-      });
-      return { ...axe, talents };
-    });
-  }
+  const sortie = ops > avant ? graphieOpsDeTalentDeep(data) : data;
   const out = serializeDataset(sortie);
   if (out !== brut) ecritures.push([cible, out]);
 }
@@ -69,5 +53,5 @@ if (echecs.length) {
   process.exit(1);
 }
 for (const [cible, out] of ecritures) fs.writeFileSync(cible, out);
-console.log(`ops de Talent : ${ops} réécrite(s) en { talent: { id, spec? } } ; réfs de Talent d’axe : ${refsDAxe} réécrite(s) en { id, spec? }.`);
+console.log(`ops de Talent : ${ops} réécrite(s) en { talent: { id, spec? } }.`);
 console.log(`Fichiers réécrits : ${ecritures.map(([c]) => path.relative(ROOT, c)).join(', ') || 'aucun'}`);

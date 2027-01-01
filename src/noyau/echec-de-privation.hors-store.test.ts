@@ -11,7 +11,7 @@ import { applyEffects } from './effets/effets';
 import { draineEtapes } from './cascade.testkit';
 import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const heros = (pb: number, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 0, wounds: blessuresDeBase(20, pb), characteristics: { endurance: 30 }, ...reste } as never);
 const bancDe = (c: Combatant, catalogue = catalogueDuBanc()) => ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { party: [c] } });

@@ -2,12 +2,12 @@
  * LA PRÉVISION d'un combat : ce qu'en lit d'avance qui s'y engage. Une rencontre du tour se juge à sa Puissance de bataille
  * (`puissancesDeLaRencontre`), celle qui la résout sans combat ; un combat en scène, à la force de ses corps (`forceAuCombat`). MyEdO/game#8041
  */
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectiveChar } from '../engine/characteristics';
-import { isOutOfAction } from '../engine/conditions';
 import { adverseAuGroupe } from '../engine/relations';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';

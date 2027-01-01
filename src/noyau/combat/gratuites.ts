@@ -4,7 +4,8 @@ import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import { armeDuTraitArme } from '../../engine/creatureEquip';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { DepenseDuTir } from '../pendings/coup';
@@ -15,13 +16,15 @@ import { ev, evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
-import { armeDeMainPrincipale, toucheNonIgnoree, combatCharKey } from '../../engine/combat';
-import type { AttackResult } from '../../engine/combat';
+import { armeDeMainPrincipale } from '../../engine/combat';
+import { toucheNonIgnoree } from '../../engine/toucheResolue';
+import { combatCharKey } from '../../engine/modeDeCombat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain, attaquePayable } from './advantagePool';
+import { campGain, attaquePayable, direAuJournal } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
@@ -30,13 +33,15 @@ import { jeterLeChargeur } from './chargeur';
 import { distanceDeContact, auContact } from '../monde/footprint';
 import { estUnObjetMagique, magazineSize, resolveQualities } from '../../engine/qualities/dispatch';
 import { loadRegister } from '../../engine/weaponLoad';
-import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
+import { applyTriggeredEffects, maneuverEffects } from '../declenchement';
+import { freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { composantLie } from '../../engine/canauxDeMagie';
+import { flowHasFreeAttack } from '../../engine/marcheDuFlux';
 import { avantageDeCharge } from '../../engine/traits/dispatch';
-import { composantLie } from '../../engine/magic';
-import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
+import { flowPorteUneOp } from '../../engine/flowCore';
 import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -54,7 +59,9 @@ import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { profilDArmeDuGabarit } from '../../engine/items/lots';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
-import { isOutOfAction, peutPrendrePourCible, retirerLEtat, stacks, COND, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { attaquesNaturelles, attaqueNaturelle, chargeOuvre } from '../../engine/creatureAttacks';
 import type { AttackKind } from '../../engine/creatureAttacks';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -74,7 +81,6 @@ import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
 import { reachable } from '../monde/path';
-import { pullToward } from '../monde/projection';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
@@ -89,17 +95,12 @@ import { payerDeLaReserve } from '../effets/ops';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
 import { runCombatFlow } from './triggeredTest';
-import {
-  freeAttackTargetOk,
-  gratuitesRestantes,
-  refusDeLaManoeuvre,
-  MELEE_MANEUVER_KINDS,
-  ciblesDeManoeuvre,
-  refusDeCibleDeManoeuvre,
-} from '../combatManeuvers';
-import type { AttackOption } from '../combatManeuvers';
+import { freeAttackTargetOk, gratuitesRestantes, refusDeLaManoeuvre, MELEE_MANEUVER_KINDS } from '../effetsDeManoeuvre';
+import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre } from '../combatManeuvers';
+import type { AttackOption } from '../effetsDeManoeuvre';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { surfaceDuChoix, pushChoice } from '../rollSeam';
+import { surfaceDuChoix } from '../surfaceDesJets';
+import { pushChoice } from '../rollSeam';
 import { atoutPayeDuCoup } from '../../engine/atoutsOptionnels';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -123,6 +124,8 @@ import { jouerSousLePiloteIA, frappePiloteeEnAttente, scellerLeDeplacement } fro
 import type { ManeuverDef, SpellData } from './arme';
 import { poserLeRecul, ouvrirLaRecuperationDeMunition } from './coup';
 import { battleAreaTargets } from './critique';
+import { COND } from '../../engine/etatsNommes';
+import { pullToward } from '../monde/projection';
 
 /** L'attaque de l'autre main qui suit le coup de `attacker` à l'arme `arme` contre `cible`, au cœur qui la joue : un
  *  choix dont le oui accorde `grantFreeAttack { weapon: 'autreMain' }` au prix du Momentum (rien pour un porteur
@@ -212,6 +215,9 @@ export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
   if (frappes.length) poursuivreLesFrappes(get, set, { frappes, fin: [] });
 }
 
+/** La règle que nomment la Fuite et l'élan qu'elle donne. */
+const FUITE: EffectSource = { kind: 'regle', id: 'fuite' };
+
 /**
  * LA FUITE de `mover` devant `foe`, choisie au Désengagement (`rompreLeContact.ts`) ou imposée
  * (`fuiteDeLaMontureNonDressee`) : le bouclier du binôme lâché sous un État qui force la fuite, l'élan des adversaires
@@ -226,11 +232,11 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   const engages = adversairesEngages({ active: mover, battle: get().battle! }, cat);
   const riposte = !fuitSansRiposte(mover, cat);
   if (riposte) {
-    campGain(get, foe, 1, 'fuiteAdverse');
-    for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+    direAuJournal(get, set, foe, campGain(get, foe, 1, 'fuiteAdverse'), FUITE);
+    for (const f of engages) direAuJournal(get, set, f, campGain(get, f, 1, 'fuiteAdversesEngages'), FUITE);
   }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
-  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
+  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: FUITE })] });
   poursuivreLesFrappes(get, set, {
     frappes: (riposte ? engages : []).map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
     fin: [{ verbe: 'completerLaFuite', moverId: mover.id, foeId: foe.id, brises: fuitSansBrise(mover, cat) ? 0 : engages.length }],
@@ -466,8 +472,8 @@ export function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Com
 export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   if (isOutOfAction(tgt, cat)) return [];
-  if (def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat)) setEngaged(attacker, tgt);
-  return offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt);
+  const lies = def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt) : [];
+  return [...lies, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
 
 /** La proie plus petite que la créature, tirée vers elle, et si une étape attend (`poserLeRecul`) ; la Taille est celle de la

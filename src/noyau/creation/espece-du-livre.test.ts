@@ -9,7 +9,9 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { composerLaComposition, texteDuRefus, type Livre } from '../../data/schemas/catalogue/composition';
-import { buildHero, newDraft, quotasDEspece, withCareer, withSpecies, withSpeciesSkillDefaults } from './brouillon';
+import { buildHero } from './choixDuBrouillon';
+import { newDraft, quotasDEspece, withCareer, withSpecies } from './tiragesDuBrouillon';
+import { withSpeciesSkillDefaults } from './brouillon';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const A_DEUX = 'espece-a-deux-competences-de-test';

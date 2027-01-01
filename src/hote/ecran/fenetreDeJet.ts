@@ -59,20 +59,19 @@ import type {
   LigneDeSource,
   ModLine,
 } from '../../noyau/index';
-import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 import { avecSigne } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import type { MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
-import { combattantDeLEcran } from '../projection';
-import type { Projection } from '../projection';
+import { combattantDeLEcran } from '../figurinesEnVue';
+import type { Projection } from '../formesDeLaProjection';
 import { libelleDuStupefiant } from '../desAuJournal';
 import { redigerLEntree, verdictDuTirage } from '../journal';
 import { avitaillement, escale } from '../escale';
 import { textesDuChapitre } from '../chapitre';
 import { apercuDuRenvoyable } from '../ficheDePnj';
-import { jauge, ligne, puce, boutonDuNoyau } from '../elements';
+import { jauge, ligne, places, puce, boutonDuNoyau } from '../elements';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Plan, Puce } from '../elements';
 import type { FaitVisible } from './etape';
 import { puceDuFait, revelationDeLEtape, issueDeLEtape, corruptionEnJeu } from './etape';
@@ -88,6 +87,7 @@ import { herosDeLInterlude } from './interlude';
 import { tablesDeJeu } from './taverne';
 import { destinEnJeu, victoire, texteDuDocument } from './finDuCombat';
 import { TON_DE_L_ISSUE } from './zones';
+import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 
 export type Combat = NonNullable<Projection['combat']>;
 
@@ -170,8 +170,8 @@ const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'att
 function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined): Element[] {
   const cible = jeteur(etat, a.cibleId);
   const inversion = a.influences.inversion?.apercu ?? null;
-  const rangDAttaque = lecture?.lignes.findIndex((l) => l.id === 'attaquant') ?? -1, jetDAttaque = lecture?.lignes[rangDAttaque];
-  const jetDeDefense = lecture?.lignes.find((l) => l.id === 'defenseur');
+  const rangees = places(lecture?.lignes ?? []);
+  const [jetDAttaque, jetDeDefense] = [rangees.get('attaquant'), rangees.get('defenseur')];
   const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense) : null;
   const defenseAnnoncee = defense && jetDeDefense?.genre === 'test' && jetDeDefense.etat === 'aJouer'
     ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition) } : defense;
@@ -189,7 +189,7 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, enPlus) : null,
     defenseAnnoncee,
-    lecture?.oppose ? drNetVuDe('drNet', lecture.oppose, rangDAttaque) : null,
+    lecture?.oppose && jetDAttaque ? drNetVuDe('drNet', lecture.oppose, lecture.lignes.indexOf(jetDAttaque)) : null,
     issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup)) : null,
     a.attente === null ? null : ligne('attente', a.attente),
   ];

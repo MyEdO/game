@@ -9,7 +9,7 @@ import { document } from '../../grammaire/document';
 import { formesDeTeteSchema } from '../../grammaire/valeurs/objets';
 import { LOCALISATIONS_DE_COUP } from '../../../../engine/localisations';
 import { mutationKindSchema } from '../../grammaire/valeurs/enums';
-import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'mutations.json';
 export const famille = 'entite';
@@ -53,5 +53,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;

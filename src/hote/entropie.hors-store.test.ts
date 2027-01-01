@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { idDEntropie } from './entropie';
-import { emptyScene } from '../noyau/monde/scene';
 import { emptyWorldMap } from '../noyau/worldMap';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Deux « Nouveau projet » (`Editor.tsx`, `resetScene`), chacun avec son « Ajouter une scène » et sa carte
  *  neuve (`WorldMapEditor.tsx`) : l'id de scène est la clé SEULE de l'autosave (`editorAutosave.ts`, keyPath

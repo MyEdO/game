@@ -4,12 +4,11 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
-import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { focalisationAboutie } from '../engine/magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -17,6 +16,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combat/vueIA';
 import { isImportantEvent } from './combatLog';
+import { extendedTestStep } from '../engine/testEtendu';
 
 /** Sort d'Arcane de la fixture, à NI 7. */
 const SORT = 'sort-a-focaliser-de-la-fixture';

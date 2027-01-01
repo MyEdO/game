@@ -20,7 +20,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { instantaneDeLaCoop } from './coop';
 import { intentEluLocalement } from './targetingModes';
 import { tableDeDissipation } from './tableDeDissipation.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

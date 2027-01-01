@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { PlayerText } from '../../../i18n/playerText';
 import { libelleDeLaCible, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { t } from '../../../i18n';
-import { designeLArgument, type ActorRef } from '../../../engine/flowCore';
+import { designeLArgument, type ActorRef } from '../../../engine/conditionsDuFlux';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../../engine/ops/formules';
 import { traitLisible } from '../../../engine/traits/dispatch';

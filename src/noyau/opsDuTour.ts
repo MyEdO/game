@@ -14,7 +14,8 @@ import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { opsDeLEtape } from './effets/ops';
 import { placeDuHeros } from './compagnies';
-import { displayStep, openSequence } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { openSequence } from './rollSeam';
 
 /** Joue les ops `ops` sur le héros `heros`, `detenu` si elles se jouent dans sa geôle, sous le libellé `label`, puis `suite` (`cloturer`). */
 export function jouerLesOpsDuTour(get: Get, set: SetFn, { heros, label, ops, detenu }: { heros: string; label: string; ops: readonly GameOp[]; detenu?: true | undefined }, suite: Suite): void {

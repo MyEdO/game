@@ -4,7 +4,7 @@
  */
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
-import { dansLaZoneJouable, emptyScene, isWalkable, rectJouable, solPraticable, type Scene, type SceneEntity } from './monde/scene';
+import { dansLaZoneJouable, isWalkable, rectJouable, solPraticable, type Scene, type SceneEntity } from './monde/scene';
 import { pathTo, reachable } from './monde/path';
 import { isOverhang } from './monde/volume/floors';
 import { translaterFormation } from './monde/shipPostes';
@@ -16,13 +16,15 @@ import { borneALaCarte, moveSel, placeEntity } from './sceneEdit/selection';
 import { editEntry, placeEntry } from './sceneEdit/entrees';
 import { pasteEntity } from './sceneEdit/copies';
 import { validateScene } from './validateScene';
-import { avertissementsDeLaSession, editer, ouvrirLEdition } from './edition/session';
+import { avertissementsDeLaSession, ouvrirLEdition } from './edition/session';
+import { editer } from './edition/gestes';
 import type { ProjetDEdition } from './sceneEditLecture';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { actionNeuve, aUnRoleEnJeu } from './monde/usable';
 import { unreachableDescriptiveZones } from './mapQC';
 import { demiDistance, scatter } from '../engine/scatter';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Grille 12×8 d'herbe (`emptyScene`), zone jouable des colonnes 2 à 7 et des lignes 1 à 5. */
 const ZONE = { x: 2, y: 1, w: 6, h: 5 };

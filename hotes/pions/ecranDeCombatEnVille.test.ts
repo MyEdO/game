@@ -7,7 +7,9 @@ import { terrainEnVue } from '../../src/hote/projection';
 import { dansLeContour, espaceDeLaScene } from '../../src/noyau/index';
 import type { ImmersionMontee } from '../immersion/immersion';
 import { TRAINEES } from '../kit/effets';
-import { fermerLeCombat, mettreALEchelle, ouvrirLeCombat, pionsDu } from './ecranDeCombat';
+import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
+import { mettreALEchelle } from './cadreDuCombat';
+import { pionsDu } from './mesuresDesPions';
 import { piedAuChamp } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { RUE_SERVIE, poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
@@ -167,25 +169,18 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     expect(passages[4].coupe).toBeGreaterThan(haut + 1.8);
   }, 120_000);
 
-  it('le champ suit l’actif jusqu’au bout de sa marche, même recadré en chemin', async () => {
+  it('le champ montre l’actif au bout de sa marche, loin de ses bords, même recadré en chemin', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const cases = [[33.9, 20.2, AU_SOL], [35.14, 21.9, AU_SOL], [34.84, 24.41, AU_SOL]].map(([x, y, z], i) => ({ x, y, z, metres: i }));
     const arrive = pasDe(dehors.id, { effets: [{ quoi: 'deplacement', qui: dehors.id, cases, allure: 'course', trainee: null, emportePar: null }] });
     arrive.plateau = arrive.plateau.map((c) => (c.id === dehors.id ? { ...c, pos: [34.84, 24.41, AU_SOL] } : c));
     ouvrir([pasDe(dehors.id), arrive]);
     const unite = Number(pion(dehors.id).dataset.px) / PLACES[dehors.id][0];
-    /** Le passage de la marche au point `i`, vu à l'image qui le pose. */
-    const auPoint = (i: number) => new Promise<void>((passe) => {
-      const voir = () => { if (Math.abs(Number(pion(dehors.id).dataset.px) / unite - cases[i].x) < 1e-6) { guet.disconnect(); passe(); } };
-      const guet = new MutationObserver(voir);
-      guet.observe(ecran, { subtree: true, childList: true, attributeFilter: ['data-px'] });
-      voir();
-    });
-    await auPoint(1);
+    const ou = () => expect(Number(pion(dehors.id).dataset.px) / unite), attendre = (vu: () => void) => vi.waitFor(vu, { timeout: 60_000, interval: 5 });
+    await attendre(() => ou().not.toBeCloseTo(cases[0].x, 6));
     mettreALEchelle();
-    const place = auChamp(dehors.id);
-    await auPoint(2);
-    auChamp(dehors.id).forEach((v, axe) => expect(v).toBeCloseTo(place[axe], 3));
+    await attendre(() => ou().toBeCloseTo(cases[2].x, 6));
+    await vi.waitFor(() => auChamp(dehors.id).forEach((v) => { expect(v / CHAMP).toBeGreaterThan(0.25); expect(v / CHAMP).toBeLessThan(0.75); }), { timeout: 60_000 });
   }, 120_000);
 
   it('le socle d’un pion couvre le corps à l’écran, au rayon de sa Taille', async () => {

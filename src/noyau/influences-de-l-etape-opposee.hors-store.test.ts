@@ -11,9 +11,9 @@ import { engage } from '../engine/engagement';
 import type { Weapon } from '../engine/types';
 import { ouvrirLeBanc, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { emptyScene } from './monde/scene';
 import { FLOWS } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TALENT = 'distraire-de-la-fixture';
 const DISTRAIRE = {

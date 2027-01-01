@@ -6,7 +6,11 @@
 // se juge avant la publication, par son propre message, ou par un commit POSTÉRIEUR de la plage qui nomme son sha.
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { numerosCites } from './fermetures.mjs'
-import { GitIndisponible, TRONC, baseCommune, ceQueFontLesCommits, grapheDe, journalDe, lireEnLot, refusDeGit } from './gitPorte.mjs'
+import { GitIndisponible, refusDeGit } from './git/verdict.mjs'
+import { TRONC } from './git/reperes.mjs'
+import { baseCommune, grapheDe, journalDe } from './git/histoire.mjs'
+import { ceQueFontLesCommits } from './git/changements.mjs'
+import { lireEnLot } from './git/images.mjs'
 
 /** Seuil de substance des lignes changées sous `src/`, mesurées par `apportDeLaResolution`
  *  pour un commit courant ou une résolution de fusion. */

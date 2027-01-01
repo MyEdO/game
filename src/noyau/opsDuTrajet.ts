@@ -2,6 +2,11 @@
  * Ops du TRAJET en cours (`estOpDuTrajet`, `engine/famillesDOps.ts`) : le refus et le geste de chacune (`GESTES_DU_TRAJET`),
  * que `jouerLesOpsDuMonde` et `refusDOpDuMonde` composent (`noyau/opsDuMonde.ts`).
  */
+import { prendreDuRetard, prendreLeRetardDesEtapes } from './avanceeDuTrajet';
+import { perdreDesHeures } from './perilsDuFleuve';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -14,7 +19,6 @@ import {
   entreeDeRefus,
   entreeDeSansObjet,
   type EntreeDuJournal,
-  type RaisonDuRefus,
   entreeDeJalon,
 } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
@@ -39,7 +43,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
 import { choiceStep } from './rollSeam';
-import { accueilDuMonde, ouvrirAuSlotLibre, pushStep, type CascadeApplier } from './cascade';
+import { pushStep, type CascadeApplier } from './cascade';
 import { effectifDesVoyageurs, membreParId } from './compagnies';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLeTestDExposition } from './travelPostes';
@@ -54,9 +58,9 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
+import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreDuRetard, prendreLeRetardDesEtapes, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
+import { garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';

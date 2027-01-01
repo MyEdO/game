@@ -9,7 +9,9 @@ import type { AiCandTrace } from '../monde/ai/candidats';
 /** Une décision du tour : `redecision`, une re-décision du tour déjà ouvert (`redeciderLeTour`). */
 export interface AiTurnRec { round: number; id: string; label: string; action: string; top: AiCandTrace[]; redecision?: true }
 export const AI_TURN_LOG: AiTurnRec[] = [];
+/** @internal */
 export function aiTurnLog(): AiTurnRec[] { return AI_TURN_LOG; }
+/** @internal */
 export function clearAiTurnLog() { AI_TURN_LOG.length = 0; }
 /** Résumé COURT d'une action IA pour la trace (un coup d'œil = quoi/qui/où). */
 export function describeAiAction(a: EnemyAction): string {

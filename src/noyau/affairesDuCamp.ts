@@ -3,7 +3,6 @@
  * passe au niveau suivant (`pretAPasserDeNiveau`) ou va voir le soigneur, et assez d'hommes qui en ont besoin la retiennent d'en sortir.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import type { ActivityDef } from '../engine/activities';
 import { fermeALaFaction, opsRetenues } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,6 +14,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDeReussiteSansObjet } from './verdictsDInterlude/cibles';
 import { pretAPasserDeNiveau } from './verdictsDInterlude/carriere';
+import { type ActivityDef } from '../engine/equipageDEtape';
 
 type Soin = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 

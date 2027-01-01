@@ -13,9 +13,10 @@
 // Niveau 1, `②`, `③`, `④`, `⑤` aux Niveaux 2 à 5, cellule vide ailleurs.
 
 import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
-import { estLigneDeTable, parseTable, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { estLigneDeTable, stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
+import { parseTable } from '../../../src/data/schemas/source/decoupe/table.ts'
 
-/** @typedef {import('../../../src/data/schemas/source/decoupe.ts').TableParse} TableParse */
+/** @typedef {import('../../../src/data/schemas/source/decoupe/table.ts').TableParse} TableParse */
 
 /** Les dix en-têtes imprimés, dans l'ordre de `CHAR_KEYS` (`src/engine/types.ts`) : VF, VO, et la VO
  *  qui imprime `Agi` (ADE III `33` l.25, `72` l.11). */

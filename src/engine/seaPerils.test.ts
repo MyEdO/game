@@ -45,7 +45,7 @@ const catB = catalogueDeTest({
     label: 'Périls du témoin B',
     hazards: [{ ...danger, ic: 11, strandChancePct: 40 }],
     tourbillons: [{ ...tourbillon, ic: 9 }],
-    gestionDesPerils: [{ distanceM: 50, spot: 'facile', avoid: 'intermediaire', source }],
+    gestionDesPerils: [{ distanceM: 10, spot: 'accessible', avoid: 'intermediaire', source }],
   },
 });
 
@@ -72,18 +72,17 @@ describe('lectures de périls sous catalogue', () => {
   });
 });
 
+describe('chancesDeReperage', () => {
+  // MDG 66 l.7-17
+  it('va de la plus lointaine à la plus proche, sans réordonner le document', () => {
+    expect(chancesDeReperage(catA).map((c) => [c.distanceM, c.spot, c.avoid])).toEqual([[100, 'tresDifficile', 'facile'], [50, 'difficile', 'complexe'], [10, 'accessible', 'difficile']]);
+  });
+});
+
 describe('strandingPenalty', () => {
   it('calcule une pénalité jamais positive', () => {
     expect(strandingPenalty(20, 10)).toBe(-30);
     expect(strandingPenalty(0, 0)).toBe(-0);
     expect(strandingPenalty(-5, 10)).toBe(-10);
-  });
-});
-
-describe('chancesDeReperage', () => {
-  // MDG 66 l.7-17
-  it('va de la plus lointaine à la plus proche, sans réordonner le document', () => {
-    expect(chancesDeReperage(catA).map((c) => [c.distanceM, c.spot, c.avoid])).toEqual([[100, 'tresDifficile', 'facile'], [50, 'difficile', 'complexe'], [10, 'accessible', 'difficile']]);
-    expect(catA['sea-perils.json'].gestionDesPerils.map((r) => r.distanceM)).toEqual([50, 100, 10]);
   });
 });

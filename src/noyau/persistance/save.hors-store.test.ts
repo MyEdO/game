@@ -6,7 +6,7 @@
 import { sousLeBanc } from './save.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
-import { poserLEtat, tickDurations } from '../../engine/conditions';
+import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { damageArmour } from '../../engine/items/usure';
 import { emptyArmour } from '../../engine/items/charge';
@@ -19,35 +19,35 @@ import { describe, it, expect } from 'vitest';
 import {
   chargerLaSave,
   creerPartie,
-  estUnPointDeReprise,
   etatInitialDuJeu,
   exporterLaSauvegarde,
   lireSave,
-  pointDeRepriseAGarder,
   refusDeSauvegarde,
   snapshotSave,
   type EtatDeJeu,
   type SaveGame,
 } from '../index';
-import { initialNet, type BattleState } from '../etat';
+import { initialNet } from '../etat';
+import { type BattleState } from '../etatDeBataille';
 import { battleRng } from '../battleRng';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
-import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule } from '../../engine/policy';
-import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
+import { type TrappingData } from '../../data/index';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from '../../engine/vehicle';
 import { FORMAT_SAVE } from './formats.generated';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { garanti } from '../../lib/garanti';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
 import { sauverLeBanc } from './save.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
+import { poserLEtat } from '../../engine/poseDesEtats';
 
 const CAT = catalogueDuBanc();
 
@@ -199,7 +199,7 @@ describe('lireSave — reprise ou refus', () => {
     const base = etatInitialDuJeu();
     const vehicleId = 'barge-fluviale';
     const vessel = { vehicleId, uid: 'barge-du-groupe', jauges: moralDeTest() };
-    const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
+    const vehicle = vehicleCombatant(entreeDe('vehicles', vehicleId, catalogueDuProcessus())!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
       hoursPerDay: 6, diseasesAtStart: [], interrupted: false, vehicle,
@@ -310,7 +310,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   });
 
   it('élague les règles et les États hors du registre, et les nomme', () => {
-    const connu = conditionIds()[0];
+    const connu = collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0];
     const save = { ...snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x'), rules: { 'regle-hors-registre': true } } as SaveGame;
     save.data = { ...save.data, party: [heros('h', connu, 'etat-hors-registre')] as unknown as SaveGame['data']['party'] };
     const { etat, regles, retraits } = chargerLaSave(save);
@@ -320,7 +320,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   });
 
   it('retire ENTIER le Trait psychologique dont la Cible est hors de `groups.json`, la nomme, garde le reste (LDB 21 l.17-21)', () => {
-    const connu = conditionIds()[0];
+    const connu = collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0];
     const animosite = { type: 'animosite', cible: ciblePsy.groupe('skaven') };
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'frenesie' }] };
@@ -405,26 +405,6 @@ describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () =
     expect(refusDeSauvegarde({ ...calme, net: invite })).toBe('invite');
     expect(refusDeSauvegarde({ ...calme, partyWiped: true, net }), 'MyEdO/game#7404').toBe('aneanti');
     expect(refusDeSauvegarde({ ...calme, net })).toBeNull();
-  });
-});
-
-describe('le point de reprise — l’arrivée dans une autre scène d’une campagne', () => {
-  it('l’arrivée du groupe dans une autre scène le pose ; l’entrée dans la première scène, un autre événement ou un appel programmé, non', () => {
-    expect(estUnPointDeReprise({ type: 'emis', evt: 'arrivee_en_scene', payload: { sceneId: 'bourg', neuve: false } })).toBe(true);
-    expect(estUnPointDeReprise({ type: 'emis', evt: 'arrivee_en_scene', payload: { sceneId: 'bourg', neuve: true } })).toBe(false);
-    expect(estUnPointDeReprise({ type: 'emis', evt: 'scene_dirty', payload: undefined })).toBe(false);
-    expect(estUnPointDeReprise({ type: 'marqueGagnee', porteur: 'h', marque: { kind: 'etat', id: 'a-terre' }, perte: null })).toBe(false);
-  });
-
-  it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
-    const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false, net: initialNet() };
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne })).toBe(true);
-    expect(pointDeRepriseAGarder({ ...calme, net: { ...calme.net, mode: 'invite', mySeat: 1 }, campaignDoc: campagne }), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, battle: {} as BattleState, campaignDoc: campagne }), 'en combat').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, partyWiped: true, campaignDoc: campagne }), 'le groupe anéanti').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }), 'un scénario de test').toBe(false);
-    expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }), 'aucun paquet').toBe(false);
   });
 });
 

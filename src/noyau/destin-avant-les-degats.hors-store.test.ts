@@ -11,9 +11,10 @@ import { activeCombatant } from './combat/arme';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { imposerLesD100 } from './battleRng.testkit';
 import { frapper } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { elanDe } from '../engine/elan';
-import { coupAApplique, toucheNonIgnoree, type AttackResult } from '../engine/combat';
+import { coupAApplique, toucheNonIgnoree } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -22,12 +23,13 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Le héros à 12 Blessures et 1 Destin face à E, au cœur `coeur`. */
 function duel(coeur: Coeur) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuDestin(coeur) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  H.wounds.current = 12;
+  poserLesBlessures(H, { ...H.wounds, current: 12 });
   H.fate = 1;
   return { banc, H, E };
 }
@@ -128,7 +130,7 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
       const { banc, H, E } = duel('5e');
       setCadence('auto');
       try {
-        H.wounds.current = pb;
+        poserLesBlessures(H, { ...H.wounds, current: pb });
         const res = frapper(banc, E, H, TOUCHE, MELEE);
         expect(banc.getState().pendingFateSave, 'chemin : la fenêtre ouverte').toMatchObject({ source: 'avantLesDegats' });
         banc.getState().reprendreLaCadence();

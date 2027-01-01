@@ -23,8 +23,9 @@ import { loadedAmmo, loadWeapon, weaponWithAmmo } from '../engine/items/munition
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -134,7 +135,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     const poudre = itemFromTrappingById('petites-munitions-et-poudre', idsDeTest)!;
     const fleche = itemFromTrappingById('fleche-elfique', idsDeTest)!;
     const arc = weaponFromItem(itemFromTrappingById('arc', idsDeTest)!);
-    hero.items = [tromblon, poudre, fleche];
+    poserLInventaire(hero, [tromblon, poudre, fleche]);
     hero.loadouts = undefined;
     recomputeLoadout(hero);
     loadWeapon(findTrappingById, hero, hero.weapons[0]);

@@ -1,7 +1,9 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { resolveVolley } from '../engine/volley';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { causeDuCoupCritique, jetDePiece, toucheAuJetPose } from '../engine/combat';
+import { causeDuCoupCritique } from '../engine/combat';
+import { jetDePiece } from '../engine/modeDeCombat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { crewTestSuccess } from '../engine/crewMorale';
 import { setRule, resetRule } from '../engine/policy';

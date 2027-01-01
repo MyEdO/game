@@ -9,6 +9,8 @@ import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDuChoix } from '../data/schemas/catalogue/marqueurs';
+import { garanti } from '../lib/garanti';
 import { levelsForCareer, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import {
   acquerirTalent,
@@ -30,9 +32,10 @@ import {
 } from './careerSlots';
 import { applyTalentAcquisition, competencesAjouteesPar, deplierAjouts, talentsAjoutesALaCarriere, talentsAjoutesPar } from './talentEffects';
 import { augmenterLaCompetence } from './character';
-import { blessuresReconciliees } from './characteristics';
+import { blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { contexteDeNaissanceDObjet } from './items/naissance';
 import { resoudreLesDotations } from './items/dotations';
+import { poserLInventaire } from './items/pose';
 import {
   dotationsDuPnj,
   dotationsEcartees,
@@ -227,7 +230,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
   const fluxDesAjouts = des(cleDuFlux(c.id, '', 'ajouts'));
-  const ajoutee = (ref: RefASpecialisation) => fluxDesAjouts.parmi(deplierAjouts([ref], 'skill', cat).filter(permis('skill')), t('pnj.de.competenceAjoutee'));
+  const ajoutee = (ref: RefASpecialisation) => (groupeDuChoix(ref) !== undefined ? { id: ref.id } : fluxDesAjouts.parmi(deplierAjouts([ref], 'skill', cat).filter(permis('skill')), t('pnj.de.competenceAjoutee')));
   const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
   const { niveaux } = talentsDuParcours(p, cat);
   // Les Compétences que le parcours désigne, au tirage de ses Talents : celles de ses emplacements sans choix, celles de l'auteur, celles que visent ses Talents choisis.
@@ -260,8 +263,14 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     const fluxDesCompetences = des(cleDuFlux(c.id, id, 'competences'));
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
+      // Un groupe dont l'auteur ne désigne pas le membre ne se tire pas : la Compétence se porte sans spécialisation. LDB 08 l.140
+      const hors = s.options.filter((o) => o.groupe === undefined);
+      if (!hors.length) {
+        designations[s.key] = refKey(garanti(s.options[0].optionId, s.key, 'Compétence d’un groupe'));
+        continue;
+      }
       const pris = prisParLesAutres(s, slots, designations);
-      const libres = candidatsDuSlot(s, cat).filter((x) => !pris.has(x)).map(parseRefKey).filter(posable);
+      const libres = candidatsDuSlot({ ...s, options: hors }, cat).filter((x) => !pris.has(x)).map(parseRefKey).filter(posable);
       const r = fluxDesCompetences.parmi(raccordees(libres, (x) => x, visees), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
       if (r) designations[s.key] = refKey(r.id, r.spec);
     }
@@ -292,9 +301,9 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, fluxDesDotations, cat);
   const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de, ref) => totalDuDe(de, fluxDesDotations(de, nomAuDeDeLaDotation(ref, cat))));
   const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
-  c.items = [...(c.items ?? []), ...dote.items];
+  poserLInventaire(c, [...(c.items ?? []), ...dote.items]);
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
-  c.wounds = blessuresReconciliees(c, cat);
+  poserLesBlessures(c, blessuresReconciliees(c, cat));
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut

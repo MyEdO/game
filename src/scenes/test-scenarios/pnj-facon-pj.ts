@@ -1,9 +1,9 @@
+import { ficheDeHerosDuPretire } from '../../data/schemas/catalogue/valeursNeuves';
 import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 
 /**

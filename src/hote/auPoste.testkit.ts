@@ -1,9 +1,23 @@
 /** Le poste d'un auteur pour les suites : l'éditeur de campagne et le Compendium sur un même catalogue, chaque geste
  *  passé en JSON, tel qu'un hôte l'envoie, et ce qu'il en reçoit. MyEdO/game#5004 */
+import { entreesDeLaFiche } from '../data/schemas/source/dossier';
+import { cotesDeMarchesDeLaScene } from '../noyau/monde/cotesDeMarches';
+import { areteDessinee } from '../noyau/monde/aretes';
+import { aretesHorsDesNavires } from '../noyau/planDeNavire';
+import { paquetDisqueDuJeu } from '../noyau/campagneLivree';
 import type { GesteDuCompendium, SessionDuCompendium } from '../noyau/index';
 import {
-  aretesDeLaCouche, cotesDeMarchesDeLaCouche, editer, entreesDesFiches, essaiDeLaScene, ouvrirLEdition, paquetDisqueDuJeu, paquetDuJeu, projetDuDepot, projetEdite,
-  texteAEnregistrer, transactionDemandee, vueDeLaScene, type Scene, type SessionDEdition,
+  editer,
+  essaiDeLaScene,
+  ouvrirLEdition,
+  paquetDuJeu,
+  projetDuDepot,
+  projetEdite,
+  texteAEnregistrer,
+  transactionDemandee,
+  vueDeLaScene,
+  type Scene,
+  type SessionDEdition,
 } from '../noyau/index';
 import { hash32 } from '../lib/hash';
 import { contenu as contenuDuCommun, fichesDuCommun } from '../scenes/fixtures/contenuDuCommun';
@@ -29,7 +43,7 @@ type Chapitre = { book: string; ch: string };
 /** Ce qu'un geste de l'éditeur rend à l'hôte ; `scene`, la scène à redessiner quand elle a changé, hors d'un geste en cours. */
 export type Edition = {
   vue: { zones: ReturnType<typeof zonesDeLEditeur>; couche: number }; surcouche: ReturnType<typeof surcoucheDeLEdition>; scene?: Scene;
-  aretes: ReturnType<typeof aretesDeLaCouche>; cotesDeMarches: ReturnType<typeof cotesDeMarchesDeLaCouche>;
+  aretes: ReturnType<typeof areteDessinee>[]; cotesDeMarches: ReturnType<typeof cotesDeMarchesDeLaScene>;
   depot?: { id: string; texte: string }; essai?: Extract<ReturnType<typeof essaiDeLaScene>, { ok: true }>; chapitre?: Chapitre;
 } & ReturnType<typeof suiteDesCalques>;
 /** Ce qu'un geste du Compendium rend à l'hôte. */
@@ -54,7 +68,7 @@ export function auPoste(contenu: typeof contenuDuCommun = contenuDuCommun) {
   /** La carte ouverte de la campagne `ouvrir`, telle que le jeu l'embarque ou telle que `projet`, lu au dépôt, la porte. */
   function carteOuverte({ ouvrir, projet, calques, manifeste }: Entree): SessionDEdition {
     const campagne = contenu.campagnes.find((c) => c.id === ouvrir)!;
-    const servis = { gardes: calques === undefined ? undefined : calquesGardes(calques as string), manifeste: (manifeste ?? null) as Manifeste | null, entreesDeFiche: entreesDesFiches(fichesDuCommun), tester: true };
+    const servis = { gardes: calques === undefined ? undefined : calquesGardes(calques as string), manifeste: (manifeste ?? null) as Manifeste | null, entreesDeFiche: fichesDuCommun.flatMap(({ abbr, nn, fiche }) => entreesDeLaFiche(abbr, nn, fiche)), tester: true };
     if (projet === undefined) return ouvrirLEdition(paquetDuJeu(campagne), { ...servis, duDepot: false }, catalogue());
     const passe = projetDuDepot(projet, catalogue());
     valider(passe.ok, passe.ok ? '' : passe.refus);
@@ -85,7 +99,7 @@ export function auPoste(contenu: typeof contenuDuCommun = contenuDuCommun) {
     edition = s;
     return {
       vue: { zones: zonesDeLEditeur(s), couche: s.z }, surcouche: surcoucheDeLEdition(s), ...(neuve ? { scene } : {}),
-      aretes: aretesDeLaCouche(scene, s.z, s.catalogue), cotesDeMarches: cotesDeMarchesDeLaCouche(scene, s.z, s.catalogue),
+      aretes: aretesHorsDesNavires(scene, s.catalogue).filter((seg) => (seg.z ?? 0) === s.z).map((seg) => areteDessinee(scene, seg, s.catalogue)), cotesDeMarches: cotesDeMarchesDeLaScene(scene, s.catalogue).filter((c) => c.case.z === s.z),
       ...suiteDesCalques(avant, s), ...effet, ...chapitreDemande(avant?.source.chapitreEnAttente, s.source.chapitreEnAttente),
     };
   }

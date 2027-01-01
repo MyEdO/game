@@ -15,13 +15,13 @@ import {
   tomberLesDes,
 } from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -31,7 +31,7 @@ import { redigerLEntree } from '../hote/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
@@ -51,6 +51,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 const g = () => banc.getState();

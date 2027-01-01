@@ -7,10 +7,12 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { stacks, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,7 +78,7 @@ describe('IA Brisé — dispatch : la dépense retire l\'État puis une vraie ac
     e.engagedWith = ['h'];
     e.movement = 4;
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    h.id = 'h'; h.pos = { x: 6, y: 5 }; h.wounds = blessuresDeBase(30, 30, h); // adjacent → mêlée après déverrouillage
+    h.id = 'h'; h.pos = { x: 6, y: 5 }; poserLesBlessures(h, blessuresDeBase(30, 30, h)); // adjacent → mêlée après déverrouillage
     const battle = {
       combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

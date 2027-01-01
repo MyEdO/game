@@ -1,7 +1,7 @@
 /** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 30 l.5-7 */
 import { lotOuvert } from './cargaison.testkit';
 import { describe, expect, it } from 'vitest';
-import { findSiegeEngineById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,17 +18,19 @@ import { avitaillement } from '../hote/escale';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import type { Element, Entite, Formulaire } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
-import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { projeter } from '../hote/projection';
+import { PROJECTION_SANS_BORNE } from '../hote/formesDeLaProjection';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bulkCarriers, encEmbarquable } from './carriers';
 import { avecLaPosition } from './compagnies';
 import { avitaillementEnVue } from './escaleEnVue';
 import { prendreLesPieces, rendreLesPieces } from './monde/coqueDeCampagne';
-import { emptyScene } from './monde/scene';
 import { avitaillerLeNavire, devisDAvitaillement, refusDeGesteAQuai } from './portFlow';
 import { quaiDuGroupe } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'empire-en-ruine', page: 38 };
 const TOURBE = 'tourbe-de-fixture' as Id<'cargo'>;
@@ -72,7 +74,7 @@ function pose(vehicleId: string, { escale = ICI, croissance = false, halle = fal
   });
   setState(avecLaPosition(getState(), { lieu: ICI }));
   setState({ vessel: { uid: 'navire-1', vehicleId, escale, jauges: {}, cargo } });
-  creditBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
+  verserEnBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
   return banc;
 }
 const plein = (enc: number) => ({ [TOURBE]: enc });
@@ -169,7 +171,7 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
       prendreLesPieces(coque, vessel!, serie, catalogue);
       bataille(coque.postes!);
       banc.setState({ vessel: { ...vessel!, pieces: rendreLesPieces(coque, vessel!, serie, catalogue) } });
-      creditBourse(banc.getState, banc.setState, 'pilote', { gold: 300, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'pilote', { gold: 300, silver: 0, brass: 0 });
       const avant = toBrass(partyMoneyTotal(banc.getState));
       /** Les pièces à bord à la bataille suivante : l'engin, son bord, son coffre. */
       const aBord = () => {
@@ -194,10 +196,10 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
 
     it('la pièce perdue se rachète et reprend son bord, à son rang', () => {
       const { getState, setState, depense, aBord } = arme('dirigeable-grand', ([a]) => { a.item.destroyed = true; });
-      const prix = findSiegeEngineById(ORGUE)!.price;
+      const prix = entreeDe('siegeEngines', ORGUE, catalogueDuProcessus())!.price;
       expect(aBord()).toEqual([[ORGUE, 'tribord', undefined]]);
       expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ categorie: 'siegeEngines', id: ORGUE, max: 1, prix }]);
-      expect(avitaillementEnVue(getState(), getState().vessel!).materiel.map((m) => m.nom)).toEqual([findSiegeEngineById(ORGUE)!.label]);
+      expect(avitaillementEnVue(getState(), getState().vessel!).materiel.map((m) => m.nom)).toEqual([entreeDe('siegeEngines', ORGUE, catalogueDuProcessus())!.label]);
       avitaillerLeNavire(getState, setState, { [ORGUE]: 1 }, 0);
       expect([aBord().map((p) => p.slice(0, 2)), depense()]).toEqual([[[ORGUE, 'babord'], [ORGUE, 'tribord']], toBrass(prix)]);
       expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([]);

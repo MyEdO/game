@@ -6,11 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
-import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { refusDeReparerParLeMetier } from './reparationFlow';
@@ -22,7 +21,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { remettreEnEtat } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { sourcesDAvantage } from '../engine/conditions';
+import { sourcesDAvantage } from '../engine/porteeDUnTest';
 import { peutTenter } from '../engine/skills';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -32,6 +31,9 @@ import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { jetSeul, jouerLeRound, poserLeDR, testEtendu } from './testEtendu.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const HEURE = 60;
 const SOIR = 3 * MINUTES_PER_DAY + 10 * HEURE;
@@ -43,7 +45,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({
 function heros(label: string, items: ItemInstance[], metier?: string): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: 1 });
   h.skills = [...h.skills.filter((s) => s.id !== 'metier'), ...(metier ? [{ id: 'metier', spec: metier, characteristic: 'dexterite' as const, advances: 20 }] : [])];
-  h.items = items;
+  poserLInventaire(h, items);
   return h;
 }
 

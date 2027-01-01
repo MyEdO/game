@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { structureAppearances, structures } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { structures } from './index';
 
 /**
  * Garde #832 : toute structure, POSABLE sur une arête comme mur ou porte (`structureEdgeKind`), doit
@@ -9,7 +10,7 @@ import { structureAppearances, structures } from './index';
  * manque n'est pas comblé, plutôt que de ré-auditer la carte dans six mois.
  */
 describe('couverture d\'apparence des structures posables (#832)', () => {
-  const apparences = new Set<string>(structureAppearances.map((apparence) => apparence.id));
+  const apparences = new Set<string>(catalogueDuProcessus()['structureAppearance.json'].map((apparence) => apparence.id));
 
   it('la scène de test couvre bien des structures posables (garde non vide)', () => {
     expect(structures.length).toBeGreaterThan(0);

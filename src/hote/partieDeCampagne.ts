@@ -30,7 +30,8 @@ import type { Guide } from './guide';
 import type { HerosPret } from './herosPrets';
 import { refusDesResultats } from './jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
-import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
+import { PROJECTION_SANS_BORNE, type Projection } from './formesDeLaProjection';
+import { projeter } from './projection';
 import {
   jouerLesGestesAttendus,
   choisirSansJoueur,

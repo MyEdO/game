@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -18,10 +18,11 @@ import { avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatDeTourNeuf } from './combat/tour';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
 const livre = {

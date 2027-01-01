@@ -3,12 +3,13 @@
  * des héros, par vagues, joués par l'IA, chacun avec sa fiche (`membreDuBord`), et reviennent à leur registre au terme de la
  * rencontre. MDG 65 l.68 ; #5155
  */
+import type { BattleState } from './etatDeBataille';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
 import { entreeEnPresence, type Applique } from '../engine/faits';
 import { entreeDeCompte } from '../engine/journal';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { BattleState, Jeu, PosteDuBord } from './etat';
+import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { rendreALEquipage } from './effets/equipage';
 import { inBattleId } from './monde/combatants';

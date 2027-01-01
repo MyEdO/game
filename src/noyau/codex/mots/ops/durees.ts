@@ -109,7 +109,7 @@ export const MOTS_DE_LA_DUREE = {
   sequelleRefusee: (o, cat) => t('codex.op.sequelleRefusee', { sequelles: o.traumas.map((id) => refLabel('traumas', { id }, undefined, cat)).join(', ') }),
   caracteristiqueNulle: (o) => t('codex.op.caracteristiqueNulle', { carac: CHAR_LABELS[o.characteristic] }),
   coupsDetournes: (o) => t('codex.op.coupsDetournes', { de: locationLabel(o.de), vers: locationLabel(o.vers) }),
-  localisationAbsente: (o) => t('codex.op.localisationAbsente', { lieux: o.localisations.map((l) => locationLabel(l)).join(', ') }),
+  localisationAbsente: (o) => t(o.auCorpsDes === undefined ? 'codex.op.localisationAbsente' : 'codex.op.localisationAbsente.auCorps', { lieux: o.localisations.map((l) => locationLabel(l)).join(', '), dr: o.auCorpsDes ?? 0 }),
   perRound: (o, cat) => t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }),
   atExpiry: (o, cat) => {
     const flow = humanizeFlow(o.flow, [], cat);

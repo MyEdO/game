@@ -5,7 +5,12 @@ import { avecLaBenediction } from '../../engine/croissances';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { opsRetenues, poserEnjeu, reecrireFlow, walkFlow } from '../../engine/flowCore';
+import {
+  poserEnjeu,
+  walkFlow,
+  opsRetenues,
+} from '../../engine/flowCore';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 import type { Condition, FlowTest } from '../../engine/flowCore';
 import type { Flow, FlowDeScene, TestDeScene, TestEtendu } from '../../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../../data';
@@ -35,7 +40,7 @@ import type {
 import type { ApportsDEntreprise, IdDeSource } from '../entreprises';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { objetsAPrix } from '../../engine/items/inventaire';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant, Difficulty, EffectSourceKind, ItemInstance } from '../../engine/types';
 import { reussiteSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -46,7 +51,7 @@ import { parsePsychTraits } from '../../engine/psych/registry';
 import type { SensDuStatut } from '../../engine/social';
 import type { IdDeRegion } from '../../lib/idDeLieu';
 import type { Status } from '../../engine/money';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { conditionCtxDe } from '../bourseFlow';
 import { dataLabel } from '../../data/schemas/dataLabel';

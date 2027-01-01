@@ -45,7 +45,8 @@ import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
-import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
+import { ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 
 /** La MESURE de chaque dossier FR du corpus (`mesureDuDossier`), lue une fois par la porte du Source. */
 let mesure

@@ -120,6 +120,10 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
   return out;
 }
 
+/** `c` sait-il se battre une arme dans chaque main ? LDB 10 l.763-769 ; CRB 021 l.230-232 */
+export const manieDeuxArmes = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  secondeArmeSansMomentum(c, cat) || attackModesFor(c, cat).includes('dual-wield');
+
 /** Les circonstances d'une attaque que lisent les Dégâts en plus (`degatsEnPlus`) et la Localisation visée
  *  (`localisationVisee`) : la Charge, la visée, et le solde d'Avantage du jet au-dessus de zéro. */
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
@@ -261,6 +265,7 @@ export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: num
 export function runMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.runBonus) ? 1 : 0;
 }
+/** Le bonus de Mouvement à la fuite que donnent les capacités de combat de `c`. */
 export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
@@ -362,8 +367,6 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
-
-
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 84 l.43) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (AA 86 l.43, « compte comme deux combattants »). */
 export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -445,11 +448,6 @@ export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSu
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
-}
-
-/** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */
-export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
 /** Le porteur entre-t-il en Frénésie sans Test (`frenesieMaitrisee`). CRB 021 l.59 */

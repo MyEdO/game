@@ -6,8 +6,7 @@
  * chaque membre (`suivreLePlanDuHeros`, ou ses seuls objets sans PX : `acheterLesObjetsDuPlan`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offreDeRecrues.ts`).
  */
-import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -33,36 +32,30 @@ import {
   herosPlaces,
   membreParId,
 } from './compagnies';
-import { soinAuCamp } from './affairesDuCamp';
-import { passeLeTourAuCamp } from './camps';
-import { dataLabel } from '../data/schemas/dataLabel';
-import { runFlow } from './effets/effets';
-import { jouerFlowEntier } from './effets/marche';
-import { garanti } from '../lib/garanti';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
 import { auxDesDe, graineDuTirage } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
-  careerSkillEntries,
   careerTalentOptions,
-  dotationsDuBrouillon,
-  draftPorteur,
   ilManqueUnDe,
-  newDraft,
   probeHero,
-  recrueDeLaCarriere,
-  withCareer,
-  withCareerSkillSpec,
-  withFaction,
   withCareerTalent,
   withSortChoisi,
-  withSpecies,
-  withTrappingChoice,
-  type CreatorDraft,
+  careerSkillEntries,
+  withCareerSkillSpec,
 } from './creation/brouillon';
-import { procedureDe } from './creation/procedure';
+import {
+  newDraft,
+  recrueDeLaCarriere,
+  withCareer,
+  withSpecies,
+  type CreatorDraft,
+  dotationsDuBrouillon,
+  draftPorteur,
+} from './creation/tiragesDuBrouillon';
+import { withFaction, withTrappingChoice } from './creation/choixDuBrouillon';
 import { refusDeLaPrise } from '../engine/careerSlots';
 import { emplacementsDeDotation, estEmplacementRacine, resolveTrappingChoices, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { archetypesDe } from '../data/schemas/catalogue/libelles';
@@ -70,9 +63,17 @@ import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { acheterLesObjetsDuPlan } from './delegationDuPlan';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { optionsDuMembre, type OptionsDeRecrutement } from './partyFlow';
+import { optionsDuMembre, type OptionsDeRecrutement } from './compositionDuGroupe';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
-import { prixDAchat } from './merchantFlow';
+import { procedureDe } from './creation/procedure';
+import { type Combatant } from '../engine/types';
+import { passeLeTourAuCamp } from './camps';
+import { garanti } from '../lib/garanti';
+import { soinAuCamp } from './affairesDuCamp';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { prixDAchat } from './etalDuMarchand';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main hors l'écran du lieu, où le
  *  joueur attend le tour. MyEdO/game#7989 */

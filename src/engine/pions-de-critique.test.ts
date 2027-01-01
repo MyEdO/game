@@ -5,7 +5,9 @@ import { applyOps } from './ops';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
 import { carryOverState, entreeEnRencontre } from './persistence';
 import { ouvrirLeCritique, cloreLeCritique, porteUnPionDuCritique } from './suiviDesCritiques';
-import { tickDurations, pionsRetirables, releaseConditionLocks, stacks, echoirPionsLies, aUnVerrouLevePar, retirerLEtat } from './conditions';
+import { tickDurations } from './conditions';
+import { pionsRetirables, releaseConditionLocks, echoirPionsLies, aUnVerrouLevePar, retirerLEtat } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
 
 const cat = catalogueDesCritiquesHauts('5e');
 

@@ -6,15 +6,16 @@
  * gestes d'un objet (`gestesDeLObjet`).
  */
 import { tientSaBourse } from './lieutenants';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
-import type { GesteDAchatDeProgression } from './partyFlow';
+import type { GesteDAchatDeProgression } from './progressionDuHeros';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from './verdictsDInterlude/carriere';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { budgetDeDevis, equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
-import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
+import { lignesDuLieu, selectionDuLieu } from './merchantFlow';
+import { type LigneDAchat } from './etalDuMarchand';
 import { membreParId, placeDuHeros } from './compagnies';
 import { rangDAbord, refusDeSuivreLePlan } from './delegationDuPlan';
 import { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';

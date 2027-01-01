@@ -4,7 +4,6 @@ import {
   dotationsDuHeros,
   emplacementsDeDotation,
   emplacementTranche,
-  estEmplacementDeDotation,
   estEmplacementRacine,
   libelleDeLaValeur,
   porteurDeLEspece,
@@ -118,10 +117,6 @@ describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau
     expect(emplacementsDeDotation(dotations(cat), cat).filter(estEmplacementRacine).map((e) => e.adresse)).toEqual([dot([0]), dot([1]), dot([3]), dot([4]), dot([5]), dot([6]), dot([7])]);
   });
 
-  it('`estEmplacementDeDotation` : `{pick, of}`, `{wildcard}`, `{id, qualityChoice}` ; une ref concrète n\'en est pas un', () => {
-    expect([{ pick: 1, of: [] }, { wildcard: 'arme' }, { wildcard: 'arme', groupe: { id: 'lancer' } }, { id: 'fleuret', qualityChoice: 'qualite' }].map((r) => estEmplacementDeDotation(r as TrappingRef))).toEqual([true, true, true, true]);
-    expect(([{ id: 'dague' }, { texte: 'Toges' }, { id: 'cheval', type: 'creature' }, { id: 'charrette', type: 'vehicle' }, { id: 'canon-petit', type: 'engin' }] as TrappingRef[]).map(estEmplacementDeDotation)).toEqual([false, false, false, false, false]);
-  });
 });
 
 describe('resolveTrappingChoices — les choix par adresse', () => {

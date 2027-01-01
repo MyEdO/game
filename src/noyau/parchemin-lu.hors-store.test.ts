@@ -15,11 +15,10 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { emplacementsRapides } from './emplacementsRapides';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { emptyScene } from './monde/scene';
 import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { materialiserLaBarre } from './dispositionConsole';
@@ -27,6 +26,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { corruptionsDues } from './corruptionDue.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const PARCHEMIN = 'parchemin-de-test';
@@ -122,7 +123,7 @@ describe('lire un parchemin', () => {
     const p = parchemin(SORT);
     const h = lecteur(p);
     const composant = objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: SORT });
-    h.items!.push(composant);
+    poserLInventaire(h, [...h.items!, composant]);
     lire(h, p, 6);
     expect(heros(h.id).items!.map((i) => i.uid)).toEqual(['composant']);
   });
@@ -201,7 +202,7 @@ describe('le geste « lire »', () => {
   it('à la barre : une case par modèle, au nom du parchemin et de son Sort', () => {
     const p = parchemin(PROJECTILE);
     const h = lecteur(p);
-    h.items!.push(parchemin(PROJECTILE), parchemin(SORT));
+    poserLInventaire(h, [...h.items!, parchemin(PROJECTILE), parchemin(SORT)]);
     const garni = materialiserLaBarre(h, objetDuNarratif(null, banc.getState().catalogue), banc.getState().catalogue);
     auCombat(garni);
     const cases = emplacementsRapides(banc.getState(), garni).filter((x) => x?.entree.actionId === 'lecture-de-parchemin');

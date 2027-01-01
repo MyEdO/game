@@ -21,7 +21,7 @@ import {
   parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';
@@ -29,8 +29,8 @@ import { modificateursDeStatut } from './skills';
 import { coteDesStatuts, statutPourLInterlocuteur } from './social';
 import { competenceEnCarriere } from './talentEffects';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestSteps } from './testEtendu';
 import type { Combatant } from './types';
+import { extendedTestSteps } from './testEtendu';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Combat = NonNullable<Talent['combat']>;

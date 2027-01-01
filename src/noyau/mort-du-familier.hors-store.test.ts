@@ -4,11 +4,12 @@
  * Joué par le balayage des morts (`constaterLesMisesHorsDeCombat`), par le voyage, le naufrage, l'interlude et par les verbes du groupe. ADE3 70 l.49
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { rangeesNommees } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { sourceDeLaGraine } from './rollSeam';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
@@ -20,17 +21,17 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { partageLaVie, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { touchActors } from './combatOrParty';
 import { avecLaPosition } from './compagnies';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { refusGestePossession, sinistrerLesCoques } from './possessionsFlow';
@@ -39,6 +40,8 @@ import { sleepParty } from './restFlow';
 import { beginShipwreck } from './shipwreck';
 import { siegeDe } from './sieges';
 import { testOuvert } from './testDeScene.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -224,7 +227,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
 
   it('l’animal domestique malade de l’interlude meurt de maladie (LDB 22 l.103)', () => {
     const rangee = 'animal-domestique-malade';
-    const op = rangeesNommees().find((r) => r.rangee.id === rangee)!.rangee.ops!.find((o) => o.op === 'incidentDeBete')!;
+    const op = rangeesNommees(catalogueDuProcessus()).find((r) => r.rangee.id === rangee)!.rangee.ops!.find((o) => o.op === 'incidentDeBete')!;
     const maitre = heros('Maître', 1);
     poser(maitre, sansDestin(familier(maitre.id)));
     jouerLOpDeLaBete(banc.getState, banc.setState, op, [maitre.id], rangee, 'pos-a');

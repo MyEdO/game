@@ -2,9 +2,9 @@
  * LE TERRAIN ET LES ACTIVITÉS HORS DES ROUTES, sur la donnée livrée (MyEdO/game#8014) : ce que chaque milieu, la ruine et les Talents
  * donnent au poste, et ce qu'une Pierre des Hardes donne au lanceur du Chaos. DSLF 114 l.27, l.57 ; DSLF 117 l.20-30 ; DSLF 118 l.17
  */
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';

@@ -14,7 +14,7 @@ import {
 } from './board.mjs'
 import { GESTES_DE_L_INVENTAIRE, inventaire } from './worktrees.mjs'
 import { sousGitFeint } from '../guards/lib/depotGabarit.mjs'
-import { branchesDe } from '../guards/lib/gitPorte.mjs'
+import { branchesDe } from '../guards/lib/git/histoire.mjs'
 
 const MS_JOUR = 24 * 60 * 60 * 1000
 const MAINTENANT = new Date('2026-09-15T12:00:00Z')

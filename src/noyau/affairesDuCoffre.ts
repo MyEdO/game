@@ -8,7 +8,6 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tenantDe } from '../engine/factions';
 import { toBrass } from '../engine/money';
-import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { verser } from './bourseDuLieu';
@@ -26,6 +25,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refuserGeste } from './refusVisible';
 import { refusDAgir } from './sortDesCaptifs';
 import { chefDeBande } from './lieutenants';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 

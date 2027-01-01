@@ -9,7 +9,8 @@
 // Usage : node scripts/raw/reparer-tables-vides.mjs <clé du livre> [--apply]
 // Sans `--apply`, rend le compte de chaque fichier. Idempotent : rejoué sur un livre réparé, il n'écrit rien.
 import { writeFileSync } from 'node:fs'
-import { estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { estLigneDeTable, stripSpans } from '../../src/data/schemas/source/decoupe/bloc.ts'
+import { estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
 import { lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { livreExtraitDe } from './_lib.mjs'
 import { cheminDe, lireDossier } from './check-source-format.mjs'

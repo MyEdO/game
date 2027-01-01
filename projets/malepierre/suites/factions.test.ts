@@ -20,7 +20,7 @@ import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
 import { isPsychImmune } from '../../../src/engine/psychology';
 import { recruesDeRenfort } from '../../../src/noyau/besoinsDeCompagnie';
-import { carrieresOffertes, especesAdmises, withCareer, withIgnoreRestrictions } from '../../../src/noyau/creation/brouillon';
+import { carrieresOffertes, especesAdmises, withCareer, withIgnoreRestrictions } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { contexteDeChangement } from '../../../src/noyau/depenseDePx';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { rangsDeLaBande } from '../../../src/noyau/lieutenants';

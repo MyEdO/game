@@ -2,8 +2,8 @@
  *  Exemptés au SITE (`scène|entité`) : un nom propre plus long, avec sa raison. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { enroles, legendesPourNom } from '../../../src/scenes/legendeEnrolee.testkit';
 
 const EXEMPTES = new Map<string, string>([

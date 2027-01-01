@@ -37,7 +37,7 @@ import { apercuDuRenvoyable } from './ficheDePnj';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { Pastille } from './pastille';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 

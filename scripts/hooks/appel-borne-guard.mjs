@@ -17,7 +17,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ECHEANCE_PAR_DEFAUT_MS, commandeDe, entreeDOutil, sousAgent, timeoutDe, verdictDe } from '../guards/lib/contratGarde.mjs'
 import { appelleServeurVite, DRAPEAUX_NODE, DRAPEAUX_D_INFORMATION } from '../guards/lib/appelsRunners.mjs'
-import { REFUS_SATURE, basenameExecutable, sansRedirections, borneDeVie, nouveauBudget, pipelinesDeJetons } from '../guards/lib/commandeShell.mjs'
+import { REFUS_SATURE, sansRedirections, borneDeVie, nouveauBudget, pipelinesDeJetons } from '../guards/lib/commandeShell.mjs'
+import { basenameExecutable } from '../guards/lib/enrobeursDeCommande.mjs'
 import { BORNE_DE_SONDE_S, CODE_EN_COURS, commandeDeSonde } from '../ops/sonde.mjs'
 
 /** La borne d'un appel d'outil d'un sous-agent : sous le TTL de 5 min de son cache de prompt (#2596). */

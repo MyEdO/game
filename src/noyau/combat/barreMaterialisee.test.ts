@@ -9,6 +9,7 @@ import { fireTurnStartTriggers } from './turnHooks';
 import { poserDansBarre, RANGS_RAPIDES } from '../dispositionConsole';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const lanceur = (spells: string[]): Combatant =>
   (blessuresSurLeProfil({
@@ -45,18 +46,18 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
     });
     const rangees = rangs(c);
 
-    c.items = [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)];
+    poserLInventaire(c, [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)]);
     ouvrirSonTour(c);
     expect(rangs(c), 'la barre pleine, la potion ne chasse rien').toEqual(rangees);
   });
 
   it('une potion portée d’avance passe devant les gestes habituels, une case par modèle ; bue, elle garde son rang', () => {
     const c = lanceur(['flechette']);
-    c.items = [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)];
+    poserLInventaire(c, [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)]);
     ouvrirSonTour(c);
     const attendus = ['sort-flechette', 'q-objet-potion-de-guerison', 'charge', DEFENSE, 'course', 'desengagement'];
     expect(rangs(c)).toEqual(attendus);
-    c.items = [];
+    poserLInventaire(c, []);
     c.spells = [...c.spells!, 'conservation'];
     ouvrirSonTour(c);
     expect(rangs(c), 'la potion bue et le sort appris ne déplacent rien').toEqual(attendus);

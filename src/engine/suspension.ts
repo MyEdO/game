@@ -119,10 +119,11 @@ export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: stri
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */
-export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
+export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): ActiveEffect {
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
+  return effet;
 }
 
 /** L'effet `e` suspend-il le temps de son porteur (op `tempsSuspendu`) ? */

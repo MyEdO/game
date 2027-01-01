@@ -1,7 +1,7 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { blessuresReconciliees } from '../engine/characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { runesReveilleesDe } from '../engine/defautDeRune';
@@ -14,8 +14,8 @@ import {
 } from './combattantsDeLEtat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition } from '../engine/flowCore';
-import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { surFichesFigees, relireLaFiche } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passifsAvecLesTraits } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
@@ -25,7 +25,12 @@ import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Compagnie, EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
+import type {
+  EtatDeJeu,
+  EtatObserve,
+  Compagnie,
+} from './etat';
+import type { PorteurDObjectif } from './etatDeBataille';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -319,6 +324,9 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     relireLaFiche(c);
     return ecrite;
   };
+  // Qui n'est pas de la bataille ne reçoit rien d'elle, tant que le groupe entier y est.
+  const memeFile = !battle || (enCombat && !!prev.battle && !apresLeReport(prev) && !s.massBattle && s.party.every((h) => enFile.has(h.id)) && prev.battle.combatants.every((c) => enFile.has(c.id)));
+  const suivisDuMonde = ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies' && !(battle && k === 'battle'));
   // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
     if (CHAMPS_DES_PNJ.some((x) => x === champ) && !enFile.has(c.id)) return poser(c, voulusPour(c)) ? ECRIT_EN_PLACE : c;
@@ -334,7 +342,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       return voulusPour(c, auras, duPersonnel);
     });
     return poser(c, voulus) ? ECRIT_EN_PLACE : c;
-  }, !battle && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies')) ? prev : undefined);
+  }, memeFile && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, suivisDuMonde) ? prev : undefined);
   return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 
@@ -353,7 +361,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
   return combattantsReecrits(s, (c) => {
     const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
-    c.wounds = wounds;
+    poserLesBlessures(c, wounds);
     relireLaFiche(c);
     return ECRIT_EN_PLACE;
   }, prev);

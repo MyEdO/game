@@ -2,7 +2,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { CastableSpell } from './ai/contrat';
-import { emptyScene, Scene } from './scene';
+import { Scene } from './scene';
 import { CHAR_KEYS, type Combatant } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
 import { FICHE_DE_TEST, blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -11,6 +11,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { RANGEES_DE_REGLE } from '../../engine/ruleRefs';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 import { tableTotale } from '../../lib/tableTotale';
 
 const MOYENNES = tableTotale(CHAR_KEYS, () => 30);

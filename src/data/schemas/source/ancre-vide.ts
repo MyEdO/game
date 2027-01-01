@@ -1,7 +1,7 @@
 // Ancre de page folioée et ancre de page VIDE : la page qu'elle ouvre n'a aucun texte au `.md`
 // (planche, intercalaire, page dont le texte est ailleurs). SOURCE UNIQUE du motif `data-folio`, du
 // prédicat `ancreVide` et du folio ROULANT par ligne (`foliosRoulants`). Lecteurs : la découpe
-// (`decoupe.ts`, motif, prédicat et folio roulant), la sonde des titres (`scripts/raw/sonde-titres.mjs`, motif et
+// (`decoupe/chapitre.ts`, motif, prédicat et folio roulant), la sonde des titres (`scripts/raw/sonde-titres.mjs`, motif et
 // folio roulant) et les ancres de `scripts/guards/lib/folioLineAlign.mjs` (motif et `sansTexte`).
 //
 // Module FEUILLE (zéro import), PUR, chargé tel quel par Node nu et par vitest.

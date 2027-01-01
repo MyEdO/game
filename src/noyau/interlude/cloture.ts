@@ -1,3 +1,4 @@
+import { reglerLesInterets, refuserLaDette, offrirLeMois, palierDeLImpaye } from '../creances';
 import { herosDeLInterlude, membreParId } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur } from '../monde/combatants';
@@ -8,7 +9,6 @@ import { contexteDuJet } from '../../engine/tests';
 import { pushStep } from '../cascade';
 import { appliquerLeChoixDeLEntreprise } from '../opsDuMonde';
 import { appliquerLeChoixDuPret } from '../pretDeTalent';
-import { offrirLeMois, palierDeLImpaye, refuserLaDette, reglerLesInterets } from '../creances';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { jouerDesOps } from '../effets/ops';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
@@ -19,7 +19,7 @@ import { jouerLaRangee } from '../rangeesDeTable';
 import { appliquerLeChoixDUnObjet, cumulerLOuvrage, ecrireLOuvrage, garderLesArtisans } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
 import { fromBrass } from '../../engine/money';
-import { creditBourse, debitBourse, faitsDuMouvement } from '../bourseFlow';
+import { creditBourse, debitBourse } from '../bourseFlow';
 import { villeDuLieu } from '../worldMap';
 import {
   ecrireLesEntreprises,
@@ -63,7 +63,8 @@ import type { Combatant } from '../../engine/types';
 import { t as msg } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { groupeDUnSeul, monoStep, openSequence } from '../rollSeam';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { monoStep, openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -147,16 +148,12 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   const interets = reglerLesInterets(get, set, devis.interets, herosDeLInterlude(get()));
   if (!get().tourDeCampagne) for (const h of herosDeLInterlude(get())) refuserLaDette(get, set, h.id, undefined);
   lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
-  for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
-  for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.revenus.map((r) => [r.heroId, fromBrass(r.brass)])), 1, { entite: { kind: 'activite', id: 'revenus' } }));
-  const versees = devis.dettes.filter((d) => d.payee > 0);
-  for (const { heroId, payee } of versees) {
-    debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude' });
+  for (const g of devis.gaspillages) lines.push(...debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage', source: { libelle: msg('if.gaspillage') } }) ?? []);
+  for (const r of devis.revenus) lines.push(...creditBourse(get, set, r.heroId, fromBrass(r.brass), { entite: { kind: 'activite', id: 'revenus' } }));
+  for (const { heroId, payee } of devis.dettes.filter((d) => d.payee > 0)) {
+    lines.push(...debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude', source: { libelle: msg('if.dette') } }) ?? []);
     set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, activeEffects: dettesPayees(h, payee) })));
   }
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(versees.map((d) => [d.heroId, fromBrass(d.payee)])), -1, { libelle: msg('if.dette') }));
   return { lignes: lines, impayes: interets.impayes };
 }
 

@@ -5,7 +5,7 @@ import { startCascade } from '../cascade';
 import { depenserDesActivites } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
 import { fromBrass } from '../../engine/money';
-import { payWithAllocation, soloPayer, creditBourse, faitsDuMouvement } from '../bourseFlow';
+import { creditBourse, debitBourse } from '../bourseFlow';
 import { seuilDeLaPlanque } from '../entreprises';
 import type { IdDeDepot } from '../designations';
 import { refuseSi } from '../verrousDeFiche';
@@ -15,16 +15,18 @@ import { refusDeRetrait } from '../verdictsDInterlude/apprentissage';
 import { depotsDeLaPeriode } from '../verdictsDInterlude/periode';
 import { verificationDeFaillite } from '../verdictsDInterlude/cloture';
 import { entreeDuModificateur } from '../verdictsDInterlude/tirage';
-import { bankWithdrawOutcome, seuilDePerteBancaire, bankPayout } from '../../engine/activities';
-import type { GenreDeDepot } from '../../engine/activities';
+import { bankWithdrawOutcome, seuilDePerteBancaire, bankPayout } from '../../engine/apprentissage';
+import type { GenreDeDepot } from '../../engine/apprentissage';
 import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import { t as msg } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
-import { idDansLaSequence, pushDie, worldStep } from '../rollSeam';
-import type { DieStepSpec } from '../rollSeam';
+import { idDansLaSequence } from '../rollSeam';
+import { pushDie, worldStep } from '../etapesSansTest';
+import type { DieStepSpec } from '../etapesSansTest';
 import { nomDe, nomOuAbsence } from '../../engine/nom';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { porteurDeLObjet } from '../monde/carrier';
 import { heroState } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
@@ -73,13 +75,12 @@ function constituerLeDepot(get: Get, set: Set, h: Combatant, kind: GenreDeDepot,
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
   const lines: EntreeDuJournal[] = [];
   for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(entreeDuModificateur(m, 'depots', get().catalogue));
-  const debits = soloPayer(heroId, fromBrass(amount));
-  payWithAllocation(get, set, { debits, motif: 'depot' });
+  const source = { libelle: msg('if.deBancaireTitre') };
+  lines.push(...debitBourse(get, set, heroId, fromBrass(amount), { motif: 'depot', source }) ?? []);
   const uid = get().forgerUnId('it');
   set({ bank: [...(get().bank ?? []), { uid, heroId, kind, brass: deposited, rate: decouverte ?? r }] });
   depenserDesActivites(get, set, heroId, 1, { aBanque: true });
-  const source = { libelle: msg('if.deBancaireTitre') };
-  lines.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(h, {
+  lines.push(entreeDeFait(h, {
     genre: 'depot', cible: h.id, camp: campOf(h), montant: deposited, valeur: 1, ...(kind === 'investir' ? { depot: kind, indice: r } : kind === 'planque' && decouverte !== undefined ? { depot: kind, decouverte } : { depot: kind }),
   }, source));
   // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
@@ -159,9 +160,7 @@ function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null
   }, source);
   if (perdu) return [depot];
   if (retrait) return [depot, { sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, payout), nom: nomDe(h) }];
-  const credit = soloPayer(dep.heroId, fromBrass(payout));
-  creditBourse(get, set, dep.heroId, credit[dep.heroId]);
-  return [depot, ...faitsDuMouvement(get(), credit, 1, source)];
+  return [depot, ...creditBourse(get, set, dep.heroId, fromBrass(payout), source)];
 }
 
 /** L'issue du d100 d'un dépôt : la faillite vérifiée le perd ou le laisse en banque, le retrait le solde. */

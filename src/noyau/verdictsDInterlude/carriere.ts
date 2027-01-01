@@ -6,7 +6,7 @@ import { campDe, passeLeTourAuCamp } from '../camps';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { refusDAccesDuPreneur } from '../interactionsDExploration';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';

@@ -3,7 +3,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import type { JetDeTest } from '../engine/tests';
-import { attackTestOf } from '../engine/combat';
+import { attackTestOf } from '../engine/modeDeCombat';
 import { itemCapability } from '../engine/capabilities';
 import { weaponFromItem } from '../engine/items/lots';
 import { estJete } from '../engine/tests';

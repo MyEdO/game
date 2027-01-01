@@ -8,15 +8,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, gameOpSchema, mecaniqueDe, OP_DEFS, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { flowSchema, gameOpSchema, mecaniqueDe, triggeredEffectSchema } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
-import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
+import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
 import { rangee, schema as tablesSchema } from '../defs/regles/tables';
 import { temperatureSchema } from './temperature';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Les ops jouées sur les héros visés : les PX et une op d'intermède. */
 const OPS_DES_HEROS_VISES = [
@@ -70,7 +73,7 @@ const champ = (op: 'tirageDeDivinite' | 'combatEnMer' | 'infestation', cle: stri
 const CONTENEURS_FERMES: { conteneur: string; parse: (o: unknown) => boolean }[] = [
   { conteneur: 'feuille d’un Flow de catalogue (consommable, critique, maladie)', parse: (o) => parse(flowSchema, effet([o])) },
   { conteneur: 'branche de Test d’un effet déclenché', parse: (o) => parse(triggeredEffectSchema, { trigger: 'onRoundStart', on: 'soi', flow: reussite([o]) }) },
-  { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(executeesDe(), [o]) },
+  { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(opsExecutees(), [o]) },
   { conteneur: 'souffle de zone d’une scène', parse: (o) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }) },
   { conteneur: 'rangée en ligne d’un `rollTable` de scène', parse: (o) => parse(effectSchema, feuille([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] }])) },
 ];

@@ -11,7 +11,7 @@ import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { isFrenzied } from '../engine/psychology';
 import type { Combatant } from '../engine/types';
 import { defenseEnCours } from './combat/oppositionDuCoup';

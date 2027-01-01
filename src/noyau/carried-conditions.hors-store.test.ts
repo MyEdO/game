@@ -21,30 +21,29 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyCast } from './combat/resolutionDuSort';
 import { runCombatHooks } from './combatHooks';
 import { effectSourcesOf } from './triggeredEffects';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { findTrappingById, findSpellById } from '../data';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
+import { stacks } from '../engine/pionsDEtat';
 import {
-  stacks,
   ecoulerLeTourDe,
   derivedStacks,
   syncDerivedConditions,
   fenetreDetermination,
-  poserLEtat,
-  retirerLEtat,
   projeterLesEtats,
 } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { dissipateSpell } from '../engine/dispel';
 import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
-import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/magie/spells';
@@ -58,6 +57,7 @@ import { jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;

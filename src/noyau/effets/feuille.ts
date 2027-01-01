@@ -14,7 +14,7 @@ import { nomDeSource } from '../../engine/faits';
 import { modificateursDeStatut, seMesureAuStatut, augmentationsDe } from '../../engine/skills';
 import { identitesDEmprunt } from '../../engine/social';
 import { ouvrirLeNombreDAttaquesSubies } from '../combat/attaque';
-import { ouvrirLesContagions } from '../combat/finDeCombat';
+import { ouvrirLesContagions } from '../combat/contagionsDeFin';
 import { regionsDe } from '../worldMap';
 import { activityById } from '../../engine/activities';
 import type { Besoin } from '../../engine/provisions';
@@ -136,10 +136,10 @@ export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx,
   set(touchActors(get()));
 }
 
-/** Le contexte d'ops d'une feuille jouée par le marcheur de scène : celui que porte son lot (`EffectEnv.ctx`), sinon le sien ; celle d'une Activité d'interlude en porte le nom et la source. */
+/** Le contexte d'ops d'une feuille jouée par le marcheur de scène : celui que porte son lot (`EffectEnv.ctx`), sinon le sien, sous la source du lot (`EffectEnv.source`) ; celle d'une Activité d'interlude en porte le nom. */
 const baseDeLaFeuille = (env: EffectEnv): Omit<OpsCtx, 'idNeuf'> =>
-  (env.ctx && ctxRepris(env.get, env.set, env.ctx)) ?? ({ issue: env.issue, auteurId: null, ...(env.activite === undefined ? { label: env.label }
-    : { label: garanti(activityById(env.activite, env.get().catalogue), env.activite, 'Activité du Flow').label, source: { kind: 'activite', id: env.activite } }), ...(env.objet !== undefined ? { objet: env.objet.uid } : {}), ...(env.cuvee !== undefined ? { cuvee: env.cuvee } : {}) });
+  (env.ctx && ctxRepris(env.get, env.set, env.ctx)) ?? ({ issue: env.issue, auteurId: null, label: env.activite === undefined ? env.label : garanti(activityById(env.activite, env.get().catalogue), env.activite, 'Activité du Flow').label,
+    ...(env.source !== undefined ? { source: env.source } : {}), ...(env.objet !== undefined ? { objet: env.objet.uid } : {}), ...(env.cuvee !== undefined ? { cuvee: env.cuvee } : {}) });
 
 /** Les ops de `feuille` sur chaque cible de `cibles` (`applyLeafOps`), dans leur ordre ; celle dont un dé part à la porte se
  *  dit à la résolution de ce dé. #1508 */

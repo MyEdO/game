@@ -19,7 +19,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { exposureWaveBand, nightBands, splitBandRows } from './nightBands';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -29,7 +28,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './effets/effets';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
@@ -37,13 +36,14 @@ import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
-import { nightStakeRef } from '../data';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import type { GenreDEtape } from './tablesPosees';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,7 +68,7 @@ function nuit(spec: {
     id: spec.id, kind: spec.kind, actor: h(spec.hero ?? 'h1'), label: fixtureText(spec.label ?? ''),
     rollLabel: spec.rollLabel ?? 'Résistance', difficulty: spec.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     teste: TESTE_DE_TEST, montee: { base: spec.base ?? 40, target: spec.target ?? 40 },
-    stake: nightStakeRef('faim'),
+    stake: stakeRef('nuit', 'faim', undefined, catalogueDuProcessus()),
     ...(spec.menace ? { menace: spec.menace } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   })!;
@@ -196,7 +196,7 @@ describe('une bande, N rangées', () => {
 
 /**
  * POSSESSION des bandes de nuit (#1268, fermé par #1262 V1 lot 5c) — la fabrique passe par le
- * constructeur du socle (`rollSeam.bandStep`). Sans possession, l'arbitre (`modalArbiter`, entrée
+ * constructeur du socle (`bandes.bandStep`). Sans possession, l'arbitre (`modalArbiter`, entrée
  * `cascade`) rend `undefined` : la fenêtre échoit au siège du monde, et le siège qui tient le
  * dormeur ne voit jamais la rangée où se joue son jet de nuit.
  */
@@ -298,7 +298,7 @@ describe('une bande par MALADIE', () => {
 describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état courant', () => {
   it('l’Exténué du premier échec gardé pèse sur la cible de la vague 1, comme sur un Test monté à neuf', () => {
     const h1 = h('h1');
-    h1.items = [{ uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never];
+    poserLInventaire(h1, [{ uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never]);
     set({ party: [h1], pendingCascade: null, journal: [] } as never);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };
@@ -330,7 +330,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
     const genres = EXPOSURE_BAND_KINDS.join('|');
     const corpus = readCorpus(['src']);
     expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
-      .toEqual(['src/noyau/effets/effets.ts', 'src/noyau/nuitAuCamp.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
+      .toEqual(['src/noyau/effets/effetsDuCorps.ts', 'src/noyau/nuitAuCamp.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
     expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
       .toEqual([]);
   });
@@ -339,7 +339,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
 describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('`splitBandRows` rend DEUX bandes entières, aucune rangée `interactive:false` dans la jouée', () => {
     const band: CascadeStep = {
-      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), stake: nightStakeRef('faim'), aggregate: 'none',
+      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), stake: stakeRef('nuit', 'faim', undefined, catalogueDuProcessus()), aggregate: 'none',
       participants: [
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'manuel', interactive: true, label: 'Résistance', base: 40, target: 40, result: null },
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'temoin', interactive: true, label: 'Résistance', base: 35, target: 35, result: null },
@@ -427,8 +427,8 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
 describe('SONDE D — Exposition (chaleur) de bout en bout : délestage → vague N+1', () => {
   it('h1, délesté, rate la vague 1 au rang 1 ; h2 la rate au rang 2', () => {
     const heavy = { uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never;
-    const h1 = h('h1'); h1.items = [heavy];
-    const h2 = h('h2'); h2.items = [];
+    const h1 = h('h1'); poserLInventaire(h1, [heavy]);
+    const h2 = h('h2'); poserLInventaire(h2, []);
     set({ party: [h1, h2], pendingCascade: null, journal: [] } as never);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };

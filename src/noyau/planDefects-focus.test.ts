@@ -3,9 +3,10 @@
  * hôte du noyau rend pour amener l'auteur au défaut, contre les avertissements frais de `validateScene`.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { planDefectKey, planFocusAt } from './planDefects';
 import { validateScene } from './validateScene';
+import { emptyScene } from './monde/sceneNeuve';
 
 describe('planFocusAt / planDefectKey — le défaut suivi est VIVANT (re-résolution contre les avertissements frais)', () => {
   /** Plan de plain-pied 6×2 sur la `route` : les colonnes 0-2 sont ENCLOSES par un périmètre de murs

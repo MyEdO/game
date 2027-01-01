@@ -1,6 +1,7 @@
 import { enJours, auxDes } from '../engine/maladie.testkit';
 import { expect, it } from 'vitest';
-import { avancerLesMaladies, contractDisease, declareDisease, vivreLesMaladies, type PorteurDeMaladies } from '../engine/disease';
+import { avancerLesMaladies, vivreLesMaladies } from '../engine/cycleDesMaladies';
+import { contractDisease, declareDisease, type PorteurDeMaladies } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { calculerLePasDExposition, calculerLesTestsDExposition } from './expositionAMaladie';

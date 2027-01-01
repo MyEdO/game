@@ -1,5 +1,6 @@
 /** Ce qu'une bande gagne à un quartier, à son matériel et à ses sacs, joué dans la campagne ouverte : l'avantage du quartier tenu, l'objet qui aide la
  *  fouille, la malepierre annoncée, les vivres mangés avant la bourse. MyEdO/game#5215 */
+import { poserLInventaire } from '../../../src/engine/items/pose';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { activityById } from '../../../src/engine/activities';
@@ -218,7 +219,7 @@ describe('le matériel et la fouille (MyEdO/game#5215)', () => {
       for (const { uid } of chef(o).items!.filter((i) => i.trappingId === 'plan-des-catacombes' && !i.equipped)) o.partie.etat().equiperLObjet(uid, true);
       expect(des()).toBe(avant + 1);
     }
-    for (const h of o.partie.etat().party) h.items = h.items?.filter((i) => i.trappingId !== 'plan-des-catacombes');
+    for (const h of o.partie.etat().party) poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'plan-des-catacombes'));
     expect(des()).toBe(avant);
   });
 

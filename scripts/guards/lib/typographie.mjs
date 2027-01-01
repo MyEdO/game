@@ -6,7 +6,7 @@
 //
 // Le texte se lit BLANCHI (`blanchir`) : ancres, URL, cibles de lien et entités n'y portent aucun mot
 // ni aucune ponctuation, et les positions restent celles du texte brut.
-import { stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 
 /** Texte de même longueur que l'entrée : ancres `<span …></span>`, URL `https?://…`, cibles de lien `](…)` et entités HTML `&[a-z]+;` y sont
  *  remplacées par des espaces. Les lignes et les colonnes sont donc conservées. */

@@ -11,15 +11,15 @@ import type { Combatant, ContexteDeTest, Difficulty } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '../../engine/skills';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
+import { surLeDRDuJeteur, lieuDuJeteur } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
-import { candidatsDuTest, groupeDUnSeul } from '../rollSeam';
+import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
 import { campOf } from '../../engine/relations';
 import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { estNeeEnPersonnage } from '../../engine/possession';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { adjacentAuMeneur } from './environnement';
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
@@ -54,7 +54,7 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
     soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, tentent),
     eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
     etendu: true,
-  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => surLeDRDuJeteur(e, ccDuTesteur(conditionCtxDe(s), acteur, cat), cat).surLeDR ?? [], modificateurs: e.modificateurs, contexte }, cat);
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => { const cc = ccDuTesteur(conditionCtxDe(s), acteur, cat); return [...(surLeDRDuJeteur(e, cc, cat).surLeDR ?? []), ...lieuDuJeteur(e, acteur, cc, cat)]; }, modificateurs: e.modificateurs, contexte }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
   if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };

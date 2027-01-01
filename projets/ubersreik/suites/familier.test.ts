@@ -9,7 +9,7 @@ import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';

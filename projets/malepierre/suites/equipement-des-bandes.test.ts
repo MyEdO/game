@@ -16,7 +16,6 @@ import {
   type Id,
 } from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
-import { devisDeTroc } from '../../../src/noyau/merchantFlow';
 import { refKey } from '../../../src/engine/careerSlots';
 import { trappingsEnVente } from '../../../src/data/schemas/catalogue/objets';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
@@ -28,11 +27,11 @@ import { weaponFromItem } from '../../../src/engine/items/lots';
 import { effectivePsychTraits, isPsychImmune } from '../../../src/engine/psychology';
 import { effectiveWeapon } from '../../../src/engine/weaponDamage';
 import { chefDeGuerreDe } from '../../../src/noyau/monde/commandTeam';
-import { applyTriggeredEffects, freeAttackSourcesOf } from '../../../src/noyau/triggeredEffects';
+import { freeAttackSourcesOf } from '../../../src/noyau/triggeredEffects';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { heroFaceAUnEnnemi } from '../../../src/noyau/combatDeTest.testkit';
-import { testScene } from '../../../src/scenes/test-fixture';
+import { testScene } from '../../../src/scenes/scene.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
@@ -43,6 +42,8 @@ import { COMPOSITION, type Bande } from '../livre';
 import { JEU, leverLaBande } from '../partie';
 import { malepierre, PROFILS } from '../contenu';
 import { auLieu, ouvrirLaCampagne, PARTIE_RETENUE } from './bandes.testkit';
+import { devisDeTroc } from '../../../src/noyau/troc';
+import { applyTriggeredEffects } from '../../../src/noyau/declenchement';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 /** Par bande : ce que ne vend aucun établissement de la cité hors ceux des bandes qui l'ont aussi. */
