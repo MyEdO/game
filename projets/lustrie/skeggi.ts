@@ -107,7 +107,7 @@ const PROFILS_DES_EQUIPAGES: Profils = {
   'equipage-de-conquete': { ...profil({ conquerir: 1, defendre: 0.5 }, marins(10, 3), undefined, [], { portee: 340, jours: 32, rapportMin: 1 / 2 }), vehicules: ['knarr'] },
 };
 
-/** L'armée de Luthor Harkon, deux Chevaliers mort-vivants et douze squelettes à bord du premier navire de sa flotte (Lustria 29 l.19-21) : elle garde le quai jusqu'à ce que sa politique la mène à une cité
+/** L'armée de Luthor Harkon, un Chevalier mort-vivant et treize squelettes à bord du premier navire de sa flotte (Lustria 29 l.19-21) : elle garde le quai jusqu'à ce que sa politique la mène à une cité
  *  (Lustria 29 l.33-37), attaque jusqu'à trois hommes contre deux, et n'emporte ni vivres ni Bandages. Valeur d'adaptation MyEdO/game#8124 */
 const PROFILS_DE_HARKON: Profils = {
   'armee-de-harkon': { ...profil({ defendre: 1 }, [...creatures(1, 'chevalier-mort-vivant-revenant'), ...creatures(13, 'squelette')], [], [], { portee: 500, jours: 8, rapportMin: 2 / 3 }), vehicules: ['knarr'] },

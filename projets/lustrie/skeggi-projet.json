@@ -147159,6 +147159,13 @@
     "w": 28,
     "h": 22
    },
+   "magie": {
+    "phenomena": [
+     {
+      "id": "astres-de-tlaxtlan"
+     }
+    ]
+   },
    "ambiance": "exterieur",
    "metresPerTile": 2,
    "ambientLight": "auto",

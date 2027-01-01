@@ -98,7 +98,7 @@ describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule
   });
 });
 
-describe('hors combat au cœur 5e, un État qui met un héros à 0 Blessure puis se retire (CRB 038 l.77)', () => {
+describe('hors combat au cœur 5e, un État qui met un héros à 0 Blessure puis se retire (CRB 038 l.76)', () => {
   it('ne reste jamais porté à zéro pion, la Blessure critique de ce Round eût-elle réécrit la fiche du héros', () => {
     const blesses = Array.from({ length: 30 }, (_, graine) => {
       banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });

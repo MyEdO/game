@@ -21,6 +21,9 @@ const avecBaldo = ({ parler, clore }: Meneur) => {
 };
 const conversation = (x: Meneur) => x.s().dialogue?.nodeId;
 
+/** Les affiches de recrutement ôtées, le temps d'une fouille aux dés fixés : un dé fixé retire sans fin le même Talent à la recrue qu'une affiche lève. */
+const sansAffiche = (x: Meneur) => x.reprendre((data) => ({ ...data, affiches: [] }));
+
 const visibles = (s: Parameters<Parameters<typeof auLarge>[0]>[0]['s']) => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id as string);
 describe('les cités du sud', () => {
   it('Baldo, Berenguela et Black Jens disent où elles sont', () => auLarge(({ s, parler, clore }) => {
@@ -119,6 +122,7 @@ describe('les cités du sud', () => {
     const { envoyer, poser, s, jouer } = x;
     poser(TLAXTLAN);
     jouer({ type: 'giveTrapping', objet: { id: 'ration' }, count: 40 });
+    sansAffiche(x);
     lesDesA(DE, REUSSI, () => {
       envoyer('entrerAuSite');
       for (const fouille of ['infiltrer-la-cite', 'piller-la-cite-vivante']) envoyer('fouillerLeSite', s().party[0].id, fouille);
@@ -147,6 +151,7 @@ describe('les cités du sud', () => {
     expect(ici()).toBe(cite);
     const prises = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId !== 'ration').map((i) => i.uid).sort();
     const avant = [x.bourse(), prises()];
+    sansAffiche(x);
     lesDesA(DE, REUSSI, () => {
       envoyer('entrerAuSite');
       for (const fouille of fouilles) envoyer('fouillerLeSite', s().party[0].id, fouille);
