@@ -52,7 +52,7 @@ class ParClasse {
     return liste;
   }
   private aJour(): ParClasse['index'] {
-    const { racine } = this, mutation = racine.mutationDesClasses ?? 0;
+    const { racine } = this, mutation = racine.mutationDesClasses!;
     if (this.lueA === mutation) return this.index;
     const index: ParClasse['index'] = new Map();
     const porter = (classe: string, e: Noeud | ParClasse) => { (index.get(classe) ?? index.set(classe, []).get(classe)!).push(e); };
@@ -73,25 +73,31 @@ class ParClasse {
 const jsdom = createRequire(import.meta.url);
 const noeuds = (jsdom('jsdom/lib/jsdom/living/nodes/Node-impl.js') as { implementation: { prototype: Noeud } }).implementation.prototype;
 const elements = (jsdom('jsdom/lib/jsdom/living/nodes/Element-impl.js') as { implementation: { prototype: { _attributeChangeSteps(nom: string, ...reste: unknown[]): void } } }).implementation.prototype;
-const { _getMemoizedQueries: requetesDe, _invalidateCaches: invalider } = noeuds, { _attributeChangeSteps: changerLAttribut } = elements;
-let mutations = 0;
-/** L'invalidation qui vient ne change ni l'arbre ni une classe. */
-let sansEffet = false;
-noeuds._getMemoizedQueries = function () {
-  const requetes = requetesDe.call(this);
-  requetes.selectorCandidates ??= (this.parClasse ??= new ParClasse(this)).rouvert();
-  return requetes;
-};
-noeuds._invalidateCaches = function () {
-  if (!sansEffet) {
-    mutations += 1;
-    this.mutationDesClasses = mutations;
-    for (let n = this.parentNode; n; n = n.parentNode) n.mutationDesClasses = mutations;
-  }
-  sansEffet = false;
-  invalider.call(this);
-};
-elements._attributeChangeSteps = function (nom, ...reste) {
-  sansEffet = nom !== 'class';
-  changerLAttribut.call(this, nom, ...reste);
-};
+
+/** Pose l'index sur les prototypes de jsdom, qu'un processus d'essais garde d'un fichier à l'autre. */
+function poserLIndex(): void {
+  const { _getMemoizedQueries: requetesDe, _invalidateCaches: invalider } = noeuds, { _attributeChangeSteps: changerLAttribut } = elements;
+  let mutations = 0;
+  noeuds.mutationDesClasses = mutations;
+  /** L'invalidation qui vient ne change ni l'arbre ni une classe. */
+  let sansEffet = false;
+  noeuds._getMemoizedQueries = function () {
+    const requetes = requetesDe.call(this);
+    requetes.selectorCandidates ??= (this.parClasse ??= new ParClasse(this)).rouvert();
+    return requetes;
+  };
+  noeuds._invalidateCaches = function () {
+    if (!sansEffet) {
+      mutations += 1;
+      this.mutationDesClasses = mutations;
+      for (let n = this.parentNode; n; n = n.parentNode) n.mutationDesClasses = mutations;
+    }
+    sansEffet = false;
+    invalider.call(this);
+  };
+  elements._attributeChangeSteps = function (nom, ...reste) {
+    sansEffet = nom !== 'class';
+    changerLAttribut.call(this, nom, ...reste);
+  };
+}
+if (!('mutationDesClasses' in noeuds)) poserLIndex();
