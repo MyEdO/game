@@ -213,7 +213,7 @@ const RESEAU_DE_LA_PAGE: ReseauDeLaPage = { ...portsDeLaPage(), panne: (erreur) 
 export function pageDeCampagne(config: Campagne) {
   return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie, reseau: ReseauDeLaPage = RESEAU_DE_LA_PAGE, vie: AbortSignal = VIE_DE_LA_PAGE) => {
     if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau, vie);
-    if (typeof self !== 'undefined' && self.name === NOM_DU_FIL_DE_VISITE) return servirLaVisite();
+    if (typeof self !== 'undefined' && self.name === NOM_DU_FIL_DE_VISITE) return servirLaVisite(config.partie.contenu.campagnes ?? []);
     const servir = servirLaPartie(config.partie);
     const poster = (rendu: RenduDeLaPartie | null) => postMessage({ rendu, retenu: retenuDuFil() } satisfies MessageDuFond);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie | { enFond: DemandeEnFond }>) => (typeof data === 'object' && 'enFond' in data
@@ -403,8 +403,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
   /** Visite la ville, ses quartiers sous leurs noms de la carte. */
   const visiter = (visite: Visite, retour: () => void, retourVers?: string) => {
-    const noms = nomsDesLieux(partie.contenu.campagnes ?? []);
-    return explorer(page, { ...visite, filDeVisite: visiteEnFond(adresse), nommer: (lieu) => noms.get(lieu) }, retour, retourVers);
+    const nomsLocaux = () => nomsDesLieux(partie.contenu.campagnes ?? []);
+    return explorer(page, { ...visite, filDeVisite: visiteEnFond(adresse), nomsLocaux }, retour, retourVers);
   };
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;

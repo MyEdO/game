@@ -81,8 +81,8 @@ export interface Visite {
   climat?: ClimatDePartie;
   auPoste?: PresenceAuPoste;
   groupe?: GroupeEnVisite;
-  /** Le nom d'un lieu de la carte. */
-  nommer?: (lieu: string) => string | undefined;
+  /** Les noms de la carte quand la page prépare elle-même la visite. */
+  nomsLocaux?: () => ReadonlyMap<string, string>;
 }
 
 /** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
@@ -148,10 +148,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   await respirer();
   const donnees = preparation && 'save' in preparation
     ? visiteTransportable()
-      ? { ville: { label: preparation.label }, depart: preparation.depart, ouvrir: () => reprendreLaVisite(preparation) }
+      ? { ville: { label: preparation.label }, depart: preparation.depart, noms: preparation.noms, ouvrir: () => reprendreLaVisite(preparation) }
       : await lireLaVille(visite.ville!, signal)
     : preparation;
   signal.throwIfAborted();
+  const noms = donnees && 'noms' in donnees ? donnees.noms : visite.nomsLocaux?.();
   const rue = ville && !apercu ? document.createElement('div') : racine;
   if (rue !== racine) {
     rue.className = 'rue-de-la-ville';
@@ -201,7 +202,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     signal.throwIfAborted();
     montee.poser(vue);
     if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
-    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, ciel, signal, planche, panoramas: ville.panoramas, reprise });
+    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, nommer: noms && ((lieu) => noms.get(lieu)), ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {
