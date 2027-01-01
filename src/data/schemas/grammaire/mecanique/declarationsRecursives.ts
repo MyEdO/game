@@ -224,7 +224,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     maladresse: executeesDe(liens.opDesHerosVises()),
     tentativesMax: z.number().int().min(1).optional(),
     echec: executeesDe(liens.opDesHerosVises()).optional(),
-  }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: "Difficulté", neuve: 'intermediaire' }, label: { label: "libellé", texte: { regime: "designation" }, neuve: 'Test étendu' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu", neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } }, maladresse: { label: "à la Maladresse", neuve: [{ op: 'wounds', amount: 1 }] }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
+  }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: "Difficulté", neuve: 'intermediaire' }, label: { label: "libellé", texte: { regime: "designation" }, neuve: 'Test étendu' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), drCible: { label: 'DR à atteindre', neuve: 10 }, stake: { label: "enjeu", neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } }, maladresse: { label: "à la Maladresse", neuve: [{ op: 'wounds', amount: 1 }] }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
 
   /** `navireHostile` — MDG 79 l.62, l.68 ; `tributLivre` : MDG 74 l.40 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
@@ -350,7 +350,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     /** L'instance de qui l'aura part, où qu'elle soit ; absente, le porteur. PDTC 76 l.27 */
     objet: z.string().min(1).optional(),
   }, {
-    op: { label: 'opération' }, ...metaDAura, rayonRunique: { label: 'fois le rayon du genre runique' },
+    op: { label: 'opération' }, ...metaDAura, rangeChar: { ...metaDAura.rangeChar, neuve: 'force-mentale' }, rayonRunique: { label: 'fois le rayon du genre runique' },
     siEngage: { label: 'si le porteur est Engagé' }, objet: { label: 'instance désignée', texte: { regime: 'technique' } },
   }, exigerUnePorteeDAura),
   /** Passifs que le porteur ne tient que là où, ou tant que, `si` est vraie. LRCC 23 l.429 ; VDM 39 l.150 ; LDB 48 l.593-601 ; VDM 51 l.21-34 */

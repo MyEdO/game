@@ -37,15 +37,12 @@ export const MOTS_DE_L_ESPRIT = {
   grantPsychTrait: (o, cat) => `${o.auChoix ? t('codex.op.octroiDeTraitPsychologique.auChoix', { noms: traitsPsyAuChoix(o, undefined, cat).map(({ octroi }) => libelleDuTraitOctroye(octroi, cat)).join(', '), duree: pendant(o, cat) }) : t('codex.op.octroiDeTraitPsychologique', { nom: libelleDuTraitOctroye(o, cat), duree: pendant(o, cat) })}${o.remplacant ? t('codex.op.octroiDeTraitPsychologique.remplacant', { nom: refLabel('psychologies', o.remplacant, undefined, cat) }) : ''}${o.resistanceSiAmis ? t('codex.op.octroiDeTraitPsychologique.amis') : ''}`,
   removePsychTrait: (o, cat) => t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') }),
   deitySkillMod: (o, cat) => t(o.pick === 'all' ? 'codex.op.competenceDeDivinite.toutes' : 'codex.op.competenceDeDivinite.une', { mod: o.unite === 'dr' ? montantAffiche({ dr: o.mod }) : avecSigne(o.mod), duree: pendant(o, cat) }),
-  fortuneCorruptrice: () => t('codex.op.fortuneCorruptrice'),
   deityBan: (o, cat) => t('codex.op.interditDivin', { duree: pendant(o, cat) }),
   prayerForAction: (o, cat) => t('codex.op.priereContreAction', { duree: pendant(o, cat) }),
   echecDExposition: (o) => o.remove ? t('codex.op.echecDExposition.retire', { volet: t(`step.${o.volet}`) }) : t(o.volet === 'froid' ? 'codex.op.echecDExposition.froid' : 'codex.op.echecDExposition.chaleur'),
-  suppressPsych: () => t('codex.op.suppressionDePsychologie'),
   ignoreAnimosity: (o, cat) => o.psychTypes
     ? t('codex.op.ignorerLaPsychologie', { psychologies: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') })
     : t('codex.op.ignorerLAnimosite'),
-  penitenceAchevee: () => t('codex.op.penitenceAchevee'),
   gardeDesCommandements: (o, cat) => gardeDite(o.flow, null, cat),
   rollMutation: (o, cat) => {
     if (o.parmi) return t('codex.op.jetDeMutation.auChoix', { mutations: o.parmi.map((m) => refLabel('mutations', { id: m }, undefined, cat)).join(t('codex.ou')) });
@@ -53,6 +50,5 @@ export const MOTS_DE_L_ESPRIT = {
     const tenue = o.tantQuePsych ? t('codex.op.jetDeMutation.tantQue', { etat: refLabel('psychologies', o.tantQuePsych, undefined, cat) }) : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation.leTempsDuSort');
     return o.table ? t('codex.op.jetDeMutation', { table: o.table.id, tenue }) : t('codex.op.jetDeMutation.espece', { tenue });
   },
-  partagerLesTraitsPsy: () => t('codex.op.traits.commun'),
   allegeance: (o, cat) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.contre ? t('codex.op.allegeance.contre') : o.service ? t('codex.op.allegeance.service', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`) + pendant(o, cat),
 } satisfies Partial<MotsDesOps>;

@@ -136,7 +136,7 @@ export type ActeDeRisque = z.output<typeof acteDeRisqueSchema>;
  * porteur par la SHAPE, à côté du `test` (`flowTestSchema`) quand la donnée nomme le sujet, à côté de la
  * seule Difficulté quand le code le fixe.
  */
-export const cibleEtendueSchema = nommerChamps(z.strictObject({ drCible: z.number() }), { drCible: { label: 'DR à atteindre', neuve: 10 } });
+export const cibleEtendueSchema = nommerChamps(z.strictObject({ drCible: z.number() }), { drCible: { label: 'DR à atteindre' } });
 export type CibleEtendue = z.infer<typeof cibleEtendueSchema>;
 
 /**

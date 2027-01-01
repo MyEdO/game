@@ -123,7 +123,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  Compétence sans Spécialisation vaut pour toutes (`refCouvre`) ; `bonus` : son Soutien, au lieu de celui de tout aidant
    *  (`assistBonus`). ADE3 71 l.11 ; VDM 83 l.134 */
   assistance: nommerChamps(z.strictObject({ op: z.literal('assistance'), ...soutienSchema.shape }),
-    { op: { label: 'opération' }, ...metaDesChamps(soutienSchema, { exigees: true }) }),
+    { op: { label: 'opération' }, ...metaDesChamps(soutienSchema, { exigees: true }), tests: { label: 'Tests soutenus', neuve: [{ skill: { id: '' } }] } }),
   /** Passif : le porteur teste sa Compétence `skill` à la place de chacun de ces Tests (`competenceEmployee`,
    *  `engine/skills.ts`) ; `psychType` : celui d'une Caractéristique pour ce seul Trait Psychologique ; `etat` : celui qui retire
    *  cet État ; `characteristic` : une Caractéristique s'impose à la place, tant que le porteur a cet État. VDM 83 l.110-126 ; LDB 48 l.351 */

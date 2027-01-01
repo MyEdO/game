@@ -5,7 +5,7 @@ import { dataLabel } from '../../../data/schemas/dataLabel';
 import type { CreneauHoraire } from '../../../engine/clock';
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
-import { pluriel, t } from '../../../i18n';
+import { type DitEnClair, pluriel, t } from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
@@ -33,7 +33,7 @@ import { libelleDEtat } from '../libellesNarratifs';
 import { formatMoney, fromBrass, libelleDuStatut, libelleDEchelon } from '../../../engine/money';
 import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
-import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
+import { humanizeFormula, nombreEtParDR, plural } from './nombres';
 import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
@@ -139,6 +139,10 @@ const natureEcrite = (id: string, cat: Catalogue): string => garanti(cat['contre
 const nomDansLesMethodes = (collection: 'actes' | 'adhesions' | 'complexites', id: string, cat: Catalogue): string =>
   garanti(collectionDuCatalogue('methodesDIntrigue', cat).flatMap((m): readonly { id: string; label: string }[] => m[collection]).find((x) => x.id === id), id, 'rangée de méthode d’intrigue').label;
 
+/** Les conditions que leurs textes `codex.c.<genre>` et `codex.c.<genre>.non` disent seuls. */
+type ConditionEnClair = DitEnClair<ConditionParGenre, 'kind', 'codex.c.'> & DitEnClair<ConditionParGenre, 'kind', 'codex.c.', '.non'>;
+type ConditionParGenre = { [C in Condition as C['kind']]: C };
+
 /** Condition en clause NATURELLE. `neg` porte la négation (poussée dans la feuille — « ne possède pas … »,
  *  De Morgan sur `all`/`any` — au lieu d'un « NON( … ) » d'atelier). SOURCE UNIQUE joueur des Conditions.
  *  `auteur` : le nom de l'acteur `caster`, le lanceur à défaut (le porteur d'une manœuvre, #7491) ; sous lui, « Engagé »
@@ -149,7 +153,6 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
   const sujetDuGroupe = (w: PartySelector | undefined): string =>
     typeof w === 'object' ? t('codex.groupe.designe', { etat: libelleDEtat(etats, w.etat) }) : t(`codex.groupe.${w ?? 'any'}`);
   switch (c.kind) {
-    case 'always': return t(neg ? 'codex.c.jamais' : 'codex.c.toujours');
     case 'flag': return t(neg ? 'codex.c.flag.non' : 'codex.c.flag', { expr: c.expr });
     case 'time': return neg ? t('codex.c.time.non', { creneau: timePhrase(c.window, cat) }) : timePhrase(c.window, cat);
     case 'hasItem': {
@@ -182,10 +185,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return t(c.de ? `codex.c.slThreshold.${c.de}` : 'codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
     }
     case 'testReussi': return t(c.critique ? (neg ? 'codex.c.testCritique.non' : 'codex.c.testCritique') : neg ? 'codex.c.testReussi.non' : 'codex.c.testReussi');
-    case 'double': return t(neg ? 'codex.c.double.non' : 'codex.c.double');
-    case 'maladresse': return t(neg ? 'codex.c.maladresse.non' : 'codex.c.maladresse');
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
-    case 'incantationCritique': return t(neg ? 'codex.c.incantationCritique.non' : 'codex.c.incantationCritique');
     case 'activitesDuGroupe':
       if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast, s: plural(c.atLeast, '', 's') });
       return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
@@ -198,25 +198,18 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'woundsDealt': return t('codex.c.woundsDealt', { op: opWord(c.op, neg), valeur: c.value });
     case 'engagedAdvantageGap': return libelleDElan('ecartEngage', { op: opWord(c.op, neg), valeur: c.value }, cat);
     case 'engagedAdvantageLead': return libelleDElan('avanceEngagee', { op: opWord(c.op, neg), valeur: c.value }, cat);
-    case 'foeInLoS': return t(neg ? 'codex.c.foeInLoS.non' : 'codex.c.foeInLoS');
     case 'cibleEnVue': return t(neg
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
     case 'regarde': return c.vers === 'decor' ? t(neg ? 'codex.c.regarde.decor.non' : 'codex.c.regarde.decor', { decors: garanti(c.decors, c.kind, 'décors').map((id) => libelleDe('props', id, cat)).join(t('codex.ou')) }) : c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
-    case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'saison': return t(neg ? 'codex.c.saison.non' : 'codex.c.saison', { saisons: c.parmi.map((id) => valeursSous(saisonSchema, cat)?.[id] ?? id).join(t('codex.ou')) });
-    case 'dansLaBrume': return t(neg ? 'codex.c.dansLaBrume.non' : 'codex.c.dansLaBrume');
-    case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
-    case 'seul': return t(neg ? 'codex.c.seul.non' : 'codex.c.seul');
-    case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'phenomene': return [
       ...(c.saturation ? [t(neg ? 'codex.c.saturation.non' : 'codex.c.saturation', { paliers: c.saturation.map((id) => dataLabel(garanti(findSaturationLevelById(id, cat), id, 'palier de Saturation').label)).join(t('codex.ou')) })] : []),
       ...(c.est ? [t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) })] : []),
     ].join(t(neg ? 'codex.et' : 'codex.ou')) + (c.enJeu ? t('codex.c.phenomene.enJeu') : '') + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
-    case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged':
       if (c.parAuMoins) return t(neg ? 'codex.c.engaged.parAuMoins.non' : 'codex.c.engaged.parAuMoins', { n: c.parAuMoins });
       if (c.allie) return t(neg ? 'codex.c.engaged.allie.non' : 'codex.c.engaged.allie');
@@ -224,8 +217,6 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return auteur
       ? t(neg ? 'codex.c.engaged.auteur.non' : 'codex.c.engaged.auteur', { qui: auteur })
       : t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
-    case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
-    case 'elanEnJeu': return t(neg ? 'codex.c.elanEnJeu.non' : 'codex.c.elanEnJeu');
     case 'parCeSort': return c.etat
       ? t(neg ? 'codex.c.parCeSort.etat.non' : 'codex.c.parCeSort.etat', { etat: stateItal(c.etat.id, cat) })
       : t(neg ? 'codex.c.parCeSort.non' : 'codex.c.parCeSort');
@@ -233,17 +224,12 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'astreVisible': return designeLArgument(c.astre)
       ? t(neg ? 'codex.c.astreVisible.argument.non' : 'codex.c.astreVisible.argument')
       : t(neg ? 'codex.c.astreVisible.non' : 'codex.c.astreVisible', { astre: refLabel('astres', c.astre, undefined, cat) });
-    case 'objetIdentifie': return t(neg ? 'codex.c.objetIdentifie.non' : 'codex.c.objetIdentifie');
     case 'respectDesExigences': return designeLArgument(c.dieu)
       ? t(neg ? 'codex.c.respectDesExigences.argument.non' : 'codex.c.respectDesExigences.argument', { n: c.jours })
       : t(neg ? 'codex.c.respectDesExigences.non' : 'codex.c.respectDesExigences', { dieu: refLabel('gods', c.dieu, undefined, cat), n: c.jours });
     case 'interlocuteur': return c.echelon !== undefined ? t(neg ? 'codex.c.interlocuteur.echelon.non' : 'codex.c.interlocuteur.echelon', { echelon: libelleDEchelon(c.echelon) }) : c.cibleDuSort !== undefined ? t(neg ? 'codex.c.interlocuteur.cibleDuSort.non' : 'codex.c.interlocuteur.cibleDuSort') : t(`codex.c.interlocuteur${c.groupes?.length === 1 ? '.un' : ''}${neg ? '.non' : ''}`, { groupes: groupesLabel(c.groupes ?? [], cat) });
     case 'ecartAvecLInterlocuteur': return t('codex.c.ecartAvecLInterlocuteur', { ecart: libelleDeLEcart(c.ecart), op: opWord(c.op, neg), valeur: c.value });
     case 'environnement': return t(neg ? 'codex.c.environnement.non' : 'codex.c.environnement', { est: libelleDeValeur(environnementDeSceneSchema, c.est) });
-    case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
-    case 'legitimeDefense': return t(neg ? 'codex.c.legitimeDefense.non' : 'codex.c.legitimeDefense');
-    case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
-    case 'derniereEtape': return t(neg ? 'codex.c.derniereEtape.non' : 'codex.c.derniereEtape');
     case 'activiteDEtape': return t(neg ? 'codex.c.activiteDEtape.non' : 'codex.c.activiteDEtape', { activite: refLabel('activities', c.activite, undefined, cat) });
     case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
@@ -256,7 +242,6 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const gibier = c.gibier ? nomAvecArticle(c.gibier.id, cat) : t('codex.c.petitGibier');
       return t(neg ? 'codex.c.testDActivite.gibier.non' : 'codex.c.testDActivite.gibier', { activite, gibier, terrain });
     }
-    case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
     case 'forceDuCamp': return t(neg ? 'codex.c.forceDuCamp.non' : 'codex.c.forceDuCamp', { camp: libelleDeValeur(campSchema, c.camp), n: c.atOrBelowPercent });
     case 'lieuTenu': return t(neg ? 'codex.c.lieuTenu.non' : 'codex.c.lieuTenu', { camp: libelleDeValeur(campSchema, c.camp), zone: c.zone.id, n: c.rounds });
     case 'surLesEaux': return t(neg ? 'codex.c.surLesEaux.non' : 'codex.c.surLesEaux', { eaux: c.voie ? t('codex.c.surLesEaux.voie', { voie: refLabel('voiesDeDeplacement', c.voie, undefined, cat).toLowerCase() }) : t('codex.c.surLesEaux.toutes'), connues: c.connues ? t('codex.c.surLesEaux.connues') : '' });
@@ -359,12 +344,10 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       jauge: refLabel('jauges', c.jauge, undefined, cat), paliers: c.paliers.map((p) => libelleDuPalier(c.jauge.id, p, cat)).join(t('codex.ou')),
     });
     case 'ravitaillement': return t(neg ? 'codex.c.ravitaillement.non' : 'codex.c.ravitaillement', { lieu: lieuDeLaConditionEcrit(c.lieu), min: c.min });
-    case 'contenanceAFlot': return t(neg ? 'codex.c.contenanceAFlot.non' : 'codex.c.contenanceAFlot', { min: c.min });
     case 'interlude': return c.rangee === undefined ? t(neg ? 'codex.c.interlude.non' : 'codex.c.interlude')
       : t(neg ? 'codex.c.interlude.rangee.non' : 'codex.c.interlude.rangee', { evenement: refLabel('effectTableRows', { id: c.rangee }, undefined, cat) });
     case 'mecene': return t(neg ? 'codex.c.mecene.non' : 'codex.c.mecene', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'mouvementDuGroupe': return t('codex.c.mouvementDuGroupe', { op: opWord(c.op, neg), valeur: c.value });
-    case 'groupeEnSelle': return t(neg ? 'codex.c.groupeEnSelle.non' : 'codex.c.groupeEnSelle');
     case 'bateau': return t(neg ? 'codex.c.bateau.non' : 'codex.c.bateau', {
       a: t(c.possede ? 'codex.c.bateau.sien' : 'codex.c.bateau.quelconque'), voile: c.voile ? t('codex.c.bateau.voile') : '', abime: c.abime ? ` ${libelleDeValeur(abimeDuBateauSchema, c.abime)}` : '',
     });
@@ -387,7 +370,6 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       + (c.gagnant ? t('codex.c.gereUneEntreprise.gagnant', { source: sourceNommee(c.gagnant, cat) }) : '')
       + (c.employes ? t('codex.c.gereUneEntreprise.employes') : '')
       + (c.rival ? t(`codex.c.gereUneEntreprise.rival.${c.rival}`) : '');
-    case 'penitenceAFaire': return t(neg ? 'codex.c.penitenceAFaire.non' : 'codex.c.penitenceAFaire');
     case 'intrigue': {
       const precisions = ([['acte', 'actes'], ['adhesion', 'adhesions'], ['complexite', 'complexites']] as const).flatMap(([champ, collection]) => {
         const id = c[champ]?.id;
@@ -395,9 +377,6 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       });
       return t(neg ? 'codex.c.intrigue.non' : 'codex.c.intrigue') + precisions.join('');
     }
-    case 'devoirDIntermede': return t(neg ? 'codex.c.devoirDIntermede.non' : 'codex.c.devoirDIntermede');
-    case 'ouvrageSansDefaut': return t(neg ? 'codex.c.ouvrageSansDefaut.non' : 'codex.c.ouvrageSansDefaut');
-    case 'brassageSansAtelier': return t(neg ? 'codex.c.brassageSansAtelier.non' : 'codex.c.brassageSansAtelier');
     case 'terreTenue': return t(neg ? 'codex.c.terreTenue.non' : 'codex.c.terreTenue', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'ruineAnnoncee': return t(neg ? 'codex.c.ruineAnnoncee.non' : 'codex.c.ruineAnnoncee', { lieu: lieuDeLaConditionEcrit(c.lieu) });
@@ -420,11 +399,11 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'coffre': return t(neg ? 'codex.c.coffre.non' : 'codex.c.coffre', { objet: refLabel('trappings', c.objet, undefined, cat), faction: factionEcrite(c.faction, cat), min: c.min });
     case 'regle': return t(neg ? 'codex.c.regle.non' : 'codex.c.regle', { regle: refLabel('reglesOptionnelles', c.rule, undefined, cat), valeur: String(c.value) });
     // De Morgan : NON(A ET B) = (NON A) OU (NON B) ; NON(A OU B) = (NON A) ET (NON B).
-    case 'all': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.ou' : 'codex.et')) : t(neg ? 'codex.c.jamais' : 'codex.c.toujours');
-    case 'any': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.et' : 'codex.ou')) : t(neg ? 'codex.c.toujours' : 'codex.c.jamais');
+    case 'all': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.ou' : 'codex.et')) : t(neg ? 'codex.c.always.non' : 'codex.c.always');
+    case 'any': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.et' : 'codex.ou')) : t(neg ? 'codex.c.always' : 'codex.c.always.non');
     case 'not': return humanizeCondition(c.of, etats, !neg, cat, auteur);
+    default: { c satisfies { kind: ConditionEnClair }; return t(neg ? `codex.c.${c.kind}.non` : `codex.c.${c.kind}`, c); }
   }
-  return assertNever(c);
 }
 
 /** Les champs dits d'une `repartition` : le nombre de ses désignations, qui se désigne, et si la même cible se reprend. */

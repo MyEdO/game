@@ -181,10 +181,8 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease` ; celle qui l'a déjà
    *  en meurt. DSLF 113 l.22 */
   maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie') }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } } }),
-  /** La bête en fuite est retrouvée. EDOC 054 l.54 */
-  montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
-  /** La bête en fuite est perdue. EDOC 054 l.54 */
-  monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
+  /** La fuite de la bête finit, retrouvée ou perdue. EDOC 054 l.54 */
+  finDeLaFuite: nommerChamps(z.strictObject({ op: z.literal('finDeLaFuite'), issue: enumNomme({ retrouvee: 'Retrouvée', perdue: 'Perdue' }) }), { op: { label: "opération" }, issue: { label: "issue" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours, ou sous la `temperature` du lieu où il
    *  entre. EDOC 052 l.43, EDOC 054 l.54 ; LDB 18 l.324-332 ; DSLF 114 l.72 */
   testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition'), temperature: ref('temperature').optional() }), { op: { label: "opération" }, temperature: { label: "Température du lieu", hint: "Vide : celle de la Météo de l’Étape", texte: { regime: "technique" } } }),

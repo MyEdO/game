@@ -18,8 +18,8 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs/difficulte';
 import { availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { deElide, listeEt, pluriel, t, type MsgKey, type Trous } from '../../i18n';
-import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
+import { deElide, listeEt, pluriel, t, type DitEnClair, type MsgKey } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { distanceEnMots, humanizeCondition } from './mots/conditions';
 import { humanizeSansObjet } from './mots/sansObjet';
 import { libelleDeLEvenement } from './mots/noms';
@@ -29,14 +29,8 @@ type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
 /** Le refus du motif `M`. */
 export type RefusDuMotif<M extends keyof RefusParMotif> = RefusParMotif[M];
 
-/** Les motifs que leur texte `refus.<motif>` dit seul : chaque champ est un nom ou un nombre, chaque trou du texte porte
- *  le nom d'un champ. */
-type MotifEnClair = { [M in keyof RefusParMotif]:
-  `refus.${M}` extends infer K extends MsgKey
-    ? [RefusParMotif[M][Exclude<keyof RefusParMotif[M], 'motif'>]] extends [NomDeDonnee | number]
-      ? [Trous<K>] extends [keyof RefusParMotif[M]] ? M : never
-      : never
-    : never }[keyof RefusParMotif];
+/** Les motifs que leur texte `refus.<motif>` dit seul. */
+type MotifEnClair = DitEnClair<RefusParMotif, 'motif', 'refus.'>;
 
 /** Les motifs dont `trousDuRefus` rédige les trous par un `case` : une référence à résoudre, un montant, une raison
  *  emboîtée, un identifiant adressé à l'auteur. @internal */

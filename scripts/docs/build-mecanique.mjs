@@ -426,7 +426,9 @@ Pour étendre le vocabulaire, déclare la charge stricte dans \`${CHARGES}\` et 
 références avec les primitives de la grammaire. \`OP_DEFS\` rassemble les charges et alimente
 \`docs/vocabulaire-mecanique.md\`. Le moteur et le formulaire lisent ce contrat. Le libellé, la famille, la
 polarité et la mesure de l’op se déclarent ensemble dans le module de son domaine, à côté de
-\`${CONSTANTES}\` : une op sans constantes ne compile pas.
+\`${CONSTANTES}\` : une op sans constantes ne compile pas. Sa
+phrase au joueur est le texte \`codex.op.<op>\`, ses trous au nom des champs de l’op, ou, quand un champ est une référence, un choix ou
+une formule à rédiger, une fonction de \`src/noyau/codex/mots/ops/\` : une op sans phrase ne compile pas.
 
 ## 6. Frontière donnée / machinerie
 

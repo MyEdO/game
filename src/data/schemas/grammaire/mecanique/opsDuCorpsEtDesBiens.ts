@@ -522,7 +522,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  région où elle s'établit (`flowDeLActivite`) : le porteur peut le compter aux Tests sociaux (`identitesDEmprunt`,
    *  `engine/social.ts`). DSLF 040 l.29 ; LDB 10 l.566-568 */
   identiteDEmprunt: declarerPayload({ op: z.literal('identiteDEmprunt'), statut: reserve(statutSchema.optional()), region: reserve(idDeRegionSchema.optional()), pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure }, { op: { label: "opération" }, statut: { label: "Statut de l’identité" }, region: { label: "région", texte: { regime: "technique" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure', neuve: 'pendant' } }),
-  /** Ops du MONDE de la JUSTICE (`OPS_DE_LA_JUSTICE`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
+  /** Ops du MONDE de la JUSTICE (famille `justice`), jouées sur chaque héros visé
    *  (`noyau/justiceFlow.ts`). `delit` — il répond d'un délit de cette gravité (`Combatant.casier`), le pire gardé ;
    *  `flagrant`, commis au grand jour ; `contrebande`, de contrebande (`avecLeDelit`). DSLF 084 l.37-41 ; DSLF 090 ; MyEdO/game#7473 */
   delit: nommerChamps(z.strictObject({ op: z.literal('delit'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), contrebande: z.literal(true).optional() }), { op: { label: "opération" }, gravite: { label: "gravité", neuve: 'mineur' }, flagrant: { label: "au grand jour" }, contrebande: { label: "de contrebande" } }),
@@ -552,12 +552,12 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
     .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
     .check(controleDuFacteurDeJauge), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
-  /** Ops du MONDE des CONTACTS (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
+  /** Ops du MONDE des CONTACTS (famille `contacts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde
    *  qu'une (`flowDeLActivite`). DSLF 050 l.5-11 ; DSLF 052 l.7-9 */
   etablirUnContact: nommerChamps(z.strictObject({ op: z.literal('etablirUnContact'), sortes: refs('contact', { min: 1 }) }), { op: { label: "opération" }, sortes: { label: "sortes", texte: { regime: "technique" } } }),
-  /** Ops du MONDE des AMBITIONS (`OPS_DES_AMBITIONS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
+  /** Ops du MONDE des AMBITIONS (famille `ambitions`), jouées sur chaque héros visé
    *  (`noyau/effets/`). `accorderUneAmbition` — le porteur que font les sortes `sortes` du héros reçoit une place
    *  de plus, à remplir au carnet d'une Ambition de l'une d'elles (`Jeu.placesDAmbition`). LSS 41 l.73 ; LSS 42 l.118 */
   accorderUneAmbition: nommerChamps(z.strictObject({ op: z.literal('accorderUneAmbition'), sortes: refs('sorteDAmbition', { min: 1 }) }), { op: { label: "opération" }, sortes: { label: "sortes d’Ambition", texte: { regime: "technique" } } }),
@@ -589,7 +589,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  où se tient la compagnie du porteur (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */
   echangerDuRavitaillement: nommerChamps(z.strictObject({ op: z.literal('echangerDuRavitaillement'), n: z.number().int().refine((n) => n !== 0, 'un échange de ravitaillement nul ne change rien') }), { op: { label: "opération" }, n: { label: "fermes (signé)", neuve: 1 } }),
-  /** Ops du MONDE des LIEUX (`OPS_DES_LIEUX`, `engine/famillesDOps.ts`), jouées au lieu où se tient la compagnie du porteur ; refusées sans
+  /** Ops du MONDE des LIEUX (famille `lieux`), jouées au lieu où se tient la compagnie du porteur ; refusées sans
    *  position. `detruireDesStructures` — `n` établissements bâtis des `sortes` détruits, choisis par la règle
    *  `choix-des-destructions` ; une sorte qui se détruit à la place (`detruiteALaPlace`) s'y substitue au choix du joueur,
    *  une par structure, toutes d'une seule (`unique`) ou jamais (`aucune`) (`noyau/developpement.ts`). Lustria 86 l.48 ;
@@ -605,13 +605,10 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   /** `sinistreDesCoques` — chaque coque à quai au lieu de la compagnie du porteur (le navire de campagne en escale, les navires possédés au
    *  lieu) est détruite sur un d100 ≤ `chance`. Lustria 87 l.35 */
   sinistreDesCoques: nommerChamps(z.strictObject({ op: z.literal('sinistreDesCoques'), chance: z.number().int().min(1).max(100) }), { op: { label: "opération" }, chance: { label: "chance (%)", neuve: 50 } }),
-  /** `annoncerLaRuine` — la ruine du lieu de la compagnie du porteur, qui tombe à l'ouverture de la période suivante (`EtatDeJeu.ruinesAnnoncees`).
-   *  Lustria 87 l.15 */
-  annoncerLaRuine: nommerChamps(z.strictObject({ op: z.literal('annoncerLaRuine') }), { op: { label: "opération" } }),
-  /** `bloquerLePort` — le blocus du lieu de la compagnie du porteur (`EtatDeJeu.blocus`). Lustria 87 l.75 */
-  bloquerLePort: nommerChamps(z.strictObject({ op: z.literal('bloquerLePort') }), { op: { label: "opération" } }),
-  /** `renforcerLeGuet` — le Guet du lieu de la compagnie du porteur renforcé (`EtatDeJeu.guetRenforce`). DSLF 084 l.18 */
-  renforcerLeGuet: nommerChamps(z.strictObject({ op: z.literal('renforcerLeGuet') }), { op: { label: "opération" } }),
+  /** `peserSurLeLieu` — l'état `etat` posé au lieu de la compagnie du porteur : la ruine, qui tombe à l'ouverture de la période suivante
+   *  (`EtatDeJeu.ruinesAnnoncees`), le blocus de son port (`EtatDeJeu.blocus`), son Guet renforcé (`EtatDeJeu.guetRenforce`).
+   *  Lustria 87 l.15, l.75 ; DSLF 084 l.18 */
+  peserSurLeLieu: nommerChamps(z.strictObject({ op: z.literal('peserSurLeLieu'), etat: enumNomme({ ruinesAnnoncees: 'Ruine annoncée', blocus: 'Port bloqué', guetRenforce: 'Guet renforcé' }) }), { op: { label: "opération" }, etat: { label: "état" } }),
   /** `lotsIllicites` — op du MONDE : les lots illicites du groupe (`statuerSurLesLotsIllicites`, `noyau/carriers.ts`), saisis ou
    *  pourvus de papiers pour leur nature. Salzenmund 69 l.46 */
   lotsIllicites: nommerChamps(z.strictObject({ op: z.literal('lotsIllicites'), devenir: enumNomme({ saisis: 'Saisis', enRegle: 'Mis en règle' }) }), { op: { label: "opération" }, devenir: { label: "sort" } }),
@@ -625,7 +622,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  sans `table`, la table des Événements de ce héros (`tableDuHeros`) ; `chance` : le tirage n'a lieu qu'à `chance` % ou
    *  moins. Lustria 87 l.51 ; ADE3 18 l.31 ; DSLF 060 l.27 ; PDTC 63 l.51 ; LRC 093 l.55 */
   tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), chance: z.number().int().min(1).max(99).optional(), table: ref('table', undefined, 'tiree').optional(), target: enumNomme({ heros: 'le héros visé', autreHeros: 'un autre héros, tiré au dé' }).optional(), mod: z.number().int().optional(), drAjoute: enumNomme({ negatif: 'l’ampleur d’un DR négatif' }).optional() }).refine((o) => o.table || o.target, { path: ['table'], message: 'tirageCommun : sans `table`, `cible` nomme le héros dont la table des Événements se tire.' }), { op: { label: "opération" }, chance: { label: "chance (%)", hint: "Absente : à coup sûr" }, table: { label: "table", hint: "Absente : la table des Événements du héros visé", texte: { regime: "technique" } }, target: { label: "cible" }, mod: { label: "modificateur du dé" }, drAjoute: { label: "DR ajouté au dé" } }),
-  /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/famillesDOps.ts`) : jouées sur la carte et les attitudes de l'état
+  /** Ops du MONDE de la tenue (famille `tenue`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 40 l.180 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, sorte: ref('serviceDeLieu').optional(), tenant: tenantDesigneSchema.nullable() }).refine((o) => !(o.sorte && o.lieu.etablissement), { path: ['sorte'], message: 'changerDeTenant : l’établissement se désigne par lui-même ou par sa sorte, l’un ou l’autre.' }), { op: { label: "opération" }, lieu: { label: "lieu" }, sorte: { label: "ses établissements bâtis de cette sorte", hint: "Absente : le lieu, ou l’établissement désigné" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
@@ -638,7 +635,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/famillesDOps.ts`) : la position de la compagnie `compagnie`
    *  (absente : la compagnie du groupe), `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 ; #5753 */
   deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), compagnie: compagnieDeLaPartieSchema.optional(), vers: z.union([refDeLieuSchema, nommerNoeud(z.literal(ARG_TEMPLATE), { label: 'le lieu choisi au lancer' })]).nullable() }), { op: { label: "opération" }, compagnie: { label: "compagnie" }, vers: { label: "vers" } }),
-  // Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/famillesDOps.ts`) : jouées sur l'état de l'intermède en cours
+  // Ops d'INTERMÈDE (famille `intermede`) : jouées sur l'état de l'intermède en cours
   // (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22
   /** `prixDesMateriauxPct` : le prix des matériaux de l'Artisanat et des réparations. CRB 046 l.57, l.85, l.89 ;
    *  LDB 22 l.56, l.64 ; LSS 41 l.101 */
@@ -672,14 +669,14 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
   revenusObliges: nommerChamps(z.strictObject({ op: z.literal('revenusObliges'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), toutes: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, parLEntreprise: { label: "par une Source de son Entreprise" }, toutes: { label: "toutes ses Activités" } }),
   /** Aucun créancier ne finance le développement d'une Entreprise pendant la période (`refusDuFinancement`). ADE3 09 l.51 */
   financementInterdit: nommerChamps(z.strictObject({ op: z.literal('financementInterdit'), groupe: z.literal(true).optional() }), { op: { label: "opération" }, groupe: { label: "tout le groupe" } }),
-  /** Ops de PÉRIODE DE L'ENTREPRISE (`OPS_DE_PERIODE_DE_L_ENTREPRISE`, `engine/famillesDOps.ts`) : posées sur l'Entreprise du héros
+  /** Ops de PÉRIODE DE L'ENTREPRISE (famille `periodeDeLEntreprise`) : posées sur l'Entreprise du héros
    *  visé (`Entreprise.periode`). Tous les avantages de son niveau suivant, sans en changer l'intérêt (`niveauxDe`).
    *  ADE3 09 l.115 */
   niveauProvisoire: nommerChamps(z.strictObject({ op: z.literal('niveauProvisoire'), ...champsDuModExecuteDeRevenus }), { op: { label: "opération" }, pourLaProchaineAventure: { label: "pour la prochaine aventure" } }),
   /** Aucun intérêt dû par l'Entreprise à la clôture de la période (`interetDu`). ADE3 09 l.135 */
   interetOffert: nommerChamps(z.strictObject({ op: z.literal('interetOffert') }), { op: { label: "opération" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional(), fausseMonnaie: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" }, fausseMonnaie: { label: "due à la fausse monnaie" } }),
-  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/famillesDOps.ts`) : `issue`, ce que devient la bête sur un Échec, `deces` la cause d'une bête `morte` ; `skill` sans
+  /** Op de la BÊTE (famille `bete`) : `issue`, ce que devient la bête sur un Échec, `deces` la cause d'une bête `morte` ; `skill` sans
    *  Spécialisation prend celle de la bête (`specialisationDeLaBete`) ; `convalescence`, une Réussite laisse la bête au
    *  lieu du groupe, rendue à l'intermède suivant (`rendreLesBetesGueries`). LDB 22 l.24, l.103 ; LDB 09 l.200 ; LSS 41 l.45 */
   incidentDeBete: nommerChamps(z.strictObject({
@@ -691,7 +688,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     deces: enumNomme({ maladie: 'maladie' }).optional(),
     convalescence: z.literal(true).optional(),
   }).refine((o) => (o.issue === 'morte') === (o.deces !== undefined), { path: ['deces'], message: 'incidentDeBete : une bête « morte » dit la cause de sa mort (`deces`), une bête perdue n’en a pas.' }), { op: { label: "opération" }, target: { label: "bête visée" }, skill: { label: "Compétence du Test" }, difficulty: { label: "Difficulté" }, issue: { label: "issue sur un Échec" }, deces: { label: "cause de la mort sur un Échec" }, convalescence: { label: "gardée au lieu jusqu’à l’intermède suivant" } }),
-  /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/famillesDOps.ts`) : la séquelle `incident` posée sur la bête liée, sans Test du
+  /** Op de la BÊTE (famille `bete`) : la séquelle `incident` posée sur la bête liée, sans Test du
    *  cavalier. EDOC 043 l.22-39 */
   sequelleDeMonte: nommerChamps(z.strictObject({ op: z.literal('sequelleDeMonte'), incident: ref('incidentDeMonte') }), { op: { label: "opération" }, incident: { label: "Incident de monte", texte: { regime: "technique" } } }),
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),

@@ -29,8 +29,7 @@ export interface EffectRefIssue {
 }
 
 /**
- * Un effet = UN handler portant TOUTES ses facettes (fin des Records parallèles `EFFECT_LABEL`/
- * `EFFECT_ICON`/`EFFECT_GROUPS`/`newEffect` + du switch `checkEffect`) : son APPLICATION (`apply`), ses
+ * Un effet = UN handler portant TOUTES ses facettes : son APPLICATION (`apply`), ses
  * métadonnées d'auteur (`label`/`icon`/`group` pour le picker de l'éditeur), sa FABRIQUE par défaut
  * (`make`), sa VALIDATION de réfs (`refs`) et son REFUS D'OUVERTURE (`refusDOuverture`). Le RENDU des champs
  * (`EffectFields`) et le `summary` restent dans l'UI (`EffectList`) car ils dépendent de React / `opSummary` (sib. éditeur) : l'inverser

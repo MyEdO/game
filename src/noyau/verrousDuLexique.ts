@@ -131,7 +131,7 @@ const verrousDuLexique: [
   Verrou<Mots<Equipe | IssueDeLaBataille>, MotDuLexique>,
   Verrou<Mots<Flow['kind'] | Exclude<ClesDeLUnion<Flow>, 'kind' | 'icon'>>, MotDuLexique>, // #3977
   Verrou<Mots<keyof NonNullable<RollFlowSpec<PendingBase>['caps']>>, MotDuLexique>,
-  Verrou<Mots<Segments<Extract<MsgKey, `codex.op.${string}`>>>, MotDuLexique>,
+  Verrou<Mots<Segments<Exclude<Extract<MsgKey, `codex.op.${string}`>, `codex.op.${GameOp['op']}`>>>, MotDuLexique>,
   Verrou<Mots<VainqueurDeTaverne>, MotDuLexique>,
   Verrou<Mots<EffectSourceKind>, MotDuLexique>,
   Verrou<Mots<Extract<GameOp, { op: 'weaponRollMod' }>['phase']>, MotDuLexique>,

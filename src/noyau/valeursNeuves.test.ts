@@ -7,6 +7,8 @@ import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions'
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
+import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs/plages';
+import { soutienSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/regles/generateurDeTest.testkit';
@@ -236,7 +238,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     }
   });
 
-  it('newEffect : chaque type du registre (`EFFECT_HANDLERS`) naît conforme à `effectSchema`', () => {
+  it('chaque type du registre des effets (`EFFECT_HANDLERS.make`) naît conforme à `effectSchema`', () => {
     for (const t of Object.keys(EFFECT_HANDLERS) as (keyof typeof EFFECT_HANDLERS)[]) {
       expect(refusHorsSentinelle(effectSchema, EFFECT_HANDLERS[t].make(CAT), CAT), t).toEqual([]);
     }
@@ -264,6 +266,11 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     expect(valeurNeuveDe(exigees, CAT)).toEqual({ a: 1, b: 1 });
     expect(exigees.safeParse(valeurNeuveDe(exigees, CAT)).success).toBe(true);
     expect([valeurNeuveDe(libres, CAT), valeurNeuveDe(z.record(z.string(), z.number()), CAT)]).toEqual([{}, {}]);
+  });
+
+  it('ce qu’une op pose à sa naissance ne déborde pas sur les objets qui partagent ses champs', () => {
+    expect([valeurNeuveDe(cibleEtendueSchema, CAT), newOp('testEtenduDeChacun', CAT)]).toMatchObject([{ drCible: 0 }, { drCible: 10 }]);
+    expect([valeurNeuveDe(soutienSchema, CAT), newOp('assistance', CAT)]).toMatchObject([{ tests: [] }, { tests: [{ skill: { id: '' } }] }]);
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {

@@ -849,8 +849,8 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
-        { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Chercher la bête' }, ops: [{ op: 'montureRetrouvee' }] } },
-        { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] } },
+        { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Chercher la bête' }, ops: [{ op: 'finDeLaFuite', issue: 'retrouvee' }] } },
+        { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'finDeLaFuite', issue: 'perdue' }] } },
       ] },
     } });
     const DRESSE = 'dresse-monture';

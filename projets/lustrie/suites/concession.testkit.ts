@@ -16,7 +16,7 @@ export const aSwampTown = (jouer: (r: Raconte) => void): void => avec(partie.pre
   const c = conteur(j, s, 'envie_riche');
   const ops = (...liste: Ops) => c.flow({ type: 'ops', on: 'groupe', ops: liste });
   const allerA = (lieu: string) => ops({ op: 'deplacerCompagnie', vers: { lieu: { id: lieu as never } } });
-  const menacer = () => { allerA(ICI); ops({ op: 'annoncerLaRuine' }); };
+  const menacer = () => { allerA(ICI); ops({ op: 'peserSurLeLieu', etat: 'ruinesAnnoncees' }); };
   ops({ op: 'money', montant: { brass: 2 * PRIX } });
   allerA('swamp-town');
   jouer({ ...c, j, s, ops, allerA, menacer });

@@ -99,7 +99,7 @@ export const OPS_DU_COUP = {
   /** `sol` : le terrain que laisse à sa place l'ouvrage qui tombe. Lustria 53 l.157 */
   reduceToZero: nommerChamps(z.strictObject({ op: z.literal('reduceToZero'), sol: ref('terrain').optional() }), { op: { label: "opération" }, sol: { label: 'sol que l’ouvrage laisse' } }),
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 70 l.111 */
-  removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
+  removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: { ...FAMILLES_DENGIN, neuve: ['canon'] } }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
 
   /** Le cavalier visé quitte sa selle, à la case libre la plus proche (`dismount`). VDM 69 l.31 */

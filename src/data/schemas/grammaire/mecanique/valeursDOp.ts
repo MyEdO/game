@@ -70,7 +70,7 @@ export const apFromSchema = enumNomme(
 
 /** Les familles d'engin d'une désignation de poste, dans l'ordre du repli. MDG 70 l.109, l.111 */
 export const famillesDEnginSchema = z.array(familleDEnginSchema).min(1);
-export const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli", neuve: ['canon'] };
+export const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli" };
 
 /** Réserve qu'une dépense débite ou qu'un producteur fait varier (`varierLaReserve`, op `gainResource`) : la Chance et le Destin tels quels, la
  *  Détermination, la Résilience et sa perte par le modèle de l'édition ; la Détermination regagnée ne passe pas son maximum. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
@@ -371,7 +371,7 @@ export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formule
 });
 export type DimensionAuDR = z.output<typeof dimensionAuDRSchema>;
 
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée', neuve: 'force-mentale' }, rangeM: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
+export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeM: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 export const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', engages: 'les adversaires Engagés avec lui', cavalier: 'son cavalier' };
 /** Les champs de toute AURA de combat : `TraitData.aura`, `TalentData.aura` (`champsDAura`) et l'op `aura`. `maitre` : le
  *  propriétaire lié de la bête porteuse ; `engages` : LDB 48 l.528 ; `cavalier` : LDB 48 l.603 ; `porteurCompris` : le porteur la reçoit aussi. `sourceUnique` : qui la reçoit de plusieurs
@@ -542,7 +542,7 @@ export type SujetDuJet = z.infer<typeof sujetDuJetSchema>;
 export const soutienSchema = nommerChamps(z.strictObject({
   tests: listeSansCle(z.array(nommerChamps(sujetDuJetSchema.pick({ skill: true }).required(), { skill: { label: 'Compétence' } })).min(1)),
   bonus: z.number().int().positive().optional(),
-}), { tests: { label: 'Tests soutenus', neuve: [{ skill: { id: '' } }] }, bonus: { label: 'Soutien' } });
+}), { tests: { label: 'Tests soutenus' }, bonus: { label: 'Soutien' } });
 
 /** Une marque lue sur un établissement : posée, et son compte au moins `min` quand il est nommé. DSLF 060 */
 export const marqueLueSchema = nommerChamps(z.strictObject({ id: z.string().min(1), min: z.number().int().min(1).optional() }), { id: { label: 'marque', texte: { regime: 'technique' } }, min: { label: 'compte au moins' } });

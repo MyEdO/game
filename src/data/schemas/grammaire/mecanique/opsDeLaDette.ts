@@ -20,7 +20,7 @@ export const DECLARATIONS_DE_LA_DETTE = {
    *  (`entrepriseRemboursee`) ; `pret` : son prêt, d'un montant que le prix a payé (`ActiveEffect.pret`). ADE3 07 l.15 ; ADE3 12 l.19 */
   rembourser: nommerChamps(z.strictObject({ op: z.literal('rembourser'), montant: z.number().int().min(1).optional(), pret: z.literal(true).optional() })
     .refine((o) => !o.pret || o.montant !== undefined, { path: ['montant'], message: 'rembourser : un prêt se rembourse d’un montant dit.' }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)" }, pret: { label: 'son prêt' } }),
-  /** Ops de l'ENTREPRISE (`OPS_DE_L_ENTREPRISE`, `engine/famillesDOps.ts`) : jouées sur l'Entreprise de chaque héros visé
+  /** Ops de l'ENTREPRISE (famille `entreprise`) : jouées sur l'Entreprise de chaque héros visé
    *  (`entrepriseDuHeros`), ou, `pret`, sur le prêt du héros (`ActiveEffect.pret`). L'intérêt suivant de sa dette multiplié par
    *  `facteur` jusqu'au premier payé. ADE3 07 l.27 */
   interetMajore: nommerChamps(z.strictObject({ op: z.literal('interetMajore'), facteur: z.number().int().min(2), pret: z.literal(true).optional() }), { op: { label: "opération" }, facteur: { label: "facteur" }, pret: { label: 'de son prêt' } }),

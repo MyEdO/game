@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
-import { FAMILLES_DES_HEROS_VISES, FAMILLES_DU_GROUPE, FAMILLES_DU_WALKER_DE_COMBAT, type NomDOpDeFamille } from '../../../../engine/famillesDOps';
+import { FAMILLES_DES_HEROS_AU_NOYAU, FAMILLES_DU_GROUPE, FAMILLES_DU_WALKER_DE_COMBAT, type NomDOpDeFamille } from '../../../../engine/famillesDOps';
 import type { FamilleDOp } from './constantes/constanteDOp';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
@@ -55,7 +55,7 @@ type RegimeDeFormule = { formule: 'peche' };
  *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 #5698 */
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
-  opsDesHerosVises: { familles: FAMILLES_DES_HEROS_VISES.filter((f) => f !== 'reparation'), genre: 'une op du monde' },
+  opsDesHerosVises: { familles: FAMILLES_DES_HEROS_AU_NOYAU, genre: 'une op du monde' },
   /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.262 */
   reparations: { familles: ['reparation'], genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */

@@ -5,8 +5,9 @@
  * technique (« si … → … », « NON( … ) », ids bruts), ce module rend « Les ennemis touchés s'embrasent,
  * sauf les lanceurs du Domaine du Feu ».
  *
- * Le vocabulaire est FINI : la phrase de chaque op vit dans une table totale (`mots/ops/`), celle de chaque nœud et de chaque
- * condition dans un switch exhaustif (`mots/flux.ts`, `mots/conditions.ts`) ; un genre neuf sans phrase ne compile pas. Les
+ * Le vocabulaire est FINI : la phrase d'une op vit à sa clé `codex.op.<op>`, celle d'une condition à `codex.c.<genre>` et
+ * `codex.c.<genre>.non`, tant que leurs champs en remplissent les trous ; les autres se rédigent dans une table totale
+ * (`mots/ops/`) et un switch exhaustif (`mots/conditions.ts`), comme chaque nœud (`mots/flux.ts`) ; un genre neuf sans phrase ne compile pas. Les
  * références lisent leurs libellés sous le catalogue reçu, via `refLabel` ou le lecteur du domaine. Les vocabulaires fermés gardent
  * leurs libellés déclarés (`CHAR_LABELS`, `libelleDeValeur`).
  */
@@ -29,7 +30,7 @@ import { MOTS_DE_L_INTERMEDE } from './mots/ops/intermede';
 import { MOTS_DE_L_ENTREPRISE } from './mots/ops/entreprise';
 import { MOTS_DU_VOYAGE } from './mots/ops/voyage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { t } from '../../i18n';
+import { type DitEnClair, t } from '../../i18n';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
@@ -39,8 +40,10 @@ import { assertNever } from './mots/nombres';
 
 /** Une op d'un genre, telle que l'auteur l'écrit ou telle que le moteur l'a appliquée. */
 export type OpDite<K extends GameOp['op']> = Extract<GameOp | OpAppliquee, { op: K }>;
-/** La phrase de chaque op. */
-export type MotsDesOps = { readonly [K in GameOp['op']]: (o: OpDite<K>, cat: Catalogue) => string };
+/** Les ops que leur texte `codex.op.<op>` dit seul. */
+type OpEnClair = DitEnClair<{ [K in GameOp['op']]: OpDite<K> }, 'op', 'codex.op.'>;
+/** La phrase de chaque autre op. */
+export type MotsDesOps = { readonly [K in Exclude<GameOp['op'], OpEnClair>]: (o: OpDite<K>, cat: Catalogue) => string };
 
 const MOTS_DES_OPS: MotsDesOps = {
   ...MOTS_DES_BLESSURES,
@@ -59,11 +62,12 @@ const MOTS_DES_OPS: MotsDesOps = {
   ...MOTS_DE_L_ENTREPRISE,
   ...MOTS_DU_VOYAGE,
 };
-const motsDeLOp = <K extends GameOp['op']>(op: K, o: OpDite<K>, cat: Catalogue): string => MOTS_DES_OPS[op](o, cat);
+const estRedigee = (o: GameOp | OpAppliquee): o is OpDite<keyof MotsDesOps> => o.op in MOTS_DES_OPS;
+const motsRediges = <K extends keyof MotsDesOps>(op: K, o: OpDite<K>, cat: Catalogue): string => MOTS_DES_OPS[op](o, cat);
 
-/** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
+/** Rendu joueur d'une opération : sa phrase rédigée, sinon le texte de sa clé, ses trous remplis par les champs de l'op. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
-  return motsDeLOp(o.op, o, cat);
+  return estRedigee(o) ? motsRediges(o.op, o, cat) : t(`codex.op.${o.op}`, o);
 }
 
 /** La levée de l'effet que l'op `o` a posé : un Trait accordé retiré, un effet durable levé, une Maladresse ignorée

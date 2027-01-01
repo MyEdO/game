@@ -47,7 +47,6 @@ export const MOTS_DES_BLESSURES = {
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
-  aideMedicale: () => t('codex.op.aideMedicale'),
   kill: ({ survie }) => !survie ? t('codex.op.mort')
     : survie.characteristic === undefined || survie.value === undefined ? t('codex.op.mort.survie.blessures', { blessures: survie.blessures })
       : t('codex.op.mort.survie', { carac: CHAR_LABELS[survie.characteristic], valeur: survie.value, blessures: survie.blessures }),
@@ -84,9 +83,6 @@ export const MOTS_DES_BLESSURES = {
   critTwice: (o) => t(o.auProchain ? 'codex.op.critiqueDouble.auProchain' : 'codex.op.critiqueDouble'),
   suffocate: (o, cat) => t('codex.op.asphyxie') + pendant(o, cat),
   martyr: (o, cat) => t('codex.op.martyr', { ajout: humanizeFormula(o.ajoutAuBE, cat) }),
-  deathWard: () => t('codex.op.mortSuspendue'),
-  reportDesBlessures: () => t('codex.op.reportDesBlessures'),
-  critiqueFatal: () => t('codex.op.critiqueFatal'),
   premierCoupAmorti: (o, cat) => t('codex.op.premierCoupAmorti') + pendant(o, cat),
   lifeSteal: (o) => t('codex.op.volDeVie', { num: o.num, den: o.den }) + (o.maximum ? t('codex.op.volDeVie.max') : ''),
   fall: (o, cat) => 'appui' in o.hauteur ? t('codex.chute.appui') : 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) }) + metresParDR(o.hauteur.parDR, cat) + (o.hauteur.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(o.hauteur.max, cat) })),

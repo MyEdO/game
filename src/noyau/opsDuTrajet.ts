@@ -334,20 +334,13 @@ const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
       return [];
     },
   },
-  montureRetrouvee: {
-    refus: (s, _o, porteurId) => (beteEnFuite(s, porteurId) ? null : { motif: 'sansBeteEnFuite' }),
-    jouer: (get, set, o, ctx) => {
-      ecrireLaBeteEnFuite(get, set, voyageurVise(ctx, o), undefined);
-      return [];
-    },
-  },
-  monturePerdue: {
+  finDeLaFuite: {
     refus: (s, _o, porteurId) => (beteEnFuite(s, porteurId) ? null : { motif: 'sansBeteEnFuite' }),
     jouer: (get, set, o, ctx) => {
       const heroId = voyageurVise(ctx, o);
       const bete = garanti(beteEnFuite(get(), heroId), o.op, 'bête en fuite');
       const { cause } = garanti(trajetDuPorteur(get(), heroId)?.montureEnFuite, o.op, 'bête en fuite');
-      const applique = detruireLaPossession(get, set, bete.uid, { libelle: libelleDeLaCible(cause, catalogueDu(get())) });
+      const applique = o.issue === 'retrouvee' ? [] : detruireLaPossession(get, set, bete.uid, { libelle: libelleDeLaCible(cause, catalogueDu(get())) });
       ecrireLaBeteEnFuite(get, set, heroId, undefined);
       return applique;
     },

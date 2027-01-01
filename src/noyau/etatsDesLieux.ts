@@ -110,7 +110,7 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number, compagni
 export const refusDuFretApporte = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu | undefined): RaisonDuRefus | null =>
   (lieu === undefined ? { motif: 'horsDesLieux' } : refusDuNoeud(s, { lieu }));
 
-/** Le refus d'une op au lieu de `compagnie`, qui y échange du ravitaillement (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `renforcerLeGuet`, `jungleQuiAvance`,
+/** Le refus d'une op au lieu de `compagnie`, qui y échange du ravitaillement (`echangerDuRavitaillement`) ou y pose un état (`peserSurLeLieu`, `jungleQuiAvance`,
  *  `defricher`) : elle ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
 export const refusDeLEtatDuLieu = (s: EtatDuFret, compagnie?: IdDeCompagnie): RaisonDuRefus | null => (lieuDuFret(s, compagnie) === undefined ? { motif: 'horsDesLieux' } : null);
 

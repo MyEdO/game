@@ -17044,7 +17044,8 @@
             "groupe": true
           },
           {
-            "op": "renforcerLeGuet"
+            "op": "peserSurLeLieu",
+            "etat": "guetRenforce"
           }
         ]
       },
@@ -17760,7 +17761,8 @@
             "groupe": true
           },
           {
-            "op": "renforcerLeGuet"
+            "op": "peserSurLeLieu",
+            "etat": "guetRenforce"
           }
         ]
       },
@@ -18728,7 +18730,8 @@
             "dr": -1
           },
           {
-            "op": "renforcerLeGuet"
+            "op": "peserSurLeLieu",
+            "etat": "guetRenforce"
           }
         ]
       },
@@ -18872,7 +18875,8 @@
             "dr": 2
           },
           {
-            "op": "renforcerLeGuet"
+            "op": "peserSurLeLieu",
+            "etat": "guetRenforce"
           }
         ]
       },
@@ -20833,7 +20837,8 @@
             ]
           },
           {
-            "op": "annoncerLaRuine"
+            "op": "peserSurLeLieu",
+            "etat": "ruinesAnnoncees"
           }
         ],
         "maison": "Ruination of Cities : les structures détruites suivent la règle « Choix des destructions » ; chacune peut être remplacée par une Fortification bâtie, au choix du joueur (Lustria 86 l.48) ; la ruine annoncée tombe à l’ouverture de la période suivante entre deux aventures, où que se tienne son interlude : toutes les structures du lieu sont détruites, ses compagnies posées, ses habitants, son tenant et les présences de factions retirés, les héros saufs ; l’Effet de scène « Lever la ruine » l’écarte (l’aventure qui la conjure)"
@@ -21366,7 +21371,8 @@
         },
         "ops": [
           {
-            "op": "bloquerLePort"
+            "op": "peserSurLeLieu",
+            "etat": "blocus"
           }
         ],
         "maison": "Blockade : aucun navire du groupe n’appareille du lieu et la colonie n’exporte plus jusqu’à la prochaine période entre deux aventures ; l’Effet de scène « Lever le blocus » le lève plus tôt (l’aventure qui repousse la menace)"
@@ -24510,7 +24516,8 @@
                     "op": "testDExposition"
                   },
                   {
-                    "op": "montureRetrouvee"
+                    "op": "finDeLaFuite",
+                    "issue": "retrouvee"
                   }
                 ]
               }
@@ -24522,7 +24529,8 @@
                 "on": "groupe",
                 "ops": [
                   {
-                    "op": "monturePerdue"
+                    "op": "finDeLaFuite",
+                    "issue": "perdue"
                   }
                 ]
               }
@@ -96926,7 +96934,8 @@
         "label": "Les Hommes-Lézards condamnent la colonie",
         "ops": [
           {
-            "op": "annoncerLaRuine"
+            "op": "peserSurLeLieu",
+            "etat": "ruinesAnnoncees"
           }
         ]
       },

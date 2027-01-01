@@ -595,9 +595,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDeFamil
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o, compagnie);
     case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot(ctx), compagnie));
-    case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees', compagnie);
-    case 'bloquerLePort': return poserAuLieu(get, set, 'blocus', compagnie);
-    case 'renforcerLeGuet': return poserAuLieu(get, set, 'guetRenforce', compagnie);
+    case 'peserSurLeLieu': return poserAuLieu(get, set, o.etat, compagnie);
     case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations, compagnie);
     case 'defricher': return defricher(get, set, compagnie);
   }

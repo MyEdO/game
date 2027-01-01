@@ -522,7 +522,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             départ de la carte ; région détachée de ses lieux et routes, sous-régions rattachées).
                             Ses valeurs neuves (péripétie, port, marché) : `peripetieNeuve`, `portNeuf`, `marcheNeuf`.
   valeursNeuves.ts          VALEURS NEUVES de l'atelier qui lisent le moteur ou le monde : `newOp`,
-                            `formulaForShape`/`shapeOf`, `newEffect`. Celles qui ne lisent que schémas et
+                            `formulaForShape`/`shapeOf`. Celles qui ne lisent que schémas et
                             donnée vivent dans `data/schemas/catalogue/valeursNeuves.ts` (`recast`,
                             `emptyStatblock`) ; le Test neuf d'un Flow authoré (`noeudTestNeuf`), dans
                             `data/schemas/grammaire/mecanique/testNeuf.ts`.

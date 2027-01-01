@@ -16,7 +16,7 @@ import { OPS_DE_LA_SCENE } from './ops/monde';
 import type { Combatant } from './types';
 import { type OpsCtx, attribuerLesEffetsPoses } from './ops/contexte';
 import type { Applique } from './faits';
-import { FAMILLES_DU_NOYAU, estOpDeFamille, type NomDOpDeFamille } from './famillesDOps';
+import { FAMILLES_DU_NOYAU, nomsDOpDeFamille, type NomDOpDeFamille } from './famillesDOps';
 import type { FamilleDOp } from '../data/schemas/grammaire/mecanique/constantes/constanteDOp';
 import { opSansObjet } from './ops/sansObjet';
 import { lierLaRetenue } from './items/retenue';
@@ -25,7 +25,8 @@ import { reconcilierLesBlessures, syncDerivedConditions } from './conditions';
 /** Les familles sans joueur ici : le noyau joue leurs ops, ou leur collecteur les lit. */
 const FAMILLES_SANS_JOUEUR = [...FAMILLES_DU_NOYAU, 'lue'] as const satisfies readonly FamilleDOp[];
 type OpJouee = Exclude<GameOp['op'], NomDOpDeFamille<(typeof FAMILLES_SANS_JOUEUR)[number]>>;
-const aSonJoueur = (o: GameOp): o is OpDe<OpJouee> => !estOpDeFamille(o, ...FAMILLES_SANS_JOUEUR);
+const SANS_JOUEUR: ReadonlySet<string> = new Set(nomsDOpDeFamille(...FAMILLES_SANS_JOUEUR));
+const aSonJoueur = (o: GameOp): o is OpDe<OpJouee> => !SANS_JOUEUR.has(o.op);
 
 /** Le joueur de chaque op que le moteur joue. */
 export const JOUEURS: { readonly [K in OpJouee]: JoueurDOp<K> } = {

@@ -12,7 +12,7 @@ export const FAMILLES_DU_NAVIRE = ['navire', 'critiqueDeCoque'] as const satisfi
  *  `noyau/opsDIntermede.ts`). LDB 22 */
 const FAMILLES_D_INTERMEDE_DES_HEROS = ['intermede', 'denouement', 'periodeDeLEntreprise', 'reparation'] as const satisfies readonly FamilleDOp[];
 /** Les familles des héros visés que le noyau joue seul. */
-const FAMILLES_DES_HEROS_AU_NOYAU = ['intermede', 'denouement', 'periodeDeLEntreprise', 'heros', 'bete', 'entreprise', 'justice', 'contacts', 'ambitions', 'trajetDesHeros'] as const satisfies readonly FamilleDOp[];
+export const FAMILLES_DES_HEROS_AU_NOYAU = ['intermede', 'denouement', 'periodeDeLEntreprise', 'heros', 'bete', 'entreprise', 'justice', 'contacts', 'ambitions', 'trajetDesHeros'] as const satisfies readonly FamilleDOp[];
 /** Les familles jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) : une liste
  *  jouée une fois par héros n'admet qu'elles (régime `opsDesHerosVises`). #5676 */
 export const FAMILLES_DES_HEROS_VISES = [...FAMILLES_DES_HEROS_AU_NOYAU, 'reparation'] as const satisfies readonly FamilleDOp[];

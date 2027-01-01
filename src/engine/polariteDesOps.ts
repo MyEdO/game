@@ -61,7 +61,7 @@ const toutes = (qualites: readonly { id: string }[] | undefined, polarite: 'atou
 
 /** La polarité de chaque op qui la déclare `calculee`. #6023 ; #6035 ; #5042 */
 const POLARITES_CALCULEES: { readonly [K in NomDOpAvec<{ readonly polarite: 'calculee' }>]: (op: Extract<GameOp, { op: K }>, cat: Catalogue) => Polarite } = {
-  porteeDeVoix: (op) => (op.facteur < 1 ? 'hostile' : 'benefique'), 
+  porteeDeVoix: (op) => (op.facteur < 1 ? 'hostile' : 'benefique'),
   charMod: (op, cat) => signe(montantSigne({ amount: op.mod || (op.plus ?? 0) }, cat)),
   bonusMod: (op) => signe(op.amount),
   testMod: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),

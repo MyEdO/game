@@ -412,6 +412,7 @@ const NOMMES = [
   'proie|proieEngagee',
   // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11), ou les runes, celles d'un lot gravé. DPG 20
   'qualite|haute|rune|runeMaitresse',
+  'ruinesAnnoncees|blocus|guetRenforce',
   'rune|runeMaitresse',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO 78-82), nommée
   // par `DIFFICULTY_NAMES` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 76 l.19-42).
@@ -519,6 +520,7 @@ const NOMMES = [
   // `issueDuTestSchema` : l'issue d'un Test : Commerce d'opportunité (MDG 80 l.11-23), op `issueDeSeance` (HEPG 17 l.21).
   'reussite|echec',
   'reussite|echec|echecCritique|etendu|palier|regle',
+  'retrouvee|perdue',
   'reussite|critique|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',

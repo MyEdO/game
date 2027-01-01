@@ -236,6 +236,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     expect(new Set(variantes.map((v) => v.libelle)).size, 'chacune nommée par son schéma, d’un nom propre').toBe(variantes.length);
     expect(['all', 'any', 'not'].map((k) => variantes.find((v) => v.cle === k)?.libelle)).toEqual(['TOUS (ET)', 'AU MOINS UN (OU)', 'NON']);
     expect(variantes.find((v) => v.cle === 'not')!.valeur, 'NON enveloppe la courante (`recastSousCatalogue`)').toEqual({ kind: 'not', of: when });
+    expect(variantes.find((v) => v.cle === 'any')!.valeur, 'OU reprend les conditions de ET').toEqual({ kind: 'any', of: when.of });
+    expect(variantesAChoisir(champ(champs, d, 'when').noeud, { kind: 'any', of: when.of })!.find((v) => v.cle === 'all')!.valeur, 'ET celles de OU').toEqual(when);
     expect(variantes.find((v) => v.courante)?.cle).toBe('all');
     const contenu = champ(champs, d, 'when', 'of');
     expect(valeurNeuveDe(elementDuNoeud(contenu.noeud))).toEqual(CONDITION_TOUJOURS);
