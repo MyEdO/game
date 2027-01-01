@@ -125,7 +125,7 @@ export function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catal
     spec: structuredClone(direction ? deDeDispersion(cat) : d.distance), // #2097
     worldOwner: true,
     ...(direction ? {} : { unite: d.unite }),
-    meta: { differeLaSuite: true, dispersion: d },
+    meta: { differeLaSuite: true, dispersion: { ...d, distance: structuredClone(d.distance) } }, // #2097
   }, revealPurpose('sequence', false));
 }
 

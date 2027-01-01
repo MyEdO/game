@@ -207,12 +207,12 @@ export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie,
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
 
-/** Les ops passives `nom` que tiennent les membres debout de la compagnie `id` (`membresDebout`), une même source comptée une fois quel que soit le nombre
- *  de ses porteurs. PUR. Salzenmund 65 l.44 ; MyEdO/game#5215 */
+/** Les ops passives `nom` que tiennent les membres debout de la compagnie `id` (`membresDebout`), une même source comptée une fois par table qu'elle vise, quel que
+ *  soit le nombre de ses porteurs. PUR. Salzenmund 65 l.44 ; MyEdO/game#5215 */
 export function passifsDeLaBande<N extends OpPassive['op']>(s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie, nom: N): Extract<OpPassive, { op: N }>[] {
   const parSource = new Map<string, Extract<OpPassive, { op: N }>>();
   for (const { op, src, label } of membresDebout(s, id).flatMap((h) => passifsAvecLesTraits(h, catalogueDu(s))))
-    if (op.op === nom) parSource.set(src ? `${src.category}/${src.id}` : `${label}`, op as Extract<OpPassive, { op: N }>);
+    if (op.op === nom) parSource.set(`${src ? `${src.category}/${src.id}` : label}/${'table' in op ? op.table : ''}`, op as Extract<OpPassive, { op: N }>);
   return [...parSource.values()];
 }
 
