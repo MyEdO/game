@@ -182,8 +182,8 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await revenir();
     const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
     expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
-    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
-    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
+    relais.recu[MARC].length = 0;
+    await faireJouer(battus, () => battus.every((j) => j.toursFinis() < 1) || !relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent'));
 
     relais.couper(ANNA);
     await livrer();

@@ -127,7 +127,7 @@ export const armeEnMain = (corps: Corps, lumiere: Lumiere = {}, plusBas = 0): Ob
 };
 
 /** De combien ce que tient la `main` monte dans son poing : le pied d'une arme y reste. */
-const dePlus = (corps: Corps, { tient, plusBas = 0 }: Main): number => (tient === 'arme' ? Math.max(-0.5 * corps.arme!.auDessus, Math.min(plusBas, corps.arme!.sousLePoing - 3)) : plusBas);
+const dePlus = (corps: Corps, { tient, plusBas = 0 }: Main): number => (tient === 'arme' && corps.arme ? Math.max(-0.5 * corps.arme.auDessus, Math.min(plusBas, corps.arme.sousLePoing - 3)) : plusBas);
 /** Où est à l'écran la main `i` de `corps`, à sa place et à l'`allure`. */
 export function mainEnScene(donne: Corps, { x, y, echelle }: Place, allure: Allure, i: Cote): Point {
   const corps = vuA(donne, allure);

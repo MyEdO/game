@@ -25,8 +25,9 @@ function droitePrise(champ: HTMLElement, scene: Element | null): number {
 export function basDegage(champ: HTMLElement, scene: Element | null): number {
   if (droiteCouverte(champ, scene)) return champ.clientHeight;
   const cadre = champ.getBoundingClientRect();
-  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
+  const mains = [...(scene?.querySelectorAll('.main, .attente-du-tour') ?? [])];
+  const rect = (piece: string) => mains.map((m) => m.querySelector(piece)).find((e) => e !== null);
+  const main = rect('[data-piece="socle"], #jet')?.closest(':is(.main, .attente-du-tour)')?.getBoundingClientRect(), barre = rect('[data-piece="socle"], #jet, .gs-fenetre > .gs-panneau')?.getBoundingClientRect();
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
