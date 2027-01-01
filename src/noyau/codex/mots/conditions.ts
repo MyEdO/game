@@ -418,7 +418,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });
-    case 'factionDuGroupe': return t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
+    case 'factionDuGroupe': return c.faction === null ? t(neg ? 'codex.c.factionDuGroupe.sans.non' : 'codex.c.factionDuGroupe.sans') : t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
     case 'lieuxTenus': return c.min === undefined
       ? t(neg ? 'codex.c.lieuxTenus.enTete.non' : 'codex.c.lieuxTenus.enTete', { faction: factionEcrite(c.faction, cat) })
       : t(neg ? 'codex.c.lieuxTenus.non' : 'codex.c.lieuxTenus', { faction: factionEcrite(c.faction, cat), min: c.min });

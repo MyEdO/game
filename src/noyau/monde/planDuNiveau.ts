@@ -8,7 +8,7 @@
 import { poserLInventaire } from '../../engine/items/pose';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
-  competencesAAmeliorer,
+  competencesExigees,
   contexteDeCarriere,
   niveauAcheve,
   seuilsDAchevement,
@@ -81,7 +81,7 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   switch (passage.type) {
     case 'completion': {
       const { niveau: entree = { niveau }, skillSlots } = contexteDeCarriere(c, c.career ?? '', niveau, cat);
-      return { type: 'completion', points: seuilsDAchevement(entree), competences: competencesAAmeliorer(skillSlots.length) };
+      return { type: 'completion', points: seuilsDAchevement(entree), competences: competencesExigees(c, skillSlots, cat) };
     }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];

@@ -57,6 +57,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   sansSubsistance: z.boolean().optional(),
   /** VDM 83 l.142 */
   encombrementDouble: z.boolean().optional(),
+  /** Lustria 67 l.127 */
+  armuresAuDouble: refs('weaponGroup', { sousListe: 'armour', min: 1 }).optional(),
+  /** Lustria 67 l.95 */
+  maladiesDesSiensSeules: z.boolean().optional(),
   /** VDM 83 l.151 */
   etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
@@ -195,6 +199,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
   encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
+  armuresAuDouble: { label: 'Armures au double Encombrement', hint: 'Matières d’armure qui pèsent double au porteur qui les a sur lui' },
+  maladiesDesSiensSeules: { label: 'Maladies des siens seules', hint: 'Le porteur ne contracte que les maladies dont la cible (« Ne touche que ») le désigne' },
   etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
   corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
@@ -409,6 +415,10 @@ const doc = document(
         provenancesExigees(v, ctx);
         if (v.value !== undefined && v.specsSource === 'sizes') {
           ctx.addIssue({ code: 'custom', path: ['value'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        }
+        const conferes = ((v.passive ?? []) as { op: string }[]).findIndex((o) => o.op === 'grantTrait' || o.op === 'indiceMod');
+        if (conferes >= 0) {
+          ctx.addIssue({ code: 'custom', path: ['passive', conferes], message: 'Un Trait porté ne prête ni Trait ni Indice : l’op se joue où il s’accorde (`rangees[].ops`, `confereTrait`).' });
         }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {

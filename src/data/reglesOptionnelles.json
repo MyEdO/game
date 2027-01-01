@@ -1204,6 +1204,20 @@
     "hint": "Ajoute l’Ogre (Archives de l’Empire II) comme race jouable : le Tableau des Races aléatoires devient celui des Archives (la table maison avec le Gnome) et l’Ogre apparaît dans la grille de sélection. Désactivé par défaut."
   },
   {
+    "id": "creation-skink-jouable",
+    "type": "reglesOptionnelles",
+    "label": "Skink jouable (Lustria)",
+    "citation": "Lustria 67 l.7",
+    "source": {
+      "book": "lustria",
+      "page": 160
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Ajoute le Skink et le Skink caméléon (Lustria) aux espèces de la création, à choisir : le Tableau des Races aléatoires ne les tire pas. Désactivé par défaut, le livre les réserve aux aventures en Lustrie que tous les joueurs acceptent."
+  },
+  {
     "id": "creation-peuples-du-bestiaire",
     "type": "reglesOptionnelles",
     "label": "Peuples du bestiaire jouables",

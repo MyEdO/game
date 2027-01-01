@@ -316,6 +316,8 @@ export const codex = {
   'codex.c.grief.detenu': 'la compagnie détient un objet pris à {faction}',
   'codex.c.grief.detenu.non': 'la compagnie ne détient aucun objet pris à {faction}',
   'codex.c.factionDuGroupe': 'la bande est de la faction {faction}',
+  'codex.c.factionDuGroupe.sans': 'la bande n’a pas de faction',
+  'codex.c.factionDuGroupe.sans.non': 'la bande a une faction',
   'codex.c.factionDuGroupe.non': 'la bande n’est pas de la faction {faction}',
   'codex.c.lieuxTenus': 'le nombre de lieux que tient {faction} est d’au moins {min}',
   'codex.c.lieuxTenus.non': 'le nombre de lieux que tient {faction} est inférieur à {min}',

@@ -108,7 +108,7 @@ import { handlersDInterlude } from './interlude';
  *  s'applique à la bourse ET s'affiche, sauf celui qu'apporte un membre entré par ce lot (`engagerAGages`) ; les textes `journal` du lot deviennent le texte
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux, ou porté par
  *  une compagnie hors du groupe, `porteurDuFlow` : MyEdO/game#7312), strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
-export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: PlayerText, issue?: IssueDeTest, porteur?: PorteurDuFlow): SignalDeSuite {
+export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title?: PlayerText, issue?: IssueDeTest, porteur?: PorteurDuFlow): SignalDeSuite {
   const etat = get();
   if (etat.battle) return applyEffects(get, set, effects, issue, undefined, porteur);
   if (porteurDuFlow(etat, porteur?.heroId)) return applyEffects(get, set, effects, issue, title, porteur);
@@ -127,7 +127,7 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
   const messages = effects.flatMap((e) => (e.type === 'journal' && e.desc ? [e.desc] : []));
   set((s: Jeu) => {
     const prev = s.pendingLoot;
-    if (!prev) return { pendingLoot: { title, messages: messages.length ? messages : undefined, gold: found > 0 ? fromBrass(found) : undefined, gear } };
+    if (!prev) return { pendingLoot: { title: title ?? t('eff.titreDeFlux'), messages: messages.length ? messages : undefined, gold: found > 0 ? fromBrass(found) : undefined, gear } };
     return {
       pendingLoot: {
         ...prev,
@@ -244,7 +244,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
   const label = titre ?? t('eff.titreDeFlux');
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
-    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), dataLabel(label), issue, porteur) : undefined;
+    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), titre === undefined ? undefined : dataLabel(titre), issue, porteur) : undefined;
   };
   const suiteDuTest = { ...(porteur !== undefined ? { porteur } : {}), ...(issue !== undefined ? { issue } : {}) };
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {

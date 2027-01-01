@@ -16,7 +16,7 @@ import { ErreurDeGeste } from './partie';
 /** Le dépôt où l'atelier écrit : l'index et les chapitres de son `Source/`, et ses fichiers de données. */
 export interface Depot {
   manifeste: Manifeste;
-  /** Ses projets livrés, où une suppression cherche qui désigne l'entrée ; ceux du projet, sans leur livre, sous sa `composition`. */
+  /** Ses projets livrés, où une suppression cherche qui désigne l'entrée ; ceux du projet, sans la leur, sous sa `composition`. */
   paquets: readonly PaquetLu[];
   /** La composition du projet dont l'atelier écrit le livre ; absente : l'atelier écrit la base. MyEdO/game#5218 */
   composition?: { modifications?: Modifications; livre: Livre };

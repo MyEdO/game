@@ -10318,6 +10318,343 @@
     }
   },
   {
+    "id": "skink",
+    "type": "races",
+    "label": "Skink",
+    "individu": "Skink",
+    "groupe": "Skinks",
+    "maison": "Noms du livre (Oxitla, Xoloq, Tlaqua, Anomoq, Tzku’Ta) et noms formés sur leur modèle : le livre ne donne aucune liste de prénoms. Les Hommes-Lézards n’ont ni sexe ni nom de famille : une seule liste, et la cité-temple où le Skink est né tient lieu de nom (#8116).",
+    "maleFirstNames": [
+      "Oxitla",
+      "Xoloq",
+      "Tlaqua",
+      "Anomoq",
+      "Tzkuta",
+      "Chilaq",
+      "Itzca",
+      "Coatlix",
+      "Huaxl",
+      "Kaxotl",
+      "Miztli",
+      "Nahui",
+      "Ocelotl",
+      "Quaxo",
+      "Tenoch",
+      "Tlixa",
+      "Tokiq",
+      "Xaltoc",
+      "Xipoq",
+      "Yaotl",
+      "Zotl"
+    ],
+    "femaleFirstNames": [
+      "Oxitla",
+      "Xoloq",
+      "Tlaqua",
+      "Anomoq",
+      "Tzkuta",
+      "Chilaq",
+      "Itzca",
+      "Coatlix",
+      "Huaxl",
+      "Kaxotl",
+      "Miztli",
+      "Nahui",
+      "Ocelotl",
+      "Quaxo",
+      "Tenoch",
+      "Tlixa",
+      "Tokiq",
+      "Xaltoc",
+      "Xipoq",
+      "Yaotl",
+      "Zotl"
+    ],
+    "lastNames": [
+      "de Hexoatl",
+      "d’Itza",
+      "de Xlanhuapec",
+      "de Tlaxtlan",
+      "de Pahuax",
+      "de Chaqua"
+    ],
+    "age": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 15
+      },
+      "maison": "Le livre leur donne la longévité d’un Humain (Lustria 56 l.47) : le jet du Reiklander (LDB 06 l.393)."
+    },
+    "taille": {
+      "dice": {
+        "n": 2,
+        "sides": 10,
+        "plus": 100
+      },
+      "maison": "Quatre pieds au plus (Lustria 56 l.37). Valeur révisable."
+    },
+    "yeux": {
+      "maison": "Couleurs d’adaptation sur le patron du tableau (LDB 06 l.428-438). Valeur révisable.",
+      "tirages": 1,
+      "entries": [
+        {
+          "id": "laiteux",
+          "label": "Laiteux",
+          "couleur": {
+            "id": "yeux-laiteux"
+          },
+          "min": 2,
+          "max": 4
+        },
+        {
+          "id": "gris-pale",
+          "label": "Gris pâle",
+          "couleur": {
+            "id": "yeux-gris-pale"
+          },
+          "min": 5,
+          "max": 7
+        },
+        {
+          "id": "vert-pale",
+          "label": "Vert pâle",
+          "couleur": {
+            "id": "yeux-vert-pale"
+          },
+          "min": 8,
+          "max": 11
+        },
+        {
+          "id": "ambre",
+          "label": "Ambre",
+          "couleur": {
+            "id": "yeux-ambre"
+          },
+          "min": 12,
+          "max": 14
+        },
+        {
+          "id": "or",
+          "label": "Or",
+          "couleur": {
+            "id": "yeux-or"
+          },
+          "min": 15,
+          "max": 17
+        },
+        {
+          "id": "bleu-pale",
+          "label": "Bleu pâle",
+          "couleur": {
+            "id": "yeux-bleu-pale"
+          },
+          "min": 18,
+          "max": 20
+        }
+      ]
+    },
+    "cheveux": {
+      "maison": "Couleur de la crête, au lieu des cheveux, sur le patron du tableau (LDB 06 l.442-452). Valeur révisable.",
+      "entries": [
+        {
+          "id": "rouge",
+          "label": "Rouge",
+          "couleur": {
+            "id": "peau-rouge-sang"
+          },
+          "min": 2,
+          "max": 4
+        },
+        {
+          "id": "cuivree",
+          "label": "Cuivrée",
+          "couleur": {
+            "id": "cheveux-cuivre"
+          },
+          "min": 5,
+          "max": 8
+        },
+        {
+          "id": "turquoise",
+          "label": "Turquoise",
+          "couleur": {
+            "id": "ecailles-turquoise"
+          },
+          "min": 9,
+          "max": 13
+        },
+        {
+          "id": "verte",
+          "label": "Verte",
+          "couleur": {
+            "id": "ecailles-vertes"
+          },
+          "min": 14,
+          "max": 17
+        },
+        {
+          "id": "bleue",
+          "label": "Bleue",
+          "couleur": {
+            "id": "ecailles-bleues"
+          },
+          "min": 18,
+          "max": 20
+        }
+      ]
+    },
+    "adaptations": [
+      {
+        "gatedByRule": {
+          "id": "creation-skink-jouable"
+        },
+        "source": {
+          "book": "lustria",
+          "page": 162,
+          "note": "Lustria 67 l.89-119"
+        },
+        "species": [
+          "skinks-joueurs",
+          "cameleons-joueurs"
+        ],
+        "maison": "La langue que le livre dit classique est celle des Anciens : elle garde l’id de Classique. Les autres langues que nomme une Carrière restent à apprendre comme une langue étrangère. Lecture révisable (#8116).",
+        "lignes": [
+          {
+            "specialisations": [
+              {
+                "de": [
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "bagarre"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "cavalerie"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "deux-mains"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "ingenierie-de-melee"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "escrime"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "fleau"
+                  },
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "parade"
+                  }
+                ],
+                "par": {
+                  "id": "corps-a-corps",
+                  "spec": "base"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "projectiles",
+                    "spec": "arbalete"
+                  }
+                ],
+                "par": {
+                  "id": "projectiles",
+                  "spec": "arc"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "projectiles",
+                    "spec": "fronde"
+                  }
+                ],
+                "par": {
+                  "id": "projectiles",
+                  "spec": "lancer"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "projectiles",
+                    "spec": "poudre-noire"
+                  },
+                  {
+                    "id": "projectiles",
+                    "spec": "ingenierie"
+                  }
+                ],
+                "par": {
+                  "id": "projectiles",
+                  "spec": "sarbacane"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "savoir",
+                    "spec": "theologie"
+                  }
+                ],
+                "par": {
+                  "id": "savoir",
+                  "spec": "anciens"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "savoir",
+                    "spec": "empire"
+                  }
+                ],
+                "par": {
+                  "id": "savoir",
+                  "spec": "region"
+                }
+              },
+              {
+                "de": [
+                  {
+                    "id": "chevaucher",
+                    "spec": "cheval"
+                  }
+                ],
+                "par": {
+                  "id": "chevaucher",
+                  "spec": "sang-froid"
+                }
+              }
+            ],
+            "auPremierNiveau": [
+              {
+                "id": "corps-a-corps",
+                "spec": "base"
+              },
+              {
+                "id": "projectiles",
+                "choix": [
+                  "arc",
+                  "sarbacane",
+                  "lancer"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "gobelin",
     "type": "races",
     "label": "Gobelin",

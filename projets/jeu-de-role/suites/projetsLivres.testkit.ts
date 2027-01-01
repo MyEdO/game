@@ -10,7 +10,7 @@ import { type ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { gelerLaConstante } from '../../../src/lib/gelerProfond';
 import { memoParIdentite, memoParValeur } from '../../../src/lib/memoParIdentite';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres, lireLaComposition, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 
 export const campagnesLivrees: ReadonlyArray<readonly [string, BuiltinCampaign, string]> = listerProjetsLivres().filter((rel) => rel.startsWith('jeu-de-role/')).map((rel) => {
   const texte = readFileSync(join(dossierDesProjetsLivres(), rel), 'utf8');
@@ -20,9 +20,9 @@ export const campagnesLivrees: ReadonlyArray<readonly [string, BuiltinCampaign, 
   return [rel, campagne, texte] as const;
 });
 
-/** Le catalogue sous lequel la porte juge le paquet livré `rel` : la base et le livre de son projet (`lireLeLivre`).
+/** Le catalogue sous lequel la porte juge le paquet livré `rel` : la base et la composition de son projet (`lireLaComposition`).
  *  MyEdO/game#5215 */
-export const catalogueDuPaquet = (rel: string) => composerLeJeu({ regles: {}, livre: lireLeLivre(join(dossierDesProjetsLivres(), rel)) });
+export const catalogueDuPaquet = (rel: string) => composerLeJeu({ regles: {}, ...lireLaComposition(join(dossierDesProjetsLivres(), rel)) });
 
 /** Les paquets livrés que lit `lire` (`lireProjetLivre`), chacun passé par la porte sous son catalogue et gelé : un même worker
  *  ne le juge qu'une fois. Le document lu est gelé avant la porte, qui n'y écrit donc rien. #8108 */

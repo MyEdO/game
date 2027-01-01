@@ -221,7 +221,7 @@ describe('ce que l’IA fait des captifs', () => {
       type: 'activities', id: 'vente-de-test', label: 'Vente', source: LA_GUILDE.source, contexts: [], temps: { activites: 0 },
       flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 100 } }] } },
     };
-    sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: { voies: [VENTE.id] } }, LA_LIGUE], [VENTE]);
+    sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: { voies: [VENTE.id] } }, LA_LIGUE], { 'activities.json': [VENTE] });
 
     it('elle demande rançon aussi, puis au bout de quatre semaines la mène : un lot s’éteint, un membre est perdu pour les siens (MyEdO/game#5215)', () => {
       const p = partie({ [A]: garnison(10), [D]: garnison(5) }, { tenants: { [D]: LIGUE } });

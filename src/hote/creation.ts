@@ -516,14 +516,15 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
 const pageDeLaVariante = (id: string, v: ValeurDe<'variante'>, desc: string | null): Entite =>
   entite(id, v.nom, [ligne('sous', t('crea.vue.traitFacultatif', { espece: v.espece })), ...paragraphes(desc)]);
 
-/** La page de l'option de création `v` : ses rangées et leur âge, la choisie à sa note, sa mutation, sa description `desc`.
+/** La page de l'option de création `v` : ses rangées et leur âge, la choisie à sa note, sa mutation, sa description `desc`,
+ *  puis celle de ce que donne la choisie.
  *  HEPG 19 l.13-27 ; HEPG 20 l.19-26 */
 const pageDeLOption = (id: string, v: ValeurDe<'option'>, desc: string | null): Entite =>
   entite(id, v.nom, [
     ...(v.rangees.some((x) => x.choisie) ? [ligne('sous', v.rangees.filter((x) => x.choisie).map((x) => x.nom).join(t('crea.vue.separateur')))] : []),
     ...v.rangees.flatMap((x, k) => (x.age ? [puce(`rangee/${k}`, x.nom, t('codex.fiche.ans', { v: fourchette(x.age.min, x.age.max) }))] : [])),
     ...(v.mutation ? [puce('mutation', t('crea.vue.mutation'), v.mutation)] : []),
-    ...paragraphes(desc),
+    ...paragraphes([desc, ...v.rangees.filter((x) => x.choisie).map((x) => x.desc)].filter(Boolean).join('\n\n')),
   ]);
 
 /** La page du bagage `objets` sous le catalogue `cat`, nommée `libelle` : chaque objet en puce, son nombre à sa valeur,

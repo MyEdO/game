@@ -214,6 +214,10 @@ export function avantageDeCharge(traits: TraitsDesignes | undefined, cat: Catalo
   return Math.max(0, ...(traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.avantageDeCharge ?? 0));
 }
 
+/** Une armure de la matière `matiere` pèse-t-elle double à qui porte `traits` (`armuresAuDouble`) ? Lustria 67 l.127 */
+export const armureAuDouble = (traits: TraitsDesignes | undefined, matiere: string | undefined, cat: Catalogue): boolean =>
+  (traits ?? []).some((t) => entreeDe('traits', t.id, cat)?.capabilities?.armuresAuDouble?.some((m) => m === matiere));
+
 /** Le Trait de `traits` qui porte la capacité `cap` (`traitCapability`), comme source d'effet ; `undefined` sans lui. */
 export function traitALaCapacite(porteur: PorteurDeTraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
   const list = traitsAgissants(porteur);

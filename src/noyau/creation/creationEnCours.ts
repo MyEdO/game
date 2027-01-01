@@ -82,7 +82,7 @@ import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { deDuSousTirageDesSignes, tableDesRacesAleatoires, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { deDuSousTirageDesSignes, tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -99,7 +99,7 @@ import { gainDeStatut } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
-import { rangeeDuSigneAuJet, variantesDuSigneAuJet } from '../../engine/creation';
+import { rangeeDuSigneAuJet, tableDesEspecesTirables, variantesDuSigneAuJet } from '../../engine/creation';
 import { banqueDeNoms } from '../../engine/names';
 import type { PlayerText } from '../../i18n/playerText';
 
@@ -461,7 +461,7 @@ function etapeDeLEspece(d: CreatorDraft, porteur: string, cat: Catalogue): Built
     const total = rangees[rangees.length - 1]?.max;
     return total ? deDeLaCreation('tirageDEspeceParCarriere', porteur, total, label) : undefined;
   }
-  const table = tableDesRacesAleatoires(new Set(especesOffertes(d, cat).map((s) => s.refChar.id)), cat);
+  const table = tableDesEspecesTirables(especesOffertes(d, cat), cat);
   return tableStep({ id: `tirageDEspece-${porteur}`, kind: 'tirageDEspece', label, actorId: porteur, table: { tableId: table.id }, stake: stakeRef('flux', 'race-aleatoire', undefined, cat) });
 }
 

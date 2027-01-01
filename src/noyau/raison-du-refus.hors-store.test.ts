@@ -425,6 +425,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   politiqueInconnue: [{ faction: 'main-pourpre', valeur: 'absente' }],
   politiqueSansRepli: [{ faction: 'main-pourpre' }],
   politiqueCondition: [{ faction: 'main-pourpre', valeur: 'defendre' }],
+  politiqueConduite: [{ faction: 'main-pourpre', valeur: 'defendre', lieu: 'absent' }],
+  leveeCondition: [{ faction: 'main-pourpre' }],
   politiqueButs: [{ faction: 'main-pourpre', valeur: 'defendre', raison: { motif: 'ordresPesentReplier' } }],
   leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
   leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],

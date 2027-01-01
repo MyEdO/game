@@ -120,6 +120,16 @@ describe('composer — la prose d’un livre en VO se dit à sa lecture (#7977)'
     const unFois = lus.length;
     expect([lire(), lus.length]).toEqual([['effet en clair', 'prose de vf', undefined], unFois]);
   });
+
+  it('la prose qu’un jeu écrit à la place de celle d’un livre VO se lit telle quelle, sans l’adresse au livre', () => {
+    const adresse = { book: 'livre-vo', ch: '01', parts: [] };
+    const cat = composer({
+      'books.json': [{ id: 'livre-vo', langue: 'VO' }],
+      'talents.json': [{ id: 'ecrit', desc: 'prose du livre', descRef: adresse }, { id: 'renomme', desc: 'prose du livre', descRef: adresse }],
+    }, { regles: {}, proseVO: 'enClair', modifications: { talents: { ecrit: { desc: 'prose du jeu' }, renomme: { label: 'Autre nom' } } } } as never, () => 'effet en clair'); // ids de fixture
+    const lus = (cat['talents.json'] as unknown as { id: string; desc?: string; descRef?: unknown }[]).map((e) => [e.id, e.desc, e.descRef]);
+    expect(lus).toEqual([['ecrit', 'prose du jeu', undefined], ['renomme', 'effet en clair', adresse]]);
+  });
 });
 
 describe('composerLaComposition — une composition incohérente est refusée, la chaîne cassée nommée', () => {

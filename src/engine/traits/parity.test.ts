@@ -170,7 +170,6 @@ const JOURNAL_MJ = new Map<string, string>([
 
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — `incomingAttackMod` et `incomingTestMod` portent un DR, la donnée du Trait n’en porte aucun (#5966)'],
   ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
   ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
   ['sans-odorat', 'VDM 12 l.169 — aucun Test du jeu ne demande l’odorat'],
@@ -271,6 +270,13 @@ const DISPATCH = new Set<string>([
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
   'ogre', 'lanceur-de-sorts-instinctif', 'lanceur-de-sorts-decerebre',
+  // Lustria 62 l.9 : `passive` = `incomingTestMod` et `incomingAttackMod`.
+  'cameleon',
+  // Lustria 67 l.95, l.112, l.127 : `capabilities.armuresAuDouble`, `maladiesDesSiensSeules` et `passive` (`testMod`).
+  'skink',
+  // Lustria 62 l.17-33 : `passive` (`charMod`, `grantTalent`), et la Haine de la Marque de Sotek par `parsePsychTraits`.
+  'marque-de-chotec', 'marque-de-huanchi', 'marque-d-itzl', 'marque-de-quetzl', 'marque-de-sotek', 'marque-de-tepok',
+  'marque-de-tlazcotl', 'marque-de-tzunki', 'marque-des-anciens',
   // Pisteur (LDB 85 folio 341, #1011) : `passive` = `skillDRBonus{pistage, bonusOf:initiative}` — MÊME
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops/fiche.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
@@ -290,8 +296,8 @@ const DISPATCH = new Set<string>([
   // de la divinité de son `arg` que l'auteur peut lui choisir (#3715).
   'miracles',
   // Mort-vivant : capability `undead` (donnée), lue par `traitCapability(c.traits,'undead')` — exclusion
-  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique, et
-  // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
+  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique ;
+  // `maladiesDesSiensSeules` (`contractionSansObjet`, `engine/disease.ts`). Canal dispatch (marqueur INTERROGÉ, pas narratif).
   'mort-vivant',
   'pacte-rompu',
   // Entêté (EDOC 040 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/
