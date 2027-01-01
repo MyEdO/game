@@ -25,18 +25,35 @@ import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
 type VueDuBestiaire = VueDeLOeil & { comparaison?: Map<string, Vector3> };
 
-/** Recul minimal pour garder les huit coins de chaque boîte dans la vue, avec une marge de cadrage. */
-function cadrer(boites: Box3[], centre: Vector3, vue: VueDeLOeil, mpc: number, aspect: number): VueDeLOeil {
+/** Garder les dalles sous les silhouettes devant le plan proche, sans réduire le sujet dans l’image. */
+function cadrer(boites: Box3[], centre: Vector3, sol: number, vue: VueDeLOeil, mpc: number, aspect: number): VueDeLOeil {
   const { rotation } = poseDeLaVue(vue, mpc, 0);
   const inverse = new Quaternion().setFromEuler(rotation).invert();
-  const pente = 0.83 * Math.tan((vue.champDeg ?? CHAMP_DE_L_OEIL) * Math.PI / 360);
-  let recul = 0;
-  for (const { min, max } of boites) for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
-    const p = new Vector3(x, y, z).sub(centre).applyQuaternion(inverse);
-    recul = Math.max(recul, p.z + Math.max(PRES_DE_L_OEIL * 1.1, Math.abs(p.x) / (pente * aspect), Math.abs(p.y) / pente));
+  const arriere = new Vector3(0, 0, 1).applyEuler(rotation);
+  const occupation = 0.83, proche = PRES_DE_L_OEIL * 1.1;
+  const pente = occupation * Math.tan((vue.champDeg ?? CHAMP_DE_L_OEIL) * Math.PI / 360);
+  const coins: { z: number; rayon: number }[] = [];
+  let recul = 0, reculSol = 0;
+  for (const { min, max } of boites) {
+    const bord = (axe: 'x' | 'z') => arriere[axe] >= 0
+      ? (Math.round(max[axe] / mpc) + 0.5) * mpc
+      : (Math.round(min[axe] / mpc) - 0.5) * mpc;
+    const dalle = new Vector3(bord('x'), sol, bord('z'));
+    reculSol = Math.max(reculSol, dalle.sub(centre).dot(arriere) + proche);
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+      const p = new Vector3(x, y, z).sub(centre).applyQuaternion(inverse);
+      const rayon = Math.max(Math.abs(p.x) / aspect, Math.abs(p.y));
+      coins.push({ z: p.z, rayon });
+      recul = Math.max(recul, p.z + Math.max(proche, rayon / pente));
+    }
   }
-  const oeil = new Vector3(0, 0, recul).applyEuler(rotation).add(centre);
-  return { ...vue, case: { x: oeil.x / mpc, y: oeil.z / mpc }, oeilM: oeil.y };
+  const oeil = arriere.multiplyScalar(Math.max(recul, reculSol)).add(centre);
+  const cadre = { ...vue, case: { x: oeil.x / mpc, y: oeil.z / mpc }, oeilM: oeil.y };
+  if (reculSol > recul) {
+    const ouverture = Math.max(...coins.map(({ z, rayon }) => rayon / (reculSol - z)));
+    cadre.champDeg = 360 / Math.PI * Math.atan(ouverture / occupation);
+  }
+  return cadre;
 }
 
 /** Un exemplaire ne teint jamais le matériau partagé par les autres porteurs de la base. */
@@ -156,7 +173,7 @@ export async function poserLeBestiaire(
         return { id: poses[i].id, origine: origines[i], boite, centre: boite.getCenter(new Vector3()) };
       });
       const [a, b] = sujets;
-      if (!b) return vues.map((vue) => cadrer([a.boite], a.centre, vue, mpc, aspect));
+      if (!b) return vues.map((vue) => cadrer([a.boite], a.centre, a.origine.y, vue, mpc, aspect));
       const milieu = a.centre.clone().lerp(b.centre, 0.5);
       const sol = Math.min(a.origine.y, b.origine.y);
       return vues.map((vue): VueDuBestiaire => {
@@ -173,7 +190,7 @@ export async function poserLeBestiaire(
         });
         const cible = milieu.clone();
         cible.y = (Math.min(...boites.map((b) => b.min.y)) + Math.max(...boites.map((b) => b.max.y))) / 2;
-        return { ...cadrer(boites, cible, vue, mpc, aspect), comparaison };
+        return { ...cadrer(boites, cible, sol, vue, mpc, aspect), comparaison };
       });
     },
     placer(vue: VueDuBestiaire) {

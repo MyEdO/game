@@ -69,16 +69,25 @@ it('cadre le profil demandé à sa taille réelle, sans couper les coins au plan
     corps.scale.setScalar(taille);
     const [cadre] = vie!.cadrerLeBestiaire(profil, [vue], 0.75);
     const { position, rotation } = poseDeLaVue(cadre, 2, cadre.oeilM!);
-    const camera = new PerspectiveCamera(vue.champDeg, 0.75, PRES_DE_L_OEIL, 100);
+    const camera = new PerspectiveCamera(cadre.champDeg, 0.75, PRES_DE_L_OEIL, 100);
     camera.position.copy(position);
     camera.rotation.copy(rotation);
     camera.updateMatrixWorld();
     expect(position.y).toBeGreaterThan(corps.position.y);
+    if (id === 'a') {
+      for (const x of [5, 7]) for (const z of [1, 3]) {
+        expect(new Vector3(x, 2, z).project(camera).z).toBeGreaterThan(-1);
+      }
+      expect(camera.fov).toBeLessThan(vue.champDeg);
+    } else expect(camera.fov).toBe(vue.champDeg);
     const bornes = [-taille / 2, taille / 2];
+    let occupation = 0;
     for (const x of bornes) for (const y of bornes) for (const z of bornes) {
       const point = new Vector3(x, y, z).add(corps.position).project(camera);
       expect(Math.max(...point.toArray().map(Math.abs))).toBeLessThan(1);
+      occupation = Math.max(occupation, Math.abs(point.x), Math.abs(point.y));
     }
+    expect(occupation).toBeCloseTo(0.83, 6);
   }
   vie!.demonter();
 });
@@ -173,11 +182,13 @@ it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa
   vie!.demonter();
 });
 
-it('sépare les deux silhouettes à même profondeur dans chaque vue et retrouve les positions du portrait seul', async () => {
+it.each([[1, 4.5], [0.08, 0.12]])('sépare les deux silhouettes de %s et %s m à même profondeur et retrouve les positions du portrait seul', async (petit, grand) => {
   servirLeCorps();
   const ensemble = new Group();
   const vie = (await poserLeBestiaire(etat, new Map([['bete', base]]), ensemble, () => 0))!;
   const corps = ensemble.children[0].children;
+  corps[0].scale.setScalar(petit);
+  corps[1].scale.setScalar(grand);
   const positions = () => corps.map((o) => o.position.toArray());
   const depart = positions();
   const vues = [0, 90, 315].map((lacet) => ({
@@ -188,7 +199,7 @@ it('sépare les deux silhouettes à même profondeur dans chaque vue et retrouve
   for (const cadre of [...cadres, cadres[0]]) {
     vie.placer(cadre);
     const { position, rotation } = poseDeLaVue(cadre, 2, cadre.oeilM!);
-    const camera = new PerspectiveCamera(28, 1, PRES_DE_L_OEIL, 100);
+    const camera = new PerspectiveCamera(cadre.champDeg, 1, PRES_DE_L_OEIL, 100);
     camera.position.copy(position);
     camera.rotation.copy(rotation);
     camera.updateMatrixWorld();
@@ -197,15 +208,22 @@ it('sépare les deux silhouettes à même profondeur dans chaque vue et retrouve
     const profondeur = (p: Vector3) => p.clone().applyMatrix4(camera.matrixWorldInverse).z;
     expect(profondeur(a.position)).toBeCloseTo(profondeur(b.position));
     const bords: number[][] = [[], []];
+    let occupation = 0;
     for (const [i, objet] of corps.entries()) {
-      const rayon = [0.5, 2.25][i];
+      const rayon = objet.scale.x / 2;
+      const limites = (v: number) => [2 * Math.round((v - rayon) / 2) - 1, 2 * Math.round((v + rayon) / 2) + 1];
+      for (const x of limites(objet.position.x)) for (const z of limites(objet.position.z)) {
+        expect(profondeur(new Vector3(x, objet.position.y, z))).toBeLessThan(-PRES_DE_L_OEIL);
+      }
       for (const x of [-rayon, rayon]) for (const y of [-rayon, rayon]) for (const z of [-rayon, rayon]) {
         const point = new Vector3(x, y, z).add(objet.position).project(camera);
         expect(Math.max(...point.toArray().map(Math.abs))).toBeLessThan(1);
+        occupation = Math.max(occupation, Math.abs(point.x), Math.abs(point.y));
         bords[i].push(point.x);
       }
     }
     expect(Math.max(...bords[0])).toBeLessThan(Math.min(...bords[1]));
+    expect(occupation).toBeCloseTo(0.83, 6);
   }
   const [solo] = vie.cadrerLeBestiaire('petit-profil', vues, 1);
   vie.placer(solo);
