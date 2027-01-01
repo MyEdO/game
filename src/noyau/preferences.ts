@@ -167,9 +167,10 @@ export function valeurDEntree(id: IdDePreference, v: unknown): PrefValue | undef
   return valeurConforme(def, v) ? v : undefined;
 }
 
-/** Pose le dictionnaire `persiste` (venu d'un stockage) : une valeur non conforme à la forme de son entrée
- *  (`valeurConforme`) est ignorée, l'entrée garde sa valeur (#2404). */
+/** Pose le dictionnaire `persiste` (venu d'un stockage), dont les entrées sont les seuls choix connus du joueur : une
+ *  valeur non conforme à la forme de son entrée (`valeurConforme`) est ignorée, l'entrée garde sa valeur (#2404). */
 export function poserLesPreferencesPersistees(persiste: Readonly<Record<string, unknown>>): void {
+  choisies.clear();
   for (const p of PREFERENCES) {
     const v = persiste[p.id];
     if (valeurConforme(p, v)) { p.set(v); retenirLeChoix(p.id); }
