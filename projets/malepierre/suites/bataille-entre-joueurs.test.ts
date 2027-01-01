@@ -318,7 +318,7 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
-/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` n'a plus qu'une Blessure et ne sait plus se battre, le dernier mort, l'autre camp ne manquant plus son coup : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` a une seule Blessure et nulle adresse, le dernier mort, l'autre camp touchant à chaque coup : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
   const [mort] = etat(d).battle!.combatants.flatMap((c) => (campOf(c) === vaincu ? [c.id] : [])).slice(-1);
   const quiSeBat = (c: Combatant, cc: number): Combatant => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-combat': cc, agilite: cc } });
