@@ -683,7 +683,7 @@ function contenuTire(etapes: EntreeDuDataset<'generateurs'>['etapes'], sortie: S
   };
   const tirees = new Map(etapes.map((e) => [e.id, rangeeDe(e.id)]));
   const lue = <V>({ etape, parRangee }: { etape: { id: string }; parRangee: Readonly<Record<string, V>> }): V | undefined => parRangee[tirees.get(etape.id) ?? ''];
-  const [nombre, niMax, fonds, apports] = [lue(sortie.nombre), lue(sortie.niMax), lue(sortie.fonds), sortie.apports.map(lue)];
+  const [nombre, niMax, fonds, apports] = [lue(sortie.count), lue(sortie.niMax), lue(sortie.fonds), sortie.apports.map(lue)];
   if (nombre === undefined || niMax === undefined || !fonds || apports.includes(undefined)) return undefined;
   const relances = sortie.apports.flatMap(({ etape, parRangee }, i) => Array.from({ length: apports[i]?.relances ?? 0 }, (_, n) => {
     const rangee = rangeeDe(etape.id, `rangee-${etape.id}-${n + 1}`);
@@ -735,7 +735,7 @@ function contenuDeLaFiche({ trappingId }: Pick<ItemInstance, 'trappingId'>, lanc
   const contenu = fiche?.contenuDuGrimoire;
   if (!contenu) return null;
   const fonds = sortsDuFonds(contenu.fonds, Infinity, cat);
-  const sorts = sortsTires(contenu.lesPlusPuissants ? lesPlusPuissants(fonds, contenu.nombre, cat) : fonds, lancer, contenu.nombre);
+  const sorts = sortsTires(contenu.lesPlusPuissants ? lesPlusPuissants(fonds, contenu.count, cat) : fonds, lancer, contenu.count);
   if (!sorts || !contenu.piegesAuPlus) return sorts && { sorts };
   const nombre = lancer('pieges', { n: 1, sides: contenu.piegesAuPlus });
   const pieges = nombre === undefined ? undefined : sortsTires(sorts, lancer, nombre, 'piege');

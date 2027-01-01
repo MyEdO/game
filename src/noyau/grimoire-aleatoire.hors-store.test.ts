@@ -55,7 +55,7 @@ const GENERATEUR = {
   id: 'grimoire-de-test', type: 'generateurs', label: 'Grimoire', source: SOURCE,
   etapes: Object.keys(ETAPES).map((id) => ({ id, label: id, tirage: { sur: 'table', table: { id: `table-${id}`, type: 'table' } } })),
   sortie: {
-    genre: 'grimoire', nombre: lu('nombre', { deux: 2, neuf: 9 }), niMax: lu('ni', { bas: NI, haut: NI + 1 }),
+    genre: 'grimoire', count: lu('nombre', { deux: 2, neuf: 9 }), niMax: lu('ni', { bas: NI, haut: NI + 1 }),
     fonds: lu('domaine', { a: { domains: [{ id: DOMAINE_A.id }] }, commun: { communs: true }, mineur: { mineurs: true }, 'a-ou-b': { domains: [{ id: DOMAINE_A.id }, { id: DOMAINE_B.id }] } }),
     apports: [
       lu('type', { livre: {}, rouleau: qualites('q-nue') }),
@@ -239,7 +239,7 @@ describe('le générateur livré (VDM 76 l.83-95)', () => {
     return parRangee[rangee.id!];
   };
   it('chaque face a sa valeur dans chaque colonne', () => {
-    for (let de = 1; de <= 100; de++) for (const l of [sortie.nombre, sortie.niMax, sortie.fonds, ...sortie.apports]) expect(a<unknown>(l, de), `${l.etape.id} ${de}`).toBeDefined();
+    for (let de = 1; de <= 100; de++) for (const l of [sortie.count, sortie.niMax, sortie.fonds, ...sortie.apports]) expect(a<unknown>(l, de), `${l.etape.id} ${de}`).toBeDefined();
   });
   it('chaque Particularité est celle d’un grimoire, posée par une rangée', () => {
     const servies = new Set(sortie.apports.flatMap((l) => Object.values(l.parRangee).flatMap((x) => x.qualities?.map((q) => q.id as string) ?? [])));

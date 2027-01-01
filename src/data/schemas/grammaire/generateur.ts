@@ -132,13 +132,13 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   }, { label: 'Établissement' }),
   nommerChamps(z.strictObject({
     genre: z.literal('grimoire'),
-    nombre: lectureDEtape(z.number().int().positive()),
+    count: lectureDEtape(z.number().int().positive()),
     niMax: lectureDEtape(z.number().int().nonnegative()),
     fonds: lectureDEtape(fondsDeSortsSchema),
     apports: listeSansCle(z.array(lectureDEtape(apportAuGrimoireSchema))),
   }), {
     genre: { label: 'Sorte' },
-    nombre: { label: 'Nombre de Sorts' },
+    count: { label: 'Nombre de Sorts' },
     niMax: { label: 'NI maximal' },
     fonds: { label: 'Sorts du grimoire' },
     apports: { label: 'Apports', hint: 'Les Particularités de l’objet, et ce qu’elles changent à son contenu' },

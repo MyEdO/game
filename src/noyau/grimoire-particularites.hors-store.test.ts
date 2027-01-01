@@ -41,7 +41,7 @@ const QUALITES = [
 ];
 const LE_TOME = {
   id: TOME, type: 'trappings', label: TOME, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], enc: 0, availability: null, price: null, source: SOURCE, capabilities: { isGrimoire: true },
-  contenuDuGrimoire: { fonds: { domains: [{ id: DOMAINE_A.id }, { id: DOMAINE_B.id }] }, nombre: 2, lesPlusPuissants: true, piegesAuPlus: 2 },
+  contenuDuGrimoire: { fonds: { domains: [{ id: DOMAINE_A.id }, { id: DOMAINE_B.id }] }, count: 2, lesPlusPuissants: true, piegesAuPlus: 2 },
   ...aLUsage({ kind: 'si', condition: { kind: 'sortEnJeu', est: 'piege' }, alors: {
     kind: 'test', test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, reussite: RIEN,
     echec: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { niDuSort: true }] }, ignoreTB: false, ignoreAP: true, localisation: 'tete' }),

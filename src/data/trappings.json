@@ -38626,7 +38626,7 @@
           }
         ]
       },
-      "nombre": 12
+      "count": 12
     },
     "effects": [
       {
@@ -38735,7 +38735,7 @@
           }
         ]
       },
-      "nombre": 4
+      "count": 4
     },
     "categorie": "trapping",
     "subType": {
@@ -38830,7 +38830,7 @@
           }
         ]
       },
-      "nombre": 13,
+      "count": 13,
       "lesPlusPuissants": true,
       "piegesAuPlus": 3
     },

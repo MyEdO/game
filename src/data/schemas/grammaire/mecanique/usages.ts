@@ -168,12 +168,12 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
 /** Les Sorts d'un grimoire dont le livre dit le fonds et le nombre, et ceux qui y sont des pièges. VDM 76 l.21, l.54, l.76 */
 export const contenuDuGrimoireSchema = nommerChamps(z.strictObject({
   fonds: fondsDeSortsSchema,
-  nombre: z.number().int().positive(),
+  count: z.number().int().positive(),
   lesPlusPuissants: z.literal(true).optional(),
   piegesAuPlus: z.number().int().min(2).optional(),
 }), {
   fonds: { label: 'Sorts du grimoire' },
-  nombre: { label: 'Nombre de Sorts' },
+  count: { label: 'Nombre de Sorts' },
   lesPlusPuissants: { label: 'Les plus puissants', hint: 'Se tirent parmi les Sorts au NI le plus haut, ex æquo compris' },
   piegesAuPlus: { label: 'Sorts piégés au plus', hint: 'Un dé à autant de faces dit combien de ses Sorts sont des pièges' },
 });

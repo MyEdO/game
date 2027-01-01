@@ -6405,7 +6405,7 @@
     ],
     "sortie": {
       "genre": "grimoire",
-      "nombre": {
+      "count": {
         "etape": {
           "id": "nombre"
         },

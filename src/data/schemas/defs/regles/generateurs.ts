@@ -135,7 +135,7 @@ function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue
   }
   if (sortie.genre === 'grimoire') {
     for (const [i, { tirage, mod, si }] of etapes.entries()) if (tirage.sur !== 'table' || tirage.table.type !== 'table' || mod || si) dire(['etapes', i], 'une étape de grimoire se tire à plat, sur une table de `tables.json`');
-    for (const champ of ['nombre', 'niMax', 'fonds'] as const) couvrir(sortie[champ].etape.id, sortie[champ].parRangee, ['sortie', champ], 'parRangee');
+    for (const champ of ['count', 'niMax', 'fonds'] as const) couvrir(sortie[champ].etape.id, sortie[champ].parRangee, ['sortie', champ], 'parRangee');
     for (const [i, { etape, parRangee }] of sortie.apports.entries()) couvrir(etape.id, parRangee, ['sortie', 'apports', i], 'parRangee');
     return;
   }
