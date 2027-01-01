@@ -5,6 +5,7 @@
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
 import { refusDAcces, walkFlow } from '../engine/flowCore';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { aidesDuLieu, influenceMalveillanteDuLieu, magieALaMinute } from '../engine/magicEnvironment';
 import { nomDe } from '../engine/nom';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
@@ -130,6 +131,18 @@ export function eclaireursEnVue(s: Jeu & CatalogueDeLaPartie, c: Compagnie): (li
   };
 }
 
+/** Ce que lit le lieu `p`, une fois à la compagnie `c`. */
+const uneFoisSien = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, p: MapPlace): ConditionCtx =>
+  conditionCtxDe({ ...s, tenants: { ...s.tenants, [p.id]: c.faction ? { faction: { id: c.faction } } : { compagnie: { id: c.id } } } }, c.id);
+
+/** L'argent que les lieux tenus du groupe rapportent à sa bourse, hors de son camp, en sous ; aucun sans camp (`campDe`). PUR. */
+export function rentreesDesLieux(s: Jeu & CatalogueDeLaPartie): number {
+  const c = compagnieParId(s, s.compagnieDuGroupe), camp = c && campDe(s, c);
+  if (!c || camp === undefined || !s.worldMap) return 0;
+  return lieuxTenus(s, c).filter((p) => p.id !== camp).flatMap((p) => apportsDuLieu(p, uneFoisSien(s, c, p), catalogueDu(s), c.faction))
+    .reduce((n, a) => n + (a.genre === 'bourse' ? a.sous : 0), 0);
+}
+
 /** La carte vue du camp du groupe ; `null` sans camp (`campDe`). PUR. */
 export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const c = compagnieParId(s, s.compagnieDuGroupe);
@@ -142,11 +155,10 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const passer = (lieu: IdDeLieu): GesteFermable => ({ geste: { verbe: 'passerChezSoi', args: [c.id, lieu] }, refus: refusDePasserChezSoi(s, c.id, lieu) });
   const chef = chefDeBande(s, c.id);
   const eclaireurAu = eclaireursEnVue(s, c);
-  return {
+  return surFichesFigees(membres, () => ({
     camp, logis: logisDuCamp(s, c)?.label ?? null, revenir: c.position?.lieu === camp ? null : passer(camp), rester: gesteDeTenir(s, c.id),
     lieux: carte.places.filter((p) => p.id !== camp).map((p) => {
-      // Ce que le lieu vaudrait au groupe, une fois à lui.
-      const sien = conditionCtxDe({ ...s, tenants: { ...s.tenants, [p.id]: c.faction ? { faction: { id: c.faction } } : { compagnie: { id: c.id } } } }, c.id);
+      const sien = uneFoisSien(s, c, p);
       const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
         id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction).map((a) => (a.genre === 'objet' && s.reglageDuTour?.coffre?.objets.includes(a.objet) ? { ...a, coffre: true } : a)), fouille: fouilleAVenir(s, p, c.id), magie: magieDuQuartier(p, membres, s.gameTime, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
@@ -155,5 +167,5 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
         ...eclaireurAu(p.id),
       };
     }),
-  };
+  }));
 }

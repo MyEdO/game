@@ -13,6 +13,7 @@ import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
+import { retenirLaFormeProuvee } from './validateScene/schema';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -50,9 +51,10 @@ export function paquetDuJeu(c: BuiltinCampaign): ProjectDoc {
 /** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
 const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
 
-/** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte. */
+/** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte ; la porte les a prouvés (`retenirLaFormeProuvee`). */
 export function campagneEnPartie(c: BuiltinCampaign) {
-  const { id, scenes, worldMap, narratif } = paquetDuJeu(c);
+  const doc = paquetDuJeu(c), { id, scenes, worldMap, narratif } = doc;
+  retenirLaFormeProuvee(doc, paquetCommite(c).cat ?? catalogueDuProcessus());
   return { campaignDoc: { scenes, startSceneId: scenes[0].id, narratif, projet: { id } }, worldMap };
 }
 

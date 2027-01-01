@@ -263,7 +263,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 45
       }
      ],
@@ -382,7 +384,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 46
       }
      ],
@@ -515,7 +519,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 58
       },
       {
@@ -636,7 +642,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 38
       },
       {
@@ -754,7 +762,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 38
       },
       {
@@ -859,7 +869,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 48
       }
      ],
@@ -934,7 +946,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 48
       }
      ],
@@ -1009,7 +1023,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 48
       }
      ],
@@ -1084,7 +1100,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 48
       }
      ],
@@ -1178,7 +1196,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 53
       },
       {
@@ -2604,7 +2624,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 47
       },
       {

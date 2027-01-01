@@ -13,7 +13,7 @@ import {
   compagnieParId,
   conditionLabel,
   campDe,
-  campEnVue,
+  rentreesDesLieux,
   catalogueDu,
   CLIC_DU_CHAMP,
   conversationEnVue,
@@ -524,7 +524,7 @@ export interface BourseDeLaBande { argent: Money; fin: { comptes: Apercu; manque
 /** La bourse de la bande du groupe. PUR. LDB 57 l.36 ; LDB 75 l.5 */
 export function bourseDeLaBande(s: Partie): BourseDeLaBande {
   const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe), frais = fraisDeLaSemaine(s) ?? { repas: fromBrass(0), gages: gagesDuGroupe(s) };
-  const rapport = (campEnVue({ ...s, catalogue: catalogueDu(s) })?.lieux ?? []).filter((l) => l.sien).flatMap((l) => l.apports).reduce((n, a) => n + (a.genre === 'bourse' ? a.sous : 0), 0);
+  const rapport = rentreesDesLieux({ ...s, catalogue: catalogueDu(s) });
   const paie = [{ nom: t('ecran.gages'), sous: -toBrass(frais.gages) }, { nom: t('ecran.bourse.repas'), sous: -toBrass(frais.repas) }], somme = (l: readonly { sous: number }[]) => l.reduce((n, m) => n + m.sous, 0);
   const solde = toBrass(argent) + somme(paie), rentree = { nom: t(solde < 0 ? 'ecran.bourse.quartiersApres' : 'ecran.bourse.quartiers'), sous: rapport };
   const ligne = (nom: string, sous: number, ton?: 'perte' | 'somme') => ({ nom, valeur: argentEnMots(fromBrass(Math.abs(sous))), ...(ton && { ton }) });

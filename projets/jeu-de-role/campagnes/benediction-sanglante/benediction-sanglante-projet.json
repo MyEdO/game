@@ -445,7 +445,9 @@
       },
       {
        "id": "savoir",
-       "spec": "region",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 56
       }
      ],

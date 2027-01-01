@@ -136,7 +136,7 @@ const cartesDuRecord = (noeuds: readonly unknown[], marque: Extract<MarqueDeColl
 
 /** Les nœuds de schéma d'un ÉLÉMENT de la collection marquée `marque` portée par `noeuds` : l'élément
  *  d'une liste, la valeur d'un record — à ouvrir par la valeur de l'élément (`ouverts`). */
-export function noeudsDeLElement(noeuds: readonly unknown[], marque: MarqueDeCollection): unknown[] {
+export function noeudsDeLElement(noeuds: readonly unknown[], marque: MarqueDeCollection): readonly unknown[] {
   if (marque.forme === 'liste') return pasDeDonnee(ouverts(noeuds), 0);
   return cartesDuRecord(noeuds, marque).flatMap((n) => enfantsDe(n).filter((e) => e.segment === '{}').map((e) => e.noeud));
 }
@@ -457,14 +457,13 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
       return admises ? [[portee, admises] as const] : [];
     }));
     const jugements: JugementSousPortee[] = [];
+    const suivis = [...entrees.keys()].map((portee) => porteurs.get(portee)!);
     // Les portées que chaque point juge encore : celles de son parent, hors des ouvreurs intérieurs qui les rouvrent.
     const actives = new Map<PointDeDonnee, readonly PorteeLocale[]>();
     coDescendre(objet, valeur, (point) => {
       const { noeuds, valeur: id, chemin, parent } = point;
-      const rouvertes = parent ? noeuds.flatMap(porteesOuvertes) : [];
-      const ici = (parent ? actives.get(parent)! : [...entrees.keys()]).filter(
-        (portee) => !rouvertes.includes(portee) && noeuds.some((noeud) => porteurs.get(portee)!.has(noeud)),
-      );
+      const ici = !parent ? [...entrees.keys()] : actives.get(parent)!.filter((portee) => noeuds.some((noeud) => porteurs.get(portee)!.has(noeud))
+        && !noeuds.some((noeud) => estObjet(noeud) && OUVREURS.get(noeud)?.marques.has(portee)));
       if (!ici.length) return 'elaguer';
       actives.set(point, ici);
       for (const noeud of noeuds) {
@@ -489,7 +488,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
           return;
         }
       }
-    });
+    }, (noeud) => suivis.some((siens) => siens.has(noeud)));
     return jugements;
   };
   const ouvreur = objet.superRefine((valeur, ctx) => {

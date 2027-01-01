@@ -821,7 +821,7 @@ export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
+export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, rentreesDesLieux, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';

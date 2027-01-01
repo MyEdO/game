@@ -5361,7 +5361,9 @@
       },
       {
        "id": "savoir",
-       "spec": "region",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 56
       },
       {
@@ -5574,7 +5576,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 72
       },
       {
@@ -5589,7 +5593,9 @@
       },
       {
        "id": "signes-secrets",
-       "spec": "guilde",
+       "choix": {
+        "groupe": "guilde"
+       },
        "value": 70
       }
      ],
@@ -7666,7 +7672,9 @@
       },
       {
        "id": "signes-secrets",
-       "spec": "guilde",
+       "choix": {
+        "groupe": "guilde"
+       },
        "value": 74
       },
       {
@@ -8025,7 +8033,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 71
       },
       {
@@ -8159,7 +8169,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 52
       },
       {
@@ -9789,7 +9801,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 32
       },
       {
@@ -10084,7 +10098,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 49
       }
      ],
@@ -10236,7 +10252,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 43
       },
       {
@@ -11122,7 +11140,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 47
       },
       {
@@ -11282,7 +11302,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 63
       },
       {
@@ -12599,7 +12621,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 44
       },
       {
@@ -13448,7 +13472,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 75
       }
      ],
@@ -13647,7 +13673,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 44
       },
       {
@@ -14001,7 +14029,9 @@
       },
       {
        "id": "savoir",
-       "spec": "local",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 35
       },
       {
@@ -142117,7 +142147,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "local"
+              "spec": "Bögenhafen"
              },
              "ou": [
               {
@@ -249373,7 +249403,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "local"
+              "spec": "Bögenhafen"
              },
              "ou": [
               {
@@ -310376,7 +310406,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "local"
+              "spec": "Bögenhafen"
              },
              "ou": [
               {
@@ -359148,7 +359178,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "local"
+              "spec": "Bögenhafen"
              },
              "ou": [
               {
@@ -408332,7 +408362,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "local"
+              "spec": "Bögenhafen"
              },
              "ou": [
               {

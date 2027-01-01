@@ -134,6 +134,15 @@ export function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap
   ];
 }
 
+/** Retient, pour `fautesDeFormeDuProjet`, la preuve que `parseProject` vient de faire du document `doc` sous `cat` : son
+ *  lancement ne le rejuge pas. MyEdO/game#5041 */
+export function retenirLaFormeProuvee({ scenes, worldMap, narratif }: ProjetAutour & { readonly scenes: readonly Scene[] }, cat: Catalogue): void {
+  const retenir = (schema: z.ZodType, objet: object) => verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => null);
+  if (worldMap) retenir(worldMapSchema, worldMap);
+  if (narratif) retenir(narratifSchema, narratif);
+  for (const scene of scenes) retenir(sceneSchema, scene);
+}
+
 /** Signale les fautes du schéma `schema` dans `objet`, de l'id d'éditeur `sceneId`, à la portée `portee`. */
 export function signalerLeSchema(p: ProjetValide, schema: z.ZodType, objet: object, sceneId: string, portee: 'scene' | 'worldMap' | 'narratif'): void {
   for (const faute of fautesDeSchema(schema, objet, p.cat, p) ?? []) {
