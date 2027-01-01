@@ -1,16 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { ecrireLeReleveServi } from '../../src/noyau/monde/bati/releve';
 import { lireAuReleve, lireLeBatiServi } from './releve';
 
 const adresse = 'ville/releve/bati.bin';
 const premier = String.raw`{"nom":"Échoppe,\n\"à l’étage\"","hauteur":1e999}`;
 const second = String.raw`{"nom":"Quai\\nord","fond":-1e999}`;
-const bati = `{"empreinte":13,"dessins":[],"morceaux":[\n${premier},\n${second}\n]}`;
+const bati = ecrireLeReleveServi(13, [premier, second], []);
 const deplie = (texte: string) => new Response(texte, { headers: { 'X-Deplie': '1' } });
 const continuer = async () => {};
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-it.each([bati, `{"empreinte":13,"morceaux":[${premier}]}`, '{"empreinte":13,"morceaux":[]}'])('relit le bâti déplié à l’identique (cas %#)', async (texte) => {
+it.each([bati, `{"empreinte":13,"morceaux":[${premier}]}`, ecrireLeReleveServi(13, [])])('relit le bâti déplié à l’identique (cas %#)', async (texte) => {
   const demander = vi.spyOn(globalThis, 'fetch').mockResolvedValue(deplie(texte));
   const { signal } = new AbortController();
   expect(await lireLeBatiServi(adresse, signal, continuer)).toEqual(JSON.parse(texte));

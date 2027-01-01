@@ -19,6 +19,12 @@ type ReleveEcrit = Omit<BatiDUnMorceau, 'vitres'> & { vitres: [string, unknown][
  *  de leurs vues. */
 export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[]; dessins?: readonly Record<VueDuBati, string>[] }
 
+/** Un morceau déjà écrit par ligne, sans relire ses nombres infinis. */
+export function ecrireLeReleveServi(empreinte: number, morceaux: readonly string[], dessins?: ReleveServi['dessins']): string {
+  const entete = JSON.stringify({ empreinte, dessins }).slice(0, -1);
+  return `${entete},"morceaux":[${morceaux.length ? `\n${morceaux.join(',\n')}\n` : ''}]}`;
+}
+
 /** L'infini s'écrit en un nombre que `JSON.parse` relit tel. */
 const infini = (v: number): unknown => (JSON as unknown as { rawJSON(texte: string): unknown }).rawJSON(v > 0 ? '1e999' : '-1e999');
 /** Le relevé `releve` en JSON, que relit `lireLeReleve`. */
