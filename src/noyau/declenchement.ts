@@ -319,7 +319,7 @@ export function jouerLIssueDuTest(
   lancerLesDureesEnAttente(a, teste.characteristic ?? entreeDe('skills', teste.skill?.id, cat)?.characteristic);
   if (issueEnCours || opts.tue || opts.statuQuo) return [...colere, ...auLieu];
   const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
-  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere, ...auLieu];
+  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat, trigger).length) return [...chant, ...colere, ...auLieu];
   issueEnCours = true;
   try {
     const ctx = { issue: opts.issue, test: opts.jet, set: opts.set, enLigne: opts.enLigne };

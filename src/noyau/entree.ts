@@ -37,7 +37,7 @@ type EtatDuSeuil = Pick<Jeu, 'party' | 'gameTime' | 'campaignNarratif' | 'pendin
 /** Ceux de `qui`, le groupe d'office, que leur entrée dans un lieu de nature `entree` éprouve, chacun avec ses effets. */
 const eprouvesPar = (s: EtatDuSeuil, entree: NatureDEntree, qui: readonly Combatant[] = s.party): { h: Combatant; effets: TriggeredEffect[] }[] =>
   qui.filter((h) => !h.dead && !attendSonDestin(s, h)).flatMap((h) => {
-    const effets = effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), undefined, catalogueDu(s)).flatMap(({ effects }) => effects.filter((e) => e.trigger === 'onAvantDEntrer' && e.entree === entree));
+    const effets = effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), undefined, catalogueDu(s), 'onAvantDEntrer').flatMap(({ effects }) => effects.filter((e) => e.entree === entree));
     return effets.length ? [{ h, effets }] : [];
   });
 

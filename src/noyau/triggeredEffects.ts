@@ -196,12 +196,15 @@ export function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, res
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → maladie mortelle → mutations →
- * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. `declencheur` : les seuls effets
+ * qu'il joue, et les seules sources qui en portent. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue = catalogueDuProcessus(), declencheur?: EffectTrigger,
 ): TriggerSource[] {
-  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
+  const retenues = (sources: TriggerSource[]): TriggerSource[] => (declencheur === undefined ? sources
+    : sources.map((s) => ({ ...s, effects: s.effects.filter((e) => e.trigger === declencheur) })).filter((s) => s.effects.length > 0));
+  if (tempsSuspendu(actor)) return retenues(sourcesDesEffetsActifs(actor, cat));
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) out.push({ effects: withSource(weapon.onHitEffects, sourceDeLArme(weapon)), cap: 1, key: `weapon:${weaponIdentity(weapon)}`, label: weapon.label });
   // #4202 ; #2967 ; ADE II 21 l.214 ; DPG 33 l.19
@@ -250,8 +253,8 @@ export function effectSourcesOf(
   for (const j of jaugesTenues(actor, cat)) if (j.effects?.length) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
   const voie = excesDeProfondeur(actor, cat) > 0 ? entreeDe('voiesDeDeplacement', voieDePlongee(actor.creatureId, cat), cat) : undefined;
   if (voie?.pression) out.push({ effects: withSource(voie.pression.effects, { kind: 'voieDeDeplacement', id: voie.id }), cap: 1, key: `voie:${voie.id}`, label: voie.label }); // DPG 30 l.119
-  out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourceDeLaFoi(actor, cat), ...sourceDesPenitences(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
-  return out;
+  out.push(...sourcesDesRegles(actor, cat, declencheur), ...sourceDeLaMotivation(actor, cat), ...sourceDeLaFoi(actor, cat), ...sourceDesPenitences(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
+  return retenues(out);
 }
 
 /** Un effet de période `tousLes` joue-t-il au terme de `rounds` Rounds depuis la pose de ce qui le porte ? Sans période en Rounds, toujours.
@@ -267,11 +270,14 @@ export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): Trigge
     return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
   });
 
-/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte, ou tout combattant (`chezTous`). GMB 23 l.23 */
-function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
+/** Les règles optionnelles actives à effets déclenchés, ou à ceux du seul `declencheur` : chaque personnage joueur les porte, ou tout combattant (`chezTous`). GMB 23 l.23 */
+function sourcesDesRegles(actor: Combatant, cat: Catalogue, declencheur?: EffectTrigger): TriggerSource[] {
   const joueur = estPersonnageJoueur(actor);
-  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && (joueur || r.chezTous) && regleActive(r.id, cat) === true
-    ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
+  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => {
+    const effects = r.kind === 'flag' ? r.effects?.filter((e) => declencheur === undefined || e.trigger === declencheur) : undefined;
+    return effects?.length && r.kind === 'flag' && (joueur || r.chezTous) && regleActive(r.id, cat) === true
+      ? [{ effects: withSource(effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : [];
+  });
 }
 
 /** La Motivation de `actor` sous son modèle, ce que rend un de ses actes et ces actes. LDB 17 l.81-83 */
@@ -393,8 +399,8 @@ export function payerLActe(s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalog
 export function exposeChaqueJour(get: Get, c: Combatant): boolean {
   const { campaignNarratif, gameTime, catalogue: cat } = get();
   const cc = combatConditionCtx(c, { catalogue: cat, caster: c, now: gameTime }, faitsDuLieu(get));
-  return effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) =>
-    e.trigger === 'onHorloge' && estPeriodeDHorloge(e.tousLes) && 'jours' in e.tousLes && e.tousLes.jours === 1 && e.on === 'soi' && !walkFlow(e.flow, (n) => {
+  return effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat, 'onHorloge').some(({ effects }) => effects.some((e) =>
+    estPeriodeDHorloge(e.tousLes) && 'jours' in e.tousLes && e.tousLes.jours === 1 && e.on === 'soi' && !walkFlow(e.flow, (n) => {
       if (n.kind === 'si') return evalCondition(n.condition, cc, cat) ? 'alors' : 'sinon';
       return n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'corruptionExposure' && o.niveau) ? 'stop' : undefined;
     })));

@@ -52,7 +52,7 @@ export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: Pick<IncantationD
   if (castInfoIsPrayer(sort) || estUneRune(sort)) return undefined;
   const { catalogue: cat, campaignNarratif } = s;
   return acteursEnJeu(s).find((c) => c.id !== lanceur.id && !pc.adversairesEprouves?.includes(c.id) && effectivelyHostile(c, lanceur) && !isOutOfAction(c, cat)
-    && effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) => e.trigger === 'onSortAdverse')));
+    && effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat, 'onSortAdverse').length > 0);
 }
 
 /** `adversaire` joue ses effets `onSortAdverse` contre `lanceur`, une seule fois pour ce Sort. VDM 96 l.101 */
