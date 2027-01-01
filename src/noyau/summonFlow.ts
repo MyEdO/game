@@ -16,6 +16,8 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
+import type { JeuAvecCatalogue, SpellData } from './combat/arme';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Cloture } from './pendings/cloture';
 import type { ScheduledRespawn } from './pendings/echeances';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
@@ -240,8 +242,8 @@ const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: Su
 
 /** Les corps que `summon` de `caster` peut encore relever, du plus proche du centre au plus lointain : dans l'aire que nomme `opts`, sinon celle de
  *  son Sort autour du centre, les morts de la rencontre, hors de ceux nés d'une invocation, et les décors que l'op nomme. LDB 50 l.94 ; LDB 42 l.110 */
-export function corpsALever(get: Get, caster: Combatant, { corps }: Pick<Invocation, 'corps'>, opts: Pick<SummonOpts, 'centre' | 'cases' | 'spellId'>): Combatant[] {
-  const { battle, scene, partyPos, gameTime, flags, catalogue: cat } = get();
+export function corpsALever(get: Get<JeuAvecCatalogue>, caster: Combatant, { corps }: Pick<Invocation, 'corps'>, opts: Pick<SummonOpts, 'centre' | 'cases' | 'spellId'>): Combatant[] {
+  const s = get(), { battle, scene, partyPos, gameTime, flags } = s, cat = catalogueDu(s);
   const centre = opts.centre ?? (battle ? caster.pos : partyPos);
   if (!corps || !scene || !centre) return [];
   const echelle = echelleDe(scene), sort = entreeDe('spells', opts.spellId, cat);
@@ -251,6 +253,12 @@ export function corpsALever(get: Get, caster: Combatant, { corps }: Pick<Invocat
   const decors = scene.entities.flatMap((e) => (e.kind === 'prop' && corps.some((id) => id === e.decor?.id) && !flags[cleDuCorpsReleve(e.id)] ? decorVise(scene, e.id, cat) ?? [] : []));
   const loin = (c: Combatant): number => distanceEntre(echelle, centre, c.pos!);
   return [...morts, ...decors].filter((c) => c.pos && zoneCovers({ tiles }, c, scene, cat)).sort((a, b) => loin(a) - loin(b));
+}
+
+/** Combien de corps le Sort `spell` de `caster` trouverait à relever (`corpsALever`), pour l'IA qui l'évalue ; vide quand il n'en relève aucun. LDB 50 l.94 */
+export function corpsDuSort(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: Pick<SpellData, 'id' | 'effects'>): { corps?: number } {
+  const releve = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'summon' && o.corps ? [o] : []))[0];
+  return releve ? { corps: corpsALever(get, caster, releve, { spellId: spell.id }).length } : {};
 }
 
 /** Les corps `releves` ne se relèvent plus, ni ne se visent ; ce qu'ils portaient reste sur eux. LDB 50 l.94 */

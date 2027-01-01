@@ -973,7 +973,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
-  let { miracleCompte } = ctx;
+  let { miracleCompte, corps } = ctx;
   for (const posee of ops) {
     // La fin de l'État qu'elles posent se compte dans sa durée (`roundsDeLEtat`).
     const op = liberations.length && posee.op === 'effetsDeclenches' ? { ...posee, effects: posee.effects.map((e) => (liberations.includes(e) ? { ...e, flow: reecrireLesOps(e.flow, (o) => (retire(o) ? null : o)) } : e)) } : posee;
@@ -993,8 +993,9 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
     const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
     if (typeof mesure === 'object') prises.push({ op, rounds });
-    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, corps, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
     if (op.op === 'wounds' && mesuree) miracleCompte = true;
+    if (op.op === 'summon' && op.corps && corps !== undefined) corps -= invoquesAttendus(op, auteur, { ...ctx, corps }, cat);
     if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
     else total += finite(mesuree ?? 0, 0);
   }
@@ -1127,12 +1128,17 @@ function valeurDeLInvoque(op: Extract<GameOp, { op: 'summon' }>, invoque: Combat
     .reduce((n, { poids, ops }) => n + poids * (!ops.some((o) => o.op.op === 'allegeance' && !o.duLanceur) ? venue : ops.some((o) => ordreUnique(o.op)) ? coup : fiche), 0);
 }
 
+/** Les créatures qu'appelle l'op `summon`, à l'espérance de ses dés, dans la limite des corps à relever (`OpEvalCtx.corps`). LDB 50 l.94 */
+function invoquesAttendus(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
+  const drs = drsAttendus(ctx);
+  const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
+  return Math.min((op.corps && ctx.corps) ?? Infinity, Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR)));
+}
+
 /** Valeur d'une INVOCATION ≈ `count ×` celle de la créature invoquée (`valeurDeLInvoque`). Sa fiche sort de `spawnEnemy` (déterministe sans extras) ; une réf qui ne
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const drs = drsAttendus(ctx);
-  const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
-  const count = Math.min((op.corps && ctx.corps) ?? Infinity, Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR)));
+  const count = invoquesAttendus(op, caster, ctx, cat);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);

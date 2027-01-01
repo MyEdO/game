@@ -1473,7 +1473,7 @@
             "rendTout": true
           }
         ],
-        "maison": "Le livre ne borne pas la tentation : elle dure jusqu’à la première attaque d’un allié, ou jusqu’au prochain intermède (LDB 46 l.79).",
+        "maison": "Le livre ne borne pas la tentation : elle dure jusqu’au prochain intermède, rend la Chance à la première attaque d’un allié, et donne un Point de Destin pour chacun que perd un autre Personnage par sa faute (LDB 46 l.79).",
         "source": {
           "book": "livre-de-base",
           "page": 235,
@@ -1790,7 +1790,8 @@
             },
             "value": 1,
             "unlockBy": "medicalAid",
-            "pionDistinct": true
+            "pionDistinct": true,
+            "difficulty": "accessible"
           }
         ],
         "source": {
@@ -3187,7 +3188,7 @@
             "rendTout": true
           }
         ],
-        "maison": "Le livre ne borne pas la tentation : elle dure jusqu’à la première attaque d’un allié, ou jusqu’au prochain intermède (VDM 10 l.263).",
+        "maison": "Le livre ne borne pas la tentation : elle dure jusqu’au prochain intermède, rend la Chance à la première attaque d’un allié, et donne un Point de Destin pour chacun que perd un autre Personnage par sa faute (VDM 10 l.263).",
         "source": {
           "book": "vents-de-la-magie",
           "page": 25,
@@ -3510,6 +3511,32 @@
           "book": "core-rulebook-5e",
           "page": 238,
           "note": "CRB 070 l.167"
+        },
+        "autour": {
+          "radiusM": 0,
+          "centreCompris": true,
+          "parmi": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "soi"
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "initiativeDeCombat"
+                },
+                "op": ">=",
+                "value": {
+                  "who": "target",
+                  "field": "initiativeDeCombat"
+                }
+              }
+            ]
+          }
         }
       },
       {
@@ -4817,7 +4844,8 @@
                 "id": "nuee"
               }
             ],
-            "camp": "adverse"
+            "camp": "adverse",
+            "engage": true
           }
         ],
         "duration": {

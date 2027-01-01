@@ -647,10 +647,19 @@ function actLifts(unlockBy: import('./types').ConditionUnlock, act: import('./ty
   return unlockBy === act || (act === 'magic' && unlockBy === 'medicalAid');
 }
 
+/** La Difficulté que dicte chaque verrou d'État de `c` que l'acte `act` lève (`releaseConditionLocks`), `undefined` pour celui qui n'en
+ *  dicte aucune : par pion, ou une fois pour l'État verrouillé tout entier. LDB 18 l.306-309 ; VDM 10 l.225 */
+export const difficultesDesVerrous = (c: Combatant, act: import('./types').ConditionUnlock): (Difficulty | undefined)[] =>
+  [...c.conditions, ...etatsMisDeCote(c)].flatMap((inst) => {
+    const acte = acteQuiLeve(inst);
+    return [
+      ...(acte != null && actLifts(acte, act) ? [undefined] : []),
+      ...(inst.pionsLies ?? []).flatMap((p) => (p.unlockBy && actLifts(p.unlockBy, act) ? [p.difficulty] : [])),
+    ];
+  });
+
 /** `c` porte-t-il un État dont l'acte `act` lève le verrou (`releaseConditionLocks` en retirerait un) ? */
-export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionUnlock): boolean {
-  return [...c.conditions, ...etatsMisDeCote(c)].some((inst) => { const acte = acteQuiLeve(inst); return (acte != null && actLifts(acte, act)) || inst.pionsLies?.some((p) => p.unlockBy && actLifts(p.unlockBy, act)); });
-}
+export const aUnVerrouLevePar = (c: Combatant, act: import('./types').ConditionUnlock): boolean => difficultesDesVerrous(c, act).length > 0;
 
 /** Les instances d'État que les effets actifs de `c` ont mises de côté (`ActiveEffect.etatMisDeCote`). CRB 042 l.137 */
 const etatsMisDeCote = (c: Combatant): ConditionInstance[] => (c.activeEffects ?? []).flatMap((e) => (e.etatMisDeCote ? [e.etatMisDeCote] : []));

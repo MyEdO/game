@@ -19,6 +19,7 @@ import { jouerLesEffetsEnAttente, reprendreApresSauvegarde } from './critiquesDu
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../../engine/fortune';
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
+import { destinDeLaTrahison } from './coup';
 import { avancerLaFileDuDestin, laisserTomberLeCoup, relierDAvantLeCoup } from './critique';
 import { mirrorPools } from '../../engine/advantagePool';
 import { varierLIndice } from '../../engine/talentEffects';
@@ -186,7 +187,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         if (reserves) mirrorPools(reserves, [hero]); // AA 84 l.11-13
       }
       const sacrifice = varierLIndice(hero, 'fate', -1, get().catalogue);
-      journaliser(get, set, sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), 'information', { actorId: hero.id });
+      journaliser(get, set, [...sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), ...(sacrifice.length ? destinDeLaTrahison(get, auteurDeLaCause(p.cause), hero) : [])], 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
       reprendreApresLeChoix(p, 'eviter', avancerLaFileDuDestin(get, set));
@@ -199,9 +200,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const suite = avancerLaFileDuDestin(get, set);
       if (!hero) return jouerLesClotures(get, set, suite);
       const defaite = hero.mortEnSuspens?.defaite;
-      const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
-      journaliser(get, set, sortie, 'information', { actorId: hero.id });
+      const sortie: Applique = [], auteur = hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause);
+      if (!survivreParLeDestin(hero, p.cause, auteur, !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
+      journaliser(get, set, [...sortie, ...destinDeLaTrahison(get, auteur, hero)], 'information', { actorId: hero.id });
       if (p.source === 'hit') animositeDuDestin(get, set, hero, p.cause.assaillantId);
       reprendreApresLeChoix(p, 'survivre', suite, defaite);
     },

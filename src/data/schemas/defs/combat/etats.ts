@@ -95,6 +95,8 @@ const doc = document(
     retireParSoins: retireParSoinsSchema.optional(),
     /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.248. */
     persistsAfterCombat: z.boolean().optional(),
+    /** LDB 16 l.35-40 ; LDB 47 l.275 */
+    faitAccompli: z.literal(true).optional(),
     /** LDB 16 l.105 */
     aStabiliserAvantLeRepos: z.literal(true).optional(),
     /** LDB 16 l.95 ; CRB 042 l.93-95 */
@@ -151,6 +153,7 @@ const doc = document(
     blessureRetenueParPion: { label: 'Une Blessure retenue par pion', hint: 'Chaque pion porté retient une Blessure que nul soin ne rend' },
     retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
+    faitAccompli: { label: 'Fait accompli', hint: 'La fin du Sort qui l’a posé sans durée ne le retire pas' },
     aStabiliserAvantLeRepos: { label: 'À stabiliser avant le repos', hint: 'Son porteur ne tire rien d’une nuit de repos' },
     renduParLeRepos: { label: 'Rendu par le repos', hint: 'Une nuit de repos en retire tous les pions qu’aucune autre cause ne tient' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },

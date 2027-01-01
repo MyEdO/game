@@ -154,7 +154,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -260,7 +261,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": true
       },
       {
         "when": {
@@ -342,9 +344,11 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": true
       }
-    ]
+    ],
+    "faitAccompli": true
   },
   {
     "id": "aveugle",
@@ -520,7 +524,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -840,7 +845,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -965,7 +971,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1514,7 +1521,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1707,7 +1715,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1813,7 +1822,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -1886,7 +1896,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -1947,7 +1958,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2111,7 +2123,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -2196,7 +2209,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": true,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2342,7 +2356,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2662,7 +2677,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2845,7 +2861,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -5082,7 +5099,8 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
