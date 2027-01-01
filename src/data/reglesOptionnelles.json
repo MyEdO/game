@@ -1367,6 +1367,19 @@
     "hint": "Sous « Tenir les comptes », le Marchandage d’un objet plus cher que votre Statut est Intermédiaire jusqu’à ce multiple du seuil, puis un cran plus difficile à chaque nouveau multiple, jusqu’à Très difficile. À 2 : Intermédiaire jusqu’au double, Complexe jusqu’au quadruple, Difficile jusqu’à huit fois."
   },
   {
+    "id": "marche-defectueux-part",
+    "type": "reglesOptionnelles",
+    "label": "Marchandises défectueuses (%)",
+    "citation": "LDB 60 l.42",
+    "maison": "« Beaucoup de vendeurs proposent des objets défectueux, mais prétendent le contraire » (LDB 60 l.42), sans dire combien. Un Défaut rapproche la Disponibilité d’un cran : un objet façonné que son dé de Disponibilité déclare absent se trouve défectueux si ce dé tombe dans la part du cran gagné que fixe ce réglage. Dans une ville à Guilde d’artisans, où la piètre qualité est rarement disponible (LDB 60 l.36), nul n’en vend. Le Défaut se tire parmi ceux du livre, et le vendeur demande le plein prix tant que personne ne l’a repéré.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 25,
+    "min": 0,
+    "max": 100,
+    "hint": "Part des objets introuvables qu’un vendeur tient quand même, avec un Défaut qu’il ne dit pas. Examiner la fabrication (Évaluation, maniement de l’arme ou Métier) le révèle et divise le prix par deux. À 0, tout ce qui se vend est sain."
+  },
+  {
     "id": "marche-guildes",
     "type": "reglesOptionnelles",
     "label": "Guildes d’Artisans",

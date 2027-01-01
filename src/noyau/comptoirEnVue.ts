@@ -35,6 +35,7 @@ import { echoppesDuLieu } from './lieuFlow';
 import {
   destinatairesDesAchats,
   lignesDAchat,
+  defautAvoue,
   objetDeLArticle,
   porteursDeLaVisite,
   RAGOT_AU_MARCHE,
@@ -103,9 +104,10 @@ export function groupeDeLObjet(it: Pick<ItemInstance, 'subType'>, cat: Catalogue
 
 const objetsDesArticles = memoParIdentite((_cat: Catalogue) => new Map<string, ItemInstance | null>());
 /** L'objet que donnerait l'article `id` à l'étal `m`, un par article ; `null` pour une bête, un véhicule ou un engin. */
-function objetALEtal(m: Pick<MerchantState, 'offre'>, id: string, cat: Catalogue): ItemInstance | null {
-  const retenus = objetsDesArticles(cat), cle = m.offre ? `${id}|${jsonCanonique(m.offre)}` : id;
-  if (!retenus.has(cle)) retenus.set(cle, objetDeLArticle(id, () => `etal/${id}`, undefined, m.offre, cat));
+function objetALEtal(m: Pick<MerchantState, 'offre' | 'stock'>, id: string, cat: Catalogue): ItemInstance | null {
+  const defaut = defautAvoue(m, id);
+  const retenus = objetsDesArticles(cat), cle = [id, defaut ?? '', m.offre ? jsonCanonique(m.offre) : ''].join('|');
+  if (!retenus.has(cle)) retenus.set(cle, objetDeLArticle(id, () => `etal/${id}`, undefined, m.offre, cat, defaut));
   return retenus.get(cle)!;
 }
 

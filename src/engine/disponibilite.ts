@@ -10,10 +10,12 @@ import { garanti } from '../lib/garanti';
 import type { Season } from './saisons';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
-/** `deRoute` : l'article est une fourniture qu'un voyage consomme chaque jour, ration ou Bandage. */
-export interface CatalogItem { id: string; label: string; availability: Availability | null; deRoute?: boolean }
+/** `deRoute` : l'article est une fourniture qu'un voyage consomme chaque jour, ration ou Bandage ; `faconne` : il se vend parfois
+ *  défectueux (`estFaconne`). LDB 60 l.42 */
+export interface CatalogItem { id: string; label: string; availability: Availability | null; deRoute?: boolean; faconne?: boolean }
 interface JetDeDisponibilite { roll: number; target: number }
-export interface StockLine { id: string; label: string; qty: number; test?: JetDeDisponibilite }
+/** `defectueux` : l'article sain manquait, le vendeur en tient un qui porte un Défaut. LDB 60 l.42 */
+export interface StockLine { id: string; label: string; qty: number; test?: JetDeDisponibilite; defectueux?: true }
 /** Résultat négatif conservé avec l’article et sa Disponibilité effective au moment du jet. */
 export interface EchecDeDisponibilite extends JetDeDisponibilite { id: string; availability: TestedAvailability }
 
@@ -148,8 +150,16 @@ export function fullStock(catalog: CatalogItem[], settlement: Settlement, lancer
   return out;
 }
 
-/** LDB 59 l.15-34 */
-export function rollStock(catalog: CatalogItem[], settlement: Settlement, lancer: LancerDuStock, curated: string[] = [], pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): TirageDuStock {
+/** La cible du dé de Disponibilité jusqu'où l'article façonné de Disponibilité `av`, sain jusqu'à `target`, se trouve défectueux :
+ *  la part `part` (%) du cran qu'un Défaut rapproche ; jamais un Exotique. LDB 60 l.42-44 */
+function cibleDuDefectueux(av: TestedAvailability, settlement: Settlement, target: number, part: number, cat: Catalogue): number {
+  const facile = disponibiliteDecalee(av, -1);
+  const cran = (facile === 'commune' ? 100 : dispoPct(cat)[facile as TestedAvailability][settlement]) - dispoPct(cat)[av][settlement];
+  return Math.min(100, target + Math.round((cran * part) / 100));
+}
+
+/** `partDefectueuse` : la part (%) du cran gagné par un Défaut qui met au rayon un article défectueux. LDB 59 l.15-34 ; LDB 60 l.42 */
+export function rollStock(catalog: CatalogItem[], settlement: Settlement, lancer: LancerDuStock, curated: string[] = [], pctBonus = 0, cat: Catalogue = catalogueDuProcessus(), partDefectueuse = 0): TirageDuStock {
   const stock: StockLine[] = [];
   const echecs: EchecDeDisponibilite[] = [];
   for (const it of catalog) {
@@ -161,7 +171,11 @@ export function rollStock(catalog: CatalogItem[], settlement: Settlement, lancer
     if (!isTradable(av)) continue;
     const r = rollAvailability(av, settlement, (de, quoi) => lancer(de, it, quoi), pctBonus, cat); // LDB 59 l.50
     if (r.inStock) stock.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, r.qty, cat), test: r.test });
-    else if (r.test && estDisponibiliteTestee(av)) echecs.push({ id: it.id, availability: av, ...r.test });
+    else if (r.test && estDisponibiliteTestee(av)) {
+      const target = it.faconne && partDefectueuse ? cibleDuDefectueux(av, settlement, r.test.target, partDefectueuse, cat) : 0;
+      if (r.test.roll <= target) stock.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat), test: { roll: r.test.roll, target }, defectueux: true });
+      else echecs.push({ id: it.id, availability: av, ...r.test });
+    }
   }
   return { stock, echecs };
 }

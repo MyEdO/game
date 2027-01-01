@@ -890,7 +890,7 @@ export type RaisonDuRefus =
       | 'marchandMefiant' | 'marchandageVerrouille' | 'dejaMarchande' | 'sansNegociateur' }
   | { motif: 'stockEpuise' | 'sansPrix' | 'preneurSansInteret' | 'irreparable' | 'bourseInsuffisantePourLaReparation' | 'bourseInsuffisantePourLAjustement' | 'detectionDejaTentee'; objet: NomDeDonnee }
   | { motif: 'evaluationARetenter'; objet: NomDeDonnee; jours: number }
-  | { motif: 'dressageJuge'; objet: NomDeDonnee }
+  | { motif: 'dressageJuge' | 'factureJugee'; objet: NomDeDonnee }
   | { motif: 'commandeDejaPassee' | 'unAchatAuDessusDuStatut' | 'marchandageAuDessusDuStatut'; qui: NomDeDonnee }
   | { motif: 'trocExige'; n: number; objet: NomDeDonnee; dispo: number }
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }

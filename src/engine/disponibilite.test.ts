@@ -249,6 +249,18 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
     expect(outOfTradeReason('Licence de Guilde')).toEqual({ motif: 'outOfTrade', objet: 'Licence de Guilde' });
   });
 
+  it('manqué au dé, l’article façonné est au rayon défectueux dans la part réglée du cran qu’un Défaut rapproche ; jamais un Exotique ni l’inerte (LDB 60 l.42-44)', () => {
+    const articles: CatalogItem[] = [
+      { id: 'epee', label: 'Épée', availability: 'limitee', faconne: true }, { id: 'herbe', label: 'Herbe', availability: 'limitee' },
+      { id: 'heaume', label: 'Heaume', availability: 'rare', faconne: true }, { id: 'relique', label: 'Relique', availability: 'exotique', faconne: true },
+    ];
+    const auRayon = (de: number, part: number) => rollStock(articles, 'ville', auxDes(deFixe(de)), [], 0, catalogue, part).stock.map((l) => [l.id, l.defectueux === true]);
+    expect(auRayon(60, 40)).toEqual([['epee', false], ['herbe', false]]);
+    expect([auRayon(61, 40), auRayon(76, 40), auRayon(77, 40)]).toEqual([[['epee', true]], [['epee', true]], []]);
+    expect([auRayon(42, 40)[2], auRayon(43, 40)[2]]).toEqual([['heaume', true], undefined]);
+    expect(auRayon(76, 0)).toEqual([]);
+  });
+
   it('ACHAT : ni « ND » ni l’absence n’entrent en stock (rollStock comme fullStock)', () => {
     const articles: CatalogItem[] = [
       { id: 'epee', label: 'Épée', availability: 'commune' },

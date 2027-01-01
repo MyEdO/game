@@ -328,7 +328,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
         })),
       } : null,
       gestes: [
-        ...(choisi.dressage ? [{ nom: t('ecran.echoppe.jugerLeDressage', { nom: choisi.nom }), precision: choisi.dressage.reconnus && (choisi.dressage.reconnus.join(', ') || t('ecran.echoppe.dressage.aucun')), jeu: choix('jugerLeDressage', choisi.id), refus: humanizeRefus(choisi.dressage.juger.refus, cat) }] : []),
+        ...(choisi.jugement ? [{ nom: t(`ecran.echoppe.${choisi.jugement.sujet}.juger`, { nom: choisi.nom }), precision: choisi.jugement.reconnus && (choisi.jugement.reconnus.join(', ') || t(`ecran.echoppe.${choisi.jugement.sujet}.aucun`)), jeu: choix('jugerLArticle', choisi.id), refus: humanizeRefus(choisi.jugement.juger.refus, cat) }] : []),
         ...(!essais.length && plein ? [{ nom: t('verbe.marchand.ajouterAuPanier'), precision: null, jeu: { suite: [choix('destinataire', null), choix('ajouterAuPanier', choisi.id)] }, refus: humanizeRefus(choisi.ajouter.refus, cat) }] : []),
       ],
     } : null,

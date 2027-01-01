@@ -1016,6 +1016,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'jour'
   | 'journal'
   | 'jours'
+  | 'jugement'
   | 'juger'
   | 'jumelle'
   | 'jungle'

@@ -155,7 +155,7 @@ import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
-import { betesDuRayon, refusDeJugerLeDressage } from './dressageAuMarche';
+import { articlesAJuger, refusDeJuger } from './jugementAuMarche';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer, unitesDeLEtal,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, destinatairesDesAchats, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
@@ -778,7 +778,7 @@ export const OUVERTS_DU_CHOIX = {
       const articles = articlesAuRabaisDIntermede(s, m, cat);
       return articles.length ? [ouverte(null, t('valeur.rabais.aucun')), ...articles.map((id) => article(id, cat))] : [];
     }, (s) => s.merchant?.selectionRabais?.articleId ?? null),
-    jugerLeDressage: aLEchoppe('jugerLeDressage', (s, m, cat) => betesDuRayon(m, cat).map((id) => ({ ...article(id, cat), refus: refusDeJugerLeDressage(s, m, id, cat) }))),
+    jugerLArticle: aLEchoppe('jugerLArticle', (s, m, cat) => articlesAJuger(m, cat).map((id) => ({ ...article(id, cat), refus: refusDeJuger(s, m, id, cat) }))),
     payer: aLEchoppe('payer', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m, cat), cat).refus)]),
     vendre: aLEchoppe('vendre', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s, objetDuNarratif(s.campaignNarratif, cat), cat).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),

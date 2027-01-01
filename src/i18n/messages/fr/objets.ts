@@ -33,6 +33,7 @@ export const objets = {
   'mf.quantiteDisponible': 'disponible ×{qty}',
   'mf.de.disponibilite': 'Disponibilité — {article}',
   'mf.de.rarete': 'Rareté de la semaine',
+  'mf.de.defaut': 'Défaut tu par le vendeur : {article}',
   'mf.de.quantite': 'Quantité — {article}',
   'mf.guildeTitre': 'Membres de Guildes',
   'mf.guildeArticleARechercher': '{article} (contacts de Guilde)',

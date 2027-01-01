@@ -7,7 +7,7 @@ import { ligne, puce, boutonDeGeste, boutonDuNoyau, formulaireDuNoyau, puceDeBou
 import type { Element, Entite, Puce } from '../elements';
 
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
- *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, une bête suivie de son dressage
+ *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, un article suivi de ce qui se juge de lui
  *  à juger ou reconnu (AA 68 l.5) ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, les pareilles en un bouton qui en
  *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; le cours du prochain exemplaire vendu ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
@@ -23,11 +23,11 @@ export function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Proje
       type: 'entite', id: `etal/${f.id}`, ton: 'neutre', nom: f.nom,
       elements: f.articles.flatMap((a): Element[] => {
         const nom = a.recoursDeGuilde ? t('mf.guildeArticleARechercher', { article: a.nom }) : a.nom;
-        const d = a.dressage;
+        const d = a.jugement;
         return [
           { ...boutonDeGeste(a.id, aPrix(nom, a.prix), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercuDeLArticle(a.nom, a.id) },
-          ...(!d ? [] : d.reconnus ? [puce(`dressage/${a.id}`, t('ecran.echoppe.dressage', { nom: a.nom }), d.reconnus.join(', ') || t('ecran.echoppe.dressage.aucun'))]
-            : [boutonDeGeste(`dressage/${a.id}`, t('ecran.echoppe.jugerLeDressage', { nom: a.nom }), d.juger.geste, humanizeRefus(d.juger.refus, cat))]),
+          ...(!d ? [] : d.reconnus ? [puce(`${d.sujet}/${a.id}`, t(`ecran.echoppe.${d.sujet}`, { nom: a.nom }), d.reconnus.join(', ') || t(`ecran.echoppe.${d.sujet}.aucun`))]
+            : [boutonDeGeste(`${d.sujet}/${a.id}`, t(`ecran.echoppe.${d.sujet}.juger`, { nom: a.nom }), d.juger.geste, humanizeRefus(d.juger.refus, cat))]),
         ];
       }),
     })),

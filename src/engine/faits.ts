@@ -433,6 +433,8 @@ export type ConnaissanceDObjet =
   | { issue: 'sansAura'; valeur: 0 }
   /** Les Traits Dressé (`traits.json`) d'une bête. AA 68 l.5 */
   | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
+  /** La fabrication d'un objet au rayon et son Défaut (`qualities.json`), s'il en porte un. LDB 60 l.42 */
+  | { issue: 'factureJugee'; valeur: 1; defauts: readonly { id: string }[] }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 21 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */

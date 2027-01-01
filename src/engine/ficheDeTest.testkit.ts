@@ -21,6 +21,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   },
   'calmer-la-monture': { calmer: ['dressage', 'difficile'] },
   'juger-le-dressage': { juger: ['chevaucher', 'difficile'] },
+  'reperer-un-defaut': { evaluer: ['marchandage', 'difficile'], metier: ['savoir', 'difficile'] },
   'diriger-la-monture': { diriger: ['dressage', 'difficile'] },
   'cavalerie-de-choc': { esquiver: ['athletisme', 'difficile'] },
   'forcer-la-rame': { forcer: ['natation', 'difficile'] },

@@ -957,6 +957,7 @@ export const refus = {
   'refus.commandeSansNom': 'Choisissez d’abord pour qui.',
   'refus.commandeDejaPassee': '{qui} a déjà une commande cette semaine.',
   'refus.dressageJuge': 'le dressage de {objet} est déjà connu',
+  'refus.factureJugee': 'la fabrication de {objet} est déjà connue',
   'refus.evaluationARetenter': '{objet} a déjà été jaugé : réessayez dans {jours} {jours:jour|jours}.',
   'refus.composantRequis': '{qui} n’a pas de composant pour {sort}, que son Domaine exige.',
   'refus.composantTropCher': 'Bourse insuffisante pour un composant de {sort} ({cout}).',
