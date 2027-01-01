@@ -8,6 +8,7 @@ import {
   aller,
   apprend,
   cachee,
+  contre,
   combattant,
   dialogue,
   duo,
@@ -113,5 +114,5 @@ describe('la tour aux éclairs et la chute (MSR, pages 113 à 119)', () => {
     sousLAutel({ 'msr-ch6-bateau-saisi': true }); repondre('laisser'); repondre('courir', 1, 1); repondre('fuir'); repondre('fleuve'); unPas(); expect(dialogue()).toBe('msr-grot-la-herse-tombe'); repondre('couper', 1, 1); expect(dialogue()).toBe('msr-grot-au-large'); repondre('fin'); expect([ou(), su('clos'), get().flags['msr-ch6-bateau-saisi'] === true]).toEqual(['le-reik-sous-wittgenstein', true, false]);
   });
 
-  it('le château tombé, on n’y remonte plus', () => { a('wittgendorf', { 'msr-ch7-ecroulement': true, 'msr-ch7-clos': true }); expect(cachee('rousseaux')).toBe(false); toucher('le-chemin-du-chateau', 'regarder'); expect(ou()).toBe('wittgendorf'); });
+  it('le château tombé, on n’y remonte plus', () => { a('wittgendorf', { 'msr-ch7-ecroulement': true, 'msr-ch7-clos': true, 'msr-ch8-depart': true }); expect(cachee('rousseaux')).toBe(false); contre('le-chemin-du-chateau'); get().jouerAction('le-chemin-du-chateau', 'monter-au-chateau'); expect(ou()).toBe('wittgendorf'); });
 });

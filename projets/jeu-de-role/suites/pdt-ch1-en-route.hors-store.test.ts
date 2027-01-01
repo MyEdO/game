@@ -38,7 +38,7 @@ const su = (id: string) => get().flags[`pdt-${id}`] === true;
 const ou = () => get().scene?.id;
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, trente couronnes en poche, la première page ouverte. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
-  lancer(duo(), scene, { 'edo-ch9-clos': true, ...flags });
+  lancer(duo(), scene, { 'msr-ch8-clos': true, ...flags });
   creditBourse(get, banc.setState, get().party[0].id, { gold: 30, silver: 0, brass: 0 });
   if (!get().dialogue) unPas();
 }
@@ -95,8 +95,11 @@ describe('six jours de diligence (PDT, pages 12 à 14)', () => {
     repondre('fenetre', 1); expect(su('pistole-bue')).toBe(true); repondre('suite'); dormir(); expect(ou()).toBe(COLLINES);
   });
 
-  it('les collines : le barrage, le loup sur la couronne, les Fils d’Ulric, et le Fauschlag', () => {
+  it('les collines : le barrage, le loup sur la couronne, les Fils d’Ulric ; un essieu casse, et c’est Pritzstock ; repartis, le Fauschlag', () => {
     a(COLLINES); const vues = avancer(undefined, 'hurler');
+    expect(ou()).toBe('pdtc-pritzstock');
+    a(COLLINES, { 'pdtc-retour': true });
+    expect(dialogue()).toBe('pdtc-voiture-la-route-reprise'); vues.push(...avancer());
     expect(ou()).toBe(PIED);
     for (const id of ['barrage', 'delberz', 'malstedt', 'fils-d-ulric', 'freres', 'schoninghagen', 'refugies']) expect(vues).toContain(`pdt-lande-${id}`);
   });

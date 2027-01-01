@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
-import { caracDeProfil } from '../../../src/engine/characteristics';
+import { caracDeProfil, effectiveMaxWounds } from '../../../src/engine/characteristics';
 import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
@@ -19,10 +19,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le résolveur de preset du narratif chargé sur le banc. */
 const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
-/** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 79 l.11 */
+/** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé (EDO 79 l.11), ses mutations
+ *  hors du compte, aux Blessures comme aux Caractéristiques (`caracDeProfil`) : elles s'y ajoutent. #1853 */
 function auCombatant(c: Combatant, cle: string): unknown {
   if (cle === 'M') return c.movement + apportsDesTalents(c.talents ?? [], catalogueDuProcessus()).mouvement;
-  if (cle === 'B') return c.wounds.max;
+  if (cle === 'B') return effectiveMaxWounds({ ...c, mutations: [] }, catalogueDuProcessus());
   const carac = CHAR_KEYS.find((k) => k === cle);
   return carac && caracDeProfil(c, carac);
 }

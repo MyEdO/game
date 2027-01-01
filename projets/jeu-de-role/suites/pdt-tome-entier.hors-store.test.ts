@@ -5,7 +5,24 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { resetDesFixes } from '../../../src/engine/fixedDie';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
-import { banc, dialogue, duo, get, jouerLaCampagne, lancer, objectifs, offertes, passerLaNuit, repondre, sonner, tomber, toucher, unPas, vaincre, voir } from '../../../src/noyau/campagneJouee.testkit';
+import {
+  banc,
+  dialogue,
+  duo,
+  get,
+  jouerLaCampagne,
+  lancer,
+  objectifs,
+  offertes,
+  passerLaNuit,
+  repondre,
+  sonner,
+  tomber,
+  toucher,
+  unPas,
+  vaincre,
+  voir,
+} from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
 
 jouerLaCampagne(diligenceCampaign);
@@ -26,7 +43,7 @@ function enchainer(gagne: boolean, prefere: string[] = [], ici?: string): void {
 }
 
 it.each([true, false])('le tome se joue jusqu’à sa fin (Tests et combats gagnés : %s)', (gagne) => {
-  lancer(duo(), TEMPLIER, { 'edo-ch9-clos': true, 'pdt-arrives': true, 'pdt-ch1-clos': true, 'pdt-veille': true });
+  lancer(duo(), TEMPLIER, { 'msr-ch8-clos': true, 'pdt-arrives': true, 'pdt-ch1-clos': true, 'pdt-veille': true });
   creditBourse(get, banc.setState, get().party[0].id, { gold: 60, silver: 0, brass: 0 });
   enchainer(gagne, ['fin']);
   for (let j = 1; j <= 8; j++) { voir('uli-breitner'); repondre('chambre'); enchainer(gagne, ['fin']); expect([ou(), su(`jour-${j}`)]).toEqual([TEMPLIER, true]); }

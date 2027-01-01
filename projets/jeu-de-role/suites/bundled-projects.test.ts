@@ -240,10 +240,10 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 type Citation = { book: string; texte: string; manque: string };
 
 /** Le `manque` de chaque citation dont le `texte` n'est pas À L'OCTET dans le texte de son livre (`book`), chapitres
- *  joints : la porte du Source lit les seuls livres cités (`violationsDesLivres`) et rend les violations. */
+ *  joints, ni dans un de ses blocs, recollés au saut de folio comme les sert une prose adressée : la porte du Source lit les seuls livres cités (`violationsDesLivres`) et rend les violations. */
 const absentsDeLeurLivre = (citations: Citation[]): string[] =>
   violationsDesLivres((chapitres, cites) => {
-    const livre = chapitres.map((c) => c.texte).join('\n');
+    const livre = chapitres.flatMap((c) => [c.texte, ...c.parse.sections.flatMap((s) => s.blocks.map((b) => b.md))]).join('\n');
     return cites.filter((c) => !livre.includes(c.texte)).map((c) => c.manque);
   }, { cites: citations }).map((v) => v.violation);
 
