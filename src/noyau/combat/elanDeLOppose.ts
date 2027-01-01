@@ -31,7 +31,7 @@ interface Opposition extends Pick<OpposedFreeze, 'defenderMustWin'> { sansElan?:
 export const frappeSansElan = (freeAttack: NonNullable<CascadeStep['meta']>['freeAttack']): boolean => !!freeAttack && 'sansElan' in freeAttack;
 
 /** L'élan au verdict du Test opposé de `jeteur` contre `adversaire`, et ses faits ; aucun avant le premier Round. Qui se défend
- *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.77, l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 ;
+ *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.67, l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 ;
  *  EW 18 l.37 */
 export function departagerLElan(get: Get, jeteur: CampDOppose, adversaire: CampDOppose, issue: { success: boolean; statuQuo?: true }, { defenderMustWin, sansElan, source }: Opposition): EntreeDuJournal[] {
   const { battle, catalogue: cat } = get();

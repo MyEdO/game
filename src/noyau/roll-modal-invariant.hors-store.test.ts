@@ -119,7 +119,8 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
   { file: 'combat', fn: 'maybeHeroCleave', pred: /tenuParUnHumain/ }, // #1426 : la SURFACE, pas l'affordance locale
   { file: 'combat', fn: 'ouvrirLaFinDeRencontre', pred: /surfaceOf/ }, // #1262 V1 lot 5c : la SURFACE, pas l'affordance locale
   { file: 'combat', fn: 'passeDePsy', pred: /surfaceRow/ }, // #1262 V1 lot 5c : idem ; LDB 21 l.9, l.25
-  { file: 'combat', fn: 'applySurprise', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
+  { file: 'combat', fn: 'applySurprise', pred: /surfaceOf/ }, // #3005 : l'embusqueur tenu jette dans sa fenêtre
+  { file: 'combat', fn: 'confronterLesGuetteurs', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : le guetteur d'un autre siège entre dans la bande
   { file: 'combat', fn: 'eprouverLApproche', pred: /surfaceDuJet/ }, // #1262 V1 lot 5c : idem pour le craintif
   { file: 'combat', fn: 'openRoundEndCascade', pred: /collectHeroRoundEndUpkeep/ },
   { file: 'roundHooks', fn: 'collectHeroRoundEndUpkeep', pred: /attendSonPorteur/ }, // #1262 V1 lot 2 ; #5385

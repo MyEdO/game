@@ -2199,6 +2199,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     draineEtJoueLeTest(poser(21), 92);
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
+    expect(draineCascade(get, 40)).toContain('discretionDeLEmbuscade');
     expect(get().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
       sorte: 'opposition',
       attaquant: expect.objectContaining({ nom: 'Hilda', sujet: { libelle: 'Discrétion' } }),

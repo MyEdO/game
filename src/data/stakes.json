@@ -5281,6 +5281,21 @@
     }
   },
   {
+    "id": "embuscade-surprendre",
+    "type": "stakes",
+    "label": "Embuscade — surprendre les guetteurs",
+    "cascade": "combat",
+    "rule": {
+      "id": "embuscade-surprise",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 157,
+      "note": "LDB 13 l.67"
+    }
+  },
+  {
     "id": "embuscade-rester-inapercu",
     "type": "stakes",
     "label": "Rester inaperçu — Test opposé",

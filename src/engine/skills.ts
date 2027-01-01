@@ -294,7 +294,7 @@ export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adve
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme' | 'enDefense'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
- *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
+ *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.67 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
 export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur' | 'moyen', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const valeurs = membres.map((m) => testValue(m, sujet, undefined, cat));
   const moyenne = valeurs.reduce((n, v) => n + v, 0) / valeurs.length;

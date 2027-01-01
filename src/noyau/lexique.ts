@@ -641,6 +641,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'dirigee'
   | 'discipline'
   | 'discret'
+  | 'discretion'
   | 'dispersion'
   | 'disponibilite'
   | 'dissipation'
