@@ -2,7 +2,8 @@
  * La planche de l'immersion (`immersion/index.html`, construite par `immersion/construire.mjs`) : le scénario de test
  * `?scenario=<id>` ouvert sur le contenu du commun, sa scène montée en 3D (`hotes/immersion`), l'œil posé à la vue
  * `?vue=<nom>` de `vues/<id>.json` (`VueDeLOeil` : format des cadrages, regard `immersion`, et champs propres à la zone), sinon à la première. `?courbe=` choisit
- * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
+ * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sur un seul profil du bestiaire,
+ * `&minute=0` à `1439` fixe la lumière du jour, sans `controle` ni comparaison. Sans scénario, la liste des scénarios
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
@@ -146,6 +147,7 @@ const selonLAppareil = (): Pick<Reglages, 'finesse' | 'leger'> => ({ finesse: fi
 export interface Visite {
   scenario: string;
   profil?: string;
+  minuteDuBestiaire?: number;
   coeur?: (typeof COEURS_DE_REGLES)[number];
   regles?: Record<string, unknown>;
   comparer?: string;
@@ -202,7 +204,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, { ressources, objets }, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
+  const [cadrages, { ressources, objets }, { monterLImmersion, respiration, MINUTES_PER_DAY }, ville, donnees, scenarios, climat] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal, visite.objets), import('../immersion/immersion'),
     visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
@@ -237,8 +239,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     // Seule la planche nominative observe sans héros. Un sujet invisible doit pouvoir y être
     // examiné. Le combat et la visite de la rencontre conservent les yeux du groupe.
+    const minute = planche && bestiaire && visite.profil !== undefined && !scene ? visite.minuteDuBestiaire : undefined;
+    const gameTime = minute === undefined ? etat.gameTime : etat.gameTime - etat.gameTime % MINUTES_PER_DAY + minute;
     const projection = scene ? { ...etat, scene }
-      : bestiaire && visite.profil !== undefined ? { ...etat, party: [] } : etat;
+      : bestiaire && visite.profil !== undefined ? { ...etat, party: [], gameTime } : etat;
+    if (minute !== undefined) racine.dataset.minuteDuBestiaire = String(projection.gameTime % MINUTES_PER_DAY);
     const actionner = portesDuVisiteur(partie, scene);
     const reprise = visite.groupe && ville ? placeDuGroupe(visite.groupe, ville.adresses) : null;
     const depart = apercu ? prises[index].case : reprise ?? ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
@@ -331,8 +336,23 @@ function reglesDeLaPlanche(parametres: URLSearchParams, profil?: string) {
 
 /** Monte dans `racine` la planche demandée par `parametres`. */
 export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
+  delete racine.dataset.minuteDuBestiaire;
   const id = parametres.get('scenario');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
+  const controle = parametres.has('controle');
+  let minuteDuBestiaire: number | undefined;
+  if (parametres.has('minute')) {
+    if (!profil?.trim() || parametres.getAll('scenario').length !== 1 || parametres.getAll('profil').length !== 1 || parametres.has('comparer') || controle) {
+      throw new Error('Le paramètre minute demande un seul profil du bestiaire, sans comparaison ni lumière de contrôle.');
+    }
+    const valeurs = parametres.getAll('minute');
+    const { MINUTES_PER_DAY } = await import('../immersion/immersion');
+    minuteDuBestiaire = Number(valeurs[0]);
+    if (valeurs.length !== 1 || !Number.isInteger(minuteDuBestiaire) || String(minuteDuBestiaire) !== valeurs[0]
+      || minuteDuBestiaire < 0 || minuteDuBestiaire >= MINUTES_PER_DAY) {
+      throw new Error(`Le paramètre minute attend un seul entier de 0 à ${MINUTES_PER_DAY - 1}.`);
+    }
+  }
   const nuee = parametres.has('nuee');
   const objets = new Map<Prise, string>();
   for (const [prise, parametre] of PARAMETRES_DE_PRISE) {
@@ -364,14 +384,13 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   const ville = idsDeVille.includes(id) ? villes[id] : undefined;
   const base = ville?.base, releve = ville?.releve;
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
-  const controle = parametres.has('controle');
   const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
   const edition = profil !== undefined ? parametres.get('coeur') : null;
   const coeur = COEURS_DE_REGLES.find((c) => c === edition);
   if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, nuee, objets, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, minuteDuBestiaire, comparer, nuee, objets, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';

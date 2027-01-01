@@ -48,6 +48,49 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
   }
 });
 
+it('fixe la minute de la seule projection du bestiaire en conservant le jour et la météo de la partie', async () => {
+  page.servir({ 'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]' });
+  const racine = document.createElement('div');
+  const arret = new Error('Projection reçue');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = vi.spyOn(scenarios, 'partieDuBestiaire');
+  const jour = 3 * immersion.MINUTES_PER_DAY;
+  try {
+    for (const minute of [0, 379, immersion.MINUTES_PER_DAY - 1, undefined]) {
+      const partie = scenarios.partieDuBestiaire('chien');
+      const etat = { ...partie.etat(), gameTime: jour + 720 };
+      ouvrir.mockReturnValueOnce({ ...partie, etat: () => etat });
+      const url = new URLSearchParams('scenario=bestiaire&profil=chien');
+      if (minute !== undefined) url.set('minute', String(minute));
+      monter.mockClear();
+      await expect(monterLaPlanche(racine, url)).rejects.toBe(arret);
+      const vue = monter.mock.calls[0][1];
+      expect(vue.gameTime).toBe(jour + (minute ?? 720));
+      expect(vue.scene).toBe(etat.scene);
+      expect(vue.battle).toBe(etat.battle);
+      expect(etat.gameTime).toBe(jour + 720);
+      expect(racine.dataset.minuteDuBestiaire).toBe(minute === undefined ? undefined : String(minute));
+    }
+  } finally {
+    ouvrir.mockRestore();
+    monter.mockRestore();
+  }
+});
+
+it('refuse une minute ambiguë, hors du jour ou hors d’un seul profil du bestiaire', async () => {
+  const ouvrir = (url: string) => monterLaPlanche(document.createElement('div'), new URLSearchParams(url));
+  const planche = 'scenario=bestiaire&profil=chien';
+  for (const cible of ['', 'scenario=bestiaire', 'scenario=bestiaire&profil=', 'scenario=bestiaire&profil=%20',
+    'scenario=rue-ornee&profil=chien', planche + '&scenario=bestiaire', planche + '&profil=chien',
+    planche + '&comparer=chat', planche + '&controle']) {
+    await expect(ouvrir(cible + '&minute=0')).rejects.toThrow('un seul profil du bestiaire');
+  }
+  for (const valeur of ['', '-1', '-0', '01', '1.5', '1.0', '1e2', '0x10', '%2B1', '%201', 'NaN', 'Infinity',
+    String(immersion.MINUTES_PER_DAY), '0&minute=0']) {
+    await expect(ouvrir(planche + '&minute=' + valeur)).rejects.toThrow('un seul entier');
+  }
+});
+
 it('compose le même profil sous le cœur de l’URL, en 4e par défaut', async () => {
   for (const coeur of ['4e', '5e'] as const) {
     const partie = scenarios.partieDuBestiaire('hydre', undefined, coeur);
