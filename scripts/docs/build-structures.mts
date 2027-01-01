@@ -41,9 +41,9 @@ function rendu() {
   out += '> Sous quelle forme un concept est-il écrit, dans quel document, sous quel champ ? Les défauts de forme se refusent\n';
   out += '> aux gardes : `src/data/references-jugees.test.ts`, `src/data/redeclarations.test.ts`,\n';
   out += '> `scripts/guards/lib/formesDeNotion.mts`.\n>\n';
-  out += '> **Périmètre mesuré / angles morts** : mesurés, les documents de `src/data` et les paquets de `src/scenes`, lus par leurs defs ; les clés\n';
-  out += '> que rien ne porte se cherchent aussi dans les paquets et les livres des projets livrés. Hors mesure : un concept que le schéma ne pose pas\n';
-  out += '> par un nœud de la grammaire, et toute forme écrite en code.\n\n';
+  out += `> **Périmètre mesuré / angles morts** : les documents de ${code(RACINE_DES_DONNEES)} et les paquets de ${code(RACINE_DES_PAQUETS)}, lus à leur\n`;
+  out += '> def ; les livres des projets livrés ne comptent qu’aux clés que rien ne porte. Ne sont pas lus : la donnée écrite en\n';
+  out += '> TypeScript, et une forme que la grammaire ne pose pas (`src/data/schemas/grammaire/concepts.ts`).\n\n';
 
   out += '## 1. Documents\n\n';
   for (const [id, retenus] of [[RACINE_DES_DONNEES, 'ses `*.json`'], [RACINE_DES_PAQUETS, 'ses paquets']] as const)
