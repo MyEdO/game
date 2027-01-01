@@ -107,6 +107,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'cibleInattaquable': return r.sort ? 'refus.cibleInattaquable.sort' : 'refus.cibleInattaquable';
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
+    case 'verrouParActe': return r.acte === 'toilette' ? 'refus.verrouParActe.toilette' : 'refus.verrouParActe';
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
     default: return `refus.${r.motif}`;
   }

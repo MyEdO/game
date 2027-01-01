@@ -770,8 +770,8 @@ const NOMMES = [
   'prixDeLObjet',
   // `mainSchema` (`grammaire/valeurs/objets.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
-  // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
-  'medicalAid|surgery|magic|priere',
+  // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte qui lève le verrou d'un État (LDB 18 ; LDB 46 l.68).
+  'medicalAid|surgery|magic|priere|toilette',
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement',

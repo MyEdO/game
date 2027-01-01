@@ -24,6 +24,8 @@ import { checkBattleOver, finishCombatEnd } from './finDeCombat';
 import { jouerLesTirsDeBordee, resumeManeuverDefense } from './suiteDuCoup';
 import { MAIN_RENDUE } from '../effets/marche';
 import { resoudreLeCoup } from './coupAuJet';
+import { rendreLaTouche } from './incantation';
+import { frapperLeMarin } from './sortSurCible';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { attaqueDeLEtape } from '../etapeDAttaque';
 import { coupSansOpposition, defenseDeLEtape } from './oppositionDuCoup';
@@ -148,6 +150,10 @@ export const TABLES = {
       const hasard = step.meta?.tirAuHasard;
       if (!hasard || !step.de?.result) return;
       const victimeId = hasard.parmi[step.de.result.total - 1];
+      if (hasard.projectile) {
+        const { projectile } = hasard;
+        return rendreLaTouche(step, () => ({ applique: frapperLeMarin(get, set, projectile, victimeId) }));
+      }
       const suspendu = hasard.bordee ? (jouerLesTirsDeBordee(get, set, hasard.bordee, victimeId) ? MAIN_RENDUE : undefined) : resoudreLeCoup(get, set, hasard.pa, victimeId);
       return confierLaSuiteDeLEtape(set, step, suspendu);
     },

@@ -838,6 +838,7 @@ export const codex = {
   'codex.op.guerisonDuJour.repos': 'compte la journée pour une journée de repos de plus',
   'codex.op.preventionDInfection': "voit ses Blessures protégées de l'infection",
   'codex.op.aideMedicale': 'reçoit une Aide Médicale',
+  'codex.op.toilette': 'est lavé et changé, toute souillure ôtée',
   'codex.op.repas': 'prend un repas',
   'codex.op.enCas': 'mange un en-cas',
   'codex.op.expositionAUneMaladie': 'est exposé à la maladie {nom}',

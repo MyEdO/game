@@ -5,6 +5,7 @@ import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
 import { lancerDe } from '../../engine/dispel';
 import { resolveSpell } from './arme';
+import { marinsFrappes, pousserLaVictimeDuTir } from './resolution';
 import { actorIn, inBattleId } from '../monde/combatants';
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -90,6 +91,7 @@ import { applyZeroWounds, isOutOfAction } from '../../engine/conditions';
 import { garderLesBlessures } from '../../engine/reportDesBlessures';
 import { checkFocusInterruption } from './focalisation';
 import type { Combatant } from '../../engine/types';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { localisationDeLaCoque } from '../../engine/shipBuild';
 import { provenanceDuCoup } from '../planDeNavire';
 import { sortAttaqueSaCible, spellIsOffensive } from '../../engine/polariteDesOps';
@@ -132,7 +134,9 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       casterId: caster.id, de: caster.id, targetId: cible.id, spell, mres, zoneTalentMod, critWound: false, margeSurLeNi: sl,
       overcastDamageSteps, overcastDurationSteps: 0, drDOption: 0,
     };
-    const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, ...nouvelleLocalisationDuProjectile(touche, cible, cat) }), true);
+    const surUnMarin = !!ctx.jet && !op.localisationAuHasard && op.localisation === undefined && ctx.location === undefined && marinsFrappes(get(), cible, res.roll).length > 0; // MDG 68 l.20
+    const appliquee = surUnMarin ? appliquerTouchePourCible(get, set, cible, touche)
+      : dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, ...nouvelleLocalisationDuProjectile(touche, cible, cat) }), true);
     sortie.push(...appliquee.lignes);
     return appliquee.blessures;
   },
@@ -254,14 +258,26 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
  * (`LDB 18 l.53-55`), Résistance à la Magie (`LDB 85 l.302` / `LDB 10 l.1022`). HISSÉE hors de la closure
  * d'`applyCast` pour être RÉ-ENTRANTE, comme `appliquerToucheDeProjectile` qu'elle appelle : la cible
  * initiale, une cible supplémentaire de Surincantation et un maillon de rebond passent tous par ICI.
+ * Sur une coque dont le même jet lit l'Équipage, elle frappe le marin exposé `victimeId`, que son dé (`victimeDuTir`) désigne parmi
+ * plusieurs. MDG 68 l.20
  */
-export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche: ToucheDeProjectile): ToucheAppliquee {
+export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche: ToucheDeProjectile, victimeId?: string): ToucheAppliquee {
   const caster = actorIn(get(), touche.casterId);
   if (!caster) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: touche.spell.id } }, 'cible')], blessures: 0 };
   if (!touche.mres.cast) return appliquerToucheDeProjectile(get, set, touche);
   const spell = touche.spell;
   const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: touche.mres, zoneTalentMod: touche.zoneTalentMod, contactManque: touche.contactManque });
   if (!atteinte.atteint) return clore(get, touche, atteinte.lignes, { ...touche.mres, woundsLost: 0 }, 0);
+  const marins = marinsFrappes(get(), cible, touche.mres.roll);
+  const marin = marins.length === 1 ? marins[0] : marins.find((c) => c.id === victimeId);
+  if (marin) {
+    const portee = appliquerTouchePourCible(get, set, marin, toucheSurLeMarin(get().catalogue, caster, marin, touche));
+    return { ...portee, lignes: [...atteinte.lignes, ...portee.lignes] };
+  }
+  if (marins.length) {
+    pousserLaVictimeDuTir(get, set, marins, { projectile: structuredClone(touche) });
+    return { issue: 'suspendue-victime', lignes: [], blessures: 0 };
+  }
   // Les Dégâts suivent le DR réduit par la Résistance à la Magie ; le jet figé n'est pas rejoué. LDB 85 l.302 ; LDB 13 l.155-163
   const evaluee = atteinte.drMod !== 0
     ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue, touche.rebond?.ligne && touche.rebond.bounce > 0 ? 0 : 1)
@@ -271,6 +287,23 @@ export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant,
   const mres = emplacement ? { ...evaluee, emplacement: { id: emplacement } } : evaluee;
   const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, mres, ...nouvelleLocalisationDuProjectile(touche, cible, get().catalogue) }), true);
   return { ...appliquee, lignes: [...atteinte.lignes, ...appliquee.lignes] };
+}
+
+/** La touche `touche` d'un Projectile sur une coque, portée au même jet sur son marin `marin`, qui lui oppose sa propre Résistance à la Magie et
+ *  ne sera plus d'un rebond. MDG 68 l.20 ; LDB 10 l.1022 ; LDB 47 l.338 */
+function toucheSurLeMarin(cat: Catalogue, caster: Combatant, marin: Combatant, touche: ToucheDeProjectile): ToucheDeProjectile {
+  const { spell, rebond } = touche;
+  const zoneTalentMod = Math.min(touche.zoneTalentMod, talentSpellDRMod(marin, cat, auDomaineDuLancement(caster, spell, cat)));
+  const mres = evaluateMissile(caster, marin, spell, { ...touche.mres, zoneSpellDRMod: zoneTalentMod }, undefined, touche.overcastDamageSteps, cat);
+  return { ...touche, ...SANS_DECISION, targetId: marin.id, mres, zoneTalentMod, ...(rebond ? { rebond: { ...rebond, hitIds: [...rebond.hitIds, marin.id] } } : {}) };
+}
+
+/** La touche `touche` reprend sur le marin `victimeId` que son dé a désigné, puis rebondit. MDG 68 l.20 ; LDB 47 l.338 */
+export function frapperLeMarin(get: Get, set: SetFn, touche: ToucheDeProjectile, victimeId: string): EntreeDuJournal[] {
+  const coque = inBattleId(get().battle, touche.targetId);
+  if (!coque) return [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: touche.spell.id } }, 'cible')];
+  const rendu = appliquerTouchePourCible(get, set, coque, touche, victimeId);
+  return rendu.touche ? [...rendu.lignes, ...jouerLeRebond(get, set, rendu.touche, rendu.blessures)] : rendu.lignes;
 }
 
 /**
@@ -356,9 +389,10 @@ export function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile, 
       rebond: { ...rebond, bounce: bounce + 1, hitIds },
     });
     lignes.push(...maillon.lignes);
-    if (maillon.issue !== 'appliquee') return lignes; // la reprise de cette fenêtre jouera le reste
+    if (!maillon.touche) return lignes; // la reprise de cette fenêtre jouera le reste
     recues = maillon.blessures;
-    prevId = next.id;
+    prevId = maillon.touche.targetId;
+    hitIds = maillon.touche.rebond?.hitIds ?? hitIds;
   }
   return lignes;
 }
@@ -383,7 +417,7 @@ function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Comb
   const mres = evaluateMissile(caster, cible, lancer.spell, lancer.res, undefined, lancer.overcastDamageSteps, cat);
   const touche: ToucheDeProjectile = { ...toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat)), ...(objetVise ? { objetVise } : {}), ...(rebond ? { rebond } : {}) };
   const rendu = appliquerTouchePourCible(get, set, cible, touche);
-  return rebond && rendu.issue === 'appliquee' ? [...rendu.lignes, ...jouerLeRebond(get, set, touche, rendu.blessures)] : rendu.lignes;
+  return rendu.touche ? [...rendu.lignes, ...jouerLeRebond(get, set, rendu.touche, rendu.blessures)] : rendu.lignes;
 }
 
 /** Le Sort non Projectile `lancer` sur `cible`. L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon

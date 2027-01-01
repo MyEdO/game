@@ -48,6 +48,7 @@ export const MOTS_DES_BLESSURES = {
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
   aideMedicale: () => t('codex.op.aideMedicale'),
+  toilette: () => t('codex.op.toilette'),
   kill: (o) => o.survie
     ? t('codex.op.mort.survie', { carac: CHAR_LABELS[o.survie.characteristic], valeur: o.survie.value, blessures: o.survie.blessures })
     : t('codex.op.mort'),

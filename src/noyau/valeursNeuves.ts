@@ -344,6 +344,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };
     case 'guerisonDuJour': return { op: 'guerisonDuJour', repos: true };
     case 'aideMedicale': return { op: 'aideMedicale' };
+    case 'toilette': return { op: 'toilette' };
     case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
     case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };

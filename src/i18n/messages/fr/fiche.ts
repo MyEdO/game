@@ -112,6 +112,7 @@ export const fiche = {
   // ── Narration moteur (États, upkeep). ──
   'cond.natureEtat': 'État',
   'cond.natureAura': 'Aura',
+  'cond.lockLifted': '{name} : plus rien ne retient l’État {cond}, qui peut se retirer.',
   'cond.lockReleased': "{name} : l'État {cond} est levé par le soin (Blessure critique).",
   // États PORTÉS par un canal passif (`syncDerivedConditions`) : la ligne NOMME le fait porteur.
   'cond.derivedGain': '{name} gagne l’État {cond} — {src}{duree}.',

@@ -48,9 +48,9 @@ function approcherLAdversaire(): void {
   banc.setState({ battle: { ...battle, combatants: battle.combatants.map((c) => (c.id === adversaire.id ? { ...c, pos: { x: 3, y: 2 } } : c)) } });
 }
 
-/** Tire `de` sur la table des Imparfaites Mineures ; `test` : le dé de tout Test que la rangée appelle. */
-function tirer(de: number, test = 99): void {
-  applyMiscast(banc.getState, banc.setState, vif(lanceur), 'mineure');
+/** Tire `de` sur la table des Imparfaites de `gravite`, les Mineures par défaut ; `test` : le dé de tout Test que la rangée appelle. */
+function tirer(de: number, test = 99, gravite: 'mineure' | 'majeure' = 'mineure'): void {
+  applyMiscast(banc.getState, banc.setState, vif(lanceur), gravite);
   draineEtapes(banc.getState, 50, (e) => (e.table && !e.table.result ? de : e.target != null ? test : undefined));
 }
 
@@ -123,5 +123,15 @@ describe('Imparfaites Mineures jouées — la table de Vents de Magie', () => {
     quitterLesAires(banc.getState, banc.setState, vif(adversaire));
     expect(lues(lanceur)).toEqual(avant[0]);
     expect(lues(adversaire)).toEqual(avant[1].map((v) => v - 10));
+  });
+});
+
+describe.each([['LDB 46 l.68', false, 23, 'majeure'], ['VDM 10 l.238', true, 83, 'mineure']] as const)('Rébellion intestinale — %s', (_livre, vdm, de, gravite) => {
+  it('l’Exténué tient jusqu’à la toilette, qui le libère sans le retirer', () => {
+    poser(vdm);
+    tirer(de, 99, gravite);
+    expect([stacks(vif(lanceur), 'extenue'), raisonVerrouDe(vif(lanceur), 'extenue')]).toEqual([1, { motif: 'verrouParActe', acte: 'toilette' }]);
+    releaseConditionLocks(vif(lanceur), 'toilette');
+    expect([stacks(vif(lanceur), 'extenue'), raisonVerrouDe(vif(lanceur), 'extenue')]).toEqual([1, undefined]);
   });
 });

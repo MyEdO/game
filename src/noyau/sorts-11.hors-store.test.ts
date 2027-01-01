@@ -25,7 +25,8 @@ import { effectSourcesOf, fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats, removeActiveEffects, stacks } from '../engine/conditions';
+import { projeterLesEtats, raisonVerrouDe, removeActiveEffects, stacks } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
 import { toursImposes } from '../engine/tourImpose';
 import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -182,6 +183,15 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     lu(b, 'h').activeEffects = [{ label: 'boue', bonus: 0, duration: { scale: 'permanent' }, effectId: 'souille' }] as never;
     lancer(b, 'oter-la-salete', { sur: ['h'] });
     expect(lu(b, 'h').activeEffects).toEqual([]);
+  });
+  it.each(['oter-la-salete', 'toilette'])('%s libère l’Exténué d’une Rébellion intestinale', (id) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6)], {}, false);
+    const qui = id === 'toilette' ? 'mage' : 'h';
+    const verrou = () => raisonVerrouDe(lu(b, qui), 'extenue', cat(b));
+    applyOps(lu(b, qui), [{ op: 'condition', id: { id: 'extenue' }, value: 1, unlockBy: 'toilette', pionDistinct: true, deverrouillerSeulement: true }], { auteurId: null, idNeuf: b.getState().forgerUnId, catalogue: cat(b) });
+    expect(verrou()).toEqual({ motif: 'verrouParActe', acte: 'toilette' });
+    lancer(b, id, { sur: [qui] });
+    expect([verrou(), etats(b, qui, 'extenue')]).toEqual([undefined, [1]]);
   });
 });
 

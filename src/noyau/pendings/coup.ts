@@ -119,8 +119,9 @@ export type EnchainementDuCoup =
   | { mode: 'defenseVisee'; queue: QueueDuCoup }
   | { mode: 'subie' };
 
-/** Un tir à son jet final, qui attend celui qu'il frappe : une attaque, ou le premier d'une bordée. */
-export type TirSansVictime = { pa: AttaqueJetee; bordee?: undefined } | { bordee: TirsDeBordee; pa?: undefined };
+/** Un tir à son jet final, qui attend celui qu'il frappe : une attaque, le premier d'une bordée, ou la touche d'un Projectile magique sur une
+ *  coque. MDG 68 l.20 */
+export type TirSansVictime = { pa: AttaqueJetee; bordee?: undefined; projectile?: undefined } | { bordee: TirsDeBordee; pa?: undefined; projectile?: undefined } | { projectile: ToucheDeProjectile; pa?: undefined; bordee?: undefined };
 
 /** Un tir qui frappe au hasard, et les ids des éligibles dans l'ordre des faces. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
 export type TirAuHasardDu = TirSansVictime & { parmi: string[] };

@@ -921,7 +921,10 @@
             "id": {
               "id": "extenue"
             },
-            "value": 1
+            "value": 1,
+            "unlockBy": "toilette",
+            "pionDistinct": true,
+            "deverrouillerSeulement": true
           }
         ],
         "source": {
@@ -929,6 +932,7 @@
           "page": 235,
           "note": "Tableau des Incantations Imparfaites Mineures/Majeures, LDB 46 ; LDB 46 l.68"
         },
+        "maison": "Se laver et se changer va de soi au repos de la nuit, sous un toit ou au bord d’une rivière, d’un lac ou de la mer ; un Sort de toilette le fait partout. L’État est libéré avant la nuit, qui peut donc l’ôter.",
         "descRef": {
           "book": "livre-de-base",
           "ch": "46",
@@ -2328,7 +2332,10 @@
             "id": {
               "id": "extenue"
             },
-            "value": 1
+            "value": 1,
+            "unlockBy": "toilette",
+            "pionDistinct": true,
+            "deverrouillerSeulement": true
           }
         ],
         "source": {
@@ -2336,6 +2343,7 @@
           "page": 24,
           "note": "TABLEAU DES INCANTATIONS IMPARFAITES MINEURES, VDM 10 l.218-241"
         },
+        "maison": "Se laver et se changer va de soi au repos de la nuit, sous un toit ou au bord d’une rivière, d’un lac ou de la mer ; un Sort de toilette le fait partout. L’État est libéré avant la nuit, qui peut donc l’ôter.",
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "10",
