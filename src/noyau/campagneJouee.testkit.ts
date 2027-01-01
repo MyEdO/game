@@ -4,10 +4,13 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { gelerLaConstante } from '../lib/gelerProfond';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
-import { poserLaCampagneLivree } from './campagne.testkit';
+import { poserLaCampagne, poserLaCampagneLivree } from './campagne.testkit';
 import type { BuiltinCampaign } from './campagneLivree';
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { frapper } from './coupHorsBataille.testkit';
@@ -15,6 +18,7 @@ import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { reponsesDuNoeud } from './dialogue';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { finishCombatEnd } from './combat/victoire';
 import { poserLesBlessures } from '../engine/characteristics';
@@ -32,11 +36,22 @@ export const heros = (label: string, seed: number, careerId: string) => {
 };
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
 
+/** La campagne lancée par une scène vide, `entree` restant sa première scène : une partie déjà avancée ne la rejoue pas. */
+const parLeVestibule = memoParIdentite((livree: BuiltinCampaign) => {
+  const vestibule = { ...emptyScene('vestibule', 2, 2), label: 'Vestibule' };
+  const lancee = campagneDuJeu(livree);
+  return { entree: lancee.startSceneId, lancee: gelerLaConstante({ ...lancee, scenes: [vestibule, ...lancee.scenes], startSceneId: vestibule.id }) };
+});
+
 /** La campagne lancée avec `membres`, puis, si l'une est dite, la scène `scene` et les drapeaux `flags` d'une partie déjà avancée. */
 export function lancer(membres = duo(), scene?: string, flags: Record<string, boolean> = {}): void {
   banc = ouvrirLeBanc({ desFixes: false });
   get().fixerLeGroupe(membres);
-  expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
+  if (scene) {
+    const { entree, lancee } = parLeVestibule(campagne);
+    expect(poserLaCampagne(banc.getState, lancee)).toBeNull();
+    get().poserLeDepart(entree);
+  } else expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, ...flags } });
   if (scene) get().quitterLaScene(scene);

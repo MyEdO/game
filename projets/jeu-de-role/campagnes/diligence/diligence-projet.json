@@ -4544,7 +4544,7 @@
      "talents": [
       {
        "id": "savoir-vivre",
-       "spec": "ouvriers"
+       "spec": "Ouvriers"
       },
       {
        "id": "sociable",
@@ -13704,7 +13704,7 @@
      "talents": [
       {
        "id": "bon-marcheur",
-       "spec": "zones-cotieres"
+       "spec": "littoral"
       },
       {
        "id": "claquer-le-fouet"
@@ -467792,7 +467792,7 @@
          "when": {
           "kind": "skill",
           "id": "signes-secrets",
-          "spec": "voleurs",
+          "spec": "voleur",
           "who": "any",
           "advances": 1
          },
