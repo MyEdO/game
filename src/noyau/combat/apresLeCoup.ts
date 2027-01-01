@@ -45,6 +45,7 @@ import { type AttackResult, type IncidentDuCoup, type SuiteDuMode, armeDeMainPri
 import { bouclierPorte } from '../../engine/items/lots';
 import { reculPerturbant } from '../combatPlacement';
 import { jouerLeDesarmement } from './desarmement';
+import { soufflerLeTir } from './murmuresDuTir';
 import { subirLeCritiqueSec } from './critiquesDuCoup';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { effectiveWeapon } from '../../engine/weaponDamage';
@@ -89,6 +90,9 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
       case 'oupsDefenseur':
         if (q.suite.enchainement?.mode === 'defenseVisee') return jouerLaDefenseVisee(get, set, attacker, q, q.suite.enchainement.queue);
         if (maladresseDuDefenseur(get, set, target, q.res, suivant)) return true;
+        break;
+      case 'murmures':
+        if (soufflerLeTir(get, set, attacker, q, suivant)) return true;
         break;
       case 'reaction': {
         if (!s.battle) break;

@@ -1143,6 +1143,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'muee'
   | 'multiplie'
   | 'munition'
+  | 'murmures'
   | 'mur'
   | 'mutation'
   | 'naissance'

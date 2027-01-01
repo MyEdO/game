@@ -334,8 +334,9 @@ describe('le camp du soir, DSLF 116 l.5-7 ; DSLF 119', () => {
 
   describe('ou des bêtes viennent au camp', () => {
     /** L'embuscade qui attend le groupe après un camp maladroit de Karl, Hilda à `poste`. */
-    const embuscade = (poste: string, veille: number, eveil = 1, extenue = false) => {
+    const embuscade = (poste: string, veille: number, eveil = 1, extenue = false, voix?: 'veiller' | 'dormir') => {
       partir({ h: 'naviguer', k: A_L_EAU }, { ambush: { scene: { id: 'plateau' }, encounter: 'rencontre' } } as never);
+      if (voix) banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, corruption: 3 })) }));
       if (extenue) banc.setState((s) => ({ party: s.party.map((h) => { if (h.id === 'h') poserLEtat(h, 'extenue', 1, get().catalogue); return h; }) }));
       const tires: string[] = [];
       for (let i = 0; i < 80 && get().pendingCascade; i++) {
@@ -343,12 +344,20 @@ describe('le camp du soir, DSLF 116 l.5-7 ; DSLF 119', () => {
         tires.push(p.participants[p.cursor].kind);
         avanceEtapeCascade(get, (e, r) => (e.id.startsWith('stage-postes-camp') ? { h: veille, k: 99 }[r!.id] : e.kind === 'etapeCampEpreuve' ? eveil : r || e.target != null ? 10
           : e.table?.tableId === 'defauts-du-camp' ? 2 : e.kind === 'etape-meteo' ? 15 : e.table?.tableId.startsWith('rencontre-en-pleine-nature') ? 1 : poseSansEffet(e)),
-        (e) => (e.kind === 'choixDActiviteSupplementaire' ? { h: poste, k: CAMPER }[e.actorId!] : e.kind === 'etapeCampConvenu' ? 'chacun' : undefined));
+        (e) => (e.kind === 'choixDActiviteSupplementaire' ? { h: poste, k: CAMPER }[e.actorId!] : e.kind === 'etapeCampConvenu' ? 'chacun' : e.kind === 'etapeCampMurmures' ? voix : undefined));
       }
-      return { tires, then: get().travelRecap?.then as { noSurprise?: unknown } | undefined };
+      return { tires, corruption: get().party.map((h) => h.corruption ?? 0), then: get().travelRecap?.then as { noSurprise?: unknown } | undefined };
     };
     it('un guet réussi ôte la surprise', () => {
       expect([embuscade('renoncer', 10).then?.noSurprise, embuscade(VEILLER, 10).then?.noSurprise, embuscade(VEILLER, 90).then?.noSurprise]).toEqual([false, 'groupe', false]);
+    });
+    it('la voix presse le guetteur corrompu de dormir : il cède, et la surprise revient contre 1 Point de Corruption (LDB 19 l.99-103)', () => {
+      const issue = (poste: string, voix?: 'veiller' | 'dormir') => {
+        const { tires, corruption, then } = embuscade(poste, 10, 1, false, voix);
+        return [tires.filter((k) => k === 'etapeCampMurmures').length, corruption, then?.noSurprise];
+      };
+      expect([issue(VEILLER), issue(VEILLER, 'veiller'), issue(VEILLER, 'dormir'), issue('renoncer', 'dormir')])
+        .toEqual([[0, [0, 0], 'groupe'], [1, [3, 3], 'groupe'], [1, [2, 3], false], [0, [3, 3], false]]);
     });
     it('un guetteur Exténué s’endort s’il manque sa Force Mentale', () => {
       const [endormi, eveille] = [embuscade(VEILLER, 10, 90, true), embuscade(VEILLER, 10, 1, true)];

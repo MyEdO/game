@@ -64,6 +64,7 @@ import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as tourbillon } from './combat/tourbillon';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
+import { TABLES as murmuresDuTir } from './combat/murmuresDuTir';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combat/registre';
@@ -174,6 +175,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
+    murmuresDuTir.appliers,
     testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,

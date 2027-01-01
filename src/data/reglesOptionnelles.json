@@ -2383,6 +2383,21 @@
     "hint": "« Livre de base » (défaut) utilise les tables du Livre de base. « Toute Puissance » utilise les tables étendues du Compagnon tome 1, pour les mutations physiques et mentales. Choisir Khorne, Nurgle, Slaanesh ou Tzeentch utilise les tables dédiées à cette Puissance. Certaines mutations diffèrent du Livre de base, comme les Écailles épineuses."
   },
   {
+    "id": "sombres-murmures",
+    "type": "reglesOptionnelles",
+    "label": "Sombres murmures",
+    "citation": "LDB 19 l.99-105",
+    "source": {
+      "book": "livre-de-base",
+      "page": 183
+    },
+    "group": "Corruption",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros corrompu peut perdre un Point de Corruption en trahissant les siens : toucher un allié d’un tir manqué, s’endormir à son tour de garde, laisser s’échapper des adversaires en fuite. Le livre laisse le moment au MJ : ici, la voix parle une fois par jour au plus à chaque héros. Désactivée, elle se tait."
+  },
+  {
     "id": "psycho-acquisition-optionnelle",
     "type": "reglesOptionnelles",
     "label": "Acquisition de Traits psychologiques",

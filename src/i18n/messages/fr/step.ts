@@ -288,6 +288,8 @@ export const step = {
   'step.campDuSoir': 'Camp du soir',
   'step.campPrix': 'Double journée',
   'step.campEveil': 'Rester éveillé',
+  'step.campMurmures': 'Une voix presse {nom} de dormir, à son tour de garde',
+  'step.murmuresDuTir': 'Une voix souffle à {nom} où envoyer ce tir perdu',
   'step.campPostes': 'Activités du camp',
   'step.campBilan': 'Bilan du camp',
   'step.jourDeRepos': 'Jour de repos au camp',

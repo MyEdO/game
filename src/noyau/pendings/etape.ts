@@ -31,7 +31,7 @@ import type { CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeurs
 import type { GenreDeCascade, RegleDeSucces } from '../tablesPosees';
 import type { PosteDuBord } from '../etat';
 import type { MembreEmbarque } from '../registresDuBord';
-import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
+import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti, TirManque } from './designation';
 import type {
   BladeTrapFreeze,
   CoupRetenu,
@@ -96,6 +96,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
     | import('../intrigueFlow').ActeEnJeu
     | import('../interlude/activite').ActiviteEnCours
     | ArriveeDuDecor
+    | TirManque
     | BladeTrapFreeze
     | ActeReconnu
     | boolean
@@ -277,6 +278,8 @@ export interface CascadeStepMeta extends BranchesPartielles {
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
   arriveeDuDecor?: ArriveeDuDecor;
+  /** LDB 19 l.102 */
+  tirManque?: TirManque;
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
