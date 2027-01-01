@@ -78,6 +78,7 @@ export function plonger(im: Immersion, centre: { x: number; y: number }, hauteur
 }
 export function poser(im: Immersion, vue: VueDeLOeil) {
   if (im.demonte) return;
+  im.bestiaire?.placer(vue);
   if (im.survol) survoler(im, null);
   const z = vue.etage ?? 0;
   const oeilM = im.oeilDuVisiteurM = vue.oeilM ?? im.plateau.oeilM;

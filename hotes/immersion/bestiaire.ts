@@ -23,15 +23,15 @@ import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './
 import { PRES_DE_L_OEIL } from './lumiere';
 import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
-/** Recul minimal pour garder les huit coins de la boîte du profil dans la vue, avec une marge de cadrage. */
-function cadrer(boite: Box3, vue: VueDeLOeil, mpc: number, aspect: number): VueDeLOeil {
-  const centre = boite.getCenter(new Vector3());
+type VueDuBestiaire = VueDeLOeil & { comparaison?: Map<string, Vector3> };
+
+/** Recul minimal pour garder les huit coins de chaque boîte dans la vue, avec une marge de cadrage. */
+function cadrer(boites: Box3[], centre: Vector3, vue: VueDeLOeil, mpc: number, aspect: number): VueDeLOeil {
   const { rotation } = poseDeLaVue(vue, mpc, 0);
   const inverse = new Quaternion().setFromEuler(rotation).invert();
   const pente = 0.83 * Math.tan((vue.champDeg ?? CHAMP_DE_L_OEIL) * Math.PI / 360);
-  const { min, max } = boite;
   let recul = 0;
-  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+  for (const { min, max } of boites) for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
     const p = new Vector3(x, y, z).sub(centre).applyQuaternion(inverse);
     recul = Math.max(recul, p.z + Math.max(PRES_DE_L_OEIL * 1.1, Math.abs(p.x) / (pente * aspect), Math.abs(p.y) / pente));
   }
@@ -144,16 +144,40 @@ export async function poserLeBestiaire(
     });
   });
   ensemble.add(groupe);
+  const origines = groupe.children.map((pose) => pose.position.clone());
   return {
     cadrerLeBestiaire(profil: string, vues: VueDeLOeil[], aspect: number, comparer?: string) {
-      const boite = new Box3();
-      for (const id of comparer === undefined ? [profil] : [profil, comparer]) {
-        const pose = groupe.children[poses.findIndex((p) => p.profil === id)];
+      const sujets = (comparer === undefined ? [profil] : [profil, comparer]).map((id) => {
+        const i = poses.findIndex((p) => p.profil === id);
+        const pose = groupe.children[i];
         if (!pose) throw new Error(`Aucun corps visible pour le profil « ${id} ».`);
         pose.updateWorldMatrix(true, true);
-        boite.expandByObject(pose, true);
-      }
-      return vues.map((vue) => cadrer(boite, vue, mpc, aspect));
+        const boite = new Box3().expandByObject(pose, true).translate(origines[i].clone().sub(pose.position));
+        return { id: poses[i].id, origine: origines[i], boite, centre: boite.getCenter(new Vector3()) };
+      });
+      const [a, b] = sujets;
+      if (!b) return vues.map((vue) => cadrer([a.boite], a.centre, vue, mpc, aspect));
+      const milieu = a.centre.clone().lerp(b.centre, 0.5);
+      const sol = Math.min(a.origine.y, b.origine.y);
+      return vues.map((vue): VueDuBestiaire => {
+        const droite = new Vector3(1, 0, 0).applyEuler(poseDeLaVue(vue, mpc, 0).rotation);
+        const axe = new Vector3(Math.abs(droite.x), 0, Math.abs(droite.z));
+        const largeurs = sujets.map(({ boite }) => boite.getSize(new Vector3()).dot(axe));
+        const marge = (largeurs[0] + largeurs[1]) * 0.05;
+        const comparaison = new Map<string, Vector3>();
+        const boites = sujets.map(({ id, origine, centre, boite }, i) => {
+          const delta = milieu.clone().sub(centre).addScaledVector(droite, (i ? 1 : -1) * (largeurs[1 - i] / 2 + marge));
+          delta.y = sol - origine.y;
+          comparaison.set(id, origine.clone().add(delta));
+          return boite.clone().translate(delta);
+        });
+        const cible = milieu.clone();
+        cible.y = (Math.min(...boites.map((b) => b.min.y)) + Math.max(...boites.map((b) => b.max.y))) / 2;
+        return { ...cadrer(boites, cible, vue, mpc, aspect), comparaison };
+      });
+    },
+    placer(vue: VueDuBestiaire) {
+      groupe.children.forEach((pose, i) => pose.position.copy(vue.comparaison?.get(poses[i].id) ?? origines[i]));
     },
     avancer(dt: number) {
       for (const mouvement of mouvements) mouvement.update(dt);

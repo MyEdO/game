@@ -173,6 +173,46 @@ it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa
   vie!.demonter();
 });
 
+it('sépare les deux silhouettes à même profondeur dans chaque vue et retrouve les positions du portrait seul', async () => {
+  servirLeCorps();
+  const ensemble = new Group();
+  const vie = (await poserLeBestiaire(etat, new Map([['bete', base]]), ensemble, () => 0))!;
+  const corps = ensemble.children[0].children;
+  const positions = () => corps.map((o) => o.position.toArray());
+  const depart = positions();
+  const vues = [0, 90, 315].map((lacet) => ({
+    nom: String(lacet), regard: 'immersion' as const, case: { x: 0, y: 0 }, lacet, tangage: -15, champDeg: 28,
+  }));
+  const cadres = vie.cadrerLeBestiaire('petit-profil', vues, 1, 'grand-profil');
+  expect(positions()).toEqual(depart);
+  for (const cadre of [...cadres, cadres[0]]) {
+    vie.placer(cadre);
+    const { position, rotation } = poseDeLaVue(cadre, 2, cadre.oeilM!);
+    const camera = new PerspectiveCamera(28, 1, PRES_DE_L_OEIL, 100);
+    camera.position.copy(position);
+    camera.rotation.copy(rotation);
+    camera.updateMatrixWorld();
+    const [a, b] = corps;
+    expect(a.position.y).toBe(b.position.y);
+    const profondeur = (p: Vector3) => p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    expect(profondeur(a.position)).toBeCloseTo(profondeur(b.position));
+    const bords: number[][] = [[], []];
+    for (const [i, objet] of corps.entries()) {
+      const rayon = [0.5, 2.25][i];
+      for (const x of [-rayon, rayon]) for (const y of [-rayon, rayon]) for (const z of [-rayon, rayon]) {
+        const point = new Vector3(x, y, z).add(objet.position).project(camera);
+        expect(Math.max(...point.toArray().map(Math.abs))).toBeLessThan(1);
+        bords[i].push(point.x);
+      }
+    }
+    expect(Math.max(...bords[0])).toBeLessThan(Math.min(...bords[1]));
+  }
+  const [solo] = vie.cadrerLeBestiaire('petit-profil', vues, 1);
+  vie.placer(solo);
+  expect(positions()).toEqual(depart);
+  vie.demonter();
+});
+
 it.each([
   ['marche en boucle', { role: 'marche' }, 0, 0.05, 0.05],
   ['début de marche figé', { role: 'marche', phase: 0 }, 0, 0, 0],
