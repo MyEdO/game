@@ -20,6 +20,8 @@ import {
   morceauxDuBati,
   oeilsSousPlafond,
   posesDesDecors,
+  preparerLesDecorsDuBati,
+  preparerLesPosesDesDecors,
   reperesDuReleve,
   sceneMetresPerTile,
   sceneDuVolume as sceneSansLeBati,
@@ -54,6 +56,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const releve = base ?? servis.releve;
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
+    for (const traites of preparerLesDecorsDuBati(scene3d, cat)) if (traites % 32 === 0) await respirer();
     const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, signal, true) : undefined;
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) {
@@ -92,10 +95,14 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     })).get(cle)!;
   };
   const sourcesPosees = sourcesPoseesDeLaScene(scene3d, cat);
+  async function lireLesDecors() {
+    for (const _ of preparerLesPosesDesDecors(sceneDuVolume, cat, scene3d.emprises)) await respirer();
+    return decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc), { depart, respirer, signal });
+  }
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc), { depart, respirer, signal }),
+    lireLesDecors(),
     releve ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, signal) : undefined,
     releve ? lireAuReleve<VehiculePose[]>(`${releve}/vehicules.json`, signal).then((poses) => poses && chargerLaFlotte(poses, signal, cat, servis, lire)) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
@@ -117,9 +124,9 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
       .flatMap((c) => c.trous).concat(p.planchers.filter(estUneFosse).flatMap((c) => convexesDe(c.contour)))).map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })));
     /** Un sol à plat, percé au-dessus des caves et levé sur les courbes de niveau. */
-    return (geometrie: BufferGeometry) => {
+    return async (geometrie: BufferGeometry) => {
       const perce = ouvrirLeSol(geometrie, surLesCaves);
-      return relief ? relief.epouser(perce) : perce;
+      return relief ? relief.epouser(perce, respirer) : perce;
     };
   }
   const poserLeSol = preparerLeSol();
