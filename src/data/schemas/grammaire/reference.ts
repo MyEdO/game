@@ -217,12 +217,12 @@ export type FrancTireur = z.infer<typeof francTireurSchema>;
 /** Une créature qui s'engage sans carrière : son prix, payé une fois, et où se tire le nom que son
  *  engagement lui donne quand son espèce n'a pas de banque : une liste, ou une race. MyEdO/game#7875 */
 const prixDEngagementSchema = nommerChamps(z.strictObject({
-  prix: moneySchema,
+  price: moneySchema,
   noms: listeSansCle(z.array(z.string().min(1)).min(1)).optional(),
   race: ref('race').optional(),
   ration: moneySchema.optional(),
 }).refine((p) => !p.noms || !p.race, { message: 'le nom se tire à une liste ou à la banque d’une race, une seule des deux' }), {
-  prix: { label: 'prix de l’engagement', hint: 'Payé une fois' },
+  price: { label: 'prix de l’engagement', hint: 'Payé une fois' },
   noms: { label: 'noms', hint: 'L’un d’eux est tiré à l’engagement' },
   race: { label: 'race qui la nomme', hint: 'Son nom se tire à la banque de cette race' },
   ration: { label: 'nourriture de la semaine', hint: 'Sa compagnie la paie chaque semaine, dès la première ; impayée, il part' },

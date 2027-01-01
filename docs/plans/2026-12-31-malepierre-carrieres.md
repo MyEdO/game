@@ -140,7 +140,7 @@ Les Compétences marquées « + » s'ajoutent à celles des rangs d'avant. L'éq
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Chef de coin | Commandement, Corps à corps (Base), Calme, Esquive, Intimidation, Perception | Guerrier né, Coude-à-coude, Menaçant | CC, FM, Soc | Arme simple, dague, veste de cuir |
+| 1. Chef de coin | Commandement, Corps à corps (Base), Calme, Esquive, Intimidation, Perception | Guerrier né, Coude-à-coude, Menaçant | CC, FM, Soc | Arme simple, bandages, veste de cuir |
 | 2. Capitaine de rue | + Résistance, Marchandage, Projectiles (Poudre noire) | Présence imposante, Cœur vaillant, Combat instinctif | + E | Plastron, bouclier ou couteau de lancer, cor de guerre, bandages |
 | 3. Capitaine d'aventure | + Charme, Pistage | Seigneur de guerre, Frappe blessante, Vigilance | + I | Heaume, pistolet, balle et poudre, lanterne, corde et grappin |
 | 4. Maître d'un quartier | + Évaluation | Exaltant, Inébranlable | + F | Fumigène, brassards, jambières d'acier, carte de mordheim, patte de lapin, cataplasme de guérison |
@@ -196,7 +196,7 @@ Le plan se décline en arquebuse, arbalète et arc.
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Bouche à nourrir | Corps à corps (Base), Projectiles (Arc), Esquive, Perception, Évaluation, Marchandage, Résistance | Chanceux, Coude-à-coude, Fuite ! | CC, E, I | Arme simple, besace |
+| 1. Bouche à nourrir | Corps à corps (Base), Projectiles (Arc), Esquive, Perception, Évaluation, Marchandage, Résistance | Chanceux, Coude-à-coude, Fuite ! | CC, E, I | Arme simple, bandages |
 | 2. Fouilleur | + Crochetage, Ragot, Guérison, Soin aux animaux | Négociateur, Pansement de fortune, Dur à cuire | + Int | Pied-de-biche, lanterne, calotte de cuir, bouclier |
 | 3. Chef de fouille | + Athlétisme, Savoir (Magie) | Flairer les ennuis, Effraction, Guerrier né | + Soc | Veste de cuir, corde et grappin, assortiment d'herbes, bandages, épée |
 | 4. Intendant | + Commandement | Chirurgie, Doué en calcul | + FM | Chemise de mailles, heaume, patte de lapin, cataplasme de guérison, carte de mordheim, crampons |
@@ -249,7 +249,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Guetteur de mât | Projectiles (Arbalète, Poudre noire, Arc au choix), Perception, Esquive, Calme, Corps à corps (Base), Athlétisme | Tireur de précision, Rechargement rapide, Vigilance | CT, I, FM | Dague, arbalète et carreau ou arquebuse et balle et poudre ou arc et flèche |
+| 1. Guetteur de mât | Projectiles (Arbalète, Poudre noire, Arc au choix), Perception, Esquive, Calme, Corps à corps (Base), Athlétisme | Tireur de précision, Rechargement rapide, Vigilance | CT, I, FM | Bandages, arbalète et carreau ou arquebuse et balle et poudre ou arc et flèche |
 | 2. Tireur à gages | + Escalade, Pistage, Marchandage | Tir précis, Tir rapide, Pas de côté | + Ag | Veste de cuir, calotte de cuir, bandages, corde et grappin |
 | 3. Œil du comptoir | + Discrétion (Urbaine), Résistance | Tireur d'élite, Tireur embusqué, Tir sûr | + E | Pistolet, balle et poudre, lanterne, jambières de cuir, crampons, brassards |
 | 4. Tireur sans rival | + Évaluation | Tir mortel, Réflexes foudroyants | + CC | Chemise de mailles, heaume, fumigène, chausse-trappes, cataplasme de guérison, patte de lapin |
@@ -258,7 +258,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Porteur de registre | Évaluation, Marchandage, Perception, Corps à corps (Base), Esquive, Ragot | Négociateur, Chanceux, Fuite ! | Int, Soc, I | Épée, besace |
+| 1. Porteur de registre | Évaluation, Marchandage, Perception, Corps à corps (Base), Esquive, Ragot | Négociateur, Chanceux, Fuite ! | Int, Soc, I | Épée, bandages |
 | 2. Commis aux prises | + Crochetage, Guérison, Résistance | Doué en calcul, Pansement de fortune, Dur à cuire | + E | Veste de cuir, calotte de cuir, lanterne, pied-de-biche |
 | 3. Courtier en éclats | + Savoir (Magie), Calme | Flairer les ennuis, Effraction, Coude-à-coude | + FM | Bouclier, corde et grappin, outils de crochetage, assortiment d'herbes, bandages |
 | 4. Facteur de Marienburg | + Commandement | Chirurgie, Guerrier né | + CC | Chemise de mailles, heaume, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
@@ -287,7 +287,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Enfant du Roc | Perception, Prière, Esquive, Calme, Discrétion (Urbaine), Corps à corps (Base) | Béni, Foi absolue, Vigilance | I, FM, Ag | Dague, symbole religieux |
+| 1. Enfant du Roc | Perception, Prière, Esquive, Calme, Discrétion (Urbaine), Corps à corps (Base) | Béni, Foi absolue, Vigilance | I, FM, Ag | Bandages, symbole religieux |
 | 2. Augure | + Guérison, Intuition, Athlétisme | Invocation, Protection de Sigmar, Pas de côté | + CC | Marteau de sigmar, bandages, corde et grappin, eau bénite |
 | 3. Voyante du Roc | + Pistage, Orientation | Cœur vaillant, Vivacité, Flairer les ennuis | + E | Carte de mordheim, assortiment d'herbes, crampons, fumigène, cor de guerre |
 | 4. Voix du Roc | + Commandement | Chirurgie, Réflexes foudroyants | + Soc | Livre saint, cape elfique, chausse-trappes, patte de lapin, cataplasme de guérison |
@@ -334,7 +334,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Valet de meute | Dressage (Chien), Emprise sur les animaux, Soin aux animaux, Corps à corps (Base), Résistance, Intimidation | Menaçant, Cœur vaillant, Affinité avec les animaux | CC, E, FM | Épée, besace |
+| 1. Valet de meute | Dressage (Chien), Emprise sur les animaux, Soin aux animaux, Corps à corps (Base), Résistance, Intimidation | Menaçant, Cœur vaillant, Affinité avec les animaux | CC, E, FM | Épée, bandages |
 | 2. Maître-chien | + Pistage, Perception, Esquive | Dur à cuire, Vigilance, Guerrier né | + F | Veste de cuir, calotte de cuir, bouclier, bandages |
 | 3. Meneur de meute | + Guérison, Athlétisme | Robuste, Flairer les ennuis, Frappe blessante | + I | Heaume, filet, lanterne, corde et grappin, assortiment d'herbes |
 | 4. Veneur de l'Inquisition | + Commandement | Inébranlable, Réflexes foudroyants | + Soc | Chemise de mailles, brassards, crampons, patte de lapin, cataplasme de guérison, piège à homme |
@@ -354,7 +354,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Adepte | Corps à corps (Base), Projectiles (Arc), Esquive, Perception, Calme, Évaluation | Tireur de précision, Cœur vaillant, Chanceux | CT, CC, I | Arc court et flèche ou épée, dague |
+| 1. Adepte | Corps à corps (Base), Projectiles (Arc), Esquive, Perception, Calme, Évaluation | Tireur de précision, Cœur vaillant, Chanceux | CT, CC, I | Arc court et flèche ou épée, bandages |
 | 2. Cultiste du Chaos | + Marchandage, Crochetage, Résistance | Tir rapide, Combat déloyal, Négociateur | + E | Veste de cuir, calotte de cuir, bandages, bouclier ou corde et grappin |
 | 3. Frère de l'Ombre | + Intimidation, Guérison | Tir précis, Frappe blessante, Flairer les ennuis | + FM | Lanterne, jambières de cuir, assortiment d'herbes, outils de crochetage, pied-de-biche |
 | 4. Maître de cellule | + Commandement | Tireur d'élite, Impitoyable | + Soc | Chemise de mailles, heaume, fumigène, carte de mordheim, patte de lapin, cataplasme de guérison |
@@ -410,7 +410,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Apprenti des ombres | Focalisation (Dhar), Langue (Magick), Savoir (Magie), Esquive, Calme, Discrétion (Urbaine) | Magie mineure, Magie des Arcanes, Diction instinctive, Infiltration | Int, FM, I | Bâton de combat, besace |
+| 1. Apprenti des ombres | Focalisation (Dhar), Langue (Magick), Savoir (Magie), Esquive, Calme, Discrétion (Urbaine) | Magie mineure, Magie des Arcanes, Diction instinctive, Infiltration | Int, FM, I | Bâton de combat, bandages |
 | 2. Sorcier Eshin | + Perception, Résistance, Escalade | Harmonisation aethyrique, Souplesse féline, Volonté de fer, Court les murs | + Ag | Bandages, lanterne, corde et grappin, fumigène |
 | 3. Tisseur d'ombre | + Intimidation, Évaluation | Mage de guerre, Résistance à la Magie, Réflexes foudroyants | + E | Grimoire, sarbacane d'eshin, fléchettes de sarbacane, assortiment d'herbes, crampons |
 | 4. Maître des sorts noirs | + Commandement | Sort supplémentaire, Effrayant | + CC | Potion de vitalité, carte de mordheim, cape elfique, lame suintante, patte de lapin, cataplasme de guérison |
@@ -428,7 +428,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Éclaireur des égouts | Corps à corps (Base), Projectiles (Lancer), Perception, Discrétion (Urbaine), Esquive, Langue (Magick) | Magie des Arcanes, Tir rapide, Rat d'égout, Infiltration, Combat de queue | Ag, CT, I | Étoile de jet à malepierre, dague |
+| 1. Éclaireur des égouts | Corps à corps (Base), Projectiles (Lancer), Perception, Discrétion (Urbaine), Esquive, Langue (Magick) | Magie des Arcanes, Tir rapide, Rat d'égout, Infiltration, Combat de queue | Ag, CT, I | Étoile de jet à malepierre, bandages |
 | 2. Coureur d'Égouts | + Projectiles (Fronde), Escalade, Pistage, Projectiles (Entraves) | Maniement de deux armes, Tireur embusqué, Souplesse féline, Court les murs, Faim noire | + CC | Veste de cuir, filet de coureur d'égouts, lame suintante, corde et grappin |
 | 3. Tueur des profondeurs | + Piégeage, Calme | Tir précis, Frappe précise, Réflexes foudroyants, Art de la mort silencieuse | + E | Jambières de cuir, sarbacane d'eshin, fléchettes de sarbacane, lanterne, bandages |
 | 4. Lame des égouts | + Commandement | Frappe blessante, Tir mortel | + F | Calotte de cuir, chausse-trappes, fumigène, crampons, patte de lapin, cataplasme de guérison |
@@ -475,7 +475,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Profanateur | Focalisation (Dhar), Langue (Magick), Savoir (Magie), Calme, Esquive, Corps à corps (Armes d'hast) | Magie mineure, Magie des Arcanes, Diction instinctive | Int, FM, E | Bâton de combat, besace |
+| 1. Profanateur | Focalisation (Dhar), Langue (Magick), Savoir (Magie), Calme, Esquive, Corps à corps (Armes d'hast) | Magie mineure, Magie des Arcanes, Diction instinctive | Int, FM, E | Bâton de combat, bandages |
 | 2. Nécromancien | + Intimidation, Résistance, Perception | Harmonisation aethyrique, Résistance, Imperturbable | + I | Bandages, lanterne, pied-de-biche, assortiment d'herbes |
 | 3. Maître des morts | + Commandement, Évaluation | Mage de guerre, Volonté de fer, Résistance à la Magie | + Ag | Grimoire, corde et grappin, fumigène, crampons, cor de guerre |
 | 4. Seigneur nécromant | + Guérison | Sort supplémentaire, Effrayant | + CC | Livre des morts, potion de vitalité, carte de mordheim, cape elfique, patte de lapin, cataplasme de guérison |
@@ -513,7 +513,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Tête qui bourdonne | Focalisation (Waaagh majeure), Langue (Magick), Savoir (Magie), Esquive, Calme, Corps à corps (Armes d'hast) | Magie mineure, Magie des Arcanes, Diction instinctive, Tête dure, Waaagh ! | Int, FM, E | Bâton de combat, besace |
+| 1. Tête qui bourdonne | Focalisation (Waaagh majeure), Langue (Magick), Savoir (Magie), Esquive, Calme, Corps à corps (Armes d'hast) | Magie mineure, Magie des Arcanes, Diction instinctive, Tête dure, Waaagh ! | Int, FM, E | Bâton de combat, bandages |
 | 2. Chamane orc sauvage | + Guérison, Perception, Résistance | Harmonisation aethyrique, Pansement de fortune, Dur à cuire, Peau de cuir, Et c'est parti ! | + I | Bandages, assortiment d'herbes, lanterne, champignons de folie |
 | 3. Voix de Gork et Mork | + Intimidation, Évaluation | Mage de guerre, Volonté de fer, Résistance à la Magie, Cogneur de têtes | + CC | Grimoire, corde et grappin, crampons, fumigène, pied-de-biche |
 | 4. Prophète de la Waaagh ! | + Commandement | Sort supplémentaire, Effrayant | + F | Potion de vitalité, carte de mordheim, cape elfique, cor de guerre, patte de lapin, cataplasme de guérison |
@@ -540,7 +540,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Petit tireur | Projectiles (Arc), Corps à corps (Base), Esquive, Perception, Résistance, Athlétisme | Tir sûr, Rechargement rapide, Cœur vaillant, Tête dure, Waaagh ! | CT, E, I | Arc, flèche, dague |
+| 1. Petit tireur | Projectiles (Arc), Corps à corps (Base), Esquive, Perception, Résistance, Athlétisme | Tir sûr, Rechargement rapide, Cœur vaillant, Tête dure, Waaagh ! | CT, E, I | Arc, flèche, bandages |
 | 2. Archer orc | + Pistage, Escalade, Calme | Tireur embusqué, Tir rapide, Robuste, Peau de cuir, Et c'est parti ! | + Ag | Veste de cuir, calotte de cuir, bandages, corde et grappin |
 | 3. Fine flèche | + Intimidation, Piégeage | Tireur d'élite, Tir précis, Dur à cuire, Cogneur de têtes | + CC | Jambières de cuir, lanterne, crampons, piège à homme, brassards |
 | 4. Chef des archers | + Commandement | Tir mortel, Impitoyable | + F | Chemise de mailles, heaume, chausse-trappes, fumigène, patte de lapin, cataplasme de guérison |
@@ -549,7 +549,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
-| 1. Avorton | Corps à corps (Base, Deux mains au choix), Projectiles (Arc), Esquive, Athlétisme, Perception, Emprise sur les animaux | Fuite !, Combat déloyal, Chanceux | Ag, CC, E | Épée ou arc court et flèche ou boulet, besace |
+| 1. Avorton | Corps à corps (Base, Deux mains au choix), Projectiles (Arc), Esquive, Athlétisme, Perception, Emprise sur les animaux | Fuite !, Combat déloyal, Chanceux | Ag, CC, E | Épée ou arc court et flèche ou boulet, bandages |
 | 2. Gobelin | + Évaluation, Escalade, Soin aux animaux | Pas de côté, Coude-à-coude, Cœur vaillant | + I | Calotte de cuir, veste de cuir, bandages, bouclier ou corde et grappin |
 | 3. Sale teigne | + Marchandage, Crochetage | Frappe précise, Dur à cuire, Flairer les ennuis | + CT | Aiguillon à squigs, lanterne, pied-de-biche, assortiment d'herbes, jambières de cuir |
 | 4. Grand gobelin | + Commandement | Frappe blessante, Réflexes foudroyants | + F | Chemise de mailles, heaume, fumigène, crampons, patte de lapin, cataplasme de guérison |

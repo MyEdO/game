@@ -133,7 +133,7 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
     return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   }
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };
-  if (def.uneFois && s.interlude?.perHero[heroId]?.activitesPrises?.includes(def.id)) return { motif: 'activiteDejaPrise', activite: dataLabel(def.label) };
+  if (def.once && s.interlude?.perHero[heroId]?.activitesPrises?.includes(def.id)) return { motif: 'activiteDejaPrise', activite: dataLabel(def.label) };
   if (offreDe(s, heroId, def.id, voie) < 0 && !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
   if (!def.flow) return refusDAccesDuPreneur(s, def, h);
   return refusDExpert(s, h, def, false) ?? refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, { id: def.id, price: def.price }) }, def.flow, h)

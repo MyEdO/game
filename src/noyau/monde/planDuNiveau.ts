@@ -7,7 +7,7 @@
  */
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
-  CAREER_SKILLS_ADVANCED,
+  competencesAAmeliorer,
   niveauAcheve,
   seuilsDAchevement,
 } from '../../engine/advancement';
@@ -21,7 +21,7 @@ import { isShieldItem } from '../../engine/items/arme';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from '../../engine/items/charge';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
-import { refKey } from '../../engine/careerSlots';
+import { refKey, skillSlots } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
@@ -71,7 +71,10 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': {
+      const ligne = ligneDuHeros(c, c.career ?? '', cat);
+      return { type: 'completion', points: seuilsDAchevement(ligne.find((l) => l.niveau === niveau) ?? { niveau }), competences: competencesAAmeliorer(skillSlots(ligne, niveau, cat).length) };
+    }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };

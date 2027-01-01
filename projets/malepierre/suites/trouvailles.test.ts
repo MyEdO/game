@@ -87,14 +87,15 @@ describe('la fouille du vieux cimetière et des galeries', () => {
     }
   }, 60_000);
 
-  it('l’escalier rend trois fils, et qui en suit un s’infiltre à la bataille de la semaine', () => {
+  it('l’escalier rend trois fils, cinq à qui s’oriente, et qui en suit un s’infiltre à la bataille de la semaine', () => {
     const o = campagne('bande-de-mordheim');
     jouerLActivite(o, 'descendre-aux-galeries');
     const fils = () => chef(o).items!.filter((i) => i.trappingId === FIL).reduce((n, i) => n + (i.qty ?? 1), 0);
-    expect([fils(), distanceDInfiltration(chef(o), JEU)]).toEqual([3, undefined]);
+    const rendus = fils();
+    expect([[3, 5].includes(rendus), distanceDInfiltration(chef(o), JEU)], `${rendus} fils, selon son Test d’Orientation`).toEqual([true, undefined]);
     auSiege(o, 'utiliserLObjet', [chef(o).items!.find((i) => i.trappingId === FIL)!.uid]);
     auRepos(o);
-    expect([fils(), distanceDInfiltration(chef(o), JEU)]).toEqual([2, 20]);
+    expect([fils(), distanceDInfiltration(chef(o), JEU)]).toEqual([rendus - 1, 20]);
   });
 });
 

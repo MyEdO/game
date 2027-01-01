@@ -3,8 +3,10 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from './branchement';
 import { runFlow } from './effets/effets';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import type { IdDeCompagnie } from './designations';
 import type { Set } from './flowTypes';
+import { ecrireActeur } from './monde/combatants';
 import type { Partie } from './partie';
 import { bandesDesJoueurs } from './sieges';
 import { rapporterLeLieu } from './tourDeCampagne/deroule';
@@ -12,8 +14,6 @@ import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 
 type EtatLu = Pick<Partie, 'etat'>;
 const TUER: Flow = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] } };
-/** Assez de morts pour épuiser le Destin de chacun. */
-const MORTS = Array.from({ length: 6 }, () => TUER);
 
 /** Branche la partie `partie`, où joue la suite. */
 function brancher({ etat }: EtatLu) {
@@ -37,10 +37,17 @@ export const programmer = (partie: EtatLu, faction: string, ...flows: Flow[]): v
   const { participant } = garanti(bandesDesJoueurs(s).find((b) => compagnieParId(s, b.compagnie)!.faction === faction), faction, 'bande de joueur');
   return { scheduledEffects: [...s.scheduledEffects, ...flows.map((flow) => ({ participant, executeAt: s.gameTime + 60, flow }))] };
 });
+/** Épuise le Destin de chaque membre de la compagnie `compagnie` : nul n'y survit plus à sa mort. */
+const sansDestin = (partie: EtatLu, compagnie: IdDeCompagnie): void =>
+  changer(partie, (s) => ecrireActeur(s, effectifDeLaCompagnie(s, compagnie).map((h) => h.id), (h) => ({ ...h, fate: 0 })));
 /** Tue au prochain tour toute la bande de la faction `faction` (`programmer`). */
-export const aneantir = (partie: EtatLu, faction: string): void => programmer(partie, faction, ...MORTS);
+export function aneantir(partie: EtatLu, faction: string): void {
+  sansDestin(partie, garanti(partie.etat().compagnies.find((c) => c.faction === faction), faction, 'bande de la faction').id);
+  programmer(partie, faction, TUER);
+}
 /** Tue le groupe de la partie `partie`. */
 export function aneantirLeGroupe(partie: EtatLu): void {
+  sansDestin(partie, partie.etat().compagnieDuGroupe);
   const { get, set } = brancher(partie);
-  for (const mort of MORTS) runFlow(get, set, mort, 'Mort');
+  runFlow(get, set, TUER, 'Mort');
 }

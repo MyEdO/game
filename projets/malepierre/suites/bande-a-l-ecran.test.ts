@@ -242,7 +242,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 60_000);
 
   it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
-    const camp = enVille(), voisin = campEnVue(camp.gardee()!)!.lieux.find((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null))!.id;
+    const camp = enVille('bande-de-mordheim', 'coureur-de-ruines'), voisin = campEnVue(camp.gardee()!)!.lieux.find((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null))!.id;
     const p = retouchee(camp, ({ data }) => { data.compagnies = data.compagnies.map((c) => (c.faction === 'repurgateurs' ? { ...c, position: { lieu: voisin } } : c)); });
     const proie = mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.faction?.id === 'repurgateurs')!;
     expect(proie.piste).toMatchObject({ refus: null });

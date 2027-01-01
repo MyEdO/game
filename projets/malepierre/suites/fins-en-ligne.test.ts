@@ -67,8 +67,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
-    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait.
-    neGarderQue(monde(), { factions: [MORDHEIM, SIGMAR, ESHIN], ...IA_EN_LIGNE });
+    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait ; la bande que l’IA relève à la place de celle de Marc l’y attaquerait.
+    neGarderQue(monde(), { factions: [SIGMAR, ESHIN], ...IA_EN_LIGNE });
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
       return { tenants: Object.fromEntries(s.worldMap!.places.flatMap((p) => (p.id === IA_EN_LIGNE.garde || s.compagnies.some((c) => c.faction !== SIGMAR && c.position?.lieu === p.id) ? [] : [[p.id, tenant]]))), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };

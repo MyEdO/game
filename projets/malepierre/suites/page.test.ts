@@ -138,7 +138,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.clic('.gs-fondation .gs-modes [data-regarde^="membre/"]');
     expect(p.$('.gs-fondation .gs-compagnon > b')!.textContent).toBe(nom);
     p.clic('.gs-fondation .gs-modes [data-regarde=""]');
-    p.engager(1);
+    p.engager(1, 'champion-mercenaire');
     const [chef, membre] = p.gardee()!.party;
     expect([chef!.gages, chef!.patron, !!membre!.gages, membre!.patron]).toEqual([undefined, undefined, true, undefined]);
   }, 120_000);

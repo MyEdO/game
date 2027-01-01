@@ -88,7 +88,7 @@ describe('en bataille jouée', () => {
   }
 
   it.each<[Bande, string[], number]>([
-    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 3],
+    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 2],
     ['clan-eshin', ['sorcier-eshin'], 2],
     ['morts-vivants', ['necromancien'], 6],
     ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 4],

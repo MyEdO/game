@@ -170,7 +170,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const prime = () => toBrass(candidatsOfferts(etat()).find((c) => engager(possede()).id === `engager/${c.id}`)!.prime!);
     const [portee] = boutons().filter((b) => b.presse), [autre] = boutons().filter((b) => !b.presse && b.refus === null);
     expect([boutons().filter((b) => b.presse).length, portee!.refus]).toEqual([1, t('refus.mutationNecessaire')]);
-    const avant = prime(), double = toBrass(entreeDe('plansDeCarriere', 'possede', etat().catalogue)!.mutations!.find((m) => autre!.id === `mutation/${m.mutation.id}`)!.prix) * 2;
+    const avant = prime(), double = toBrass(entreeDe('plansDeCarriere', 'possede', etat().catalogue)!.mutations!.find((m) => autre!.id === `mutation/${m.mutation.id}`)!.price) * 2;
     expect(autre!.prix).toBe(formatMoney(fromBrass(double)));
     jouer(autre!.jeu);
     expect([boutons().filter((b) => b.presse).map((b) => b.id).sort(), prime()]).toEqual([[portee!.id, autre!.id].sort(), avant + double]);
@@ -299,8 +299,9 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { etat, chef } = fonder('clan-eshin');
     chef();
     const qui = (h: Combatant): string => h.creatureId ?? idDuMetier(h, etat().catalogue)!;
-    const prix = new Map([...candidatsOfferts(etat()).map((c) => [qui(placeDuHeros(etat(), c.id)!.heros), toBrass(c.prime!)] as const)].reverse());
-    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'vermine-de-choc', 'sorcier-eshin', 'rat-ogre'];
+    // Le moins cher de chaque métier : l'arme tirée fait le reste du prix.
+    const prix = new Map(candidatsOfferts(etat()).map((c) => [qui(placeDuHeros(etat(), c.id)!.heros), toBrass(c.prime!)] as const).sort(([, a], [, b]) => b - a));
+    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'sorcier-eshin', 'vermine-de-choc', 'rat-ogre'];
     expect(new Set(prix.keys())).toEqual(new Set(rangs));
     const croissant = rangs.map((id) => prix.get(id)!);
     expect(croissant).toEqual([...new Set(croissant)].sort((a, b) => a - b));

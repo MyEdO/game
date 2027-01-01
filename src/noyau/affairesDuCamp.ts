@@ -21,9 +21,9 @@ type Soin = ActivityDef & { flow: NonNullable<ActivityDef['flow']> };
 /** La part de ses hommes à soigner ou prêts à changer de niveau dès laquelle une bande reste au camp. Valeur maison MyEdO/game#5215 */
 const PART_RETENUE = 1 / 3;
 
-/** Les Activités de camp qui soignent une Blessure critique, une fois par interlude (`uneFois`). */
+/** Les Activités de camp qui soignent une Blessure critique, une fois par interlude (`once`). */
 const soinsDe = memoParIdentite((cat: Catalogue): Soin[] => collectionDuCatalogue('activities', cat)
-  .filter((a): a is typeof a & Soin => a.uneFois === true && a.flow !== undefined && [...opsRetenues(a.flow, (n) => n.op === 'cureCriticalWound')].length > 0));
+  .filter((a): a is typeof a & Soin => a.once === true && a.flow !== undefined && [...opsRetenues(a.flow, (n) => n.op === 'cureCriticalWound')].length > 0));
 
 /** Le soin que le camp de la compagnie `id` donne à son membre `h`, `undefined` : il n'a rien à y guérir. PUR. */
 export const soinAuCamp = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, h: Combatant): Soin | undefined =>

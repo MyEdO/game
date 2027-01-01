@@ -96,7 +96,7 @@ function gestesHabituels(c: Combatant, cat: Catalogue): EntreeBarre[] {
     ...collectionDuCatalogue('regles', cat).flatMap(({ id, geste }) => (geste?.rangeDAvance
       ? [{ ...geste.rangeDAvance, entree: { actionId: garanti(actions.find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === (geste.cout ?? 'action')), id, 'action du geste offert').id, cle: `${CLE_DE_GESTE}${id}` } }] : [])),
   ]
-    .filter(({ arme, competences: siennes }) => (!arme || enMain[arme]) && (!siennes || siennes.some((id) => competences.has(id))))
+    .filter(({ arme, skills: siennes }) => (!arme || enMain[arme]) && (!siennes || siennes.some((id) => competences.has(id))))
     .sort((a, b) => a.ordre - b.ordre)
     .map(({ entree }) => entree);
 }

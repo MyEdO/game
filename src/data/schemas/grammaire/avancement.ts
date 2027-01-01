@@ -71,8 +71,8 @@ export const mutationALEntreeDeNiveauSchema = nommerChamps(
 
 /** Une mutation que propose un plan de carrière, à son prix. MyEdO/game#5215 */
 export const mutationOfferteSchema = nommerChamps(
-  z.strictObject({ mutation: ref('mutation'), prix: moneySchema }),
-  { mutation: { label: 'Mutation' }, prix: { label: 'Prix', hint: 'À l’engagement ; le double dès la deuxième' } },
+  z.strictObject({ mutation: ref('mutation'), price: moneySchema }),
+  { mutation: { label: 'Mutation' }, price: { label: 'Prix', hint: 'À l’engagement ; le double dès la deuxième' } },
 );
 
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */

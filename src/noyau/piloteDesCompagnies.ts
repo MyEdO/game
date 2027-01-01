@@ -6,6 +6,7 @@
  * chaque membre (`suivreLePlanDuHeros`, ou ses seuls objets sans PX : `acheterLesObjetsDuPlan`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offreDeRecrues.ts`).
  */
+import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -28,6 +29,7 @@ import {
   avecLaCompagnie,
   compagnieParId,
   effectifDeLaCompagnie,
+  herosDeLaReserve,
   herosPlaces,
   membreParId,
 } from './compagnies';
@@ -140,8 +142,14 @@ function archetypeTire(r: RecrueACarriere<Livre>, graine: number, cat: Catalogue
   return archetypes.length > 1 || r.archetype !== undefined ? { plan: archetypes[hashSeed(`archetype/${graine}`) % archetypes.length] as Id<'planDeCarriere'> } : {};
 }
 
+/** Les héros placés de `s`, sauf les candidats de la carrière `carriere` encore inconnus : la même personne, sous une autre arme (`completerLOffre`). PUR. MyEdO/game#5215 */
+const horsDeSonOffre = (s: EtatDeLaLevee, carriere: string): Combatant[] => {
+  const offerts = new Set(s.compagnies.flatMap((c) => (c.candidats ? herosDeLaReserve(c).filter((h) => h.career === carriere && !h.gages).map((h) => h.id) : [])));
+  return herosPlaces(s).filter((h) => !offerts.has(h.id));
+};
+
 /** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée, sous son nom (`nomDeLaRecrue`) ; pour une recrue de la
- *  création, un brouillon de création de cette graine, sous un nom que nul des héros placés ne porte (`sousUnNomLibre`), d'un PNJ important ou non selon elle, `figurant` sans l'être (`CreatorDraft.pnj`,
+ *  création, un brouillon de création de cette graine, sous un nom que nul autre des héros placés ne porte (`sousUnNomLibre`), d'un PNJ important ou non selon elle, `figurant` sans l'être (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière, à l'espèce et à l'apparence qu'elle fixe, au profil moyen de cette espèce si elle naît de son budget (`BudgetDEngagement.naissance`),  sous l'archétype qu'elle fixe ou que tire sa graine (`archetypeTire`), levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles que la faction admet et qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses Compétences de carrière
@@ -167,7 +175,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   const vise = competencesDuPlan(withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent), r, cat);
   const brouillon = leverLeBrouillon(dotationsDuPlan(sortsDuPlan(vise, r, cat), r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = auxDesDuPlan({ brouillon: sousUnNomLibre(brouillon, graine, herosPlaces(etat), cat), ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, `recrue/${graine}`, leverLeTirage, cat);
+  const engagement = auxDesDuPlan({ brouillon: sousUnNomLibre(brouillon, graine, horsDeSonOffre(etat, carriere), cat), ...('niveau' in r ? { niveau: r.niveau } : { budget: r.budget }), ...(r.plan !== undefined ? { plan: r.plan } : {}) }, `recrue/${graine}`, leverLeTirage, cat);
   const niveau = niveauDeLEngagement(engagement, cat);
   return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }

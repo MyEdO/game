@@ -266,13 +266,13 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(contrats(chez)).toEqual([]);
   }, 120_000);
 
-  it('Johann engagé par l’hôte ne se présente plus à la bande, qui n’apprend pas qui le tient ; son retour avec un second est refusé', () => {
+  it('Nicodemus engagé par l’hôte ne se présente plus à la bande, qui n’apprend pas qui le tient ; son retour avec un second est refusé', () => {
     const { o, bande } = auMemeLieu('brigandsburg');
     const engager = (x: PartieDeLHote) => {
       if (etat(x).lieuOuvert) auSiege(x, 'fenetreFermer', ['ecranDuLieu']);
-      x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'offrirDesRecrues', profil: 'johann-le-surin', label: 'Johann' } as unknown as Effect]) });
+      x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'offrirDesRecrues', profil: 'nicodemus', label: 'Nicodemus' } as unknown as Effect]) });
       auSiege(x, 'ouvrirLeLieu');
-      const c = candidatsOfferts(etat(x)).find((y) => y.nom.startsWith('Johann'));
+      const c = candidatsOfferts(etat(x)).find((y) => y.nom.startsWith('Nicodemus'));
       if (c) auSiege(x, c.engagement.type, [...c.engagement.args]);
       return !!c;
     };
@@ -282,8 +282,8 @@ describe('une bande de Malepierre chez son joueur', () => {
     const sienne = sauver(libre, QUAND);
     const monde = recharger(sauver(o, QUAND));
     parties.push(monde);
-    etat(monde).recruterLeHeros({ fiche: { ref: 'johann-le-surin' } } as never);
-    expect(effectifDeLaCompagnie(etat(monde), etat(monde).compagnieDuGroupe).map((h) => h.creatureId)).toContain('johann-le-surin');
+    etat(monde).recruterLeHeros({ fiche: { ref: 'nicodemus' } } as never);
+    expect(effectifDeLaCompagnie(etat(monde), etat(monde).compagnieDuGroupe).map((h) => h.creatureId)).toContain('nicodemus');
     expect(monde.partie.rendreLaBande(sienne).refus).toEqual({ motif: 'autresMembres' });
     expect(o.partie.rendreLaBande(sienne).refus).toBeUndefined();
 
@@ -291,7 +291,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(engager(autre.o)).toBe(true);
     tenirLeGroupe(autre.o);
     const partie = autre.o.partie.envoyerLaBande(autre.bande).partie!;
-    expect([partie.data.personnagesTenus, JSON.stringify(partie.data.compagnies).includes('"johann-le-surin"')]).toEqual([['johann-le-surin'], false]);
+    expect([partie.data.personnagesTenus, JSON.stringify(partie.data.compagnies).includes('"nicodemus"')]).toEqual([['nicodemus'], false]);
     const chez = rouvrir(partie);
     expect(engager(chez)).toBe(false);
   }, 120_000);

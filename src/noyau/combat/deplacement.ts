@@ -674,15 +674,14 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
   return battle.reachable.size > 0 ? battle.reachable : computeMoveReach(get);
 }
 
-/** Combien de cases séparent au plus un combattant de qui le soutient. */
-const CASES_DU_SOUTIEN = 3;
 /** Au bout de sa course en `to`, l'acteur d'`input` est-il à portée de charge (`chargeDe`) de plus d'adversaires qu'ils ne sont des siens, lui
- *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `cohesion`. Politique maison. Pure. */
+ *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `soutien`. Politique maison. Pure. */
 function offertAuBout(input: EnemyTurnInput, to: Pt, chargeDe: (c: Combatant) => number, cat: Catalogue): boolean {
   const { enemy, squad = [], scene } = input, adversaires = adversairesDe(input);
-  if (courseGratuite(enemy, cat) || isFrenzied(enemy) || !doctrineDe(pickDoctrine(enemy, squad, [...adversaires], cat), cat).poids.cohesion) return false;
+  const { soutien } = doctrineDe(pickDoctrine(enemy, squad, [...adversaires], cat), cat);
+  if (soutien === undefined || courseGratuite(enemy, cat) || isFrenzied(enemy)) return false;
   const loin = (c: Combatant): number => (c.pos ? distanceEntre(echelleDe(scene), to, c.pos) : Infinity);
-  return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= CASES_DU_SOUTIEN).length;
+  return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= soutien).length;
 }
 
 /**

@@ -108,8 +108,8 @@
 .gs-combat > #fin { --g: 60px; position: absolute; right: 20px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 .gs-combat #fin > button { display: grid; justify-items: center; gap: 5px; font: 600 14px/16px "Alegreya Sans", sans-serif; white-space: nowrap; }
 .gs-combat #fin.pleine > button { color: var(--gs-or-vif); }
-.gs-combat #fin > .bulle-refus { top: auto; bottom: calc(100% + 11px); text-shadow: none; }
-.gs-combat #fin > .bulle-refus::before { top: auto; bottom: -5px; }
+.gs-combat #fin > .bulle-refus { left: auto; right: 0; top: auto; bottom: calc(100% + 11px); transform: none; text-shadow: none; }
+.gs-combat #fin > .bulle-refus::before { left: auto; right: calc(var(--g) / 2 - 5px); top: auto; bottom: -5px; }
 /* les autres gestes, tous en vue */
 .gs-combat > .gs-liste:has(.gs-autres) { width: 540px; }
 .gs-combat .gs-autres { --m: 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); align-items: start; gap: 16px 6px; padding: 14px 14px 18px; }
@@ -154,8 +154,8 @@
   .gs-combat .gs-gestes-du-tour > .gs-geste { width: 58px; gap: 5px; font-size: 13px; line-height: 14px; }
   .gs-combat .gs-gestes-du-tour > .gs-geste:nth-child(n+2) { font-size: 11px; line-height: 12px; }
   .gs-attaque { flex-direction: column; align-items: center; gap: 8px; }
-  .gs-jeux { grid-auto-flow: column; grid-auto-columns: 40px; height: 40px; gap: 4px; }
-  .gs-jeux > button { width: 40px; border-left: 0; border-bottom: 3px solid transparent; }
+  .gs-jeux { display: flex; flex-wrap: wrap; justify-content: center; width: 84px; height: auto; gap: 4px; }
+  .gs-jeux > button { width: 40px; height: 40px; border-left: 0; border-bottom: 3px solid transparent; }
   .gs-jeux > button.tenu { border-bottom-color: var(--gs-or-vif); }
   .gs-combat .gs-geste > small { white-space: nowrap; }
   .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 2px; }
@@ -165,7 +165,7 @@
   .gs-combat .gs-medaillon > .gs-touche { display: none; }
   .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
   .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }
-  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 204px; }
+  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 240px; }
   .gs-combat > #apercu-cible { top: 142px; }
   .gs-combat:has(> .gs-liste) > #apercu-cible { display: none; }
 }

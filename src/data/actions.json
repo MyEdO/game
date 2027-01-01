@@ -504,7 +504,7 @@
     "coutAction": "action",
     "rangeDAvance": {
       "ordre": 4,
-      "competences": [
+      "skills": [
         "guerison",
         "soin-aux-animaux"
       ]
@@ -1845,7 +1845,7 @@
     "coutAction": "action",
     "rangeDAvance": {
       "ordre": 5,
-      "competences": [
+      "skills": [
         "commandement"
       ]
     },
@@ -1892,7 +1892,7 @@
     "coutAction": "action",
     "rangeDAvance": {
       "ordre": 4,
-      "competences": [
+      "skills": [
         "commandement"
       ]
     },
@@ -1938,7 +1938,7 @@
     "coutAction": "action",
     "rangeDAvance": {
       "ordre": 4,
-      "competences": [
+      "skills": [
         "intimidation"
       ]
     },

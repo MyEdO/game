@@ -73,7 +73,7 @@ const DEPARTS: Readonly<Record<Bande, string>> = {
   'culte-des-possedes': 'quais', 'clan-eshin': 'quartier-pauvre', 'morts-vivants': 'temple-de-morr', 'peaux-vertes': 'porte-ouest',
 };
 /** Les hommes que l'IA mène de plus qu'ailleurs. */
-const EN_PLUS: Partial<Record<Bande, number>> = { repurgateurs: 1, 'clan-eshin': 4, 'peaux-vertes': 2 };
+const EN_PLUS: Partial<Record<Bande, number>> = { repurgateurs: 1, 'clan-eshin': 3, 'peaux-vertes': 2 };
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const faction = (id: string) => entreeDe('factions', id, CATALOGUE)!;
 

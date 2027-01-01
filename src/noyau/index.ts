@@ -1073,7 +1073,6 @@ export {
   porteursDuPot,
   rangsDeLaBande,
   refusDEquiperLHomme,
-  sansCommandement,
   tientSaBourse,
   type RangDuMembre,
 } from './lieutenants';

@@ -47,7 +47,7 @@
   "creatures": {
    "rat-geant": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 3,
       "silver": 0,
       "brass": 0
@@ -125,7 +125,7 @@
    },
    "rat-ogre": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 42,
       "silver": 0,
       "brass": 0
@@ -172,7 +172,7 @@
    },
    "squig": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 3,
       "silver": 0,
       "brass": 0
@@ -305,7 +305,7 @@
    },
    "troll": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 37,
       "silver": 0,
       "brass": 0
@@ -370,7 +370,7 @@
    },
    "zombie": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 3,
       "silver": 0,
       "brass": 0
@@ -407,7 +407,7 @@
    },
    "loup-funeste": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 10,
       "silver": 0,
       "brass": 0
@@ -590,7 +590,7 @@
    },
    "chien-de-chasse": {
     "embauche": {
-     "prix": {
+     "price": {
       "gold": 3,
       "silver": 0,
       "brass": 0
@@ -1754,7 +1754,7 @@
   },
   "plansDeCarriere": {
    "soldat": {
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -1823,28 +1823,28 @@
     }
    },
    "duelliste": {
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
     }
    },
    "voleur": {
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
     }
    },
    "chasseur": {
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
     }
    },
    "medecin": {
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -6934,7 +6934,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7019,7 +7019,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7103,7 +7103,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7165,7 +7165,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7286,7 +7286,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7391,7 +7391,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -7501,7 +7501,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 0
     }
@@ -7595,7 +7595,7 @@
     "refus": {
      "texte": "Ce soigneur ne soigne que les siens."
     },
-    "uneFois": true,
+    "once": true,
     "temps": {
      "activites": 1
     }
@@ -15378,7 +15378,7 @@
       ]
      },
      {
-      "id": "dague"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -16859,7 +16859,7 @@
       "id": "baton-de-combat"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -17357,7 +17357,7 @@
       "id": "etoile-de-malepierre"
      },
      {
-      "id": "dague"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -18665,7 +18665,7 @@
       "id": "baton-de-combat"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -19675,7 +19675,7 @@
       "id": "baton-de-combat"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -20470,7 +20470,7 @@
       "id": "fleche"
      },
      {
-      "id": "dague"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -20735,7 +20735,7 @@
       ]
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -21747,7 +21747,7 @@
       "id": "arme-simple"
      },
      {
-      "id": "dague"
+      "id": "bandages"
      },
      {
       "id": "veste-de-cuir"
@@ -23280,7 +23280,7 @@
       "id": "arme-simple"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -24025,7 +24025,7 @@
     ],
     "trappings": [
      {
-      "id": "dague"
+      "id": "bandages"
      },
      {
       "pick": 1,
@@ -24301,7 +24301,7 @@
       "id": "epee"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -24537,7 +24537,7 @@
     ],
     "trappings": [
      {
-      "id": "dague"
+      "id": "bandages"
      },
      {
       "id": "symbole-religieux"
@@ -25538,7 +25538,7 @@
       "id": "epee"
      },
      {
-      "id": "besace"
+      "id": "bandages"
      }
     ],
     "characteristics": [
@@ -25895,7 +25895,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -26071,7 +26071,7 @@
      ]
     },
     "titre": "Sœur supérieure",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -26247,7 +26247,7 @@
      ]
     },
     "titre": "Matriarche",
-    "prix": {
+    "price": {
      "gold": 14,
      "silver": 0,
      "brass": 0
@@ -26423,7 +26423,7 @@
      ]
     },
     "titre": "Sœur de Sigmar",
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -26596,7 +26596,7 @@
      ]
     },
     "titre": "Novice",
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -26784,7 +26784,7 @@
     ],
     "sansProtection": true,
     "titre": "Augure",
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -26929,7 +26929,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -27075,7 +27075,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 6,
      "silver": 0,
      "brass": 0
@@ -27219,7 +27219,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -27418,7 +27418,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -27566,7 +27566,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -27683,7 +27683,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -27787,7 +27787,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -27900,7 +27900,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -28490,7 +28490,7 @@
      ]
     },
     "titre": "Capitaine",
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -28675,7 +28675,7 @@
      }
     ],
     "titre": "Capitaine",
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -28888,7 +28888,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 14,
      "silver": 0,
      "brass": 0
@@ -29061,7 +29061,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -29227,7 +29227,7 @@
       "mutation": {
        "id": "tentacule-epais"
       },
-      "prix": {
+      "price": {
        "gold": 7,
        "silver": 0,
        "brass": 0
@@ -29237,7 +29237,7 @@
       "mutation": {
        "id": "griffes"
       },
-      "prix": {
+      "price": {
        "gold": 10,
        "silver": 0,
        "brass": 0
@@ -29247,7 +29247,7 @@
       "mutation": {
        "id": "sang-acide"
       },
-      "prix": {
+      "price": {
        "gold": 6,
        "silver": 0,
        "brass": 0
@@ -29257,7 +29257,7 @@
       "mutation": {
        "id": "ecailles-epineuses"
       },
-      "prix": {
+      "price": {
        "gold": 7,
        "silver": 0,
        "brass": 0
@@ -29267,7 +29267,7 @@
       "mutation": {
        "id": "queue-venimeuse"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29277,7 +29277,7 @@
       "mutation": {
        "id": "bras-multiples"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29287,7 +29287,7 @@
       "mutation": {
        "id": "pattes-chevre"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29297,7 +29297,7 @@
       "mutation": {
        "id": "cornes-asymetriques"
       },
-      "prix": {
+      "price": {
        "gold": 6,
        "silver": 0,
        "brass": 0
@@ -29307,7 +29307,7 @@
       "mutation": {
        "id": "ame-demoniaque"
       },
-      "prix": {
+      "price": {
        "gold": 4,
        "silver": 0,
        "brass": 0
@@ -29317,7 +29317,7 @@
       "mutation": {
        "id": "visage-difforme"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29353,7 +29353,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 18,
      "silver": 0,
      "brass": 0
@@ -29525,7 +29525,7 @@
       "mutation": {
        "id": "tentacule-epais"
       },
-      "prix": {
+      "price": {
        "gold": 7,
        "silver": 0,
        "brass": 0
@@ -29535,7 +29535,7 @@
       "mutation": {
        "id": "griffes"
       },
-      "prix": {
+      "price": {
        "gold": 10,
        "silver": 0,
        "brass": 0
@@ -29545,7 +29545,7 @@
       "mutation": {
        "id": "sang-acide"
       },
-      "prix": {
+      "price": {
        "gold": 6,
        "silver": 0,
        "brass": 0
@@ -29555,7 +29555,7 @@
       "mutation": {
        "id": "ecailles-epineuses"
       },
-      "prix": {
+      "price": {
        "gold": 7,
        "silver": 0,
        "brass": 0
@@ -29565,7 +29565,7 @@
       "mutation": {
        "id": "queue-venimeuse"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29575,7 +29575,7 @@
       "mutation": {
        "id": "bras-multiples"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29585,7 +29585,7 @@
       "mutation": {
        "id": "pattes-chevre"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29595,7 +29595,7 @@
       "mutation": {
        "id": "cornes-asymetriques"
       },
-      "prix": {
+      "price": {
        "gold": 6,
        "silver": 0,
        "brass": 0
@@ -29605,7 +29605,7 @@
       "mutation": {
        "id": "ame-demoniaque"
       },
-      "prix": {
+      "price": {
        "gold": 4,
        "silver": 0,
        "brass": 0
@@ -29615,7 +29615,7 @@
       "mutation": {
        "id": "visage-difforme"
       },
-      "prix": {
+      "price": {
        "gold": 8,
        "silver": 0,
        "brass": 0
@@ -29631,7 +29631,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -29826,7 +29826,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -30002,7 +30002,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 9,
      "silver": 0,
      "brass": 0
@@ -30205,7 +30205,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -30435,7 +30435,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 9,
      "silver": 0,
      "brass": 0
@@ -30615,7 +30615,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -30809,7 +30809,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -30982,7 +30982,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -31158,7 +31158,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -31325,7 +31325,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -31510,7 +31510,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 22,
      "silver": 0,
      "brass": 0
@@ -31719,7 +31719,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -31903,7 +31903,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -32070,7 +32070,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -32247,7 +32247,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 16,
      "silver": 0,
      "brass": 0
@@ -32471,7 +32471,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -32644,7 +32644,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -32817,7 +32817,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -32993,7 +32993,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -33160,7 +33160,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -33337,7 +33337,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -33507,7 +33507,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -33678,7 +33678,7 @@
      ]
     },
     "titre": "Champion",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -33849,7 +33849,7 @@
      ]
     },
     "titre": "Champion",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -34023,7 +34023,7 @@
      ]
     },
     "titre": "Champion",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -34194,7 +34194,7 @@
      ]
     },
     "titre": "Recrue",
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -34366,7 +34366,7 @@
      ]
     },
     "titre": "Recrue",
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -34541,7 +34541,7 @@
      ]
     },
     "titre": "Capitaine",
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -34717,7 +34717,7 @@
      ]
     },
     "titre": "Sœur supérieure",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -34892,7 +34892,7 @@
      ]
     },
     "titre": "Sœur supérieure",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -35067,7 +35067,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -35242,7 +35242,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -35417,7 +35417,7 @@
      ]
     },
     "titre": "Sœur supérieure",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -35596,7 +35596,7 @@
      ]
     },
     "titre": "Sœur supérieure",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -35789,7 +35789,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -35980,7 +35980,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -36159,7 +36159,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -36341,7 +36341,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -36513,7 +36513,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -36710,7 +36710,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -36889,7 +36889,7 @@
       }
      }
     ],
-    "prix": {
+    "price": {
      "gold": 9,
      "silver": 0,
      "brass": 0
@@ -37062,7 +37062,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -37238,7 +37238,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -37417,7 +37417,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -37590,7 +37590,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -37769,7 +37769,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 8,
      "silver": 0,
      "brass": 0
@@ -37948,7 +37948,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -38121,7 +38121,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -38295,7 +38295,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -38469,7 +38469,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -39174,7 +39174,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 14,
      "silver": 0,
      "brass": 0
@@ -39344,7 +39344,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -39511,7 +39511,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -39681,7 +39681,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -39851,7 +39851,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -40021,7 +40021,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -40191,7 +40191,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -40364,7 +40364,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -40537,7 +40537,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -40716,7 +40716,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -40883,7 +40883,7 @@
      ]
     },
     "titre": "Recrue",
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -41058,7 +41058,7 @@
      ]
     },
     "titre": "Capitaine",
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -41230,7 +41230,7 @@
      ]
     },
     "titre": "Capitaine",
-    "prix": {
+    "price": {
      "gold": 12,
      "silver": 0,
      "brass": 0
@@ -41403,7 +41403,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -41579,7 +41579,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -41755,7 +41755,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -41935,7 +41935,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -42105,7 +42105,7 @@
      ]
     },
     "titre": "Commis",
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -42276,7 +42276,7 @@
      ]
     },
     "titre": "Sœur de Sigmar",
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -42464,7 +42464,7 @@
      }
     ],
     "titre": "Répurgateur",
-    "prix": {
+    "price": {
      "gold": 7,
      "silver": 0,
      "brass": 0
@@ -42630,7 +42630,7 @@
      ]
     },
     "titre": "Fanatique",
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -42803,7 +42803,7 @@
      ]
     },
     "titre": "Maître-chien",
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -42969,7 +42969,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -43139,7 +43139,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 5,
      "silver": 0,
      "brass": 0
@@ -43310,7 +43310,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -43481,7 +43481,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0
@@ -43648,7 +43648,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 4,
      "silver": 0,
      "brass": 0
@@ -43818,7 +43818,7 @@
       }
      ]
     },
-    "prix": {
+    "price": {
      "gold": 3,
      "silver": 0,
      "brass": 0

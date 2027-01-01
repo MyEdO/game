@@ -111,7 +111,7 @@ describe('la semaine au camp', () => {
     expect(Object.keys(SOIGNEURS).sort()).toEqual([...IDS_DES_BANDES].sort());
     for (const [faction, soin] of Object.entries(SOIGNEURS)) {
       const def = entreeDe('activities', soin, catalogue)!;
-      expect([def.when, def.uneFois], soin).toEqual([{ kind: 'factionDuGroupe', faction: { id: faction } }, true]);
+      expect([def.when, def.once], soin).toEqual([{ kind: 'factionDuGroupe', faction: { id: faction } }, true]);
       expect([...opsRetenues(def.flow!, (n) => n.op === 'cureCriticalWound')].length, soin).toBeGreaterThan(0);
     }
   });

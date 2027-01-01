@@ -59,7 +59,7 @@ export function francTireur(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): F
  *  de plus que les siens. MyEdO/game#5215 */
 export function rationDe(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): Money | undefined {
   const embauche = entreeDe('creatures', h.creatureId, cat)?.embauche;
-  return embauche && 'prix' in embauche ? embauche.ration : undefined;
+  return embauche && 'price' in embauche ? embauche.ration : undefined;
 }
 
 /** Chaque mutation que propose le plan de carrière de `h`, son prix en sous de cuivre, le double dès la deuxième qu'il en porte, et s'il la porte ; aucune d'un
@@ -67,9 +67,9 @@ export function rationDe(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): Mone
 export function mutationsDuPlan(h: Pick<Combatant, 'planDeCarriere' | 'mutations'>, cat: Catalogue): { id: Id<'mutation'>; prix: number; portee: boolean }[] {
   const offertes = entreeDe('plansDeCarriere', h.planDeCarriere, cat)?.mutations ?? [];
   const portees = (h.mutations ?? []).filter((m) => offertes.some((o) => o.mutation.id === m.id)).map((m) => m.id);
-  return offertes.map(({ mutation, prix }) => {
+  return offertes.map(({ mutation, price }) => {
     const rang = portees.indexOf(mutation.id);
-    return { id: mutation.id, prix: toBrass(prix) * ((rang < 0 ? portees.length : rang) > 0 ? 2 : 1), portee: rang >= 0 };
+    return { id: mutation.id, prix: toBrass(price) * ((rang < 0 ? portees.length : rang) > 0 ? 2 : 1), portee: rang >= 0 };
   });
 }
 
@@ -81,7 +81,7 @@ export function mutationsDuPlan(h: Pick<Combatant, 'planDeCarriere' | 'mutations
 export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience' | 'items' | 'gages' | 'planDeCarriere' | 'mutations'>, statut: Status, cat: Catalogue, promis?: number): { semaine: Money; prime?: Money; avance: Money } {
   const semaine = francTireur(h, cat)?.weekly ?? rationDe(h, cat) ?? gagesConvenus(statut, promis, cat, h.conscience);
   const embauche = entreeDe('creatures', h.creatureId, cat)?.embauche;
-  const prix = embauche && 'prix' in embauche ? embauche.prix : entreeDe('plansDeCarriere', h.planDeCarriere, cat)?.prix;
+  const prix = embauche && 'price' in embauche ? embauche.price : entreeDe('plansDeCarriere', h.planDeCarriere, cat)?.price;
   const equipement = { items: h.items?.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID) };
   const prime = h.gages ? 0
     : embauche && 'refuse' in embauche ? toBrass(semaine) * (embauche.semaines ?? 0)
