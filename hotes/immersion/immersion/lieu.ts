@@ -57,6 +57,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
     const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, ville?.signal, true) : undefined;
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) {
+      if (!servi.dessins?.length) return { batiment: lireLeReleve(servi), dessins: undefined };
       const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
       return { batiment: lireLeReleve(servi), dessins: { fichiers: servi.dessins, siennesDe } };
     }

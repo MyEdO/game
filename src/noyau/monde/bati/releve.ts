@@ -17,7 +17,7 @@ const FINESSE = 1e5;
 type ReleveEcrit = Omit<BatiDUnMorceau, 'vitres'> & { vitres: [string, unknown][] };
 /** Le fichier servi : l'empreinte de la scène relevée (`empreinteDuBati`), le relevé de chacun de ses morceaux, et le nom des fichiers
  *  de leurs vues. */
-export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[]; dessins: readonly Record<VueDuBati, string>[] }
+export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[]; dessins?: readonly Record<VueDuBati, string>[] }
 
 /** L'infini s'écrit en un nombre que `JSON.parse` relit tel. */
 const infini = (v: number): unknown => (JSON as unknown as { rawJSON(texte: string): unknown }).rawJSON(v > 0 ? '1e999' : '-1e999');
