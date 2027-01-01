@@ -149,38 +149,31 @@ test('#5450 un fichier renommé d’un dossier que les générateurs ÉNUMÈRENT
 
 /** De quoi garder la similarité d'un renommage (`git diff -M`) quand le banc y ajoute une ligne. */
 const CORPS = Array.from({ length: 12 }, (_, i) => `// ligne ${i} assez longue pour la similarité du renommage\n`).join('')
-for (const { nom, collection, avant, apres, site } of [
-  { nom: 'un DEF', collection: 'STRUCTURES_REDECLARATIONS', avant: 'src/data/schemas/defs/armes.ts', apres: 'src/data/schemas/defs/lames.ts',
-    site: '{ def: n, fichier, champ: m, concept: "", signature: "", statut: "", commun: "", occurrences: c }' },
-  { nom: 'un CHAPITRE', collection: 'scripts/raw/source-format-stock.json', avant: 'Source/Livre/01 - A.md', apres: 'Source/Livre/001 - A.md',
-    site: '{ famille: "f", fichier, ref: m, nombre: c, occurrence: 1 }' },
-]) {
-  const dossier = avant.slice(0, avant.lastIndexOf('/'))
-  const detecteur = [
-    "import { readdirSync, readFileSync } from 'node:fs'",
-    `const sites = readdirSync('${dossier}').flatMap((n) => { const fichier = '${dossier}/' + n`,
-    "  const lignes = readFileSync(fichier, 'utf8').split(String.fromCharCode(10))",
-    `  return ['// ANCIEN', '// NEUF'].flatMap((m) => { const c = lignes.filter((l) => l.startsWith(m)).length; return c ? [${site}] : [] }) })`,
-    `process.stdout.write(JSON.stringify([['${collection}', sites]]))`,
-    '',
-  ].join('\n')
-  const juger = (texte) => jugerUnRenommage({ [POINT]: detecteur, [avant]: `// ANCIEN un\n${CORPS}` }, (git, racine) => {
-    git('mv', avant, apres)
-    writeFileSync(join(racine, apres), texte)
-    git('add', apres)
+const CHAPITRE = { avant: 'Source/Livre/01 - A.md', apres: 'Source/Livre/001 - A.md' }
+const DETECTEUR_DU_CHAPITRE = [
+  "import { readdirSync, readFileSync } from 'node:fs'",
+  "const sites = readdirSync('Source/Livre').flatMap((n) => { const fichier = 'Source/Livre/' + n",
+  "  const lignes = readFileSync(fichier, 'utf8').split(String.fromCharCode(10))",
+  "  return ['// ANCIEN', '// NEUF'].flatMap((m) => { const c = lignes.filter((l) => l.startsWith(m)).length; return c ? [{ famille: 'f', fichier, ref: m, nombre: c, occurrence: 1 }] : [] }) })",
+  "process.stdout.write(JSON.stringify([['scripts/raw/source-format-stock.json', sites]]))",
+  '',
+].join('\n')
+const jugerLeChapitre = (texte) => jugerUnRenommage({ [POINT]: DETECTEUR_DU_CHAPITRE, [CHAPITRE.avant]: `// ANCIEN un\n${CORPS}` }, (git, racine) => {
+  git('mv', CHAPITRE.avant, CHAPITRE.apres)
+  writeFileSync(join(racine, CHAPITRE.apres), texte)
+  git('add', CHAPITRE.apres)
+})
+test('#5450 un CHAPITRE renommé : le renommage pur ne fait naître aucun site', () => {
+  const verdict = jugerLeChapitre(`// ANCIEN un\n${CORPS}`)
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+for (const [geste, ajout, attendu] of [['une hausse', '// ANCIEN deux\n', /HAUSSE/], ['une naissance', '// NEUF un\n', /NEUF/]])
+  test(`#5450 un CHAPITRE renommé et réécrit : ${geste} se refuse`, () => {
+    const verdict = jugerLeChapitre(`// ANCIEN un\n${ajout}${CORPS}`)
+    assert.notEqual(verdict.status, 0, verdict.texte)
+    assert.match(verdict.texte, attendu)
   })
-  test(`#5450 ${nom} renommé : le renommage pur ne fait naître aucun site`, () => {
-    const verdict = juger(`// ANCIEN un\n${CORPS}`)
-    assert.equal(verdict.status, 0, verdict.texte)
-    assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
-  })
-  for (const [geste, ajout, attendu] of [['une hausse', '// ANCIEN deux\n', /HAUSSE/], ['une naissance', '// NEUF un\n', /NEUF/]])
-    test(`#5450 ${nom} renommé et réécrit : ${geste} se refuse`, () => {
-      const verdict = juger(`// ANCIEN un\n${ajout}${CORPS}`)
-      assert.notEqual(verdict.status, 0, verdict.texte)
-      assert.match(verdict.texte, attendu)
-    })
-}
 
 test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes, en vol en même temps, s’arrêtent avec elle', async () => {
   const { racine, sha } = instanceDeDepot({

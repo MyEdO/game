@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Emprise } from '../scene';
-import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
+import { LIVRE_DE_SCENE, TABLE_DU_BANC } from '../sceneCatalogue.testkit';
 import { emptyScene } from '../sceneNeuve';
-import { passagesDuCorps } from './passagesDuCorps';
+import { EYE_H } from '../relief';
+import { contoursDesDecors, decorsDuBati, passagesDuCorps, preparerLesDecorsDuBati } from './passagesDuCorps';
 
 const cat = catalogueDeTest(LIVRE_DE_SCENE);
 const maison = (id: string, x: number): Emprise => ({
@@ -14,6 +15,41 @@ const scene = { ...emptyScene('essai', 12, 8, cat), metresPerTile: 1, emprises: 
 const commune = { id: 'commune', emprise: 'boutique', cote: 1, voisine: { emprise: 'reserve', cote: 3 }, x: 4, z: 2, nx: 1, nz: 0, largeur: 1, hauteur: 2 };
 const conduit = { emprise: 'reserve', bas: 0, haut: 3, contour: [{ x: 6, y: 1 }, { x: 6.5, y: 1 }, { x: 6.5, y: 3 }, { x: 6, y: 3 }] };
 const route = { portes: [commune], conduits: [conduit], courtines: [], escaliers: [], rayonM: 0.1 };
+
+const mobilier = () => catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [TABLE_DU_BANC] });
+const salle = () => ({ ...scene, entities: [2, 5, 8].map((x) => ({
+  id: String(x), kind: 'prop' as const, decor: { id: TABLE_DU_BANC.id }, facing: 'N' as const, pos: { x, y: 6 },
+})) });
+
+it('retrouve le rez après plusieurs étages et renouvelle les contours avec la scène, le catalogue ou l’œil', () => {
+  const lieu = salle(), meubles = mobilier(), rez = decorsDuBati(lieu, meubles).auSol;
+  expect(rez).toHaveLength(3);
+  for (const z of [1, 2]) expect(contoursDesDecors(lieu, meubles, z, EYE_H)).toEqual([]);
+  expect(decorsDuBati(lieu, meubles).auSol).toBe(rez);
+  expect(decorsDuBati({ ...lieu }, meubles).auSol).not.toBe(rez);
+  expect(contoursDesDecors(lieu, meubles, 0, EYE_H / 2)).not.toBe(rez);
+  const retour = decorsDuBati(lieu, meubles).auSol;
+  expect(decorsDuBati(lieu, mobilier()).auSol).not.toBe(retour);
+});
+
+it('partage les décors restant à projeter entre deux lecteurs et une lecture synchrone', () => {
+  const lieu = salle(), meubles = mobilier(), lecture = preparerLesDecorsDuBati(lieu, meubles);
+  expect(lecture.next()).toEqual({ done: false, value: 1 });
+  expect([...preparerLesDecorsDuBati(lieu, meubles)]).toHaveLength(2);
+  expect(lecture.next().done).toBe(true);
+  expect(decorsDuBati(lieu, meubles)).toEqual(decorsDuBati(salle(), meubles));
+});
+
+it('termine les contours en ordre même après annulation au premier décor', () => {
+  const lieu = salle(), meubles = mobilier();
+  for (const traites of preparerLesDecorsDuBati(lieu, meubles)) {
+    expect(traites).toBe(1);
+    break;
+  }
+  const complet = decorsDuBati(lieu, meubles);
+  expect(complet).toEqual(decorsDuBati(salle(), meubles));
+  expect([...preparerLesDecorsDuBati(lieu, meubles)]).toEqual([]);
+});
 
 it('ouvre les deux parements du seuil commun au rez-de-chaussée et conserve le conduit de la voisine', () => {
   const rez = passagesDuCorps(scene, cat, 0, 1.7, route);

@@ -142,7 +142,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS_DU_COMBAT.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
     objectif.length ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif[0].detail ? ` data-bulle="${esc(objectif[0].detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.map((l) => l.texte).join(' '))}</p>` : '',
-    evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${d.icone(evenement.icone!)}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
+    evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${picto(d.icone(evenement.icone!))}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: `${gesteDuBouton(fin)} data-touche="F"`, ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',

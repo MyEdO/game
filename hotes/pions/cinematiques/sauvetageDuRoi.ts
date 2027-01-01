@@ -1,6 +1,6 @@
 /**
  * « LE SAUVETAGE DU ROI NAIN » : Sigmar, quinze ans, délivre le haut roi Kurgan Barbe-de-Fer du chef orc Vagraz et en reçoit
- * Ghal-Maraz (LDB 53 l.71, ADE I 21 l.15). La file enchaînée, la mêlée et le marteau pris sans demander sont d'adaptation.
+ * Ghal-Maraz (LDB 53 l.71 ; ADE I 21 l.15 ; DPG 31 l.35). La file enchaînée, la mêlée et le marteau pris sans demander sont d'adaptation.
  * MyEdO/game#7981
  */
 import { armeEnMain, mainEnScene, peindreActeur, surLArme, type Lumiere } from '../../kit/animation/acteur';
