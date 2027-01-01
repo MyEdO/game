@@ -560,6 +560,7 @@
     },
     "munitions": [
       "boulet-et-poudre",
+      "boulet-chaine-et-poudre",
       "mitraille-et-poudre"
     ],
     "enc": 30,
@@ -647,6 +648,7 @@
     },
     "munitions": [
       "boulet-et-poudre",
+      "boulet-chaine-et-poudre",
       "mitraille-et-poudre"
     ],
     "enc": 50,
@@ -729,6 +731,7 @@
     },
     "munitions": [
       "boulet-et-poudre",
+      "boulet-chaine-et-poudre",
       "mitraille-et-poudre"
     ],
     "enc": 75,
@@ -1900,6 +1903,7 @@
     },
     "munitions": [
       "boulet-et-poudre",
+      "boulet-chaine-et-poudre",
       "mitraille-et-poudre"
     ],
     "carcasse": {

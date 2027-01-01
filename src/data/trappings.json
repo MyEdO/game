@@ -32401,6 +32401,40 @@
     }
   },
   {
+    "id": "boulet-chaine-et-poudre",
+    "type": "trappings",
+    "label": "Boulet chaîné et poudre",
+    "accord": "masculinPluriel",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "critiqueDeCoque": {
+      "localisation": {
+        "id": "greement"
+      },
+      "dr": 4
+    },
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 16,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 67,
+      "note": "MSRC 39 l.177"
+    },
+    "maison": "MSRC 39 l.177 ne chiffre ni Prix, ni Encombrement, ni Disponibilité : « deux boulets reliés par une chaîne » valent et pèsent deux « Boulet et poudre » (MDG 57 l.52), à la Disponibilité de l’autre munition rare du canon, la mitraille (MDG 57 l.53)."
+  },
+  {
     "id": "mitraille-et-poudre",
     "type": "trappings",
     "label": "Mitraille et poudre",

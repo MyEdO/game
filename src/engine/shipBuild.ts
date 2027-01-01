@@ -29,7 +29,7 @@ import { findTableEntry } from './tables';
 import { reverseRoll } from './tests';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, NavalTraitRef, VehicleData } from './types';
@@ -122,6 +122,22 @@ export function emplacementDuJet(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVo
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   const greement = vehicule ? rigDuNavire(vehicule, cat) : null;
   return greement ? findTableEntry(tirage.entries, lu)[greement].id : undefined;
+}
+
+/** La `propulsion` porte-t-elle la Localisation : une des siennes, ou son moteur ? MDG 70 l.49-102 ; MDG 56 l.117 */
+export const porteLaLocalisation = ({ moteur, localisations }: Pick<PropulsionDuNavire['propulsion'], 'moteur' | 'localisations'>, localisation: string): boolean =>
+  moteur?.id === localisation || localisations.some((l) => l === localisation);
+
+/** La Localisation existe-t-elle sur `coque` : celle qu'une propulsion porte veut une telle propulsion à bord. MDG 68 l.7-18.
+ *  PUR. */
+export function localisationApplicable(coque: Pick<Combatant, 'creatureId' | 'upgrades'>, localisation: string, cat: Catalogue): boolean {
+  const porteuses = collectionDuCatalogue('propulsions', cat).filter((p) => porteLaLocalisation(p, localisation));
+  if (!porteuses.length) return true;
+  const aBord = [
+    ...(entreeDe('vehicles', coque.creatureId, cat)?.propulsions ?? []).map((p) => p.propulsion.id),
+    ...navalTraitsDe(coque.creatureId, coque.upgrades, undefined, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id ?? []),
+  ];
+  return porteuses.some((p) => aBord.some((id) => id === p.id));
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie

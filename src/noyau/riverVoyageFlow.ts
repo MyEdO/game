@@ -62,7 +62,7 @@ import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { allureExigeanteDe, difficulteDeReparation, hullNavalTraits, navalMoveMod, navalMoveMult } from '../engine/navalTraits';
+import { allureExigeanteDe, difficulteDeReparation, hullNavalTraits, navalMoveMod, navalMoveMult, navalMVersLAval } from '../engine/navalTraits';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -79,7 +79,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from './bourseFlow';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
-  riverForces, riverWindEffect, type RiverWindEffect, drDuSavoirFluvial,
+  riverForces, riverWindEffect, ventSousVoilure, type RiverWindEffect, drDuSavoirFluvial,
   barreurSansVoileDe, ralentissementSansVoile, riverDayKm, riverDriftKm, navPenaltyMods, pourcentageDeDerive,
   driftNavPenalty, horsDeControleDe,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
@@ -203,13 +203,14 @@ export function coqueDeDescente(
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
-/** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
- *  MSRC 28 l.22, l.25, MSRC 32 l.21-27 ; LDB 51 l.178 ; MDG 56 l.97 ; MDG 70 l.58-66, l.97-102 ; MSRC 39 l.21, l.27. */
-export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+/** Vitesse de la descente d'une coque partie de `depuis` ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
+ *  MSRC 28 l.22, l.25, MSRC 32 l.21-27 ; LDB 51 l.178 ; MDG 56 l.97 ; MDG 70 l.58-66, l.97-102 ; MSRC 39 l.21, l.27, l.73. */
+export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, depuis: IdDeLieu, cat: Catalogue = catalogueDuProcessus()): number {
   const { propulsion, m, avarie } = riverPropulsion(coque, cat);
   const { mMod } = avarieDeLaPropulsion(propulsion, { conditions: coque.conditions }, cat);
   const { num, den } = navalMoveMult(coque, cat);
-  const normale = ((route.speed?.[mode] ?? m + navalMoveMod(coque, cat)) * num) / den;
+  const auFil = route.courantNegligeable || sensDuCourant(route, depuis) !== 'aval' ? 0 : navalMVersLAval(coque, cat);
+  const normale = (((route.speed?.[mode] ?? m + navalMoveMod(coque, cat)) + auFil) * num) / den;
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 
@@ -336,12 +337,15 @@ function etatDuBateau(get: Get, set: Set, geste: (coque: Combatant, cat: Catalog
   return a;
 }
 
-/** Ce que le vent du jour fait à la propulsion en vigueur du bateau de la descente ; rien à celle qui s'en passe. MSRC 28 l.7-25 ;
- *  MSRC 39 l.248 */
+/** Ce que le vent du jour fait à la propulsion en vigueur du bateau de la descente, à ses voiles sous ses Améliorations ; rien à celle
+ *  qui s'en passe. MSRC 28 l.7-25 ; MSRC 39 l.125, l.133, l.248 */
 function effetDuVent(get: Get): RiverWindEffect {
   const { travelPlan, catalogue } = get();
   const { force, direction } = ventDuJour(garanti(travelPlan?.river, 'river', 'descente en cours'));
-  return riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent ? riverWindEffect(force, direction, catalogue) : {};
+  const coque = travelPlan?.vehicle, { vent } = riverPropulsion(coque, catalogue).propulsion;
+  if (!vent) return {};
+  const voilures = coque && vent === 'voiles' ? hullNavalTraits(coque, catalogue).flatMap(({ id }) => entreeDe('navalTraits', id, catalogue)?.ventDuFleuve ?? []) : [];
+  return ventSousVoilure(riverWindEffect(force, direction, catalogue), direction, voilures);
 }
 
 const estHorsDeControle = (get: Get): boolean => hasCondition(garanti(get().travelPlan?.vehicle, 'river', 'bateau de la descente'), HORS_DE_CONTROLE, get().catalogue);
@@ -433,7 +437,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const eff = effetDuVent(get);
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', ...vent }));
 
-  const vitesse = vitesseDeDescente(route, plan.mode, calfatee(coque), catalogue), heures = baseHoursPerDay(worldMap);
+  const vitesse = vitesseDeDescente(route, plan.mode, calfatee(coque), plan.fromPlaceId, catalogue), heures = baseHoursPerDay(worldMap);
   const baseKm = auCourant(vitesse, route, plan.fromPlaceId, catalogue, surchargeDuBateau(get(), coque, catalogue)) * heures;
   const competence = barreDuJour(get).test.skill;
 

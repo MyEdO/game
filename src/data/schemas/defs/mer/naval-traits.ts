@@ -19,6 +19,7 @@ import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { poseParLeGroupeSchema } from '../../grammaire/reparation';
 import { sauvegardeSchema } from '../../grammaire/objetMagique';
+import { riverWindDirId } from '../voyage/river-navigation';
 import { MOTS_DES_PONTS } from '../../grammaire/carte-ascii';
 
 export const file = 'naval-traits.json';
@@ -109,6 +110,15 @@ const lieuFragileSchema = nommerNoeud(nommerChamps(z.strictObject({
   facteur: { label: 'Facteur des Dégâts', hint: 'Par combien s’y multiplient les Dégâts d’un coup' },
 }), { nom: 'emplacement fragile' });
 
+/** MSRC 39 l.125, l.133 */
+const ventDuFleuveSchema = nommerNoeud(z.partialRecord(riverWindDirId, nommerNoeud(nommerChamps(z.strictObject({
+  ajout: z.number().int().optional(),
+  facteur: z.number().int().min(2).optional(),
+}).refine(({ ajout, facteur }) => (ajout === undefined) !== (facteur === undefined), { message: 'Une direction ajoute des points ou multiplie le pourcentage' }), {
+  ajout: { label: 'Points ajoutés', hint: 'Ce que la voilure ajoute au pourcentage de vitesse du vent' },
+  facteur: { label: 'Facteur', hint: 'Par combien elle multiplie le pourcentage de vitesse du vent' },
+}), { nom: 'effet de la voilure' })), { nom: 'voilure sur le fleuve' });
+
 const partDeVitesseSchema = z.number().int().min(1).max(100);
 
 /** MSRC 39 l.35 */
@@ -159,6 +169,10 @@ const doc = document(
     fragile: lieuFragileSchema.optional(),
     /** MSRC 39 l.35 */
     allure: allureExigeanteSchema.optional(),
+    /** MSRC 39 l.125, l.133 */
+    ventDuFleuve: ventDuFleuveSchema.optional(),
+    /** MSRC 39 l.73 */
+    mVersLAval: z.number().int().positive().optional(),
     /** MDG 56 l.89 */
     moral: z.number().int().optional(),
     /** MDG 56 l.170 */
@@ -223,6 +237,8 @@ const doc = document(
     rouille: { label: 'Rouille', hint: 'Les Points d’Armure de l’Amélioration se perdent tant que la coque est Salie' },
     fragile: { label: 'Emplacement fragile', hint: 'Où un coup reçu par la coque cause davantage de Dégâts ; vide : nulle part' },
     allure: { label: 'Allure exigeante', hint: 'Le Test que le barreur doit chaque jour à la vitesse du bateau ; vide : aucun' },
+    ventDuFleuve: { label: 'Vent du fleuve', hint: 'Ce que la voilure change à la vitesse que donne le vent d’une journée de descente, direction par direction ; vide : rien' },
+    mVersLAval: { label: 'Mouvement vers l’aval', hint: 'Les points de Mouvement gagnés en descendant le courant' },
     moral: { label: 'Moral', hint: 'Ce que sa pose ajoute au Moral de l’équipage' },
     ouvreLeMot: {
       label: 'Arêtes ouvertes à bord',

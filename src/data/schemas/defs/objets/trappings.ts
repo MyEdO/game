@@ -207,6 +207,15 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
+/** MSRC 39 l.177 */
+const critiqueDeCoqueSchema = nommerNoeud(nommerChamps(z.strictObject({
+  localisation: ref('localisationDeCoque'),
+  dr: z.number().int().positive(),
+}), {
+  localisation: { label: 'Emplacement', hint: 'Où la coque prend le Coup Critique' },
+  dr: { label: 'DR', hint: 'Le DR que le Test du tireur doit atteindre' },
+}), { nom: 'critique de coque' });
+
 type QualitesDuProfil = {
   qualities: readonly QualiteDObjetRef[];
   qualitesAuChoix?: readonly string[];
@@ -218,6 +227,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   categorie: Categorie;
   subType: { id: string } | null;
   sousLaFlottaison?: unknown;
+  critiqueDeCoque?: unknown;
   incidentDeTir?: unknown;
   shape?: { id: string };
   gatedByRule?: { id: string };
@@ -346,6 +356,8 @@ const doc = document(
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     /** DPG 30 l.151 */
     sousLaFlottaison: ref('localisationDeCoque').optional(),
+    /** MSRC 39 l.177 */
+    critiqueDeCoque: critiqueDeCoqueSchema.optional(),
     /** DPG 30 l.159-167 */
     incidentDeTir: ratesPropresSchema.nullable().optional(),
     /** LRCC 21 l.288 */
@@ -515,6 +527,7 @@ const doc = document(
       hint: 'Fraction, ou mètres ajoutés ou retranchés à la Portée de l’arme',
     },
     sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
+    critiqueDeCoque: { label: 'Critique de coque', hint: 'Le Coup Critique d’office qu’un tir de la munition fait à une coque, dès un DR ; vide : aucun' },
     incidentDeTir: { label: 'Ratés propres', hint: 'Remplacent l’Incident de Tir du cœur ; ceux de la munition passent avant ceux de l’arme ; vide dans une variante : ceux du cœur' },
     chargeurTire: { label: 'Chargeur tiré', hint: 'Les tirs que contient la munition se jettent au premier tir qui suit la recharge, à la place de l’Indice d’À répétition' },
     localisation: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
@@ -648,8 +661,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`, \`lecture.spells\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
-          if (e.sousLaFlottaison !== undefined && e.categorie !== 'ammunition')
-            ctx.addIssue({ code: 'custom', path: ['sousLaFlottaison'], message: `${e.id} : seule une munition porte ce champ` });
+          for (const champ of ['sousLaFlottaison', 'critiqueDeCoque'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')
+            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition porte ce champ` });
           if ([e, ...(e.variants ?? [])].some((v) => v.incidentDeTir) && e.categorie !== 'ammunition' && e.categorie !== 'distance')
             ctx.addIssue({ code: 'custom', path: ['incidentDeTir'], message: `${e.id} : seule une arme à distance ou une munition porte ce champ` });
           affinerLesQualites(e, e, ctx);

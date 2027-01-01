@@ -675,6 +675,14 @@
         ]
       }
     },
+    "ventDuFleuve": {
+      "arriere": {
+        "ajout": 5
+      },
+      "contraire": {
+        "facteur": 2
+      }
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 98
@@ -1064,6 +1072,7 @@
         ]
       }
     },
+    "mVersLAval": 2,
     "source": {
       "book": "mer-des-griffes",
       "page": 99
@@ -1830,6 +1839,17 @@
             "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
+      }
+    },
+    "ventDuFleuve": {
+      "arriere": {
+        "ajout": 10
+      },
+      "cote": {
+        "ajout": 10
+      },
+      "contraire": {
+        "ajout": 5
       }
     },
     "source": {

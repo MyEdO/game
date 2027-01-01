@@ -34,7 +34,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { valeurSansActeur } from './formule';
-import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalNavTestModLines, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
+import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalNavTestModLines, shipHasNavalTrait } from './navalTraits';
 import type { Applique, ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
 import {
@@ -48,7 +48,7 @@ import {
   tientDeFortune,
   type ReparationDeCritique,
 } from './critiquesAuRegistre';
-import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
+import { porteLaLocalisation, propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
 import type { WindEffectCell } from './navigationAuVent';
@@ -156,10 +156,6 @@ const etatsAuCatalogue = (navire: PorteurDAvaries | undefined, cat: Catalogue) =
 /** Ce que les Critiques et les États d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** La `propulsion` porte-t-elle la Localisation : une des siennes, ou son moteur ? MDG 70 l.49-102 ; MDG 56 l.117 */
-const porteLaLocalisation = ({ moteur, localisations }: Pick<PropulsionDuNavire['propulsion'], 'moteur' | 'localisations'>, localisation: string): boolean =>
-  moteur?.id === localisation || localisations.some((l) => l === localisation);
-
 /** L'avarie de `propulsion` sous les Critiques et les États de `navire` : ceux qui frappent une de ses Localisations ou son
  *  moteur, et les États sans localisation. MDG 70 l.21, l.58-66, l.97-102 ; MDG 56 l.117-158 */
 export function avarieDeLaPropulsion(
@@ -263,18 +259,6 @@ export const lignesDeLaBarre = (navire: Parameters<typeof hullNavalTraits>[0] & 
 
 /** Le navire obéit-il encore à sa barre ? MDG 70 l.74. PUR. */
 export const obeitALaBarre = (navire: PorteurDEtats | undefined, cat: Catalogue): boolean => !etatsAuCatalogue(navire, cat).some((e) => e.sansVirage);
-
-/** La Localisation existe-t-elle sur `coque` : celle qu'une propulsion porte veut une telle propulsion à bord. MDG 68 l.7-18.
- *  PUR. */
-export function localisationApplicable(coque: Pick<Combatant, 'creatureId' | 'upgrades'>, localisation: string, cat: Catalogue): boolean {
-  const porteuses = collectionDuCatalogue('propulsions', cat).filter((p) => porteLaLocalisation(p, localisation));
-  if (!porteuses.length) return true;
-  const aBord = [
-    ...(entreeDe('vehicles', coque.creatureId, cat)?.propulsions ?? []).map((p) => p.propulsion.id),
-    ...navalTraitsDe(coque.creatureId, coque.upgrades, undefined, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id ?? []),
-  ];
-  return porteuses.some((p) => aBord.some((id) => id === p.id));
-}
 
 /** `rangee` a-t-elle sur `hull` ce qu'elle vise : une pièce de ses familles, chacun des Traits qu'elle `exige` ? MDG 70 l.108-112. PUR. */
 function rangeeApplicable({ exige, crewHit, ops }: ShipCritEntry, hull: Combatant, cat: Catalogue): boolean {
