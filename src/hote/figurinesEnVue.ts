@@ -275,6 +275,7 @@ export function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Comb
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
+    ...(c.summon && etat.battle?.combatants.some((a) => a.id === c.summon!.byId && combattantEnVue(etat, a)) && { invoquePar: c.summon.byId }),
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
     insigne: etat.battle ? insigneDuScenario(etat, etat.battle, c, cat) : null,

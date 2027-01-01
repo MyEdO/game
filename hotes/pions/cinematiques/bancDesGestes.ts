@@ -12,6 +12,7 @@ import {
   RECEPTIONS,
   RELEVE,
   REVIENT,
+  ROULADE,
   RUGIT_MS,
   seTraine,
   type NomDAssaut,
@@ -107,8 +108,8 @@ const charge = enChemin(3500, 12, (corps, ms, de) => {
   return jouer(corps, ms, depuis(t < PART ? avant : apres, de), { echelle: 1, objet: 'arme', ...(t > 700 && t < ARRIVE + 460 ? { visage: CRI } : {}) });
 }, 156);
 /** Il plonge, roule sur lui-même et se relève en garde. */
-const ROULADE: readonly Temps[] = [[0, 0, 'garde'], [280, 0, 'garde'], [590, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }], [860, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 60, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [54, 0.78] }], [930, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 114, bassin: [0.5, -0.1], arme: [112, 0.5, 134], libre: [26, 0.66] }], [1060, 52, 'boule', 'vole', { tour: 0.17, bassin: [-0.1, 0.28], arme: [104, 0.42, 172] }], [1125, 63, 'boule', 'vole', { tour: 0.32, arme: [104, 0.42, 172] }], [1190, 75, 'boule', 'vole', { tour: 0.48, arme: [104, 0.42, 172] }], [1270, 90, 'boule', 'vole', { tour: 0.68, hoche: 100, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }], [1335, 99, 'baisse', 'vole', { tour: 0.85, fond: [0.24], pres: [0.04], penche: 78, hoche: 66, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }], [1430, 107.8, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 16, bassin: [0, 0.38], arme: [150, 0.76, 40] }], [1500, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }], [1870, 5 * LAME, 'garde', 'doux'], [2300, 5 * LAME, 'garde']];
-const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(ROULADE, de), { echelle: 1, objet: 'arme' }), 140);
+const rouladeDuBanc: readonly Temps[] = [[0, 0, 'garde'], ...depuis(ROULADE, 280), [2300, 5 * LAME, 'garde']];
+const roule = enChemin(2300, 5, (corps, ms, de) => jouer(corps, ms, depuis(rouladeDuBanc, de), { echelle: 1, objet: 'arme' }), 140);
 /** Un coup reçu à 900 ms, entre deux gardes, jusqu'à `fin`. */
 const recoit = (pas: readonly Temps[], fin = 2200): Temps[] => [[0, 0, 'garde'], ...depuis(pas, 900), [fin, 0, 'garde']];
 /** Un coup paré : ça étincelle où les fers se touchent. */

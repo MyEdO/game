@@ -143,6 +143,21 @@ const presse = ({ bassin: [bx, by], ...q }: typeof PANSE | typeof SE_PANSE): Tem
 export const SOIGNE = { autre: presse(PANSE), soi: presse(SE_PANSE) } as const;
 /** Il rompt : un pas en arrière, l'arme dressée entre lui et l'autre. */
 export const ROMPT = [[0, 0, 'garde'], [90, 1, 'garde', 'doux', { bassin: [0.04, 0.2], penche: 14, arme: [112, 0.8, 34] }], [230, -5, 'pare', 'jete', { fond: [0.34, 0.08, -8], pres: [-0.6, 0, 24], bassin: [-0.2, 0.1], penche: -10, hoche: 6, arme: [84, 1, 14] }], [300, -5, 'pare', 'doux', { fond: [0.4], pres: [-0.56, 0, 16], bassin: [-0.18, 0.16], penche: -6, hoche: 4, arme: [84, 1, 14] }]] as const satisfies readonly Temps[];
+/** Il plonge, roule sur lui-même et se relève en garde. */
+export const ROULADE: readonly Temps[] = [
+  [0, 0, 'garde'],
+  [310, 0, 'baisse', 'doux', { fond: [0.44], pres: [-0.5, 0, 6], penche: 34, hoche: -10, bassin: [-0.14, 0.32], arme: [160, 0.7, 128], libre: [112, 0.7] }],
+  [580, 4, 'baisse', 'tombe', { fond: [0.34], pres: [-0.5, 0, 46], penche: 98, hoche: 60, bassin: [0.3, 0.26], arme: [132, 0.62, 96], libre: [54, 0.78] }],
+  [650, 4, 'baisse', 'vole', { fond: [0.34, 0, 26], pres: [-0.3, 0.05, 70], penche: 128, hoche: 114, bassin: [0.5, -0.1], arme: [112, 0.5, 134], libre: [26, 0.66] }],
+  [780, 52, 'boule', 'vole', { tour: 0.17, bassin: [-0.1, 0.28], arme: [104, 0.42, 172] }],
+  [845, 63, 'boule', 'vole', { tour: 0.32, arme: [104, 0.42, 172] }],
+  [910, 75, 'boule', 'vole', { tour: 0.48, arme: [104, 0.42, 172] }],
+  [990, 90, 'boule', 'vole', { tour: 0.68, hoche: 100, fond: [0.12], pres: [0.02], arme: [136, 0.6, 94] }],
+  [1055, 99, 'baisse', 'vole', { tour: 0.85, fond: [0.24], pres: [0.04], penche: 78, hoche: 66, bassin: [-0.1, 0.46], arme: [146, 0.7, 34] }],
+  [1150, 107.8, 'baisse', 'vole', { tour: 1, fond: [0.34], pres: [0.04, 0, 6], penche: 58, hoche: 16, bassin: [0, 0.38], arme: [150, 0.76, 40] }],
+  [1220, 111.6, 'baisse', 'jete', { fond: [0.24], pres: [-0.06, 0, 14], penche: 46, bassin: [0.02, 0.3], arme: [150, 0.8, 44] }],
+  [1590, 130, 'garde', 'doux'],
+];
 /** Le buste rejeté par la peur, l'arme qui baisse. */
 const SURSAUT = { bassin: [-0.36, 0.08], hoche: 13, arme: [146, 0.8, 116] } as const;
 /** Un instant figé : il a sauté sur ses pointes, les épaules hautes. */

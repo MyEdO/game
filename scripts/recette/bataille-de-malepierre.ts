@@ -1,8 +1,8 @@
-import { livrerBataille } from '../../projets/malepierre/bataille';
+import { entrerDansLesRuines } from '../../projets/malepierre/bataille';
 import { PROFILS } from '../../projets/malepierre/contenu';
 import { IDS_DES_BANDES, type Bande } from '../../projets/malepierre/livre';
 import { JEU, leverLaBandeAdverse, RICHESSE_DU_BANC } from '../../projets/malepierre/partie';
-import type { IssueDuCombat } from '../../src/hote/combat';
+import { jouerLeCombat, type IssueDuCombat } from '../../src/hote/combat';
 import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe } from '../../src/hote/partie';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../src/hote/rencontre';
@@ -87,21 +87,27 @@ interface Bataille {
   effectifs: { groupe: ReturnType<typeof aLEntree>[]; ennemis: ReturnType<typeof aLEntree>[] };
 }
 
-export function simulerBataille(groupe: string, ennemis: string, graine: number, rang?: number): Bataille {
+export function simulerBataille(groupe: string, ennemis: string, graine: number, rang?: number, projection?: AbortSignal): Bataille {
   if (rang !== undefined && (!Number.isSafeInteger(rang) || rang < 1)) throw new Error(`Rang invalide : ${rang}.`);
   if (!Number.isSafeInteger(graine)) throw new Error(`Graine invalide : ${graine}.`);
   const allies = selection(groupe, rang), adversaires = selection(ennemis, rang);
   const entrees = nouvellesEntrees({ graine, regles: JEU.composition.regles, cadence: 'auto', desFixes: false });
   const o = { ...ouvrirAuGroupe(entrees, { ...JEU, richesseDeDepartDeCompagnie: RICHESSE_DU_BANC }, () => {}), lignes: 0, jour: null };
+  let enLecture = false;
   try {
     lever(o, o.partie.etat().compagnieDuGroupe, allies);
     const { compagnie } = leverLaBandeAdverse(o, 0);
     const adverse = lever(o, compagnie, adversaires);
     const s = o.partie.etat();
     const effectifs = { groupe: s.party.map(aLEntree), ennemis: effectifDeLaCompagnie(s, compagnie).map(aLEntree) };
-    return { combat: livrerBataille(o, adverse), effectifs };
+    const combat = jouerLeCombat(o, [entrerDansLesRuines(o, adverse)], { vue: 'spectateur' });
+    if (projection && !projection.aborted) {
+      projection.addEventListener('abort', () => o.partie.fermer(), { once: true });
+      enLecture = true;
+    }
+    return { combat, effectifs };
   } finally {
-    o.partie.fermer();
+    if (!enLecture) o.partie.fermer();
   }
 }
 

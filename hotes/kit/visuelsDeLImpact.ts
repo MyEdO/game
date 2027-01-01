@@ -1,5 +1,6 @@
 /** Les visuels d’un tir, d’une explosion et d’une zone. */
 import { AVANT_LE_TIR_MS } from './animation/tirs';
+import { deLaMainAuSol } from './visuelsDesDomaines';
 import {
   anneau,
   bosses,
@@ -24,6 +25,7 @@ import {
 } from './peinture';
 import {
   CORPS,
+  contact,
   type FaiseurDeVisuel,
   foudroyer,
   type Point,
@@ -62,8 +64,8 @@ export const VISUELS_DE_L_IMPACT = {
   canalisation: (x, y, { couleur, echelle, graine, vers }) => {
     const k = echelle * 0.6, r = hasard(graine), coin = bosses(r, 8, 0.5), cy = y - 24 * echelle;
     const [mainX, mainY] = vers ?? [x, cy], part = vers ? AVANT_LE_TIR_MS : 590, fin = part + 160;
-    const atteint = (ms: number) => fenetre(ms, part - 140, part) ** 2;
-    const rubans = [0, 1, 2].map((i) => ({ a: (i / 3) * Math.PI * 2 + r() * 0.5, v: 50 + r() * 16, l: 11 + r() * 4 }));
+    const atteint = (ms: number) => fenetre(ms, part - 210, part) ** 2;
+    const rubans = [0, 1, 2].map((i) => ({ a: (i / 3) * Math.PI * 2 + r() * 0.5, v: 45 + r() * 15, l: 5 + r() * 3 }));
     /** Trois rubans d'un seul tenant, effilés aux deux bouts, s'enroulent vers sa poitrine : leur moitié du fond passe derrière lui, l'autre devant. */
     const tourner = (ctx: CanvasRenderingContext2D, ms: number, devant: boolean) => {
       const u = fenetre(ms, 0, part), nait = Math.min(1, 0.35 + ms / 160);
@@ -71,9 +73,9 @@ export const VISUELS_DE_L_IMPACT = {
       ctx.save(); ctx.translate((mainX - x) * atteint(ms), (mainY - cy) * atteint(ms));
       ctx.beginPath(); ctx.rect(x - 200 * k, devant ? cy : cy - 200 * k, 400 * k, 200 * k); ctx.clip();
       for (const f of rubans) {
-        const tour = f.a + u * 5, au = (s: number): Point => { const t = tour - s * 3 * nait, d = f.v * k * (1 - u * u * 0.96) * (0.5 + 0.66 * s); return [x + Math.cos(t) * d, cy + Math.sin(t) * d * 0.46]; };
+        const tour = f.a + u * 5, au = (s: number): Point => { const t = tour - s * 2.7 * nait, d = f.v * k * (1 - u * u * 0.96) * (0.5 + 0.66 * s); return [x + Math.cos(t) * d, cy + Math.sin(t) * d * 0.46 + 18 * k * s * (1 - u)]; };
         const fil = Array.from({ length: 26 }, (_, i) => au(1 - i / 25)), l = f.l * k * (1 - 0.55 * u);
-        pinceau(ctx, fil, l + 3 * k, ENCRE); pinceau(ctx, fil, l, melange(couleur, LUMIERE, 0.15)); pinceau(ctx, fil.slice(4, 24), l * 0.42, melange(couleur, LUMIERE, 0.8));
+        pinceau(ctx, fil, l + 2 * k, ENCRE); pinceau(ctx, fil, l, couleur); pinceau(ctx, fil.slice(4, 24), l * 0.32, melange(couleur, LUMIERE, 0.8));
       }
       ctx.restore();
     };
@@ -92,7 +94,7 @@ export const VISUELS_DE_L_IMPACT = {
       peindre(ctx, ms) {
         tourner(ctx, ms, true);
         /** Tout converge en un point, qui éclate d'un coup. */
-        const u = atteint(ms), rayon = 12 * sortie(fenetre(ms, 120, part - 110)) + 18 * sortie(fenetre(ms, part - 50, part));
+        const u = atteint(ms), rayon = 8 * sortie(fenetre(ms, 120, part - 110)) + 8 * sortie(fenetre(ms, part - 50, part));
         if (vers && u > 0 && u < 1) {
           const fil = [0, 0.25, 0.5, 0.75, 1].map((t): Point => [x + (mainX - x) * u * t, cy + (mainY - cy) * u * t - 4 * k * cloche(t)]);
           const force = k * cloche(u);
@@ -100,7 +102,9 @@ export const VISUELS_DE_L_IMPACT = {
           pinceau(ctx, fil, 5 * force, couleur);
           pinceau(ctx, fil, 2 * force, LUMIERE);
         }
-        etoile(ctx, x + (mainX - x) * u, cy + (mainY - cy) * u, rayon * k * (1 - fenetre(ms, part + 20, fin) ** 1.6), coin, couleur, Math.min(ms, part) / 200);
+        const px = x + (mainX - x) * u, py = cy + (mainY - cy) * u;
+        etoile(ctx, px, py, rayon * k * (1 - fenetre(ms, part + 20, fin) ** 1.6), coin, couleur, Math.min(ms, part) / 200);
+        contact(ctx, px, py, 22 * k, Math.atan2(mainY - cy, mainX - x), cloche(fenetre(ms, part - 45, part + 60)));
       },
     };
   },
@@ -163,26 +167,20 @@ export const VISUELS_DE_L_IMPACT = {
     const rais = Array.from({ length: 13 }, (_, i) => ({ a: (i / 13) * Math.PI * 2 + (r() - 0.5) * 0.34, l: (i % 3 ? 20 : 40) + r() * 14, w: (i % 3 ? 3.4 : 6.4) + r() * 1.6, vrille: (r() - 0.5) * 0.16, d: r() * 60 }));
     const poussieres = gerbe(r, 16, { v: [40, 120], t: [0.9, 2.2] }), coeur = bosses(r, 9, 0.3);
     const runes = Array.from({ length: 9 }, (_, i) => ({ a: (i / 9) * Math.PI * 2, forme: [0, 1, 2].map(() => [(r() - 0.5) * 6, (r() - 0.5) * 6] as const) }));
-    return {
+    const rune = (a: number, rayon: number): Point => [x + Math.cos(a) * rayon * k, y + Math.sin(a) * rayon * 0.42 * k];
+    return deLaMainAuSol(vers, runes.map(({ a }) => rune(a, 23)), k, couleur, {
       dureeMs: 800,
       peindre(ctx, ms) {
         const cy = y - CORPS * k, vie = 1 - fenetre(ms, 420, 800);
         /** Au sol, le cercle du sort et ses signes. */
         const cercle = sortie(fenetre(ms, 0, 260)), clair = melange(couleur, LUMIERE, 0.35), tour = ms / 900, mince = vie ** 0.7;
-        if (vie > 0) anneau(ctx, x, y, 30 * k * cercle, 0.42, [[3.4 * k * mince, ENCRE], [1.7 * k * mince, clair]]);
+        if (vie > 0) anneau(ctx, x, y, (vers ? 23 + 7 * cercle : 30 * cercle) * k, 0.42, [[3.4 * k * mince, ENCRE], [1.7 * k * mince, clair]]);
         for (const { a, forme } of runes) {
-          const [rx, ry] = [x + Math.cos(a + tour) * 23 * k * cercle, y + Math.sin(a + tour) * 23 * 0.42 * k * cercle];
+          const [rx, ry] = rune(a + tour, vers ? 23 : 23 * cercle);
           trace(ctx, forme.map(([dx, dy]): Point => [rx + dx * k, ry + dy * 0.6 * k]), 1.3 * k * vie, clair);
+          if (vers) tache(ctx, rx, ry, 1.3 * k * vie, coeur, clair, ENCRE, a);
         }
-        if (vers) {
-          const u = sortie(fenetre(ms, 0, 360));
-          for (const { a } of runes) {
-            const dx = Math.cos(a + tour) * 23 * k, dy = Math.sin(a + tour) * 23 * 0.42 * k;
-            const px = vers[0] + (x + dx - vers[0]) * u, py = vers[1] + (y + dy - vers[1]) * u - 12 * k * cloche(u);
-            tache(ctx, px, py, (1.3 + cloche(u)) * k * vie, coeur, clair, ENCRE, a);
-          }
-          return;
-        }
+        if (vers) return;
         /** L'éclat : des langues de lumière qui se tordent, longues et courtes, minces au départ et à la pointe. */
         for (const [bord, teinte] of [[2.6 * k, ENCRE], [0, melange(couleur, LUMIERE, 0.2)], [-3 * k, LUMIERE]] as const) for (const e of rais) {
           const [de, a] = [sortie(fenetre(ms, 150 + e.d, 560 + e.d)), sortie(fenetre(ms, e.d * 0.5, 190 + e.d))], fin = 1 - fenetre(ms, 240 + e.d, 620 + e.d);
@@ -192,9 +190,9 @@ export const VISUELS_DE_L_IMPACT = {
           if (large + marge > 0.3) pinceau(ctx, pts, large + marge, teinte);
         }
         for (const p of poussieres) { const [px, py] = placeDeLEclat({ ...p, v: p.v * k }, x, cy, ms / 1000, 40 * k); tache(ctx, px, py, p.t * k * vie, p.b, melange(couleur, LUMIERE, 0.65)); }
-        etoile(ctx, x, cy, 15 * k * (1 - fenetre(ms, 40, 260)), coeur, couleur, 0.2);
+        etoile(ctx, x, cy, 10 * k * (1 - fenetre(ms, 40, 190)), coeur, couleur, 0.2);
       },
-    };
+    });
   },
   /** La lumière d'une prière : des anneaux qui montent et des rais. */
   halo: (x, y, { couleur, echelle: k, graine }) => {
@@ -232,7 +230,7 @@ export const VISUELS_DE_L_IMPACT = {
       peindre(ctx, ms) {
         rai(ctx, ms, [0.6], 0.12);
         cercle(ctx, ms, [0, Math.PI]);
-        for (const g of grains) { const v = fenetre(ms, 200 + g.d, 680 + g.d); etoile(ctx, x + g.dx * k, y - (4 + g.h * v) * k, g.t * 1.7 * k * cloche(v), QUATRE, couleur, Math.PI / 2); }
+        for (const g of grains) { const v = fenetre(ms, 200 + g.d, 680 + g.d); etoile(ctx, x + g.dx * k, y - (4 + g.h * v) * k, g.t * 1.18 * k * cloche(v), QUATRE, couleur, Math.PI / 2); }
       },
     };
   },
@@ -344,7 +342,7 @@ export const VISUELS_DE_L_IMPACT = {
   /** L'arme qui passe sans toucher : l'air qu'elle fend, un croissant au large de la figure, par-dessus sa tête et derrière elle, et deux filets qui le suivent. */
   sillage: (x, pied, { couleur, echelle: k, graine, sens }) => {
     const r = hasard(graine), y = pied - CORPS * k, air = melange(couleur, LUMIERE, 0.45), ombre = melange(couleur, ENCRE, 0.35), N = 30;
-    const arcs = [{ rayon: 46, l: 9, d: 0 }, { rayon: 36.8 + 1.4 * r(), l: 1.8, d: 45 }, { rayon: 53.3 + 1.4 * r(), l: 1.6, d: 70 }];
+    const arcs = [{ rayon: 35, l: 5, d: 0 }, { rayon: 29 + 1.4 * r(), l: 1.4, d: 45 }, { rayon: 39 + 1.4 * r(), l: 1.2, d: 70 }];
     return {
       dureeMs: 420,
       derriere(ctx, ms) {
@@ -365,8 +363,7 @@ export const VISUELS_DE_L_IMPACT = {
   choc: (x, pied, { echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    /** Deux étoiles trapues qui se succèdent ; des lignes de force inégales ; une bouffée de poussière chassée du vêtement. */
-    const coins = [0, 1].map(() => bosses(r, 7, 0.5)), lignes = Array.from({ length: 7 }, (_, i) => ({ a: (sens > 0 ? 0 : Math.PI) + (i / 6 - 0.5) * 3.6 + (r() - 0.5) * 0.3, l: 9 + r() * 15, t: 2.4 + r() * 1.6, d: r() * 50 }));
+    const coin = bosses(r, 7, 0.5), lignes = Array.from({ length: 7 }, (_, i) => ({ a: (sens > 0 ? 0 : Math.PI) + (i / 6 - 0.5) * 3.6 + (r() - 0.5) * 0.3, l: 7 + r() * 10, t: 1.6 + r() * 1.2, d: r() * 50 }));
     const bouffees = Array.from({ length: 8 }, (_, i) => ({ a: (sens > 0 ? 0 : Math.PI) + (r() - 0.5) * 2.6, v: 13 + 2.4 * i, t: 4.6 + r() * 3.2, monte: 3 + r() * 5, b: bosses(r, 11, 0.5) }));
     return {
       dureeMs: 620,
@@ -377,8 +374,9 @@ export const VISUELS_DE_L_IMPACT = {
           const u = fenetre(ms, 30 + l.d, 250 + l.d), de = (11 + 26 * sortie(u)) * k, fin = de + l.l * k * (1 - u * u);
           if (u > 0 && u < 1) { const pts = [0, 0.3, 0.7, 1].map((t): Point => [x + Math.cos(l.a) * (fin + (de - fin) * t), y + Math.sin(l.a) * (fin + (de - fin) * t)]); pinceau(ctx, pts, (l.t + 1.8) * k * (1 - u * 0.7), ENCRE); pinceau(ctx, pts, l.t * 0.8 * k * (1 - u * 0.7), LUMIERE); }
         }
-        const eclate = ms < 80, taille = eclate ? 15 + 5 * sortie(fenetre(ms, 0, 50)) : ms < 250 ? 19 * (1 - fenetre(ms, 130, 300) ** 1.5) : 0;
-        etoile(ctx, x, y, taille * k, coins[eclate ? 0 : 1], '#e8b050', 0.4 * sens + (eclate ? 0 : 0.5) + ms / 900);
+        const taille = (7 + 4 * sortie(fenetre(ms, 0, 40))) * (1 - fenetre(ms, 50, 165));
+        etoile(ctx, x, y, taille * k, coin, '#e8b050', 0.4 * sens + ms / 900);
+        contact(ctx, x, y, 19 * k, -0.3 * sens, 1 - fenetre(ms, 25, 100));
       },
     };
   },

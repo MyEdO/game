@@ -104,6 +104,8 @@ export interface CombattantProjete {
   rayonM?: number;
   /** La créature du Bestiaire qu'il est (`creatureId`) ; `null` : un personnage ou un statbloc. */
   creature: string | null;
+  /** L'auteur visible de son invocation (`summon.byId`). */
+  invoquePar?: string;
   /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
   cavalier: string | null;
   /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */

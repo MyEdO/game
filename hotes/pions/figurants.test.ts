@@ -121,7 +121,15 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(estJoue(loup)).toBe(true);
     expect(frapper(loup, rat, [0, 76], 18, AVANT_LE_CHOC_MS, 0, 1)).toBeNull();
     a(loup, AVANT_LE_CHOC_MS);
-    expect(gueuleDe(loup)).not.toBeNull();
+    const toile = loup.querySelector('canvas')!;
+    expect(loup.classList.contains('en-bond')).toBe(true);
+    const [, dy] = toile.style.translate.split(' ').map(parseFloat);
+    expect(dy).toBeGreaterThan(45);
+    expect(gueuleDe(loup)![1]).toBeGreaterThan(20);
+    auChoc(loup);
+    a(loup, AVANT_LE_CHOC_MS + 600);
+    expect(toile.style.translate).toBe('');
+    expect(loup.classList.contains('en-bond')).toBe(false);
   });
 
   it.each(['chien-de-chasse', 'rat-geant', 'rat-ogre', 'loup-funeste', 'squig', 'chimere'])('%s pose ses crocs au contact, en charge comme à l’arrêt, puis encaisse et tombe', (id) => {
@@ -140,7 +148,8 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       const ouverte = gueuleDe(el)!;
       a(el, de + choc);
       expect(contact.every(Number.isFinite)).toBe(true);
-      expect(contact[0] * sens).toBeGreaterThan(0);
+      expect(contact[0]).toBeCloseTo(80 * sens);
+      expect(contact[1]).toBeCloseTo(-38);
       expect(gueuleDe(el)).toEqual(contact);
       expect(Math.hypot(contact[0] - ouverte[0], contact[1] - ouverte[1])).toBeGreaterThan(1);
       auChoc(el);
@@ -148,10 +157,17 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     }
     const debout = gueuleDe(el)!;
     recevoir(el, 'manque', -55, 460, 1, false);
+    const toile = el.querySelector('canvas')!;
+    a(el, 400);
+    expect(parseFloat(toile.style.translate)).toBeGreaterThan(35);
     a(el, 460);
     expect(gueuleDe(el)).not.toEqual(debout);
     auChoc(el);
+    a(el, 660);
+    expect(parseFloat(toile.style.translate)).toBeGreaterThan(45);
     a(el, 1600);
+    expect(toile.style.translate).toBe('');
+    expect(el.classList.contains('en-bond')).toBe(false);
     tenir(el, true, false, 1);
     recevoir(el, 'touche', -55, 300, 1, true);
     a(el, 300);

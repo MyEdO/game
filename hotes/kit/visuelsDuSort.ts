@@ -302,7 +302,7 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
     const y = pied - CORPS * k, r = hasard(graine), penche = 0.75 + r() * 0.2, [dx, dy] = [sens * Math.cos(penche), Math.sin(penche)];
     /** Quatre entailles fines, d'un seul coup de patte, qui ne sortent pas du corps. */
     const traits = [-1.5, -0.5, 0.5, 1.5].map((o) => {
-      const long = (21 - Math.abs(o) * 4 + r() * 3) * k, [ox, oy] = [x + sens * k + o * 4.8 * k * dy * sens - dx * long * 0.5, y + 3 * k - o * 4.8 * k * dx * sens - dy * long * 0.5];
+      const long = (18 - Math.abs(o) * 4 + r() * 3) * k, [ox, oy] = [x + sens * k + o * 4.2 * k * dy * sens - dx * long * 0.5, y - o * 4.2 * k * dx * sens - dy * long * 0.5];
       return Array.from({ length: 12 }, (_, i): Point => { const s = i / 11, creux = Math.sin(s * Math.PI) * 2.6 * k * sens; return [ox + dx * long * s - dy * creux, oy + dy * long * s + dx * creux]; });
     });
     /** Du bout de chaque entaille partent une ou deux gouttes, chacune à son heure. */
@@ -311,11 +311,13 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
       dureeMs: 640,
       peindre(ctx, ms) {
         traits.forEach((pts, i) => {
-          const d = i * 9, p = pts.slice(0, Math.max(3, Math.ceil(12 * sortie(fenetre(ms, d - 30, d + 60))))), ferme = 1 - fenetre(ms, 230 + i * 20, 380 + i * 20);
-          if (ferme <= 0) return;
-          const l = (ms < d + 70 ? 4 : 3 * (0.45 + 0.55 * (1 - fenetre(ms, 130, 330)))) * ferme;
-          pinceau(ctx, p, (l + 1.7 * ferme) * k, ENCRE);
-          pinceau(ctx, p, l * k, ms < d + 70 ? LUMIERE : melange(SANG, couleur, 0.35));
+          const t = ms - 12 * i, ferme = 1 - fenetre(t, 125, 305);
+          if (t < 0 || ferme <= 0) return;
+          const p = pts.slice(0, Math.max(3, Math.ceil(12 * sortie(fenetre(t, -16, 85)))));
+          const l = (i === 1 || i === 2 ? 2 : 1.45) * k * ferme;
+          pinceau(ctx, p, l + 1.1 * k * ferme, ENCRE);
+          pinceau(ctx, p, l, melange(SANG, couleur, 0.35));
+          pinceau(ctx, p.slice(-6), 1.15 * k * (1 - fenetre(t, 45, 98)), LUMIERE);
         });
         gouttes.forEach((g, i) => gicler(ctx, g, ...traits[i][11], (ms - departs[i]) / 1000, pied, k, melange(SANG, ENCRE, 0.12), 1 - fenetre(ms, 420, 640)));
       },
@@ -597,8 +599,8 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
   },
   /** La magie qui se dissipe aux mains du lanceur dont l'incantation échoue : une lueur qui crachote, des filets de sa
    *  teinte qui se brisent, puis une bouffée de fumée grise qui monte et s'efface. */
-  dissipation: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k * 1.1;
+  dissipation: (px, pied, { couleur, echelle, graine, vers }) => {
+    const [x, y] = vers ?? [px, pied - CORPS * echelle * 1.1], k = echelle * 0.65;
     const r = hasard(graine);
     /** Huit morceaux d'un sceau : chacun son arc de cercle et sa branche. */
     const HUITIEME = Math.PI / 4, morceaux = Array.from({ length: 8 }, (_, i) => ({ a: i * HUITIEME, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));

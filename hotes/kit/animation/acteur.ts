@@ -98,7 +98,16 @@ class Pinceau {
     if (t.trait) { ctx.globalAlpha = t.opaciteDuTrait; this.trait(p, t.trait, t.epaisseur, t.tirets); ctx.globalAlpha = 1; }
   }
   /** Le fond de `t`, plein ou en dégradé d'un coin à l'autre de sa boîte. */
-  private fondDe({ fond, degrade, boite: [x, y, l, h] }: TraceDuCorps): string | CanvasGradient {
+  private fondDe({ fond, degrade, bord, boite: [x, y, l, h] }: TraceDuCorps): string | CanvasGradient {
+    if (!degrade && bord && this.lumiere.lisere && l > 5 && h > 5) {
+      const [jour, cote] = this.lumiere.lisere, gauche = cote * this.sens < 0, teinte = this.teinte(fond!);
+      const g = this.ctx.createLinearGradient(gauche ? x : x + l, y, gauche ? x + l : x, y + h);
+      g.addColorStop(0, melange(teinte, jour, 0.19));
+      g.addColorStop(0.42, teinte);
+      g.addColorStop(0.7, melange(teinte, OMBRE_PROPRE[0], 0.12));
+      g.addColorStop(1, melange(teinte, OMBRE_PROPRE[0], 0.38));
+      return g;
+    }
     if (!degrade) return this.teinte(fond!);
     const g = this.ctx.createLinearGradient(x, y, x + l, y + h);
     for (const [part, couleur] of degrade) g.addColorStop(part, this.teinte(couleur));

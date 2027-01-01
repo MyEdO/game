@@ -81,6 +81,17 @@ Avec `--rang 3`, les carrières commencent au troisième rang de leur plan, sans
 Pour ne changer qu’un combattant ou déroger au rang commun, préciser par exemple
 `clan-eshin:sorcier-eshin@4,rat-geant`. Les créatures sans carrière gardent leur fiche.
 Comparer les sorts connus et les objets au départ avec les sorts effectivement lancés.
+Le banc filme les deux camps en vue spectateur. La campagne conserve la vision du groupe.
+Pour contrôler une disparition dans le brouillard, revoir la scène dans la campagne.
+
+Changer de bandes pour éprouver les mêmes gestes sur d’autres silhouettes. Voici trois prises
+reproductibles avec `npm run malepierre:bataille --`, à compléter par `--film` et `--rapproche`.
+
+| Geste à examiner | Groupe | Adversaires | Paramètres |
+|---|---|---|---|
+| Sceau brisé et chute sur le pont | `soeurs-de-sigmar:matriarche-des-soeurs-de-sigmar,nonne-de-sigmar` | `culte-des-possedes:sorcier-du-chaos,possede` | `--rang 1 --graine 2` |
+| Fléchette et déplacement du squig | `bande-de-mordheim:arquebusier-de-rue,bretteur` | `peaux-vertes:chamane-orc-sauvage,squig` | `--rang 4 --graine 1` |
+| Comète, roulade et tir | `mercenaires-de-marienburg:duelliste-des-canaux,arquebusier-a-gages` | `repurgateurs:pretre-guerrier-de-sigmar,chien-de-chasse` | `--rang 3 --graine 5` |
 
 Retenir la graine d’une rencontre où le geste recherché se produit. Remplacer `--essais 3` par
 `--film dist/essai.webm` pour enregistrer ce combat sans son avec Chromium.

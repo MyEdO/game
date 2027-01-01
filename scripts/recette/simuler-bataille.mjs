@@ -26,15 +26,19 @@ async function filmer(film, combat, rapproche) {
     await polices(page)
     await page.screencast.start({ path: prise, size: page.viewportSize() })
     try {
-      await page.evaluate(() => window.rejouer())
-      if (rapproche) {
-        await page.locator('.champ-de-bataille').hover()
-        await page.mouse.wheel(0, -100)
-        await page.mouse.wheel(0, -100)
-        await page.mouse.move(1, 1)
+      const echec = page.waitForEvent('pageerror', { timeout: 0 }).then((erreur) => { throw erreur })
+      const lecture = async () => {
+        await page.evaluate(() => window.rejouer())
+        if (rapproche) {
+          await page.locator('.champ-de-bataille').hover()
+          await page.mouse.wheel(0, -100)
+          await page.mouse.wheel(0, -100)
+          await page.mouse.move(1, 1)
+        }
+        await page.waitForSelector('.combat-ecran > :is(.ecran-plein, .gs-recit) [data-jeu]', { timeout: 900_000 })
+        await page.waitForTimeout(1000)
       }
-      await page.waitForSelector('.combat-ecran > :is(.ecran-plein, .gs-recit) [data-jeu]', { timeout: 900_000 })
-      await page.waitForTimeout(1000)
+      await Promise.race([lecture(), echec])
     } finally {
       await page.screencast.stop()
     }

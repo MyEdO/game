@@ -136,11 +136,13 @@ const COIFFURES = {
 } as const;
 /** La teinte que prennent en partie les étoffes et les cuirs d'un porteur, ou le pelage et la peau d'une créature. */
 const NUANCES = [undefined, '#1f1a18', '#8f7a58', '#34424f', '#5c2a1e', '#48522c'] as const;
+const NUANCES_D_ETOFFE = [undefined, '#44352c', '#d2bd94', '#211c24', '#8a7562', '#364251', '#9d9f9a'] as const;
 const NUANCES_DE_LA_PEAU = [undefined, '#1c1a1c', '#b9ad98', '#6b4a2e', '#3a3f34'] as const;
 /** Les barbes des nains sans barbe de métier, et les coiffures des naines. */
 const COIFFURES_NAINES = { M: ['barbe-tressee', 'barbe-fourchue', 'barbe-en-cascade'], F: ['nattes-naines', 'chignon-tresse'] } as const;
 /** Ce que la stature et la carrure d'un porteur s'écartent de celles de sa race. */
 const STATURES = [1, 0.93, 1.05, 0.97, 1.09] as const, CARRURES_DES_GENS = [1, 0.9, 1.12, 1.04, 0.95] as const;
+const CARRURES_HUMAINES = [1, 1.12, 0.96, 0.9, 1.08, 0.93, 1.04, 1.15] as const;
 const GENS: ReadonlySet<string> = new Set(['humain', 'nain', 'halfling', 'gnome']);
 
 /** La portée `portee` aux traits de son porteur `id` : ses cheveux, son teint, et la coiffure d'un humain que sa tenue ne
@@ -154,7 +156,10 @@ function auxTraitsDe(portee: ApparenceDePion['portee'], id: string | undefined):
     const couleur = portee.palette?.[slot];
     return nuance && couleur ? [[slot, melange(couleur, nuance, part)]] : [];
   }));
-  const vetements = nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet1', 'vet2', 'cuir']);
+  const vetements = race === 'humain' ? {
+    ...nuancee(traitDe(id, 'vetements', NUANCES_D_ETOFFE), 0.32, ['vet1']),
+    ...nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet2', 'cuir']),
+  } : nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet1', 'vet2', 'cuir']);
   /** Une couleur propre au porteur, autre que celle de sa race, reste la sienne. */
   const deSaRace = (slot: Slot) => portee.palette?.[slot] === deLaRace?.[slot];
   if (!GENS.has(race)) {
@@ -208,7 +213,9 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, mainsDeCote, 
   /** Une main prise par un objet n'empoigne plus un grand bouclier ; les autres restent sanglés à l'avant-bras. */
   const auBras = bouclierDessinePorte(secondaire), bouclier = enMain && auBras?.empoigne ? undefined : auBras;
   const facteurs = portee?.facteurs;
-  const petit = TETE_DES_PETITS_PEUPLES.get(portees.find(({ cle }) => cle.champ === 'tete')?.cle.id ?? '');
+  const race = portees.find(({ cle }) => cle.champ === 'tete')?.cle.id ?? '';
+  const petit = TETE_DES_PETITS_PEUPLES.get(race);
+  const carrures = race === 'humain' ? CARRURES_HUMAINES : CARRURES_DES_GENS;
   const stature = portee?.stature ?? (portee ? traitDe(id, 'stature', STATURES) : 1);
   /** Un grand a la jambe longue et la tête petite, un petit la jambe courte et la tête grosse. */
   const elan = portee?.stature ?? 1, monte = !montee && surUnePiece(pieces);
@@ -219,7 +226,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, mainsDeCote, 
 
   const laBete = (monture?.echelle ?? 1) / taille;
   return {
-    taille, carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: montee ? (montee.selle * laBete) / -CARRURES[allure].hanche : monte ? 1 : jambes, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}), ...(mainsDeCote ? { mainsDeCote } : {}),
+    taille, carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', carrures) : 1), jambes: montee ? (montee.selle * laBete) / -CARRURES[allure].hanche : monte ? 1 : jambes, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}), ...(mainsDeCote ? { mainsDeCote } : {}),
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau,
     manches: manches ? teinteDesManches(manches) : torseNu ? teinteDesManches(corpsDeRace?.manches ?? 'peau') : tenue, mains: mains ? couleur(mains) : peau,
     ...(coupeDesManches ? { coupeDesManches } : {}), ...(enMain ? { enMain } : {}), ...(autreEnMain ? { autreEnMain } : {}),

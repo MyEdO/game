@@ -37,7 +37,7 @@ import { memoByDeps } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PartieAuGroupe } from './partie';
 import { bilanDeLIssue } from './objectif';
-import { marquesEnVue, ordreEnVue, terrainEnVue, tourEnVue } from './projection';
+import { marquesEnVue, ordreEnVue, terrainDeLaScene, terrainEnVue, tourEnVue } from './projection';
 import { plateauEnVue } from './figurinesEnVue';
 import { type CombattantProjete, type TerrainEnVue } from './formesDeLaProjection';
 import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
@@ -175,8 +175,9 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
  *  marques reçoit ceux du suivant. Hors combat, aucun : ses coups, ses États, ses effets et ses lignes passent au pas
  *  suivant. Plateau, marques, terrain, actif, ordre, zones du tour (`zonesDuTour`, sans fiche ouverte) et empreintes se
  *  projettent une fois par état du jeu (`memoByDeps`), un résultat sans écriture reprenant ceux du précédent.
- *  MyEdO/game#5982 */
-export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
+ *  En vue spectateur, le plateau (`toujoursEnVue`) montre les deux bandes sur le terrain entier
+ *  (`terrainDeLaScene`). MyEdO/game#5982 MyEdO/game#8159 */
+export function releveDesPas(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = 'groupe'): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
@@ -188,21 +189,24 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
    *  retenu tant que le groupe n'en connaît rien de neuf (`terrainEnVue`), se compare par identité. */
   let empreintes: { plateau: string; marques: string } | null = null;
   const enVue = memoByDeps<Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif' | 'ordre' | 'combat.tour' | 'combat.ordre' | 'journal.titre'> & { ici: { plateau: string; marques: string } }>();
+  const terrain = memoByDeps<TerrainEnVue>();
   const relever = (res: ResultatDeLAppel): void => {
-    effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
-    const ecrites = lignesDuJournal(o.partie.etat(), rang, res.journal, jour);
+    const etat = o.partie.etat();
+    const e = vue === 'spectateur' ? { ...etat, vueSpectateur: true as const } : etat;
+    effets.push(...effetsDeLAppel(e, res.evenements));
+    const ecrites = lignesDuJournal(e, rang, res.journal, jour);
     rang += res.journal.length;
     jour = ecrites.jour;
     lignes.push(...ecrites.lignes);
     for (const e of res.evenements) {
       if (e.type === 'marqueGagnee' && e.marque.kind === 'etat' && !e.perte) etats.push({ porteur: e.porteur, etat: e.marque.id });
       if (e.type !== 'emis' || e.evt !== EVT.ANIM_ATTACK) continue;
-      coups.push(coupDe(e.payload as ChargeDAttaque, o.partie.etat().battle));
+      coups.push(coupDe(e.payload as ChargeDAttaque, etat.battle));
     }
-    const e = o.partie.etat();
-    const b = e.battle;
+    const b = etat.battle;
     if (!b) return;
-    const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([e], () => surFichesFigees(b.combatants, () => {
+    const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([etat], () => surFichesFigees(b.combatants, () => {
+      const { scene, catalogue } = e;
       const plateau = plateauEnVue(e);
       const tour = b.order[b.turn];
       const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
@@ -210,7 +214,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
       const decompose = tourEnVue(e);
       const marques = marquesEnVue(e, plateau, e.catalogue);
       return {
-        plateau, marques, terrain: terrainEnVue(e), actif, ordre,
+        plateau, marques, actif, ordre,
+        terrain: vue === 'spectateur' && scene ? terrain([scene, catalogue], () => terrainDeLaScene(scene, catalogue)) : terrainEnVue(e),
         ...zonesDuTour(e, decompose && { ...decompose, actif: actif === null ? null : { id: actif } }, null),
         ici: { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) },
       };
@@ -238,14 +243,14 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
  *  les combattants de la bataille à ce relevé et ce qui s'écrit (`faits`) ; `issue` rend l'`IssueDuCombat`
  *  de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
-export function releveDuCombat(o: PartieAuGroupe): {
+export function releveDuCombat(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = 'groupe'): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
   faits: FaitDuCombat[];
   issue: { (rencontre: RencontreClose): IssueDuCombat & RencontreClose; (rencontre: IssueDeRencontre): IssueDuCombat };
 } {
   const groupe = structuredClone(o.partie.etat().party);
-  const { relever, pas } = releveDesPas(o);
+  const { relever, pas } = releveDesPas(o, vue);
   let combattants: Combatant[] = [];
   const faits: FaitDuCombat[] = [];
   let bilan: string[] = [];
@@ -272,19 +277,21 @@ export function releveDuCombat(o: PartieAuGroupe): {
   };
 }
 
+type EcouteDuCombat = Omit<EcouteDeLaRencontre, 'ecouter'> & { vue?: 'groupe' | 'spectateur' };
+
 /**
  * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
  * (`jouerLaRencontre`), relevée par le relevé du combat (`releveDuCombat`). `ecoute` répond aux choix sans défaut
  * (`choisir`), à défaut `choisirSansJoueur`, et reçoit les reprises de chaque vidage de l'horloge (`surVidage`), comme l'écoute de la rencontre
  * (`EcouteDeLaRencontre`).
  */
-export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
+export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDuCombat = {}): IssueDuCombat {
   return jusquAuBout(combatParReprise(o, recus, ecoute));
 }
 
 /** `jouerLeCombat`, qui cède après chaque reprise de l'horloge virtuelle (`rencontreParReprise`). MyEdO/game#7689 */
-export function* combatParReprise(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>): Generator<void, IssueDuCombat> {
-  const releve = releveDuCombat(o);
+export function* combatParReprise(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], { vue, ...ecoute }: EcouteDuCombat): Generator<void, IssueDuCombat> {
+  const releve = releveDuCombat(o, vue);
   return releve.issue(yield* rencontreParReprise(o, recus, { choisir: choisirSansJoueur, ...ecoute, ecouter: releve.relever }));
 }
 

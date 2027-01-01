@@ -67,6 +67,10 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
   const r = hasard(graine);
   const ecarts = Array.from({ length: 7 }, () => (r() - 0.5) * 1.6);
   const taille = Math.round(14 * k);
+  const milieu = texte.length / 2;
+  const coupe = texte.length <= 21 ? -1 : [...texte.matchAll(/ /g)].reduce((proche, { index }) => Math.abs(index - milieu) < Math.abs(proche - milieu) ? index : proche, -1);
+  const lignes = coupe < 0 ? [texte] : [texte.slice(0, coupe), texte.slice(coupe + 1)];
+  const longueur = Math.max(...lignes.map((l) => l.length));
   const dureeMs = 1700;
   return {
     dureeMs,
@@ -78,16 +82,19 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       ctx.font = `700 ${taille}px "Alegreya Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
+      const demi = (longueur * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
       pinceau(ctx, trait, 4.4 * k, melange(ENCRE, ENCRE, 0, 0.8 * vie));
       pinceau(ctx, trait, 2.2 * k, melange(couleur, LUMIERE, 0.2, vie));
       ctx.globalAlpha = pose * vie;
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3.6 * k;
       ctx.strokeStyle = ENCRE;
-      ctx.strokeText(texte, x, y);
       ctx.fillStyle = melange(couleur, LUMIERE, 0.72);
-      ctx.fillText(texte, x, y);
+      lignes.forEach((ligne, i) => {
+        const haut = y - (lignes.length - 1 - i) * taille * 1.15;
+        ctx.strokeText(ligne, x, haut);
+        ctx.fillText(ligne, x, haut);
+      });
       ctx.globalAlpha = 1;
     },
   };
@@ -222,18 +229,30 @@ export const PROJECTILES = {
   /** Une comète de pinceau, sa tête lumineuse et sa queue teinte. */
   'trait-magique': (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
     const r = hasard(graine);
-    const b = bosses(r, 7, 0.4);
+    const b = bosses(r, 7, 0.4), phase = r() * 2 * Math.PI;
+    const reflet = melange(couleur, LUMIERE, 0.65);
     return {
       dureeMs,
       peindre(ctx, ms) {
         const u = ms / dureeMs;
-        const q = traine(de, vers, u, h, 0.35, 9);
-        pinceau(ctx, q, 13 * k, ENCRE, true);
-        pinceau(ctx, q, 10 * k, melange(couleur, ENCRE, 0.1), true);
-        pinceau(ctx, q.slice(3), 5 * k, melange(couleur, LUMIERE, 0.6), true);
+        const longueur = Math.min(0.35, u), q = traine(de, vers, u, h, longueur, 17);
+        pinceau(ctx, q, 9.5 * k, ENCRE, true);
+        pinceau(ctx, q, 7 * k, couleur, true);
+        pinceau(ctx, q.slice(5), 3 * k, reflet, true);
+        /** Deux fils se croisent autour du trait et s'enroulent à sa pointe. */
+        const ecarts = q.map((_, i): Point => {
+          const v = i / (q.length - 1), a = cap(de, vers, u - (1 - v) * longueur, h);
+          const d = 13 * k * (1 - v) * Math.min(1, u * 8) * Math.sin(phase + ms / 55 + v * 7);
+          return [-d * Math.sin(a), d * Math.cos(a)];
+        });
+        for (const sens of [-1, 1]) {
+          const fil = q.map(([px, py], i): Point => [px + sens * ecarts[i][0], py + sens * ecarts[i][1]]);
+          pinceau(ctx, fil, 3 * k, ENCRE);
+          pinceau(ctx, fil, 1.65 * k, reflet);
+        }
         const [x, y] = enVol(de, vers, u, h);
-        tache(ctx, x, y, 7.5 * k, b, melange(couleur, LUMIERE, 0.4), ENCRE, ms / 40);
-        tache(ctx, x, y, 3.6 * k, b, LUMIERE, '', ms / 30);
+        tache(ctx, x, y, 6 * k, b, melange(couleur, LUMIERE, 0.4), ENCRE, ms / 40);
+        tache(ctx, x, y, 2.8 * k, b, LUMIERE, '', ms / 30);
       },
     };
   },

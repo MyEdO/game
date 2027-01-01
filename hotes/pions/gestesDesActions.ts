@@ -3,9 +3,9 @@
  * et la réponse de celui-ci. L'écran (`ecranDeCombat.ts`) dit quand. MyEdO/game#7981
  */
 import { RUGIT_MS } from '../kit/animation/assauts';
-import { haranguer, mainLibre, repondre, rompre, rugir, soigner } from './figurants';
+import { haranguer, mainLibre, repondre, rompre, rouler, rugir, soigner } from './figurants';
 import { echelleDe, piedDe } from './mesuresDesPions';
-import { rompt, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
+import { CRENEAU_MS, rompt, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
 import { type Dessin } from '../kit/encre';
 
 /** Ce que met un cri à secouer qui l'entend, la vue venue jusqu'à lui. */
@@ -31,6 +31,7 @@ function linge(de: HTMLElement): Dessin {
 export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, reponse: ReponseAuCri | null, t0: number, vitesse: number): Dessin | null {
   const cote = cible ? piedDe(cible)[0] - piedDe(de)[0] : 0;
   if (soigne(e)) soigner(de, cible ? cote : null, t0, vitesse);
+  if (e.entite.kind === 'action' && e.entite.id === 'roulade') rouler(de, t0, vitesse, CRENEAU_MS);
   if (rompt(e)) rompre(de, cote, t0, vitesse);
   if (e.rendu?.visuel === 'harangue') haranguer(de, t0, vitesse);
   if (e.rendu?.visuel === 'fureur') rugir(de, t0, vitesse, Math.abs(cote) > 1 ? cote < 0 ? -1 : 1 : undefined);

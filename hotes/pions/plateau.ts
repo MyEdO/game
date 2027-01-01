@@ -104,7 +104,7 @@ export interface SolDuCombat {
   /** Un pion à l'étage `z` est-il dans le plan montré ? */
   auPlan?(z: number): boolean;
   /** Le dessin de ce qui se dresse devant un pion de `n` cases de côté posé en (x, y) à la couche `z`, plus haut que son pied, dans la fenêtre `boite` ; vide si rien ne l'y cache. */
-  devant?(x: number, y: number, n: number, z: number, boite: Boite): string;
+  devant?(x: number, y: number, n: number, z: number, boite: Boite, appui?: (id: string) => void): string;
   demonter?(): void;
 }
 
@@ -760,11 +760,16 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       return [px, py - Math.max(0, terrain.hauteursParCouche[z][y * w + x]) * pixelsParMetre];
     },
     pied: (x, y, n) => point(x + (n - 1) / 2, y + (n - 1) / 2),
-    devant: (x, y, n, z, { x: bx, y: by, largeur, hauteur }) => {
+    devant: (x, y, n, z, { x: bx, y: by, largeur, hauteur }, appui) => {
       const rang = depth(x + n - 1, y + n - 1, dims) + RANG_DU_PORTE;
       const piedM = terrain.hauteursParCouche[z][y * w + x];
-      return debout.flatMap(({ dessin, profondeur, mince, sommetM = Infinity, cadre: [cx, cy, l, h] }) => (
-        !mince && profondeur > rang && sommetM > piedM && cx < bx + largeur && cx + l > bx && cy < by + hauteur && cy + h > by ? [`<use href="#${idDuDresse(dessin)}"/>`] : [])).join('');
+      const [px, py] = projete(x + (n - 1) / 2, y + (n - 1) / 2, Math.max(0, piedM));
+      return debout.flatMap(({ dessin, profondeur, mince, sommetM = Infinity, cadre: [cx, cy, l, h] }) => {
+        if (mince || profondeur <= rang || sommetM <= piedM || cx >= bx + largeur || cx + l <= bx || cy >= by + hauteur || cy + h <= by) return [];
+        const id = idDuDresse(dessin);
+        if (Number.isFinite(sommetM) && cx <= px + TW / 2 && cx + l >= px - TW / 2 && cy <= py + TH / 2 && cy + h >= py - TH / 2) appui?.(id);
+        return [`<use href="#${id}"/>`];
+      }).join('');
     },
   };
 }

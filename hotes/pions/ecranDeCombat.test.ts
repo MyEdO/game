@@ -266,6 +266,38 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(pion(b.id).classList.contains(fuite ? 'sorti' : 'gisant')).toBe(true);
   });
 
+  it('le coup met sa cible au sol dès l’impact et les sorties suivantes la gardent couchée, sans coucher son voisin', () => {
+    const sortis = [a, b].map((c) => ({ ...c, sorti: true, horsDAction: true, horsCombat: true }));
+    const fin = { ...pasAvec([]), actif: null, plateau: sortis };
+    const frappe = { ...fin, effets: [coup({ de: null, flottants: [blessures, { ...blessures, genre: 'horsDeCombat' as const }] })] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), frappe, { ...fin }, fin] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('cible'); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).matches('.cible:not(.couche)')).toBe(true);
+    for (let i = 0; i < 500 && !pion(b.id).classList.contains('gisant'); i++) vi.advanceTimersByTime(16);
+    const poses = () => [pion(a.id).matches('.sorti:not(.couche)'), pion(b.id).matches('.gisant.couche:not(.sorti)')];
+    expect(poses()).toEqual([true, true]);
+    expect(passer(ecran)).toBe(true);
+    expect(poses()).toEqual([true, true]);
+    expect(sortis.every((c) => c.sorti)).toBe(true);
+  });
+
+  it.each([true, false])('une invocation entre au contact du sort, y compris si on passe (passer : %s)', (saut) => {
+    const avant = { ...pasAvec([]), plateau: [a] };
+    const appel = pasAvec([{ quoi: 'incantation', de: a.id, vers: a.id, reussie: true, couleur: '#6fae6f', depart: null, arrivee: null, flottants: [] }]);
+    appel.plateau = [a, { ...b, invoquePar: a.id }];
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avant, appel, { ...appel, effets: [] }] }, suite: '', fin: () => {}, gloser: () => {} });
+    for (let i = 0; i < 500 && !pion(b.id); i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).hidden).toBe(true);
+    expect(pion(a.id).hidden).toBe(false);
+    if (saut) expect(passer(ecran)).toBe(true);
+    else for (let i = 0; i < 200 && pion(b.id).hidden; i++) vi.advanceTimersByTime(16);
+    expect(pion(b.id).hidden).toBe(false);
+  });
+
   it('ce qu’un coup fait à sa cible se montre à son arrivée, et ses textes montent l’un sous l’autre', () => {
     const tombee = { ...base, effets: [coup({ trajet: { projectile: 'fleche', dureeS: 0.9, hauteurM: 1 }, flottants: [blessures, { ...blessures, texte: 'hors de combat' }] })], coups: [], plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true, pb: [0, c.pb[1]] as typeof c.pb } : c)) };
     ecran = document.createElement('section');

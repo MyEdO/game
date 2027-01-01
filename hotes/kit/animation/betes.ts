@@ -4,7 +4,7 @@ import type { Corps, PieceDuCorps } from './corps';
 import { anglesDeLaBete, hauteurDesPattes, phaseDe, type Allure } from './pose';
 import type { Temps } from './postures';
 import { suivre, type Repere } from './temps';
-import { composee, type Matrice, type Point } from './trace';
+import { composee, parLaMatrice, type Matrice, type Point } from './trace';
 
 export const aUneGueule = (corps: Corps) => !corps.bras && corps.pieces.some((q) => q.nom === 'machoire');
 
@@ -64,4 +64,13 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
   }
   const sol: Matrice = [1, 0, 0, 1, 0, y - bas];
   return (q: PieceDuCorps) => composee(sol, poser(q));
+}
+
+/** La pointe des griffes du premier plan, sur la patte ou son dernier segment. */
+export function griffeDeLaBete(corps: Corps, allure: Allure): Point | null {
+  const patte = corps.pieces.find((q) => q.nom === 'patte-avant-bas') ?? corps.pieces.find((q) => q.nom === 'patte-avant');
+  if (!patte) return null;
+  const [x, y, l, h] = patte.boite;
+  const [u, v] = parLaMatrice(poseDeLaBete(corps, allure)(patte), x + 0.8 * l, y + 0.92 * h);
+  return [u * (allure.versLaGauche ? -1 : 1) * (allure.mince ?? 1), v];
 }

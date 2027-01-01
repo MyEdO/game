@@ -49,6 +49,7 @@ import {
   deLuiMeme,
   elanDe,
   finDuChemin,
+  viseDeLaMarche,
   SUITE_DES_EFFETS_MS,
   dUnSeulJet,
   prisEnsemble,
@@ -234,6 +235,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     if (mains) el.insertAdjacentHTML('afterbegin', dessinDeLaCorde(c, [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle]));
     el.classList.toggle('inapercu', c.inapercu !== null);
     if (!retenus.has(c.id)) poserLEtat(el, c, pas, vitesseDuCombat());
+    el.classList.remove('en-marche');
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.banniere ? `${c.nom} · ${c.banniere.nom}` : c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + JAUGE_AU_DESSUS}px`);
@@ -363,7 +365,7 @@ function flottants(sur: HTMLElement | CaseDEffet | null, fs: Extract<Effet, { fl
 function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   const vers = figureDe(e.vers);
   if (!vers) return;
-  const de = e.de === null ? null : figureDe(e.de), pas = enCours!.pas[enCours!.i], apres = pas.effets.slice(rang + 1).find((a): a is DuCoup => a.quoi === 'coup' && a.de === e.de && !a.trajet), suivant = apres ? figureDe(apres.vers) : null;
+  const de = e.de === null ? null : figureDe(e.de), pas = enCours!.vus.dessin!, apres = pas.effets.slice(rang + 1).find((a): a is DuCoup => a.quoi === 'coup' && a.de === e.de && !a.trajet), suivant = apres ? figureDe(apres.vers) : null;
   const touche = e.issue === 'touche' || e.issue === 'critique', cible = piedDe(vers), s = echelleDe(vers), k = aLaMesure(s), coeur = coeurDe(vers), joues = sansElan(pas.effets, rang, JOUES), vol = volDe(e, joues), elance = !e.trajet && e.de !== null && joues.sElance(e.de), impact = t0 + vol, part = e.trajet ? t0 : t0 + vol - CONTACT_MS, devant = PASSE_DEVANT_MS + ARRET_MS[e.issue] + SE_DEGAGE_MS;
   const sens = orienterLeCoup(de, vers, e.issue);
   let contact: Point = [cible[0], cible[1] - coeur * s];
@@ -385,10 +387,10 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   if (de && !e.trajet && aCote(de, vers)) plusTard(impact - PASSE_DEVANT_MS, () => surplomber(de, vers, devant / vitesseDuCombat()));
   plusTard(impact + 500, () => vers.classList.remove('cible'));
   /** Un caillou, une lame, la massue d'un troll : l'éclat dit la force du coup. */
-  const lourd = touche && !!de && !e.trajet && echelleDe(de) > 1.25 * s, mord = e.arrivee?.visuel === 'machoires', force = mord && lourd ? 0.3 : e.trajet && (e.trajet.projectile === 'pierre' || e.trajet.projectile === 'objet-lance') ? 0.55 : de && vers.matches('.couche') ? (e.trajet ? (e.issue === 'critique' ? 0.62 : 0.38) : e.issue === 'critique' && lourd ? 1 : 0.5) : lourd ? 0.5 : e.trajet ? 0.7 : !de && e.issue === 'critique' ? 1.2 : 1;
+  const lourd = touche && !!de && !e.trajet && echelleDe(de) > 1.25 * s, mord = e.arrivee?.visuel === 'machoires', force = e.issue === 'pare' ? 0.55 : mord && de && estJoue(de) ? 0.24 : e.trajet && (e.trajet.projectile === 'pierre' || e.trajet.projectile === 'objet-lance') ? 0.55 : de && vers.matches('.couche') ? (e.trajet ? (e.issue === 'critique' ? 0.62 : 0.38) : e.issue === 'critique' && lourd ? 1 : 0.5) : lourd ? 0.5 : e.trajet ? 0.7 : !de && e.issue === 'critique' ? 1.2 : 1;
   if (lourd || (touche && vers.matches('.couche'))) peindre(VISUELS.poussiere(...cible, { couleur: TERRE_BATTUE, echelle: k * (lourd && e.issue === 'critique' ? 1.9 : e.trajet ? 0.95 : 1.35), graine: graine + 2, sens: 1 }), lourd ? impact : impact + ECLAIR_MS, AU_SOL);
   if (lourd || (touche && (de || vers.matches('.couche')))) plusTard(impact + ECLAIR_MS + ARRET_MS[e.issue] + ((lourd || !de) && vers.matches('.couche') ? 100 : 0), () => soulever(vers, 420 / vitesseDuCombat(), vers.matches('.couche') ? (lourd ? 26 : 17) : lourd ? 14 : elance ? 4 : 2, Math.sign(sens[0]) * (vers.matches('.couche') ? (e.trajet ? 13 : 3) : lourd ? 52 : elance ? 30 : e.trajet ? 9 : 17)));
-  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, [contact[0], contact[1] + COEUR * s * force], e.couleur, k * force, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, mord && lourd ? { vite: CLAQUE, avant: 1.2, ou: () => { const g = gueuleDe(de!), [px, py] = piedDe(de!); return g && [px + g[0] * echelleDe(de!), py + g[1] * echelleDe(de!) + COEUR * s * force]; } } : { vite: lourd ? BREF : 1 });
+  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, [contact[0], contact[1] + COEUR * s * force], e.couleur, k * force, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, mord && de && estJoue(de) ? { vite: CLAQUE, avant: 1.2, ou: () => { const g = gueuleDe(de!), [px, py] = piedDe(de!); return g && [px + g[0] * echelleDe(de!), py + g[1] * echelleDe(de!) + COEUR * s * force]; } } : { vite: lourd ? BREF : 1 });
   sonner(e.arrivee?.son, impact);
   plusTard(impact, () => {
     auChoc(de); auChoc(vers); if (de) tues.set(de, performance.now());
@@ -411,7 +413,7 @@ function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: numbe
     sonner(e.depart?.son, t0);
   }
   const arrivee = t0 + CRENEAU_MS / 2;
-  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, piedDe(vers), e.couleur, k, arrivee, graine + 1, 1, piedDe(vers)[1], de === vers && e.arrivee.visuel === 'eclat-magique' ? main : undefined, vers);
+  if (e.arrivee?.visuel) visuel(e.arrivee.visuel, piedDe(vers), e.couleur, k, arrivee, graine + 1, 1, piedDe(vers)[1], de === vers && (e.arrivee.visuel === 'eclat-magique' || e.arrivee.visuel === 'mains-spectrales') ? main : undefined, vers);
   sonner(e.arrivee?.son, arrivee);
   flottants(vers, e.flottants, arrivee);
 }
@@ -466,7 +468,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     sonner(e.depart?.son, t0);
     if (e.trajet) arrivee += dureeDuVol(e.trajet, e.nappe?.visuel);
   }
-  const nappe = e.nappe?.visuel, pas = enCours!.pas[enCours!.i], pris = pas.plateau.filter((p) => pas.effets.some((c) => c.quoi === 'coup' && c.de === e.de && c.vers === p.id && c.arrivee?.visuel === nappe));
+  const nappe = e.nappe?.visuel, pas = enCours!.pas[enCours!.i], pris = pas.plateau.filter((p) => pas.effets.some((c) => (c.quoi === 'coup' || c.quoi === 'incantation') && c.de === e.de && c.vers === p.id && c.arrivee?.visuel === nappe));
   if (nappe) e.cases.filter((c) => !pris.some((p) => p.pos?.[0] === c.x && p.pos[1] === c.y)).forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1, c.z ?? 0), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
   sonner(e.nappe?.son, arrivee);
 }
@@ -509,6 +511,10 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
     return { c, de, a, dx: pieds[i + 1].px - pieds[i].px };
   });
   if (deLuiMeme(e)) {
+    if (duree > 0 && etapes.some(({ a, de }) => a > de)) {
+      plusTard(t0, () => el.classList.add('en-marche'));
+      plusTard(t0 + duree, () => el.classList.remove('en-marche'));
+    }
     courir(el, etapes.map(({ c, de, a, dx }) => [a - de, c.metres, dx]), t0, vitesseDuCombat(), charge);
     for (const { q, i, dx, ecart } of bouscules(el, e.cases.map((c) => plateau!.centre(c.x, c.y, large, c.z ?? 0)), figuresDuCalque($('.pions')).values())) {
       const ms = t0 + au(e.cases.slice(1, i + 1).reduce((d, c) => d + c.metres, 0));
@@ -531,7 +537,7 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
  *  l'autre ; il ne bouge pas tant qu'il les montre, et s'arrête quand le joueur regarde ailleurs. Rend de quoi l'y mettre d'un coup. */
 function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: number): (arrive: boolean) => void {
   const r = enCours!, champ = $('.champ-de-bataille'), vers = plateau!.centre(x, y, empreinteDe(el), z), debut = performance.now();
-  const frappe = r.pas[r.i + 1]?.effets.find((e): e is DuCoup => e.quoi === 'coup' && e.de === el.dataset.id), cible = frappe && figureDe(frappe.vers), eux = cible ? [vers, piedDe(cible)] : [vers];
+  const vise = viseDeLaMarche(r.pas, r.i, el.dataset.id!), cible = vise && figureDe(vise), eux = cible ? [vers, piedDe(cible)] : [vers];
   let parti: { left: number; top: number; ms: number; tenu: ReturnType<typeof tenirEnVue> } | null = null, court = true;
   const suivre = (arrive: boolean) => {
     if (enCours !== r || r.regarde || !champ.isConnected) return;
@@ -540,7 +546,7 @@ function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: numb
     const la = parti && defilementVers(eux);
     if (parti && la) {
       const u = ms < dureeMs ? adoucie((ms - parti.ms) / (dureeMs - parti.ms)) : 1;
-      champ.scrollTo({ ...parti.tenu({ left: parti.left + (la.left - parti.left) * u, top: parti.top + (la.top - parti.top) * u }, piedEnRoute(el)), behavior: 'instant' });
+      champ.scrollTo({ ...parti.tenu({ left: parti.left + (la.left - parti.left) * u, top: parti.top + (la.top - parti.top) * u }, piedEnRoute(el), adoucie(Math.min(1, (ms - parti.ms) / 260))), behavior: 'instant' });
     }
     if (court && (parti || ms < dureeMs)) requestAnimationFrame(() => court && suivre(false));
   };
@@ -578,17 +584,19 @@ export function jouerLesEffets(effets: readonly Effet[]): readonly number[] {
     if (cadre.length || deZone) { if (pris.length) plusTard(deZone ? t - LE_CHAMP_SE_POSE_MS : t, () => montrerLImpact(deZone ? impactAuPlateau(e, pris) : cadre, true)); }
     else if (impactAuPlateau(e) && !(e.quoi === 'geste' && partis.has(e.de)) && !ensemble(e, effets[i - 1]) && !approche) {
       const prepare = prepareDe(e, JOUES), crie = e.quoi === 'geste' && !!e.cause, deLoin = prepare > 0 && (e.quoi !== 'geste' || crie);
-      if (e.quoi === 'coup' && e.trajet && e.de !== null) {
-        const vol = volDe(e, JOUES), auteur = e.de;
+      if (e.quoi === 'coup' && e.de !== null && pris.length <= 1) {
+        const vol = volDe(e, sansElan(effets, i, JOUES)) - (e.trajet ? avantDeFrapper(e.arrivee?.visuel) : 0), auteur = e.de;
         const cadrer = (enVol: boolean) => {
           if (!enCours!.impact) return;
           const de = figureDe(auteur), vers = figureDe(e.vers);
           if (!de || !vers) return montrerLImpact(impactAuPlateau(e));
-          const vue = cadreDuTir(fenetreDuChamp(), piedDe(de), piedDe(vers), hauteurDuChiffre(vers), enVol);
-          if (vue) amenerEnVue(vue.pieds, true, vue.vise, enVol ? vol : Math.min(prepare, LE_CHAMP_SE_POSE_MS));
+          const vue = cadreDuTir(fenetreDuChamp(), piedDe(de), piedDe(vers), hauteurDuChiffre(vers), enVol, hautDe(de) * echelleDe(de));
+          if (!vue) return;
+          if (!e.trajet && vue.vise) return montrerLImpact([piedDe(vers), piedDe(de)], true);
+          amenerEnVue(vue.pieds, true, vue.vise, enVol ? vol : Math.min(prepare || vol, LE_CHAMP_SE_POSE_MS));
         };
         plusTard(t, () => cadrer(false));
-        plusTard(t + prepare, () => cadrer(true));
+        if (e.trajet) plusTard(t + prepare, () => cadrer(true));
       } else {
         if (deLoin && !effets.some((_, j) => peurDuCri(effets, j) === i)) plusTard(t, () => montrerLImpact(auteurDAbord(impactAuPlateau(e, pris) ?? []), true, crie ? AU_BORD : e.quoi === 'zone' ? MARGE_D_UN_TOUR : undefined));
         plusTard(e.quoi === 'geste' && !crie ? t : t + prepare + (e.quoi === 'zone' ? 100 : e.quoi === 'coup' ? 20 : 0), () => { const tout = impactAuPlateau(e, pris), zone = e.quoi === 'zone', ou = zone && e.de !== null ? tout!.slice(0, -1) : tout; if (crie) { if (ou && !unEnVue(ou.slice(0, -1), MARGE_D_UN_GROUPE)) montrerLImpact(ou.slice(0, -1), true, 0); } else if (!deLoin || !ou || !tousEnVue(ou.slice(0, zone ? undefined : 1), MARGE_D_UN_GROUPE)) montrerLImpact(ou, zone || e.quoi === 'geste'); });

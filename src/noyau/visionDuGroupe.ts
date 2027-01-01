@@ -46,7 +46,7 @@ import { estDuBord } from './registresDuBord';
 import { collecteDeLaFiche } from '../engine/fichesFigees';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
-export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
+export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'> & { vueSpectateur?: true };
 
 /** Ce qui dit les présents d'une scène : la vue du groupe, les fiches de ses PNJ et l'accueil qu'elle fait. */
 type EtatDesPresents = EntreesDeLaConnaissance & Parameters<typeof pnjDeSceneHorsRencontre>[0] & Parameters<typeof accueilDuGroupe>[0];
@@ -66,6 +66,7 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
   if (!scene) return RIEN_N_EST_CONNU;
+  if (etat.vueSpectateur) return () => 'visible';
   const vu = computeStateVisible(etat);
   if (scene.deplacement === 'libre') return (cle) => (vu.has(cle) ? 'visible' : 'explored');
   const explorees = etat.explored[scene.id];
@@ -90,7 +91,7 @@ export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissanc
 
 /** Le groupe voit-il sur `etat` un corps à la case `c` (`x`, `y`, sa couche `z`, 0 sans elle), à son altitude (0 : au sol). LDB 85 l.437 */
 export function caseEnVue(etat: EntreesDeLaConnaissance, c: PoseDeZone['centre']): boolean {
-  return computeStateVisible(etat, c.altitude).has(spaceCellKey(c.x, c.y, c.z ?? 0));
+  return etat.vueSpectateur === true || computeStateVisible(etat, c.altitude).has(spaceCellKey(c.x, c.y, c.z ?? 0));
 }
 
 /** Le corps de `c` parmi les combattants de `etat`, ancré en `ancre`, est-il sur une case vue : les faces de l'arête
@@ -131,7 +132,7 @@ export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): For
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
  *  le plateau (`coquesEnVue`) ; sinon qui est du camp du groupe (`duCampDuGroupe`). */
 export const toujoursEnVue = (etat: EntreesDeLaConnaissance, c: Combatant): boolean =>
-  etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
+  etat.vueSpectateur === true || etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
 
 /** `c` est-il en vue du groupe : il l'est où qu'il soit (`toujoursEnVue`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {

@@ -9,6 +9,11 @@ it('rejoue les mêmes coups avec deux rats distincts et un loup dans les ruines'
   const bataille = jouer();
   expect(bataille.combat.combattants.map((c) => c.creatureId).sort()).toEqual(['loup-funeste', 'rat-geant', 'rat-geant']);
   expect(new Set(bataille.combat.combattants.map((c) => c.id)).size).toBe(3);
+  const { pas } = bataille.combat;
+  expect(pas[0].plateau.map((c) => c.camp).sort()).toEqual(['ennemis', 'groupe', 'groupe']);
+  expect(pas.every((p) => p.plateau.length === 3)).toBe(true);
+  expect(pas[0].terrain.cases.every((c) => !c || c.vue === 2)).toBe(true);
+  expect(pas.flatMap((p) => p.effets).filter((e) => e.quoi === 'coup').map((e) => e.de)).not.toContain(null);
   const bilan = bilanDeBataille(bataille);
   expect(bilan.issue).not.toBe('impasse');
   expect(bilan.coups).toBeGreaterThan(0);

@@ -12,6 +12,11 @@ lisibilité de la caméra. Pour chaque famille, citer un instant et ce que voit 
 « non observé » quand le film ne permet pas de trancher. Un sort connu peut ne jamais partir.
 Conserver le défaut le plus gênant et son minutage, corriger, puis rejouer à paramètres constants.
 Comparer le même geste avant et après en vérifiant que le reste de la mêlée reste lisible.
+Distinguer la vue spectateur et la vue du groupe. Pour chaque prise, préciser la méthode de lecture
+et les passages revus au ralenti. Si le premier examen se fait sur des planches, indiquer le pas
+entre les images et réserver le jugement du rythme à une lecture continue.
+Quand une note minimale est demandée par critère, conserver chaque note. Une moyenne peut masquer
+un défaut. Pour un geste absent, joindre une autre prise du même rang où il apparaît.
 Pour produire les prises, suivre « Simuler et filmer deux bandes » dans `ajouter-un-effet`.
 
 ## D'abord les trois temps

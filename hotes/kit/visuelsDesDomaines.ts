@@ -1,5 +1,5 @@
 /** Les impacts des Domaines : leurs silhouettes à l'encre, au pied de la cible. */
-import { CORPS, type FaiseurDeVisuel, gicler, IVOIRE, type Point, ROND, TERRE, retomber } from './encre';
+import { CORPS, type Dessin, type FaiseurDeVisuel, gicler, IVOIRE, type Point, ROND, TERRE, retomber } from './encre';
 import { adoucie, anneau, bosses, cloche, ENCRE, etoile, fenetre, gerbe, hasard, LUMIERE, melange, pinceau, sortie, tache, trace } from './peinture';
 
 export const TEINTES_DES_VENTS = {
@@ -13,6 +13,29 @@ function ruban(ctx: CanvasRenderingContext2D, points: Point[], largeur: number, 
   pinceau(ctx, points, largeur * 1.4, ENCRE);
   pinceau(ctx, points, largeur, couleur);
   pinceau(ctx, points.slice(1, -2), largeur * 0.32, reflet);
+}
+
+/** Les fils d’une incantation sur soi quittent la paume et sèment le sort au sol. */
+export function deLaMainAuSol(main: Point | undefined, germes: readonly Point[], k: number, couleur: string, dessin: Pick<Dessin, 'dureeMs' | 'peindre'>): Dessin {
+  if (!main) return dessin;
+  const frappeMs = 320, reflet = melange(couleur, LUMIERE, 0.62);
+  return {
+    frappeMs,
+    dureeMs: frappeMs + dessin.dureeMs,
+    peindre(ctx, ms) {
+      if (ms >= frappeMs) dessin.peindre(ctx, ms - frappeMs);
+      if (ms >= frappeMs + 110) return;
+      const u = fenetre(ms, 0, frappeMs), vie = 1 - fenetre(ms, frappeMs, frappeMs + 110);
+      for (const [i, [x, y]] of germes.entries()) {
+        const fil = Array.from({ length: 9 }, (_, j): Point => {
+          const t = Math.max(0, u - (1 - j / 8) * 0.32 * vie), v = adoucie(t);
+          return [main[0] + (x - main[0]) * v + (i % 2 ? 1 : -1) * 6 * k * cloche(t), main[1] + (y - main[1]) * v - 10 * k * cloche(t)];
+        });
+        ruban(ctx, fil, 1.65 * k * vie, couleur, reflet);
+        tache(ctx, ...fil[8], 1.75 * k * vie, ROND, reflet, ENCRE);
+      }
+    },
+  };
 }
 
 export const VISUELS_DES_DOMAINES = {
@@ -40,22 +63,22 @@ export const VISUELS_DES_DOMAINES = {
     };
   },
   /** Deux poignets percent la terre ; leurs phalanges se referment et s'enfoncent à nouveau. */
-  'mains-spectrales': (x, pied, { couleur, graine, echelle: k }) => {
+  'mains-spectrales': (x, pied, { couleur, graine, echelle: k, vers }) => {
     const r = hasard(graine), os = melange(couleur, IVOIRE, 0.63), ombre = melange(couleur, ENCRE, 0.5);
     const mains = [-1, 1].map((cote, i) => ({
-      cote, retard: i * 95, haut: 26 + r() * 9, ecart: 23 + r() * 4,
+      cote, retard: i * 65, haut: 21 + r() * 7, px: x + cote * (23 + r() * 4) * k,
       terre: gerbe(r, 6, { v: [44, 104], t: [1.2, 2.4], ouverture: Math.PI, axe: -Math.PI / 2 }),
     }));
-    return {
+    return deLaMainAuSol(vers, mains.map(({ px }) => [px, pied]), k, couleur, {
       dureeMs: 1100,
       peindre(ctx, ms) {
-        for (const { cote, retard, haut, ecart, terre } of mains) {
+        for (const { cote, retard, haut, px, terre } of mains) {
           const t = ms - retard, monte = sortie(fenetre(t, 0, 370)), serre = adoucie(fenetre(t, 260, 490)), sombre = adoucie(fenetre(t, 620, 1000));
-          const u = monte * (1 - sombre), px = x + cote * ecart * k;
+          const u = monte * (1 - sombre);
           if (u <= 0) continue;
           tache(ctx, px, pied, 13 * k * u, ROND, ombre, ENCRE, 0, 0.3);
           retomber(ctx, terre, px, pied - 3 * k, t / 1000, pied, k, TERRE, 1 - sombre);
-          const au = (dx: number, h: number): Point => [px + cote * k * (dx - 0.12 * h * serre) * Math.sqrt(u), pied - k * h * u];
+          const au = (dx: number, h: number): Point => [px + cote * k * (dx - 0.12 * h * serre) * Math.sqrt(u), pied - k * h * u * 0.86];
           const phalange = (de: Point, a: Point, largeur: number) => {
             const l = largeur * k * Math.sqrt(u);
             trace(ctx, [de, a], l * 1.65, ENCRE);
@@ -74,7 +97,7 @@ export const VISUELS_DES_DOMAINES = {
           }
         }
       },
-    };
+    });
   },
   /** Une paire d'yeux se découvre dans la fumée, glisse de côté et se ferme d'un coup. */
   'yeux-dans-la-brume': (x, pied, { couleur, graine, echelle: k }) => {

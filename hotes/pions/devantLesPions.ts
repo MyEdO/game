@@ -12,11 +12,42 @@ const CADRE_SOUS_LE_PIED = CADRE.hauteur + CADRE.y;
 const JAUGE = { demi: 21, dessus: 42, dessous: 6 };
 
 /** Les cadres posés devant les pions (`poserCeQuiCache`), par pion, et le dessin de chacun. */
-const devantures = new WeakMap<HTMLElement, { cadre: SVGSVGElement; dessin: string }>();
+const devantures = new WeakMap<HTMLElement, { cadre: SVGSVGElement; dessin: string; appuis: Map<SVGGElement, SVGEllipseElement> }>();
+
+/** Un seul masque par pan, une trouée par socle. Le sol, ses ombres et ses motifs restent ceux du plateau. */
+function degagerLePied(pan: SVGGElement): SVGEllipseElement {
+  const plateau = pan.ownerSVGElement!;
+  const defs = plateau.querySelector(':scope > defs')!;
+  const id = `${pan.id}-appui`;
+  let masque = defs.querySelector(`#${id}`);
+  if (!masque) {
+    masque = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
+    masque.id = id;
+    const [x, y, largeur, hauteur] = plateau.getAttribute('viewBox')!.split(' ').map(Number);
+    poserLeDessin(masque, `<radialGradient id="${id}-fondu"><stop offset=".48"/><stop offset="1" stop-opacity="0"/></radialGradient><rect x="${x}" y="${y}" width="${largeur}" height="${hauteur}" fill="white"/>`);
+    defs.append(masque);
+    pan.setAttribute('mask', `url(#${id})`);
+  }
+  const trouee = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+  trouee.setAttribute('fill', `url(#${id}-fondu)`);
+  masque.append(trouee);
+  return trouee;
+}
+
+function refermer(pan: SVGGElement, trouee: SVGEllipseElement): void {
+  const masque = trouee.parentElement!;
+  trouee.remove();
+  if (!masque.querySelector('ellipse')) {
+    pan.removeAttribute('mask');
+    masque.remove();
+  }
+}
 
 /** Retire le cadre posé devant le pion `el`. */
 export function retirerCeQuiCache(el: HTMLElement): void {
-  devantures.get(el)?.cadre.remove();
+  const avant = devantures.get(el);
+  avant?.cadre.remove();
+  avant?.appuis.forEach((trouee, pan) => refermer(pan, trouee));
   devantures.delete(el);
 }
 
@@ -28,7 +59,11 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
   const [px, py] = [Number(el.dataset.px), Number(el.dataset.py)];
   const enBas = CADRE_SOUS_LE_PIED * echelle;
   const boite = { x: px - (largeur * echelle) / 2, y: py + enBas - hauteur * echelle, largeur: largeur * echelle, hauteur: hauteur * echelle };
-  const dessin = sol.devant?.(x, y, c.empreinte, z, boite) ?? '';
+  const pans = new Set<SVGGElement>();
+  const dessin = sol.devant?.(x, y, c.empreinte, z, boite, (id) => {
+    const pan = calque.parentElement?.querySelector<SVGGElement>(auxIdsPropres(`#${id}`, cle));
+    if (pan) pans.add(pan);
+  }) ?? '';
   const avant = devantures.get(el);
   if (!dessin) {
     retirerCeQuiCache(el);
@@ -42,7 +77,20 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
   }
   if (avant?.dessin !== dessin) poserLeDessin(cadre, auxIdsPropres(dessin, cle));
   cadre.classList.toggle('de-l-actif', actif);
-  devantures.set(el, { cadre, dessin });
+  const appuis = avant?.appuis ?? new Map<SVGGElement, SVGEllipseElement>();
+  for (const [pan, trouee] of appuis) if (!pans.has(pan)) {
+    refermer(pan, trouee);
+    appuis.delete(pan);
+  }
+  for (const pan of pans) {
+    const trouee = appuis.get(pan) ?? degagerLePied(pan);
+    appuis.set(pan, trouee);
+    trouee.setAttribute('cx', String(px));
+    trouee.setAttribute('cy', String(py));
+    trouee.setAttribute('rx', String(46 * echelle));
+    trouee.setAttribute('ry', String(25 * echelle));
+  }
+  devantures.set(el, { cadre, dessin, appuis });
   cadre.setAttribute('viewBox', `${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}`);
   const tete = (hauteur - CADRE_SOUS_LE_PIED - hauteurDeLaFigurine(c)) * echelle;
   const [g, d] = [boite.largeur / 2 - JAUGE.demi * echelle, boite.largeur / 2 + JAUGE.demi * echelle];
