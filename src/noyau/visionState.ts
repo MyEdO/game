@@ -27,6 +27,7 @@ import {
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { lancerDe } from '../engine/dispel';
 import { passiveMods } from '../engine/trauma';
+import { cleDuRegard, type CleDuRegard } from './monde/cleDuRegard';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -47,6 +48,7 @@ import type { BattleState, EtatDeJeu, EtatObserve } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vuesDeLaScene`. */
 export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe' | 'facing'> {
@@ -86,7 +88,7 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
   }
   if (s.battle) {
     sources.push(...(s.battle.lumieres ?? []));
-    for (const c of s.battle.combatants) sources.push(...combatantLights({ ...c, cap: s.facing[c.id] }, mpt, cat));
+    for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat, s.facing[c.id]));
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -99,13 +101,12 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
   sources.push(...combatantLights({
     id: meneurDuMonde({ party, meneurChoisi: s.meneurChoisi })?.id,
     pos: s.partyPos,
-    cap: capDuGroupe(s),
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
     passifsProjetes: party.flatMap((p) => p.passifsProjetes ?? []),
     mutations: party.flatMap((p) => p.mutations ?? []),
-  }, mpt, cat));
+  }, mpt, cat, capDuGroupe(s)));
   return sources;
 }
 
@@ -113,12 +114,12 @@ type EntreesDeLaVue = { ambient: number; sources: LightSource[]; voile: VoileDeV
 
 /** Les champs de lumière d'une scène, un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
  *  catalogue : le survol de chaque cible, chaque perception de l'IA et la vue du groupe lisent le même calcul. */
-const champsDeLaScene = memoByRefDeps<Scene, Map<number, LightField>>();
+const champsDeLaScene = memoByRefDeps<CleDuRegard, Map<number, LightField>>();
 
 /** Le champ de lumière de `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
 function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, extensionTiles: number): LightField {
   const { ambient, sources, voile: { fumee }, tenebres } = entrees;
-  const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
+  const champs = champsDeLaScene(cleDuRegard(scene, cat), [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
   const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, fumee, undefined, cat, extensionTiles), tenebres, sources, cat);
@@ -159,7 +160,7 @@ export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): Ligh
   if (!scene) return [];
   const cat = s.catalogue ?? catalogueDuProcessus();
   const cases = [...computeStateVisible(s)].map((k) => k.split(',').map(Number));
-  return porteurs.flatMap((c) => combatantLights({ ...c, cap: s.facing[c.id] }, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
+  return porteurs.flatMap((c) => combatantLights(c, sceneMetresPerTile(scene), s.catalogue, s.facing[c.id])).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
     const champ = computeLightField(scene, 0, [source], [], undefined, cat);
     return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
   });
@@ -250,8 +251,9 @@ const yeuxAlentour = (scene: Scene | null, c: Combatant, cat: Catalogue): Combat
  *  que son sort a invoqué ou ceux qu'il atteint, le sien porté alentour (`yeuxAlentour`) et fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.39 */
 export function yeuxDe(s: Pick<VisionInput, 'battle' | 'scene'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
-  const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
-  const prets = effetsAgissants(c).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op !== 'tantQue' ? [o] : tenus.has(JSON.stringify(o)) ? o.passive : [])).flatMap((o) => {
+  let tenus: ReadonlySet<string> | undefined;
+  const tenu = (o: GameOp): boolean => (tenus ??= new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)))).has(JSON.stringify(o));
+  const prets = effetsAgissants(c).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op !== 'tantQue' ? [o] : o.passive.some((p) => p.op === 'regardDepuis') && tenu(o) ? o.passive : [])).flatMap((o) => {
     if (o.op !== 'regardDepuis' || o.corps === 'zone' || o.corps === 'alentour') return [];
     const lancer = lancerDe(e);
     const corps = enJeu().filter((x) => (o.corps === 'lanceur' ? x.id === lancer?.casterId : o.corps === 'cibles' ? !!lancer && effetsAgissants(x).some((f) => { const l = lancerDe(f); return l?.casterId === lancer.casterId && l.spellId === lancer.spellId; }) : x.summon?.byId === c.id && x.summon.spellId === lancer?.spellId));
@@ -334,7 +336,7 @@ const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 /** Les vues d'une scène, une par altitude, mémoïsées sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
  *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
  *  ni regard ni case du groupe la retrouve. */
-const vuesDesEntrees = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
+const vuesDesEntrees = memoByRefDeps<CleDuRegard, Map<number, VueEtLumiere>>();
 
 /** `computeStateVisible` + champ de LUMIÈRE en UN calcul : le champ de lumière (potentiellement lourd) ne
  *  tourne qu'UNE fois par entrées (l'iso a besoin des deux — vue ET voile d'éclairage des sols). REVEAL_ALL /
@@ -349,7 +351,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     const { ambient, sources, voile, tenebres } = entrees, vise = voile.fumee.length ? altitude : 0;
     const viewers = regardsDuGroupe(scene, s, cat);
     const siens = [...casesDuCampDuGroupe(s, cat), ...casesVuesParUneZone(s, s.battle ? yeuxDuGroupe(s, cat) : s.party ?? [])];
-    const vues = vuesDesEntrees(scene, [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
+    const vues = vuesDesEntrees(cleDuRegard(scene, cat), [JSON.stringify([ambient, sources, voile, tenebres, viewers, siens]), cat], () => new Map());
     const connue = vues.get(vise);
     if (connue) return connue;
     const vue = { visible: vueDesRegards(scene, entrees, viewers, siens, cat, vise), light: champDeLumiere(scene, entrees, cat, 0) };

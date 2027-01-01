@@ -12,6 +12,7 @@ import type { Combatant } from '../../engine/types';
 import { applyOps } from '../../engine/ops';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
 import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/social';
+import { auPleinStatut } from '../../engine/trainDeVie';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
@@ -319,7 +320,7 @@ export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, p
 
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière et ce qu'il donne à l'engagement (`aLEngagement`), l'une des mutations qu'il propose (`mutationsDuPlan`) à sa graine, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
- *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
+ *  niveau de son engagement (`porterAuNiveau`), au plein Statut de sa carrière (`auPleinStatut`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
  *  Résilience (`pnjDeLEngagement`). Le plan se suit aux dés de `des`, aux flux du porteur du brouillon (`desDuPlan`).
  *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5959 ; #7589 */
 function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue): Combatant {
@@ -338,7 +339,7 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
   const duPorteur = sourceSousIdentite(des, hero.id, h.brouillon.desDuPlan?.porteur ?? hero.id);
   hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, duPorteur, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, duPorteur, cat);
-  hero = structuredClone(hero);
+  hero = structuredClone(auPleinStatut(hero));
   rangerSonVrac(hero, cat);
   poserLesSetsPermis(hero, panoplierChaqueArme, cat);
   if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);

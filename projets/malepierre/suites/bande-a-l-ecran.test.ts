@@ -17,13 +17,19 @@ const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction(RESUMEE, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité. */
+/** Ce que garde la page de chaque bande fondée par un essai (`enVille`), par faction et métier. */
+const fondees = new Map<string, [string, string][]>();
+/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité : fondée une fois, sa partie reprise ensuite. */
 function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
-  const p = ouvrirLaPage();
+  const cle = `${faction}/${metier}`, gardee = fondees.get(cle), stockage = stockageEnMemoire();
+  for (const [k, v] of gardee ?? []) stockage.setItem(k, v);
+  const p = ouvrirLaPage(stockage);
+  if (gardee) return p;
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(2, metier);
   p.clic('[data-geste="commencer"]:enabled');
+  fondees.set(cle, [...stockage.contenu]);
   return p;
 }
 /** Les membres gardés à chaque autre bande : la bataille de la semaine tient en quelques rounds. */

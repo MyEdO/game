@@ -14,7 +14,7 @@ import {
   type SaveGame,
 } from '../noyau/index';
 import { ecartDeJson, rendreLEcart, type EcartDeJson } from '../lib/ecartDeJson';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import { memoParIdentite, memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { EntreesDeLEntete } from './partie';
 
@@ -61,13 +61,16 @@ const poseParLeJeu = (campagne: BuiltinCampaign): Record<(typeof DU_PAQUET)[numb
 /** `poseParLeJeu`, une fois par campagne : l'écart d'un départ le lit sans l'emporter (`ecartDeJson`). */
 const poseLue = memoParIdentite(poseParLeJeu);
 
+/** L'écart de chaque paquet de campagne à celui que le jeu pose : une partie garde le sien d'une sauvegarde à l'autre (`snapshotSave`). */
+const ecartDuPaquet = memoParIdentiteEtDeps<NonNullable<SaveGame['data']['campaignDoc']>, EcartDeJson | null>();
+
 /** Le départ de la sauvegarde `save`, sous les campagnes `campagnes` du jeu. */
 function departDe(save: SaveGame, campagnes: readonly BuiltinCampaign[]): DepartRetenu {
-  const campagne = campagnes.find((c) => c.id === save.data.campaignDoc?.projet?.id);
-  if (!campagne) return { save, campagne: null };
   const { campaignDoc, worldMap, ...data } = save.data;
+  const campagne = campagnes.find((c) => c.id === campaignDoc?.projet?.id);
+  if (!campaignDoc || !campagne) return { save, campagne: null };
   const pose = poseLue(campagne);
-  return { save: { ...save, data }, campagne: { id: campagne.id, ecarts: { campaignDoc: ecartDeJson(pose.campaignDoc, campaignDoc), worldMap: ecartDeJson(pose.worldMap, worldMap) } } };
+  return { save: { ...save, data }, campagne: { id: campagne.id, ecarts: { campaignDoc: ecartDuPaquet(campaignDoc, [pose], () => ecartDeJson(pose.campaignDoc, campaignDoc)), worldMap: ecartDeJson(pose.worldMap, worldMap) } } };
 }
 
 /** La sauvegarde du départ `depart`, entière, sous les campagnes `campagnes` du jeu qui l'a retenu. */

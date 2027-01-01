@@ -7,6 +7,7 @@ import { correspondGlob, listerEntrees } from '../scripts/guards/lib/lister.mjs'
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest, estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
+import { detenteur } from './lib/detenteur.testkit';
 import { estDeLaSuiteVitest } from '../scripts/guards/lib/racinesDeLaSuite.mjs';
 import {
   COUCHES,
@@ -705,14 +706,17 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const eslint = creerBancLint();
 
-function tableLint(formes: {nom: string; code: string; tsx?: boolean}[], chemin: string, filtre: (message: {message:string;ruleId:string|null}) => boolean): Record<string,string> {
-  const fixtures = formes.map((f,i)=>({code:f.code,filePath:cheminDe(chemin,f).replace(/(\.test)?(\.[^.]+)$/,`-parite-${i}$1$2`)}));
+type FormeALinter = { nom: string; code: string; tsx?: boolean };
+
+/** Pour chaque chemin, la règle qui prend chaque forme de `formes` (messages de l'ordre total), ou `passe` : une seule passe d'oxlint pour tous. */
+function tablesLint(formes: readonly FormeALinter[], chemins: readonly string[]): Record<string, string>[] {
+  const fixtures = chemins.flatMap((chemin) => formes.map((f, i) => ({ code: f.code, filePath: cheminDe(chemin, f).replace(/(\.test)?(\.[^.]+)$/, `-parite-${i}$1$2`) })));
   const resultats = lintFixtures(fixtures);
-  return Object.fromEntries(formes.map((f,i)=>{
-    const messages=selectionnerMessages(resultats[i], filtre);
-    for(const m of messages) expect(m.ruleId,fixtures[i].filePath).toBeTruthy();
-    return [f.nom,[...new Set(messages.map(m=>m.ruleId!))].sort().join('+')||'passe'];
-  }));
+  return chemins.map((_, rang) => Object.fromEntries(formes.map((f, i) => {
+    const messages = selectionnerMessages(resultats[rang * formes.length + i], (m) => m.message.includes('Ordre total'));
+    for (const m of messages) expect(m.ruleId, fixtures[rang * formes.length + i].filePath).toBeTruthy();
+    return [f.nom, [...new Set(messages.map((m) => m.ruleId!))].sort().join('+') || 'passe'];
+  })));
 }
 
 /** Les couches dont les TESTS sont sous le mur de l'ordre total : le dossier de chaque zone. */
@@ -806,10 +810,14 @@ const FORMES_LOCALE_NEUTRES: { nom: string; code: string }[] = [
 const PAR_LA_PORTE = { nom: 'la porte `readCorpus`', code: "import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';\nexport const a = readCorpus(['src']);\n" };
 
 describe('ordre total dans les tests des zones — mur mesuré sur la config RÉSOLUE (#1709 C3c-1)', () => {
+  const parCouche = detenteur(() => {
+    const chemins = SOUS_LE_MUR.map((dir) => `${ROOT}/${sondeTest(dir)}`);
+    const tables = tablesLint([...FORMES_MARCHE, ...FORMES_NEUTRES, PAR_LA_PORTE], chemins);
+    return new Map(SOUS_LE_MUR.map((dir, i) => [dir, { chemin: chemins[i], table: tables[i] }]));
+  });
   for (const dir of SOUS_LE_MUR) {
     it(`${dir} : les formes de marche brute sont prises, les formes neutres et \`readCorpus\` passent`, () => {
-      const chemin = `${ROOT}/${sondeTest(dir)}`;
-      const table = tableLint([...FORMES_MARCHE, ...FORMES_NEUTRES, PAR_LA_PORTE],chemin,m=>m.message.includes('Ordre total'));
+      const { chemin, table } = parCouche().get(dir)!;
       const de = (formes: { nom: string }[]) => Object.fromEntries(formes.map((f) => [f.nom, table[f.nom]]));
       expect(de(FORMES_MARCHE), `sonde : ${chemin}`).toEqual(Object.fromEntries(FORMES_MARCHE.map((f) => [f.nom, f.regle])));
       expect(de(FORMES_NEUTRES), `faux positif du mur — sonde : ${chemin}`).toEqual(Object.fromEntries(FORMES_NEUTRES.map((f) => [f.nom, 'passe'])));
@@ -819,7 +827,7 @@ describe('ordre total dans les tests des zones — mur mesuré sur la config RÉ
 
   it('LOCALE : sur un générateur réel, les formes de la locale sont prises, les formes neutres passent', async () => {
     const chemin = `${ROOT}/scripts/docs/build-all.mjs`;
-    const table = tableLint([...FORMES_LOCALE,...FORMES_LOCALE_NEUTRES],chemin,m=>m.message.includes('Ordre total'));
+    const [table] = tablesLint([...FORMES_LOCALE, ...FORMES_LOCALE_NEUTRES], [chemin]);
     expect(table, `sonde : ${chemin}`).toEqual({
       ...Object.fromEntries(FORMES_LOCALE.map((f) => [f.nom, 'murs/ordre-total-locale'])),
       ...Object.fromEntries(FORMES_LOCALE_NEUTRES.map((f) => [f.nom, 'passe'])),
