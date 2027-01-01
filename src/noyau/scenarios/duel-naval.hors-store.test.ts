@@ -234,6 +234,8 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     avanceEtapeCascade(banc.getState, () => DOUBLE);
     expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
     avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));
+    expect(enAttente(), 'le dé désigne le marin parmi les exposés').toContainEqual(['deDuCritiqueDeNavire', 'grimm-duel']);
+    avanceEtapeCascade(banc.getState, () => 1);
     expect(enAttente(), 'la Localisation du Critique attend le marin').toContainEqual(['localisationDuCoup', marin]);
     expect(tirs(), 'le tir 2 attend la Localisation du Critique du tir 1').toBe(1);
     const cap = banc.getState().facing['cogue-duel'];
