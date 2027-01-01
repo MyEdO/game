@@ -31,7 +31,10 @@ function linge(de: HTMLElement): Dessin {
 export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, reponse: ReponseAuCri | null, t0: number, vitesse: number): Dessin | null {
   const cote = cible ? piedDe(cible)[0] - piedDe(de)[0] : 0;
   if (soigne(e)) soigner(de, cible ? cote : null, t0, vitesse);
-  if (e.entite.kind === 'action' && e.entite.id === 'roulade') rouler(de, t0, vitesse, CRENEAU_MS);
+  if (e.entite.kind === 'action' && e.entite.id === 'roulade') {
+    rouler(de, t0, vitesse, CRENEAU_MS);
+    de.animate?.([{ zIndex: 3000 }, { zIndex: 3000 }], { delay: t0 / vitesse, duration: CRENEAU_MS / vitesse });
+  }
   if (rompt(e)) rompre(de, cote, t0, vitesse);
   if (e.rendu?.visuel === 'harangue') haranguer(de, t0, vitesse);
   if (e.rendu?.visuel === 'fureur') rugir(de, t0, vitesse, Math.abs(cote) > 1 ? cote < 0 ? -1 : 1 : undefined);

@@ -59,6 +59,7 @@ const CATALOGUE = catalogueDeTest({
     { id: 'deroute', type: 'rendus', label: 'Déroute', couleur: '#c060c0', impactVisuel: 'deroute' },
   ],
   'actions.json': [
+    { id: 'incantation-gratuite', type: 'actions', label: 'Lancer ce sort en Action gratuite', icon: 'action/incanter', surface: 'gestes', gate: ['incantation-libre-ouverte', 'mains-pour-le-grimoire'], run: 'incanterEnActionGratuite', armed: true, mode: 'incantation', candidates: 'sorts-en-action-gratuite', coutAction: 'gratuit', rendu: null },
     { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'action', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
     { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'action', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
@@ -81,7 +82,7 @@ const CATALOGUE = catalogueDeTest({
   'spells.json': [
     {
       id: 'decharge-de-corruption', type: 'spells', label: 'Décharge de corruption', famille: 'chaos',
-      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+      cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
     },
     {
       id: 'cauteriser', type: 'spells', label: 'Trait de feu', famille: 'arcane', domain: { id: 'feu' },
@@ -255,6 +256,15 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
       depart: { visuel: 'dissipation', son: expect.objectContaining({ id: 'souffle' }) }, arrivee: null,
       flottants: [expect.objectContaining({ genre: 'rate', texte: 'Incantation ratée' })],
     }]);
+  });
+
+  it('seul le lanceur dont le sort se voit perd la vignette de l’action gratuite', () => {
+    const gratuit = (de: string): Evenement => ({ type: 'geste', de, entite: { kind: 'action', id: 'incantation-gratuite' } });
+    const echec = emis({ kind: 'spell', projectile: true, from: 'a', to: 'a', defense: 'aucune', result: incantation({ cast: false }), spell: 'cauteriser' });
+    expect(effetsDeLAppel(ETAT, [gratuit('a'), echec, gratuit('b')])).toMatchObject([
+      { quoi: 'incantation', de: 'a', reussie: false, arrivee: null },
+      { quoi: 'geste', de: 'b' },
+    ]);
   });
 
   it('un sort raté sur une cible hors du plateau se voit sur son lanceur : l’échec ne dépend que de lui (#5929)', () => {

@@ -39,7 +39,7 @@ import { enMarche, porter } from '../kit/animation/gestes';
 import { pasDeLaBete, type Allure, type Main, type Mimique } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { suivre, trajet } from '../kit/animation/temps';
-import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, tir, viser, type NomDeTir } from '../kit/animation/tirs';
+import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, pointerLeCanon, tir, viser, type NomDeTir } from '../kit/animation/tirs';
 import type { Point } from '../kit/animation/trace';
 import { densiteDeLEcran, mouvementReduit, type NomDeProjectile } from '../kit/effets';
 import { adoucie, borne, cloche, fenetre } from '../kit/peinture';
@@ -564,15 +564,22 @@ function tirDe({ corps, deux }: Figurant, projectile: NomDeProjectile | null): N
 }
 /** Le temps que prend le pion `el`, si le studio le joue, avant que parte ce qu'il envoie. */
 export const avantLeTir = (el: HTMLElement | null): number => (estJoue(el) ? AVANT_LE_TIR_MS : 0);
-/** Le pion `el` envoie à `part` millisecondes `projectile`, ou un sort, vers qui se tient à `[dx, dy]` de son pied ; rend la gueule qui souffle ou la main qui lâche la flèche ou projette le sort, depuis son pied, aux unités de la figurine. */
+/** Le pion `el` envoie à `part` millisecondes `projectile`, ou un sort, vers qui se tient à `[dx, dy]` de son pied ; rend la bouche du canon, la gueule qui souffle ou la main qui lâche la flèche ou projette le sort, depuis son pied, aux unités de la figurine. */
 export function tirer(el: HTMLElement, projectile: NomDeProjectile | null, [dx, dy]: Point, part: number, vitesse: number, reussie = true): Point | null {
   const f = figurants.get(el);
   if (!f || mouvementReduit()) return null;
   const sens: Sens = Math.abs(dx) < 1 ? tourneVers(f) : dx < 0 ? -1 : 1, nom = reussie ? tirDe(f, projectile) : 'echec', fin = part + apresLeTir(nom), t0 = depart(f, fin, vitesse);
-  f.tir = [nom, t0 + part, Math.atan2(-dy, Math.abs(dx))];
+  const poudre = projectile === 'balle' && f.arme && f.corps.arme;
+  f.tir = [nom, t0 + part, poudre ? 0 : Math.atan2(-dy, Math.abs(dx))];
   tourner(f, sens, t0 + Math.max(VOLTE_MS, part - AVANT_LE_TIR_MS));
   ajouter(f, tir(nom, part, { x: 0, sens, echelle: 1 }), fin, vitesse);
   if (!f.corps.bras) return nom === 'souffle' ? gueuleA(f, t0 + part) : null;
+  if (poudre) {
+    const { place, allure } = enScene(f, t0 + part);
+    const { pente, bouche } = pointerLeCanon(f.corps, { ...place, x: place.x - PIED[0], y: place.y - PIED[1] }, allure, nom, [dx, dy]);
+    f.tir = [nom, t0 + part, pente];
+    return bouche;
+  }
   if (nom !== 'arc' && nom !== 'echec' && (nom !== 'sort' || projectile === 'boulet')) return null;
   const { place, allure } = enScene(f, t0 + part), [x, y] = mainEnScene(f.corps, place, allure, 0);
   return [x - PIED[0], y - PIED[1]];
@@ -618,7 +625,7 @@ export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: nu
   if (abattu || f.tombe !== null) f.tombe = t0 + choc + PLIE_MS;
   /** Ce qu'il lève pour parer, debout ou à genoux ; le coup paré, une hampe se dresse contre lui au lieu de pencher sur l'autre. */
   const pose = (posture: Temps[2]) => (posture === 'pare' ? { ...(f.corps.arme?.corde ? ARC_EN_TRAVERS : {}), ...(f.emoi === 'deroute' ? A_GENOUX : {}) } : {});
-  const mouvement = issue === 'manque' && f.corps.bras ? pas.map(([t, x, ...suite]): Temps => [t, 0.8 * x * sens, ...suite]) : surPlace(pas, sens);
+  const mouvement = issue === 'manque' && f.corps.bras ? pas.map(([t, x, ...suite]): Temps => [t, x * sens, ...suite]) : surPlace(pas, sens);
   ajouter(f, mouvement.map(([t, x, posture, rythme, retouches]): Temps => [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture), ...(issue === 'pare' && t > 200 && retouches?.arme && aUneHampe(f.corps) ? { arme: [retouches.arme[0], retouches.arme[1], HAMPE_DRESSEE] } : {}) }]), fin, vitesse);
   if (issue === 'manque' && !f.corps.bras) f.esquive = sens;
 }

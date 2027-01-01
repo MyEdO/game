@@ -197,6 +197,18 @@ export function surLArme(corps: Corps, place: Place, allure: Allure, loin: numbe
   return [x + Math.sin(a) * loin * place.echelle * (allure.versLaGauche ? -1 : 1), y - Math.cos(a) * loin * place.echelle];
 }
 
+/** La bouche du canon au bout de l’arme, décalée de l’axe du poing sur un pistolet. */
+export function boucheDuCanon(corps: Corps, place: Place, allure: Allure): Point {
+  const arme = corps.arme!, piece = corps.pieces.find((q) => q.nom === 'arme-droite')!;
+  const canon = piece.traces.find((t) => t.arme === 'canon');
+  if (!canon) return surLArme(corps, place, allure, arme.auDessus);
+  const [hx, hy] = arme.poing, [cx, cy] = centre(canon.boite), s = Math.sin(arme.angle), c = Math.cos(arme.angle);
+  const travers = ((cx - hx) * c + (cy - hy) * s) * place.echelle;
+  const bout = Math.max(...piece.traces.flatMap((t) => t.lignes.flatMap((l) => l.points.map(([x, y]) => (x - hx) * s - (y - hy) * c))));
+  const [x, y] = surLArme(corps, place, allure, bout), a = (allure.mains![1].angle ?? 0) + (allure.penche ?? 0);
+  return [x + Math.cos(a) * travers * (allure.versLaGauche ? -1 : 1), y + Math.sin(a) * travers];
+}
+
 /** Une main ouverte, le poignet à l'origine, les doigts vers le haut, et les plis de sa paume ; à la taille des poings. */
 const PAUME = 'M-2.6,1.2C-3,-.6 -3.6,-2.6 -3.6,-4.2L-4.5,-7.2Q-4.7,-8.4 -3.7,-8.5Q-2.9,-8.5 -2.7,-7.5L-2,-5.7L-2.2,-9.3Q-2.1,-10.4 -1.2,-10.4Q-.4,-10.4 -.3,-9.3L-.1,-5.9L.2,-9.8Q.3,-10.9 1.2,-10.8Q2,-10.7 1.9,-9.6L1.6,-5.8L2.7,-8.6Q3.1,-9.6 3.9,-9.3Q4.6,-9 4.3,-8L3.3,-4.2Q3.4,-3.5 4,-3.8L5.5,-5.3Q6.4,-6 7,-5.3Q7.4,-4.6 6.7,-3.7L4.7,-1.5Q3.2,-.2 2.7,1.2Z';
 const PLIS = 'M3.1,-3.7Q1.4,-2.8 1.5,-.4M-2.6,-3.9Q-.6,-4.7 1.6,-4.2';

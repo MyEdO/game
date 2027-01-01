@@ -606,7 +606,7 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
     const HUITIEME = Math.PI / 4, morceaux = Array.from({ length: 8 }, (_, i) => ({ a: i * HUITIEME, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));
     const grains = gerbe(r, 16, { v: [16, 60], t: [0.9, 2], d: [0, 160] }), fumees = gerbe(r, 9, { v: [2, 11], t: [5, 9] }), CASSE = 330, R = 19;
     return {
-      dureeMs: 1100,
+      dureeMs: 1100, frappeMs: CASSE,
       peindre(ctx, ms) {
         const casse = fenetre(ms, CASSE, 900), vie = 1 - fenetre(ms, 560, 900), ouvre = sortie(fenetre(ms, 0, 150)), faiblit = ms > 170 && ms < CASSE ? 0.55 + 0.45 * Math.sign(Math.sin(ms / 17)) : 1, tour = ms / 700, teinte = melange(couleur, '#8a8480', 0.7 * casse);
         if (casse > 0) nuee(ctx, fumees.map((f) => ({ x: x + Math.cos(f.a) * f.v * k * sortie(casse), y: y + Math.sin(f.a) * f.v * k * 0.9 - (12 + 26 * casse) * k, rayon: f.t * k * (0.4 + casse) * (1 - 0.5 * casse), b: f.b })), '#8a8480', 1 - fenetre(casse, 0.4, 1));

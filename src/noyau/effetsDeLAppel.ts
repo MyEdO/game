@@ -491,22 +491,13 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
  *   (`projet/sons/provenance.json`, `hotes/godot/asset/epingles.ts`), et son `volume` propre (0..1).
  */
 export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): Effet[] {
-  return effetsEmis(etat, evenements).flatMap((e) => aLaVueDuGroupe(etat, e));
-}
-
-/** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
- *  un combattant n'est pas posé n'en rend aucun ; une incantation ratée ne dépend que de son lanceur. Un déplacement
- *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; la victoire son gong,
- *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`) ; le geste d'une ligne du journal et la
- *  psychologie gagnée, leur vignette, une par combattant et par entité, sauf celle d'une psychologie déjà là (`dejaLa`) ; toute autre marque gagnée, aucun : elle se voit. */
-function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
   const gestesVus = new Set<string>(), cleDuGeste = (de: string, { kind, id }: EffectSource) => `${de}|${kind}|${id}`;
   /** La psychologie de cette entité que porte `de`. */
   const affliction = (de: string, { kind, id }: EffectSource) => (kind === 'psychologie' ? porteurParId(etat, de)?.psychState?.find((p) => p.type === id) : undefined);
   /** Une psychologie qu'un combattant porte déjà, qu'un jet confirme sans qu'elle le prenne de nouveau. */
   const dejaLa = (de: string, entite: EffectSource) => !!affliction(de, entite) && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === entite.kind && e.marque.id === entite.id);
-  return evenements.flatMap((e): EffetEmis[] => {
+  const effetsEmis = (e: Evenement): EffetEmis[] => {
     if (e.type === 'marqueGagnee' && e.marque.kind !== 'psychologie') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
     if (e.type === 'marqueGagnee' || e.type === 'geste') {
       const [de, entite] = e.type === 'geste' ? [e.de, e.entite] : [e.porteur, e.marque], cle = cleDuGeste(de, entite);
@@ -539,7 +530,17 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.evt === 'dice_roll') return [son(SONS_DE_LA_PARTIE.des)];
     if (e.evt === 'sfx') return sonDEffet(e.payload.id) ? [son(e.payload.id)] : [];
     return [];
+  };
+  const lanceursVus = new Set<string>();
+  const effets = evenements.flatMap((e) => {
+    const vus = effetsEmis(e).flatMap((effet) => aLaVueDuGroupe(etat, effet));
+    if (vus.length && e.type === 'emis') {
+      if (e.evt === 'anim_attack' && e.payload.kind === 'spell') lanceursVus.add(e.payload.from);
+      if (e.evt === 'anim_aoe' && e.payload.sort) lanceursVus.add(e.payload.de);
+    }
+    return vus;
   });
+  return effets.filter((e) => !(e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'incantation-gratuite' && lanceursVus.has(e.de)));
 }
 
 /** L'effet `e` tel que le groupe le voit sur `etat` (#3950) : sans lui quand sa cible, son porteur ou toutes ses cases

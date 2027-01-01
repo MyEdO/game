@@ -159,7 +159,11 @@ export const hauteurDuChiffre = (el: HTMLElement) => (hautDe(el) + AU_DESSUS + M
 /** Où naît le chiffre qui monte du pion `el`, ou le mot large de deux `demi`, de son pied, aux unités de la figurine : au-dessus de lui, sous lui quand il est couché, ou du premier côté où il ne s'écrit sur aucun des `autres`, ni sur les textes qui en partent déjà (`dits`). */
 export function placeDuChiffre(el: HTMLElement, autres: Iterable<HTMLElement>, dits: readonly Point[] = [], demi = 20, vue?: Fenetre): Point {
   const [x, pied] = piedDe(el), s = echelleDe(el), couche = el.matches('.couche'), haut = hautDe(el), voisins = [...autres].filter((q) => q !== el);
-  const places: readonly Point[] = couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 44], [0, 66], [0, 78], [0, -30], [0, -50]] : [[0, -haut - AU_DESSUS], [44, -haut * 0.75], [-44, -haut * 0.75], [40, -haut * 0.3], [-40, -haut * 0.3], [0, 18]];
+  const libre = voisins.reduce((sens, q) => {
+    const [u, v] = piedDe(q);
+    return sens + (Math.abs(v - pied) < haut * s ? (u - x) / (1 + (u - x) ** 2 + (v - pied) ** 2) : 0);
+  }, 0) > 0 ? -1 : 1;
+  const places: readonly Point[] = couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 44], [0, 66], [0, 78], [0, -30], [0, -50]] : [[0, -haut - AU_DESSUS], [36 * libre, -haut * 0.82], [-36 * libre, -haut * 0.82], [36 * libre, -haut * 0.3], [-36 * libre, -haut * 0.3], [0, 18]];
   const ecrit = ([dx, dy]: Point) => voisins.filter((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), h = q.matches('.couche') ? 24 : hautDe(q); return Math.abs(X - x - dx * s) < demi * s + 20 * k && pied + (dy + 26) * s > Y - h * k && pied + (dy - 8) * s < Y + 6 * k; }).length + 9 * dits.filter(([X, Y]) => Math.abs(X - dx) < demi + 20 && Math.abs(Y - dy) < UNE_LIGNE).length;
   const lisibles = vue?.champ.clientWidth ? places.filter(([dx, dy]) => {
     const { cadre, coin, k, champ, libre } = vue;

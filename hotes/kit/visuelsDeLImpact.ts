@@ -40,8 +40,10 @@ import {
 /** Les visuels d’un tir, d’une explosion et d’une zone. */
 export const VISUELS_DE_L_IMPACT = {
   /** Le feu et la fumée d'une bouche à poudre, crachés du côté `sens`. */
-  'eclair-de-bouche': (x, pied, { couleur, echelle: k, graine, sens }) => {
-    const y = pied - CORPS * k;
+  'eclair-de-bouche': (x, pied, { couleur, echelle: k, graine, sens, vers }) => {
+    const y = pied - CORPS * k, axe = vers ? Math.atan2(vers[1] - y, sens * (vers[0] - x)) : 0;
+    const c = Math.cos(axe), s = Math.sin(axe);
+    const devant = (u: number, v: number): Point => [x + sens * (u * c - v * s) * k, y + (u * s + v * c) * k];
     const r = hasard(graine);
     /** La fumée naît large et déchiquetée devant la bouche, puis file dans l'axe du coup. */
     const fumee = Array.from({ length: 10 }, (_, i) => ({ va: 1 + 4.9 * i + 4 * r(), h: (r() - 0.5) * (6 + i), monte: 3 + 11 * r(), t: 5.4 - 0.26 * i + 2 * r(), d: 12 * i, meurt: 560 + 300 * r(), b: bosses(r, 11, 0.7) }));
@@ -49,11 +51,12 @@ export const VISUELS_DE_L_IMPACT = {
     return {
       dureeMs: 900,
       peindre(ctx, ms) {
-        nuee(ctx, fumee.map((f) => { const u = fenetre(ms, f.d, 620 + f.d), s = sortie(u); return { x: x + sens * f.va * k * s, y: y + (f.h * s - f.monte * u * u) * k, rayon: f.t * k * sortie(Math.min(1, u * 7 + 0.3)) * (1 + 0.35 * u) * (1 - 0.6 * fenetre(ms, f.meurt - 300, f.meurt) ** 2), b: f.b }; }), '#a49c90', 0.92 * (1 - fenetre(ms, 480, 900) ** 1.5));
+        nuee(ctx, fumee.map((f) => { const u = fenetre(ms, f.d, 620 + f.d), avance = sortie(u), [px, py] = devant(f.va * avance, f.h * avance); return { x: px, y: py - f.monte * u * u * k, rayon: f.t * k * sortie(Math.min(1, u * 7 + 0.3)) * (1 + 0.35 * u) * (1 - 0.6 * fenetre(ms, f.meurt - 300, f.meurt) ** 2), b: f.b }; }), '#a49c90', 0.92 * (1 - fenetre(ms, 480, 900) ** 1.5));
         const flash = 1 - fenetre(ms, 50, 110) ** 2;
         if (flash < 0.3) return;
         for (const [part, teinte] of [[1, couleur], [0.55, LUMIERE]] as const) {
-          polygone(ctx, [[x, y - 3.4 * k * part], ...pointes.flatMap(({ a, l }, i): Point[] => [[x + sens * Math.cos(a) * l * k * part * flash, y + Math.sin(a) * l * k * part * flash], ...(i < 4 ? [[x + sens * Math.cos(a + 0.2) * 9 * k * part * flash, y + Math.sin(a + 0.2) * 9 * k * part * flash] as Point] : [])]), [x, y + 3.4 * k * part]]);
+          const pointe = (a: number, l: number) => devant(Math.cos(a) * l * part * flash, Math.sin(a) * l * part * flash);
+          polygone(ctx, [devant(0, -3.4 * part), ...pointes.flatMap(({ a, l }, i) => [pointe(a, l), ...(i < 4 ? [pointe(a + 0.2, 9)] : [])]), devant(0, 3.4 * part)]);
           if (part === 1) { ctx.lineJoin = 'round'; ctx.lineWidth = 1.7 * k; ctx.strokeStyle = ENCRE; ctx.stroke(); }
           ctx.fillStyle = teinte; ctx.fill();
         }

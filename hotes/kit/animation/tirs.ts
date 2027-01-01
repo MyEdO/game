@@ -4,6 +4,8 @@
  */
 import { carreauPris, flecheTiree, laCordeSeule } from './objets';
 import { DEPIT } from './assauts';
+import { boucheDuCanon, type Place } from './acteur';
+import type { Point } from './trace';
 import { adoucie, fenetre } from '../peinture';
 import type { Corps } from './corps';
 import { epauleDeProfil, type Allure, type Main } from './pose';
@@ -66,6 +68,20 @@ export function viser(corps: Corps, allure: Allure, nom: NomDeTir, ms: number, p
   const [[x0, y0], [x1, y1]] = [epauleDeProfil(corps, 0), epauleDeProfil(corps, 1)], [X, Y] = [(x0 + x1) / 2, (y0 + y1) / 2];
   const leve = (m: Main, i: number): Main => (nom === 'sort' && i ? m : { ...m, ou: [X + (m.ou[0] - X) * c - (m.ou[1] - Y) * s, Y + (m.ou[0] - X) * s + (m.ou[1] - Y) * c], ...(m.angle === undefined ? {} : { angle: m.angle - a }) });
   return { ...allure, penche: (allure.penche ?? 0) - 0.25 * a, hoche: (allure.hoche ?? 0) - 0.3 * a, mains: [leve(allure.mains[0], 0), leve(allure.mains[1], 1)] };
+}
+
+/** La pente qui met la cible dans l’axe du canon, dont la bouche se déplace avec les bras et le buste. */
+export function pointerLeCanon(corps: Corps, place: Place, allure: Allure, nom: NomDeTir, [x, y]: Point): { pente: number; bouche: Point } {
+  const sens = allure.versLaGauche ? -1 : 1;
+  let bas = -PENTE_MAX, haut = PENTE_MAX;
+  for (;;) {
+    const pente = (bas + haut) / 2, vise = viser(corps, allure, nom, 0, pente), bouche = boucheDuCanon(corps, place, vise);
+    const a = (vise.mains![1].angle ?? 0) + (vise.penche ?? 0);
+    const ecart = sens * (x - bouche[0]) * Math.cos(a) + (y - bouche[1]) * Math.sin(a);
+    if (Math.abs(ecart) < 0.05 || haut - bas < 0.001) return { pente, bouche };
+    if (ecart > 0) haut = pente;
+    else bas = pente;
+  }
 }
 
 /** Ce que tiennent ses mains à `ms` du départ du tir `nom`, l'arme au poing s'il en a une : la `corde` de son arc, le carreau qu'il recharge, et l'arme

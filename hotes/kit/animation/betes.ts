@@ -26,7 +26,7 @@ export function allureDeLaBete(corps: Corps, ms: number, jeu: readonly Temps[], 
   const [elan, penche, hoche, plie, ouvre] = suivre(ms, jeu.map(appui));
   const [gueule, bond] = mord == null ? [ouvre, 0] : suivre(ms - mord, [[-500, 0, 0], [-190, 0.8, 0], [-80, 1, 0.28], [0, 0, 0.12], [110, 0.05, 0], [290, 0.2, 0], [650, 0, 0]]);
   const taille = Math.min(42, hauteurDesPattes(corps)), aTerre = adoucie((plie - 0.45) / 0.55);
-  const bascule = corps.jambes || !corps.pieces.some((q) => q.nom === 'tete') ? aTerre * 1.36 : 0;
+  const bascule = corps.jambes || !corps.pieces.some((q) => q.nom === 'tete') ? aTerre * 1.36 : 0.18 * aTerre;
   return { vue: 'profil', bassin: [elan * taille, -bond * taille], penche: penche + bascule, hoche, plie, visage: { ouvre: gueule }, souffle: 0.5 + 0.5 * Math.sin(ms / 620) };
 }
 
@@ -62,7 +62,9 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
       for (const [u, v] of ligne.points) bas = Math.max(bas, b * u + d * v + f);
     }
   }
-  const sol: Matrice = [1, 0, 0, 1, 0, y - bas];
+  const flanc = !corps.jambes && nommee.has('tete') ? adoucie(((allure.plie ?? 0) - 0.58) / 0.42) : 0;
+  const hauteur = 1 - 0.36 * flanc;
+  const sol: Matrice = [1, 0, 0.3 * flanc, hauteur, -0.3 * flanc * bas, y - hauteur * bas];
   return (q: PieceDuCorps) => composee(sol, poser(q));
 }
 
