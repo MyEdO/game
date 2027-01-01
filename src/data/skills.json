@@ -1725,6 +1725,16 @@
           "note": "EDOC 076 l.27"
         },
         "pool": false
+      },
+      {
+        "id": "strigany",
+        "label": "Strigany",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 49,
+          "note": "MSRC 36 l.402"
+        },
+        "pool": false
       }
     ],
     "descRef": {

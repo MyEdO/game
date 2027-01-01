@@ -34,6 +34,7 @@ import {
 import { constaterLesMisesHorsDeCombat } from '../../../src/noyau/combat/finDeCombat';
 import { applyEffects } from '../../../src/noyau/effets/effets';
 import { diligenceCampaign } from '../campagnes';
+import { FLEUVE_PASSE } from './rencontresDuReik.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -44,7 +45,7 @@ const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
 /** Une partie avancée jusqu'à la scène `scene`, à l'heure `heure`, sa page d'arrivée lue. */
 function a(scene: string, flags: Record<string, boolean> = {}, heure = 12, membres = duo()): void {
-  lancer(membres, scene, { ...EN_ROUTE, ...flags }); sonner(heure); unPas(); lire();
+  lancer(membres, scene, { ...EN_ROUTE, ...FLEUVE_PASSE, ...flags }); sonner(heure); unPas(); lire();
 }
 
 describe('Kemperbad, au retour (MSR, pages 54 et 55)', () => {

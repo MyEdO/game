@@ -2243,5 +2243,85 @@
       "page": 118,
       "note": "PDTC 78 l.202"
     }
+  },
+  {
+    "id": "marienburgers",
+    "type": "groups",
+    "label": "Citoyens de Marienburg",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 18,
+      "note": "MSRC 14 l.27"
+    }
+  },
+  {
+    "id": "kliendorfer",
+    "type": "groups",
+    "label": "Entreprise commerciale Kliendorfer et associés",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 81,
+      "note": "MSRC 42 l.73"
+    }
+  },
+  {
+    "id": "ruraux",
+    "type": "groups",
+    "label": "Ruraux",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 104,
+      "note": "MSRC 64 l.29"
+    }
+  },
+  {
+    "id": "arrivistes",
+    "type": "groups",
+    "label": "Arrivistes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 106,
+      "note": "MSRC 64 l.103"
+    }
+  },
+  {
+    "id": "negliges",
+    "type": "groups",
+    "label": "Négligés",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 108,
+      "note": "MSRC 64 l.223"
+    }
+  },
+  {
+    "id": "deserteurs",
+    "type": "groups",
+    "label": "Déserteurs",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 111,
+      "note": "MSRC 65 l.177"
+    }
+  },
+  {
+    "id": "ombres",
+    "type": "groups",
+    "label": "Ombres",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 49,
+      "note": "MSRC 36 l.406"
+    }
+  },
+  {
+    "id": "ceux-qui-abusent-de-la-connaissance",
+    "type": "groups",
+    "label": "Ceux qui abusent de la connaissance",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 116,
+      "note": "MSRC 69 l.27"
+    }
   }
 ]

@@ -42,6 +42,7 @@ import {
 } from '../../../src/noyau/campagneJouee.testkit';
 import { documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { FLEUVE_PASSE } from './rencontresDuReik.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -53,7 +54,7 @@ const ou = () => get().scene?.id;
 const refus = () => JSON.stringify(get().refus);
 /** Une partie avancée jusqu'à la scène `scene`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
-  lancer(duo(), scene, { ...EN_ROUTE, ...flags });
+  lancer(duo(), scene, { ...EN_ROUTE, ...FLEUVE_PASSE, ...flags });
   for (const h of get().party) creditBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
 }
 const laBarre = () => get().scene!.entities.find((e) => e.decor?.id === 'barre-de-navire')!.id;

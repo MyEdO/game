@@ -265,7 +265,7 @@ export { parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { augmenterLaCompetence, fluxDeCreation, skillCharacteristicById } from '../engine/character';
 export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
-export type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { DocumentNarratif, NarratifBlock, PresetPnj } from '../data/schemas/defs-scenes/narratif';
 export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';

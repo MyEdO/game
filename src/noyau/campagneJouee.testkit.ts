@@ -43,8 +43,8 @@ export function lancer(membres = duo(), scene?: string, flags: Record<string, bo
   draineCascade(banc.getState);
 }
 
-export const aller = (x: number, y: number) => {
-  expect(poserLeGroupe(banc.getState, banc.setState, { x, y }), `case ${x},${y}`).toBe(true);
+export const aller = (x: number, y: number, z?: number) => {
+  expect(poserLeGroupe(banc.getState, banc.setState, { x, y, z }), `case ${x},${y}`).toBe(true);
 };
 export const dialogue = () => get().dialogue?.dialogue.id;
 export const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
@@ -75,12 +75,14 @@ export const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
+/** Les héros entrés dans la bataille : un duel n'en prend qu'un. */
+const engages = () => get().party.filter((h) => get().battle!.combatants.some((c) => c.id === h.id));
 /** Un coup décisif sur chacun de `ids`, renforts compris dès qu'ils entrent, puis les Rounds passent jusqu'à l'écran de la victoire. */
 export function vaincre(...ids: string[]): void {
   naitreDOffice(banc.getState);
   lancerLeRoundDu(banc);
   const debout = new Set(ids);
-  const frapperLesEntres = () => { for (const id of debout) if (get().battle!.combatants.some((c) => c.id === id)) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); debout.delete(id); } };
+  const frapperLesEntres = () => { for (const id of debout) if (get().battle!.combatants.some((c) => c.id === id)) { frapper(banc, combattant(engages().slice(-1)[0].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); debout.delete(id); } };
   frapperLesEntres();
   for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); frapperLesEntres(); }
   expect([...debout], 'jamais entrés au combat').toEqual([]);
@@ -92,14 +94,14 @@ export const gagner = (...dabord: string[]) => abattre(...dabord, ...get().battl
 /** Le groupe tombe jusqu'au dernier, et l'écran de sa défaite se ferme. */
 export function tomber(): void {
   naitreDOffice(banc.getState);
-  for (const h of get().party) combattant(h.id).wounds.current = 0;
+  for (const h of engages()) combattant(h.id).wounds.current = 0;
   finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire', ...Object.fromEntries(campsPresents(get().battle!).filter((camp) => camp !== 'groupe').map((camp) => [camp, 'victoire'])) });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);
 }
 
 /** Un pas sur place : ce qui attend l'arrivée du groupe s'ouvre. */
-export const unPas = () => aller(get().partyPos.x, get().partyPos.y);
+export const unPas = () => aller(get().partyPos.x, get().partyPos.y, get().partyPos.z);
 /** Ferme la page ouverte, et celles que sa fin ouvre. */
 export const ferme = () => { for (let i = 0; i < 6 && get().dialogue; i++) repondre('fin'); };
 /** La dernière réponse de la page ouverte. */
@@ -108,8 +110,8 @@ export const derniere = () => repondre(offertes().slice(-1)[0]);
 export const lire = () => { for (let i = 0; i < 16 && get().dialogue; i++) derniere(); };
 /** Le groupe contre `id`, sur la première case libre qui le touche ; les pages que le chemin ouvre se referment. */
 export function contre(id: string): void {
-  const { x, y } = garanti(entite(id), id, 'entité').pos, autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];
-  expect(autour.some(([dx, dy]) => poserLeGroupe(banc.getState, banc.setState, { x: x + dx, y: y + dy })), `contre ${id}`).toBe(true);
+  const { pos: { x, y }, z } = garanti(entite(id), id, 'entité'), autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];
+  expect(autour.some(([dx, dy]) => poserLeGroupe(banc.getState, banc.setState, { x: x + dx, y: y + dy, z })), `contre ${id}`).toBe(true);
   draineCascade(banc.getState);
   ferme();
 }

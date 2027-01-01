@@ -27,8 +27,7 @@ import { collectionDuCatalogue } from '../../../src/noyau';
 import { lancementDuScenario, type TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { scenario as egouts } from '../scenarios/egouts-de-middenheim';
 import { scenario as karak } from '../scenarios/karak-skygg';
-import { CROISEE, REGLEE, SCENE as MARIA_BORGER } from '../scenarios/_maria-borger';
-import { COURONNE_ROUGE, scenario as reik } from '../scenarios/rencontres-du-reik';
+import { COURONNE_ROUGE, CROISEE, MARIA_BORGER, REGLEE, scenario as reik } from '../scenarios/rencontres-du-reik';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -247,7 +246,7 @@ describe('la Maria Borger', () => {
 
   it('refusé sans preuve, Bernhardt se laisse encore convaincre par la morsure reconnue ; refusé avec elle, il ne cède plus', () => {
     demander(99);
-    for (const action of ['examiner', 'marques']) jouer('hans', action, 1);
+    for (const action of ['examiner', 'marques']) jouer('maria-hans', action, 1);
     approcher('bernhardt');
     get().jouerAction('bernhardt', 'parler');
     dire('cargaison');
@@ -261,9 +260,9 @@ describe('la Maria Borger', () => {
   });
 
   it('les marques d’Hans, reconnues, se disent à Bernhardt', () => {
-    jouer('hans', 'marques', 1, undefined, RESERVEE);
-    for (const action of ['examiner', 'marques', 'soigner']) jouer('hans', action, 1);
-    jouer('karl', 'couchette', 1);
+    jouer('maria-hans', 'marques', 1, undefined, RESERVEE);
+    for (const action of ['examiner', 'marques', 'soigner']) jouer('maria-hans', action, 1);
+    jouer('maria-karl', 'couchette', 1);
     jouer('caisse', 'sceau', 1);
     approcher('bernhardt');
     get().jouerAction('bernhardt', 'parler');

@@ -40,6 +40,7 @@ import {
   voir,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { FLEUVE_PASSE } from './rencontresDuReik.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -51,7 +52,7 @@ const ou = () => get().scene?.id;
 const avecUnNain = () => [heros('Un', 1, 'voleur', 'nains'), heros('Deux', 2, 'soldat')], avecUnElfe = () => [heros('Un', 1, 'voleur', 'hauts-elfes'), heros('Deux', 2, 'soldat')];
 /** Une partie avancée jusqu'à la scène `scene`, à midi, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}, membres = duo()): void {
-  lancer(membres, scene, { ...EN_ROUTE, ...flags });
+  lancer(membres, scene, { ...EN_ROUTE, ...FLEUVE_PASSE, ...flags });
   sonner(12);
   for (const h of get().party) creditBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
 }
