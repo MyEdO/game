@@ -8,9 +8,10 @@ import type { TestDeScene } from '../pendings/test';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { entiteInterlocutrice } from '../dialogue';
 import { ficheDeLInterlocuteur, haisDeLInterlocuteur } from '../accueil';
-import type { Combatant, LigneDeDR, LigneDeModificateur, ModLine } from '../../engine/types';
+import type { Combatant, LigneDeDR, LigneDeModificateur, ModificateursDuTest, ModLine } from '../../engine/types';
 import { estLigneDeDR } from '../../engine/types';
 import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
+import { groupesPercus, groupsFor } from '../../engine/groups';
 import { culteDe } from '../../engine/magic';
 import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testSocialInterdit } from '../../engine/skills';
 import { drDuCapricieux, reactionAuStatutDe } from '../../engine/social';
@@ -19,7 +20,7 @@ import { cibleDe } from '../../engine/tests';
 import type { Verdict } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { sourceCombattant, sourceInterlocuteur } from '../../engine/psychology';
+import { sourceCombattant, sourceInterlocuteur, type SourcePsy } from '../../engine/psychology';
 import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
@@ -77,6 +78,30 @@ export function humeurCapricieuse(de: number | undefined, cat: Catalogue): Ligne
   return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat)) }];
 }
 
+/** Qui fait face au Test `spec` : l'adversaire qu'il nomme hors combat, aux Groupes de sa fiche du bestiaire, sinon l'interlocuteur du
+ *  dialogue. */
+function enFaceDuTest(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, { opposed }: FlowTest, cat: Catalogue): SourcePsy | undefined {
+  if (opposed?.adversaire) {
+    const creature = garanti(entreeDe('creatures', opposed.adversaire.id, cat), opposed.adversaire.id, 'adversaire du Test hors combat');
+    return sourceInterlocuteur(groupesPercus({ groups: groupsFor({ creature }, cat), traits: creature.traits }, cat));
+  }
+  const pnj = ficheDeLInterlocuteur(s);
+  return pnj && sourceCombattant(pnj);
+}
+
+/** Ce que les Psychologies font du Test `spec` face à `enFace` (`enFaceDuTest`), ou à l'interlocuteur que décrivent ses Groupes (`vsGroups`) : les lignes
+ *  qu'elles donnent à son testeur (`sociauxPsy`), à un Test social, et qui elles empêchent de le tenter ou de le soutenir
+ *  (`interdit`), par la sienne ou par celle de l'interlocuteur du dialogue (`haisDeLInterlocuteur`).
+ *  LDB 21 l.19, l.39, l.45 ; CRB 041 l.17, l.37 ; CRB 115 l.15 */
+export function rapportsDuTestSocial(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, spec: FlowTest, cat: Catalogue, enFace = enFaceDuTest(s, spec, cat)) {
+  const envers = !isSocialTest(spec, cat) ? undefined : spec.vsGroups?.length ? sourceInterlocuteur(spec.vsGroups) : enFace;
+  const hais = haisDeLInterlocuteur(s);
+  return {
+    sociauxPsy: (acteur: Combatant): ModificateursDuTest => (envers ? modificateursSociauxPsy(acteur, envers, cat) : { mods: [], modsDR: [], sources: [] }),
+    interdit: (c: Combatant): boolean => hais.has(c.id) || (!!envers && testSocialInterdit(c, envers, cat)),
+  };
+}
+
 /** La préparation du Test `spec` pour qui peut le jeter ; d'un Test combiné, celle de ses deux lectures (`jeuDuCombine`), la seconde
  *  sans le sens, les cases regardées ni l'outil de la première. LDB 12 l.187-208 */
 export function preparerLeTestDeScene(...[s, spec, cc, parmi, cat, options]: Parameters<typeof preparerUneLecture>): ReturnType<typeof preparerUneLecture> {
@@ -101,14 +126,9 @@ function preparerUneLecture(
   const duStatut = (acteur: Combatant) => lignesDuStatut(s, ouSeTient(s), acteur, { ...spec, monde: cc.monde, reaction: options?.reaction }, cat);
   const adversaire = ficheDeLInterlocuteur(s);
   const pnj = isSocialTest(spec, cat) ? adversaire : undefined;
-  // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
-  const interlocuteur = isSocialTest(spec, cat) && spec.vsGroups?.length ? sourceInterlocuteur(spec.vsGroups) : pnj && sourceCombattant(pnj);
-  const sociauxPsy = (acteur: Combatant) => (interlocuteur ? modificateursSociauxPsy(acteur, interlocuteur, cat) : { mods: [], modsDR: [], sources: [] });
+  const { sociauxPsy, interdit } = rapportsDuTestSocial(s, spec, cat);
   const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
   const lignesSociales = (acteur: Combatant): ModLine[] => [...lignesPsy(acteur), ...duStatut(acteur).mods];
-  // LDB 21 l.39 ; CRB 041 l.37
-  const hais = haisDeLInterlocuteur(s);
-  const interdit = (c: Combatant): boolean => hais.has(c.id) || (!!interlocuteur && testSocialInterdit(c, interlocuteur, cat));
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (le `when` jugé par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
