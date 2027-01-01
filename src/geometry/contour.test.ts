@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { aireOrientee, contourDuCouloir, contourDuNiveau, dansLeContour, dansLeContourOuSonBord, eventail, resteSansConvexes } from './contour';
+import {
+  aireOrientee,
+  contourDuCouloir,
+  contourDuNiveau,
+  dansLeContour,
+  dansLeContourOuSonBord,
+  enveloppeConvexe,
+  eventail,
+  resteSansConvexes,
+} from './contour';
 
 const carre = (x: number, y: number, c: number) => [[x, y], [x + c, y], [x + c, y + c], [x, y + c]];
 const enPoints = (contour: readonly (readonly number[])[]) => contour.map(([x, y]) => ({ x, y }));
 const aire = (contours: readonly (readonly (readonly number[])[])[]) => contours.reduce((s, c) => s + Math.abs(aireOrientee(enPoints(c))), 0);
+
+it('conserve le tour des points projetés sans réordonner les faces du décor', () => {
+  const coins = enPoints(carre(0, 0, 2));
+  const points = Object.freeze([coins[2], ...enPoints([[1, 1], [1, 0]]), ...coins, coins[1]]);
+  expect(enveloppeConvexe(points)).toEqual(coins);
+});
 
 describe('resteSansConvexes', () => {
   it('ôte un trou intérieur, quel que soit son sens', () => {
