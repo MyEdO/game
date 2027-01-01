@@ -4,6 +4,8 @@
  * réservées à qui tient un objet. Une route, un temps, une Activité ou un objet neuf y entre par sa donnée.
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-41, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
+import type { z } from 'zod';
+import type { sorteDePreparatifSchema } from '../data/schemas/defs-scenes/troupes';
 import { degreDuCiel } from '../engine/ciel';
 import { refusCandidatActivite } from '../engine/equipageDEtape';
 import { activitesDeVoyage } from '../engine/postesDEtape';
@@ -36,9 +38,8 @@ import { saisonDeLaRoute } from './meteoDeLaRoute';
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
 export interface Troncon { route: MapRoute; jours: number; etapes?: number; contourne?: boolean }
 
-/** Ce qu'un préparatif sert : la faim, les plaies à panser, un vêtement contre les intempéries, l'abri et le couchage du camp, la carte du
- *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
-export type SorteDePreparatif = 'vivres' | 'pansement' | 'vetement' | 'abri' | 'couchage' | 'carte' | 'orientation' | 'activite';
+/** Ce qu'un préparatif sert. */
+export type SorteDePreparatif = z.output<typeof sorteDePreparatifSchema>;
 
 /** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.324-336 ; EDOC 052 l.9-41 */
 export const SORTES_NECESSAIRES: readonly SorteDePreparatif[] = ['vivres', 'vetement', 'abri', 'couchage'];

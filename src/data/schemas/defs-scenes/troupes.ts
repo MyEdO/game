@@ -13,6 +13,7 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { idDe, recordDIds, refOuSpec, ref } from '../grammaire/ref';
 import { sexeSchema } from '../grammaire/valeurs/apparence';
 import { dureeEnJoursSchema } from '../grammaire/valeurs/durees';
+import { enumNomme } from '../grammaire/valeurs/enums';
 import { termeDeBaremeSchema } from '../grammaire/valeurs/formules';
 import { moneySchema } from '../grammaire/valeurs/monnaie';
 
@@ -85,30 +86,40 @@ export const troupesDeCampagneSchema = nommerChamps(z.strictObject({
 });
 export type TroupesDeCampagne = z.output<typeof troupesDeCampagneSchema>;
 
-/** Des recrues de la création (`RecrueDeCarriere`) d'un monde ouvert : au niveau `niveau` où elles entrent, ou engagées au premier avec `argent`, absent : sans le sou. */
+/** Des recrues de la création (`RecrueDeCarriere`) d'un monde ouvert, à leur plan : au niveau `niveau` où elles entrent, ou engagées au premier avec `px` dépensés (absent : aucun) et `argent` (absent : sans le sou). */
 const recrueDeMetierSchema = nommerChamps(z.strictObject({
-  count: commun.count, carriere: nue('career'), niveau: compte.optional(), argent: moneySchema.optional(),
-}).refine((r) => r.niveau === undefined || r.argent === undefined, 'une recrue entre à son niveau ou avec son argent'), {
-  count: metaCommune.count, carriere: { label: 'carrière', texte: { regime: 'technique' } }, niveau: { label: 'niveau d’entrée' }, argent: { label: 'argent', hint: 'Vide : sans le sou' },
+  count: commun.count, carriere: nue('career'), plan: nue('planDeCarriere').optional(), niveau: compte.optional(), px: compte.optional(), argent: moneySchema.optional(),
+}).refine((r) => r.niveau === undefined || (r.argent === undefined && r.px === undefined), 'une recrue entre à son niveau, ou avec ses PX et son argent'), {
+  count: metaCommune.count, carriere: { label: 'carrière', texte: { regime: 'technique' } }, plan: { label: 'plan de carrière', texte: { regime: 'technique' } }, niveau: { label: 'niveau d’entrée' }, px: { label: 'PX dépensés', hint: 'Vide : aucun' }, argent: { label: 'argent', hint: 'Vide : sans le sou' },
 });
 
-/** La marche d'un monde ouvert, et le rapport de forces sous lequel nul n'attaque. */
-const marcheDuMondeOuvertSchema = nommerChamps(z.strictObject({ ...marcheSchema.shape, rapportMin: z.number().positive() }), { ...metaDesChamps(marcheSchema, { exigees: true }), rapportMin: { label: 'rapport de forces au moins' } });
+/** Ce qu'un préparatif de voyage sert : la faim, les plaies à panser, un vêtement contre les intempéries, l'abri et le couchage du camp, la carte du trajet, l'objet qui aide à s'orienter,
+ *  celui qu'une Activité de la route exige. */
+export const sorteDePreparatifSchema = enumNomme({ vivres: 'vivres', pansement: 'pansements', vetement: 'vêtements', abri: 'abri', couchage: 'couchage', carte: 'carte', orientation: 'orientation', activite: 'objet d’une Activité' });
+
+/** La marche d'un monde ouvert : le rapport de forces sous lequel nul n'attaque, ce qu'une compagnie se procure avant de marcher (`preparation`, absente : rien), et ce qu'elle garde alors
+ *  en bourse (`reserve`, absente : rien). */
+const marcheDuMondeOuvertSchema = nommerChamps(z.strictObject({ ...marcheSchema.shape, rapportMin: z.number().positive(), preparation: z.array(sorteDePreparatifSchema).readonly().optional(), reserve: moneySchema.optional() }), {
+  ...metaDesChamps(marcheSchema, { exigees: true }), rapportMin: { label: 'rapport de forces au moins' }, preparation: { label: 'préparatifs' }, reserve: { label: 'réserve en bourse' },
+});
+
+/** Un poste de la route qu'une compagnie pourvoit (`PosteDuProfil`, `noyau/profilsDeCompagnie.ts`) : son Activité, et la valeur au-dessous de laquelle nul ne le tient à son gré. */
+const posteSchema = nommerChamps(z.strictObject({ poste: nue('activity'), valeur: compte.optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } }, valeur: { label: 'valeur au moins', hint: 'Vide : quiconque peut le tenter' } });
 
 /** Ce que l'IA ordonne à un profil : ses buts, ce qu'il change à la marche commune (`sansRepli` : il ne se replie jamais), et les ordres que lui seul a. */
 const ordresSchema = nommerChamps(z.strictObject({
-  buts: butsSchema, ...marcheDuMondeOuvertSchema.partial().shape, sansRepli: oui.optional(), contratMin: moneySchema.optional(), conquetesDeGuerre: oui.optional(),
+  buts: butsSchema, ...marcheDuMondeOuvertSchema.partial().shape, sansRepli: oui.optional(), contratMin: moneySchema.optional(), conquetesDeGuerre: oui.optional(), postes: z.array(posteSchema).min(1).readonly().optional(),
 }).refine((o) => o.sansRepli === undefined || o.seuilDeRepli === undefined, 'qui ne se replie jamais n’a pas de seuil'), {
-  buts: { label: 'buts' }, ...metaDesChamps(marcheDuMondeOuvertSchema, { exigees: true }), sansRepli: { label: 'ne se replie jamais' }, contratMin: { label: 'contrat au moins à' }, conquetesDeGuerre: { label: 'ne conquiert qu’en guerre' },
+  buts: { label: 'buts' }, ...metaDesChamps(marcheDuMondeOuvertSchema, { exigees: true }), sansRepli: { label: 'ne se replie jamais' }, contratMin: { label: 'contrat au moins à' }, conquetesDeGuerre: { label: 'ne conquiert qu’en guerre' }, postes: { label: 'postes de la route' },
 });
 
-/** Un profil d'un monde ouvert (`ProfilDeCompagnie`) : d'où viennent ses valeurs (`maison`), ses recrues, toutes de son effectif, ses ordres (absents : il garde son lieu), la troupe qu'il
+/** Un profil d'un monde ouvert (`ProfilDeCompagnie`) : d'où viennent ses valeurs (`maison`), ses recrues, toutes de son effectif, sa période (absente : celle de tous), ses ordres (absents : il garde son lieu), la troupe qu'il
  *  mobilise en nombre, ses engins, ses véhicules et les métiers qu'il accueille en plus. */
 const profilDuMondeOuvertSchema = nommerChamps(z.strictObject({
-  id: texte, maison: texte.optional(), recrues: z.array(z.union([recrueDeMetierSchema, recrueDeFicheSchema])).min(1).readonly(), ordres: ordresSchema.optional(),
+  id: texte, maison: texte.optional(), recrues: z.array(z.union([recrueDeMetierSchema, recrueDeFicheSchema])).min(1).readonly(), periode: dureeEnJoursSchema.optional(), ordres: ordresSchema.optional(),
   troupe: compte.optional(), engins: z.array(nue('engin')).min(1).readonly().optional(), vehicules: z.array(nue('vehicle')).min(1).readonly().optional(), accueille: z.array(nue('career')).min(1).readonly().optional(),
 }), {
-  id: { label: 'identifiant', texte: { regime: 'technique' } }, maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, recrues: { label: 'recrues' }, ordres: { label: 'ordres' },
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, recrues: { label: 'recrues' }, periode: { label: 'période', hint: 'Vide : celle de tous les profils' }, ordres: { label: 'ordres' },
   troupe: { label: 'troupe en nombre' }, engins: { label: 'engins de siège', texte: { regime: 'technique' } }, vehicules: { label: 'véhicules', texte: { regime: 'technique' } }, accueille: { label: 'métiers accueillis', texte: { regime: 'technique' } },
 });
 

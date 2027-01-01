@@ -79,22 +79,22 @@ function recruesDuMondeOuvert(r: ProfilEcrit['recrues'][number]): Recrue[] {
   const { count = 1, ...reste } = r;
   return Array.from({ length: count }, () => {
     if ('creature' in reste) return recrueDeFiche(reste);
-    const { carriere, niveau, argent = SANS_LE_SOU } = reste;
-    return (niveau === undefined ? { carriere, budget: { px: 0, argent } } : { carriere, niveau }) as unknown as Recrue;
+    const { niveau, px = 0, argent = SANS_LE_SOU, ...metier } = reste;
+    return { ...metier, ...(niveau === undefined ? { budget: { px, argent } } : { niveau }) } as unknown as Recrue;
   });
 }
 
 /** Les ordres `ordres` d'un profil, à la marche `commune` hors de ce qu'ils y changent. */
-function ordresDuMondeOuvert({ sansRepli, contratMin, ...propres }: NonNullable<ProfilEcrit['ordres']>, commune: TroupesDuMondeOuvert['marche']): NonNullable<Profil['ordres']> {
-  const { seuilDeRepli, ...marche } = { ...commune, ...propres };
-  return { ...marche, ...(!sansRepli && { seuilDeRepli }), ...(contratMin && { contratMin: toBrass(contratMin) }) };
+function ordresDuMondeOuvert({ sansRepli, ...propres }: NonNullable<ProfilEcrit['ordres']>, commune: TroupesDuMondeOuvert['marche']): NonNullable<Profil['ordres']> {
+  const { seuilDeRepli, contratMin, reserve, ...marche } = { ...commune, ...propres };
+  return { ...marche, ...(!sansRepli && { seuilDeRepli }), ...(contratMin && { contratMin: toBrass(contratMin) }), ...(reserve && { reserve: toBrass(reserve) }) };
 }
 
 /** Les profils des compagnies d'un monde ouvert composé par `composition`, de ses troupes `document` lues dans `fichier` ; lève leurs fautes. MyEdO/game#8129 */
 export function profilsDuMondeOuvert<L extends Livre>(document: unknown, fichier: string, composition: JeuOuvert<L>['composition']): ProfilsDeCompagnie<L> {
   const catalogue = composerLeJeu(composition);
-  const { periode, recompense, marche, profils } = documentDuJeu(troupesDuMondeOuvertSchema, document, fichier, catalogue);
-  return Object.fromEntries(profils.map(({ id, recrues: rangees, ordres, troupe, engins, vehicules, accueille }) => {
+  const { periode: commune, recompense, marche, profils } = documentDuJeu(troupesDuMondeOuvertSchema, document, fichier, catalogue);
+  return Object.fromEntries(profils.map(({ id, recrues: rangees, periode = commune, ordres, troupe, engins, vehicules, accueille }) => {
     const recrues = rangees.flatMap(recruesDuMondeOuvert);
     return [id, {
       effectif: recrues.length, recrues, periode: dureeEnJours(periode, catalogue) * MINUTES_PER_DAY, recompense,

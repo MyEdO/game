@@ -10,9 +10,7 @@ const canoniqueDeScene = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
 /** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés et leur composition,
  *  et les textes d'ops des sorts qu'une migration passée pose. */
-const documentsDe = (racine) => {
-  const paquets = cheminsDesProjetsLivres(racine);
-  return [
+const documentsDe = (racine) => [
   ...readdirSync(join(racine, 'src/data')).filter((f) => f.endsWith('.json')).map((f) => `src/data/${f}`),
   ...readdirSync(join(racine, 'src/scenes/villes')).filter((f) => f.endsWith('.json')).map((f) => `src/scenes/villes/${f}`),
   'src/scenes/fixtures/paquet-de-test.json',

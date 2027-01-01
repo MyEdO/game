@@ -12,6 +12,7 @@ import { listeCle } from '../grammaire/collection-cle';
 import { conditionSchema } from '../grammaire/mecanique/conditions';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { idDe, recordDIds, refs, ref } from '../grammaire/ref';
+import { sexeSchema } from '../grammaire/valeurs/apparence';
 import { offreDiteSchema } from '../grammaire/repriseDeDialogue';
 import { dureeEnJoursSchema } from '../grammaire/valeurs/durees';
 import { enumNomme, exposureLevelSchema } from '../grammaire/valeurs/enums';
@@ -154,6 +155,21 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
   buts: z.record(texte, z.partialRecord(conduiteSchema.shape.but, z.number().min(0))).optional(), conduite: conduiteSchema.optional(),
 }), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil', texte: { regime: 'technique' } }, conduite: { label: 'ce que ses compagnies visent' } })).readonly();
 
+/** Où un groupe à terre se réveille : `jours` jours plus tard, au lieu `lieu`, dans la scène `scene`, devant le personnage `personne` qui lui parle
+ *  (`dialogue`), le drapeau `drapeau` posé. */
+const abriSchema = nommerChamps(z.strictObject({ jours: compte, lieu: idDeLieuSchema, scene: texte, personne: texte, dialogue: texte, drapeau: texte }), {
+  jours: { label: 'jours' }, lieu: { label: 'lieu du réveil', texte: { regime: 'technique' } }, scene: { label: 'scène', texte: { regime: 'technique' } }, personne: { label: 'qui parle', texte: { regime: 'technique' } },
+  dialogue: { label: 'conversation', texte: { regime: 'technique' } }, drapeau: { label: 'drapeau posé', texte: { regime: 'technique' } },
+});
+
+/** Les secours au groupe dont plus personne ne tient debout (`noyau/secours.ts`) : ce qu'il reçoit sur place (`soins`), chaque jour passé chez qui l'abrite (`chaqueJour`) et à son réveil
+ *  (`reveil`) ; son abri, selon le lieu où il est tombé (`lieux`, leurs lieux sous `pour`), et celui de tout autre (`ailleurs`). MyEdO/game#7967 */
+export const secoursSchema = nommerChamps(z.strictObject({
+  soins: flowDuNoyau, chaqueJour: flowDuNoyau, reveil: flowDuNoyau,
+  lieux: z.array(nommerChamps(z.strictObject({ pour: z.array(idDeLieuSchema).min(1).readonly(), ...abriSchema.shape }), { pour: { label: 'tombé à', texte: { regime: 'technique' } }, ...metaDesChamps(abriSchema, { exigees: true }) })).readonly(),
+  ailleurs: abriSchema,
+}), { soins: { label: 'soins sur place' }, chaqueJour: { label: 'chaque jour' }, reveil: { label: 'au réveil' }, lieux: { label: 'abris par lieu' }, ailleurs: { label: 'abri d’ailleurs' } });
+
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
@@ -184,8 +200,8 @@ export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
  *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
  *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ; `reperageDOffice` : le Test qui repère un adversaire inaperçu se joue sans fenêtre, dit au journal (`reperageDOffice`) ; `fondSelonLaCadence` : ces jets-là suivent la cadence du joueur, redemandés en Manuel, rendus en « L'essentiel » quand ils se perdent et se rattrapent (`noyau/netOwnership.fondDOffice`) ; `chancesAdverses` : contre qui la fenêtre d'un Test opposé dit les chances de l'emporter, et non de réussir son seul jet (`noyau/chancesEnVue.ts`) ; absent, toujours ;
  *  absent, chaque Test d'un héros tenu s'ouvre. `premiersSoins` : ce que les membres debout d'une bande font, sitôt la bataille finie, à chacun des leurs encore en vie (`tourDeCampagne/rendu.ts`) ; absent, rien. MyEdO/game#7875. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
- *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
- *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967.
+ *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens font pour le groupe dont plus personne ne tient debout
+ *  (`secoursSchema`) ; absent, nul ne vient. MyEdO/game#7967.
  *  `succession` : la bande d'un joueur seul anéantie, un autre héros prend sa suite dans le même monde (`noyau/suiteDeLaPartie.ts`) ; absent, la partie finit. MyEdO/game#7026.
  *  `compagniesAuPlus` : les compagnies pilotées que le jeu compte au plus ; au complet, une levée, une réponse, une équipe ou une bande attend (`compagniesAuComplet`) ; absent, sans borne. MyEdO/game#8005.
  *  `politiques` : ce que chaque faction poursuit de mois en mois (`noyau/politiques.ts`) ; absente, une faction garde les buts de ses profils. MyEdO/game#8011 */
@@ -231,7 +247,7 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   chancesAdverses: enumNomme({ toujours: 'toujours', dejaVu: 'contre qui la bande a déjà vu se battre', jamais: 'jamais' }).optional(),
   depuisLeCamp: oui.optional(),
   succession: oui.optional(),
-  secours: nommerChamps(z.strictObject({ lieux: z.array(nommerChamps(z.strictObject({ lieu: idDeLieuSchema, flow: flowDuNoyau }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, flow: { label: 'effets' } })).readonly(), ailleurs: flowDuNoyau }), { lieux: { label: 'par lieu' }, ailleurs: { label: 'ailleurs' } }).optional(),
+  secours: secoursSchema.optional(),
 }), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, pretendants: { label: 'prétendants à une colonie déchue' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, progression: { label: 'PX multipliés par' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, premiersSoins: { label: 'premiers soins après une bataille' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, reperageDOffice: { label: 'repérage d’office' }, fondSelonLaCadence: { label: 'jets de fond selon la cadence' }, chancesAdverses: { label: 'chances de l’emporter montrées' }, depuisLeCamp: { label: 'vie au camp' }, succession: { label: 'suite d’une bande anéantie' }, secours: { label: 'secours' } });
 
 /** Ce qu'un niveau de difficulté change : sa gravure, ce qu'il en dit au joueur (`change`, un nom et sa valeur, `auDepart` : seulement pour une bande qui se fonde), et ce qu'il
@@ -284,16 +300,28 @@ const ouvertureSchema = nommerChamps(z.strictObject({
 /** Les films de la campagne, chacun par son dossier de la page construite (`films/`) : celui qu'on montre avant une partie neuve, et celui de chaque faction, une fois choisie. */
 const filmsSchema = nommerChamps(z.strictObject({ ouverture: texte.optional(), factions: z.record(texte, texte) }), { ouverture: { label: 'ouverture', texte: { regime: 'technique' } }, factions: { label: 'factions', texte: { regime: 'technique' } } });
 
-/** Les réglages d'un monde ouvert, sans base à fonder ni semaine 0 : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; son tour. MyEdO/game#8129 */
-export const reglagesDuMondeOuvertSchema = nommerChamps(z.strictObject({ maison: texte, tailleDuGroupe: compte, tour: reglageDuTourSchema }), {
+/** Les réglages de tout jeu de campagne : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; son tour. */
+const reglagesCommunsSchema = nommerChamps(z.strictObject({ maison: texte, tailleDuGroupe: compte, tour: reglageDuTourSchema }), {
   maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, tour: { label: 'tour' },
 });
 
-/** Les réglages d'une campagne : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; la Compétence qui désigne le successeur d'un patron mort ; la bourse
+/** Un héros prêt (`HerosPret`, `src/hote/herosPrets.ts`) : son nom, son sexe, son espèce, sa carrière, et qui il est. MyEdO/game#7827 */
+const herosPretSchema = nommerChamps(z.strictObject({ id: texte, nom: texte, sexe: sexeSchema, espece: idDe('species', undefined, { nue: true }), carriere: idDe('career', undefined, { nue: true }), desc: texte }), {
+  id: { label: 'identifiant', texte: { regime: 'technique' } }, nom: { label: 'nom', texte: { regime: 'designation' } }, sexe: { label: 'sexe' }, espece: { label: 'espèce', texte: { regime: 'technique' } }, carriere: { label: 'carrière', texte: { regime: 'technique' } },
+  desc: { label: 'qui il est', texte: { regime: 'narration', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/hote/mondeOuvert.ts' } } },
+});
+
+/** Les réglages d'un monde ouvert, sans base à fonder ni semaine 0 : la bourse de départ de chaque compagnie (absente : aucune), ce que chaque membre fait d'office de sa semaine, dans
+ *  l'ordre (absent : rien), ses héros prêts (absents : le joueur compose le sien), et si le joueur seul y rejoue un combat fini (`JeuOuvert.rejeu`). MyEdO/game#8129 */
+export const reglagesDuMondeOuvertSchema = nommerChamps(z.strictObject({
+  ...reglagesCommunsSchema.shape, richesseDeDepart: moneySchema.optional(), semaine: refs('activity').optional(), prets: listeCle(herosPretSchema, 'id').readonly().optional(), rejeu: oui.optional(),
+}), { ...metaDesChamps(reglagesCommunsSchema, { exigees: true }), richesseDeDepart: { label: 'richesse de départ' }, semaine: { label: 'semaine d’office' }, prets: { label: 'héros prêts' }, rejeu: { label: 'rejoue un combat fini' } });
+
+/** Les réglages d'une campagne : ceux de tout jeu ; la Compétence qui désigne le successeur d'un patron mort ; la bourse
  *  de départ d'une compagnie ; son ouverture ; ce que chaque membre fait d'office de sa semaine, dans l'ordre ; son tour ; ses niveaux de difficulté, dans l'ordre où ils s'offrent ;
  *  sa semaine 0, son guide et ses films. */
 export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
-  ...reglagesDuMondeOuvertSchema.shape,
+  ...reglagesCommunsSchema.shape,
   successeur: ref('skill').optional(),
   richesseDeDepart: moneySchema,
   ouverture: ouvertureSchema,
@@ -303,7 +331,7 @@ export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
   semaineZero: semaineZeroSchema,
   guide: guideSchema,
   films: filmsSchema.optional(),
-}), { ...metaDesChamps(reglagesDuMondeOuvertSchema, { exigees: true }), successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, cadence: { label: 'cadence des jets' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
+}), { ...metaDesChamps(reglagesCommunsSchema, { exigees: true }), successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, cadence: { label: 'cadence des jets' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
   const niveaux = r.niveaux.map((n) => n.id);
   for (const [issue, { niveau }] of Object.entries(r.guide.conseils)) {
     if (!niveaux.includes(niveau)) ctx.addIssue({ code: 'custom', path: ['guide', 'conseils', issue, 'niveau'], message: `« ${niveau} » n’est pas un niveau de la campagne : ${niveaux.join(', ')}` });

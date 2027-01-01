@@ -1,5 +1,5 @@
 /** LE CONTENU DU PROJET CHRONIQUES (#5631, MyEdO/game#5585) : sa campagne, le paquet du Reikland, ses réglages (`reglages.json`), les troupes des compagnies de
- *  l'IA (`troupes.json`) et sa composition (`jeuDuMondeOuvert`), remis à sa partie (`partie.ts`). */
+ *  l'IA (`troupes.json`) et sa composition (`jeuDuMondeOuvert`), et sa partie, que sa page joue (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { jeuDuMondeOuvert } from '../../src/hote/mondeOuvert';
 import { campagneDuPaquet, type BuiltinCampaign } from '../../src/noyau';
@@ -25,8 +25,8 @@ const LIVRE = composition.livre;
  *  quel. Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958 */
 const MODIFICATIONS = composition.modifications as unknown as NonNullable<ContenuDUnJeu['composition']['modifications']>;
 
-/** Le jeu, où la guerre coûte (ADE II 27 l.41-42), où les lieux s'administrent (MyEdO/game#6075) et où le terrain compte (DSLF 113). */
-export const contenu = jeuDuMondeOuvert<typeof LIVRE>({
+/** Le jeu et sa partie, où la guerre coûte (ADE II 27 l.41-42), où les lieux s'administrent (MyEdO/game#6075) et où le terrain compte (DSLF 113). */
+export const { contenu, partie } = jeuDuMondeOuvert<typeof LIVRE>({
   id: 'chroniques', formatDuContenu: null, campagne: chroniques, reglages, troupes,
   composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true, 'voyage-allures': true }, modifications: MODIFICATIONS, livre: LIVRE },
 });

@@ -7,17 +7,18 @@ import { reglagesDuMondeOuvertSchema } from '../data/schemas/defs-scenes/reglage
 import type { BuiltinCampaign } from '../noyau/index';
 import { composerLeJeu, documentDuJeu } from './catalogue';
 import type { ContenuDUnJeu } from './contenu';
+import { partieDeCampagne, type PartieDeCampagne } from './partieDeCampagne';
 import { profilsDuMondeOuvert } from './troupesDuJeu';
 
-/** Ce que déclare à sa partie le monde ouvert `id` : sans succession de patron, ni richesse de départ de compagnie, ni scénario de test, des prétirés offerts. Lève les fautes de ses
- *  réglages et de ses troupes. */
+/** Le monde ouvert `id` et sa partie : sans succession de patron ni scénario de test, des prétirés offerts. Lève les fautes de ses réglages et de ses troupes. */
 export function jeuDuMondeOuvert<L extends Livre>({ reglages, troupes, campagne, ...identite }: Pick<ContenuDUnJeu<L>, 'id' | 'formatDuContenu' | 'composition'> & {
   campagne: BuiltinCampaign; reglages: unknown; troupes: unknown;
-}): ContenuDUnJeu<L> {
+}): { contenu: ContenuDUnJeu<L>; partie: PartieDeCampagne } {
   const { composition } = identite;
-  const { tailleDuGroupe, tour } = documentDuJeu(reglagesDuMondeOuvertSchema, reglages, 'reglages.json', composerLeJeu(composition));
-  return {
+  const { tailleDuGroupe, tour, richesseDeDepart = null, semaine = [], prets, rejeu } = documentDuJeu(reglagesDuMondeOuvertSchema, reglages, 'reglages.json', composerLeJeu(composition));
+  const contenu: ContenuDUnJeu<L> = {
     ...identite, tailleDuGroupe, reglageDuTour: tour, profilsDeCompagnie: profilsDuMondeOuvert<L>(troupes, 'troupes.json', composition),
-    successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, campagnes: [campagne], scenarios: [],
+    successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: richesseDeDepart, ...(rejeu && { rejeu }), campagnes: [campagne], scenarios: [],
   };
+  return { contenu, partie: partieDeCampagne(campagne, contenu, { prets, semaine }) };
 }

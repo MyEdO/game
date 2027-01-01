@@ -1176,27 +1176,6 @@
     "couleur": "#dcd6cc"
   },
   {
-    "id": "peau-bise",
-    "type": "materials",
-    "label": "Peau bise",
-    "domain": "couleur",
-    "couleur": "#c99778"
-  },
-  {
-    "id": "peau-rosee",
-    "type": "materials",
-    "label": "Peau rosée",
-    "domain": "couleur",
-    "couleur": "#e2b79c"
-  },
-  {
-    "id": "peau-doree",
-    "type": "materials",
-    "label": "Peau dorée",
-    "domain": "couleur",
-    "couleur": "#b98663"
-  },
-  {
     "id": "os-blanchi",
     "type": "materials",
     "label": "Os blanchi",
@@ -1699,41 +1678,6 @@
     "label": "Cheveux noir bleuté",
     "domain": "couleur",
     "couleur": "#1a2036"
-  },
-  {
-    "id": "cheveux-brun-noir",
-    "type": "materials",
-    "label": "Cheveux brun-noir",
-    "domain": "couleur",
-    "couleur": "#2a2019"
-  },
-  {
-    "id": "cheveux-blond-fonce",
-    "type": "materials",
-    "label": "Cheveux blond foncé",
-    "domain": "couleur",
-    "couleur": "#8a6a3c"
-  },
-  {
-    "id": "cheveux-roux-sombre",
-    "type": "materials",
-    "label": "Cheveux roux sombre",
-    "domain": "couleur",
-    "couleur": "#7c3f1f"
-  },
-  {
-    "id": "cheveux-brun-moyen",
-    "type": "materials",
-    "label": "Cheveux brun moyen",
-    "domain": "couleur",
-    "couleur": "#4a3626"
-  },
-  {
-    "id": "cheveux-poivre-et-sel",
-    "type": "materials",
-    "label": "Cheveux poivre et sel",
-    "domain": "couleur",
-    "couleur": "#8d8478"
   },
   {
     "id": "tissu-pourpre",

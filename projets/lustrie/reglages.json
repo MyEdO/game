@@ -1,0 +1,945 @@
+{
+ "maison": "Valeurs d’adaptation. Tour d’une semaine (MyEdO/game#7011) ; groupe de quatre, le héros du joueur et ceux qui s’engagent en route (MyEdO/game#7015) ; bourse de 20 couronnes d’or par compagnie (Lustria 18 l.19 ; MyEdO/game#7016) ; seize compagnies au plus (MyEdO/game#8005) ; oubli à 99 jours (MyEdO/game#7022) ; entretien et dés du monde sans fenêtre (MyEdO/game#7967) ; une suite au groupe anéanti (MyEdO/game#7026) ; éclaireurs et pistage (MyEdO/game#7801). Levées : les navires de chaque semaine (Lustria 04 l.7 ; Lustria 21 l.59), la bande du sterk (Lustria 18 l.19), la garnison perdue (Lustria 18 l.13), les Skinks (Lustria 17 l.31 ; Lustria 65 l.19), les Orcs sauvages (Lustria 78 l.9), les Elfes noirs (Lustria 39 l.13), les pirates (Lustria 23 l.7), l’armée de Harkon le mois où il la rassemble (Lustria 29 l.37), le déserteur recherché vivant pour 5 couronnes d’or (Lustria 22 l.17 ; DSLF 104 l.83) ; MyEdO/game#7129, MyEdO/game#7210, MyEdO/game#7467, MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8024, MyEdO/game#8124. Réponses au pillage : la bande pour l’or et les gemmes, l’élite pour l’obsinite, la cohorte pour l’œuf, l’armée pour la stèle et la plaque (Lustria 85 l.27-51 ; MyEdO/game#6501). Prétendants à une colonie déchue (Lustria 86 l.100 ; MyEdO/game#7026). Politiques : le butin de Pahuax (Lustria 85 l.7), les rues du sterk (Lustria 18 l.13), les Skinks après les pilleurs (Lustria 85 l.27), les Elfes noirs et la cité sur ses gardes (Lustria 39 l.49), Harkon qui monte d’un cran par mois (Lustria 29 l.37) ; MyEdO/game#8011, MyEdO/game#8019, MyEdO/game#8124. Secours : la rameuse ramène au Naufragé, les gens du sud au port le plus proche, la ville chez Ása (MyEdO/game#7967, MyEdO/game#7026). Semaine d’office : servir son maître, guérir, couper le bois de sa colonie, s’entraîner (ADE II 21 l.218 ; CRB 048 l.74-76 ; MyEdO/game#7658, MyEdO/game#7875, MyEdO/game#7026). Héros prêts : textes maison, chacun d’une origine différente (MyEdO/game#7827).",
+ "tailleDuGroupe": 4,
+ "richesseDeDepart": {
+  "gold": 20,
+  "silver": 0,
+  "brass": 0
+ },
+ "rejeu": true,
+ "semaine": [
+  "servir-le-sterk",
+  "convalescence",
+  "deforestation",
+  "entrainement-au-combat-5e"
+ ],
+ "tour": {
+  "duree": {
+   "semaines": 1
+  },
+  "rencontre": "rencontre",
+  "compagniesAuPlus": 16,
+  "levees": {
+   "defricheurs-du-cap": {
+    "profil": "compagnie-de-defricheurs",
+    "label": "Les Défricheurs du Cap",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 2
+   },
+   "defricheurs-de-la-baie": {
+    "profil": "compagnie-de-defricheurs",
+    "label": "Les Défricheurs de la Baie",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 2
+   },
+   "maisonnee-du-negociant": {
+    "profil": "negociant-de-la-playa",
+    "label": "Le négociant de la Playa",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 1
+   },
+   "bande-du-sterk": {
+    "profil": "bande-du-sterk",
+    "label": "La bande du sterk",
+    "rythme": {
+     "semaines": 4
+    },
+    "plafond": 2
+   },
+   "dodvakt": {
+    "profil": "garnison-de-la-dodvakt",
+    "label": "La garnison de la Dodvakt",
+    "rythme": {
+     "semaines": 4
+    },
+    "plafond": 1
+   },
+   "reseau-skink-d-hexoatl": {
+    "profil": "patrouille-de-skinks",
+    "label": "La patrouille de Skinks",
+    "rythme": {
+     "semaines": 4
+    },
+    "plafond": 1
+   },
+   "orcs-sauvages-de-lustrie": {
+    "profil": "bande-d-orcs-sauvages",
+    "label": "La bande d’Orcs sauvages",
+    "rythme": {
+     "semaines": 8
+    },
+    "plafond": 1
+   },
+   "elfes-noirs-de-karond-kar": {
+    "profil": "corsaires-de-karond-kar",
+    "label": "Les corsaires de Karond Kar",
+    "rythme": {
+     "semaines": 10
+    },
+    "plafond": 1
+   },
+   "marins-de-skeggi": {
+    "profil": "marins-marchands",
+    "label": "Les marins de Skeggi",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "pirates-de-port-reaver": {
+    "profil": "equipage-de-pirates",
+    "label": "Les pirates de Port Reaver",
+    "rythme": {
+     "semaines": 4
+    },
+    "plafond": 1
+   },
+   "harkon": {
+    "profil": "armee-de-harkon",
+    "label": "L’armée de Luthor Harkon",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 1,
+    "when": {
+     "kind": "any",
+     "of": [
+      {
+       "kind": "etat",
+       "etat": "politique-de-harkon",
+       "value": "lever"
+      }
+     ]
+    }
+   },
+   "deserteurs": {
+    "profil": "deserteur",
+    "label": "Le déserteur",
+    "rythme": {
+     "semaines": 1
+    },
+    "plafond": 1,
+    "transfugeDe": "bande-du-sterk",
+    "puis": [
+     {
+      "op": "mandat",
+      "vivant": {
+       "brass": 1200
+      },
+      "poseur": {
+       "id": "bande-du-sterk"
+      }
+     }
+    ]
+   }
+  },
+  "reponses": {
+   "fuir-la-patrouille": {
+    "profil": "bande-de-la-cite",
+    "label": "La bande de la cité-temple"
+   },
+   "semer-les-cameleons": {
+    "profil": "chasseurs-d-elite",
+    "label": "Les chasseurs caméléons"
+   },
+   "distancer-la-cohorte": {
+    "profil": "cohorte-de-la-cite",
+    "label": "La cohorte de la cité-temple"
+   },
+   "defendre-la-colonie": {
+    "profil": "armee-de-la-cite",
+    "label": "L’armée de la cité-temple"
+   },
+   "proteger-la-plaque": {
+    "profil": "armee-de-la-cite",
+    "label": "L’armée de la cité-temple"
+   }
+  },
+  "pretendants": [
+   {
+    "faction": "pirates-de-port-reaver",
+    "profil": "equipage-de-conquete",
+    "label": "Les rapaces de Port Reaver"
+   },
+   {
+    "faction": "marins-de-skeggi",
+    "profil": "equipage-de-conquete",
+    "label": "Les marins en armes de Skeggi"
+   }
+  ],
+  "politiques": {
+   "dodvakt": [
+    {
+     "valeur": "defendre",
+     "urgent": true,
+     "siMenacee": true,
+     "buts": {
+      "garnison-de-la-dodvakt": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "renforcer",
+     "urgent": true,
+     "when": {
+      "kind": "grief",
+      "lese": {
+       "id": "reseau-skink-d-hexoatl"
+      }
+     },
+     "buts": {
+      "garnison-de-la-dodvakt": {
+       "defendre": 1,
+       "chasser": 0.4
+      }
+     }
+    },
+    {
+     "valeur": "enroler",
+     "when": {
+      "kind": "not",
+      "of": {
+       "kind": "membresVivants",
+       "faction": {
+        "id": "dodvakt"
+       },
+       "min": 4
+      }
+     },
+     "buts": {
+      "garnison-de-la-dodvakt": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "tenir"
+    }
+   ],
+   "bande-du-sterk": [
+    {
+     "valeur": "defendre",
+     "urgent": true,
+     "siMenacee": true,
+     "buts": {
+      "bande-du-sterk": {
+       "defendre": 1,
+       "chasser": 0.3
+      }
+     }
+    },
+    {
+     "valeur": "racheter",
+     "urgent": true,
+     "when": {
+      "kind": "grief",
+      "lese": {
+       "id": "reseau-skink-d-hexoatl"
+      }
+     },
+     "buts": {
+      "bande-du-sterk": {
+       "chasser": 1,
+       "conquerir": 0.6,
+       "defendre": 0.5
+      }
+     }
+    },
+    {
+     "valeur": "conquerir",
+     "when": {
+      "kind": "membresVivants",
+      "faction": {
+       "id": "bande-du-sterk"
+      },
+      "min": 7
+     }
+    },
+    {
+     "valeur": "se-refaire",
+     "buts": {
+      "bande-du-sterk": {
+       "defendre": 1
+      }
+     }
+    }
+   ],
+   "maisonnee-du-negociant": [
+    {
+     "valeur": "fermer",
+     "urgent": true,
+     "siMenacee": true
+    },
+    {
+     "valeur": "livrer",
+     "when": {
+      "kind": "not",
+      "of": {
+       "kind": "etat",
+       "etat": "commande-du-cast-away",
+       "value": "confiee"
+      }
+     }
+    },
+    {
+     "valeur": "vendre"
+    }
+   ],
+   "reseau-skink-d-hexoatl": [
+    {
+     "valeur": "defendre",
+     "urgent": true,
+     "siMenacee": true,
+     "buts": {
+      "patrouille-de-skinks": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "reprendre",
+     "urgent": true,
+     "when": {
+      "kind": "grief",
+      "lese": {
+       "id": "reseau-skink-d-hexoatl"
+      }
+     },
+     "buts": {
+      "patrouille-de-skinks": {
+       "chasser": 1,
+       "defendre": 0.4
+      }
+     }
+    },
+    {
+     "valeur": "se-refaire",
+     "when": {
+      "kind": "not",
+      "of": {
+       "kind": "membresVivants",
+       "faction": {
+        "id": "reseau-skink-d-hexoatl"
+       },
+       "min": 5
+      }
+     },
+     "buts": {
+      "patrouille-de-skinks": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "surveiller"
+    }
+   ],
+   "orcs-sauvages-de-lustrie": [
+    {
+     "valeur": "defendre",
+     "urgent": true,
+     "siMenacee": true,
+     "buts": {
+      "bande-d-orcs-sauvages": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "chasser",
+     "when": {
+      "kind": "membresVivants",
+      "faction": {
+       "id": "orcs-sauvages-de-lustrie"
+      },
+      "min": 5
+     }
+    },
+    {
+     "valeur": "garder",
+     "buts": {
+      "bande-d-orcs-sauvages": {
+       "defendre": 1,
+       "detrousser": 0.25
+      }
+     }
+    }
+   ],
+   "elfes-noirs-de-karond-kar": [
+    {
+     "valeur": "defendre",
+     "urgent": true,
+     "siMenacee": true,
+     "buts": {
+      "corsaires-de-karond-kar": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "se-refaire",
+     "when": {
+      "kind": "not",
+      "of": {
+       "kind": "membresVivants",
+       "faction": {
+        "id": "elfes-noirs-de-karond-kar"
+       },
+       "min": 5
+      }
+     },
+     "buts": {
+      "corsaires-de-karond-kar": {
+       "defendre": 1
+      }
+     }
+    },
+    {
+     "valeur": "prendre",
+     "urgent": true,
+     "when": {
+      "kind": "grief",
+      "lese": {
+       "id": "reseau-skink-d-hexoatl"
+      }
+     },
+     "buts": {
+      "corsaires-de-karond-kar": {
+       "chasser": 1,
+       "detrousser": 0.8,
+       "defendre": 0.2
+      }
+     }
+    },
+    {
+     "valeur": "piller"
+    }
+   ],
+   "harkon": [
+    {
+     "valeur": "regner",
+     "urgent": true,
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "any",
+        "of": [
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "marcher"
+         },
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "regner"
+         }
+        ]
+       },
+       {
+        "kind": "tenant",
+        "lieu": {
+         "lieu": {
+          "id": "axlotl"
+         }
+        },
+        "tenant": {
+         "faction": {
+          "id": "harkon"
+         }
+        }
+       },
+       {
+        "kind": "membresVivants",
+        "faction": {
+         "id": "harkon"
+        },
+        "min": 1
+       }
+      ]
+     },
+     "conduite": {
+      "but": "conquerir",
+      "lieu": {
+       "id": "santa-magritta"
+      }
+     }
+    },
+    {
+     "valeur": "marcher",
+     "when": {
+      "kind": "all",
+      "of": [
+       {
+        "kind": "any",
+        "of": [
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "lever"
+         },
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "marcher"
+         },
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "regner"
+         }
+        ]
+       },
+       {
+        "kind": "membresVivants",
+        "faction": {
+         "id": "harkon"
+        },
+        "min": 1
+       }
+      ]
+     },
+     "conduite": {
+      "but": "conquerir",
+      "lieu": {
+       "id": "axlotl"
+      }
+     }
+    },
+    {
+     "valeur": "lever",
+     "when": {
+      "kind": "any",
+      "of": [
+       {
+        "kind": "etat",
+        "etat": "politique-de-harkon",
+        "value": "chercher"
+       },
+       {
+        "kind": "etat",
+        "etat": "politique-de-harkon",
+        "value": "lever"
+       }
+      ]
+     }
+    },
+    {
+     "valeur": "chercher",
+     "when": {
+      "kind": "any",
+      "of": [
+       {
+        "kind": "any",
+        "of": [
+         {
+          "kind": "etat",
+          "etat": "politique-de-harkon",
+          "value": "chercher"
+         }
+        ]
+       },
+       {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "any",
+          "of": [
+           {
+            "kind": "etat",
+            "etat": "politique-de-harkon",
+            "value": "rassembler"
+           }
+          ]
+         },
+         {
+          "kind": "time",
+          "window": {
+           "mois": [
+            "nachgeheim",
+            "erntezeit",
+            "brauzeit",
+            "kaldezeit",
+            "ulriczeit",
+            "vorhexen",
+            "nachhexen",
+            "jahrdrung"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "valeur": "rassembler"
+    }
+   ]
+  },
+  "rencontres": "resumees",
+  "oubli": 99,
+  "rendLaMain": true,
+  "trajets": "locaux",
+  "entretienDOffice": true,
+  "desDuMondeDOffice": true,
+  "secours": {
+   "soins": {
+    "kind": "sequence",
+    "etapes": [
+     {
+      "kind": "si",
+      "condition": {
+       "kind": "factionDuGroupe",
+       "faction": {
+        "id": "volontaires-contre-harkon"
+       }
+      },
+      "alors": {
+       "kind": "sequence",
+       "etapes": [
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "groupe",
+          "ops": [
+           {
+            "op": "changerDeFaction",
+            "faction": null
+           }
+          ]
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "clearObjective",
+          "id": "tenir-axlotl"
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "clearObjective",
+          "id": "tenir-santa-magritta"
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "setFlag",
+          "flag": "promis_a_axlotl",
+          "value": false
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "setFlag",
+          "flag": "promis_a_santa_magritta",
+          "value": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "kind": "effet",
+      "effet": {
+       "type": "setFlag",
+       "flag": "pris_dans_les_algues",
+       "value": false
+      }
+     },
+     {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "groupe",
+       "ops": [
+        {
+         "op": "nourrir"
+        },
+        {
+         "op": "cureDisease",
+         "count": 9
+        },
+        {
+         "op": "removeCondition",
+         "id": {
+          "id": "hemorragique"
+         },
+         "all": true
+        },
+        {
+         "op": "heal",
+         "amount": 1
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "chaqueJour": {
+    "kind": "sequence",
+    "etapes": [
+     {
+      "kind": "effet",
+      "effet": {
+       "type": "setTime",
+       "phase": "nuit"
+      }
+     },
+     {
+      "kind": "effet",
+      "effet": {
+       "type": "setTime",
+       "phase": "matin"
+      }
+     },
+     {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "groupe",
+       "ops": [
+        {
+         "op": "nourrir"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "reveil": {
+    "kind": "effet",
+    "effet": {
+     "type": "ops",
+     "on": "groupe",
+     "ops": [
+      {
+       "op": "heal",
+       "amount": 6
+      },
+      {
+       "op": "removeCondition",
+       "id": {
+        "id": "inconscient"
+       },
+       "all": true
+      },
+      {
+       "op": "removeCondition",
+       "id": {
+        "id": "extenue"
+       },
+       "all": true
+      },
+      {
+       "op": "removeCondition",
+       "id": {
+        "id": "a-terre"
+       },
+       "all": true
+      }
+     ]
+    }
+   },
+   "lieux": [
+    {
+     "pour": [
+      "cast-away",
+      "pahuax",
+      "camp-des-skinks",
+      "camp-des-orcs",
+      "anse-aux-barques",
+      "ruines-de-la-rive",
+      "ruines-de-l-interieur"
+     ],
+     "jours": 3,
+     "lieu": "cast-away",
+     "scene": "cast-away-salle",
+     "personne": "willsen",
+     "dialogue": "willsen-reveil",
+     "drapeau": "secouru_au_naufrage"
+    },
+    {
+     "pour": [
+      "swamp-town",
+      "la-concession",
+      "temple-du-fleuve"
+     ],
+     "jours": 2,
+     "lieu": "swamp-town",
+     "scene": "la-brasserie-commune",
+     "personne": "anneliese",
+     "dialogue": "anneliese-reveil",
+     "drapeau": "secouru_a_swamp_town"
+    },
+    {
+     "pour": [
+      "port-reaver"
+     ],
+     "jours": 2,
+     "lieu": "port-reaver",
+     "scene": "la-quille-en-l-air",
+     "personne": "oda",
+     "dialogue": "oda-reveil",
+     "drapeau": "secouru_a_port_reaver"
+    },
+    {
+     "pour": [
+      "santa-magritta"
+     ],
+     "jours": 2,
+     "lieu": "santa-magritta",
+     "scene": "l-auberge-du-phare",
+     "personne": "berenguela",
+     "dialogue": "berenguela-reveil",
+     "drapeau": "secouru_a_santa_magritta"
+    },
+    {
+     "pour": [
+      "tlaxtlan"
+     ],
+     "jours": 5,
+     "lieu": "santa-magritta",
+     "scene": "l-auberge-du-phare",
+     "personne": "berenguela",
+     "dialogue": "berenguela-reveil",
+     "drapeau": "secouru_a_santa_magritta"
+    },
+    {
+     "pour": [
+      "les-sargasses",
+      "nouvelle-bechafen"
+     ],
+     "jours": 2,
+     "lieu": "nouvelle-bechafen",
+     "scene": "l-auberge-gravesend",
+     "personne": "diogo",
+     "dialogue": "diogo-reveil",
+     "drapeau": "secouru_a_bechafen"
+    },
+    {
+     "pour": [
+      "axlotl",
+      "quetza"
+     ],
+     "jours": 5,
+     "lieu": "nouvelle-bechafen",
+     "scene": "l-auberge-gravesend",
+     "personne": "diogo",
+     "dialogue": "diogo-reveil",
+     "drapeau": "secouru_a_bechafen"
+    },
+    {
+     "pour": [
+      "la-pointe-de-la-lustrie"
+     ],
+     "jours": 2,
+     "lieu": "la-pointe-de-la-lustrie",
+     "scene": "la-maison-des-etrangers",
+     "personne": "maud",
+     "dialogue": "maud-reveil",
+     "drapeau": "secouru_a_la_pointe"
+    }
+   ],
+   "ailleurs": {
+    "jours": 2,
+    "lieu": "taudis",
+    "scene": "la-cahute-d-asa",
+    "personne": "asa",
+    "dialogue": "asa-reveil",
+    "drapeau": "secouru_chez_asa"
+   }
+  },
+  "succession": true,
+  "vue": "sur-place",
+  "eclaireurs": true,
+  "pistage": true
+ },
+ "prets": [
+  {
+   "id": "solveig",
+   "nom": "Solveig Ketilsdottir",
+   "sexe": "F",
+   "espece": "humains-bjornling-norse",
+   "carriere": "soldat-5e",
+   "desc": "Elle a monté la garde trois ans sur le mur de Skeggi, face à la jungle. Elle en a assez de regarder les arbres : elle veut voir ce qu’il y a derrière.\n\nElle sait se battre, et elle connaît la ville."
+  },
+  {
+   "id": "casimir",
+   "nom": "Casimir Brandt",
+   "sexe": "M",
+   "espece": "humains-altdorf-docks",
+   "carriere": "pilleur-de-tombes-5e",
+   "desc": "À Altdorf, il pillait les tombes des riches. Le guet a fini par apprendre son nom, et il a pris le premier bateau.\n\nOn lui a dit qu’en Lustrie, les tombeaux sont pleins d’or. Il grimpe bien, il se fatigue peu, et il a gardé son pied-de-biche."
+  },
+  {
+   "id": "dietlinde",
+   "nom": "Dietlinde Rauch",
+   "sexe": "F",
+   "espece": "humains-nordland",
+   "carriere": "medecin-5e",
+   "desc": "Pendant la traversée, la moitié de l’équipage est tombée malade. Elle en a sauvé autant qu’elle a pu.\n\nElle vient étudier les fièvres de la jungle, que personne ne sait soigner. Elle soigne les blessures du groupe."
+  },
+  {
+   "id": "ottmar",
+   "nom": "Ottmar Lindt",
+   "sexe": "M",
+   "espece": "humains-reiklander",
+   "carriere": "cartographe",
+   "desc": "Son maître vendait des cartes de Lustrie sans y avoir jamais mis les pieds. Ottmar a trouvé des erreurs, et il vient les corriger sur place.\n\nIl se bat mal, mais il s’y connaît en cartes, et ici une bonne carte vaut cher."
+  },
+  {
+   "id": "enzo",
+   "nom": "Enzo Barbieri",
+   "sexe": "M",
+   "espece": "humains-tileens",
+   "carriere": "contrebandier-5e",
+   "desc": "Il transporte ce que les autres refusent de transporter. On le cherche dans presque tous les ports, mais pas encore à Skeggi.\n\nIl est à l’aise sur un bateau, et il sait passer sans se faire voir."
+  },
+  {
+   "id": "grimma",
+   "nom": "Grimma Hrafnsdottir",
+   "sexe": "F",
+   "espece": "nains-norse",
+   "carriere": "tueur-5e",
+   "desc": "Elle a juré de mourir au combat, face à un adversaire assez grand. On lui a parlé de lézards hauts comme des maisons.\n\nElle frappe plus fort que tout le monde, et elle ne recule pas."
+  },
+  {
+   "id": "irmgard",
+   "nom": "Irmgard Thoss",
+   "sexe": "F",
+   "espece": "humains-reiklander",
+   "carriere": "pretre-5e",
+   "desc": "Elle a passé dix ans dans un temple du Reikland, à balayer et à prier. Le jour où l’on a demandé qui voulait partir en Lustrie, elle a levé la main la première.\n\nSon dieu l’écoute, parfois. Elle sait parler aux gens, et surtout les écouter."
+  },
+  {
+   "id": "gorgek",
+   "nom": "Gorgek Tranchemât",
+   "sexe": "M",
+   "espece": "ogres",
+   "carriere": "mangeur-d-hommes",
+   "desc": "On l’a payé pour garder un navire jusqu’en Lustrie. Il l’a bien gardé, mais il a aussi mangé les provisions de l’équipage. À l’arrivée, on l’a laissé à terre.\n\nPersonne ne frappe plus fort que lui. Il mange pour deux, et il ne sait pas lire."
+  },
+  {
+   "id": "chilaq",
+   "nom": "Chilaq",
+   "sexe": "M",
+   "espece": "skinks-joueurs",
+   "carriere": "eclaireur-5e",
+   "desc": "Un Skink de la jungle. Chez les siens, son travail est de passer devant et de dire s’il y a du danger. Cette fois, on l’envoie voir les gens de Skeggi.\n\nIl court vite, il grimpe partout et il parle aux Hommes-Lézards. Il est petit, et un bon coup suffit à l’abattre."
+  }
+ ]
+}

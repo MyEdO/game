@@ -215,6 +215,1645 @@
      }
     ]
    }
+  },
+  "effectTables": {
+   "presence-du-guet": {
+    "label": "La présence des Gardes"
+   },
+   "interpellation": {
+    "label": "Interpellé par les Gardes"
+   },
+   "sanction-du-guet": {
+    "label": "La sanction des Gardes"
+   },
+   "justice-du-lieu": {
+    "label": "La justice de Skeggi",
+    "source": {
+     "book": "lustria",
+     "page": 50
+    },
+    "maison": "Skeggi n’a ni loi ni procès. Un délit Mineur se règle dans la rue, par une correction. Un délit Odieux, ou un délit Modéré ou pire d’un héros déjà condamné, lui coûte tout ce qu’il porte et la liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or ou son évasion. Tout autre coûte la bourse, l’objet le plus précieux et les chaînes de la Pierre aux Chaînes : un Test de Corps à corps (Bagarre) contre les autres captifs, réussi, vous y laisse un jour ; manqué, sept jours et une Blessure critique.",
+    "entries": [
+     {
+      "id": "devant-les-gardes",
+      "min": 1,
+      "max": null,
+      "label": "Devant les Gardes",
+      "ops": [],
+      "consequence": {
+       "kind": "si",
+       "condition": {
+        "kind": "casier",
+        "gravite": "modere"
+       },
+       "alors": {
+        "kind": "si",
+        "condition": {
+         "kind": "any",
+         "of": [
+          {
+           "kind": "casier",
+           "gravite": "odieux"
+          },
+          {
+           "kind": "casier",
+           "condamne": true
+          }
+         ]
+        },
+        "alors": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+           {
+            "op": "confisquer",
+            "tout": true
+           },
+           {
+            "op": "emprisonner",
+            "geole": "prison",
+            "terme": {
+             "jours": 7,
+             "puis": [
+              {
+               "op": "emprisonner",
+               "geole": "maitre",
+               "terme": {
+                "amende": {
+                 "brass": 2400
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "op": "delitSolde",
+            "issue": "coupable"
+           }
+          ]
+         }
+        },
+        "sinon": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "confisquer"
+             }
+            ]
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "corps-a-corps",
+             "spec": "bagarre"
+            },
+            "difficulty": "intermediaire"
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "heros",
+             "ops": [
+              {
+               "op": "emprisonner",
+               "geole": "poste",
+               "terme": {
+                "jours": 1,
+                "puis": [
+                 {
+                  "op": "liberer",
+                  "auTerme": true
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           },
+           "echec": {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "heros",
+             "ops": [
+              {
+               "op": "blessureCritique",
+               "lieu": "aleatoire"
+              },
+              {
+               "op": "emprisonner",
+               "geole": "poste",
+               "terme": {
+                "jours": 7,
+                "puis": [
+                 {
+                  "op": "liberer",
+                  "auTerme": true
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "delitSolde",
+              "issue": "coupable"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "sinon": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "heros",
+         "ops": [
+          {
+           "op": "blessureCritique",
+           "lieu": "aleatoire"
+          },
+          {
+           "op": "delitSolde",
+           "issue": "coupable"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   "impayes-d-un-pret": {
+    "label": "La dette impayée",
+    "source": {
+     "book": "archives-de-l-empire-3",
+     "page": 8
+    },
+    "maison": "À Skeggi, l’intérêt vaut chaque mois un vingtième de ce qu’on a emprunté, et une dette ne se règle pas par une Faveur. Le premier intérêt manqué triple le suivant ; au deuxième, le prêteur fait prendre ce que le débiteur a de plus cher ; au troisième, ou s’il renie sa dette, il perd tout ce qu’il porte et sa liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or, et la dette s’éteint.",
+    "entries": [
+     {
+      "id": "pret-interet-triple",
+      "min": 1,
+      "max": 1,
+      "label": "L’intérêt triplé",
+      "ops": [],
+      "consequence": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "interetMajore",
+          "facteur": 3,
+          "pret": true
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "pret-saisie",
+      "min": 2,
+      "max": 2,
+      "label": "La saisie",
+      "ops": [],
+      "consequence": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "objetPerdu",
+          "tirage": "plusPrecieux"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "pret-asservi",
+      "min": 3,
+      "max": null,
+      "label": "Vendu pour dette",
+      "ops": [],
+      "consequence": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "confisquer",
+          "tout": true
+         },
+         {
+          "op": "leverLEffetDurable",
+          "effet": "pret"
+         },
+         {
+          "op": "emprisonner",
+          "geole": "prison",
+          "terme": {
+           "jours": 7,
+           "puis": [
+            {
+             "op": "emprisonner",
+             "geole": "maitre",
+             "terme": {
+              "amende": {
+               "brass": 2400
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "caractere-trait": {
+    "entries": [
+     {
+      "id": "caractere-trait-arrogance",
+      "min": 1,
+      "max": 4,
+      "label": "Toujours raison, même dans l’erreur",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-grivoiserie",
+      "min": 5,
+      "max": 8,
+      "label": "Des blagues salées à chaque repas",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-impetuosite",
+      "min": 9,
+      "max": 12,
+      "label": "Fonce d’abord, réfléchit ensuite",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-calcul",
+      "min": 13,
+      "max": 16,
+      "label": "Ne fait rien sans y gagner",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-desinvolture",
+      "min": 17,
+      "max": 20,
+      "label": "Prend tout à la légère",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-charme",
+      "min": 21,
+      "max": 24,
+      "label": "Plaît à tout le monde",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-froideur",
+      "min": 25,
+      "max": 28,
+      "label": "Ne montre rien de ce qui fait mal",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-assurance",
+      "min": 29,
+      "max": 32,
+      "label": "Ne doute de rien",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-grossierete",
+      "min": 33,
+      "max": 36,
+      "label": "Jure à chaque phrase",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-malhonnetete",
+      "min": 37,
+      "max": 40,
+      "label": "Ment, même pour rien",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-ferocite",
+      "min": 41,
+      "max": 44,
+      "label": "Cherche la bagarre",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-melancolie",
+      "min": 45,
+      "max": 48,
+      "label": "Pense souvent au pays",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-bienveillance",
+      "min": 49,
+      "max": 52,
+      "label": "Donne sa part aux autres",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-sociabilite",
+      "min": 53,
+      "max": 56,
+      "label": "Parle à tout le monde",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-honnetete",
+      "min": 57,
+      "max": 60,
+      "label": "Dit toujours la vérité, même quand ça gêne",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-indignation",
+      "min": 61,
+      "max": 64,
+      "label": "Se fâche contre toutes les injustices",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-naivete",
+      "min": 65,
+      "max": 68,
+      "label": "Croit tout ce qu’on lui raconte",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-obsession",
+      "min": 69,
+      "max": 72,
+      "label": "N’a qu’une idée en tête : l’or",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-discretion",
+      "min": 73,
+      "max": 76,
+      "label": "Se fait oublier",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-reserve",
+      "min": 77,
+      "max": 80,
+      "label": "Parle peu",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-impolitesse",
+      "min": 81,
+      "max": 84,
+      "label": "Dit ce qui lui passe par la tête",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-perspicacite",
+      "min": 85,
+      "max": 88,
+      "label": "Voit ce que les autres ratent",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-vanite",
+      "min": 89,
+      "max": 92,
+      "label": "Soigne son allure, même dans la boue",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-inquietude",
+      "min": 93,
+      "max": 96,
+      "label": "S’attend toujours au pire",
+      "ops": []
+     },
+     {
+      "id": "caractere-trait-zele",
+      "min": 97,
+      "max": 100,
+      "label": "Travaille trop, et veut que ça se sache",
+      "ops": []
+     }
+    ],
+    "maison": "Les vingt-cinq traits du livre, au même dé, dits en une phrase comme on parle de quelqu’un."
+   },
+   "caractere-manie": {
+    "entries": [
+     {
+      "id": "caractere-manie-talent-magique-sur-le-tard",
+      "min": 1,
+      "max": 4,
+      "label": "Fait des rêves qui se réalisent",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-dependance-a-des-substances-ou-actes-illicites",
+      "min": 5,
+      "max": 8,
+      "label": "Boit dès le matin",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-malchance-chronique",
+      "min": 9,
+      "max": 12,
+      "label": "Casse ou perd tout ce qu’on lui confie",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-dettes-envers-les-mauvaises-personnes",
+      "min": 13,
+      "max": 16,
+      "label": "Doit de l’argent à des gens de Skeggi",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-au-bord-de-l-heresie",
+      "min": 17,
+      "max": 20,
+      "label": "Pose trop de questions sur les dieux",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-piete-extreme",
+      "min": 21,
+      "max": 24,
+      "label": "Prie avant chaque repas",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-chance-recente",
+      "min": 25,
+      "max": 28,
+      "label": "A gagné gros aux dés, et le raconte",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-commerages-et-trop-bien-au-courant",
+      "min": 29,
+      "max": 32,
+      "label": "Connaît les secrets de tout le port",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-talent-cache",
+      "min": 33,
+      "max": 36,
+      "label": "Chante très bien, et s’en cache",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-tres-mauvaise-memoire-immediate",
+      "min": 37,
+      "max": 40,
+      "label": "Oublie les noms",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-mutation-mineure-dissimulee",
+      "min": 41,
+      "max": 44,
+      "label": "Garde toujours ses gants",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-ideaux-revolutionnaires",
+      "min": 45,
+      "max": 48,
+      "label": "Dit que les sterks volent tout le monde",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-en-quete-d-investisseurs-pour-un-nouveau-projet",
+      "min": 49,
+      "max": 52,
+      "label": "Cherche de l’argent pour une affaire sûre",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-superstition-sans-raison",
+      "min": 53,
+      "max": 56,
+      "label": "Crache par terre avant chaque départ",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-fausse-identite",
+      "min": 57,
+      "max": 60,
+      "label": "Ne répond pas toujours à son nom",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-en-fuite-d-un-passe-sombre",
+      "min": 61,
+      "max": 64,
+      "label": "Se retourne souvent",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-banni-par-les-siens",
+      "min": 65,
+      "max": 68,
+      "label": "Ne peut pas rentrer au pays",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-aventurier-tout-juste-retire",
+      "min": 69,
+      "max": 72,
+      "label": "Avait juré d’arrêter l’aventure",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-se-repete-sans-cesse",
+      "min": 73,
+      "max": 76,
+      "label": "Raconte toujours la même histoire",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-reputation-scandaleuse",
+      "min": 77,
+      "max": 80,
+      "label": "Fait taire une taverne en entrant",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-prieres-a-des-puissances-obscures",
+      "min": 81,
+      "max": 84,
+      "label": "Parle tout bas, la nuit, à personne",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-reputation-sans-tache",
+      "min": 85,
+      "max": 88,
+      "label": "N’a jamais volé, et tout le port le sait",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-etonnamment-lettre-ou-illettre",
+      "min": 89,
+      "max": 92,
+      "label": "Lit et écrit mieux que les marchands",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-sans-le-sou-au-desespoir",
+      "min": 93,
+      "max": 96,
+      "label": "N’a que les vêtements qu’on lui voit",
+      "ops": []
+     },
+     {
+      "id": "caractere-manie-figure-connue-de-sa-communaute",
+      "min": 97,
+      "max": 100,
+      "label": "Salue tout le monde par son nom",
+      "ops": []
+     }
+    ],
+    "maison": "Les vingt-cinq manies du livre, au même dé, dites par ce qu’on voit de la personne à Skeggi."
+   },
+   "liens-entre-personnages": {
+    "entries": [
+     {
+      "id": "lien-meme-navire",
+      "min": 1,
+      "max": 5,
+      "label": "Arrivés par le même navire",
+      "ops": []
+     },
+     {
+      "id": "lien-dette",
+      "min": 6,
+      "max": 10,
+      "label": "Une dette, et pas d’accord sur la somme",
+      "ops": []
+     },
+     {
+      "id": "lien-nuits-de-garde",
+      "min": 11,
+      "max": 15,
+      "label": "Des nuits de garde sur la même palissade",
+      "ops": []
+     },
+     {
+      "id": "lien-meme-village",
+      "min": 16,
+      "max": 20,
+      "label": "Le même village, au pays",
+      "ops": []
+     },
+     {
+      "id": "lien-bagarre-pour-rire",
+      "min": 21,
+      "max": 25,
+      "label": "Une bagarre de taverne, dont on rit encore",
+      "ops": []
+     },
+     {
+      "id": "lien-bagarre-rancuniere",
+      "min": 26,
+      "max": 30,
+      "label": "Une bagarre de taverne, dont on ne rit pas",
+      "ops": []
+     },
+     {
+      "id": "lien-meme-fievre",
+      "min": 31,
+      "max": 35,
+      "label": "La même fièvre, la même semaine",
+      "ops": []
+     },
+     {
+      "id": "lien-ami-enterre",
+      "min": 36,
+      "max": 40,
+      "label": "Un ami commun, enterré à Skeggi",
+      "ops": []
+     },
+     {
+      "id": "lien-expedition-perdue",
+      "min": 41,
+      "max": 45,
+      "label": "Une expédition dont peu sont revenus",
+      "ops": []
+     },
+     {
+      "id": "lien-vol",
+      "min": 46,
+      "max": 50,
+      "label": "Un vol : l’un sait qui l’a fait, l’autre le cherche encore",
+      "ops": []
+     },
+     {
+      "id": "lien-meme-sterk",
+      "min": 51,
+      "max": 55,
+      "label": "Le même sterk, quitté la même semaine",
+      "ops": []
+     },
+     {
+      "id": "lien-vie-sauvee",
+      "min": 56,
+      "max": 60,
+      "label": "Une vie sauvée, jamais remboursée",
+      "ops": []
+     },
+     {
+      "id": "lien-mariage-manque",
+      "min": 61,
+      "max": 65,
+      "label": "Un mariage manqué entre leurs familles",
+      "ops": []
+     },
+     {
+      "id": "lien-fausse-carte",
+      "min": 66,
+      "max": 70,
+      "label": "Une carte achetée à deux, et fausse",
+      "ops": []
+     },
+     {
+      "id": "lien-meme-metier",
+      "min": 71,
+      "max": 75,
+      "label": "Le même métier, et chacun se croit meilleur",
+      "ops": []
+     },
+     {
+      "id": "lien-cousins",
+      "min": 76,
+      "max": 80,
+      "label": "Des cousins éloignés",
+      "ops": []
+     },
+     {
+      "id": "lien-nuit-dans-la-jungle",
+      "min": 81,
+      "max": 85,
+      "label": "Une nuit perdus dans la jungle",
+      "ops": []
+     },
+     {
+      "id": "lien-cachot",
+      "min": 86,
+      "max": 90,
+      "label": "Un cachot partagé à la Pierre aux Chaînes",
+      "ops": []
+     },
+     {
+      "id": "lien-partie-de-des",
+      "min": 91,
+      "max": 95,
+      "label": "Une partie de dés qui dure depuis un an",
+      "ops": []
+     },
+     {
+      "id": "lien-rien-en-commun",
+      "min": 96,
+      "max": 100,
+      "label": "Rien en commun, et déjà une dispute",
+      "ops": []
+     }
+    ],
+    "maison": "Les liens du livre se nouent dans l’Empire (Altdorf, Nordland, Sartosa) ; ceux-ci se nouent à Skeggi, au port, à la palissade ou dans la jungle."
+   }
+  },
+  "lieuxServices": {
+   "lieu-de-divertissement": {
+    "merchantArchetype": {
+     "id": "taverniere"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ]
+   }
+  },
+  "accords": {
+   "treve": {
+    "troupes": null
+   }
+  },
+  "activities": {
+   "payer-l-amende": {
+    "label": "Racheter sa liberté"
+   }
+  },
+  "characteristics": {
+   "chance": {
+    "options": [
+     {
+      "id": "relancer",
+      "label": "Relancer un Test",
+      "desc": "Vous relancez les dés et vous gardez le nouveau résultat.",
+      "source": {
+       "book": "core-rulebook-5e",
+       "page": 133
+      },
+      "surEchecSeulement": false
+     },
+     {
+      "id": "gagnerUnAvantage",
+      "label": "Gagner un Avantage",
+      "desc": "Ce jet se fait avec Avantage : si cela vous arrange, vous inversez les deux chiffres du dé. Un 71 devient un 17.",
+      "source": {
+       "book": "core-rulebook-5e",
+       "page": 133
+      }
+     }
+    ]
+   },
+   "resilience": {
+    "options": [
+     {
+      "id": "je-ne-faillirai-pas",
+      "label": "Je ne faillirai pas !",
+      "desc": "Vous ne lancez pas le dé : vous réussissez, à coup sûr. Si quelqu’un s’oppose à vous, vous l’emportez d’au moins 1 DR.",
+      "source": {
+       "book": "core-rulebook-5e",
+       "page": 133
+      },
+      "reserve": "fate",
+      "apresLeJet": false
+     }
+    ]
+   }
+  },
+  "talents": {
+   "acrobaties-equestres": {
+    "desc": "Vous faites des acrobaties sur le dos d’un cheval : en selle, vous pouvez danser, jongler ou esquiver comme à pied."
+   },
+   "affinite-avec-les-animaux": {
+    "desc": "Les bêtes sauvages ne vous craignent pas. Tant que vous ne les menacez pas, elles ne vous attaquent pas."
+   },
+   "ambidextre": {
+    "desc": "Vous vous servez aussi bien de vos deux mains. Votre mauvaise main ne vous coûte plus les 2 DR habituels."
+   },
+   "artilleur": {
+    "desc": "Vous savez manier la poudre sans vous blesser. Les armes à poudre et les explosifs ne sont plus dangereux pour vous."
+   },
+   "artiste": {
+    "desc": "Vous avez un vrai don pour un art. Vos jets d’Art s’y font avec Avantage, et vous pouvez toujours progresser en Art."
+   },
+   "attirant": {
+    "desc": "Vous plaisez, et vous le savez. Quand vous charmez quelqu’un que vous attirez, vous gardez le meilleur de vos DR ou du dé des unités."
+   },
+   "baratiner": {
+    "desc": "Quand on vous prend sur le fait, vous trouvez toujours une excuse. Si votre Charme l’emporte sur le Calme de l’autre, il vous croit pour un moment."
+   },
+   "battement": {
+    "desc": "Vous frappez l’arme de l’autre plutôt que lui. Votre coup ne blesse pas, mais il ne peut plus parer et les prochaines attaques contre lui ont l’Avantage."
+   },
+   "beni": {
+    "desc": "Un dieu veille sur vous. Vous connaissez toutes ses Bénédictions. Cela vous ferme la magie des sorciers."
+   },
+   "bon-marcheur": {
+    "desc": "Il y a un terrain que vous connaissez par cœur : il ne vous ralentit pas, et vous y gagnez 2 DR dans les poursuites."
+   },
+   "bonnes-jambes": {
+    "desc": "Vous sautez loin et vous courez bien. En sprint ou en saut, vous gardez le meilleur de vos DR ou du dé des unités."
+   },
+   "bricoleur": {
+    "desc": "Vous réparez presque tout. Vous pouvez tenter toutes les réparations, et celles de votre métier vont deux fois plus vite."
+   },
+   "brouet": {
+    "desc": "Vous savez vivre de peu. Quand quelqu’un du groupe cherche à manger en route, il y a toujours de quoi vous nourrir, vous."
+   },
+   "cavalier-emerite": {
+    "desc": "Vous êtes chez vous en selle. Votre monture vous obéit sans jet, et vos jets d’Équitation se font avec Avantage."
+   },
+   "chanceux": {
+    "desc": "La chance vous aime bien : vous avez un Point de Chance de plus."
+   },
+   "charge-berserk": {
+    "desc": "Quand vous chargez, vous y mettez tout votre poids : 2 Dégâts de plus."
+   },
+   "chat-de-gouttiere": {
+    "desc": "Vous êtes chez vous en ville. Vous vous y cachez avec Avantage, et vous trouvez toujours le chemin le plus court ou le plus discret."
+   },
+   "chirurgie": {
+    "desc": "Vous savez opérer. Vous soignez mieux hors des combats, et vous pouvez traiter les blessures qui demandent un chirurgien."
+   },
+   "claquer-le-fouet": {
+    "desc": "Vos bêtes d’attelage vous obéissent sans jet, et vos jets de Conduite se font avec Avantage."
+   },
+   "coeur-vaillant": {
+    "desc": "Vous vous reprenez vite. La première fois que vous devenez Brisé dans un combat, vous l’êtes un cran de moins."
+   },
+   "combat-deloyal": {
+    "desc": "Vous connaissez tous les coups bas. À mains nues, en visant le corps, vous pouvez frapper là où ça fait vraiment mal."
+   },
+   "combat-instinctif": {
+    "desc": "Vous réagissez au quart de tour. Vous tirez deux fois votre initiative et vous gardez la meilleure."
+   },
+   "combattant-au-contact": {
+    "desc": "Vous savez vous coller à l’adversaire. Une arme plus longue que la vôtre ne l’aide plus à parer, et vous pouvez passer sous sa garde."
+   },
+   "combattant-en-espace-clos": {
+    "desc": "Un couloir ou un tunnel ne vous gêne pas pour vous battre, ni pour esquiver."
+   },
+   "concocter": {
+    "desc": "Vous préparez potions et remèdes sans atelier, une fois par période de repos. Ils ne se gardent pas longtemps."
+   },
+   "contorsionniste": {
+    "desc": "Vous passez là où personne ne passe, et vous vous défaites de vos liens avec Avantage."
+   },
+   "cooperatif": {
+    "desc": "Vous savez parler à vos supérieurs. Leur rang ne vous gêne pas, et vous cherchez leurs bonnes grâces avec Avantage."
+   },
+   "costaud": {
+    "desc": "Vous portez beaucoup plus que les autres : votre Bonus de Force compte deux fois pour la charge."
+   },
+   "coude-a-coude": {
+    "desc": "Vous avez appris à vous battre en rang. Vos voisins peuvent reculer sans danger, et vous pouvez leur passer votre Élan."
+   },
+   "coup-puissant": {
+    "desc": "Vous frappez fort : 1 Dégât de plus au corps à corps, 2 si vous attaquez avec Avantage."
+   },
+   "criminel": {
+    "desc": "Vos trafics vous rapportent le double. Les gardes se méfient de vous dès qu’ils vous voient."
+   },
+   "desarmer": {
+    "desc": "D’un coup réussi de 4 DR ou plus, vous pouvez faire sauter l’arme des mains de l’autre au lieu de le blesser."
+   },
+   "detection-d-artefact": {
+    "desc": "En touchant un objet, vous savez s’il est magique."
+   },
+   "determine": {
+    "desc": "Les coups durs ne vous font pas perdre votre Élan, si vous réussissez un jet de Calme."
+   },
+   "diction-instinctive": {
+    "desc": "Les mots de la magie vous viennent tout seuls. Vos petits ratés de sort sont moins graves, et souvent sans suite."
+   },
+   "discret": {
+    "desc": "Vous suivez les gens sans vous faire voir. S’ils vous repèrent, vous pouvez disparaître à temps en les perdant de vue."
+   },
+   "distraire": {
+    "desc": "D’un geste, vous détournez l’attention d’un adversaire tout proche. S’il se laisse prendre, il perd son Élan et tout Avantage jusqu’à la fin de votre prochain tour."
+   },
+   "doue-en-calcul": {
+    "desc": "Vous comptez de tête, vite et juste. Vous évaluez les prix avec Avantage et vous savez toujours l’heure."
+   },
+   "dur-a-cuire": {
+    "desc": "Vous encaissez mieux que les autres : votre Bonus d’Endurance s’ajoute une fois de plus à vos Points de Blessures."
+   },
+   "effraction": {
+    "desc": "Vous voyez tout de suite par où entrer. Vous crochetez et vous forcez les portes avec Avantage."
+   },
+   "endurci": {
+    "desc": "Vous saignez moins que les autres : chaque hémorragie est un cran moins grave."
+   },
+   "ergoteur": {
+    "desc": "Quand vous lancez une discussion, on ne s’en défait pas. L’autre reste à vous répondre et ne voit plus ce qui se passe autour."
+   },
+   "escroquer": {
+    "desc": "Vous savez vous servir dans la caisse. Quand vous gagnez votre vie, vous pouvez doubler la somme, au risque de vous faire prendre."
+   },
+   "exaltant": {
+    "desc": "Au combat, vos mots portent : vous y commandez avec Avantage."
+   },
+   "faire-la-manche": {
+    "desc": "Vous savez faire pitié. Vous mendiez avec Avantage, et vous trouvez toujours un coin pour dormir en ville."
+   },
+   "feinte": {
+    "desc": "Vous faites semblant de frapper d’un côté. Si vous avez l’Élan et pas l’autre, il ne peut se défendre qu’à l’Intuition."
+   },
+   "ferveur-ardente": {
+    "desc": "Il y a une cause à laquelle vous croyez. Vous en parlez avec Avantage, mais vous mentez mal à son sujet."
+   },
+   "flagellant": {
+    "desc": "Vous vous infligez la douleur, et vous ne la sentez plus. Vos blessures graves ne vous gênent pas, sauf un membre perdu."
+   },
+   "flairer-les-ennuis": {
+    "desc": "Vous sentez venir les ennuis. Vos jets d’Intuition se font avec Avantage, et vous trouvez vite où l’on joue, où l’on boit et où l’on se bat."
+   },
+   "frappe-assommante": {
+    "desc": "Vous savez assommer sans tuer, avec n’importe quel objet. Viser la tête d’une arme contondante ne vous coûte rien."
+   },
+   "frappe-blessante": {
+    "desc": "Vous frappez où ça compte. Quand vous blessez gravement quelqu’un, vous tirez deux fois et vous choisissez."
+   },
+   "frappe-precise": {
+    "desc": "Vous touchez où vous voulez. Viser un endroit précis au corps à corps ne vous coûte qu’1 DR, et rien si vous avez l’Avantage."
+   },
+   "frappe-reactive": {
+    "desc": "Quand on vous charge, un jet d’Initiative réussi vous laisse frapper avant l’autre, une fois par round."
+   },
+   "frenesie": {
+    "desc": "Vous pouvez entrer dans une rage folle. Vous frappez une fois de plus, plus fort, et plus rien ne vous fait peur."
+   },
+   "fuite": {
+    "desc": "Quand il faut se sauver, vous courez plus vite que tout le monde, et fuir ne vous brise pas."
+   },
+   "grimpeur": {
+    "desc": "Vous grimpez avec Avantage, même là où personne n’oserait essayer."
+   },
+   "guide-fluvial": {
+    "desc": "Vous connaissez les fleuves et leurs pièges. Les eaux dangereuses ne vous demandent un jet que si elles sont vraiment mauvaises."
+   },
+   "haine": {
+    "desc": "Il y a des gens que vous haïssez. Vous les frappez mieux (1 DR de plus) et ils ne vous font pas peur, mais il vous est dur de ne pas les attaquer."
+   },
+   "harmonisation-aethyrique": {
+    "desc": "Vous rassemblez la magie avec prudence. Quand un sort vous échappe un peu, vous tirez deux fois et vous choisissez."
+   },
+   "identite-secrete": {
+    "desc": "Vous menez une double vie. Vous pouvez vous faire passer pour quelqu’un d’un autre métier et d’un autre rang, sans jet."
+   },
+   "imitation": {
+    "desc": "Vous imitez les accents et les voix. Vous jouez la comédie avec Avantage."
+   },
+   "impitoyable": {
+    "desc": "On ne vous échappe pas. Si un adversaire se dérobe, un jet réussi vous permet de le rattraper aussitôt."
+   },
+   "inebranlable": {
+    "desc": "Les coups de feu ne vous font plus rien : ils ne peuvent pas vous briser."
+   },
+   "infatigable": {
+    "desc": "Vous avez le dos solide : 1 DR de plus dans les épreuves de force, et vous portez un peu plus."
+   },
+   "insignifiant": {
+    "desc": "On ne fait pas attention à vous. Avec les bons habits, vous passez pour quelqu’un de la maison."
+   },
+   "intrigant": {
+    "desc": "Vous démêlez les affaires des puissants. Pour les ragots et la politique, vous gardez le meilleur de vos DR ou du dé des unités."
+   },
+   "invocation": {
+    "desc": "Votre dieu vous écoute. Vous connaissez un de ses Miracles, et vous pourrez en apprendre d’autres."
+   },
+   "lecture-rapide": {
+    "desc": "Une page vous prend un coup d’œil, un gros livre une journée. Vos recherches avancent deux fois plus vite."
+   },
+   "linguistique": {
+    "desc": "Les langues vous viennent facilement. Vos jets de Langue se font avec Avantage, et en apprendre une vous coûte moins."
+   },
+   "lire-ecrire": {
+    "desc": "Vous savez lire et écrire toutes les langues que vous parlez."
+   },
+   "lire-sur-les-levres": {
+    "desc": "Un jet d’Intuition réussi, et vous comprenez ce que quelqu’un dit au loin, si vous voyez sa bouche."
+   },
+   "loup-de-mer": {
+    "desc": "Vous avez passé votre vie en mer. À la rame comme à la voile, vous gardez le meilleur de vos DR ou du dé des unités, et vous valez deux marins."
+   },
+   "machoires-d-acier": {
+    "desc": "Vous encaissez les coups sur la tête. La première fois que vous devenez Assommé dans un combat, vous l’êtes un cran de moins."
+   },
+   "magie-mineure": {
+    "desc": "Vous avez un peu de magie en vous. Vous connaissez trois petits sorts, et vous pourrez en apprendre d’autres."
+   },
+   "mains-agiles": {
+    "desc": "Vos mains vont plus vite que les yeux. Vos jets d’Escamotage se font avec Avantage."
+   },
+   "maitre-artisan": {
+    "desc": "Vous excellez dans un métier d’artisan. Vos jets s’y font avec Avantage, et vous pouvez toujours y progresser."
+   },
+   "maitrise-des-des": {
+    "desc": "Vous jouez bien et vous avez de la chance. Vos jets de Pari se font avec Avantage."
+   },
+   "maniement-de-deux-armes": {
+    "desc": "Vous vous battez avec une arme dans chaque main sans y perdre votre Élan. Votre dague sert aussi à parer."
+   },
+   "marinier": {
+    "desc": "Vous connaissez les bateaux de rivière. Vous y gardez le meilleur de vos DR ou du dé des unités, et vous valez deux hommes d’équipage."
+   },
+   "menacant": {
+    "desc": "Vous faites peur sans rien dire. Vous intimidez avec Avantage, et les voleurs choisissent quelqu’un d’autre."
+   },
+   "menteur": {
+    "desc": "Vous mentez comme vous respirez : vos mensonges se jouent avec Avantage."
+   },
+   "nageur-endurant": {
+    "desc": "Vous nagez avec Avantage, même à contre-courant, et l’on ne vous rattrape pas dans l’eau."
+   },
+   "negociateur": {
+    "desc": "Vous savez conclure une affaire. Vous marchandez avec Avantage."
+   },
+   "noblesse": {
+    "desc": "Vous êtes de sang noble. Avec les bons habits, vous passez toujours pour quelqu’un d’un rang au-dessus des autres."
+   },
+   "noctambule": {
+    "desc": "Vous tenez l’alcool. Boire un peu ne vous fait rien, et vous résistez à l’ivresse et au poison avec Avantage."
+   },
+   "nomade": {
+    "desc": "Vous êtes chez vous dans la nature. Vous vous y cachez avec Avantage, et vous trouvez vite l’eau, le gibier et un abri."
+   },
+   "numismate": {
+    "desc": "Vous connaissez les monnaies de partout. Pour estimer un objet, vous gardez le meilleur de vos DR ou du dé des unités."
+   },
+   "obstine": {
+    "desc": "Une fois par partie de jeu, vous pouvez faire un jet sans aucun des malus qui pèsent dessus."
+   },
+   "oeil-du-chasseur": {
+    "desc": "En pays giboyeux, vous rapportez toujours de quoi manger, pour vous et pour quelques autres."
+   },
+   "orateur": {
+    "desc": "Vous savez parler aux foules. Vous les charmez avec Avantage, puis vous pouvez les pousser à agir."
+   },
+   "oreille-absolue": {
+    "desc": "Un air entendu une fois est un air appris. Vous chantez et vous jouez avec Avantage."
+   },
+   "pansement-de-fortune": {
+    "desc": "Vous soignez avec ce que vous avez sous la main. Vos jets de Guérison se font avec Avantage."
+   },
+   "pas-de-cote": {
+    "desc": "Quand vous esquivez un coup, vous pouvez vous écarter de deux pas et sortir du combat sans danger."
+   },
+   "pecheur": {
+    "desc": "Donnez-vous de l’eau et une ligne : vous rapportez toujours de quoi manger, pour vous et pour quelques autres."
+   },
+   "perception-de-la-magie": {
+    "desc": "Vous sentez quand on lance un sort près de vous, et à peu près de quel côté."
+   },
+   "perseverant": {
+    "desc": "Vous tenez longtemps. La première fois que vous devenez Exténué dans un combat, vous l’êtes un cran de moins."
+   },
+   "pharmacologie": {
+    "desc": "Vous connaissez vos remèdes. Chaque préparation vous donne une dose de plus."
+   },
+   "pied-marin": {
+    "desc": "Le roulis ne vous fait rien. Vous n’avez pas le mal de mer."
+   },
+   "pilote": {
+    "desc": "Vous menez un bateau où d’autres le perdraient. À la rame et à la voile, vous avez l’Avantage."
+   },
+   "prevoyant": {
+    "desc": "Vous avez toujours ce qu’il faut. Une fois par partie de jeu, vous sortez de vos poches un petit objet utile, et vous en payez le prix."
+   },
+   "rancune-ancestrale": {
+    "desc": "Vos ancêtres vous ont laissé une rancune contre un peuple, et vous êtes là pour la régler."
+   },
+   "rat-d-egout": {
+    "desc": "Vous êtes chez vous sous terre. Vous vous y cachez avec Avantage, et vous ne vous y perdez pas."
+   },
+   "rechargement-rapide": {
+    "desc": "Vous rechargez plus vite : un round de moins pour les armes qui en demandent."
+   },
+   "renversement": {
+    "desc": "Même touché, vous gardez votre Élan si votre parade était bonne."
+   },
+   "resistance": {
+    "desc": "Il y a une menace qui n’a pas prise sur vous : poison, maladie, magie… Une fois par partie de jeu vous y résistez d’office, et toujours avec Avantage."
+   },
+   "resistance-a-la-magie": {
+    "desc": "La magie glisse sur vous : les sorts qui vous visent perdent 3 DR. Vous ne pourrez jamais en apprendre."
+   },
+   "riposte": {
+    "desc": "Quand vous parez bien, votre parade blesse l’attaquant."
+   },
+   "robuste": {
+    "desc": "Vous guérissez vite : 2 Points de Blessures de plus chaque fois que vous récupérez."
+   },
+   "sans-peur": {
+    "desc": "Il y a des ennemis qui ne vous font plus peur du tout."
+   },
+   "saut-carpe": {
+    "desc": "Vous ne restez pas longtemps au sol : si l’on vous fait tomber, un jet réussi vous remet aussitôt debout."
+   },
+   "savoir-vivre": {
+    "desc": "Vous connaissez les usages d’un milieu, et l’on vous y prend pour quelqu’un des siens."
+   },
+   "seconde-vue": {
+    "desc": "Vous voyez les Vents de magie, que les autres ne voient pas."
+   },
+   "seigneur-de-guerre": {
+    "desc": "Vos hommes tiennent parce que vous tenez. Ceux que vous commandez résistent à la peur avec votre Commandement."
+   },
+   "sens-aiguise": {
+    "desc": "L’un de vos cinq sens est bien meilleur que celui des autres. Vous remarquez ce que personne ne remarque."
+   },
+   "sens-de-l-orientation": {
+    "desc": "Vous savez toujours où est le nord. Vos jets d’Orientation se font avec Avantage."
+   },
+   "sixieme-sens": {
+    "desc": "Vous sentez le danger. Juste avant un piège ou une embuscade, un jet d’Intuition réussi vous prévient."
+   },
+   "sociable": {
+    "desc": "Vous aimez parler aux gens, et ils vous le rendent. Vos jets de Ragot se font avec Avantage."
+   },
+   "sorcier": {
+    "desc": "Vous avez appris la magie sans maître, à force d’essais. Vous connaissez un vrai sort, et vous pourrez en apprendre d’autres."
+   },
+   "souplesse-feline": {
+    "desc": "Vous retombez sur vos pieds. Une chute vous blesse moins, et vos jets pour l’amortir se font avec Avantage."
+   },
+   "sprinter": {
+    "desc": "Vous courez vite et vous sautez loin : ces jets d’Athlétisme se font avec Avantage."
+   },
+   "studieux": {
+    "desc": "Vous savez vous servir d’une bibliothèque. Vos recherches se font avec Avantage."
+   },
+   "suborneur": {
+    "desc": "Vous sentez qui se laisse acheter, et pour combien. Vos jets de Corruption se font avec Avantage."
+   },
+   "tireur-d-elite": {
+    "desc": "Vous touchez même une cible couchée ou à l’abri. Vous réussissez des tirs que l’on croit impossibles."
+   },
+   "tireur-embusque": {
+    "desc": "Tirer de loin ne vous gêne pas, et de très loin à peine (1 DR de moins)."
+   },
+   "tir-mortel": {
+    "desc": "Vous touchez entre les deux yeux. Viser un endroit précis à distance ne coûte qu’1 DR, et rien si vous prenez le temps de viser."
+   },
+   "tir-precis": {
+    "desc": "Vos tirs font 1 Dégât de plus, ou 2 si vous prenez le temps de viser."
+   },
+   "tir-sur": {
+    "desc": "Vos tirs font 1 Dégât de plus et trouvent les trous des armures."
+   },
+   "trappeur": {
+    "desc": "Vous posez des pièges avec Avantage. En une heure, vous en fabriquez un avec ce que vous trouvez."
+   },
+   "tricheur": {
+    "desc": "Vous aidez la chance aux jeux. Sur un double, vous pouvez obliger l’autre à relancer."
+   },
+   "tueur": {
+    "desc": "Plus l’ennemi est gros, mieux c’est. Si un plus grand que vous vous charge, c’est vous qui prenez l’Élan."
+   },
+   "veloce": {
+    "desc": "Vous courez plus vite que les autres : 1 point de Mouvement en plus."
+   },
+   "vigilance": {
+    "desc": "On ne vous prend pas par surprise : un jet de Perception réussi suffit à l’éviter."
+   },
+   "vision-nocturne": {
+    "desc": "Vous voyez dans le noir, à vingt pas, dès qu’il reste un peu de lumière."
+   },
+   "visions-sacrees": {
+    "desc": "Vous voyez l’œuvre des dieux : lieux saints, bénédictions, miracles. Vous la sentez aussi en touchant un objet."
+   },
+   "volonte-de-fer": {
+    "desc": "On ne vous fait pas plier. Vous résistez à ceux qui veulent vous influencer avec Avantage, même par magie."
+   },
+   "voyageur-aguerri": {
+    "desc": "Vous avez beaucoup voyagé. Où que vous soyez, vous pouvez apprendre ce qu’il faut savoir du pays."
+   },
+   "assistant-animal": {
+    "desc": "L’animal aide le sorcier auquel il est lié quand celui-ci lance un sort ou guette la magie."
+   },
+   "magie-des-runes": {
+    "desc": "Vous connaissez le secret des runes naines, et vous en maîtrisez une."
+   },
+   "feu-de-la-forge": {
+    "desc": "Votre ardeur chauffe les lames. Au combat, vos armes et celles de vos voisins percent mieux les armures."
+   },
+   "defi-a-la-magie": {
+    "desc": "Votre corps refuse la magie. Quand un sort vous oblige à un jet, vous pouvez en inverser les dés."
+   },
+   "danse-de-l-epee": {
+    "desc": "Vous avez appris l’art ancien de la danse des lames, et l’une de ses figures."
+   },
+   "cogneur": {
+    "desc": "Vos coups de marteau à la tête laissent l’autre encore plus sonné."
+   },
+   "demolisseur": {
+    "desc": "Votre hache fend les boucliers, les armures et les abris."
+   },
+   "garde-du-roi": {
+    "desc": "Vous protégez quelqu’un au péril de votre vie. Attaquer un allié à deux pas de vous est plus difficile."
+   },
+   "courage-liquide": {
+    "desc": "Une bonne bière vous rend plus fort et plus solide, pour un temps."
+   },
+   "longue-memoire": {
+    "desc": "Vous n’oubliez ni un visage ni une promesse, et vous vous rappelez ce que vous avez vécu dans le détail."
+   },
+   "inepuisable": {
+    "desc": "La fatigue vous pèse moins qu’aux autres."
+   },
+   "arts-martiaux": {
+    "desc": "À mains nues, vous frappez comme avec une arme."
+   }
+  },
+  "etats": {
+   "assourdi": {
+    "desc": "Vous n’entendez plus rien, et vous ne comprenez pas ce qu’on vous dit. Un jet d’Endurance réussi, une fois par minute, vous rend peu à peu l’ouïe."
+   },
+   "a-terre": {
+    "desc": "Vous êtes au sol. Bouger se fait avec Désavantage et l’on vous frappe avec Avantage. Servez-vous de votre déplacement pour vous relever."
+   },
+   "aveugle": {
+    "desc": "Vous ne voyez plus. Vous frappez avec Désavantage, on vous frappe avec Avantage, et vous ne pouvez ni tirer ni lire. Cela passe d’ordinaire à la fin de votre tour."
+   },
+   "brise": {
+    "desc": "Vous avez perdu courage : vous fuyez jusqu’à trouver où vous cacher, et tout le reste vous coûte 1 DR. Loin des ennemis, un jet de Calme vous aide à vous reprendre."
+   },
+   "empetre": {
+    "desc": "Quelque chose vous retient : filet, corde ou poigne. Vous ne pouvez pas avancer, et bouger vous coûte 1 DR. Une épreuve de force gagnée vous libère."
+   },
+   "empoisonne": {
+    "desc": "Le poison agit : 1 DR de moins à tous vos jets et 1 Point de Blessures perdu à chaque round. Un jet d’Endurance réussi, ou un antidote, l’arrête."
+   },
+   "en-flammes": {
+    "desc": "Vous brûlez ! Le feu vous blesse à chaque round (1d10). Un jet d’Athlétisme réussi l’étouffe."
+   },
+   "extenue": {
+    "desc": "Vous n’en pouvez plus : 1 DR de moins à tous vos jets. Il faut vous reposer."
+   },
+   "hemorragique": {
+    "desc": "Vous perdez votre sang : 1 Point de Blessures à chaque round. Il faut vous panser vite. À zéro, vous risquez de vous évanouir, puis d’en mourir."
+   },
+   "surpris": {
+    "desc": "Vous n’avez rien vu venir. Vous ne pouvez ni agir ni vous défendre jusqu’à la première attaque ou la fin du round."
+   },
+   "encrasse": {
+    "desc": "Des algues ont pris sur la coque. Le bateau va moins vite et se manœuvre mal jusqu’à ce qu’on le nettoie."
+   },
+   "munition-logee": {
+    "desc": "Une flèche ou une balle est restée dans la plaie. Tant qu’on ne l’a pas retirée, 1 Point de Blessures ne guérit pas."
+   },
+   "carreau-de-harponneur": {
+    "desc": "Un gros carreau est resté dans la plaie et vous ralentit."
+   },
+   "harpon-barbele": {
+    "desc": "Un harpon est pris dans la chair et vous traîne. L’arracher est difficile, et cela blesse encore."
+   },
+   "besmirched": {
+    "desc": "Vous puez : des immondices vous couvrent. Tant que vous n’avez pas pu vous laver, vos jets de Sociabilité se font avec Désavantage."
+   }
+  },
+  "psychologies": {
+   "frenesie": {
+    "desc": "Vous entrez en rage si vous réussissez un jet de Force Mentale. Vous attaquez l’ennemi le plus proche, une fois de plus par round et plus fort, sans plus rien craindre."
+   },
+   "peur": {
+    "desc": "Vous avez peur. À chaque round, un jet de Calme vous aide à la surmonter. D’ici là vous ne pouvez pas prendre l’Élan, et l’on vous attaque plus facilement."
+   },
+   "terreur": {
+    "desc": "Ce que vous voyez vous glace. Faites un jet de Calme : si vous le ratez, vous êtes Brisé."
+   },
+   "animosite": {
+    "desc": "Il y a des gens que vous ne supportez pas. Vous leur parlez avec Désavantage, et vous devez vous retenir de les insulter."
+   },
+   "haine": {
+    "desc": "Il y a des gens que vous haïssez. Il vous est dur de ne pas les attaquer dès que vous les voyez."
+   },
+   "phobie": {
+    "desc": "Une chose précise vous fait peur, toujours. Chaque fois que vous la voyez, il faut un jet pour vous reprendre."
+   }
+  },
+  "skills": {
+   "charme": {
+    "desc": "Plaire, convaincre, demander une faveur. Les gens vous écoutent mieux, sans faire pour autant tout ce que vous voulez."
+   },
+   "dressage": {
+    "desc": "Comprendre un animal et lui apprendre à obéir."
+   },
+   "intimidation": {
+    "desc": "Faire peur pour obtenir ce que vous voulez, d’une menace ou d’un regard."
+   },
+   "intuition": {
+    "desc": "Sentir que quelque chose cloche, et voir quand on vous ment."
+   },
+   "langue": {
+    "desc": "Parler une autre langue que la vôtre."
+   },
+   "priere": {
+    "desc": "Vous adresser à un dieu, et lui demander son aide."
+   },
+   "savoir": {
+    "desc": "Ce que vous avez appris d’un sujet : histoire, droit, magie, un pays…"
+   },
+   "survie-en-exterieur": {
+    "desc": "Vivre dehors : chasser, trouver à manger, faire du feu, bâtir un abri, voir venir le mauvais temps."
+   },
+   "forgeage-de-runes": {
+    "desc": "Graver les runes magiques des nains, et réveiller celles qui dorment."
+   }
+  },
+  "regles": {
+   "mouvement": {
+    "desc": "Vous marchez, ou vous courez deux fois plus loin. Cela prend votre Mouvement du tour."
+   },
+   "course": {
+    "desc": "Vous sprintez : ce jet d’Athlétisme vous donne du chemin en plus de votre Mouvement. Cela prend votre action."
+   },
+   "charger": {
+    "desc": "Vous foncez sur un adversaire, puis vous le frappez. Si vous partez d’assez loin, l’impact vous donne l’Élan."
+   },
+   "desengagement": {
+    "desc": "Vous quittez le corps à corps. Avec l’Élan, vous le perdez et vous partez sans risque. Sans l’Élan, il faut réussir une esquive ; ratée, vous restez, et l’Élan passe à vos adversaires."
+   },
+   "fuite": {
+    "desc": "Vous partez en courant, même encerclé. Chaque adversaire au contact peut vous frapper au passage, et vous partez Brisé."
+   },
+   "avantage": {
+    "desc": "L’Élan vient quand vous gagnez un échange au corps à corps. Tant que vous l’avez, vos attaques au corps à corps se font avec Avantage. Vous le perdez si vous ratez ou si l’on vous blesse.",
+    "label": "Élan"
+   },
+   "saut": {
+    "desc": "Vous sautez. C’est un jet d’Athlétisme, plus facile si vous êtes rapide. Raté, vous tombez."
+   },
+   "viser": {
+    "desc": "Vous prenez le temps de viser : 1 DR de plus à votre prochain tir sur cette cible, si vous ne faites rien d’autre avant."
+   },
+   "tir-en-mouvement": {
+    "desc": "Vous avez bougé avant de tirer : 1 DR de moins."
+   },
+   "tirer-dans-le-tas": {
+    "desc": "Vous tirez dans un groupe, avec Avantage. Mais vous ne choisissez pas qui est touché, même si l’un des vôtres est dedans."
+   },
+   "combat-monte": {
+    "desc": "En selle, vous avancez à la vitesse de votre monture. Une arme de cavalerie frappe avec Avantage ce qui est plus petit qu’elle."
+   },
+   "intimider-en-combat": {
+    "desc": "Vous menacez un adversaire. Si votre Intimidation l’emporte sur son Calme, il a peur de vous."
+   },
+   "focalisation-etendue": {
+    "desc": "Vous rassemblez la magie avant de lancer un sort. Les DR de ce jet s’ajouteront à ceux du sort."
+   },
+   "dissipation": {
+    "desc": "Vous tentez d’annuler un sort que quelqu’un lance. Si vous l’emportez sur lui, son sort ne fait rien."
+   }
+  },
+  "careers": {
+   "patrouilleur-des-karak": {
+    "desc": "Vous vivez dehors, loin des vôtres, et vous surveillez les ennemis de votre peuple."
+   },
+   "brise-fer": {
+    "desc": "Vous combattez dans les tunnels, sous une armure que presque rien ne perce."
+   },
+   "pretre-voleur": {
+    "desc": "Vous servez Ranald, le dieu des voleurs. Vous aidez ceux qui volent avec adresse."
+   },
+   "pretre-joueur": {
+    "desc": "Vous servez Ranald, le dieu de la chance, et vous la portez à ceux qui jouent."
+   },
+   "pretre-farceur": {
+    "desc": "Vous servez Ranald, le dieu des tours et des mensonges. Vous faites rire de ceux qui se prennent au sérieux."
+   },
+   "pretre-liberateur": {
+    "desc": "Vous servez Ranald, celui qui protège les faibles. Vous les aidez contre ceux qui les écrasent."
+   },
+   "faussaire": {
+    "desc": "Vous copiez si bien l’œuvre des autres qu’on n’y voit que du feu."
+   },
+   "pretre-rodeur": {
+    "desc": "Vous servez Taal, le dieu des forêts, et vous punissez ceux qui les abîment."
+   },
+   "muletier": {
+    "desc": "Vous connaissez les bêtes et les chemins. Ce qu’on vous confie arrive à bon port."
+   },
+   "garde-chasse": {
+    "desc": "Vous veillez sur les terres d’un seigneur, son gibier, et ceux qui viennent le prendre."
+   },
+   "braconnier": {
+    "desc": "Vous chassez là où c’est interdit, et vous avez plus de ruse que les gardes."
+   },
+   "pretre-de-handrich": {
+    "desc": "Vous servez Handrich, le dieu du commerce, et vous cherchez partout la bonne affaire."
+   },
+   "pretre-de-solkan": {
+    "desc": "Vous servez Solkan, le dieu de la vengeance et de l’ordre. Vous ne pardonnez rien au Chaos."
+   },
+   "pretre-de-rhya": {
+    "desc": "Vous servez Rhya, la Terre mère, auprès de ceux qui vivent de ses fruits."
+   },
+   "interprete": {
+    "desc": "Vous parlez plusieurs langues, et vous faites se comprendre des gens qui ne se comprennent pas. Ici, vous pouvez même apprendre la langue des Hommes-Lézards."
+   },
+   "oracle": {
+    "desc": "Vous avez des visions. Quelque chose de très ancien vous les envoie, et vous cherchez pourquoi."
+   },
+   "survivaliste": {
+    "desc": "Vous avez appris, durement, à rester en vie là où la nature tue."
+   },
+   "defricheur": {
+    "desc": "Vous ouvrez des chemins où personne n’est encore passé."
+   },
+   "forgeron-des-runes": {
+    "desc": "Vous êtes d’un clan de nains qui grave la magie dans le métal, et n’en dit rien à personne."
+   },
+   "pretre-du-destin": {
+    "desc": "Vous racontez les grands guerriers de votre peuple pour que les jeunes en soient dignes."
+   },
+   "pretre-de-la-forge": {
+    "desc": "Vous gardez et réparez les plus belles œuvres des anciens nains."
+   },
+   "pretre-du-foyer": {
+    "desc": "Vous veillez sur les vôtres, avec des remèdes, de bons mots et de la bonne bière."
+   },
+   "brasseur": {
+    "desc": "Vous faites une bière dont aucun nain ne peut dire du mal."
+   },
+   "martelier": {
+    "desc": "Vous êtes la garde d’un seigneur nain, un marteau à deux mains à l’épaule."
+   },
+   "scribe-des-runes": {
+    "desc": "Vous gravez dans la pierre ce qu’il ne faut pas oublier."
+   },
+   "thane": {
+    "desc": "Vous êtes à la tête d’un clan de nains, ou vous le serez bientôt."
+   },
+   "contrebandier-terrestre": {
+    "desc": "Vous faites passer des marchandises par les chemins, sans payer les taxes."
+   },
+   "garde-maritime": {
+    "desc": "Vous vous battez en mer pour les hauts elfes, à l’arc comme à la lance."
+   },
+   "maitre-des-epees": {
+    "desc": "Vous avez appris l’épée et la sagesse chez les hauts elfes, et vous courez le monde pour apprendre encore."
+   },
+   "guerrier-fantome": {
+    "desc": "Vous traquez les elfes noirs, dans l’ombre, sans jamais lâcher."
+   },
+   "marchand-aventurier": {
+    "desc": "Vous courez les mers pour faire fortune, en marchand ou en pillard."
+   },
+   "esthete": {
+    "desc": "Vous conseillez les elfes sur les belles choses dont ils s’entourent."
+   }
+  },
+  "traits": {
+   "amphibie": {
+    "desc": "L’eau ne vous ralentit pas : vous nagez aussi vite que vous marchez."
+   },
+   "arboricole": {
+    "desc": "Vous êtes chez vous dans les arbres : vous y grimpez et vous vous y cachez mieux que personne."
+   },
+   "a-sang-froid": {
+    "desc": "Vous avez le sang froid. Il en faut beaucoup pour vous faire perdre votre calme, mais vous réagissez avec un temps de retard."
+   },
+   "cameleon": {
+    "desc": "Votre peau prend la couleur de ce qui vous entoure. On vous repère à 4 DR de moins, et on vous tire dessus à 2 DR de moins."
+   },
+   "skink": {
+    "desc": "Vous n’attrapez pas les maladies des sangs chauds. L’acier et la maille pèsent double sur vous, et vous supportez mal l’alcool."
+   },
+   "marque-de-chotec": {
+    "desc": "Votre crête est orange ou vermillon : c’est la marque de Chotec, le dieu du soleil. Vous êtes plus rapide que les autres."
+   },
+   "marque-de-huanchi": {
+    "desc": "Vos écailles sont noires : c’est la marque de Huanchi. Vous voyez dans le noir, et on ne vous entend pas venir."
+   },
+   "marque-d-itzl": {
+    "desc": "Vous avez une grande crête : c’est la marque d’Itzl. Les bêtes vous écoutent, et vous pouvez apprendre à monter un sang-froid."
+   },
+   "marque-de-quetzl": {
+    "desc": "Votre peau est épaisse et couverte de pointes d’os : c’est la marque de Quetzl. Vous encaissez mieux que les autres."
+   },
+   "marque-de-sotek": {
+    "desc": "Vos écailles sont rouge sang : c’est la marque de Sotek. Vous frappez fort, le poison ne vous fait rien, et vous haïssez les Skavens."
+   },
+   "marque-de-tepok": {
+    "desc": "Vos écailles sont violettes : c’est la marque de Tepok. Vous comprenez vite, et la magie a moins de prise sur vous."
+   },
+   "marque-de-tlazcotl": {
+    "desc": "Vos écailles sont jaunes : c’est la marque de Tlazcotl. Vous ne craignez ni les morts-vivants ni les sangs chauds."
+   },
+   "marque-de-tzunki": {
+    "desc": "Vos écailles sont vert de mer : c’est la marque de Tzunki. Vous avez l’œil vif et la main sûre."
+   },
+   "marque-des-anciens": {
+    "desc": "Vos écailles sont blanches : c’est la marque des Anciens. Les autres vous suivent, et la chance aussi."
+   }
+  },
+  "optionsDeCreation": {
+   "marque-d-un-ancien": {
+    "desc": "Quelques Skinks naissent avec la marque d’un Ancien, un dieu de leur peuple. Elle vous donne des dons, mais vous avez deux points de Chance de moins, pour toujours."
+   }
+  },
+  "trappings": {
+   "coiffe-lustrienne": {
+    "desc": "Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elle protège comme le cuir, et pèse un peu plus."
+   },
+   "cuirasse-lustrienne": {
+    "desc": "Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elle protège comme le cuir, et pèse un peu plus."
+   },
+   "jambieres-lustriennes": {
+    "desc": "Des os, de la corde et des plaques de cuivre battu. Les Hommes-Lézards en portent par-dessus leurs écailles. Elles protègent comme le cuir, et pèsent un peu plus."
+   }
+  },
+  "species": {
+   "humains-tileens": {
+    "desc": "Vous venez de Tilée, au sud : des cités riches qui se disputent les mers, des marchands, des condottières. Beaucoup de navires qui vont en Lustrie partent de là.",
+    "variant": "Tiléen"
+   },
+   "humains-altdorf-docks": {
+    "desc": "Vous avez grandi sur les docks d’Altdorf, la capitale de l’Empire. On y apprend tôt à se battre et à ne pas poser de questions."
+   },
+   "humains-altdorf-rive-sud": {
+    "desc": "Vous venez de la rive sud d’Altdorf, la capitale de l’Empire, au milieu des artisans et des boutiques."
+   },
+   "humains-bjornling-norse": {
+    "desc": "Vous venez de Norsca, au nord, d’un peuple de marins et de marchands. Skeggi a été fondée par des gens comme vous."
+   },
+   "humains-sarl-norse": {
+    "desc": "Vous venez de Norsca, au nord, d’un peuple qui vit de ses longs navires, du commerce et du pillage."
+   },
+   "humains-skaeling-norse": {
+    "desc": "Vous venez de Norsca, au nord, de l’un des peuples les plus durs de ses côtes."
+   },
+   "nains-norse": {
+    "desc": "Vous venez des nains du nord. Ils vivent sous les montagnes de Norsca et connaissent bien leurs voisins humains."
+   },
+   "ogres": {
+    "desc": "Vous mesurez presque trois mètres et vous avez toujours faim. On vous engage partout pour vous battre, et il faut deux rations pour vous nourrir."
+   },
+   "skinks-joueurs": {
+    "desc": "Vous êtes de Lustrie. Les Skinks sont petits, vifs et bons nageurs, et ils servent les cités des Hommes-Lézards. Chacun naît avec un métier, et le garde toute sa vie."
+   },
+   "cameleons-joueurs": {
+    "desc": "Vous êtes de Lustrie, et votre peau prend la couleur de ce qui vous entoure. Presque tous les Skinks comme vous sont éclaireurs. Un Skink garde son métier toute sa vie."
+   }
   }
  },
  "livre": {
@@ -1849,6 +3488,228 @@
       }
      }
     ]
+   }
+  ],
+  "plans-de-carriere.json": [
+   {
+    "id": "marin-de-drakkar",
+    "type": "plans-de-carriere",
+    "label": "Marin de drakkar",
+    "maison": "plan du marin de drakkar des équipages de Skeggi et de Port Reaver, MyEdO/game#8024",
+    "carriere": {
+     "id": "marin"
+    },
+    "talents": {},
+    "skills": {
+     "1": [
+      {
+       "id": "voile",
+       "spec": "drakkar"
+      },
+      {
+       "id": "ramer"
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "bagarre"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "commandement"
+      }
+     ],
+     "4": [
+      {
+       "id": "orientation"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "agilite",
+      "dexterite"
+     ],
+     "2": [
+      "capacite-de-combat"
+     ],
+     "3": [
+      "initiative"
+     ],
+     "4": [
+      "intelligence"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "ration"
+      }
+     ],
+     "2": [
+      {
+       "id": "plastron-de-cuir"
+      }
+     ]
+    }
+   }
+  ],
+  "activities.json": [
+   {
+    "id": "servir-le-sterk",
+    "type": "activities",
+    "label": "Servir le sterk",
+    "icon": "repos/chope",
+    "contexts": [
+     "interlude"
+    ],
+    "source": {
+     "book": "lustria",
+     "page": 41
+    },
+    "maison": "Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.",
+    "enGeole": {
+     "seulement": true
+    },
+    "when": {
+     "kind": "etablissements",
+     "sortes": [
+      "maison-de-maitre"
+     ],
+     "min": 1
+    },
+    "refus": {
+     "texte": "Seul un thrall sert un maître."
+    },
+    "temps": {
+     "activites": 1
+    },
+    "flow": {
+     "kind": "choix",
+     "invite": "Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?",
+     "options": [
+      {
+       "id": "combats",
+       "label": "Se battre",
+       "flow": {
+        "kind": "test",
+        "test": {
+         "skill": {
+          "id": "corps-a-corps",
+          "spec": "bagarre"
+         },
+         "difficulty": "intermediaire"
+        },
+        "reussite": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+           {
+            "op": "money",
+            "montant": {
+             "brass": {
+              "times": {
+               "of": {
+                "sum": [
+                 2,
+                 {
+                  "dr": true
+                 }
+                ]
+               },
+               "facteur": 240
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "echec": {
+         "kind": "sequence",
+         "etapes": []
+        }
+       }
+      },
+      {
+       "id": "corvees",
+       "label": "Endurer les corvées",
+       "flow": {
+        "kind": "test",
+        "test": {
+         "skill": {
+          "id": "resistance"
+         },
+         "difficulty": "intermediaire"
+        },
+        "reussite": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+           {
+            "op": "money",
+            "montant": {
+             "brass": {
+              "times": {
+               "of": {
+                "sum": [
+                 2,
+                 {
+                  "dr": true
+                 }
+                ]
+               },
+               "facteur": 240
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "echec": {
+         "kind": "sequence",
+         "etapes": []
+        }
+       }
+      }
+     ]
+    },
+    "stake": [
+     {
+      "genre": "reussite",
+      "titre": "Réussite",
+      "effet": "deux couronnes d’or, et une par DR, à mettre de côté pour racheter sa liberté."
+     },
+     {
+      "genre": "echec",
+      "titre": "Échec",
+      "effet": "une semaine de coups, et rien à mettre de côté."
+     }
+    ],
+    "stakeForm": "descripteur"
    }
   ]
  }

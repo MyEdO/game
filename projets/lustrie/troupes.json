@@ -1,0 +1,415 @@
+{
+ "maison": "Valeurs d’adaptation : une recrue par jour, 30 km de portée, huit heures de marche par jour, un repli sous la moitié de l’effectif, deux hommes pour trois en face au moins, des vivres et des Bandages, une couronne d’or toujours gardée (MyEdO/game#7011, MyEdO/game#7672, MyEdO/game#5602)",
+ "periode": 1,
+ "recompense": {
+  "bareme": "seance/bonne"
+ },
+ "marche": {
+  "portee": 30,
+  "heuresParJour": 8,
+  "seuilDeRepli": 0.5,
+  "rapportMin": 0.6666666666666666,
+  "preparation": [
+   "vivres",
+   "pansement"
+  ],
+  "reserve": {
+   "gold": 1,
+   "silver": 0,
+   "brass": 0
+  }
+ },
+ "profils": [
+  {
+   "id": "garnison-de-la-dodvakt",
+   "maison": "Quatre marins, qui défendent et chassent (Lustria 17 l.61) ; un soldat qui se présente est pris (MyEdO/game#7781)",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "marin"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "chasser": 0.8
+    }
+   },
+   "accueille": [
+    "soldat"
+   ]
+  },
+  {
+   "id": "bande-du-sterk",
+   "maison": "Six jakkers, le moins qu’en compte une bande (Lustria 18 l.11), qui conquiert, chasse et défend ses places (Lustria 18 l.13)",
+   "recrues": [
+    {
+     "count": 6,
+     "carriere": "ranconneur"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "conquerir": 1,
+     "chasser": 0.6,
+     "defendre": 0.5
+    }
+   }
+  },
+  {
+   "id": "negociant-de-la-playa",
+   "maison": "Seul à son comptoir, à 40 couronnes d’or, la plus haute Value d’une prise (Lustria 85 l.7, l.17) ; il revend ses trésors aux navires de passage (MyEdO/game#7016)",
+   "recrues": [
+    {
+     "carriere": "marchand",
+     "argent": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1,
+     "commercer": 0.2
+    }
+   }
+  },
+  {
+   "id": "sterk-de-la-tour",
+   "maison": "Seul à sa tour : ceux qui la gardent sont du lieu (MyEdO/game#7129)",
+   "recrues": [
+    {
+     "carriere": "ranconneur"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    }
+   }
+  },
+  {
+   "id": "compagnie-de-defricheurs",
+   "maison": "Trois Défricheurs (Lustria 82 l.386) et leur médecin, qui soigne la route de retour : ils explorent, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ; métiers accueillis : MyEdO/game#7781",
+   "recrues": [
+    {
+     "count": 3,
+     "carriere": "defricheur"
+    },
+    {
+     "carriere": "medecin"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "explorer": 1,
+     "commercer": 0.8,
+     "servir": 0.6,
+     "chasser": 0.6,
+     "conquerir": 0.2
+    },
+    "preparation": [
+     "vivres",
+     "abri",
+     "pansement",
+     "carte",
+     "orientation"
+    ],
+    "postes": [
+     {
+      "poste": "soigner-au-camp-en-jungle"
+     },
+     {
+      "poste": "trouver-un-abri",
+      "valeur": 45
+     },
+     {
+      "poste": "eviter-les-guetteurs",
+      "valeur": 45
+     },
+     {
+      "poste": "fouiller-la-cite",
+      "valeur": 45
+     }
+    ]
+   },
+   "accueille": [
+    "garde",
+    "eclaireur",
+    "pilleur-de-tombes",
+    "medecin"
+   ]
+  },
+  {
+   "id": "deserteur",
+   "maison": "Un jakker sorti des rangs, terré au Naufragé (Lustria 22 l.17 ; MyEdO/game#7467)",
+   "recrues": [
+    {
+     "carriere": "ranconneur"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    }
+   }
+  },
+  {
+   "id": "bande-de-la-cite",
+   "maison": "Six Saurus et six Skinks (Lustria 85 l.27 ; MyEdO/game#6501)",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "saurus"
+    },
+    {
+     "count": 6,
+     "creature": "skinks"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1
+    }
+   }
+  },
+  {
+   "id": "chasseurs-d-elite",
+   "maison": "Six Caméléons (Lustria 85 l.39 ; MyEdO/game#6501)",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "cameleons"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1
+    }
+   }
+  },
+  {
+   "id": "cohorte-de-la-cite",
+   "maison": "Douze Saurus (Lustria 85 l.45), à leur taille d’adaptation (MyEdO/game#6501)",
+   "recrues": [
+    {
+     "count": 12,
+     "creature": "saurus"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1
+    }
+   }
+  },
+  {
+   "id": "armee-de-la-cite",
+   "maison": "Douze Saurus et douze Skinks (Lustria 85 l.51), à leur taille d’adaptation ; elle assiège d’abord (MyEdO/game#6501)",
+   "recrues": [
+    {
+     "count": 12,
+     "creature": "saurus"
+    },
+    {
+     "count": 12,
+     "creature": "skinks"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "conquerir": 1,
+     "chasser": 0.5
+    }
+   }
+  },
+  {
+   "id": "patrouille-de-skinks",
+   "maison": "Six Skinks qui surveillent la jungle autour de leur camp (Lustria 65 l.19 ; MyEdO/game#7770)",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "skinks"
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "defendre": 0.4
+    }
+   }
+  },
+  {
+   "id": "bande-d-orcs-sauvages",
+   "maison": "Quatre Orcs sauvages et leur chamane, la taille d’une rencontre de jungle (Lustria 78 l.19, l.169) ; ils n’attaquent pas plus nombreux qu’eux (MyEdO/game#7820)",
+   "recrues": [
+    {
+     "count": 4,
+     "creature": "orc-sauvage"
+    },
+    {
+     "creature": "chamane-orc-sauvage"
+    }
+   ],
+   "periode": {
+    "semaines": 4
+   },
+   "ordres": {
+    "buts": {
+     "chasser": 1,
+     "detrousser": 0.25,
+     "defendre": 0.4
+    },
+    "portee": 22,
+    "rapportMin": 1,
+    "preparation": [
+     "vivres"
+    ]
+   }
+  },
+  {
+   "id": "corsaires-de-karond-kar",
+   "maison": "Six corsaires, l’Elfe de haute naissance qui les mène (Lustria 39 l.13, l.41) et un chirurgien captif (Lustria 39 l.49) ; ils fouillent les cités-temples (Lustria 54 l.47 ; MyEdO/game#8019)",
+   "recrues": [
+    {
+     "count": 6,
+     "creature": "elfe-noir"
+    },
+    {
+     "creature": "elfe-noir-de-haute-naissance"
+    },
+    {
+     "carriere": "medecin",
+     "argent": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   ],
+   "periode": {
+    "semaines": 4
+   },
+   "ordres": {
+    "buts": {
+     "explorer": 1,
+     "chasser": 0.6,
+     "detrousser": 0.4,
+     "defendre": 0.2
+    },
+    "portee": 40,
+    "rapportMin": 1
+   }
+  },
+  {
+   "id": "marins-marchands",
+   "maison": "Quatre marins sur leur knarr (Lustria 86 l.52, l.72), de quoi voguer jour et nuit (MDG 78 l.75) et payer d’avance une commande ; 50 PX chacun, de quoi savoir la voile (MyEdO/game#8024)",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "marin",
+     "plan": "marin-de-drakkar",
+     "px": 50,
+     "argent": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   ],
+   "ordres": {
+    "buts": {
+     "servir": 1
+    },
+    "portee": 340
+   },
+   "vehicules": [
+    "knarr"
+   ]
+  },
+  {
+   "id": "equipage-de-pirates",
+   "maison": "Quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port (MyEdO/game#8024)",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "marin",
+     "plan": "marin-de-drakkar",
+     "px": 50
+    }
+   ],
+   "periode": {
+    "semaines": 4
+   },
+   "ordres": {
+    "buts": {
+     "detrousser": 1,
+     "defendre": 0.3
+    },
+    "portee": 340
+   },
+   "vehicules": [
+    "knarr"
+   ]
+  },
+  {
+   "id": "equipage-de-conquete",
+   "maison": "Dix hommes sur un knarr pour prendre une colonie (Lustria 86 l.100), même deux fois plus nombreuse (MyEdO/game#7026)",
+   "recrues": [
+    {
+     "count": 10,
+     "carriere": "marin",
+     "plan": "marin-de-drakkar",
+     "px": 50,
+     "argent": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   ],
+   "periode": {
+    "semaines": 4
+   },
+   "ordres": {
+    "buts": {
+     "conquerir": 1,
+     "defendre": 0.5
+    },
+    "portee": 340,
+    "rapportMin": 0.5
+   },
+   "vehicules": [
+    "knarr"
+   ]
+  },
+  {
+   "id": "armee-de-harkon",
+   "maison": "Un Chevalier mort-vivant et treize squelettes à bord du premier navire de la flotte (Lustria 29 l.19-21), qui gardent le quai jusqu’à ce que la politique de Harkon les mène à une cité (Lustria 29 l.33-37), sans vivres ni Bandages (MyEdO/game#8124)",
+   "recrues": [
+    {
+     "creature": "chevalier-mort-vivant-revenant"
+    },
+    {
+     "count": 13,
+     "creature": "squelette"
+    }
+   ],
+   "periode": {
+    "semaines": 1
+   },
+   "ordres": {
+    "buts": {
+     "defendre": 1
+    },
+    "portee": 500,
+    "preparation": []
+   },
+   "vehicules": [
+    "knarr"
+   ]
+  }
+ ]
+}
