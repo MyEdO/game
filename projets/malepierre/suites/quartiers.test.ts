@@ -51,7 +51,7 @@ const jouerLesOps = (o: PartieDeLHote, ops: unknown[], on: 'groupe' | 'heros' = 
 /** La campagne de la bande, deux membres au groupe, seule dans une cité que nul ne tient ni ne finit, sauvée. */
 let seule: SaveGame;
 beforeAll(() => {
-  const o = ouvrirLaCampagne(2, [BANDE]);
+  const o = ouvrirLaCampagne(1, [BANDE]);
   leverLaBande(o, 2);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   seule = sauver(o, '2026-12-29');

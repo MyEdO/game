@@ -36,14 +36,14 @@ import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { t } from '../../../src/i18n';
 import { IDS_DES_BANDES, type Bande } from '../livre';
 import { JEU, partie } from '../partie';
-import { fonder as fonderLaBande, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
+import { fonder as fonderLaBande, ouvrirLaCampagne, PARTIE_RETENUE, recharger, sauver } from './bandes.testkit';
 
 const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
 afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 
-/** La partie neuve de la bande `faction` à la graine `graine`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
-function fonder(faction: Bande, graine = 1) {
-  const joueur = ouvrirLaPartieJoueur(partie, { graine, factions: [faction] });
+/** La partie neuve de la bande `faction` à la graine `graine`, ouverte par `campagne`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
+function fonder(faction: Bande, graine = 1, campagne = PARTIE_RETENUE) {
+  const joueur = ouvrirLaPartieJoueur(campagne, { graine, factions: [faction] });
   ouvertes.push(joueur);
   const etat = () => joueur.o.partie.etat();
   const poser = (coup: ReturnType<typeof jouerLeJeu>) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -69,7 +69,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
   it('les huit factions à leur rang, chacune à son nom court, son propos, son écu et sa bande en portraits', () => {
-    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1 });
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1 });
     ouvertes.push(joueur);
     const etat = joueur.o.partie.etat();
     const rangs = new Map(etat.worldMap!.places.flatMap((p) => p.compagnies ?? []).flatMap((c) => (c.presentation ? [[`faction/${c.faction!.id}`, c.presentation]] : [])));
@@ -193,7 +193,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const f = fonder('bande-de-mordheim', 2);
     const devancer = () => fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
     f.chef();
-    engagerTout(f);
+    f.jouer(candidatsOfferts(f.etat())[0]!.engagement);
     f.joueur.commencer(() => {});
     devancer();
     f.joueur.ouvrirLeLieu(null);
@@ -291,7 +291,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   });
 
   it('la graine de la partie fait ses chefs prêts : les mêmes pour deux parties d’une même graine, d’autres sous une autre', () => {
-    const deGraine = (graine: number) => { const { joueur } = fonder('bande-de-mordheim', graine); return prets(joueur).map((c) => joueur.chef(c.id)!); };
+    const deGraine = (graine: number) => { const { joueur } = fonder('bande-de-mordheim', graine, partie); return prets(joueur).map((c) => joueur.chef(c.id)!); };
     const sousCinq = deGraine(5);
     expect(deGraine(5)).toEqual(sousCinq);
     expect(deGraine(6)).not.toEqual(sousCinq);

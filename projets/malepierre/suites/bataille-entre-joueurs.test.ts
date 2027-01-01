@@ -318,10 +318,11 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
-/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure, le dernier mort : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` n'a plus qu'une Blessure et ne sait plus se battre, le dernier mort, l'autre camp ne manquant plus son coup : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
   const [mort] = etat(d).battle!.combatants.flatMap((c) => (campOf(c) === vaincu ? [c.id] : [])).slice(-1);
-  changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) !== vaincu ? c : { ...c, wounds: { ...c.wounds, current: c.id === mort ? 0 : Math.min(1, c.wounds.current) }, ...(c.id === mort && { dead: true }) })) } }));
+  const quiSeBat = (c: Combatant, cc: number): Combatant => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-combat': cc, agilite: cc } });
+  changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) !== vaincu ? quiSeBat(c, 99) : { ...quiSeBat(c, 1), skills: [], wounds: { ...c.wounds, current: c.id === mort ? 0 : Math.min(1, c.wounds.current) }, ...(c.id === mort && { dead: true }) })) } }));
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
   jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
 };
@@ -599,8 +600,8 @@ describe('la bataille entre deux joueurs', () => {
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(8);
-      expect(enVue.length > vue.party.length && enVue.length < 8).toBe(true);
+      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(6);
+      expect(enVue.length > vue.party.length && enVue.length < 6).toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);

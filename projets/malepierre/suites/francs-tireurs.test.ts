@@ -61,7 +61,7 @@ const SEMAINE = minutesParSemaine(CATALOGUE);
 const ouvertes: PartieDeLHote[] = [];
 let base: SaveGame;
 beforeAll(() => {
-  const o = ouvrirLaCampagne(2, ['bande-de-mordheim']);
+  const o = ouvrirLaCampagne(1, ['bande-de-mordheim']);
   leverLaBande(o, 1);
   jouerLesGestesAttendus(o, [], {}, () => null);
   base = sauver(o, '2026-01-01T00:00:00.000Z');
@@ -158,7 +158,7 @@ describe('les fiches des francs-tireurs', () => {
     ['tireur-au-jezail', 'clan-eshin', ['jezail-a-malepierre'], ['poudre-et-balles-pour-jezail']],
     ['veskit', 'clan-eshin', ['griffes-de-poing'], ['pistolet-a-malepierre', 'poudre-et-balles-en-malepierre']],
   ])('« %s » se bâtit chez « %s », ses armes en main', (ref, bande, armes, objets) => {
-    const o = ouvrirLaCampagne(2, [bande]);
+    const o = ouvrirLaCampagne(1, [bande]);
     ouvertes.push(o);
     leverLaBande(o, 1);
     jouerLesGestesAttendus(o, [], {}, () => null);
@@ -238,7 +238,7 @@ describe('la recherche d’un personnage célèbre', () => {
   }, 60_000);
 
   it('la recherche de Marc ne ferme pas le Havre à la bande d’Anna, et se rouvre à la sienne', () => {
-    const o = ouvrirLaCampagne(2, ['bande-de-mordheim', 'mercenaires-de-marienburg']);
+    const o = ouvrirLaCampagne(1, ['bande-de-mordheim', 'mercenaires-de-marienburg']);
     ouvertes.push(o);
     leverLaBande(o, 1);
     jouerLesGestesAttendus(o, [], {}, () => null);

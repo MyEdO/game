@@ -20,8 +20,8 @@ import { RESUMEE } from './resumee.testkit';
 
 const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
-/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, les moins chères d'abord ou du seul métier `metier`. */
+function enBande(faction: Bande, hommes: number, metier?: string, stockage = stockageEnMemoire()) {
   const p = pageDeLaFaction(RESUMEE, stockage);
   p.choisir(faction);
   p.prendreUnChef();
@@ -78,7 +78,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('« R » ouvre la page préremplie : un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque ; Échap rend la scène, rien joué', () => {
-    const p = enBande('bande-de-mordheim', 'tout');
+    const p = enBande('bande-de-mordheim', 4);
     const avant = p.gardee()!;
     presser('r');
     expect(p.$(dans('h1'))?.textContent).toBe('Une semaine à Essen');
@@ -148,7 +148,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('un seul franc-tireur s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {
-    sansLeSou('mercenaires-de-marienburg', ['mage-a-louer', 'gladiateur-a-louer'], (cout) => cout / 2);
+    sansLeSou('bande-de-mordheim', ['mage-a-louer', 'gladiateur-a-louer'], (cout) => cout / 2);
     presser('r');
     const annonces = [...document.querySelectorAll(dans('.gs-pret p'))].map((e) => e.textContent);
     expect(annonces, 'prémisse : l’un part').toContainEqual(expect.stringMatching(/ quitte la bande cette semaine\.$/));

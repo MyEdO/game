@@ -302,13 +302,16 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
   }
 }
 
-/** Les pas de `plan` jusqu'au niveau `jusquA`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
+/** Les pas de `plan` (`tousLesPas`) jusqu'au niveau `jusquA`. */
+export const pasDuPlan = (plan: PlanDeCarriere, jusquA = Infinity): readonly PasDuPlan[] => (jusquA === Infinity ? tousLesPas(plan) : tousLesPas(plan).filter((p) => p.niveau <= jusquA));
+
+/** Les pas de `plan`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
  *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
-export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
+const tousLesPas = memoParIdentite((plan: PlanDeCarriere): readonly PasDuPlan[] => {
   const sorts = plan.spells ?? {};
   const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
-    .filter((n) => n <= jusquA).sort((a, b) => a - b);
+    .sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
     const cle = String(n) as keyof PlanDeCarriere['talents'];
@@ -325,7 +328,7 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
       return { niveau: n, achat, cible: cibleDuPas(achat, fois) };
     });
   });
-}
+});
 
 /** Un objet de l'équipement d'un plan de carrière : son niveau de carrière et sa référence au catalogue. */
 export interface ObjetDuPlan { niveau: number; ref: Pick<ObjetDeCatalogue, 'id' | 'spec'> }

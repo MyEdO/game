@@ -7,22 +7,33 @@ import type { Appel, Choix } from '../../../src/hote/elements';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { preparerLaSemaine, type SemaineAPreparer, type SemaineEnVue } from '../../../src/hote/semaine';
+import type { SaveGame } from '../../../src/noyau';
 import type { Bande } from '../livre';
 import { partie } from '../partie';
-import { fonder, ouvrirLaCampagne, quitterLeLieu } from './bandes.testkit';
+import { fonder, ouvrirLaCampagne, quitterLeLieu, recharger, sauver } from './bandes.testkit';
 
-const CONVALESCENCE = 'convalescence', PHOBIE = { type: 'phobie', cible: ciblePsy.groupe('mort-vivant') };
+const QUAND = '2026-01-01T00:00:00.000Z', CONVALESCENCE = 'convalescence', PHOBIE = { type: 'phobie', cible: ciblePsy.groupe('mort-vivant') };
 const ouvertes: { o: PartieDeLHote; semaine: SemaineAPreparer }[] = [];
 afterEach(() => {
   for (const { o, semaine } of ouvertes.splice(0)) { semaine.fermer(); o.partie.fermer(); }
 });
 
-/** La semaine d'une bande de `faction`, et un membre que son profil dote du Trait `type` ; `trouble` : il a acquis une Phobie. */
-function semaineDe(faction: Bande, type: string, trouble: boolean) {
+/** La bande de chaque faction, fondée une fois : de quoi y trouver qui son profil dote d'un Trait, son chef chez les peaux-vertes. */
+const fondees = new Map<Bande, SaveGame>();
+function fondee(faction: Bande): SaveGame {
   const o = ouvrirLaCampagne(1, [faction]);
-  fonder(o, 5);
+  fonder(o, faction === 'peaux-vertes' ? 1 : 5);
   quitterLeLieu(o);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+  const save = sauver(o, QUAND);
+  o.partie.fermer();
+  fondees.set(faction, save);
+  return save;
+}
+
+/** La semaine d'une bande de `faction`, et un membre que son profil dote du Trait `type` ; `trouble` : il a acquis une Phobie. */
+function semaineDe(faction: Bande, type: string, trouble: boolean) {
+  const o = recharger(structuredClone(fondees.get(faction) ?? fondee(faction)));
   const atteint = o.partie.etat().party.find((h) => h.psychTraits?.some((p) => p.type === type))!;
   const natifs = atteint.psychTraits!.map((p) => identiteDeCiblage(p.type, p.cible));
   if (trouble) atteint.psychTraits = [...atteint.psychTraits!, PHOBIE];
@@ -41,18 +52,20 @@ describe('la Convalescence de la semaine (ADE II 34 l.11)', () => {
 
   it.each<[Bande, string]>([['peaux-vertes', 'animosite'], ['repurgateurs', 'haine']])('le Trait de son profil ne la donne jamais d’office (%s) ; choisie, elle attend le Trait à retirer', (faction, type) => {
     const { id, semaine, natifs, vue } = semaineDe(faction, type, false);
-    expect(missionDe(vue(), id)?.id).not.toBe(CONVALESCENCE);
-    semaine.prendre(vue().choix.missions.find((m) => m.id === CONVALESCENCE)!.jeu, [id]);
-    expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque, vue().refus]).toEqual([CONVALESCENCE, expect.any(String), expect.any(String)]);
-    expect(traits(vue())).toEqual(natifs.map((x) => [x, false]));
+    const offerte = vue();
+    expect(missionDe(offerte, id)?.id).not.toBe(CONVALESCENCE);
+    semaine.prendre(offerte.choix.missions.find((m) => m.id === CONVALESCENCE)!.jeu, [id]);
+    const prise = vue(), mission = missionDe(prise, id);
+    expect([mission?.id, mission?.manque, prise.refus]).toEqual([CONVALESCENCE, expect.any(String), expect.any(String)]);
+    expect(traits(prise)).toEqual(natifs.map((x) => [x, false]));
   }, 60_000);
 
   it('un Trait acquis la donne d’office, et la vise ; un autre Trait se choisit à sa place', () => {
     const { id, semaine, natifs, vue } = semaineDe('peaux-vertes', 'animosite', true);
-    const acquis = identiteDeCiblage(PHOBIE.type, PHOBIE.cible);
-    expect([missionDe(vue(), id)?.id, missionDe(vue(), id)?.manque]).toEqual([CONVALESCENCE, null]);
-    expect(traits(vue())).toEqual([[acquis, true], ...natifs.map((x) => [x, false])]);
-    semaine.prendre(boutons(vue())[1]!.jeu, [id]);
+    const acquis = identiteDeCiblage(PHOBIE.type, PHOBIE.cible), dOffice = vue(), mission = missionDe(dOffice, id);
+    expect([mission?.id, mission?.manque]).toEqual([CONVALESCENCE, null]);
+    expect(traits(dOffice)).toEqual([[acquis, true], ...natifs.map((x) => [x, false])]);
+    semaine.prendre(boutons(dOffice)[1]!.jeu, [id]);
     expect(traits(vue())).toEqual([[acquis, false], ...natifs.map((x, k) => [x, k === 0])]);
   }, 60_000);
 });

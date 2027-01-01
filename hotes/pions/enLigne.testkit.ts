@@ -178,7 +178,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       /** Fonde sa bande de trois, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 3; n++) {
+        const effectif = () => Number(/(\d+) sur \d+/.exec($('.gs-fondation .gs-devise')!.textContent!)![1]);
+        for (let n = 0; n < 12 && effectif() < 3; n++) {
           await clic('.gs-fondation [data-regarde^="recrue/"]');
           await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
         }
