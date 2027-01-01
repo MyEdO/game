@@ -81,12 +81,12 @@
 .pion.camp-neutre .insigne { left: 34px; top: calc(130px - var(--haut) - 54px); width: 32px; height: 32px; }
 .pion.camp-neutre .insigne svg { width: 28px; height: 28px; }
 /* un but au sol hors de la vue : une flèche au bord du champ, à la teinte du camp qui le tient */
-.fleches-des-buts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.fleche-du-but { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir, 14, 8, 4), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
-.fleche-du-but[data-camp="groupe"] { --teinte: var(--but-groupe); }
-.fleche-du-but[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
-.fleche-du-but:hover { background: var(--teinte); color: rgb(var(--gs-noir, 14, 8, 4)); }
-.fleche-du-but > i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; transform: rotate(var(--vers)); }
+.fleches-des-reperes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fleche-du-repere { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir, 14, 8, 4), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
+.fleche-du-repere[data-camp="groupe"] { --teinte: var(--but-groupe); }
+.fleche-du-repere[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
+.fleche-du-repere:hover { background: var(--teinte); color: rgb(var(--gs-noir, 14, 8, 4)); }
+.fleche-du-repere > i { width: 24px; height: 20px; background: currentColor; clip-path: polygon(0 34%, 50% 34%, 50% 0, 100% 50%, 50% 100%, 50% 66%, 0 66%); transform: rotate(var(--vers)); }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }

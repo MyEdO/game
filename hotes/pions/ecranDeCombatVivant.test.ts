@@ -166,11 +166,30 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('la main posée pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217)', () => {
-    const CHAMP = 400, MAIN = 150, RESTE = 100;
+  it('le tour d’un héros montre aussi son adversaire le plus proche ; s’ils ne tiennent pas ensemble dans le champ, une flèche y mène (MyEdO/game#7875)', () => {
+    for (const [champ, ensemble] of [[1200, true], [160, false]] as const) {
+      for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(champ);
+      const t = ouvrirLaRencontre('manuel');
+      try {
+        jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main [data-piece="socle"]'));
+        const pied = (e: HTMLElement) => piedAuChamp(t.racine, e.dataset.id!), actif = pied(t.racine.querySelector<HTMLElement>('.pion.actif')!);
+        const adversaires = [...t.racine.querySelectorAll<HTMLElement>('.pion.camp-ennemis')].map(pied);
+        const loin = ([x, y]: readonly number[]) => Math.hypot(x - actif[0], y - actif[1]);
+        const auChamp = (p: readonly number[]) => p.every((v) => v >= 0 && v <= champ);
+        expect([auChamp(actif), auChamp(adversaires.sort((a, b) => loin(a) - loin(b))[0])], String(champ)).toEqual([true, ensemble]);
+        const fleche = t.racine.querySelector<HTMLElement>('.fleche-du-repere[data-camp="ennemis"]');
+        expect(!!fleche, `flèche à ${champ}`).toBe(!ensemble);
+      } finally {
+        t.fermer();
+      }
+    }
+  });
+
+  it.each([['au pied de l’écran', '.main'], ['à distance du pied', '.main [data-piece="socle"]']])('la main posée %s pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217, #7875)', (_, posee) => {
+    const CHAMP = 400, MAIN = 140, RESTE = 100;
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
+      return this.matches(posee) ? new DOMRect(0, MAIN, CHAMP, posee === '.main' ? CHAMP - MAIN : 50) : new DOMRect(0, 0, CHAMP, CHAMP);
     });
     let arret = { left: 0, top: 0 };
     vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });

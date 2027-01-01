@@ -31,6 +31,7 @@ import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } fro
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, joue, type DessinsDeLHote } from '../kit/elements';
+import { TH, TW } from '../../src/geometry/iso';
 import { direLEcranPose } from '../kit/pose';
 import { monterLeGabarit } from '../kit/gabarits';
 import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
@@ -61,7 +62,7 @@ import { objetPeint } from './objetsPeints';
 import { dessinDeLaCorde } from './cordeDuGrappin';
 import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
-import { esc, portrait } from '../kit/kit';
+import { esc, majuscule, portrait } from '../kit/kit';
 import { appelDeScene, gesteDuBoutonDeScene, jaugeDeScene, outilDeScene } from '../kit/piecesDeScene';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -489,7 +490,8 @@ function basDegage(champ: HTMLElement): number {
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
   const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
-  return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
+  const pose = main && main.top > cadre.top ? main : barre;
+  return pose?.height ? pose.top - cadre.top : champ.clientHeight;
 }
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
@@ -498,14 +500,20 @@ function gaucheCouverte(champ: HTMLElement): number {
   return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
-/** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
- *  premier. */
-function amenerEnVue(pieds: readonly Point[], anime: boolean) {
-  const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
-  if (!champ.clientWidth) return;
-  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ), { x, y } = plateau!.cadrage;
+/** La part du champ que la main et l'ordre laissent voir, et l'emprise des pieds `pieds` (`piedDe`) qui y tiendrait : `tient`, à une
+ *  demi-case de chaque bord. */
+function placeDesPieds(pieds: readonly Point[]) {
+  const champ = $('.champ-de-bataille'), k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ);
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
-  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
+  return { champ, k, bas, couverte, largeur, e, tient: (e.largeur - TW) * k <= largeur && (e.hauteur - TH) * k <= bas };
+}
+
+/** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient (`placeDesPieds`), sinon
+ *  le premier. */
+function amenerEnVue(pieds: readonly Point[], anime: boolean) {
+  const cadre = $('.plateau-cadre'), { champ, k, bas, couverte, largeur, e, tient } = placeDesPieds(pieds), { x, y } = plateau!.cadrage;
+  if (!champ.clientWidth) return;
+  if (pieds.length > 1 && !tient) return amenerEnVue([pieds[0]], anime);
   const amenee = {
     left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2,
     top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2,
@@ -524,9 +532,23 @@ function enVue([px, py]: Point): boolean {
 
 const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
 
-function garderLActifEnVue(anime = false) {
+/** Les pieds `pieds` rangés du plus proche au plus loin du pied `de`. */
+const duPlusProche = (pieds: readonly Point[], de: Point): Point[] => {
+  const loin = ([x, y]: Point) => Math.hypot(x - de[0], y - de[1]);
+  return [...pieds].sort((a, b) => loin(a) - loin(b));
+};
+
+/** Les pieds de l'actif et de l'adversaire debout le plus proche de lui. */
+function actifEtSonAdversaire(): Point[] {
   const actif = pionActif();
-  if (actif && plateau) amenerEnVue([piedDe(actif)], anime);
+  if (!actif) return [];
+  const autre = actif.classList.contains('camp-groupe') ? 'ennemis' : 'groupe', pied = piedDe(actif);
+  return [pied, ...duPlusProche([...$('.pions').querySelectorAll<HTMLElement>(`.pion.camp-${autre}:not(.gisant)`)].map(piedDe), pied).slice(0, 1)];
+}
+
+function garderLActifEnVue(anime = false) {
+  const pieds = actifEtSonAdversaire();
+  if (pieds.length && plateau) amenerEnVue(pieds, anime);
 }
 
 /** Un geste de l'actif attend-il sa cible, ou l'endroit où il se joue (ce que `desarmerLeMode` désarme) ? */
@@ -535,7 +557,7 @@ const gesteArme = (v: Vivant): boolean => {
   return localIntent !== null || !!battle?.action;
 };
 
-/** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (`gesteArme`), la plus
+/** Garde en vue ce que la barre demande : l'actif, avec son adversaire le plus proche quand il l'amène, ou les cibles du geste armé (`gesteArme`), la plus
  *  proche de lui en premier, amenés quand le champ n'en montre aucun, l'actif tant que le joueur ne regarde pas ailleurs. La fenêtre
  *  d'un jet montre ses `jeteurs` et l'actif ; toute autre fenêtre, ou un impact, laisse la vue où elle est. */
 function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
@@ -546,11 +568,12 @@ function suivreLaMain(anime = false, jeteurs: readonly string[] = []) {
   }
   const cibles = gesteArme(enCours!.vivant!) ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
   const actif = pionActif();
-  if (!cibles.length) return enCours!.regarde || (actif && enVue(piedDe(actif))) ? undefined : garderLActifEnVue(anime);
+  if (!cibles.length) {
+    const pieds = actifEtSonAdversaire();
+    return !pieds.length || enCours!.regarde || (enVue(pieds[0]) && (pieds.every(enVue) || !placeDesPieds(pieds).tient)) ? undefined : garderLActifEnVue(anime);
+  }
   if (cibles.some(enVue)) return;
-  const [ax, ay] = actif ? piedDe(actif) : cibles[0];
-  const loin = ([x, y]: Point) => Math.hypot(x - ax, y - ay);
-  amenerEnVue(cibles.sort((a, b) => loin(a) - loin(b)), true);
+  amenerEnVue(duPlusProche(cibles, actif ? piedDe(actif) : cibles[0]), true);
 }
 
 /** Rend la vue tenue sur un impact, là où elle est. */
@@ -598,24 +621,36 @@ const echelleDuCadre = () => Number($('.plateau-cadre').style.getPropertyValue('
 /** Ce qu'une flèche vers un but laisse libre : aux bords du champ, et sous l'ordre du tour. */
 const BORDS_DES_FLECHES = { bord: 40, haut: 112 };
 
-/** Au bord du champ, une flèche vers chaque but au sol (`TerrainEnVue.buts`) dont le champ ne montre aucune case ; la toucher y mène la vue. MyEdO/game#5215 */
-function flecherLesButs() {
-  const couche = $('.fleches-des-buts'), sol = plateau!;
-  if (!sol.terrain.buts.length) return couche.replaceChildren();
+/** Ce que le joueur cherche au champ, chacun à ses pieds (`piedDe`) : les buts au sol (`TerrainEnVue.buts`), et l'adversaire debout le plus
+ *  proche de l'actif quand le champ n'en montre aucun. */
+function reperesDuChamp(): { pieds: Point[]; camp?: string | null; banniere?: { camp: string } | null; nom: string }[] {
+  const sol = plateau!, adverses = [...$('.pions').querySelectorAll<HTMLElement>('.pion.camp-ennemis:not(.gisant)')], actif = pionActif();
+  const proche = adverses.some((e) => enVue(piedDe(e))) ? undefined : duPlusProche(adverses.map(piedDe), actif ? piedDe(actif) : [0, 0])[0];
+  return [
+    ...sol.terrain.buts.map(({ cases, camp, banniere, nom }) => ({
+      pieds: cases.map(([cx, cy, cz]): Point => { const { px, py } = placeDuPion(sol, cx, cy, 1, cz); return [px, py]; }), camp, banniere, nom: nom ?? 'but de la bataille',
+    })),
+    ...(proche ? [{ pieds: [proche], camp: 'ennemis', nom: 'l’adversaire' }] : []),
+  ];
+}
+
+/** Au bord du champ, une flèche vers chaque repère (`reperesDuChamp`) dont le champ ne montre aucune case ; la toucher y mène la vue. MyEdO/game#5215 */
+function flecherLesReperes() {
+  const couche = $('.fleches-des-reperes'), reperes = reperesDuChamp();
+  if (!reperes.length) return couche.replaceChildren();
   const champ = $('.champ-de-bataille');
-  const { x, y } = sol.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
+  const { x, y } = plateau!.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
   const [gauche, droite] = [gaucheCouverte(champ) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ) - BORDS_DES_FLECHES.bord];
   const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ) - BORDS_DES_FLECHES.bord];
-  couche.replaceChildren(...sol.terrain.buts.flatMap(({ cases, camp, banniere, nom }) => {
-    const pieds = cases.map(([cx, cy, cz]): Point => { const { px, py } = placeDuPion(sol, cx, cy, 1, cz); return [px, py]; });
+  couche.replaceChildren(...reperes.flatMap(({ pieds, camp, banniere, nom }) => {
     const vus = pieds.map(([px, py]): Point => [cadre.offsetLeft + (px - x) * k - champ.scrollLeft, cadre.offsetTop + (py - y) * k - champ.scrollTop]);
     if (!vus.length || droite <= gauche || vus.some(([vx, vy]) => vx >= 0 && vx <= champ.clientWidth && vy >= 0 && vy <= basDegage(champ))) return [];
     const [vx, vy] = [0, 1].map((axe) => vus.reduce((somme, v) => somme + v[axe], 0) / vus.length);
     const [ax, ay] = [Math.min(droite, Math.max(gauche, vx)), Math.min(bas, Math.max(haut, vy))];
-    const fleche = Object.assign(document.createElement('button'), { type: 'button', className: `fleche-du-but${banniere ? ` du-${banniere.camp}` : ''}`, innerHTML: '<i></i>' });
+    const fleche = Object.assign(document.createElement('button'), { type: 'button', className: `fleche-du-repere${banniere ? ` du-${banniere.camp}` : ''}`, innerHTML: '<i></i>' });
     fleche.dataset.camp = camp ?? 'aucun';
-    fleche.dataset.bulle = nom ?? 'But de la bataille';
-    fleche.setAttribute('aria-label', `Voir : ${nom ?? 'but de la bataille'}`);
+    fleche.dataset.bulle = majuscule(nom);
+    fleche.setAttribute('aria-label', `Voir : ${nom}`);
     fleche.style.transform = `translate(${ax}px, ${champ.offsetTop + ay}px) translate(-50%, -50%)`;
     fleche.style.setProperty('--vers', `${Math.atan2(vy - ay, vx - ax)}rad`);
     fleche.onclick = () => { menerLaVue(); amenerEnVue([pieds[Math.floor(pieds.length / 2)]], true); };
@@ -623,9 +658,9 @@ function flecherLesButs() {
   }));
 }
 
-/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`), et au joueur où sont les buts qu'il ne voit pas. */
+/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`), et au joueur où sont les repères qu'il ne voit pas. */
 function montrerLeChamp() {
-  flecherLesButs();
+  flecherLesReperes();
   const [champ, cadre, k] = [$('.champ-de-bataille'), $('.plateau-cadre'), echelleDuCadre()];
   const { x, y } = plateau!.cadrage;
   plateau!.montrer?.({ x: x + (champ.scrollLeft - cadre.offsetLeft) / k, y: y + (champ.scrollTop - cadre.offsetTop) / k, largeur: champ.clientWidth / k, hauteur: champ.clientHeight / k });
@@ -772,7 +807,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <header class="combat-tete"></header>
     <div class="annonce-du-coup" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
-    <div class="fleches-des-buts"></div>
+    <div class="fleches-des-reperes"></div>
     ${habit?.zoom.dessin ?? ''}
     <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
@@ -1171,6 +1206,7 @@ function rattraper() {
     direLEcranPose();
     if ($('.plateau').querySelector('.pion.actif')) suivreLaMain(false, jeteurs);
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
+    flecherLesReperes();
     passerLaPauseNue();
     return ajusterLeRecit();
   }
@@ -1550,7 +1586,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
   if (bouge) r.regarde = false;
   if (actif && bouge && !(joue && p.effets.some((e) => impactDe(e)))) garderLActifEnVue(anime);
-  flecherLesButs();
+  flecherLesReperes();
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
