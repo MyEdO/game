@@ -1,10 +1,10 @@
-import { PerspectiveCamera, RGFormat, Scene, type Camera, WebGLRenderTarget, type Vector2 } from 'three';
+import { HalfFloatType, UnsignedByteType, UnsignedIntType, PerspectiveCamera, RGFormat, Scene, type Camera, WebGLRenderTarget, type Vector2 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { atmosphere } from './atmosphere';
 import { renduDePapier } from './carte.testkit';
 import { lens } from './optique';
 
-it('compile en parallèle les deux passes dans leurs cibles de dessin et rend aussitôt la cible précédente', async () => {
+it.each([true, false])('compile les passes, restaure la cible et dessine le monde avec EXT_color_buffer_float = %s', async (flottant) => {
   const { rendu } = renduDePapier(), scene = new Scene(), camera = new PerspectiveCamera();
   const terminer: (() => void)[] = [];
   const passes: { scene: Scene; oeil: Camera; cible: WebGLRenderTarget | null }[] = [];
@@ -13,7 +13,7 @@ it('compile en parallèle les deux passes dans leurs cibles de dessin et rend au
   const setRenderTarget = vi.fn((suivante: WebGLRenderTarget | null) => { cible = suivante; });
   const render = vi.fn((s: Scene, oeil: Camera) => ({ scene: s, oeil, cible }));
   Object.assign(rendu, {
-    extensions: { has: () => true }, getRenderTarget: () => ciblePrecedente,
+    extensions: { has: (nom: string) => nom === 'EXT_color_buffer_float' && flottant }, getRenderTarget: () => ciblePrecedente,
     getActiveCubeFace: () => 2, getActiveMipmapLevel: () => 1,
     getDrawingBufferSize: (taille: Vector2) => taille.set(4, 4), setRenderTarget, render,
     compileAsync(s: Scene, oeil: Camera) {
@@ -30,5 +30,9 @@ it('compile en parallèle les deux passes dans leurs cibles de dessin et rend au
   terminer[0]();
   expect(await programmes).toEqual(passes.map((p) => p.scene));
   peindre();
+  const monde = render.mock.results[0].value?.cible;
+  expect(monde?.texture.type).toBe(flottant ? HalfFloatType : UnsignedByteType);
+  expect(monde?.depthTexture?.type).toBe(UnsignedIntType);
+  expect(monde?.samples).toBe(4);
   expect(render.mock.results.slice(1).map(({ value }) => value)).toEqual(passes);
 });

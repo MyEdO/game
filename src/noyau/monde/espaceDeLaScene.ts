@@ -30,6 +30,7 @@ import {
 } from './cheminsLibres';
 import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt, TraverseCapability } from './path';
+import { calculProgressif } from './volume/calculProgressif';
 import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
@@ -368,8 +369,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, 0, a, b)))))
       || (Math.abs(y) < ENJAMBEE_M && !passeAuRez(enScene(a), enScene(b), { murs: auPlan, decors: true })));
   }
-  let regard: ReturnType<typeof regardDans> | undefined;
-  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe, tablierAu, presDUnPont,
+  const regard = calculProgressif(regardDans(scene, cat, bati, vis));
+  return { bati, reperes, bornes, regard, pieceA, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe, tablierAu, presDUnPont,
     espaces: new WeakMap<ReadonlySet<string>, Espace>() };
 }
 
@@ -546,6 +547,8 @@ export interface Espace {
   solSous(p: Point, h: number): number | null;
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
+  /** Prépare les obstacles partagés par tous les états des portes. */
+  preparerLeRegard(): Generator<number>;
   /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris ; `sansStructure`, le bâti
    *  arrête sans couvrir. LDB 13 l.114 ; AA 76 l.15 */
   regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[]; sansStructure?: boolean }): VueDUnPoint;
@@ -582,7 +585,8 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
     bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }), solSous: (c, h) => socle.solSous(enReleve(c), h),
     pieceA(c) { const h = coteDe(c); return h === null ? undefined : socle.pieceA(enReleve(c), h); },
     separe: (a, b) => separe(pied(a), pied(b), (id) => portesOuvertes.has(id)),
-    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [], sansStructure } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
+    preparerLeRegard: socle.regard.preparer,
+    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [], sansStructure } = {}) => socle.regard.lire()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
       corps: corps.map((c) => ({ ...enReleve(c.p), h: piedDe(c.p), rayonM: c.rayonM })),
       voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })), sansStructure,
     }),
