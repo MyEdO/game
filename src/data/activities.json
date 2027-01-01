@@ -8722,7 +8722,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "+1 de Standing pour la prochaine aventure, +2 sur un Succès Stupéfiant (+6 DR)."
+        "effet": "+1 de Standing pour la prochaine aventure, +2 sur un Succès Stupéfiant (+6 DR) ; le double pour un Nain."
       },
       {
         "genre": "echec",
@@ -8761,31 +8761,73 @@
           "value": "stupefiant"
         },
         "alors": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "statusMod",
-                "amount": 2,
-                "pourLaProchaineAventure": "pendant"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "nain"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 4,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 2,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
         },
         "sinon": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "statusMod",
-                "amount": 1,
-                "pourLaProchaineAventure": "pendant"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "nain"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 2,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
         }
       },
@@ -8820,7 +8862,8 @@
         "revenuMax": true
       },
       "payeur": "heros"
-    }
+    },
+    "maison": "Un Nain y gagne deux fois plus (LSS 42 l.11). Cette lecture s’en tient à l’Activité où le héros relève son propre Standing par un Test ; une campagne de rumeurs (DSLF 040 l.37) garde les valeurs de son livre."
   },
   {
     "id": "reputation-5e",
@@ -24081,6 +24124,214 @@
         "book": "lords-of-stone-and-steel",
         "page": 65
       }
+    }
+  },
+  {
+    "id": "retoucher-un-objet",
+    "type": "activities",
+    "label": "Retoucher un objet",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "customise-a-trapping",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e94a6fe66fb1987b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.89-106"
+    },
+    "maison": "Customise a Trapping (LSS 42 l.89-106) laisse au MJ les Qualités qui conviennent : un Atout de Fabrication que l’objet n’a pas encore, un par ouvrage de 5 DR. Le Métier est l’un de ceux qui font l’objet (LDB 23 l.74). Les Atouts déjà portés rendent l’objet plus rare, donc le Test plus dur (LDB 60 l.11). La réparation que permet la même Activité n’en prend aucune ici : le Métier la fait à ses heures (LDB 62 l.133, LDB 63 l.64). Un changement d’apparence ne joue rien. Valeurs maison révisables.",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "forgeron"
+    },
+    "test": {
+      "skill": {
+        "id": "metier"
+      },
+      "difficulty": "intermediaire"
+    },
+    "ouvrage": {
+      "cote": "retouche",
+      "dr": 5,
+      "difficulties": {
+        "commune": "accessible",
+        "limitee": "intermediaire",
+        "rare": "complexe",
+        "exotique": "tresDifficile"
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de la retouche ; à la cible atteinte, l'objet gagne l'Atout choisi. La retouche inachevée se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain retouche ainsi son matériel.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    }
+  },
+  {
+    "id": "consulter-les-archives",
+    "type": "activities",
+    "label": "Consulter les archives",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-the-archives",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d4efe1a804a8c8c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.81-87"
+    },
+    "maison": "Consult the Archives (LSS 42 l.81-87) demande l’accès aux annales d’une forteresse naine : l’Activité s’offre là où les Royaumes nains tiennent le lieu. Le bonus de +20 vaut pour tout Test de Sociabilité envers un Nain pendant la prochaine aventure, dès qu’une information a été trouvée. Lecture maison révisable.",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "temple"
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "race",
+          "id": "nain"
+        },
+        {
+          "kind": "tenant",
+          "tenant": {
+            "faction": {
+              "id": "royaumes-nains"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Ces annales ne s’ouvrent qu’à un Nain, dans une forteresse naine.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une information, plus une par DR ; +20 à tes Tests de Sociabilité envers un Nain pendant la prochaine aventure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec Impressionnant (−4 DR ou pire)",
+        "effet": "une information fausse, tenue pour vraie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "accessible",
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir"
+            }
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une information intéressante, utile ou cachée sur ton sujet, de la main des ancêtres, et une de plus par DR.",
+              "adapteDe": {
+                "book": "lords-of-stone-and-steel",
+                "page": 66
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "characteristic": "sociabilite",
+                  "groupes": [
+                    "nain"
+                  ],
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Tu apprends une information fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "lords-of-stone-and-steel",
+              "page": 66
+            }
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {

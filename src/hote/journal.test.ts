@@ -1004,7 +1004,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
   const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
-  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', rune: { id: 'rune-de-feu' } } } as const;
+  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', pose: { id: 'rune-de-feu' } } } as const;
   const rune = refLabel('qualities', { id: 'rune-de-feu' });
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));

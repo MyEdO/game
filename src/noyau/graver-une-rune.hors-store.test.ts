@@ -212,7 +212,7 @@ describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () 
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'objet', A).valeurs!.map((v) => v.valeur)).toEqual([epee.uid, engin().uid]);
     expect([fermeture(banc, engin().uid, TIR), fermeture(banc, engin().uid, DECOUPE), fermeture(banc, epee.uid, TIR)]).toEqual([null, { motif: 'runeHorsForme', qualite: { id: DECOUPE } }, { motif: 'runeHorsForme', qualite: { id: TIR } }]);
     engager(banc, engin().uid, TIR);
-    expect(lui(banc).ouvrages).toMatchObject([{ fait: 0, rune: { id: TIR, objet: { type: 'engin', id: 'canon-petit', uid: engin().uid } } }]);
+    expect(lui(banc).ouvrages).toMatchObject([{ fait: 0, pose: { id: TIR, objet: { type: 'engin', id: 'canon-petit', uid: engin().uid } } }]);
     seance(banc, 1);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
     expect([lui(banc).ouvrages![0].fait, gravees(engin())]).toEqual([1, []]);
@@ -331,7 +331,7 @@ describe('ce que l’instance garde', () => {
     const banc = intermede([connait(forgeron(A, [epee]), DECOUPE), forgeron(B, [])]);
     engager(banc, epee.uid, DECOUPE);
     seance(banc, 2, 'non');
-    expect(lui(banc).ouvrages![0]).toMatchObject({ fait: 7, rune: { defaut: true } });
+    expect(lui(banc).ouvrages![0]).toMatchObject({ fait: 7, pose: { defaut: true } });
     seance(banc, 3, 'non');
     const posee = [{ id: DECOUPE, rune: { le: banc.getState().gameTime, defaut: 'latent', par: A } }];
     expect(runes(banc, epee.uid)).toEqual(posee);
