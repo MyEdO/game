@@ -262,8 +262,9 @@ export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, r
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
 
-/** Les DR qu'un Marchandage d'ACHAT ajoute à chaque camp. PUR. MDG 81 l.33-35 */
+/** Ce qu'un Marchandage d'achat ajoute au DR de chaque camp. */
 export interface DRDesCampsALAchat { drDuVendeur: number; drDeLAcheteur: number }
+/** Les DR qu'un Marchandage d'ACHAT ajoute à chaque camp. PUR. MDG 81 l.33-35 */
 export function drDesCampsALAchat(partiel: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): DRDesCampsALAchat {
   const { achat } = cargaisonsMaritimes(cat);
   return { drDuVendeur: partiel ? achat.drVendeurAchatPartiel : 0, drDeLAcheteur: surplus ? achat.drAcheteurSurplus : 0 };

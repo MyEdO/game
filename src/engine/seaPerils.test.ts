@@ -45,6 +45,7 @@ const catB = catalogueDeTest({
     label: 'Périls du témoin B',
     hazards: [{ ...danger, ic: 11, strandChancePct: 40 }],
     tourbillons: [{ ...tourbillon, ic: 9 }],
+    gestionDesPerils: [{ distanceM: 10, spot: 'accessible', avoid: 'intermediaire', source }],
   },
 });
 

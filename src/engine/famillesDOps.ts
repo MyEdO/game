@@ -77,6 +77,7 @@ export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
 /** Les ops d'intermède jouées une fois, au dénouement des Événements (`denouementDuTirage`, `noyau/interlude/evenement.ts`). LDB 22 l.36, l.52, l.87 */
 const OPS_DU_DENOUEMENT = ['perteDeBourse', 'activitesDIntermede', 'failliteBancaire'] as const satisfies readonly (typeof OPS_D_INTERMEDE_DES_HEROS)[number][];
+/** `op` se joue-t-elle au dénouement des Événements (`OPS_DU_DENOUEMENT`) ? */
 export const joueeAuDenouement = (op: GameOp['op']): boolean => (OPS_DU_DENOUEMENT as readonly string[]).includes(op);
 /** Les ops d'intermède de PÉRIODE DE L'ENTREPRISE : posées sur l'Entreprise du héros visé (`Entreprise.periode`), comme
  *  toute op de Revenus à `investisseurs` (`noyau/opsDIntermede.ts`). ADE3 09 l.115, l.135 */

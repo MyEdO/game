@@ -222,6 +222,7 @@ export function estUneVraieArme(w: Weapon): boolean {
 const tenueParSaForme = (w: Weapon, cat: Catalogue): boolean =>
   w.trappingId === undefined && w.shape !== undefined && maniementDeLaForme(w.shape.id, cat) === 'lourde2m';
 
+/** Une arme tenue : à sa main, de ses mains. */
 export type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
 
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution

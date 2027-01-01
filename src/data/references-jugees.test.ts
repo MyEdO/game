@@ -13,8 +13,6 @@ const DOCUMENTS = defsDeDocument().flatMap((d): DocumentAJuger[] => (brutParNom.
 const SPECS_LIBRES = [
   // MSRC 72 l.373
   'savoir:Wittgendorf',
-  // Le guet du guide de Frenchy.
-  'savoir:local',
   // EERC 068 l.17-43
   'savoir-vivre:demons',
 ];
