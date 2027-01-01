@@ -61,10 +61,11 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const base = [bibliotheque, versionDeLaBibliotheque()];
   const regles = `${composition.proseVO ?? ''}${empreinte(composition.regles)}`;
   return retenu([...base, modifications, livre, regles], () => {
+    if (!aJuger()) return composerSansJuger(bibliotheque, composition, direLaVO);
     const jugees = jugeesSurLaBibliotheque(base, () => new Set());
     const cle = `${coeur}${regles}${contenuDe(modifications)(livre)}`;
     const partages = bibliotheque === BIBLIOTHEQUE && bibliothequeAuSeed() ? jugementsPartages() : null;
-    if (!aJuger() || jugees.has(cle) || partages?.deja(cle)) return composerSansJuger(bibliotheque, composition, direLaVO);
+    if (jugees.has(cle) || partages?.deja(cle)) return composerSansJuger(bibliotheque, composition, direLaVO);
     const composee = composerLaComposition(bibliotheque, composition, direLaVO);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     jugees.add(cle);
