@@ -58,8 +58,10 @@ import {
   type CandidatEnVue,
 } from './recrutement';
 import { refuserGeste } from './refusVisible';
+import { chanceDeRencontre, type ChanceDeRencontre } from './rencontresDeVoyage';
 import { testeurPrevu } from './rollSeam';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
+import { refermer } from './stateFields';
 import { modesDeLaRoute, type ModeDuTrajet } from './carteEnVue';
 import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
@@ -122,9 +124,9 @@ export const modeChoisi = (s: EtatDuDepart, modes = modesDuDepart(s)): ModeDuTra
 };
 
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le
- *  chemin de sa compagnie au-delà d'elle (`cheminVers`), et ses prévisions, le retour compris quand il se reprend du bout ; `null` sans préparation, ou quand le groupe n'en tient plus le
+ *  chemin de sa compagnie au-delà d'elle (`cheminVers`), et ses prévisions, le retour compris quand il se reprend du bout, et ce que le groupe y paie d'avance en sous, passage et péages, rien sous un tour de campagne ; `null` sans préparation, ou quand le groupe n'en tient plus le
  *  départ. */
-function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; contourne: boolean; voyageurs: VoyageursDuTrajet; aller: number; previsions: PrevisionsDeTrajet } | null {
+function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; contourne: boolean; voyageurs: VoyageursDuTrajet; aller: number; previsions: PrevisionsDeTrajet; davance: number } | null {
   const ici = lieuDuGroupe(s);
   const route = s.preparation && s.worldMap?.routes.find((r) => r.id === s.preparation!.route);
   if (!route || !ici || !routesCliquables(s.worldMap!, ici.id, conditionCtxDe(s)).some((r) => r.route.id === route.id)) return null;
@@ -138,7 +140,7 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
   const revient = routesCliquables(s.worldMap!, bout, conditionCtxDe(s)).some((r) => r.route.id === route.id);
   const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, conduite) : [];
   const voyageurs = quiPart(s);
-  return { route, mode, depuis: ici.id, vers, contourne: !!premier[0].contourne, voyageurs, aller: [...premier, ...suite].reduce((n, x) => n + x.jours, 0), previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
+  return { route, mode, depuis: ici.id, vers, contourne: !!premier[0].contourne, voyageurs, aller: [...premier, ...suite].reduce((n, x) => n + x.jours, 0), previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }), davance: voyageurs === 'groupe' ? premier[0].passage + premier[0].peages : 0 };
 }
 
 /** Un lieu lointain que la compagnie du groupe peut gagner d'ici en préparant son départ : son nom, sa distance, les jours
@@ -256,7 +258,10 @@ export interface DepartEnVue {
   recrutement: RecrutementEnVue | null;
   /** Les jours que couvrent les vivres portés, sur ceux qu'ils doivent couvrir ; `null` : assez. */
   vivres: { jours: number; sur: number } | null;
-  argent: { bourse: Money; passages: Money; peages: Money; auberges: Money; epargne: Money };
+  /** `davance` : ce que le groupe paie en partant, aux parts réglées du passage (`reglerLaPart`). */
+  argent: { bourse: Money; passages: Money; peages: Money; auberges: Money; epargne: Money; davance: Money };
+  /** La chance qu'une rencontre survienne sur la première route (`chanceDeRencontre`) ; `null` : aucune. */
+  rencontre: ChanceDeRencontre | null;
   /** Garder moins, ou plus, au cas où ; `null` : à sa borne. */
   epargner: { moins: GesteDuNoyau | null; plus: GesteDuNoyau | null };
   /** Tout ce qui manque et s'achète ici, d'un coup ; `null` : un achat au plus. */
@@ -403,7 +408,8 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
     cargaison: cargaison && { enc: cargaison.enc, valeur: fromBrass(cargaison.valeur), vers: cargaison.vers.map((l) => garanti(placeById(s.worldMap!, l), l, 'lieu de la livraison').label) },
     recrutement: recrutementEnVue(s, vers),
     vivres: vivres ? { jours: Math.floor(vivres.present / bouches), sur: previsions.aNourrir } : null,
-    argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), peages: fromBrass(previsions.peages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne) },
+    argent: { bourse: fromBrass(bourseDuGroupe(s)), passages: fromBrass(previsions.passages), peages: fromBrass(previsions.peages), auberges: fromBrass(previsions.auberges), epargne: fromBrass(epargne), davance: fromBrass(lu.davance) },
+    rencontre: chanceDeRencontre(s, voyageurs, route, lu.contourne || undefined),
     epargner: { moins: epargne > min ? choix('epargne', Math.max(min, epargne - pas)) : null, plus: epargne < max ? choix('epargne', Math.min(max, epargne + pas)) : null },
     tout: emplettes.length > 1 ? { prix: prixDes(emplettes), geste: choix('acheter', TOUT) } : null,
     refus: refusDePartir(s),
@@ -440,7 +446,7 @@ function marcheDuDepart(s: Jeu, { route: id, mode, conduite }: DepartEnPreparati
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
   return {
     ouvrirLesPreparatifs: (route, mode, vers, conduite) => {
-      set({ preparation: { route, mode, ...(vers && { vers }), ...(conduite && { conduite }) } });
+      set({ ...refermer('partsReglees'), preparation: { route, mode, ...(vers && { vers }), ...(conduite && { conduite }) } });
       const refus = departLu(get()) ? refusDePartir(get()) : { motif: 'routeAbsente' as const };
       if (!refus) return;
       set({ preparation: null });
@@ -467,7 +473,7 @@ export function choixDesPreparatifs(get: Get, set: Set) {
       mode: (id) => {
         const s = get();
         const { mode, conduite } = garanti(modesDuDepart(s).find((m) => m.id === id), id, 'mode du départ');
-        set({ preparation: { ...garanti(s.preparation, 'preparatifs', 'départ en préparation'), mode: mode.id, conduite: conduite ?? undefined } });
+        set({ ...refermer('partsReglees'), preparation: { ...garanti(s.preparation, 'preparatifs', 'départ en préparation'), mode: mode.id, conduite: conduite ?? undefined } });
       },
       poste: (poste) => {
         if (poste !== null) sonderLeLieu(get, set, garanti(recrutementDuGroupe(get()), 'preparatifs', 'lieu de recrutement'), { activite: poste });
@@ -494,7 +500,7 @@ export function choixDesPreparatifs(get: Get, set: Set) {
 
 /** Fermer la fenêtre renonce au départ. */
 export function sortiesDesPreparatifs(_get: Get, set: Set) {
-  return { preparatifs: () => set({ preparation: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { preparatifs: () => set({ preparation: null, ...refermer('partsReglees') }) } satisfies Partial<SortiesDeFenetre>;
 }
 
 /** La valider répartit la cargaison (`donsDeLaCargaison`) et part : l'ordre de marche sous un tour de campagne, sinon le

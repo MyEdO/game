@@ -426,11 +426,13 @@ export function bienDuHeros(s: EtatDesConditions, heroId: string, sorte: string)
   return monde?.lieuEvalue === undefined ? undefined : etablissementsDesHeros(monde, [heroId], [sorte], monde.lieuEvalue)[0];
 }
 
-/** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs) ; `suite` : d'autres
- *  versements de la même dépense commune la suivent, aux parts réglées qu'il en reste. */
+/** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs) ; `parts` : la dépense
+ *  commune dont elle est un versement et suit les parts réglées, défaut celle de son motif ; `suite` : d'autres versements de
+ *  cette dépense la suivent, aux parts réglées qu'il en reste. */
 export interface Depense {
   motif: MotifDeDepense;
   beneficiaires?: Readonly<Record<string, Money>>;
+  parts?: MotifDeDepense;
   suite?: boolean;
 }
 /** Une dépense rendue à ceux qu'elle visait. */
@@ -505,10 +507,11 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
   const nomme = typeof cotisation === 'object' && 'heros' in cotisation && typeof cotisation.heros === 'string' ? cotisation.heros : undefined;
   const beneficiaires = depense.beneficiaires ?? (nomme === undefined ? perHead(porteurs.filter((h) => !h.dead), cost) : soloPayer(nomme, cost));
   const commune = cotisation === undefined && !depense.beneficiaires;
-  const debits = commune ? partsDeLaDepense(get(), porteurs, cost, depense.motif) : debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
+  const reglage = depense.parts ?? depense.motif;
+  const debits = commune ? partsDeLaDepense(get(), porteurs, cost, reglage) : debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
   if (!payWithAllocation(get, set, { debits, motif: depense.motif, beneficiaires })) return null;
   const { partsReglees } = get();
-  if (commune && partsReglees?.depense === depense.motif) {
+  if (commune && partsReglees?.depense === reglage) {
     const restent = Object.entries(partsReglees.parts).map(([id, sous]) => [id, Math.max(0, sous - toBrass(debits[id] ?? fromBrass(0)))]);
     set(depense.suite ? { partsReglees: { ...partsReglees, parts: Object.fromEntries(restent) } } : refermer('partsReglees'));
   }

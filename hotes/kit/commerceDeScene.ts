@@ -5,14 +5,14 @@
  */
 import type { TenueAuCommerce } from '../../src/hote/commerce';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Bouton, Curseur, Element, Entite } from '../../src/hote/elements';
+import type { Bouton, Element, Entite } from '../../src/hote/elements';
 import { decorDuMarche } from './decorDuMarche';
 import { designe, joue, type DessinsDeLHote } from './elements';
-import { aLaSuite, curseurDe, gesteDe, mesure } from './elementsDeScene';
+import { aLaSuite, gesteDe, mesure, PART, partsDeScene, reglage, TOTAL } from './elementsDeScene';
 import { choixDe, de, textesDe } from './epreuve';
 import { fenetreDeScene } from './fenetreDeScene';
 import { esc } from './kit';
-import { appelDeScene, ligneDeScene, modesDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene, reglageDeScene } from './piecesDeScene';
+import { appelDeScene, ligneDeScene, modesDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene } from './piecesDeScene';
 import { aDeux, fondPeint, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
 /** `tenue` : le service ouvert, ce qu'il montre et la voie prise ; `auQuai` : le port, sinon la halle. */
@@ -20,7 +20,6 @@ export interface VueDuCommerce { zones: Partial<ZonesDeLEcran>; tenue: Pick<Tenu
 
 /** Ce que le kit écrit lui-même au commerce. */
 const MOTS = { etal: 'Sur place', parts: 'Chacun paie' };
-const PART = 'part/', TOTAL = 'part/total';
 
 const ouvre = (cle: 'service' | 'choisi' | 'voie', id: string): string => `data-commerce-${cle}="${esc(id)}"`;
 const dit = (e: Entite, id: string): string => textesDe(e.elements.filter((x) => x.id === id));
@@ -52,9 +51,6 @@ const porteur = (b: Bouton, d: DessinsDeLHote): string => ligneDeScene({
   tete: b.dessin ? peinture(b.dessin, d) : '', nom: b.libelle, precision: b.jauge?.texte ?? null, tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus,
 });
 
-/** Ce qui se règle, à son nom. */
-const reglage = (c: Curseur): string => reglageDeScene({ nom: c.libelle, reglage: curseurDe(c, c.texte ?? String(c.valeur)) });
-
 /** Ce que la page `e` fait composer : chaque élément à sa pièce, dans l'ordre où l'hôte le range, hormis ses gestes et les parts. */
 function blocs(e: Entite, choisi: string | undefined, prise: Bouton | undefined, d: DessinsDeLHote): string {
   const articles = de(e.elements, 'entite'), regles = (a: Entite) => de(a.elements, 'curseur');
@@ -72,12 +68,6 @@ function blocs(e: Entite, choisi: string | undefined, prise: Bouton | undefined,
   const comptes = de(e.elements, 'puce').filter((p) => !p.id.startsWith(PART));
   return e.elements.map(bloc).join('') + aLaSuite(prise?.page?.elements ?? [], d)
     + pucesDeScene(comptes.map((p) => ({ nom: p.libelle, valeur: p.valeur, dit: p.detail, tenue: p.id === 'total' })));
-}
-
-/** Ce que chacun paie de l'affaire, sa bourse au survol ; une part qui se règle, à son curseur. */
-function parts(e: Entite): string {
-  const puces = de(e.elements, 'puce').filter((p) => p.id.startsWith(PART) && p.id !== TOTAL), regles = de(e.elements, 'curseur').filter((c) => c.id.startsWith(PART));
-  return puces.length || regles.length ? `<h3>${MOTS.parts}</h3>${pucesDeScene(puces.map((p) => ({ nom: p.libelle, valeur: p.valeur, dit: p.detail })))}${regles.map(reglage).join('')}` : '';
 }
 
 /** Le commerce des zones `zones` ; vide sans service ni jet. */
@@ -100,7 +90,7 @@ export function commerceDeScene({ zones: z, tenue, auQuai, refus }: VueDuCommerc
     milieu: services.length > 1 ? modesDeScene(services.map((s) => ({ nom: s.nom, attrs: s.elements.length || s.page ? ouvre('service', s.id) : 'disabled', tenue: s === ouvert }))) : '',
     droite: outilsDeScene(sortie.map((b) => gesteDe(b, 'Échap'))),
     pied: aDeux(panneauDeScene({ titre: services.length > 1 ? ouvert.nom : MOTS.etal, cle: ouvert.id, corps: (page ? '' : refusDeScene(refus)) + scene.map((e) => poste(e, choisi, d)).join('') + nouvelles }, d), page ? panneauDeScene({
-      titre: page.nom, sousTitre: dit(page, 'sous') || null, cle: `${ouvert.id}/${choisi ?? ''}`, corps: refusDeScene(refus) + blocs(page, choisi, prise, d) + parts(page),
+      titre: page.nom, sousTitre: dit(page, 'sous') || null, cle: `${ouvert.id}/${choisi ?? ''}`, corps: refusDeScene(refus) + blocs(page, choisi, prise, d) + partsDeScene(page.elements, MOTS.parts),
       pied: outilsDeScene(autres.map((b) => gesteDe(b))) + (premier ? appelDeScene({ ...gesteDe(premier), precision: total ?? premier.prix ?? undefined, touche: 'Entrée' }) : ''),
     }, d) : ''),
   });

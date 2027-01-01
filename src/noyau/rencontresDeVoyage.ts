@@ -58,6 +58,7 @@ import { touchActors } from './combatOrParty';
 
 /** Une table de rencontre de voyage. */
 type TableDeRencontre = EntreeDuDataset<'effectTables'>;
+type Partie = Jeu & CatalogueDeLaPartie;
 
 /** Les genres d'étape que ce module déclare (table `appliers`) : le dé du jour ou de l'Étape, le choix de la table, le tirage, le choix
  *  de la rencontre parmi celles tirées, ce qu'on fait d'une rencontre annoncée. */
@@ -116,7 +117,7 @@ export function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Comb
 /** L'étape qui tire une rencontre des `voyageurs` parmi les `tables` : le tirage de la seule, ou le choix de la table à
  *  leur référent (`referentDesVoyageurs`) quand plusieurs valent, que tranche celle du lieu quand les dés du monde tombent d'office
  *  (`ReglageDuTour.desDuMondeDOffice`) ; aucune sans table. `inverse` : le dé du tirage est inversé. Lustria 83 l.80, l.131 ; MyEdO/game#7967 */
-export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined {
+export function etapeDeRencontre(get: Get<Partie>, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined {
   const duLieu = get().reglageDuTour?.desDuMondeDOffice ? tables.find((table) => table.lieu) : undefined;
   const seule = duLieu ?? (tables.length === 1 ? tables[0] : undefined);
   if (seule || !tables.length) return seule && tirageDeLaTable(seule, voyageurs, id, inverse);
@@ -209,9 +210,9 @@ export function rencontresEnPleineNature(carte: WorldMap | null | undefined, rou
 
 /** Le dé de rencontre du jour des `voyageurs` hors des routes, sur la route `route` (`rencontresEnPleineNature`), qui fait tirer
  *  à l'adresse `id` la table du terrain où ils se tiennent alors (`tableDuTerrain`) ; aucun sur une route tracée. DSLF 113 l.5 */
-function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
+function deEnPleineNature(get: Get<Partie>, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string, contourne = trajetDEtape(get(), voyageurs)?.contourne): BuiltCascadeStep | undefined {
   const { worldMap, catalogue } = get();
-  const rencontres = rencontresEnPleineNature(worldMap, route, trajetDEtape(get(), voyageurs)?.contourne, catalogue);
+  const rencontres = rencontresEnPleineNature(worldMap, route, contourne, catalogue);
   if (!rencontres) return undefined;
   return tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
@@ -252,7 +253,7 @@ export function rencontresDuJour(get: Get, voyageurs: VoyageursDuTrajet, jour: n
 }
 
 /** Le `voyage` du modèle de progression des `voyageurs` ; aucun sans vivant. */
-function voyageDuModele(get: Get, voyageurs: VoyageursDuTrajet): ModeleDeProgression['voyage'] | undefined {
+function voyageDuModele(get: Get<Partie>, voyageurs: VoyageursDuTrajet): ModeleDeProgression['voyage'] | undefined {
   const referent = effectifDesVoyageurs(get(), voyageurs).find((h) => !h.dead);
   return referent && modeleDe(referent).voyage;
 }
@@ -268,10 +269,10 @@ function rencontreDeLaVille(get: Get, voyageurs: VoyageursDuTrajet, jour: number
 /** Les rencontres du jour des `voyageurs` sur la route `route` elle-même : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
  *  sinon le dé du jour du `voyage` du modèle (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
  *  sien (`cadence`). LSS 37 l.7 */
-function rencontresDeLaRoute(get: Get, voyageurs: VoyageursDuTrajet, voyage: ModeleDeProgression['voyage'], route: MapRoute, id: string): BuiltCascadeStep[] {
+function rencontresDeLaRoute(get: Get<Partie>, voyageurs: VoyageursDuTrajet, voyage: ModeleDeProgression['voyage'], route: MapRoute, id: string, contourne?: true): BuiltCascadeStep[] {
   const { catalogue, worldMap } = get();
   if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), voyageurs, id, catalogue);
-  const enPleineNature = deEnPleineNature(get, voyageurs, route, id);
+  const enPleineNature = deEnPleineNature(get, voyageurs, route, id, contourne);
   if (enPleineNature) return [enPleineNature];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
@@ -284,6 +285,27 @@ function rencontresDeLaRoute(get: Get, voyageurs: VoyageursDuTrajet, voyage: Mod
   }
   const peril = perilDuJour(voyage, worldMap, route, catalogue);
   return deDuJour(peril, peril?.tables ?? [], voyageurs, id, catalogue);
+}
+
+/** La chance qu'une rencontre survienne chaque jour de route, ou chaque Étape quand leur dé y tombe : `chances` faces sur `faces`. */
+export interface ChanceDeRencontre { chances: number; faces: number; par: 'jour' | 'etape' }
+
+/** Celle des `voyageurs` sur la route `route`, prise à travers champs ou non (`contourne`) : les faces du dé de l'Étape sous la règle
+ *  des Étapes, sinon celles du dé du jour, toutes quand la table se tire d'office (`rencontresDeLaRoute`) ; `null` sans rencontre.
+ *  PUR. LDB 51 l.208 ; LSS 37 l.5-7 ; CRB 076 l.183 ; DSLF 113 l.5 */
+export function chanceDeRencontre(s: Partie, voyageurs: VoyageursDuTrajet, route: MapRoute, contourne: true | undefined): ChanceDeRencontre | null {
+  const cat = s.catalogue;
+  const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
+  const parEtape = !!regle('voyage-etapes', cat) && !!profil.cadence;
+  const voyage = voyageDuModele(() => s, voyageurs);
+  const [premiere] = parEtape || !voyage ? [] : rencontresDeLaRoute(() => s, voyageurs, voyage, route, 'apercu', contourne);
+  if (!parEtape && !premiere) return null;
+  const par = parEtape ? 'etape' as const : 'jour' as const;
+  const tableId = parEtape ? tableDuDeDeLEtape(profil.id) : premiere?.kind === DU_JOUR ? premiere.table?.tableId : undefined;
+  if (tableId === undefined) return { chances: 1, faces: 1, par };
+  const { die, rows } = garanti(tablesDuDeDuJour(cat).get(tableId) ?? tablesDesCadences(cat).get(tableId), tableId, 'table du dé de rencontre');
+  const { min, max } = garanti(rows.find((r) => r.id === SURVENUE), tableId, 'rangée où la rencontre survient');
+  return { chances: max - min + 1, faces: facesDuDe(die), par };
 }
 
 /** Le lieu dont partent les `voyageurs` est-il d'une Taille de ville au moins (`atteintLaColonne`) ? Une ville où ils passent se

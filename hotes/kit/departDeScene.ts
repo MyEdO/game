@@ -5,6 +5,7 @@
 import type { Bouton } from '../../src/hote/elements';
 import type { BesoinDeLaRoute, PreparatifsEnScene } from '../../src/hote/preparatifsEnScene';
 import type { DessinsDeLHote } from './elements';
+import { partsDeScene } from './elementsDeScene';
 import { esc } from './kit';
 import {
   appelDeScene,
@@ -33,12 +34,12 @@ function besoin({ id, nom, icone, couvert, dit, gestes }: BesoinDeLaRoute, d: De
 }
 
 export function departDeScene({ depart, partir, rester, outils, refus }: VueDuDepart, d: DessinsDeLHote): string {
-  const { titre, sous, besoins, utiles, bourse, frais, tout, manque } = depart;
+  const { titre, sous, besoins, utiles, bourse, frais, parts, tout, manque } = depart;
   return pageDeScene({
     classe: 'gs-bilan gs-preparatifs', titre, sous: `<p>${sous.map(esc).join(' · ')}</p>`, refus,
     outils: [...outils, ...(rester ? [{ ...gesteDuBoutonDeScene(rester), touche: 'Échap' }] : [])],
     corps: `<div class="gs-vecu" data-cle="depart"><section><h3>Ce qu’il vous faut</h3><div>${besoins.map((b) => besoin(b, d)).join('')}</div></section></div>
-    <div class="gs-cote">${panneauDeScene({ titre: 'Votre bourse', cle: 'bourse', corps: `${bourseDeScene({ argent: bourse }, d)}${comptesDeScene(frais.map((f) => ({ nom: f.nom, montant: f.montant })))}${
+    <div class="gs-cote">${panneauDeScene({ titre: 'Votre bourse', cle: 'bourse', corps: `${bourseDeScene({ argent: bourse }, d)}${comptesDeScene(frais.map((f) => ({ nom: f.nom, montant: f.montant })))}${partsDeScene(parts, 'Chacun paie en partant')}${
       utiles.length ? `<h3>Utile aussi</h3>${outilsDeScene(utiles.map(gesteDuBoutonDeScene))}` : ''}` }, d)}
       <div class="gs-pret"><p${manque ? ' class="gs-alerte"' : ''}>${esc(manque ?? 'Tout est prêt.')}</p>${tout ? outilsDeScene([gesteDuBoutonDeScene(tout)]) : ''}${
         partir ? appelDeScene({ ...gesteDuBoutonDeScene(partir), touche: 'Entrée', nom: manque ? 'Partir quand même' : 'Partir' }) : ''}</div></div>`,

@@ -730,10 +730,11 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   return refusDuDepartEnMer(() => s, route.voie?.id);
 }
 
-/** Les voyageurs paient `peages` sous de cuivre de péages et d'octrois de leur `cotisation` (`payFromGroup`, motif `peage`), par
- *  avance ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 059 l.9 ; MyEdO/game#7624 */
-export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: Parameters<typeof payFromGroup>[4]): void {
-  const debits = garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage' }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)');
+/** Les voyageurs paient les péages et octrois de leur devis, de leur `cotisation` (`payFromGroup`, motif `peage`), par avance,
+ *  aux parts réglées du passage (`Depense.parts`), qu'ils paient ensuite ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 059 l.9 ; MyEdO/game#7624 */
+export function payerLesPeages(get: Get, set: Set, { peages, passage }: Pick<DevisDeTrajet, 'peages' | 'passage'>, cotisation?: Parameters<typeof payFromGroup>[4]): void {
+  if (!peages) return;
+  const debits = garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage', parts: 'passage', suite: !!passage?.cost }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)');
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.peages') }));
 }
 
@@ -766,7 +767,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   }
   if (parLesEaux(route, mode, catalogue) && !franchirLEntree(get, set, 'eaux', { verbe: 'partirEnVoyage', args: [routeId, mode, { ...opts }] })) return;
   laisserLesSedentaires(get, set, 'groupe');
-  if (devis.peages) payerLesPeages(get, set, devis.peages);
+  payerLesPeages(get, set, devis);
   prendreLePassage(get, set, 'groupe', mode, devis.passage);
 
   // Route MARITIME (MDG 59-81) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en

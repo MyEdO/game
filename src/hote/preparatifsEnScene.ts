@@ -8,6 +8,7 @@ import {
   departEnVue,
   gagesAVenir,
   humanizeRefus,
+  refusDuMontant,
   toBrass,
   type Catalogue,
   type DepartEnVue,
@@ -18,7 +19,7 @@ import {
 import { enPhrase, listeEt, t } from '../i18n';
 import { nomDuMode } from './ecran/carte';
 import { nomDuPreparatif } from './ecran/depart';
-import { boutonDeGeste, type Bouton } from './elements';
+import { boutonDeGeste, partsDeBourse, type Bouton, type Curseur, type Puce } from './elements';
 import type { PartieDeLHote } from './jouerLeJeu';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -38,6 +39,8 @@ export interface PreparatifsEnScene {
   bourse: Money;
   /** Ce que la route coûte : son nom, son montant. */
   frais: { nom: string; montant: Money }[];
+  /** Ce que chacun paie en partant, passage et péages ; vide quand le groupe part sans payer, ou qu'un seul paie. MyEdO/game#3004 */
+  parts: (Puce | Curseur)[];
   tout: Bouton | null;
   /** Ce qui manque au groupe au moment de partir, en une phrase ; `null` : rien. */
   manque: string | null;
@@ -131,6 +134,16 @@ function besoinDesGages(s: Partie, { argent, jours }: DepartEnVue): BesoinDeLaRo
 /** Les sortes de préparatif qu'un besoin dit déjà. */
 const DITES: ReadonlySet<PreparatifEnVue['sorte']> = new Set(['vivres', 'abri', 'couchage', 'vetement', 'pansement', 'carte', 'orientation'] as const);
 
+/** La chance d'une rencontre en route ; rien sans elle. LDB 51 l.208 */
+const ditDeLaRencontre = ({ rencontre: r }: DepartEnVue): string[] =>
+  (r ? [r.chances === r.faces ? t('ecran.depart.rencontre.certaine') : t(`ecran.depart.rencontre.${r.par}`, { chances: r.chances, faces: r.faces })] : []);
+
+/** Ce que chacun paie du départ `d` : rien s'il ne coûte rien, ou qu'un seul paie. MyEdO/game#3004 */
+function partsDuDepart(s: Partie, { argent: { davance } }: DepartEnVue): (Puce | Curseur)[] {
+  const parts = toBrass(davance) > 0 ? partsDeBourse(s, 'passage', davance, !!refusDuMontant(s, davance)).slice(0, -1) : [];
+  return parts.length > 1 ? parts : [];
+}
+
 /** Le départ que le groupe de `s` prépare ; `null` sans lui. PUR. */
 export function preparatifsEnScene(s: Partie): PreparatifsEnScene | null {
   const cat = catalogueDu(s);
@@ -140,11 +153,12 @@ export function preparatifsEnScene(s: Partie): PreparatifsEnScene | null {
   const manque = besoins.filter((b) => !b.couvert).map((b) => b.manque);
   return {
     titre: t('ecran.depart.titre', { lieu: d.vers }),
-    sous: [t(d.aller > 1 ? 'ecran.depart.sous' : 'ecran.depart.sousPourUn', { aller: d.aller }), ...(d.allerRetour ? [t('ecran.depart.retour', { jours: d.jours })] : [])],
+    sous: [t(d.aller > 1 ? 'ecran.depart.sous' : 'ecran.depart.sousPourUn', { aller: d.aller }), ...(d.allerRetour ? [t('ecran.depart.retour', { jours: d.jours })] : []), ...ditDeLaRencontre(d)],
     besoins, manque: manque.length ? t('ecran.depart.risque', { liste: listeEt(manque) }) : null,
     utiles: achats(manquants(d.preparatifs.filter((p) => !DITES.has(p.sorte)))),
     bourse: d.argent.bourse,
     frais: FRAIS.flatMap((f) => (toBrass(d.argent[f]) > 0 ? [{ nom: t(`ecran.preparatifs.${f}`), montant: d.argent[f] }] : [])),
+    parts: partsDuDepart(s, d),
     tout: d.tout && boutonDeGeste('tout', t('ecran.preparatifs.toutAcheter', { prix: argentEnMots(d.tout.prix) }), d.tout.geste, null),
   };
 }
