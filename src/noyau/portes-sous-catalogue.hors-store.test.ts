@@ -12,7 +12,7 @@ import { parseProject, parseSceneDeProjet } from './worldMap';
 import { buildScene } from './mapSpec';
 import { exigerUnProjetJouable, validateScene } from './validateScene';
 import { ficheEditee } from './sceneEditLecture';
-import { campagneDuPaquet } from './campagneLivree';
+import { campagneDuJeu, campagneDuPaquet } from './campagneLivree';
 import {
   compositionDuPreset,
   lireComposition,
@@ -84,6 +84,14 @@ describe('portes du noyau — chaque id jugé sous le catalogue passé', () => {
   it('exigerUnProjetJouable', () => {
     expect(() => exigerUnProjetJouable([scene(GROUPE)], undefined, undefined, CAT)).not.toThrow();
     expect(() => exigerUnProjetJouable([scene(MORT)], undefined, undefined, CAT)).toThrow(MORT);
+  });
+
+  it('exigerUnProjetJouable : la campagne que la porte a prouvée sous un catalogue se rejuge sous un autre, et après une retouche', () => {
+    const { scenes, worldMap, narratif } = campagneDuJeu(campagneDuPaquet({ ...projet(scene(GROUPE)), icon: 'fichier/document' }, 'projet-des-portes.json', CAT));
+    const lancer = (jouees: Scene[], cat?: typeof CAT) => () => exigerUnProjetJouable(jouees, worldMap, narratif, cat);
+    expect(lancer(scenes, CAT)).not.toThrow();
+    expect(lancer(scenes)).toThrow(GROUPE);
+    expect(lancer(scenes.map((s) => ({ ...s, groupes: [MORT] })), CAT)).toThrow(MORT);
   });
 
   it('ficheEditee', () => {

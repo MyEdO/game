@@ -11,9 +11,8 @@ interface Noeud {
   _attributesByNameMap: Map<string, { _value: string }[]>;
   _getMemoizedQueries(): Requetes;
   _invalidateCaches(): void;
-  /** Le rang de la dernière mutation de l'arbre ou d'une classe sous ce nœud, et l'index qu'on en a fait. */
-  mutationDesClasses?: number;
-  parClasse?: ParClasse;
+  /** L'index fait de ce nœud, oublié dès que l'arbre ou une classe change sous lui : il retiendrait ce qui en est sorti. */
+  parClasse: ParClasse | undefined;
 }
 
 const separees = new Map<string, readonly string[]>();
@@ -28,8 +27,7 @@ function classesDe(valeur: string): readonly string[] {
  *  classe, celui de chaque dessin (`svg`) gardé tant que rien n'y change ; les autres, tels que jsdom les retient. */
 class ParClasse {
   private autres = new WeakMap<Compose, Candidats>();
-  private lueA = -1;
-  private index = new Map<string, (Noeud | ParClasse)[]>();
+  private index: Map<string, (Noeud | ParClasse)[]> | undefined;
   private listes = new Map<string, Noeud[]>();
   constructor(private readonly racine: Noeud) {}
   /** Oublie ce que jsdom retenait avant sa dernière mutation. */
@@ -46,27 +44,23 @@ class ParClasse {
   }
   /** Les éléments de classe `classe` sous la racine, dans l'ordre de l'arbre. */
   private deClasse(classe: string): Noeud[] {
-    const index = this.aJour();
     let liste = this.listes.get(classe);
-    if (!liste) this.listes.set(classe, (liste = (index.get(classe) ?? []).flatMap((e) => (e instanceof ParClasse ? e.deClasse(classe) : e))));
+    if (!liste) this.listes.set(classe, (liste = (this.lu().get(classe) ?? []).flatMap((e) => (e instanceof ParClasse ? e.deClasse(classe) : e))));
     return liste;
   }
-  private aJour(): ParClasse['index'] {
-    const { racine } = this, mutation = racine.mutationDesClasses!;
-    if (this.lueA === mutation) return this.index;
-    const index: ParClasse['index'] = new Map();
+  private lu(): NonNullable<ParClasse['index']> {
+    if (this.index) return this.index;
+    const { racine } = this, index: ParClasse['index'] = this.index = new Map();
     const porter = (classe: string, e: Noeud | ParClasse) => { (index.get(classe) ?? index.set(classe, []).get(classe)!).push(e); };
     for (let n = racine.firstChild, suivant: Noeud | null; n; n = suivant) {
       const valeur = n.nodeType === 1 && n._attributesByNameMap.get('class')?.[0]._value;
       if (valeur) for (const c of classesDe(valeur)) porter(c, n);
       const dessin = n._localName === 'svg' ? (n.parClasse ??= new ParClasse(n)) : undefined;
-      if (dessin) for (const c of dessin.aJour().keys()) porter(c, dessin);
+      if (dessin) for (const c of dessin.lu().keys()) porter(c, dessin);
       suivant = dessin ? null : n.firstChild;
       for (let m: Noeud | null = n; !suivant && m && m !== racine; m = m.parentNode) suivant = m.nextSibling;
     }
-    this.lueA = mutation;
-    this.listes = new Map();
-    return (this.index = index);
+    return index;
   }
 }
 
@@ -77,8 +71,7 @@ const elements = (jsdom('jsdom/lib/jsdom/living/nodes/Element-impl.js') as { imp
 /** Pose l'index sur les prototypes de jsdom, qu'un processus d'essais garde d'un fichier à l'autre. */
 function poserLIndex(): void {
   const { _getMemoizedQueries: requetesDe, _invalidateCaches: invalider } = noeuds, { _attributeChangeSteps: changerLAttribut } = elements;
-  let mutations = 0;
-  noeuds.mutationDesClasses = mutations;
+  noeuds.parClasse = undefined;
   /** L'invalidation qui vient ne change ni l'arbre ni une classe. */
   let sansEffet = false;
   noeuds._getMemoizedQueries = function () {
@@ -88,9 +81,8 @@ function poserLIndex(): void {
   };
   noeuds._invalidateCaches = function () {
     if (!sansEffet) {
-      mutations += 1;
-      this.mutationDesClasses = mutations;
-      for (let n = this.parentNode; n; n = n.parentNode) n.mutationDesClasses = mutations;
+      this.parClasse = undefined;
+      for (let n = this.parentNode; n; n = n.parentNode) n.parClasse = undefined;
     }
     sansEffet = false;
     invalider.call(this);
@@ -100,4 +92,4 @@ function poserLIndex(): void {
     changerLAttribut.call(this, nom, ...reste);
   };
 }
-if (!('mutationDesClasses' in noeuds)) poserLIndex();
+if (!('parClasse' in noeuds)) poserLIndex();
