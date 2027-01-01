@@ -3,6 +3,18 @@
 Suite de la PR #8060, sur la branche `claude/project-thread-pv70cn` (un seul commit de travail, à reprendre et à découper). Épique
 de suite : #7875 ; pièges : #8113. Laurent demande aucun ticket neuf : tout se consigne sur ces deux-là.
 
+
+## À la réunion avec la PR #8060
+
+Cette branche part de la PR d'avant sa réunion avec `main` (`6f0f2634ab`). En la réunissant à la tête de #8060 :
+
+- garder la composition de #8060 : le groupe `pilleurs-de-tombes` vit au commun (`src/data/groups.json`), sa copie dans `projets/malepierre/composition.json` empêche le jeu de s'ouvrir ;
+- lancer `npm run gen` avant tout essai : les formes des verbes changent, et une forme périmée refuse toute recrue ;
+- pour les essais, garder ceux de #8060, raccourcis, puis y reporter ce que les pièges et le premier combat ajoutent.
+
+Autres pièces : [les carrières](https://claude.ai/artifact/EpyKzvbaETPFUrG7Y519d6), [l'audit](https://claude.ai/artifact/LLnxWXhVxXHanzkyDzznwx),
+[la réponse sur le studio des cinématiques](https://github.com/MyEdO/game/pull/7996#issuecomment-8267038704).
+
 ## Ce que laurent a tranché (verbatim, 2027-01-01, heure de Paris)
 
 Réglage des jets, une option maison de confort (#390), à coder :
@@ -110,3 +122,9 @@ et joué, tir refusé, bêtes nourries, butin, Chronique, page Prisonniers, doub
 
 Restent des testeurs : « Calme 55 » (la voix du chef n'est jamais écrite), la rançon « payée par un mort », une phrase d'effet par geste, annoncer
 bataille ou fouille et l'effectif, le coût en semaines de « Guetter », les dégâts dans la fenêtre du Destin, « 11 » coupé au téléphone.
+
+## Équilibrage, à part (mesures du banc de campagne, avant ces corrections)
+
+- À effectif égal, 7 graines sur 8 ne laissent aucun survivant au groupe.
+- Force des bandes rapportée à celle de Mordheim : Peaux-Vertes 2,4, clan Eshin 2, Morts-Vivants 1,6, Répurgateurs 1,5.
+- À revoir aussi : le Talent Guerrier né des recrues, les esclavagistes, les 100 PX gagnés sans combattre.
