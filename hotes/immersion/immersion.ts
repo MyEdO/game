@@ -92,7 +92,27 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     const optique = reglerLImage(im);
     montrerLesProches(im);
     im.ciel?.actualiser(camera, instantDuCiel(im));
-    await prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part), signal, optique);
+    const compiler = (arret: AbortSignal, progression: (part: number) => void) => prechauffer(rendu, scene, ensemble, respirer, progression, arret, optique);
+    const progres = (part: number) => avancer(0.7 + 0.3 * part);
+    if (ville && ville.habitants?.length !== 0) {
+      const echec = new AbortController(), arret = AbortSignal.any([signal, echec.signal]);
+      const programmes = compiler(arret, (part) => { if (part < 1) progres(part); });
+      const regard = (async () => {
+        for (const traites of im.espace.preparerLeRegard()) if (traites % 32 === 0) {
+          await respirer();
+          arret.throwIfAborted();
+        }
+      })();
+      try {
+        await Promise.all([programmes, regard]);
+      } catch (erreur) {
+        echec.abort(erreur);
+        await Promise.allSettled([programmes, regard]);
+        throw erreur;
+      }
+      arret.throwIfAborted();
+      avancer(1);
+    } else await compiler(signal, progres);
     signal.throwIfAborted();
     im.quartiers?.reprendre();
     im.taille.observe(racine);

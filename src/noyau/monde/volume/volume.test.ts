@@ -4,6 +4,7 @@ import {
   CASES_PAR_MORCEAU,
   couronnesDuMonde,
   posesDesDecors,
+  preparerLesPosesDesDecors,
   retraitDuMonde,
   toitsDuMonde,
   toitsLeves,
@@ -15,6 +16,7 @@ import {
   type VolumeDuMonde,
   blocDeLaCase,
 } from './volume';
+import { calculProgressif } from './calculProgressif';
 import { clearedSpace, nappeKey, shelterField } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
 import { canonEdge, emptyScene, isWalkable, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
@@ -301,6 +303,52 @@ describe('les décors posés du volume (#4335)', () => {
 
   /** Le décor que le bois pose sur sa case (1, 0, 0) : l'essence et le cap que tire `decorDuTerrain`. */
   const duBois = () => decorDuTerrain('bois', 1, 0, 0, CAT)!;
+
+  it('reprend les poses dans l’ordre du terrain et des entités après fermeture d’un lecteur', () => {
+    const s = decors();
+    const tonneaux = Array.from({ length: 300 }, (_, i) => ({ ...s.entities[0], id: `fut-${i}` }));
+    s.entities.push(...tonneaux);
+    const lecture = preparerLesPosesDesDecors(s, CAT);
+    expect(lecture.next().done).toBe(false);
+    lecture.return();
+    const reprise = preparerLesPosesDesDecors(s, CAT);
+    expect(reprise.next().done).toBe(false);
+    const poses = posesDesDecors(s, CAT);
+    expect(poses.map((p) => p.cle)).toEqual(['terrain/1,0,0', 'entite/tonneau-e', ...tonneaux.map((e) => `entite/${e.id}`)]);
+    expect(poses).toEqual(posesDesDecors({ ...s }, CAT));
+    expect(reprise.next().done).toBe(true);
+    expect(posesDesDecors(s, CAT)).toBe(poses);
+  });
+
+  it('partage le parcours d’un grand terrain et le renouvelle avec ses maisons et son catalogue', () => {
+    const s = emptyScene('bois', 64, 64, CAT);
+    const maisons: NonNullable<Scene['emprises']> = [];
+    const a = preparerLesPosesDesDecors(s, CAT, maisons), b = preparerLesPosesDesDecors(s, CAT, maisons);
+    expect(a.next().done).toBe(false);
+    expect(b.next().done).toBe(false);
+    const poses = posesDesDecors(s, CAT, maisons);
+    expect(a.next().done).toBe(true);
+    expect(b.next().done).toBe(true);
+    expect(posesDesDecors(s, CAT, maisons)).toBe(poses);
+    const voisines: NonNullable<Scene['emprises']> = [];
+    const autres = posesDesDecors(s, CAT, voisines);
+    expect(autres).not.toBe(poses);
+    expect(posesDesDecors(s, catalogueDeTest(livreDe(CAT)), voisines)).not.toBe(autres);
+  });
+
+  it('conserve une erreur de calcul pour les lecteurs suivants', () => {
+    const erreur = new Error('pose impossible');
+    function* interrompu() {
+      yield;
+      throw erreur;
+    }
+    const calcul = calculProgressif(interrompu());
+    const lecture = calcul.preparer();
+    expect(lecture.next().done).toBe(false);
+    expect(calcul.lire).toThrow(erreur);
+    expect(() => lecture.next()).toThrow(erreur);
+    expect(calcul.lire).toThrow(erreur);
+  });
 
   it('chaque surface d’un décor porte `decor`, l’id de son type : l’essence du bois, le tonneau de l’entité ; le sol, aucun', () => {
     const tris = trianglesDuVolume(volumeDuMonde(decors(), undefined, CAT));

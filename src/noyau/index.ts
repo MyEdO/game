@@ -609,6 +609,7 @@ export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 export {
   couronnesDuMonde,
   posesDesDecors,
+  preparerLesPosesDesDecors,
   toitsDuMonde,
   volumeDuMonde,
   type MorceauDuMonde,
@@ -617,7 +618,7 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { contourAuNiveau, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
-export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
+export { decorsDuBati, type HorsDuTrajet, passageDeLOeil, preparerLesDecorsDuBati } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
