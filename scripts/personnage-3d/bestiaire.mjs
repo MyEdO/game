@@ -17,17 +17,18 @@ export function inventaire(creatures, plans, planDe, bases) {
     const plan = espece && planDe(espece)
     const race = plan?.race && (appearance.rendu?.id ?? plan.race.id)
     const corps = plan?.corps?.id
+    const profil = {
+      id, source, alsoIn, variantes: variants?.map((v) => ({ condition: v.when, source: v.source ?? source })),
+      espece, plan: plan?.id, race, corps, echelleDArt: plan?.echelle, omission: plan?.omis,
+    }
+    if (race) return { ...profil, base: undefined, modele: undefined, etat: 'a-assembler' }
     const particulier = corps && modeleDuProfil(corps, id)
-    const base = race ? 'humanoide' : particulier && parBase.has(particulier) ? particulier : corps
+    const base = particulier && parBase.has(particulier) ? particulier : corps
     const candidats = parBase.get(base) ?? []
     const modele = candidats.length === 1 ? candidats[0] : undefined
     const etat = !espece ? 'sans-espece' : !plan ? 'sans-plan' : plan.omis ? 'omis'
       : candidats.length > 1 ? 'base-ambigue' : modele?.etat ?? 'sans-manifeste'
-    return {
-      id, source, alsoIn, variantes: variants?.map((v) => ({ condition: v.when, source: v.source ?? source })),
-      espece, plan: plan?.id, race, corps, echelleDArt: plan?.echelle, omission: plan?.omis,
-      base, modele: modele?.id, etat,
-    }
+    return { ...profil, base, modele: modele?.id, etat }
   })
   const porteurs = Map.groupBy(profils, (p) => p.plan)
   const bilan = {

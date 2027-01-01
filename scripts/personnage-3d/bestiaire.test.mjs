@@ -25,27 +25,42 @@ test('deux fiches et une variante sur la même base restent deux porteurs, même
   ])
 })
 
-test('la base humanoïde garde la race demandée et ne comble aucune lacune du plan ou des modèles', () => {
+test('les fiches sur race restent à assembler avec ou sans base humanoïde valide', () => {
+  const plan = { id: 'commun', race: { id: 'humain' }, echelle: 1.1 }
+  const profils = [
+    profil('a', 'commun'),
+    { id: 'b', source, appearance: { species: 'commun', rendu: { id: 'mutant' } } },
+  ]
+  const ancienne = { base: 'humanoide', id: 'humanoide', etat: 'base-valide' }
+  for (const bases of [[], [ancienne]]) {
+    const r = inventaire(profils, [plan], () => plan, bases)
+    assert.equal(r.bilan.surRace, 2)
+    assert.equal(r.bilan.corpsDemandes, 0)
+    assert.deepEqual(r.bilan.etatParModeleDeBase, bases.length ? { 'base-valide': 1 } : {})
+    assert.deepEqual(r.profils.map((p) => [p.id, p.plan, p.race, p.echelleDArt, p.base, p.modele, p.etat]), [
+      ['a', 'commun', 'humain', 1.1, undefined, undefined, 'a-assembler'],
+      ['b', 'commun', 'mutant', 1.1, undefined, undefined, 'a-assembler'],
+    ])
+  }
+})
+
+test('les lacunes du plan et des modèles restent distinctes', () => {
   const plans = [
-    { id: 'commun', race: { id: 'humain' } },
     { id: 'absent', omis: 'sans corps' },
     ...['dessin', 'manifeste', 'invalide', 'doublon'].map((id) => ({ id, corps: { id } })),
   ]
   const profils = [
-    { ...profil('a', 'commun'), appearance: { species: 'commun', rendu: { id: 'mutant' } } },
     { id: 'b' }, profil('c', 'inconnu'),
-    ...plans.slice(1).map(({ id }) => profil(id, id)),
+    ...plans.map(({ id }) => profil(id, id)),
   ]
   const r = inventaire(profils, plans, (id) => plans.find((p) => p.id === id), [
-    { base: 'humanoide', id: 'humanoide', etat: 'base-valide' },
     { base: 'manifeste', id: 'd', etat: 'glb-absent' },
     { base: 'invalide', id: 'e', etat: 'refuse' },
     { base: 'doublon', id: 'f', etat: 'base-valide' },
     { base: 'doublon', id: 'g', etat: 'base-valide' },
   ])
-  assert.equal(r.profils[0].race, 'mutant')
   assert.deepEqual(r.profils.map((p) => p.etat), [
-    'base-valide', 'sans-espece', 'sans-plan', 'omis', 'sans-manifeste', 'glb-absent', 'refuse', 'base-ambigue',
+    'sans-espece', 'sans-plan', 'omis', 'sans-manifeste', 'glb-absent', 'refuse', 'base-ambigue',
   ])
 })
 

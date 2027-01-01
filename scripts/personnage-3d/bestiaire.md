@@ -13,7 +13,12 @@ node scripts/personnage-3d/bestiaire.mjs --modeles "$dossier" |
   jq --arg id "$id" '.profils[] | select(.id == $id)'
 ```
 
-Vérifier `plan`, `corps` ou `race`, `echelleDArt`, `base`, `modele` et `etat`. Une espèce peut passer par un autre id de plan. Sur corps, une base [dédiée à la fiche](../../src/lib/variantesDeModele.ts) prime sur la base partagée, même si sa validation échoue. Sur race, la base humanoïde attend encore l'assemblage. Un état `base-valide` concerne les octets et le manifeste. Pour compter les portraits, vérifier en plus quel assemblage le jeu a effectivement chargé pour chaque id et chaque variante d'apparence.
+Vérifier `plan`, `corps` ou `race`, `echelleDArt` et `etat`. Une espèce peut passer par un autre id de plan.
+
+- Sur corps, une base [dédiée à la fiche](../../src/lib/variantesDeModele.ts) prime sur la base partagée, même si sa validation échoue. Vérifier `base` et `modele`.
+- Sur race, l’état `a-assembler` indique que la fiche dépend d’un assemblage individuel dans l’Atelier des habitants. La race de rendu, si elle est renseignée, remplace celle du plan. Le rapport JSON omet `base` et `modele` pour ces fiches.
+
+Le bilan technique des bases et l’inventaire des fichiers restent indépendants des fiches. Un état `base-valide` concerne les octets et le manifeste. Pour compter les portraits, vérifier en plus quel assemblage le jeu a effectivement chargé pour chaque id et chaque variante d'apparence.
 
 ## Mesurer un fichier
 
