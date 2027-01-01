@@ -26,9 +26,29 @@ describe('les acteurs tirés des figurines du jeu', () => {
     expect(ids(aDeuxBras, ({ corps }) => !corps.visage)).toEqual([]);
   });
 
+  it('laisse voir le visage par l’ouverture d’une coiffe', () => {
+    const entoure = (points: readonly (readonly [number, number])[], [x, y]: readonly [number, number]) =>
+      points.filter(([ax, ay], i) => { const [bx, by] = points[(i + 1) % points.length]; return ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax); }).length % 2 === 1;
+    const percees = aDeuxBras.flatMap(({ id, corps }) => (corps.visage?.yeux ?? []).flatMap(([x, y, l, h]) => corps.pieces.flatMap((q) => q.traces)
+      .filter((t, i, tous) => t.fond && tous.findIndex((o) => o.visage === 'oeil') < i && t.lignes.filter((c) => entoure(c.points, [x + l / 2, y + h / 2])).length === 2).map(({ troue }) => ({ id, troue }))));
+    expect(percees.length, 'prémisse : des coiffes ouvertes sur un visage').toBeGreaterThan(0);
+    expect(ids(percees, ({ troue }) => !troue)).toEqual([]);
+  });
+
   it('garde de trois quarts le col d’une cape sous la tête, jamais devant ses yeux', () => {
     const cols = aDeuxBras.flatMap(({ id, corps: { deCote } }) => (deCote?.visage ? [{ id, yeux: deCote.visage.yeux, traces: deCote.pieces.filter((q) => q.nom === 'epaules').flatMap((q) => q.traces) }] : []));
     expect(ids(cols, ({ yeux, traces }) => yeux.some(([x, y]) => traces.some(({ boite: [gauche, haut, l, h] }) => x > gauche && x < gauche + l && y > haut && y < haut + h)))).toEqual([]);
+  });
+
+  it('garde sa manche quand le bras bouge : seul le raccord au buste s’efface', () => {
+    const fonds = (traces: readonly { fond?: string }[]) => new Set(traces.flatMap((t) => t.fond ?? []));
+    const faux = ids(aDeuxBras, ({ corps }) => (['bras-gauche', 'bras-droite'] as const).some((nom) => {
+      const traces = corps.pieces.filter((q) => q.nom === nom).flatMap((q) => q.traces), garde = fonds(traces.filter((t) => !t.raccord));
+      return [...fonds(traces.filter((t) => t.raccord))].some((k) => !garde.has(k));
+    }));
+    expect(faux).toEqual([]);
+    expect(ids(aDeuxBras, ({ corps: { deCote } }) => !!deCote?.pieces.some((q) => q.traces.some((t) => t.raccord)))).toEqual([]);
+    expect(aDeuxBras.some(({ corps }) => corps.pieces.some((q) => q.traces.some((t) => t.raccord))), 'prémisse : des bras cousus au buste').toBe(true);
   });
 
   it('bouge d’un bloc une troupe sur un seul socle', () => {

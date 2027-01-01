@@ -8,7 +8,6 @@ import { tourner } from '../kit/animation/tourner';
 import { CARQUOIS } from './armes';
 import { DEGRADES_DES_FIGURINES, figurine } from './figures';
 import { figureTournee } from './tourner';
-import { ENCRE } from './trace';
 
 type Apparence = Parameters<typeof figurine>[0];
 const corps = new WeakMap<Apparence, Corps>();
@@ -21,7 +20,7 @@ const lu = (svg: string): Corps => corpsDe(piecesDuDessin(svg, DEGRADES_DES_FIGU
 export function acteurDe(apparence: Apparence): Corps {
   const connu = corps.get(apparence);
   if (connu) return connu;
-  const svg = deFace(apparence), baton = !!apparence.portee?.portees.some((p) => p.point === 'main' && p.cle.id.startsWith('baton')), cle = `${baton}${svg}`, c = parDessin.get(cle) ?? corpsDuDessin(svg, baton);
+  const svg = deFace(apparence), baton = !!apparence.portee?.portees.some((p) => p.point === 'main' && p.cle.id.startsWith('baton')), cle = `${baton}${svg}`, c = parDessin.get(cle) ?? corpsDuDessin(svg, () => figurine({ ...apparence, deFace: true, mainsDeCote: true }, 'groupe'), baton);
   parDessin.delete(cle);
   parDessin.set(cle, c);
   if (parDessin.size > GARDES) parDessin.delete(parDessin.keys().next().value!);
@@ -29,11 +28,11 @@ export function acteurDe(apparence: Apparence): Corps {
   return c;
 }
 
-/** Le corps que dessine `svg`, un bâton au poing si `baton`. */
-function corpsDuDessin(svg: string, baton: boolean): Corps {
+/** Le corps que dessine `svg`, un bâton au poing si `baton` ; `deCote` : le dessin dont il se tourne. */
+function corpsDuDessin(svg: string, deCote: () => string, baton: boolean): Corps {
   const { arme, ...reste } = lu(svg), face: Corps = { ...reste, arme: arme && baton ? { ...arme, baton } : arme };
-  let deCote: Corps['deCote'] | null = face.bras ? null : undefined;
-  return { ...face, get deCote() { return deCote === null ? (deCote = tourne(svg)) : deCote; } };
+  let tournee: Corps['deCote'] | null = face.bras ? null : undefined;
+  return { ...face, get deCote() { return tournee === null ? (tournee = tourne(deCote())) : tournee; } };
 }
 
 /** Les groupes de premier niveau de `svg`, jusqu'à la fin de celui qui les contient. */
@@ -51,7 +50,7 @@ function groupesDe(svg: string): string[] {
  *  buste de face, son trait et son raccord. */
 function sansEmmanchures(svg: string): { avant: string; groupes: string[] } {
   const de = svg.indexOf('<g data-piece', svg.indexOf('<g class="corps">'));
-  const groupes = groupesDe(svg.slice(de)).filter((g) => !(g.includes('="bras-') && g.includes(`stroke="${ENCRE}" stroke-width="0.55"`)));
+  const groupes = groupesDe(svg.slice(de)).filter((g) => !g.includes('data-emmanchure'));
   return { avant: svg.slice(0, de), groupes: groupes.map((g) => (g.includes('="bras-') ? g.replace(/<path d="[^"]*"[^>]*stroke-width="1.6"[^>]*fill="none"\/>/g, '') : g)) };
 }
 const piecesDe = (avant: string, groupes: readonly string[]) => piecesDuDessin(`${avant}${groupes.join('')}</g></g></svg>`, DEGRADES_DES_FIGURINES);

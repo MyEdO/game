@@ -52,6 +52,8 @@ export const aUneTeteLourde = ({ arme }: Corps): boolean => !!arme && arme.tete 
 export const poidsDe = (corps: Corps, deux: boolean): number => (corps.arme ? Math.min(1, (aUneTeteLourde(corps) ? (corps.arme.tete * corps.arme.auDessus) / LA_PLUS_LOURDE : 0.1) + (deux ? 0.25 : 0)) : 0.4);
 /** Ce qui pèse sur qui attend son tour : combien d'ennemis à portée de bras, s'il a peur, s'il est gravement blessé. */
 export interface Situation { cernes: number; peur: boolean; blesse: boolean }
+/** Une arme de tir que rien ne presse de lever : la crosse à la hanche, le canon devant lui vers le haut. */
+const CROSSE_AU_REPOS: Prise = [142, 0.8, 55];
 /** Ce que sa `situation` change à la garde de `corps` ; `deux` : son arme prend ses deux mains. */
 export function tenueDe(corps: Corps, deux: boolean, { cernes, peur, blesse }: Situation): Partial<Posture> {
   const garde = gardeDe(corps), voute = estVoute(corps), [direction, loin, angle = 0] = deux ? garde.deux : garde.arme, lourde = deux && (!aUneHampe(corps) || corps.arme!.sousLePoing < TOUT_DEVANT * corps.arme!.auDessus);
@@ -65,5 +67,5 @@ export function tenueDe(corps: Corps, deux: boolean, { cernes, peur, blesse }: S
   if (peur) return { ...buste(3, 15), fond: [0.3], pres: [-0.46], bassin: [-0.04, 0.11], arme: [direction + 8, (lourde ? 0.86 : 0.68) * loin, lourde ? Math.max(58, angle - 6) : angle - 16], ...(deux ? {} : { libre: [112, 0.6] }) };
   if (cernes > 1) return { ...buste(7, 6), fond: [0.52], pres: [-0.54], bassin: [0, 0.14], arme: [direction - 14, 0.84 * loin, angle - 14], ...(deux ? {} : { libre: [106, 0.62] }), ...haste, ...masse };
   if (cernes) return { ...buste(11, 0), fond: [0.52], pres: [-0.52], bassin: [0.03, 0.1], ...haste, ...masse };
-  return { ...buste(2, 1), fond: [0.2], pres: [-0.24], bassin: [0, 0.015], ...(corps.arme?.baton || corps.arme?.crosse || corps.arme?.corde ? {} : { arme: deux ? lourde ? [152, 0.8, 134] : [128, 0.78, 18] : [164, 0.94, voute ? angle : 112] }), ...(deux ? {} : { libre: [172, 0.9] }) };
+  return { ...buste(2, 1), fond: [0.2], pres: [-0.24], bassin: [0, 0.015], ...(corps.arme?.baton || corps.arme?.corde ? {} : { arme: corps.arme?.crosse ? CROSSE_AU_REPOS : deux ? lourde ? [152, 0.8, 134] : [128, 0.78, 18] : [136, 0.86, voute ? angle : 48] }), ...(deux ? {} : { libre: [172, 0.9] }) };
 }

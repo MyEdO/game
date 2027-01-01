@@ -81,6 +81,8 @@ function dans(ctx: Toile, f: () => void): void { ctx.save(); f(); ctx.restore();
 const tourne = (ctx: Toile, [x, y]: Point, angle: number) => { ctx.translate(x, y); ctx.rotate(angle); ctx.translate(-x, -y); };
 const centre = ([x, y, l, h]: Boite): Point => [x + l / 2, y + h / 2];
 
+const regleDuFond = (t: TraceDuCorps): CanvasFillRule => (t.troue ? 'evenodd' : 'nonzero');
+
 /** Le pinceau d'un acteur : sa toile et ce que la lumière fait de chaque couleur. */
 class Pinceau {
   constructor(readonly ctx: Toile, private readonly lumiere: Lumiere, private readonly sens: -1 | 1, private readonly peaux: ReadonlySet<string> = new Set(), private readonly fond = false) {}
@@ -92,7 +94,7 @@ class Pinceau {
   }
   trace(t: TraceDuCorps, p = cheminDuTrace(t)): void {
     const { ctx } = this;
-    if (t.fond) { ctx.globalAlpha = t.opaciteDuFond; ctx.fillStyle = this.fondDe(t); ctx.fill(p); ctx.globalAlpha = 1; if (t.bord) this.lisere(p); }
+    if (t.fond) { ctx.globalAlpha = t.opaciteDuFond; ctx.fillStyle = this.fondDe(t); ctx.fill(p, regleDuFond(t)); ctx.globalAlpha = 1; if (t.bord) this.lisere(p, regleDuFond(t)); }
     if (t.trait) { ctx.globalAlpha = t.opaciteDuTrait; this.trait(p, t.trait, t.epaisseur, t.tirets); ctx.globalAlpha = 1; }
   }
   /** Le fond de `t`, plein ou en dégradé d'un coin à l'autre de sa boîte. */
@@ -110,10 +112,10 @@ class Pinceau {
     ctx.lineCap = 'butt'; ctx.setLineDash([...tirets]); ctx.stroke(p); ctx.setLineDash([]);
   }
   /** La lumière sur le bord d'un aplat, au dedans. */
-  private lisere(p: Path2D): void {
+  private lisere(p: Path2D, regle: CanvasFillRule): void {
     if (!this.lumiere.lisere) return;
     const [couleur, cote] = this.lumiere.lisere, { ctx } = this;
-    dans(ctx, () => { ctx.clip(p); ctx.translate(-cote * this.sens * 0.9, 0.6); ctx.strokeStyle = melange(couleur, couleur, 0, 0.6); ctx.lineWidth = 1.2; ctx.stroke(p); });
+    dans(ctx, () => { ctx.clip(p, regle); ctx.translate(-cote * this.sens * 0.9, 0.6); ctx.strokeStyle = melange(couleur, couleur, 0, 0.6); ctx.lineWidth = 1.2; ctx.stroke(p); });
   }
 }
 
@@ -675,7 +677,7 @@ function peindreLePoing(pinceau: Pinceau, corps: Corps, i: Cote, main: Point, an
   const [, , l, h] = piece.boite;
   dans(ctx, () => {
     ctx.translate(...main); ctx.rotate(angle);
-    if (!corps.arme) { peindreLesDoigts(pinceau, 'serres', peauDeLaMain(corps, i), tailleDuPoing(piece), poingVers([-1, 0], vers, 5)); return; }
+    if (!corps.arme || (corps.epaules && !i)) { peindreLesDoigts(pinceau, 'serres', peauDeLaMain(corps, i), tailleDuPoing(piece), poingVers([-1, 0], vers, 5)); return; }
     const { coude: dessine, poignet } = corps.bras![1], ou = poingVers(surLaHampe(dessine, poignet, corps.arme.angle), vers, Math.max(l, h) / 2);
     for (const q of corps.pieces) if (q.nom === 'main-droite') for (const t of q.traces) pinceau.trace(t, cheminPlie(t, (p) => ou(surLaHampe(p, poignet, corps.arme!.angle))));
   });

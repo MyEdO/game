@@ -33,6 +33,8 @@ export interface Trace {
   visage?: TraitDuVisage;
   /** Il est du pan d'un manteau ouvert (`data-etoffe`), qui flotte à part de la jambe qu'il couvre. */
   pan?: true;
+  /** Il raccorde un bras au buste d'un corps de face (`data-emmanchure`) : il s'efface dès que le bras bouge. */
+  raccord?: true;
   /** Ce qu'il dessine d'une arme de tir (`data-arme`) : la corde d'un arc, la crosse de ce qui s'épaule, le canon
    *  d'une arme de poing, que son manche ne prolonge pas, les branches d'une arbalète, en travers de son fût, et sa corde `tendue` jusqu'à la noix ; d'un fléau, sa `chaine`, dont le premier point tient au manche, et la `boule` qui y pend. */
   arme?: 'corde' | 'crosse' | 'canon' | 'branches' | 'tendue' | 'carreau' | 'chaine' | 'boule';
@@ -40,6 +42,8 @@ export interface Trace {
   /** Le dégradé de son fond, du coin haut gauche de sa boîte au coin bas droit : la part et la couleur de chaque arrêt. */
   degrade?: Degrade;
   opaciteDuFond: number;
+  /** Son fond laisse vide ce que ses contours entourent deux fois (`fill-rule`). */
+  troue?: true;
   trait?: string;
   opaciteDuTrait: number;
   epaisseur: number;
@@ -69,8 +73,8 @@ function segmentsDeLaForme(nom: string, a: Attributs): Segment[] {
 }
 
 /** Ce qu'un élément hérite de ceux qui le contiennent. */
-interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; visage?: TraitDuVisage; arme?: Trace['arme']; pan?: boolean; piece?: { nom: string; parent?: string; pivot: Point } }
-const HERITES = ['fill', 'stroke', 'stroke-width', 'fill-opacity', 'stroke-opacity', 'stroke-dasharray'];
+interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; visage?: TraitDuVisage; arme?: Trace['arme']; pan?: boolean; raccord?: boolean; piece?: { nom: string; parent?: string; pivot: Point } }
+const HERITES = ['fill', 'stroke', 'stroke-width', 'fill-opacity', 'stroke-opacity', 'stroke-dasharray', 'fill-rule'];
 
 const enSix = (couleur: string): string => (/^#\w{3}$/.test(couleur) ? couleur.replace(/\w/g, '$&$&') : couleur.replace(/^(#\w{6})\w\w$/, '$1'));
 /** L'opacité que porte une couleur à huit chiffres. */
@@ -108,12 +112,13 @@ export function piecesDuDessin(svg: string, degrades = ''): Piece[] {
       opacite: dessus.opacite * +(a.opacity ?? 1),
       visage: TRAITS_DU_VISAGE.find((t) => t === a['data-visage']) ?? dessus.visage,
       arme: (a['data-arme'] as Trace['arme']) ?? dessus.arme,
+      raccord: !!dessus.raccord || a['data-emmanchure'] !== undefined,
       pan: !!dessus.pan || a['data-etoffe'] === 'pan',
       piece: a['data-piece'] ? { nom: a['data-piece'], ...(a['data-parent'] ? { parent: a['data-parent'] } : {}), pivot: parLaMatrice(matrice, ...(a['data-pivot'].split(',').map(Number) as [number, number])) } : dessus.piece,
     };
     if (!seul) pile.push(contexte);
     if (!['path', 'rect', 'circle', 'ellipse'].includes(nom)) continue;
-    const { variables, peinture, opacite, visage, arme, pan, piece = { nom: 'corps', pivot: [0, 0] as Point } } = contexte;
+    const { variables, peinture, opacite, visage, arme, pan, raccord, piece = { nom: 'corps', pivot: [0, 0] as Point } } = contexte;
     const { couleur: fond, degrade } = couleurDe(peinture.fill ?? '#000000', variables, arrets), { couleur: trait } = couleurDe(peinture.stroke ?? 'none', variables, arrets);
     if (!fond && !trait) continue;
     const matiere = fond ? (['peau', 'cheveux'] as const).find((m) => peinture.fill?.startsWith(`var(--${m}`)) : undefined;
@@ -124,8 +129,8 @@ export function piecesDuDessin(svg: string, degrades = ''): Piece[] {
     /** Une plume de face se reconnaît à sa teinte ; ses nervures la suivent. */
     if (fond || piece.nom !== 'tete') enPlume = piece.nom === 'tete' && !!peinture.fill?.startsWith('var(--plume');
     pieces[pieces.length - 1].traces.push({
-      segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)), ...(visage ?? enPlume ? { visage: visage ?? 'plume' as const } : {}), ...(arme ? { arme } : {}), ...(pan ? { pan: true as const } : {}), ...(matiere ? { matiere } : {}),
-      ...(fond ? { fond } : {}), ...(degrade ? { degrade } : {}), opaciteDuFond: opacite * +(peinture['fill-opacity'] ?? 1) * alphaDe(peinture.fill),
+      segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)), ...(visage ?? enPlume ? { visage: visage ?? 'plume' as const } : {}), ...(arme ? { arme } : {}), ...(pan ? { pan: true as const } : {}), ...(raccord ? { raccord: true as const } : {}), ...(matiere ? { matiere } : {}),
+      ...(fond ? { fond } : {}), ...(degrade ? { degrade } : {}), ...(peinture['fill-rule'] === 'evenodd' ? { troue: true as const } : {}), opaciteDuFond: opacite * +(peinture['fill-opacity'] ?? 1) * alphaDe(peinture.fill),
       ...(trait ? { trait } : {}), opaciteDuTrait: opacite * +(peinture['stroke-opacity'] ?? 1) * alphaDe(peinture.stroke),
       epaisseur: +(peinture['stroke-width'] ?? 1) * grandeur, ...(tirets.length ? { tirets: tirets.map((n) => n * grandeur) } : {}),
     });
