@@ -5,12 +5,14 @@ import { z } from 'zod';
 import { couleurHexSchema, signeDeVoieSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
+import { emblemeSchema } from '../../grammaire/valeurs/objets';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { document } from '../../grammaire/document';
 import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usages';
 import { flowTestSchema } from '../../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../../grammaire/incantation';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -85,6 +87,10 @@ const doc = document(
     /** #3771 */
     couleur: couleurHexSchema.optional(),
     signe: signeDeVoieSchema.optional(),
+    /** Le signe du Domaine sur son écu. MyEdO/game#6587 */
+    embleme: emblemeSchema.optional(),
+    /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
     /** #7946 */
     foundry: z.string().min(1).optional(),
     /** #3771 */
@@ -207,6 +213,8 @@ const doc = document(
     armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     signe: { label: 'Signe', hint: 'Icône et teinte au portrait de qui suit cette voie' },
+    embleme: { label: 'Emblème', hint: 'Le signe du Domaine, emblème de la garde-robe' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.505)' },

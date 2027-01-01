@@ -58,6 +58,8 @@ import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { lumieresDe } from './visionState';
 import { campDuGroupe } from './blocs';
+import type { Camp } from '../engine/relations';
+import { piegeConnuDe } from './monde/zones';
 import { lieuxTenus } from './camps';
 import { compagniesDe, partieDeLaRencontre, rencontreAuxDesDuMonde } from './tourDeCampagne/rencontre';
 import { direLesRevelations } from './tourDeCampagne/journal';
@@ -133,17 +135,18 @@ function horsDeVue(vue: Jeu, c: Combatant): Combatant {
 
 /** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de sa
  *  personne, tout sauf où elle va ; de la réserve, la sienne. PUR. MyEdO/game#6358 */
-function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFuite, cache, fond, personne, encercle, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
+function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFuite, cache, fond, personne, encercle, reserve, pieges }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>, camp: Camp): ScenarioEnBataille {
   const sienne = reserve?.compagnies.filter((c) => siennes.has(c.compagnie)) ?? [];
   return {
     label, annonce, objets, exposes, ...(exposition ? { exposition } : {}), ...(cache ? { cache: { lots: [], aFouiller: cache.aFouiller } } : {}),
     ...(lachesEnFuite ? { lachesEnFuite } : {}), ...(fond ? { fond } : {}), ...(personne ? { personne: { ...personne, itineraire: [] } } : {}), ...(encercle ? { encercle } : {}),
+    ...(pieges ? { pieges: { ...pieges, poses: pieges.poses.filter((p) => p.camp === camp) } } : {}),
     ...(reserve && sienne.length ? { reserve: { ...reserve, compagnies: sienne } } : {}),
   };
 }
 
 /** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : ses évènements à venir tus, chacun à `horsDeVue`, sa
- *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
+ *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas et les pièges qu'elle ignore retirés (`caseDeZoneEnVue`, `piegeConnuDe`), son scénario à ce
  *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
  *  geste armé ni tour en cours ; d'un geste préparé contre un caché, rien. PUR. */
 function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string>, siennes: ReadonlySet<IdDeCompagnie>): BattleState {
@@ -157,9 +160,9 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
     ...(caches.has(battle.order[battle.turn])
       ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
       : battle.preview && 'targetId' in battle.preview && caches.has(battle.preview.targetId) ? { preview: null } : {}),
-    ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
+    ...(scenario ? { scenario: scenarioEnVue(scenario, siennes, campDuGroupe(vue)) } : {}),
     ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
-    ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
+    ...(zones ? { zones: zones.filter((z) => !z.piege || piegeConnuDe(z, campDuGroupe(vue))).map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
     ...(lumieres.length ? { lumieres } : {}),
     ...(battle.tirsRapides ? { tirsRapides: battle.tirsRapides.flatMap(({ id, auRang }) => (caches.has(id) ? [] : [{ id, ...(auRang ? { auRang } : {}) }])) } : {}),
   };

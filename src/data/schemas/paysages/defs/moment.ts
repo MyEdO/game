@@ -5,9 +5,8 @@ import {
   caisse, cerne, chandelle, ciel, comete, corbeau, crane, defs, embrase, flamme, flou, gravats, gravure, halo, mur, paves, plein, poussieres, poutre, rect, rond, toits, trace, trait,
   type P,
 } from '../gravure';
+import { epee } from '../mobilier';
 
-/** Une épée plantée dans le sol en `(x, y)`, longue de `h`, penchée de `a` degrés. */
-const epee = (x: number, y: number, h: number, a: number): string => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})">${cerne(trace([[-h * .035, 0], [-h * .035, -h * .7], [h * .035, -h * .7], [h * .035, 0]]), 'gravure-pierre-claire', 3)}${trait(`M0 0V${n(-h * .66)}`, 'gravure-fer', 2.5)}${cerne(rect(-h * .15, -h * .74, h * .3, h * .05), 'gravure-laiton', 3)}${cerne(rect(-h * .028, -h * .93, h * .056, h * .19), 'gravure-bois', 3)}${cerne(rond(0, -h * .95, h * .04), 'gravure-laiton', 3)}</g>`;
 /** Un casque posé en `(x, y)`, large de `l`. */
 const casque = (x: number, y: number, l: number, a = 0): string => `<g transform="translate(${n(x)} ${n(y)}) rotate(${a})">${cerne(`M${n(-l * .5)} 0V${n(-l * .3)}Q${n(-l * .46)} ${n(-l * .84)} 0 ${n(-l * .84)}T${n(l * .5)} ${n(-l * .3)}V0H${n(l * .16)}V${n(-l * .2)}H${n(-l * .16)}V0Z`, 'gravure-fer', 4)}${plein(`M${n(-l * .43)} ${n(-l * .06)}V${n(-l * .3)}Q${n(-l * .4)} ${n(-l * .74)} ${n(-l * .06)} ${n(-l * .77)}Q${n(-l * .26)} ${n(-l * .6)} ${n(-l * .26)} ${n(-l * .06)}Z`, 'gravure-pierre-claire', .8)}${trait(`M${n(-l * .4)} ${n(-l * .36)}H${n(l * .4)}`, 'gravure-encre', 5)}${trait(`M0 ${n(-l * .84)}V${n(-l * .38)}`, 'gravure-laiton', 5)}</g>`;
 /** Une bannière en `(x, y)`, sa hampe haute de `h`, son drap qui claque vers `s` ; `rompue` : en lambeaux. */

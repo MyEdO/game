@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { dotationSansMentionSchema } from '../../grammaire/reference';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 
@@ -23,10 +24,13 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     /** Possessions de départ. */
     trappings: z.array(dotationSansMentionSchema),
+    /** Ce que montre l'écran où un joueur en choisit une carrière (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
   },
   {
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout titulaire d’une carrière de cette Classe' },
     trappings: { label: 'Possessions de départ', inverseCodex: { type: 'trapping', portee: 'directe' }, hint: 'Équipement de départ commun aux carrières de cette Classe' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur en choisit une carrière : sa gravure, son propos, ses figures' },
   },
   {
     codex: { keys: ['classes'] },

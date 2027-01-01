@@ -6,6 +6,7 @@ import { listeCle } from '../../grammaire/collection-cle';
 import { document } from '../../grammaire/document';
 import { acteReconnuSchema, commandementSchema } from '../../grammaire/motivation';
 import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usages';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { ref, refs } from '../../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -31,6 +32,8 @@ const doc = document(
     signe: signeDeVoieSchema.optional(),
     /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
     aspectDe: ref('god').optional(),
+    /** LDB 36 l.9 ; LDB 37 l.17 ; LDB 38 l.5, l.9 ; NADJ 52 l.19 */
+    races: refs('race', { min: 1 }).optional(),
     blessings: refs('spell'),
     miracles: refs('spell'),
     /** PDTC 35 l.5 */
@@ -51,13 +54,17 @@ const doc = document(
     serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
+    /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
   },
   {
     grantGroups: { label: 'Groupes accordés' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     titre: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
     signe: { label: 'Signe', hint: 'Icône et teinte au portrait de qui suit cette voie' },
     couleur: { label: 'Couleur de ses Prières', hint: 'Teinte `#rrggbb` du contour de ses Bénédictions, de ses Miracles et de ses Sorts, prise à la tenue ou au symbole de ses fidèles ; un aspect prend celle de son dieu' },
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
+    races: { label: 'Races', hint: 'Seuls les fidèles de ces races le servent par un Talent de Prière ; vide : tous' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },
     miraclesFacultatifs: { label: 'Miracles facultatifs', hint: 'Miracles que la règle « Miracles facultatifs » ouvre aux fidèles', inverseCodex: { detail: 'Miracle facultatif' } },

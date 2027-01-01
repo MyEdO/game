@@ -569,8 +569,8 @@ function enArmes(g: Gabarit): [Bras, Bras] {
   const poignetNu = g.coupeDesManches === 'amples' || g.coupeDesManches === 'retroussees' || g.coupeDesManches === 'courtes' || g.manches === g.mains;
   const echelleDeLaMain = (0.5 + 0.52 * Math.max(0.7, EPAISSEUR_DES_BRAS[g.corps])) * selonLaCorpulence(g, 'mains');
   /** La manche du bras `cote` par son coude jusqu'à son poing, et son revers au poignet d'une main d'une autre couleur. */
-  const mancheDe = (cote: Cote, coude: readonly [number, number], poing: readonly [number, number]) => mancheEn(epaules[cote], coude, poing, cote === -1, (_, s) => s);
-  const mancheEn = ([x, y]: readonly [number, number], coude: readonly [number, number], poing: readonly [number, number], cousue: boolean, de: Segment) => {
+  const mancheDe = (cote: Cote, coude: readonly [number, number], poing: readonly [number, number]) => mancheEn(cote, epaules[cote], coude, poing, cote === -1, (_, s) => s);
+  const mancheEn = (cote: Cote, [x, y]: readonly [number, number], coude: readonly [number, number], poing: readonly [number, number], cousue: boolean, de: Segment) => {
     const [cx, cy] = coude, [px, py] = poing;
     if (g.corps === 'os') return de('bras', cerne(`M${n(x)},${n(y)}L${n(cx)},${n(cy)}`, g.manches, 2)) + de('avant-bras', cerne(`M${n(cx)},${n(cy)}L${n(px)},${n(py)}`, g.manches, 2));
     const l = Math.hypot(px - cx, py - cy) || 1, [ux, uy] = [(px - cx) / l, (py - cy) / l];
@@ -581,7 +581,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     /** Un avant-bras nu finit où commence la main, à la largeur de son poignet. */
     const auPoignet: Jointure = poignetNu ? [n(px - 4.2 * echelleDeLaMain * ux), n(py - 4.2 * echelleDeLaMain * uy), 1.8 * echelleDeLaMain] : [px, py, 1.9 * affine];
     const jointures = [[x, y, 4 * (ballon ? affine : e)], [cx, cy, 2.9 * affine], auPoignet] as const;
-    if (g.coupeDesManches && g.corps !== 'voute') return mancheCoupee(jointures, g.coupeDesManches, { etoffe: g.manches, doublure: g.ombre, peau: g.peau }, cousue, de);
+    if (g.coupeDesManches && g.corps !== 'voute') return mancheCoupee(jointures, g.coupeDesManches, { etoffe: g.manches, doublure: g.ombre, peau: g.peau, cote }, cousue, de);
     return manche(jointures, g.manches, cousue, de)
       + (g.manches === g.peau ? plisDuBras(jointures, assombrir(g.peau, 0.5), de) : '')
       + de('avant-bras', g.manches === g.mains && nue ? '' : revers(1.9 * e, ENCRE, 2.9 * e) + revers(1.8 * e, assombrir(g.manches === g.peau ? g.mains : g.manches, 0.82), 1.6 * e));
@@ -607,7 +607,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     const paumeDe = (d: string) => (poignetNu ? p(d, gant, '') + p(d.replace(/Z$/, ''), 'none', contour) : p(d, gant, contour));
     if (pente === undefined && osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${cerne(MAIN_D_OS.vide, gant, 0.8)}</g>`;
     if (pente === undefined) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${g.griffes ? GRIFFES_TENDUES : ''}${
-      paumeDe(MAIN_VIDE.paume) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour)}</g>`;
+      p(MAIN_VIDE.pouce, gant, contour) + paumeDe(MAIN_VIDE.paume) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42)}</g>`;
     /** Une arme pointée vers le bas par un bras qui croise le corps se tient le pouce au pommeau. */
     const auPouce = Math.cos((pente * Math.PI) / 180) < 0 && (x - cx) * cote < 0 ? pente + 180 : pente;
     const r = (auPouce * Math.PI) / 180, long = Math.hypot(cx - x, cy - y) || 1, enTravers = ((cx - x) * Math.cos(r) + (cy - y) * Math.sin(r)) / long;
@@ -646,7 +646,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       /** Ce qui porte sous l'aisselle passe derrière le bras, tourné vers le corps. */
       const sousLeBras = objet?.geste === 'appui', dessinTenu = objet ? objetEnMain(objet.dessin, sousLeBras ? [0, 0] : aMain) : '';
       const enMain = objet ? enPieceDuHaut(g, `arme-${bord}`, aMain, sousLeBras ? `<g transform="translate(${aMain}) scale(${cote},1)">${dessinTenu}</g>` : dessinTenu) : '';
-      return [(sousLeBras ? enMain : '') + mancheEn([-x, y], [-auCoude[0], auCoude[1]], [-main[0], main[1]], true, segmentEn),
+      return [(sousLeBras ? enMain : '') + mancheEn(-1, [-x, y], [-auCoude[0], auCoude[1]], [-main[0], main[1]], true, segmentEn),
         (tenue ? armeEn(cote, tenue, aMain, cote * pente, glisse) : objet && !sousLeBras ? (objet.prise === 'pouce' ? mainEn(cote, aMain, [cote * auCoude[0], auCoude[1]], 0, 'pouce', true) : '') + enMain : '')
           + mainEn(cote, aMain, [cote * auCoude[0], auCoude[1]], tenue || geste === auxRenes ? cote * pente : objet ? 0 : undefined, objet?.prise), geste === auxRenes ? [aMain[0], n(aMain[1] + leve(g))] : undefined];
     };

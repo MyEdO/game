@@ -21,6 +21,7 @@ import { entrepriseDe, entrepriseDuHeros, sourcesDeLEntreprise } from './entrepr
 import { payerLeTravail } from './travailDesCompagnies';
 import { semaineCourante } from '../engine/gages';
 import { garanti } from '../lib/garanti';
+import type { Creancier } from '../data/schemas/grammaire/etablissement';
 import type { Combatant } from '../engine/types';
 import type { PlaceService } from './worldMap';
 import { porteurParId } from './monde/combatants';
@@ -35,6 +36,8 @@ export const DEVELOPPER = 'developper-de-fixture';
 export const REMBOURSER = 'rembourser-de-fixture';
 export const SALAIRE = 'salaire-de-fixture';
 export const PRETEUR = 'Prêteur de fixture';
+/** Le créancier `nom`, sous les traits d'une créature du livre. */
+export const creancierNeuf = (nom: string): Creancier => ({ nom, qualite: 'de fixture', figure: { id: 'humain' } });
 export const N1 = { cout: 1200, minimum: 120, interet: 60 };
 export const N2 = { cout: 12000, minimum: 1200, interet: 600 };
 export const SOURCEE = 'entreprise-a-sources-de-fixture';
@@ -91,18 +94,18 @@ const SUITES_D_ENTREPRISE = [
 ];
 const LIVRE = {
   'lieux-services.json': [
-    { id: ENTREPRISE, type: 'lieux-services', label: 'Entreprise de fixture', niveaux: [niveau(N1), niveau(N2)], creanciers: [PRETEUR, 'Banquier de fixture'] },
+    { id: ENTREPRISE, type: 'lieux-services', label: 'Entreprise de fixture', niveaux: [niveau(N1), niveau(N2)], creanciers: [creancierNeuf(PRETEUR), creancierNeuf('Banquier de fixture')] },
     {
-      id: BANDE, type: 'lieux-services', label: 'Bande de fixture', niveaux: [niveau({ cout: 1200, minimum: 0, interet: 120 })], creanciers: [PRETEUR],
+      id: BANDE, type: 'lieux-services', label: 'Bande de fixture', niveaux: [niveau({ cout: 1200, minimum: 0, interet: 120 })], creanciers: [creancierNeuf(PRETEUR)],
       evenements: [{ id: 'bande-ae1-de-fixture', min: 55, max: 57, label: 'AE1', ops: [{ op: 'modDeGain', mod: 5 }] }, { id: 'bande-ae2-de-fixture', min: 58, max: 60, label: 'AE2', ops: [] }],
     },
     { id: TAVERNE, type: 'lieux-services', label: 'Taverne de fixture' },
     {
-      id: RAVITAILLEUSE, type: 'lieux-services', label: 'Entreprise ravitailleuse de fixture', creanciers: [PRETEUR], hebergement: true,
+      id: RAVITAILLEUSE, type: 'lieux-services', label: 'Entreprise ravitailleuse de fixture', creanciers: [creancierNeuf(PRETEUR)], hebergement: true,
       niveaux: [{ ...niveau(N1), apporte: { ravitaillement: 1, rest: { qualiteDuRepos: 'normale' } } }, { ...niveau(N2), apporte: { ravitaillement: 2, rest: { qualiteDuRepos: 'grande' } } }],
     },
     {
-      id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [PRETEUR], niveaux: [
+      id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [creancierNeuf(PRETEUR)], niveaux: [
         { ...niveau(N1), apporte: { sources: [sourceNeuve(S_OR, 'intimidation', 'or', 2), sourceNeuve(S_BRONZE, 'charme', 'bronze', 1), sourceNeuve(S_ALTERNE, 'charme', 'or', 3, true)] } },
         { ...niveau(N1), apporte: { releves: [{ id: S_BRONZE, statut: statut('argent', 1) }, { id: S_OR, statut: statut('argent', 5) }], releveAuChoix: statut('or', 4) } },
       ],

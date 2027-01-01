@@ -151,8 +151,8 @@ describe('la fiche en données (#4574)', () => {
         { sorte: 'grimoire', sorts: [expect.objectContaining({ libelle: 'Mur de feu', renvoi: expect.objectContaining({ categorie: 'spells', id: 'mur-de-feu' }) })] }, { sorte: 'grimoire', sorts: [] },
       ]);
       expect([tenue, rangee, besace, vrac].map((x) => par.get(x.uid)?.icone), 'le Groupe, la forme, la fiche, le repli')
-        .toEqual(['objet/fleau', 'objet/masque', 'objet/couronne', 'objet/divers']);
-      expect(f.armes.map((a) => a.icone), 'l’arme tenue, puis la rangée, par la même icône').toEqual(['objet/fleau', 'objet/masque']);
+        .toEqual(['arme/epee/objet/fleau', 'arme/dague/objet/masque', 'objet/couronne', 'objet/divers']);
+      expect(f.armes.map((a) => a.icone), 'l’arme tenue, puis la rangée, par la même icône').toEqual(['arme/epee/objet/fleau', 'arme/dague/objet/masque']);
     });
   });
 

@@ -100,7 +100,7 @@ export const LARGEURS_VISEES = [0, -1, 1] as const;
 export const aCouvert = (points: number, cat: Catalogue): boolean => points >= regle('couvert-silhouette-seuil', cat);
 
 /** Ce que cachent le bâti et les décors du sol de `scene`, les portes dans l'état de `ouverte`. */
-export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes, conduits, courtines }: Omit<BatiDUnMorceau, 'lots'>, vis: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[]) {
+export function* regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes, conduits, courtines }: Omit<BatiDUnMorceau, 'lots'>, vis: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[]) {
   const { enReleve } = reperesDuReleve(scene), emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
   const planchers = plans.flatMap((p) => p.planchers), auPlan = new Set(planchers.flatMap((c) => c.emprise ?? []));
   const obstacles: (readonly [ReturnType<typeof boiteDe>, Obstacle])[] = [];
@@ -109,6 +109,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
 
   for (const c of planchers) {
     for (const p of c.tourelles ? [...c.parois, ...mursDuComble(c)] : c.parois) {
+      yield;
       const l = Math.hypot(p.b.x - p.a.x, p.b.y - p.a.y), le = (q: Point) => abscisseSurLeSegment(q, p.a, p.b) * l;
       const ouvertures = p.baies.map(({ debut, fin, bas, haut, battant, passage }): Ouverture => ({ debut, fin, bas: p.bas + bas, haut: p.bas + haut, ...(battant && { porte: passage }) }));
       if (p.nature === 'facade') for (const v of vitres.get(c.emprise!) ?? []) {
@@ -121,13 +122,20 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
     }
   }
   const solsDe = new Map<string | undefined, number[]>();
-  for (const { emprise, sol } of planchers) solsDe.set(emprise, [...solsDe.get(emprise) ?? [], sol]);
+  for (const { emprise, sol } of planchers) {
+    const sols = solsDe.get(emprise);
+    if (sols) sols.push(sol);
+    else solsDe.set(emprise, [sol]);
+  }
   /** Un plancher, ou le plafond du dernier étage d'une maison. */
-  const dalles = planchers.flatMap((c) => {
+  const dalles: (readonly [ReturnType<typeof boiteDe>, { h: number; perce: (p: Point) => boolean }])[] = [];
+  for (const c of planchers) {
+    yield;
     const lieu = [c.contour, ...(c.tourelles ?? [])].flat(), dalle = (h: number, trous: Point[][]) => [boiteDe(lieu), { h, perce: (p: Point) => !surLePlancher(p, c) || dansUn(p, trous) }] as const;
     const couvert = solsDe.get(c.emprise)!.some((sol) => Math.abs(sol - c.plafond) < EPSILON);
-    return [dalle(c.sol, c.trous), ...(c.emprise && !c.aCiel && !couvert ? [dalle(c.plafond, [])] : [])];
-  });
+    dalles.push(dalle(c.sol, c.trous));
+    if (c.emprise && !c.aCiel && !couvert) dalles.push(dalle(c.plafond, []));
+  }
 
   const sommetDe = (e: Emprise) => {
     const { etages } = empriseResolue(scene, e, cat), { piedM, hauteurM } = etages[etages.length - 1];
@@ -135,8 +143,9 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   };
   const maisons = emprisesDuBati(scene);
   for (const e of emprises.values()) {
-    const b = e.batisseur, maison = maisons.get(e.id), contour = e.contour.map(enReleve);
+    yield;
     if (auPlan.has(e.id)) continue;
+    const b = e.batisseur, maison = maisons.get(e.id), contour = e.contour.map(enReleve);
     if (b?.type === 'cloture') plein(contour, 0, b.h, b.bois ? 'moyenne' : 'totale');
     else if (maison) poser(contour, (maison.niveaux ?? [{ anneau: maison.anneau, bas: 0, haut: maison.h }]).map(({ anneau, bas, haut }) => prisme(anneau.map(([x, y]) => ({ x, y })), bas, haut)));
     else plein(contour, 0, sommetDe(e));
@@ -146,10 +155,12 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   /** Le tablier d'une ronde au-dessus de `p`, qui ferme ce qu'il couvre. */
   const tablierSur = (p: Point) => planchers.find((c) => !c.emprise && !c.pieces.length && !c.balcon && dansLeContour(p, c.contour));
   for (const contour of courtines) {
+    yield;
     const milieu = { x: contour.reduce((s, p) => s + p.x, 0) / contour.length, y: contour.reduce((s, p) => s + p.y, 0) / contour.length };
     plein(contour, 0, tablierSur(milieu)?.sol ?? EYE_H);
   }
   for (const p of portes) {
+    yield;
     const b = emprises.get(p.emprise)?.batisseur, portail = b?.type === 'cloture' ? b.portailVers : undefined;
     if (!p.leveeM && !portail) continue;
     const battants = vantauxDePorte(p).map((v) => { const [s, t] = battantDePorte(v, 0); return bande({ x: s.x, y: s.z }, { x: t.x, y: t.z }, VANTAIL_M / 2); });
@@ -158,12 +169,24 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
     if (voute) plein(voute.contour, p.hauteur, voute.sol);
   }
 
-  const parDecor = new Map<string, ReturnType<typeof prismesDesDecors>>();
-  for (const p of prismesDesDecors(scene, cat)) parDecor.set(p.pose, [...parDecor.get(p.pose) ?? [], p]);
-  for (const primitives of parDecor.values()) {
-    const { opaque, cover } = primitives[0].prop;
-    const autourDe = primitives.map((p) => p.contour.map(enReleve));
-    obstacles.push([boiteDe(autourDe.flat()), { autourDe, couvre: opaque ? 'totale' : cover!, arrete: !!opaque, morceaux: primitives.map(({ bas, haut }, i) => prisme(autourDe[i], bas, haut)) }]);
+  const parDecor = new Map<string, Obstacle & { autourDe: Point[][] }>();
+  for (const { pose, prop: { opaque, cover }, prismes } of prismesDesDecors(scene, cat)) {
+    yield;
+    if (!prismes.length) continue;
+    let obstacle = parDecor.get(pose);
+    if (!obstacle) {
+      obstacle = { autourDe: [], couvre: opaque ? 'totale' : cover!, arrete: !!opaque, morceaux: [] };
+      parDecor.set(pose, obstacle);
+    }
+    for (const { contour, bas, haut } of prismes) {
+      const points = contour.map(enReleve);
+      obstacle.autourDe.push(points);
+      obstacle.morceaux.push(prisme(points, bas, haut));
+    }
+  }
+  for (const obstacle of parDecor.values()) {
+    yield;
+    obstacles.push([boiteDe(obstacle.autourDe.flat()), obstacle]);
   }
 
   const unObstacle = indexDeBoites(obstacles, CELLULE_M), uneDalle = indexDeBoites(dalles, CELLULE_M);

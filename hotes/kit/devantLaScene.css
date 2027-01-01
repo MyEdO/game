@@ -8,8 +8,8 @@
 .gs-gains > .precieux { color: var(--gs-precieux); }
 .gs-gains i { width: calc(88 * var(--u)); height: calc(88 * var(--u)); }
 .gs-gains > .precieux i { filter: drop-shadow(0 0 calc(14 * var(--u)) var(--gs-precieux)); }
-.gs-gains svg { display: block; width: 100%; height: 100%; }
-.gs-gains b { margin-top: calc(4 * var(--u)); font: 500 calc(46 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
+.gs-gains i svg { display: block; width: 100%; height: 100%; }
+.gs-gains b { margin-top: calc(4 * var(--u)); font: 500 calc(46 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 .gs-gains span { margin-top: calc(4 * var(--u)); font: 700 calc(22 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 /* ce que l'un des siens vient de trouver */
 .gs-trouvaille { display: flex; flex-wrap: wrap; align-items: center; gap: calc(16 * var(--u)) calc(48 * var(--u)); margin: calc(20 * var(--u)) calc(32 * var(--u)) calc(10 * var(--u)); }
@@ -50,6 +50,20 @@
 .gs-chrome.lue:hover .gs-appel { animation: none; background-size: 0 100%; }
 @keyframes gs-lecture { from { background-size: 100% 100%; } to { background-size: 0 100%; } }
 .gs-chances > b { display: block; font: 500 calc(84 * var(--u))/.95 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
+/* la seule chance de son propre jet, quand on ne sait rien de qui s'y oppose */
+.gs-chances.seules > b { font-size: calc(46 * var(--u)); color: var(--gs-os-2); }
+/* un Test opposé qui attend son dé : les deux visages, ce qu'on sait entre eux */
+.gs-duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: calc(20 * var(--u)); padding: calc(16 * var(--u)) calc(32 * var(--u)) calc(6 * var(--u)); }
+.gs-duel > :is(.gs-chances, .gs-epees) { display: grid; place-items: center; height: calc(132 * var(--u)); }
+.gs-duel > .gs-chances > b { font-size: calc(104 * var(--u)); }
+.gs-epees > * { display: block; width: calc(92 * var(--u)); height: calc(92 * var(--u)); color: var(--gs-os-2); }
+.gs-duelliste { text-align: center; }
+.gs-duelliste > div { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); }
+.gs-face { position: relative; display: block; flex: none; width: calc(132 * var(--u)); }
+.gs-face > b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(var(--gs-fond), .62); font: 500 calc(124 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-os); }
+.gs-chrome .gs-duelliste > h3 { margin: calc(10 * var(--u)) 0 0; font: 500 calc(34 * var(--u))/1.1 "Grenze Gotisch", serif; color: var(--gs-os); }
+.gs-chrome .gs-duelliste > small { display: block; margin-top: calc(4 * var(--u)); font-size: calc(21 * var(--u)); }
+.gs-duel + .gs-exposition { text-align: center; }
 .gs-issue > b { display: block; max-width: calc(420 * var(--u)); font: 500 calc(62 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-os); }
 .gs-chrome .gs-issue > small { display: block; margin-top: calc(6 * var(--u)); font-size: calc(24 * var(--u)); }
 .gs-issue.reussite > b { color: var(--gs-or); }
@@ -92,8 +106,6 @@
 .gs-chrome.au-jet h3:has(+ .gs-puces > button:nth-child(2):last-child) { float: left; clear: left; line-height: calc(54 * var(--u)); margin-block: calc(10 * var(--u)) 0; }
 .gs-chrome.gs-fenetre footer > * + .gs-appel { margin-top: calc(14 * var(--u)); }
 /* à côté d'un geste qui mène, la valeur retenue se marque sans s'armer */
-.gs-choix > .gs-ligne.tenu { background: var(--gs-choisi); color: var(--gs-os); }
-.gs-choix > .gs-ligne.tenu > small { color: var(--gs-os-2); }
 /* un jet, ou plusieurs choix : ce qu'elle dit à gauche, les choix à droite, le geste qui mène dessous */
 @media (min-width: 900px) {
   .gs-fenetre.en-deux > .gs-panneau { width: min(100%, calc(1560 * var(--u))); display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(24 * var(--u)); }
@@ -116,6 +128,7 @@
 .gs-moment > .gs-panneau.gs-panneau > .gs-corps { grid-area: 1 / 2 / -1; align-self: center; margin: 0; padding: 0; }
 .gs-moment > .gs-panneau > .gs-corps > p { margin-inline: 0; }
 .gs-moment > .gs-panneau.gs-panneau > footer { grid-area: 1 / 3 / -1; align-self: center; min-width: calc(400 * var(--u)); margin: 0; padding: 0; }
+.gs-moment footer .gs-puces { max-width: calc(680 * var(--u)); }
 .gs-moment .gs-trouvaille { margin: calc(10 * var(--u)) 0 0; }
 @media (min-width: 900px), (orientation: landscape) {
   .gs-moment .gs-trouvaille { flex-wrap: nowrap; gap: calc(36 * var(--u)); }

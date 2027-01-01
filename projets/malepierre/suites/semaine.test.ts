@@ -77,7 +77,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('« R » ouvre la page préremplie : un ordre se donne au groupe, ou à un seul homme, qui en sort ; ce qu’il ne peut pas mener se ferme sur ce qui lui manque ; Échap rend la scène, rien joué', () => {
+  it('« R » ouvre la page préremplie : un ordre se donne au groupe, ou à un seul homme, qui en sort ; celle de sa faction dit ce qu’elle rapporte ; Échap rend la scène, rien joué', () => {
     const p = enBande('bande-de-mordheim', 4);
     const avant = p.gardee()!;
     presser('r');
@@ -92,10 +92,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect(combien).toBeGreaterThan(1);
     p.clic(dans('[data-semaine-volet="seul"]'));
     p.clic(dans('.gs-panneau [data-semaine-membres]'));
-    const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
-    p.cliquer(mission('Apprentissage particulier'));
-    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/^Il faut \d+ PX$/)]);
-    expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
+    expect(mission('Escorter un marchand').textContent! + (mission('Escorter un marchand').dataset.bulle ?? ''), 'l’occupation de sa faction dit ce qu’elle rapporte').toContain('2d10 pistoles');
     p.cliquer(mission('Dernières nouvelles'));
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
     expect(p.$(dans('.gs-panneau .tenu b'))?.textContent).toBe('Dernières nouvelles');
@@ -111,6 +108,8 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
+    const fosse = p.tous(dans('.gs-panneau .gs-corps button.gs-ligne')).find((b) => b.querySelector('b')!.textContent === 'Pèlerinage à la Fosse')!;
+    expect([fosse.getAttribute('aria-disabled'), fosse.dataset.bulle], 'sans éclat, le pèlerinage dit ce qu’il attend').toEqual(['true', 'L’Ombre n’attend que le Magister ou un mutant, et trois éclats de Malepierre.']);
     const annonce = coutDe(JSON.parse(p.$(dans('.gs-bourse'))!.dataset.apercu!));
     presser('Enter');
     const vues = jusquAuBilan(p);

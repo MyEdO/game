@@ -93,6 +93,8 @@ import {
   type SilhouetteDeLaRace,
   ID_D_APERCU,
   apercuDuHeros,
+  withCareer,
+  withSpecies,
   creationDuSiege,
   fabriqueLocale,
   corpsMontre,
@@ -135,13 +137,27 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 const CREATURE_MONTREE = 'creature/';
 export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
 
+/** L'id sous lequel un écran montre le héros que crée le siège dans la carrière `id`. */
+const CARRIERE_ESSAYEE = `${ID_D_APERCU}/carriere/`;
+export const idDansLaCarriere = (id: string): string => `${CARRIERE_ESSAYEE}${id}`;
+
+/** L'id sous lequel un écran montre le héros que crée le siège, né de l'espèce `id`, dans la carrière `carriere`. */
+const ESPECE_ESSAYEE = `${ID_D_APERCU}/espece/`;
+export const idNeDeLEspece = (id: string, carriere: string): string => `${ESPECE_ESSAYEE}${id}/${carriere}`;
+
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), l'interlocuteur du dialogue (`ficheDeLInterlocuteur`) ou d'une autre (`pnjDuRegistre`), un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`) ou celle, ou l'espèce, qu'il essaie (`idDansLaCarriere`, `idNeDeLEspece`), sinon qui s'offre au départ en préparation
  *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
-  const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
+  const enCreation = id.startsWith(ID_D_APERCU) ? creationDuSiege(etat)?.brouillon : undefined;
+  if (enCreation && id.startsWith(CARRIERE_ESSAYEE)) return apercuDuHeros(withCareer(enCreation, id.slice(CARRIERE_ESSAYEE.length)), catalogueDu(etat));
+  if (enCreation && id.startsWith(ESPECE_ESSAYEE)) {
+    const [espece, carriere] = id.slice(ESPECE_ESSAYEE.length).split('/');
+    return apercuDuHeros(withCareer(withSpecies(enCreation, espece, catalogueDu(etat)), carriere), catalogueDu(etat));
+  }
+  const brouillon = id === ID_D_APERCU ? enCreation : undefined;
   const interlocuteur = ficheDeLInterlocuteur(etat);
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (interlocuteur?.id === id ? interlocuteur : undefined) ?? pnjDuRegistre(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros

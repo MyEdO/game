@@ -249,6 +249,13 @@ function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatan
     && !inattaquable(target, active, cat) && apercoit(active, target, cat, 'adversaire');
 }
 
+/** Une Charge de `active` joindrait-elle un adversaire debout et animé (`cibleDAttaque`, `attackPlan`) ? PUR. LDB 15 l.35-37 */
+export function peutChargerQuelquUn(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, battle: BattleState, active: Combatant): boolean {
+  const cat = catalogueDu(get());
+  return !!get().scene && battle.combatants.some((c) => c.id !== active.id && !!c.pos && !isOutOfAction(c, cat) && !isInanimate(c) && cibleDAttaque(battle, active, c, cat)
+    && attackPlan(get, active, c, { forceMelee: true }).kind !== 'bloque');
+}
+
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const battle = s.battle!;

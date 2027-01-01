@@ -28,7 +28,8 @@
     "gate": [
       "set-de-melee",
       "charge-possible",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "cible-a-charger"
     ],
     "run": "armerLIntention",
     "intent": "portee-charge",

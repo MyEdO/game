@@ -156,36 +156,50 @@ export interface Occ extends GrilleDesMasses {
   sols: Float64Array;
 }
 
+/** L'indice de l'arête cardinale `e` (`edgeOf`) dans un tableau par case et côté d'une grille large de `w`. */
+const indiceDeLArete = (w: number, { x, y, side }: NonNullable<ReturnType<typeof edgeOf>>): number => (y * w + x) * 2 + (side === 'E' ? 1 : 0);
+
 /** Par couche qui en porte, le prédicat d'arête O(1) de la grille d'opacité, bâti UNE fois par `Occ` (`memoByRef`) et non par
  *  rayon : c'est le même pour tous les rayons d'une scène, et il en part un par case regardée. Les arêtes de
  *  `occ.walls` y sont cuites en tableau indexé par case et côté, lu à chaque pas sans clé de chaîne ; hors grille, l'arête se lit au Set. */
 const edgeBlockerOf = memoByRef((occ: Occ) => {
   const parCouche = new Map<number, Uint8Array>();
-  const indice = (x: number, y: number, side: 'N' | 'E') => (y * occ.w + x) * 2 + (side === 'E' ? 1 : 0);
   for (const cle of occ.walls) {
     const [x, y, side, z] = cle.split(',');
     let murs = parCouche.get(+z);
     if (!murs) parCouche.set(+z, murs = new Uint8Array(occ.w * occ.h * 2));
-    if (caseDansGrille(occ, +x, +y)) murs[indice(+x, +y, side as 'N' | 'E')] = 1;
+    if (caseDansGrille(occ, +x, +y)) murs[indiceDeLArete(occ.w, { x: +x, y: +y, side: side as 'N' | 'E' })] = 1;
   }
   return new Map([...parCouche].map(([z, murs]) => [z, (ax: number, ay: number, bx: number, by: number): boolean => {
     const e = edgeOf(ax, ay, bx, by);
-    return !!e && (caseDansGrille(occ, e.x, e.y) ? murs[indice(e.x, e.y, e.side)] === 1 : occ.walls.has(`${e.x},${e.y},${e.side},${z}`));
+    return !!e && (caseDansGrille(occ, e.x, e.y) ? murs[indiceDeLArete(occ.w, e)] === 1 : occ.walls.has(`${e.x},${e.y},${e.side},${z}`));
   }]));
 });
 
-/** Une arête occultante de `occ` entre les cases adjacentes `a` et `b` se dresse-t-elle à la hauteur `h` (m), celles de la
- *  couche `hors` exceptées ? */
-function areteA(occ: Occ, ax: number, ay: number, bx: number, by: number, h: number, hors: number | undefined): boolean {
+/** Les arêtes dressées d'un `Occ` (`Occ.aretes`), par case et côté de sa grille large de `w`. */
+interface AretesParCase { w: number; dressees: NonNullable<ReturnType<Occ['aretes']['get']>>[] }
+/** Celles de `occ`, rangées UNE fois (`memoByRef`) : chaque pas de chaque rayon les lit, sans clé de chaîne. */
+const aretesParCase = memoByRef((occ: Occ): AretesParCase => {
+  const dressees: AretesParCase['dressees'] = [];
+  for (const [cle, hauteurs] of occ.aretes) {
+    const [x, y, side] = cle.split(',');
+    if (caseDansGrille(occ, +x, +y)) dressees[indiceDeLArete(occ.w, { x: +x, y: +y, side: side as 'N' | 'E' })] = hauteurs;
+  }
+  return { w: occ.w, dressees };
+});
+
+/** Une arête occultante entre les cases adjacentes `a` et `b` de la grille se dresse-t-elle à la hauteur `h` (m), celles de
+ *  la couche `hors` exceptées ? */
+function areteA({ w, dressees }: AretesParCase, ax: number, ay: number, bx: number, by: number, h: number, hors: number | undefined): boolean {
   const e = edgeOf(ax, ay, bx, by);
-  return !!e && !!occ.aretes.get(`${e.x},${e.y},${e.side}`)?.some(([pied, sommet, z]) => z !== hors && pied < h && h < sommet);
+  return !!e && !!dressees[indiceDeLArete(w, e)]?.some(([pied, sommet, z]) => z !== hors && pied < h && h < sommet);
 }
 
 /** Le rayon passe-t-il de la case `p` à la case `c` à la hauteur `h` (m) à travers une arête occultante ? Au coin
  *  franchi en diagonale, comme `wallOnSight` : seulement si ses deux contournements sont murés. `hors` : voir `areteA`. */
-function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h: number, hors: number | undefined): boolean {
-  if (px === x || py === y) return areteA(occ, px, py, x, y, h, hors);
-  return (areteA(occ, px, py, x, py, h, hors) || areteA(occ, x, py, x, y, h, hors)) && (areteA(occ, px, py, px, y, h, hors) || areteA(occ, px, y, x, y, h, hors));
+function areteFranchie(aretes: AretesParCase, px: number, py: number, x: number, y: number, h: number, hors: number | undefined): boolean {
+  if (px === x || py === y) return areteA(aretes, px, py, x, y, h, hors);
+  return (areteA(aretes, px, py, x, py, h, hors) || areteA(aretes, x, py, x, y, h, hors)) && (areteA(aretes, px, py, px, y, h, hors) || areteA(aretes, px, y, x, y, h, hors));
 }
 
 /** Ce que la grille ôte à un œil des hauteurs visées d'une case : `arrete`, aucune qu'un tir atteigne ; `cache`, aucune qu'il
@@ -208,7 +222,7 @@ export function regardSurLaGrille(
   }
   const toutes = (1 << visees.length) - 1;
   const pas = chebyshev(de, vers), dernierX = pasDuTrajet(de.x, vers.x, pas - 1, pas), dernierY = pasDuTrajet(de.y, vers.y, pas - 1, pas);
-  const hors = memeEtage ? z : undefined, aretesAJuger = murees.size > (memeEtage && murees.has(z) ? 1 : 0);
+  const hors = memeEtage ? z : undefined, aretes = murees.size > (memeEtage && murees.has(z) ? 1 : 0) ? aretesParCase(occ) : null;
   let arretees = 0, parLaMasse = 0, auContact = 0, couvertes = 0;
   let px = NaN, py = NaN;
   colonnesDuRayon(occ, de, vers, (x, y, index, tIn, tOut, extremite) => {
@@ -221,7 +235,7 @@ export function regardSurLaGrille(
       const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil);
       const bas = Math.min(hIn, hOut) + TOLERANCE_M, haut = Math.max(hIn, hOut) - TOLERANCE_M;
       if (!(arretees & hauteur) && (plancherFranchi(occ.planchers, index, hIn, hOut)
-        || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors)))) arretees |= hauteur;
+        || (aretes && !Number.isNaN(ax) && areteFranchie(aretes, ax, ay, x, y, hIn, hors)))) arretees |= hauteur;
       if (bas < occ.sols[index]) parLaMasse |= hauteur;
       else if (masses?.some(([pied, sommet]) => pied <= haut && bas < sommet)) {
         if (chebyshev({ x, y }, vers) > 1) parLaMasse |= hauteur;

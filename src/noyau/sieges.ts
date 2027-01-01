@@ -456,7 +456,7 @@ type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' |
 
 /** La compagnie du combattant `c` : celle qui tient sa place (`compagnieDeTenue`), celle de son propriétaire, ou celle de qui
  *  l'a invoqué (`Combatant.summon`) ; `undefined` sans elle. PUR. */
-function compagnieDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'>, c: Pick<Combatant, 'id' | 'summon'>): Compagnie | undefined {
+export function compagnieDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'>, c: Pick<Combatant, 'id' | 'summon'>): Compagnie | undefined {
   const porteur = c.summon?.byId ?? c.id;
   const place = placeDuHeros(s, possessionEnJeu(s, porteur)?.ownerId ?? porteur);
   return place && compagnieParId(s, compagnieDeTenue(s, place));

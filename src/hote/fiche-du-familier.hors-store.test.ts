@@ -147,14 +147,14 @@ describe('acheter avec les PX de la bête', () => {
     } finally { fermer(); }
   });
 
-  it('le volet d’un Trait porte l’icône de sa donnée, celle d’une chose de règle sans elle', () => {
+  it('le volet d’un Trait porte l’icône de sa donnée, celle du bestiaire sans elle', () => {
     const { etat, fermer } = partie();
     try {
       const traits = section(etat(), UID, 'traits').filter((e): e is Puce => e.type === 'puce');
       const icones = traits.map((p) => volet(etat(), p.id).page!.elements.flatMap((e) => (e.type === 'icone' ? [e.icone] : [])));
-      const deLaDonnee = traits.map((p) => [collectionDuCatalogue('traits', cat).find((x) => p.libelle.startsWith(x.label))?.icon ?? 'interface/etoile']);
+      const deLaDonnee = traits.map((p) => [collectionDuCatalogue('traits', cat).find((x) => p.libelle.startsWith(x.label))?.icon ?? 'scenario/bestiaire']);
       expect(icones).toEqual(deLaDonnee);
-      expect(new Set(icones.map(([i]) => i === 'interface/etoile')), 'témoin : les deux cas').toEqual(new Set([true, false]));
+      expect(new Set(icones.map(([i]) => i === 'scenario/bestiaire')), 'témoin : les deux cas').toEqual(new Set([true, false]));
     } finally { fermer(); }
   });
 

@@ -64,7 +64,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
   });
 
   it('une Bénédiction de bonus pose un effet actif temporisé sur la cible', () => {
-    const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 8, careerTalent: { id: 'beni', spec: 'deesse-araignee' } });
+    const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 8, careerTalent: { id: 'beni', spec: 'sigmar' } });
     pretre.characteristics.sociabilite = 95; // assurer la réussite de la Prière
     pretre.spells = ['benediction-de-bataille'];
     banc.setState({ party: [pretre] });

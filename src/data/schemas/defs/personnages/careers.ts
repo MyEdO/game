@@ -29,6 +29,8 @@ const doc = document(
   'careers',
   famille,
   {
+    /** Son nom sous sa tête, à l'écran où un joueur la choisit ; absent : son libellé y tient. MyEdO/game#6587 */
+    nomCourt: z.string().min(1).optional(),
     /** Classe (`ClassData.id`). */
     class: ref('classe'),
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
@@ -84,6 +86,7 @@ const doc = document(
     faitLeMarche: z.literal(true).optional(),
   },
   {
+    nomCourt: { label: 'Nom sous sa tête', texte: { regime: 'designation' }, hint: 'Présent : le nom plus court qu’elle prend sous sa tête, à l’écran où un joueur la choisit' },
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
     races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte. Une espèce du plan de bestiaire la réserve aux animaux de cette espèce nés en Personnage' },

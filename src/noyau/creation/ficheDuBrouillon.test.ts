@@ -83,11 +83,11 @@ describe('fiche de héros d’un brouillon de création', () => {
 describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]] as const)('la divinité d’une fiche en %s, un aspect rattaché à son dieu (`aspectDe`, DSLF 016 l.31, l.37 ; MyEdO/game#7519)', (_edition, c) => {
   const neuf = newDraft(4242, c);
   const auxDieux = especesOffertes(neuf, c).flatMap((sp) => careersForSpecies(sp, false, c).map((k) => ({ espece: sp.id, carriere: k.id })))
-    .filter(({ carriere }, i, l) => divinitesDeLaCarriere(carriere, c).length > 0 && l.findIndex((x) => x.carriere === carriere) === i);
+    .filter(({ espece, carriere }, i, l) => divinitesDeLaCarriere(carriere, espece, c).length > 0 && l.findIndex((x) => x.carriere === carriere) === i);
   const dieuDe = (id: string) => entreeDe('gods', id, c)?.aspectDe?.id ?? id;
 
   it('prémisse : des carrières offrent des dieux et des aspects', () => {
-    const offertes = auxDieux.flatMap(({ carriere }) => divinitesDeLaCarriere(carriere, c));
+    const offertes = auxDieux.flatMap(({ espece, carriere }) => divinitesDeLaCarriere(carriere, espece, c));
     expect(offertes.some((id) => dieuDe(id) !== id)).toBe(true);
     expect(offertes.some((id) => dieuDe(id) === id)).toBe(true);
   });
@@ -97,7 +97,7 @@ describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]] as const)(
     const autre = careerTalentOptions(parDefaut, c).find((o) => !o.choices && o.selected && !o.maxed)!.selected;
     const beni = careerTalentOptions(parDefaut, c).find((o) => o.choices && o.ref.id === 'beni')!.choices![0];
     const ecarts: string[] = [];
-    const offertes = divinitesDeLaCarriere(carriere, c);
+    const offertes = divinitesDeLaCarriere(carriere, espece, c);
     for (const dieu of offertes) {
       const retenues = (id: string) => offertes.filter((spec) => selectionDeLaDivinite(dieu, c)({ genre: 'talent', ref: { id, spec } }));
       expect([retenues('beni'), retenues('invocation')], dieu).toEqual([[dieuDe(dieu)], [dieu]]);

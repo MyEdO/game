@@ -383,7 +383,7 @@ const doc = document(
         }
         if ((v as { ouvrage?: object }).ouvrage) {
           if (!a.test) ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
-          if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
+          if (a.contexts.some((c) => c !== 'interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
         if (porteUneCibleADesigner(Reflect.get(v, 'flow')) !== ((v as { designe?: unknown }).designe !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » et lui sont réservées.` });

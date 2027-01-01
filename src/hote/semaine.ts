@@ -26,6 +26,7 @@ import {
   objetQuiExpose,
   opsDuFlow,
   precisionsDuParticipant,
+  propreAUneFaction,
   porteurParId,
   refusDeRecuperation,
   seDonneDOffice,
@@ -45,6 +46,7 @@ import {
   seNommeSeul,
   t,
   listeEt,
+  enTete as enTeteDePhrase,
 } from '../i18n';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { datesDeLaPeriode } from './citeEnScene';
@@ -109,19 +111,23 @@ export interface SemaineEnVue {
 const gagnePain = (id: string, cat: Catalogue): boolean => entreeDe('activities', id, cat)?.gagnePain === true;
 
 /** Ce qu'une Activité rapporte, en mots de joueur (`enBref`). */
-export const effetDe = (id: string, cat: Catalogue): string | null => entreeDe('activities', id, cat)?.enBref ?? null;
-
-/** Ce qu'une Activité rapporte dans le monde `s` : qui finance une expédition lit la compagnie qui cherche de l'argent. MyEdO/game#7026 */
-const effetEnJeu = (s: Parameters<typeof expeditionAFinancer>[0], id: string): string | null => {
-  const cat = catalogueDu(s), def = entreeDe('activities', id, cat);
-  const vue = def && opsDuFlow(def).some((o) => o.op === 'financerUneExpedition') ? expeditionAFinancer(s) : undefined;
-  return vue ? t('ecran.semaine.effet.expeditionSuivie', { compagnie: vue.compagnie.nom, site: vue.site.nom }) : effetDe(id, cat);
-};
+const effetDe = (id: string, cat: Catalogue): string | null => entreeDe('activities', id, cat)?.enBref ?? null;
 
 /** Les issues de l'Activité `activite`, telles que sa donnée les dit. */
 const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueDeMission[] => {
   const enjeu = entreeDe('activities', activite, cat)?.stake;
   return !enjeu || typeof enjeu === 'string' ? [] : enjeu.map(({ titre, effet }) => ({ nom: titre, effet }));
+};
+
+/** L'Activité `activite` est-elle propre à des factions (`propreAUneFaction`) ? */
+const estDeFaction = (activite: string, cat: ReturnType<typeof catalogueDu>): boolean => propreAUneFaction(entreeDe('activities', activite, cat) ?? {});
+
+/** Ce que rapporte l'Activité `activite` dans la partie `s`, d'une phrase sans point final ; celle d'une faction, sa meilleure issue. */
+export const effetEnJeu = (s: Parameters<typeof expeditionAFinancer>[0], id: string): string | null => {
+  const cat = catalogueDu(s), def = entreeDe('activities', id, cat);
+  const vue = def && opsDuFlow(def).some((o) => o.op === 'financerUneExpedition') ? expeditionAFinancer(s) : undefined;
+  if (vue) return t('ecran.semaine.effet.expeditionSuivie', { compagnie: vue.compagnie.nom, site: vue.site.nom });
+  return effetDe(id, cat) ?? (estDeFaction(id, cat) ? issuesDe(id, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet).replace(/\.$/, ''))[0] ?? null : null);
 };
 
 const cle = (jeu: Jeu): string => JSON.stringify(jeu);
@@ -265,10 +271,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     return (h.composition.find((c) => c.axe === 'activite')?.valeurs ?? []).map((v) => {
       const id = String(v.geste.args[2]);
       const impossible = impossibles.get(h.id)?.get(id);
-      return { id, nom: avecCout(v.libelle, v.cout), effet: effetEnJeu(s, id), issues: issuesDe(id, cat), refus: refusDeMission(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
+      return { id, nom: avecCout(v.libelle, v.cout), effet: effetEnJeu(s, id), issues: issuesDe(id, cat), refus: refusDeMission(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' || (v.refus?.motif === 'accesReserve' && estDeFaction(id, cat)) ? { manque: true } : {}) };
     });
   };
-  /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, ou de quoi la compléter. */
+  /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, de quoi la compléter, ou ce qu'attend celle de sa faction. */
   const seMontre = (m: Pick<MissionEnVue, 'refus'> & { manque?: boolean }): boolean => m.refus === null || !!m.manque;
 
   const jouerEnApercu = (jeu: Geste): string | null => refusDeMission(jouerLeJeu(apercu!, jeu, null).resultats.find((r) => r.refus)?.refus ?? null, catalogueDu(etat()));
@@ -377,10 +383,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const tenues = new Set(membres.filter((m) => ids.includes(m.id)).map((m) => m.mission?.id));
       const tenir = (m: Omit<MissionEnVue, 'tenue'>): MissionEnVue => ({ id: m.id, nom: m.nom, effet: m.effet, issues: m.issues, refus: m.refus, jeu: m.jeu, tenue: tenues.size === 1 && (tenues.has(m.id) || tenues.has(cle(auNomDe(m.jeu, ids, '')))) });
       const communes = (liste: (h: HerosDInterlude) => Omit<MissionEnVue, 'tenue'>[]): MissionEnVue[] => (premier && premier.restantes > 0 ? liste(premier).filter(seMontre).map(tenir) : []);
-      /** L'Activité `id` ne s'offre pas partout ni à tous : la semaine la propose d'abord. */
-      const estDIci = (id: string): boolean => entreeDe('activities', id, cat)?.when !== undefined;
+      /** L'ordre des missions : celles de sa faction, celles qui ne s'offrent pas partout ni à tous, puis les autres. */
+      const rangDe = ({ id }: Pick<MissionEnVue, 'id'>): number => (estDeFaction(id, cat) ? 0 : entreeDe('activities', id, cat)?.when !== undefined ? 1 : 2);
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
-      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !gagnePain(m.id, cat)).sort((a, b) => Number(estDIci(b.id)) - Number(estDIci(a.id)))];
+      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !gagnePain(m.id, cat)).sort((a, b) => rangDe(a) - rangDe(b))];
       const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
       const groupe = groupeEnScene(s);
       const manque = membres.find((m) => m.mission?.manque);

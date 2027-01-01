@@ -603,17 +603,10 @@ function sansLesRangees(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   return { ...sansLAgeDOption(d, cat), options: Object.fromEntries(Object.entries(d.options).map(([id, { jet, mutation }]) => [id, { ...(jet !== undefined && { jet }), ...(mutation && { mutation }) }])) };
 }
 
-/** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`), échangeables selon sa race. DPG 20 l.31-43 ; LDB 06 l.236 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
-export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
+/** Les dotations du brouillon, celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues (`dotationsDuNiveauSuivant`),
+ *  échangeables selon sa race : la liste que `buildHero` dote. DPG 20 l.31-43 ; LDB 06 l.236 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
+export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
   const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
-  const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
-  return [
-    { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
-    { source: 'niveau', refs: echangeables(dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1)) },
-    { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
-  ];
+  const parSource = [dotationsDeLaClasse(d.careerId, cat), dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1), d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
+  return parSource.flatMap((refs) => dotationsEchangeables(refs, { species: d.speciesId }, cat));
 }
-
-/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `buildHero` dote. */
-export const dotationsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] => dotationsParSource(d, cat).flatMap((s) => s.refs);

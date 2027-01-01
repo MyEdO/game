@@ -133,7 +133,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),
   prendreLePiedDansLEtrier: 'hostile',
   agrandirLeDecor: 'neutre', bruit: 'neutre', fuiteDeCargaison: 'neutre', partagerLesTraitsPsy: 'neutre', phenomene: 'neutre', plafondDeVol: 'neutre', poserLEtatDeLObjet: 'neutre', prendreEnMain: 'neutre',
-  transformerLObjet: 'neutre', porteDuDecor: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
+  transformerLObjet: 'neutre', porteDuDecor: 'neutre', piegeAlentour: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
   vent: (op) => (op.favorable ? 'benefique' : op.force !== undefined ? 'hostile' : 'neutre'),
   confereDesQualites: (op, cat) => (toutes(op.qualities, 'atout', cat) ? 'benefique' : 'neutre'),
   poserDesQualites: (op, cat) => (op.auChoix === 'atout' || op.auChoix === 'bienfait' || toutes(op.qualities, 'atout', cat) ? 'benefique'

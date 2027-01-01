@@ -334,6 +334,23 @@ describe('La cible de la visée (CRB 036 l.175)', () => {
   });
 });
 
+describe('Charger (LDB 15 l.35-37)', () => {
+  it('s’arme dès qu’un adversaire debout est à portée de charge, et se refuse sinon, un mur au contact compris', () => {
+    for (const coeur of COEURS) {
+      const arme = (...adversaires: Combatant[]) => {
+        const { banc } = champ(coeur, [C('groupe', 'h', 2), ...adversaires]);
+        banc.getState().armerLIntention('charge');
+        return [banc.getState().localIntent?.actionId, banc.getState().refus?.raison];
+      };
+      const refuse = [undefined, { motif: 'noChargeTarget' }];
+      expect(arme(C('ennemis', 'e', 28)), coeur).toEqual(refuse);
+      expect(arme(C('ennemis', 'e', 28), C('ennemis', 'f', 6, { dead: true })), coeur).toEqual(refuse);
+      expect(arme(C('ennemis', 'e', 28), C('ennemis', 'f', 3, { bodyShape: 'structure' })), coeur).toEqual(refuse);
+      expect(arme(C('ennemis', 'e', 28), C('ennemis', 'f', 6)), coeur).toEqual(['charge', undefined]);
+    }
+  });
+});
+
 describe('Renoncer à se défendre (CRB 036 l.187)', () => {
   it('l’option s’offre au seul 5e, et le réglage est sans effet au 4e', () => {
     for (const coeur of COEURS) {

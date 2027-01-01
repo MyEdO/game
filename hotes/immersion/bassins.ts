@@ -24,25 +24,39 @@ function montrer(rangees: Rangees, tranches: readonly Tranche[], oui: boolean) {
 }
 
 const boite = new Box3(), point = new Vector3();
+const TRIANGLES_PAR_PASSE = 2048;
 /** Des triangles rangés par cellule : leurs indices, et ce que chaque cellule en tient. */
-export function triParCellule({ positions, indices }: { positions: ArrayLike<number>; indices: ArrayLike<number> }, cellules: Cellules) {
+function* triParCellule({ positions, indices }: { positions: ArrayLike<number>; indices?: ArrayLike<number> }, cellules: Cellules) {
+  const nombre = indices?.length ?? positions.length / 3;
   const parCellule = new Map<Cellule, number[]>();
-  for (let t = 0; t < indices.length; t += 3) {
+  for (let t = 0; t < nombre; t += 3) {
+    if (t && t % (3 * TRIANGLES_PAR_PASSE) === 0) yield;
     boite.makeEmpty();
-    for (let k = 0; k < 3; k++) boite.expandByPoint(point.fromArray(positions, 3 * indices[t + k]));
+    for (let k = 0; k < 3; k++) boite.expandByPoint(point.fromArray(positions, 3 * (indices ? indices[t + k] : t + k)));
     const { min, max } = boite, cellule = cellules.de((min.x + max.x) / 2, (min.z + max.z) / 2, Math.max(max.x - min.x, max.z - min.z));
     cellule.boite.union(boite);
     const siens = parCellule.get(cellule);
     if (siens) siens.push(t);
     else parCellule.set(cellule, [t]);
   }
-  const ranges = new Uint32Array(indices.length), tranches: Tranche[] = [];
+  const ranges = new Uint32Array(nombre), tranches: Tranche[] = [];
   let n = 0;
   for (const [cellule, triangles] of parCellule) {
     tranches.push({ cellule, indice: n, indices: 3 * triangles.length });
-    for (const t of triangles) for (let k = 0; k < 3; k++) ranges[n++] = indices[t + k];
+    for (const t of triangles) {
+      if (n && n % (3 * TRIANGLES_PAR_PASSE) === 0) yield;
+      for (let k = 0; k < 3; k++) ranges[n++] = indices ? indices[t + k] : t + k;
+    }
   }
   return { ranges, tranches };
+}
+
+/** Le bâti rend la main entre deux lots. */
+function trierUnLot(lot: LotDeBati, cellules: Cellules) {
+  const tri = triParCellule(lot, cellules);
+  let passe = tri.next();
+  while (!passe.done) passe = tri.next();
+  return passe.value;
 }
 
 /** La sphère du milieu de la boîte de `positions`. */
@@ -87,9 +101,15 @@ function dessinerParCellules(rendu: WebGLRenderer, cellules: Cellules, maillage:
 }
 
 /** Range `maillage`, posé à l'origine, dans les `cellules` : il ne se dessine plus d'un bloc. */
-export function ranger(rendu: WebGLRenderer, cellules: Cellules, maillage: Mesh) {
+export async function ranger(rendu: WebGLRenderer, cellules: Cellules, maillage: Mesh, respirer: () => Promise<void>) {
   const { geometry: g } = maillage, positions = g.getAttribute('position');
-  const { ranges, tranches } = triParCellule({ positions: positions.array, indices: g.index?.array ?? Uint32Array.from({ length: positions.count }, (_, i) => i) }, cellules);
+  const tri = triParCellule({ positions: positions.array, indices: g.index?.array }, cellules);
+  let passe = tri.next();
+  while (!passe.done) {
+    await respirer();
+    passe = tri.next();
+  }
+  const { ranges, tranches } = passe.value;
   for (const { cellule } of tranches) cellules.occuper(cellule);
   g.setIndex(new BufferAttribute(ranges, 1));
   const rangees: Rangees = new Map();
@@ -138,7 +158,7 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
     vider: envois.vider,
     /** Verse `lot`, caché ; `oublier` rend sa place. */
     async verser(lot: LotDeBati): Promise<{ lot: LotVerse; oublier(): void }> {
-      const m = await matiere(lot.mat, lot.portee === 'dedans'), { ranges, tranches } = triParCellule(lot, cellules);
+      const m = await matiere(lot.mat, lot.portee === 'dedans'), { ranges, tranches } = trierUnLot(lot, cellules);
       const { occupe, dessin, rendre } = (lot.usures ? usees : neuves).verser({ sommets: lot.positions.length / 3, valeurs: CHAMPS.flatMap(({ de }) => de(lot) ?? []), indices: ranges });
       for (const t of tranches) t.indice += occupe.indice;
       return suivre(tranches, sphereDe(lot.positions), dessin(m, { peint: true, ombre: !estUneVitre(lot.mat) && lot.mat !== 'street' }), rendre);

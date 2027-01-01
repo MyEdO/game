@@ -120,7 +120,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     recrues: ouverture?.recrues,
     guide,
     films,
-    ouvrir: (graine, { regles = {}, livresEcartes, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur, livresEcartes), niveau }, persisterLeHeros, 0, ouverture, humaines),
+    ouvrir: (graine, { regles = {}, livresEcartes, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur, livresEcartes, contenu.cadence), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;
       jouerLesGestesAttendus(o, [], {}, () => null);

@@ -159,7 +159,7 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
     const de = pose.de;
     const rng = battleRng();
     const jets: DeuxDes = [roulerDe(de, de.spec, rng), roulerDe(de, de.spec, rng)];
-    return etapeDeGarde(etape, choisit, jets.map((j) => ({ label: t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) }) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
+    return etapeDeGarde(etape, choisit, jets.map((j) => ({ label: t('step.deDeGarde', { roll: j.roll, total: j.total }) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const premier = tirageDeTable(etape.table, get);
@@ -170,14 +170,14 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
     const dit = ditDeLaRangee(def, j.id, j.lines);
     return typeof dit === 'string' ? { label: t('step.jetDeGarde', { roll: j.roll, ligne: dit }) } : { label: dataLabel(String(j.roll)), rangee: dit };
   });
-  return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose);
+  return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose || jets[0].id === jets[1].id);
 }
 
 /** L'option d'un des deux jets : son dé et ce que dit sa rangée, ou la fiche de Codex qui le porte. */
 type OptionDeGarde = Pick<NonNullable<CascadeStep['options']>[number], 'label' | 'rangee'>;
 
 /** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, ou née tranchée quand la règle
- *  l'impose (`imposee`), la charge pour l'applicateur. */
+ *  l'impose ou que les deux jets ont la même issue (`imposee`), la charge pour l'applicateur. */
 function etapeDeGarde(
   etape: TableSpec | DieStepSpec, choisit: string, options: readonly OptionDeGarde[], garde: 0 | 1, deuxJets: PendingDeuxJets, imposee: boolean,
 ): BuiltCascadeStep | undefined {

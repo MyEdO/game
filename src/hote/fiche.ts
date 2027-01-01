@@ -5,7 +5,6 @@
  */
 import {
   catalogueDu,
-  codexLookupById,
   dossierDuBien,
   enTeteDuPorteur,
   estEquipee,
@@ -34,10 +33,10 @@ import {
   difficultyText,
   type TrajetEnVue,
 } from '../noyau/index';
-import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuRenvoyable, terme } from './ficheDePnj';
+import { apercuDuRenvoyable, faitsPortes, terme, termeDuCodex } from './ficheDePnj';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { raccourcisDeLaFiche } from './rapides';
@@ -72,6 +71,7 @@ import {
   profilOuvrable,
   teteDeLaFiche,
   voletDuNiveau,
+  faitsDeLArme,
 } from './enTeteDeLaFiche';
 import {
   contactDeLaFiche,
@@ -369,7 +369,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  s'ouvre au volet (`volets`, `ouverture`), sinon la possession choisie en entité : son nom, au ton `reussite` quand elle est
  *  équipée ; son nombre, son argent, le contenant où elle est rangée, chaque Sort qu'un grimoire contient et le sommeil de sa magie en puces ; le bouton qui ouvre le Compendium sur
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
- *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis, dans une partie, chacun de ses gestes
+ *  de sa fiche au Compendium, ceux de l'arme qu'il tient d'abord (`faitsPortes`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis, dans une partie, chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
  *  contenant ou l'en sortir, choisir où l'arme se range hors des mains, la donner à un porteur à ses côtés, la poser au sol, à plusieurs exemplaires autant à la fois que `combien` le dit, l'évaluer, la détecter. */
 export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
@@ -450,13 +450,13 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
       simple('ajuster'),
     ] : []),
   ];
-  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, documentsDe(cat), cat) : undefined;
+  const sous = termeDuCodex(p.renvoi, cat)?.nature, arme = f.armes.find((a) => a.uid === p.uid);
   return [{
     ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
     page: entite(p.uid, p.libelle, [
       iconeDe(p.icone),
-      ...(fiche?.sub ? [ligne('sous', fiche.sub)] : []),
-      ...(fiche?.meta ?? []).map((x, i) => puce(`fait/${i}`, x.label, x.value)),
+      ...(sous ? [ligne('sous', sous)] : []),
+      ...faitsPortes(p.renvoi, arme ? faitsDeLArme(arme) : [], cat),
     ]),
   }];
 }

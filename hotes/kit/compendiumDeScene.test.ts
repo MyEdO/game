@@ -2,6 +2,7 @@
 // MyEdO/game#7066
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, entite, ligne, puce, type Formulaire, type Jeu } from '../../src/hote/elements';
+import { fait, faitDit } from '../../src/hote/faits';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { compendiumDeScene, proseARenvois, type TenueDuCompendium } from './compendiumDeScene';
 import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
@@ -38,7 +39,7 @@ const ZONES = {
   'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', [['LDB', '168'], ['VDM', '8'], ['AA', '1']].map(([l, n]) => compte(bouton(l, l, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM'), n)), 'liste')],
   'compendium.liste': [choix('entrees', 'Talents', [entree('ame-pure', 'Âme pure', 'VDM'), entree('negociateur', 'Négociateur', 'LDB', true), entree('obstine', 'Obstiné', 'LDB')], 'liste')],
   'compendium.fiche': [
-    entite('tete', 'Négociateur', [ligne('genre', 'Talent'), puce('meta/0', 'Max', 'Bonus de Sociabilité'), { ...suivre('meta/1', 'Test : Marchandage', 'skills'), couple: { rubrique: 'Test', valeur: 'Marchandage' } }, ligne('source', 'LDB p. 142')]),
+    entite('tete', 'Négociateur', [ligne('genre', 'Talent'), fait('meta/0', faitDit('codex.fiche.max', 'Bonus de Sociabilité')), { ...suivre('meta/1', 'Test : Marchandage', 'skills'), couple: { rubrique: 'Test', valeur: 'Marchandage' } }, ligne('source', 'LDB p. 142')]),
     entite('section/1/0', 'Notes', [ligne('1/0/0', 'Une note <b>.')]),
     entite('prose', 'Description', [ligne('texte', 'Quand vous utilisez la Compétence Marchandage, vous réduisez le prix.\n\n**Remarque:** le Marchandage a ses limites.'), suivre('lien/0', 'Marchandage', 'skills')]),
     entite('renvoi/careers', 'Carrières', [ligne('note', 'par rang'), ...CARRIERES]),
@@ -64,6 +65,8 @@ describe('la page du Compendium', () => {
     expect(monter(SANS_CATEGORIE).matches('.a-l-index')).toBe(true);
     const refusee = monter({ ...SANS_CATEGORIE, 'compendium.etat': [ligne('refus', 'Hors de l’édition', 'alerte')] });
     expect([refusee.matches('.a-l-index'), refusee.textContent!.includes('Hors de l’édition')]).toEqual([false, true]);
+    const vaine = monter({ ...SANS_CATEGORIE, 'compendium.recherche': [{ ...RECHERCHE, champs: RECHERCHE.champs.map((c) => (c.type === 'saisieTexte' ? { ...c, valeur: 'Zzz' } : c)) }] });
+    expect([vaine.matches('.a-l-index'), vaine.querySelector('.gs-au-sommaire')!.textContent], 'une recherche sans résultat le dit').toEqual([false, expect.stringContaining('Aucune entrée à ce nom')]);
   });
 
   it('l’épingle : son geste en tête ; une entrée épinglée à gauche de l’entrée lue, « Détacher » à son pied, à la place de ce qui y renvoie ; l’atelier ouvert, l’entrée lue seule', () => {
@@ -71,7 +74,7 @@ describe('la page du Compendium', () => {
     const enTete = (p: HTMLElement) => ['epingler', 'detacher'].filter((g) => [...p.querySelectorAll('header [data-jeu]')].some((b) => JSON.stringify(jeuDuClic(b)) === JSON.stringify(geste({ geste: g }))));
     const lus = (p: HTMLElement) => textes(p, '.gs-lue > .gs-panneau h2');
     expect([enTete(monter({ ...ZONES, 'compendium.gestes': [epingler] })), enTete(monter({ ...ZONES, 'compendium.gestes': [detacher] }))], 'l’entrée lue est l’épinglée : elle se détache en tête').toEqual([['epingler'], ['detacher']]);
-    const deux = { ...ZONES, 'compendium.gestes': [epingler, detacher], 'compendium.epinglee': [entite('tete', 'Obstiné', [ligne('genre', 'Talent'), puce('meta/0', 'Max', '1')])] };
+    const deux = { ...ZONES, 'compendium.gestes': [epingler, detacher], 'compendium.epinglee': [entite('tete', 'Obstiné', [ligne('genre', 'Talent'), fait('meta/0', faitDit('codex.fiche.max', '1'))])] };
     const page = monter(deux);
     expect([lus(page), enTete(page), jeuDuClic(page.querySelector('.gs-lue footer [data-jeu]')), page.querySelector('.gs-qui-y-renvoie')]).toEqual([['Obstiné', 'Négociateur'], ['epingler'], geste({ geste: 'detacher' }), null]);
     const sansLue = monter({ ...deux, 'compendium.gestes': [detacher], 'compendium.fiche': [] });
@@ -120,9 +123,9 @@ describe('la page du Compendium', () => {
   it('l’entrée lue : son nom, son genre, sa source ; ses faits, un fait lié en renvoi ; ses sections ; sa prose, ses liens suivis', () => {
     const lue = monter().querySelector<HTMLElement>('.gs-lue')!;
     expect(lue.querySelector('h2')!.textContent).toBe('Négociateur');
-    expect(lue.textContent).toContain('Talent · LDB p. 142');
-    expect([textes(lue, '.gs-faits dt'), textes(lue, '.gs-faits dd')]).toEqual([['Max', 'Test'], ['Bonus de Sociabilité', 'Marchandage']]);
-    expect(jeuDuClic(lue.querySelector('.gs-faits .gs-renvoi'))).toEqual(geste({ geste: 'suivre', categorie: 'skills', id: 'meta/1' }));
+    expect([textes(lue, '.gs-regardee > p'), textes(lue, '.gs-source')]).toEqual([['Talent'], ['LDB p. 142']]);
+    expect([textes(lue, '.gs-choses b'), textes(lue, '.gs-choses em')]).toEqual([['Max', 'Test'], ['Bonus de Sociabilité', 'Marchandage']]);
+    expect(jeuDuClic(lue.querySelector('.gs-choses button'))).toEqual(geste({ geste: 'suivre', categorie: 'skills', id: 'meta/1' }));
     expect(textes(lue, 'h3')).toContain('Notes');
     expect(lue.textContent).toContain('Une note <b>.');
     const paragraphes = [...lue.querySelectorAll('p')].filter((x) => x.textContent!.includes('Marchandage'));

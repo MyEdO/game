@@ -148,6 +148,9 @@ export const OPS_DE_LA_SCENE = {
   porteDuDecor: (o, { target, ctx, sujets, sortie }) => {
     sortie.push(...(ctx.onPorteDuDecor?.(o, target, nombreParDR({ count: o.count ?? 1, parDR: o.parDR }, sujets, ctx)) ?? []));
   },
+  piegeAlentour: (o, { target, ctx, sortie }) => {
+    sortie.push(...(ctx.onPiegeAlentour?.(o, target, ctx) ?? []));
+  },
   retirerDuJeu: (o, { target, ctx, sujets, sortie }) => {
     const prochaineIncantation = o.jusqua === 'prochaineIncantation';
     const duree: Duration = prochaineIncantation ? { scale: 'permanent' } : o.jusqua ? jusquALaFinDuTourDe(target.id) : durationFromOp(o, ctx, sujets);

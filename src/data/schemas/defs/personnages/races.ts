@@ -11,6 +11,7 @@ import {
   type AdaptationDeCarriere,
   type TableauDeCouleurDeRace,
 } from '../../grammaire/documentDeRace';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { ref } from '../../grammaire/ref';
 import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { ecartsDuDeDeLaTable } from '../../grammaire/valeurs/plages';
@@ -64,6 +65,8 @@ const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
+  /** Ce que montre l'écran où un joueur la choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+  presentation: presentationDuChoixSchema.optional(),
   maleFirstNames: z.array(z.string()),
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
@@ -94,6 +97,7 @@ const doc = document(
   {
     individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un individu de cette race', texte: { regime: 'designation' } },
     groupe: { label: 'Libellé du groupe', hint: 'Nom pluriel de la race, sous lequel ses espèces se regroupent', texte: { regime: 'designation' } },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur la choisit : sa gravure, son propos, ses figures' },
     maleFirstNames: { label: 'Prénoms masculins', hint: 'Prénoms masculins tirés à la création pour cette race' },
     femaleFirstNames: { label: 'Prénoms féminins', hint: 'Prénoms féminins tirés à la création pour cette race' },
     lastNames: {

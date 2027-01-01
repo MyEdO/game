@@ -34,6 +34,7 @@ import {
   speciesSkillRefs,
   speciesSkillPick,
   withSpeciesSkillSpec,
+  withSpeciesTalentChoice,
   withCareerSkillSpec,
   speciesTalentChoiceEntries,
   attendSaSpec,
@@ -148,9 +149,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   }
 
   // Entrées d'espèce « A ou B » — première option.
-  const speciesTalentChoices = { ...cur.speciesTalentChoices };
-  for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
-  cur = { ...cur, speciesTalentChoices };
+  for (const e of speciesTalentChoiceEntries(cur, cat)) if (cur.speciesTalentChoices[e.adresse] == null) cur = withSpeciesTalentChoice(cur, e.adresse, e.options[0]);
   const octroi = octroiSansUtilisation(cur, 'espece', cat);
   if (octroi) return aSpecialiser(cur, octroi);
 

@@ -6,6 +6,8 @@ import { capaciteDObjetSchema } from './valeurs/armes';
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 export const NOMMES = [
+  // `piegeAlentour.geste` : ce que l'on fait des pièges alentour. CRB 027 l.126-138
+  'chercher|desarmer',
   // `sujetAComposerSchema` : ce dont la composition d'une Activité tire les voies de son Test. LDB 23 l.5 ; ADE3 70 l.5
   'gain|talent|savoirs|arme|reparation|dressage',
   // `changerDeCarriereSchema.porte` : ce que l’Activité ouvre. CRB 048 l.45, l.72

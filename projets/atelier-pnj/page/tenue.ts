@@ -184,5 +184,5 @@ export function aUnIdLibre(e: Atelier): void {
  *  que fige son cadenas. MyEdO/game#6622 */
 export const diviniteGardee = (e: Atelier, carriere: string | undefined, figee: boolean): string | undefined => {
   const dieu = (!figee || e.cadenas?.has('dieu')) && e.mode === 'heros' && e.brouillon ? diviniteDuSuivi(e.brouillon) : undefined;
-  return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere).some((d) => d.id === dieu) ? dieu : undefined;
+  return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere, e.brouillon!.brouillon.speciesId).some((d) => d.id === dieu) ? dieu : undefined;
 };

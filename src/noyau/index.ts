@@ -36,15 +36,17 @@ export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horloge
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, armedIntentPortee, porteesDuTour } from './localIntent';
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
-export { activeCombatant } from './combat/arme';
+export { activeCombatant, refusDeSesTirs } from './combat/arme';
 export { casesDeLaPose, touchesDeLaPose, zoneSousLeCurseur } from './combat/poseDuSort';
+export { compteAvantLesDegats } from './combat/compteDuCoupSuspendu';
 export { objetsPrisEnMain } from './combat/pieces';
 export { ordreDuRoundSuivant } from './combat/tour';
 export { activiteDeMecenat } from './verdictsDInterlude/offre';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { distanceEnMots } from './codex/mots/conditions';
 export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
-export { dessinDuSort } from './dessinDuSort';
+export { dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
+export { presentationDeLEntree, presenteeDeLaRef, revenusDeLEntreprise, sortPresente, type EntreePresentee, type SortPresente } from './presentation';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { gardeDite, humanizeFlowSentence } from './codex/mots/flux';
 export { jusquAuxPenitences } from './codex/mots/portees';
@@ -65,6 +67,7 @@ export {
 export { refusDeLaPiece } from './effetsDeManoeuvre';
 export { armesDuCombattant } from './equipementDessine';
 export { chancesDuJet } from './soldeDuJet';
+export { chancesDuCoupVise, chancesEnVue, chancesSous, pourcentDit, reglageAChances, type ChancesDuJet, type ChancesEnVue } from './chancesEnVue';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
@@ -128,9 +131,11 @@ export {
 } from './planDeNavire';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { corpsQuiPorte, mouvementDuTour } from './mount';
+export { maxBy } from '../engine/pick';
+export { propreAUneFaction } from '../engine/flowCore';
 export { casesDuRect, premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
-export { distanceDeCombat } from './monde/lineOfSight';
+export { distanceDeCombat, lineOfSightCover } from './monde/lineOfSight';
 export { fenetreDuJeu, type FenetreDuJeu, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DE_LA_DETERMINATION } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type TestAnnonce } from './dialogue';
 export type { IntrigueEnVue } from './intrigueFlow';
@@ -251,6 +256,7 @@ export { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 export {
   couronnesDuMonde,
   posesDesDecors,
+  preparerLesPosesDesDecors,
   toitsDuMonde,
   volumeDuMonde,
   type MorceauDuMonde,
@@ -259,12 +265,11 @@ export {
 } from './monde/volume/volume';
 export { couleurDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
 export { contourAuNiveau, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
-export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
+export { decorsDuBati, type HorsDuTrajet, passageDeLOeil, preparerLesDecorsDuBati } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/geometrieDuToit';
 export { cretesDesFacades } from './monde/volume/creneaux';
-export { montantsDeLaCouche } from './monde/volume/floors';
-export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute, montantsDeLaCouche } from './monde/volume/floors';
 export { ENJAMBEE_M, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
@@ -528,6 +533,7 @@ export {
   type FicheDuPorteur,
   type PossessionDeLaFiche,
   type Renvoyable,
+  iconeDuRenvoi,
 } from './ficheDuPorteur';
 export { agressionDe, avertissementDInfraction } from './infraction';
 export { atteintsDuCoup } from './combat/critique';
@@ -666,11 +672,12 @@ export {
   servicesDuLieu,
 } from './lieuFlow';
 export { offresDuLot } from './etalLotFlow';
-export { arriveLieutenant, chefDeBande, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot } from './lieutenants';
-export { rangsDeLaBande, refusDEquiperLHomme, tientSaBourse, type RangDuMembre } from './lieutenants';
+export { arriveLieutenant, chefDeBande, destinGarde, horsDesRangs, lieutenantsDe, peutCommander, porteursDuPot } from './lieutenants';
+export { rangsDeLaBande, refusDeLuiDestinerLeButin, refusDEquiperLHomme, tientSaBourse, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
 export { casesDuDeploiement, combattantsAPlacer } from './deploiement';
+export { casesDuPiege, piegeursEnVue, type PiegeurEnVue } from './pieges';
 export { planEnVue, type EtapeEnVue } from './planEnVue';
 export { pretAPasserDeNiveau } from './verdictsDInterlude/carriere';
 export { manqueASaBourse, primeEnVue } from './prime';
@@ -811,6 +818,7 @@ export {
   PARTS_DU_GAIN,
   type GesteDuBrouillon,
   type RubriqueDeCreation,
+  type ChoseEnVue,
 } from './creation/pagesDeLaCreation';
 export type { Gain } from './creation/procedure';
 export {
@@ -872,6 +880,7 @@ export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
+  preferenceChoisie,
   preferenceDef,
   poserLesPreferencesPersistees,
   valeurDEntree,

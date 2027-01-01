@@ -310,7 +310,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
-    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-but')];
+    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-repere')];
     const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
     expect(fleches().filter((f) => f.dataset.bulle === 'Le coffre').map((f) => f.dataset.camp)).toEqual(['groupe']);
     fleches().find((f) => f.dataset.bulle === 'Le coffre')!.click();

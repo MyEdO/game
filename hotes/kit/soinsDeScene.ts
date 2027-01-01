@@ -9,7 +9,17 @@ import { aLaSuite, gesteDe, ligneDuBouton, puceDe } from './elementsDeScene';
 import { choixDe, de, textesDe } from './epreuve';
 import { fenetreDeScene } from './fenetreDeScene';
 import { esc } from './kit';
-import { appelDeScene, ligneDeScene, membreDeScene, modesDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene, vieDeScene } from './piecesDeScene';
+import {
+  blessuresDeScene,
+  appelDeScene,
+  ligneDeScene,
+  membreDeScene,
+  modesDeScene,
+  outilsDeScene,
+  panneauDeScene,
+  peinture,
+  pucesDeScene,
+} from './piecesDeScene';
 import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
 type Zones = Partial<ZonesDeLEcran>;
@@ -46,7 +56,7 @@ export function soinsDeScene({ zones: z, duJet, fond, refus }: VueDesSoins, d: D
   const [vie] = de(patient.elements, 'jauge'), plaies = de(patient.elements, 'ligne'), compte = z['soins.compte'] ?? [], prix = compte.find((p) => p.id === 'aPayer');
   const unPatient = (b: Bouton): string => {
     const id = idDe(b), blessures = heros.find((h) => h.id === `heros/${id}`)?.elements.find((e) => e.type === 'jauge');
-    return blessures?.type === 'jauge' ? membreDeScene({ id, nom: b.libelle, dits: [blessures.texte], mesure: vieDeScene([blessures.courant, blessures.max]), mal: b.refus, attrs: joue(b.jeu), tenu: b.presse }, d) : ligneDuBouton(b);
+    return blessures?.type === 'jauge' ? membreDeScene({ id, nom: b.libelle, mesure: blessuresDeScene([blessures.courant, blessures.max]), mal: b.refus, attrs: joue(b.jeu), tenu: b.presse }, d) : ligneDuBouton(b);
   };
   const offerts = [...(actes?.valeurs ?? [])].sort((a, b) => Number(a.refus !== null) - Number(b.refus !== null));
   const autres = [...reglages, ...gestes.filter(deLaPage)].filter((e) => e !== patients && e !== actes);

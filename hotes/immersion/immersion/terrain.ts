@@ -29,7 +29,7 @@ export async function releverLeSol(signal: AbortSignal | undefined, ...demande: 
 }
 
 /** Pose dans `ensemble` le sol plat hors du volume, rangé par `ranger` : il couvre les tracés, la marche (`bornes`) et le plan d'eau, moins le lit du fleuve. Rend sa prairie. */
-export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, altitude, portes, matieres, lire }: Lieu, { sceneDuVolume, poserLeSol }: Pick<Apports, 'sceneDuVolume' | 'poserLeSol'>, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => void, signal?: AbortSignal) {
+export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, altitude, portes, matieres, lire }: Lieu, { sceneDuVolume, poserLeSol }: Pick<Apports, 'sceneDuVolume' | 'poserLeSol'>, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => Promise<void>, signal?: AbortSignal) {
   const etendue = new Box3();
   for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
   etendue.expandByScalar(BORD_DU_SOL_M);
@@ -62,12 +62,12 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, 
   // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
   for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
   const cadre = { x0: min.x, z0: min.z, x1: max.x, z1: max.z };
-  const detail = poserLeSol(solDeLaVille(cadre, lit).translate(0, -0.02, 0));
+  const detail = await poserLeSol(solDeLaVille(cadre, lit).translate(0, -0.02, 0));
   const campagne = solDeCampagne(cadre).translate(0, -0.02, 0);
   for (const geometrie of [detail, campagne]) {
     const sol = new Mesh(geometrie, sous);
     sol.receiveShadow = true;
-    if (geometrie === detail) ranger(sol);
+    if (geometrie === detail) await ranger(sol);
     rendreSesTableaux(geometrie);
     ensemble.add(sol);
   }

@@ -30,7 +30,7 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
-export { mutationsDuPlan } from '../engine/gages';
+export { mutationsDuPlan, rationDe } from '../engine/gages';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';

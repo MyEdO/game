@@ -287,9 +287,9 @@ describe('la page et le brouillon tenu', () => {
   });
 
   it('changer de dieu garde le brouillon', () => {
-    const [d] = brouillonOu((x) => (divinitesOffertes(x.careerId).length > 1 ? true : undefined));
+    const [d] = brouillonOu((x) => (divinitesOffertes(x.careerId, x.speciesId).length > 1 ? true : undefined));
     const racine = rouverte(d);
-    const dieux = divinitesOffertes(d.careerId).map((x) => x.id);
+    const dieux = divinitesOffertes(d.careerId, d.speciesId).map((x) => x.id);
     for (const dieu of dieux.slice(0, 2)) {
       choisir(racine, 'dieu', dieu);
       const p = dernier(racine);
