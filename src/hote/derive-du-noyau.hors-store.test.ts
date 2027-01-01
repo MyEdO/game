@@ -26,12 +26,10 @@ const RACINE = new URL('../../', import.meta.url);
 const DOSSIERS = HOTES_DU_NOYAU.map(dossierDe).filter((d) => existsSync(new URL(d, RACINE)));
 
 /** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript, ni test, ni table de test, ni
- *  cible générée, ni cible de design (`cibles/` du commun ou d'un projet, #4411 : des maquettes qui écrivent leurs gestes
- *  en donnée, pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
+ *  cible générée. La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
  *  précis dont elle vérifie le parcours. */
 const fichiersDesHotes = (): string[] =>
-  DOSSIERS.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.tsx?$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
-    .filter((f) => !/^(?:hotes\/godot|projets\/[^/]+)\/cibles\//.test(f));
+  DOSSIERS.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => /\.tsx?$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)));
 
 /** Un id d'une chaîne, et s'il suit un `@` : la fenêtre d'un id de geste (`'<verbe>@<clé>#axe'`). */
 interface IdDeChaine { mot: string; ligne: number; fenetre: boolean }

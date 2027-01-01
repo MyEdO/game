@@ -127,9 +127,9 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const vise = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"], [data-regarde]');
+  const vise = cible.closest<HTMLElement>('[data-regarde]');
   if (vise) {
-    seance.regardee = vise.dataset.regarde ?? vise.dataset.id;
+    seance.regardee = vise.dataset.regarde;
     rendre(seance);
     return true;
   }
@@ -274,6 +274,8 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
     seance.membre = charge;
     seance.renvoyer = false;
   }); return true; }
+  const deReserve = cible.closest<HTMLElement>('[data-geste-de-reserve]')?.dataset.gesteDeReserve;
+  if (deReserve) { tenter(seance, () => { seance.gesteDeReserve = deReserve; }); return true; }
   const page = cible.closest<HTMLElement>('[data-domaine]')?.dataset.domaine as PageDuDomaine | undefined;
   if (page) { tenter(seance, () => { seance.ouvert = 'domaine'; seance.domaine = { page, tenue: {} }; }); return true; }
   const regle = seance.ouvert === 'domaine' && seance.domaine && cible.closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
@@ -357,8 +359,6 @@ export function brancherLaSeance(seance: Seance) {
   seance.brancher((jeu) => jouerLeGeste(seance, jeu), (reglage) => jouerLeReglageDuMenu(seance, reglage));
   addEventListener('keydown', (e) => {
     if (!section.hidden && !combatOuvert()) presserDevant(section, e);
-    if (e.key !== 'Enter' || e.defaultPrevented || section.hidden || seance.route.hidden || (e.target as Element | null)?.closest?.('button, a, input, textarea, select, dialog, .pause')) return;
-    seance.route.querySelector<HTMLElement>('[data-touche="Entrée"]:enabled')?.click();
   }, { signal: vie });
   section.addEventListener('click', (e) => { seance.regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? seance.regarde; }, { capture: true });
   const clics = [cliquerLaPage, cliquerLaSemaine, cliquerLeRecit, cliquerLeLieu, cliquerLOrigine, cliquerLaRoute];

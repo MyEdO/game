@@ -1,7 +1,8 @@
 import type { AdresseDeVille, ImmersionMontee, Panorama, PlaceDuVisiteur, VueDeLOeil } from '../immersion/immersion';
 import type { DessinDeVille } from '../../src/hote/dessinDeVille';
 import type { climatDeVisite } from './climatDeVisite';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 import { monterLeGuide } from './guideDeVille';
 import type { Visite } from './immersion';
 import { mancheDeLaMarche } from './mancheDeLaMarche';
@@ -25,13 +26,13 @@ export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, 
   const { adresses } = immersion;
   let enSurvol = false;
   const barre = document.createElement('nav');
-  barre.className = 'commandes-de-ville';
+  barre.className = 'commandes-de-ville en-scene gs-commandes';
   barre.setAttribute('aria-label', 'Visite de la ville');
-  barre.innerHTML = (planche ? vues.map((v) => plaque(esc(v.nom), `data-vue="${esc(v.nom)}"`, { taille: 'petite' })).join('') : '')
-    + plaque('Panorama · V', 'data-basculer')
-    + plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"')
-    + plaque('H', 'data-masquer title="Masquer ou rétablir les commandes (H)" aria-label="Masquer les commandes"');
-  const bascule = barre.querySelector<HTMLElement>('[data-basculer] span')!;
+  barre.innerHTML = (planche ? vues.map((v) => outilDeScene({ nom: v.nom, attrs: `data-vue="${esc(v.nom)}"` })).join('') : '')
+    + outilDeScene({ nom: 'Panorama', touche: 'V', attrs: 'data-basculer' })
+    + outilDeScene({ nom: 'Heure', attrs: 'data-horloge title="Heure et météo" aria-expanded="false"' })
+    + outilDeScene({ nom: 'Masquer', touche: 'H', attrs: 'data-masquer title="Masquer ou rétablir les commandes (H)"' });
+  const bascule = barre.querySelector('[data-basculer]')!.lastChild!;
   racine.append(barre);
   ciel.monter(barre, signal);
   let derniereVue = panoramas.find((p) => p.id === visite.panorama) ?? panoramas[0];
@@ -44,7 +45,7 @@ export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, 
   function marcher() {
     if (enSurvol) immersion.survoler(null);
     enSurvol = false;
-    bascule.textContent = 'Panorama · V';
+    bascule.textContent = 'Panorama';
     if (panoramas.some((p) => '#' + p.id === location.hash)) actualiserAdresse('');
   }
   function rejoindre(adresse: AdresseDeVille) {
@@ -55,7 +56,7 @@ export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, 
     if (document.pointerLockElement) document.exitPointerLock();
     immersion.survoler(vue);
     enSurvol = true;
-    bascule.textContent = 'À pied · V';
+    bascule.textContent = 'À pied';
     derniereVue = vue;
     actualiserAdresse(vue.id);
   }

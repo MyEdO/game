@@ -24,7 +24,7 @@ import { bordQuiSepare, motifDeSeparation, piecesDuChef, posteDeLaBataille, stat
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
 import { gacherLaVisee } from './visee';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';

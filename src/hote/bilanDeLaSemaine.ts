@@ -9,7 +9,7 @@ import {
   catalogueDu,
   compagnieParId,
   fromBrass,
-  libelleDeLaCible,
+  iconeDeLObjet,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
   objetPossede,
@@ -21,13 +21,16 @@ import {
   retenusDuGroupe,
   toBrass,
   toDate,
+  totalDesBourses,
   unitesDeLObjet,
   type Combatant,
   type EntreeDuJournal,
   type Money,
   argentEnMots,
+  libelleDeLaCible,
 } from '../noyau/index';
 import { regle } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { enTete, listeEt, nomEtNombre, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { ecuDe } from './citeEnScene';
@@ -224,10 +227,10 @@ function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quar
 }
 
 /** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé (`de`), et ce que les autres membres en ont reçu en
- *  plus ; un partage entre ses porteurs s'y annule. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
+ *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
-  const membres = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id));
-  const pot = new Set(porteursDuPot(s, membresDeLaCompagnieDuGroupe(s)).map((h) => h.id));
+  const bande = membresDeLaCompagnieDuGroupe(s), membres = new Set(bande.map((h) => h.id));
+  const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map(({ dead: _, ...h }) => h)).map((h) => h.id));
   // Qui est parti en chemin payait avec les autres, sauf s'il tenait sa bourse.
   if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
   const ouverture = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture');
@@ -243,7 +246,11 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: str
     if (pot.has(e.fait.cible)) duPot.set(de, (duPot.get(de) ?? 0) + e.fait.valeur);
     else if (!gages && membres.has(e.fait.cible)) desAutres.set(de, (desAutres.get(de) ?? 0) + e.fait.valeur);
   }
-  return [...duPot].flatMap(([de, sous]) => {
+  const bourses = bande.filter((h) => pot.has(h.id) && !avant.has(h.id)).map((h): [string, number] => {
+    const recu = entrees.reduce((n, e) => n + (e.sorte === 'fait' && (e.fait.genre === 'argent' || e.fait.genre === 'logement') && e.fait.cible === h.id ? e.fait.valeur : 0), 0);
+    return [t('ecran.bilan.bourseDe', { nom: dataLabel(h.label) }), toBrass(totalDesBourses([h])) - recu];
+  });
+  return [...duPot, ...bourses].flatMap(([de, sous]) => {
     const autres = desAutres.get(de) ?? 0;
     return sous ? [{ de, sous, nom: sous > 0 && autres > 0 ? t('ecran.bilan.aVosHommes', { nom: de, montant: argentEnMots(fromBrass(autres)) }) : de }] : [];
   });
@@ -274,9 +281,10 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'prise': {
       const icone = ecuDe(compagnieParId(s, f.tenant.id)?.faction ?? f.tenant.id, cat);
       return nous.has(f.tenant.id) ? { icone, nom: f.lieu.nom, valeur: f.ancien ? t('ecran.bilan.prisA', { ancien: f.ancien.nom }) : t('ecran.cite.aVous') }
-        : { icone, nom: f.lieu.nom, valeur: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { mal: true } : {}) };
+        : { icone, nom: f.lieu.nom, dit: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { valeur: t('ecran.bilan.lieuPerdu'), mal: true } : {}) };
     }
-    case 'fouille': if (nous.has(f.compagnie.id)) return { icone: 'action/ramasser', nom: f.lieu.nom, valeur: t('ecran.bilan.fouille', { rangee: f.rangee.nom }) }; break;
+    case 'fouille': if (nous.has(f.compagnie.id)) return { icone: 'action/ramasser', nom: f.lieu.nom, valeur: t(f.main?.n ? 'ecran.bilan.fouilleEtMise' : 'ecran.bilan.fouille', { rangee: f.rangee.nom, n: f.main?.n ?? 0, objet: f.main?.objet.nom ?? '' }) }; break;
+    case 'coffre': return { icone: iconeDeLObjet({ trappingId: f.objet.id }, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pille', { pilleur: f.pilleur?.nom ?? '', n: -f.n, objet: f.objet.nom }), mal: nous.has(f.compagnie.id) };
     case 'objectif-rempli': if (!f.porteur || nous.has(f.porteur.id)) {
       const montant = argentEnMots(fromBrass(f.paye));
       return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: !f.enEntier ? t('ecran.bilan.atteintEnPartie', { montant }) : f.paye > 0 ? t('ecran.bilan.atteintPaye', { montant }) : t('ecran.bilan.atteint') };
@@ -285,7 +293,10 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'levee': if (f.pretention) return { icone: ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? f.compagnie.id, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pretend', { lieu: f.pretention.lieu.nom }), ...(nous.has(f.pretention.tenante.id) ? { mal: true } : {}) }; break;
     case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
   }
-  return { nom: redigerLEntree(nousY(e, nous))! };
+  const phrase = redigerLEntree(nousY(e, nous))!;
+  if (!f || !('compagnie' in f) || !f.compagnie) return { nom: phrase };
+  const icone = ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? null, cat);
+  return f.genre === 'fouille' ? { icone, nom: t('ecran.bilan.fouilleDAutrui', { lieu: f.lieu.nom }), dit: phrase } : { icone, nom: phrase };
 }
 
 /** Ce que n'ouvre plus à la bande `nous` le quartier que l'entrée `e` lui prend, s'il ouvrait quelque chose et qu'elle ne l'a pas repris. */
@@ -295,12 +306,26 @@ function portesFermees(s: Partie, e: EntreeDuJournal, nous: ReadonlySet<string>)
   return vu && !vu.sien && vu.ouvertures.length ? [{ icone: 'interface/verrou', nom: lieu.nom, valeur: t('ecran.bilan.ferme', { lieux: listeEt(vu.ouvertures.map((o) => o.nom)) }), mal: true }] : [];
 }
 
+/** Les entrées `lues`, celles d'un même sort des prisonniers d'autrui au même lieu réunies en une, qui les compte et somme leur rançon. */
+function captifsReunis(lues: readonly EntreeDuJournal[], estDesNotres: (f: FaitDuTour) => boolean): EntreeDuJournal[] {
+  const ensemble = new Map<string, EntreeDuJournal>();
+  lues.forEach((e, i) => {
+    if (e.sorte !== 'tour' || e.fait.genre !== 'prisonniers' || estDesNotres(e.fait)) { ensemble.set(`${i}`, e); return; }
+    const { nom: _, ...f } = e.fait, cle = ['captifs', f.sort, f.lieu.id, f.par?.id, f.voie].join('/'), deja = ensemble.get(cle);
+    const avant = deja?.sorte === 'tour' && deja.fait.genre === 'prisonniers' ? deja.fait : null;
+    ensemble.set(cle, { ...e, fait: { ...f, hommes: f.hommes + (avant?.hommes ?? 0), ...(f.montant === undefined ? {} : { montant: f.montant + (avant?.montant ?? 0) }) } });
+  });
+  return [...ensemble.values()];
+}
+
 /** Les nouvelles des entrées `lues`, une pastille chacune, dans l'ordre où elles se lisent : celles de la bande du groupe, ou celles des autres. */
-function nouvellesDe(s: Partie, lues: readonly EntreeDuJournal[]): (deNous: boolean) => Pastille[] {
-  const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id));
-  const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'croisement' && e.fait.compagnies.length === 1))
-    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || nousNomme(e.fait, nous)) }] : []));
-  return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}`, n.dite] as const] : []))).values()];
+function nouvellesDe(s: Partie, toutes: readonly EntreeDuJournal[]): (deNous: boolean) => Pastille[] {
+  const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id)), noms = new Set([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => h.label));
+  const estDesNotres = (f: FaitDuTour): boolean => nousNomme(f, nous) || (f.genre === 'prisonniers' && f.nom !== undefined && noms.has(f.nom));
+  const lues = captifsReunis(toutes, estDesNotres);
+  const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'coffre' && !e.fait.pilleur) && !(e.fait.genre === 'croisement' && (e.fait.compagnies.length === 1 || !nousNomme(e.fait, nous))))
+    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || estDesNotres(e.fait)) }] : []));
+  return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}/${n.dite.dit}`, n.dite] as const] : []))).values()];
 }
 
 /** Ce que montre une semaine qui se joue : son jour, et les dernières nouvelles des autres bandes. */

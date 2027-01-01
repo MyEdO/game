@@ -199,7 +199,7 @@ describe('page de l’Atelier des villes', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { enregistre = b as Blob; return 'blob:'; });
     $(`[data-geste="${SIGNALER}"]`).click();
-    expect($('.avis-du-signalement').textContent).toContain('votre travail');
+    expect($('.gs-signalement [data-zone-posee="avis"]').textContent).toContain('votre travail');
     $('[data-signalement="enregistrer"]').click();
     $('[data-signalement="fermer"]').click();
     const { ouvrage } = await lireLeSignalement(await enregistre!.text());

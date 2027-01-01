@@ -3,13 +3,14 @@
  *  MyEdO/game#6553 */
 import type { dialogue } from '../kit/dialogues';
 import type { DessinsDeLHote } from '../kit/elements';
-import { esc, plaque } from '../kit/kit';
-import type { GesteDeScene } from '../kit/piecesDeScene';
+import { esc } from '../kit/kit';
+import { outilDeScene, type GesteDeScene } from '../kit/piecesDeScene';
 import type { CampEnScene, ReglageDuCombat, VueDeLaRencontre } from '../kit/rencontreDeScene';
 import { segments } from '../kit/saisies';
-import { glose, pluriel, rubrique } from '../kit/textes';
+import { pluriel } from '../kit/textes';
+import { annuler, faire } from './dialoguesDAtelier';
 import { dessinsAuxFigures, type FigureDAtelier } from './page';
-import { choix, type ListeDAtelier } from './saisieDAtelier';
+import { choix, intertitre, note, type ListeDAtelier } from './saisieDAtelier';
 import { outilsDeLAtelier } from './vueDAtelier';
 
 type Camp = 'groupe' | 'ennemis';
@@ -152,12 +153,12 @@ export const dessinsDesRencontres = ({ liste, ouverte }: PageDesRencontres, dess
 ], dessins);
 
 const fermer = 'data-a="fermerDialogue"';
-const avertissement = (texte: string) => glose({ texte: esc(texte), variante: 'avertissement' });
+const avertissement = (texte: string) => `<p class="gs-refus" role="alert">${esc(texte)}</p>`;
 
 const journalLu = ({ issue, lignes, fin }: JournalLu): string => [
   `<p><b>${esc(issue)}</b></p>`,
-  ...lignes.map((l) => (l.round ? rubrique({ texte: esc(l.texte) }) : `<p>${esc(l.texte)}</p>`) + l.details.map((x) => glose({ texte: esc(x) })).join('')),
-  ...fin.map((camp) => rubrique({ texte: `${camp.titre} à la fin` }) + camp.combattants.map((x) => `<p>${esc(x)}</p>`).join('')),
+  ...lignes.map((l) => (l.round ? intertitre(l.texte) : `<p>${esc(l.texte)}</p>`) + l.details.map(note).join('')),
+  ...fin.map((camp) => intertitre(`${camp.titre} à la fin`) + camp.combattants.map((x) => `<p>${esc(x)}</p>`).join('')),
 ].join('');
 
 /** Le dialogue `d` de la page Rencontres, en données de `dialogue`. */
@@ -165,29 +166,29 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
   switch (d.sorte) {
     case 'tirage': return {
       titre: 'Tirer des adversaires au hasard', fermer,
-      corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${rubrique({ texte: 'Danger' })}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>${
+      corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${intertitre('Danger')}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>${
         d.ajuste ? 'L’ordinateur joue ensuite quelques essais et ajuste leur nombre à vos alliés.' : 'Sans allié ajouté, le danger est celui de quatre personnages débutants.'}</p>`,
-      pied: plaque('Annuler', fermer) + plaque('Tirer', 'data-a="tirerLaBande"', { armee: true }),
+      pied: annuler + faire('Tirer', 'data-a="tirerLaBande"'),
     };
-    case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: plaque('Terrain vide', 'data-a="terrainVide"') };
+    case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: outilDeScene({ nom: 'Terrain vide', attrs: 'data-a="terrainVide"' }) };
     case 'journaux': return {
       titre: d.combats.length > 1 ? 'Le récit des combats' : 'Le récit du combat', fermer,
       corps: `${d.combats.length > 1 ? choix('Combat', 'data-a="combatALire"', { entrees: d.combats.map((nom, i) => ({ cle: String(i), nom })) }, String(d.rang)) : ''}<div class="journal-lu">${journalLu(d.lu)}</div>`,
-      pied: (d.combats.length > 1 ? plaque('Exporter tous les combats', 'data-a="exporterLesJournaux"') : '') + plaque('Exporter ce combat', `data-a="exporterLesJournaux" data-i="${d.rang}"`, { armee: true }),
+      pied: (d.combats.length > 1 ? outilDeScene({ nom: 'Exporter tous les combats', attrs: 'data-a="exporterLesJournaux"' }) : '') + faire('Exporter ce combat', `data-a="exporterLesJournaux" data-i="${d.rang}"`),
     };
     case 'supprimer': return {
       titre: `Supprimer ${d.nom} ?`, fermer, corps: '<p>Rien ne le défait. Vos personnages gardés restent dans Personnages.</p>',
-      pied: plaque('Annuler', fermer) + plaque('Supprimer', 'data-a="oublierLaRencontre"', { armee: true }),
+      pied: annuler + faire('Supprimer', 'data-a="oublierLaRencontre"'),
     };
     case 'dans': return {
       titre: 'Ajouter à une rencontre', fermer,
       corps: [
         `<p>${esc(d.qui.join(', '))}</p>`,
         d.rencontres.length ? choix('Rencontre', 'data-a="versLaRencontre"', { entrees: [{ cle: '', nom: 'Nouvelle rencontre' }, ...d.rencontres.map((nom) => ({ cle: nom, nom }))] }, d.vers) : '',
-        rubrique({ texte: 'Camp' }), segments(d.camps.map(([k, n]) => [k, n] as const), d.camp, 'data-a="campDansLaRencontre"'),
+        intertitre('Camp'), segments(d.camps.map(([k, n]) => [k, n] as const), d.camp, 'data-a="campDansLaRencontre"'),
         d.refus ? avertissement(d.refus) : '',
       ].join(''),
-      pied: plaque('Annuler', fermer) + plaque('Ajouter', 'data-a="poserDansLaRencontre"', { armee: true }),
+      pied: annuler + faire('Ajouter', 'data-a="poserDansLaRencontre"'),
     };
   }
 }

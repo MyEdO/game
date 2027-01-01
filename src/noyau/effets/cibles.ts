@@ -36,6 +36,8 @@ export const CIBLES_D_EFFET_DE_SCENE = [
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },
   { on: 'membreAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'membreAuHasard') },
+  { on: 'combattants', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattants') },
+  { on: 'combattantAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattantAuHasard') },
   { on: 'volontaires', label: 'Les héros volontaires' },
   { on: 'participants', label: libelleDeValeur(cibleDeFeuilleSchema, 'participants') },
 ] as const;

@@ -12,7 +12,7 @@ import {
 import { hash32 } from '../../src/lib/hash';
 import { dansLeGroupe, estPostureDebout, incompatibiliteDuModele, POSTURE_PAR_DEFAUT, type PostureDebout } from '../../src/lib/tenueDesHabitants';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { esc, plaque } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
 import { entendreLesAppels } from './appels';
 import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille, type Moment } from './evenements';
@@ -683,6 +683,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
 
   const invitation = document.createElement('div');
   Object.assign(invitation.style, { position: 'absolute', bottom: '10%', left: '50%', transform: 'translateX(-50%)', zIndex: '2', whiteSpace: 'nowrap' });
+  invitation.className = 'en-scene gs-commandes';
   racine.append(invitation);
   const tenues = new Set(population.map((h) => h.service));
   const sansTenancier = options.sOffre ? options.adresses.filter((a) => a.service !== undefined && !tenues.has(a.service)) : [];
@@ -696,7 +697,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     const offerte = !v && !!a && options.sOffre!(a);
     proche = v;
     devant = a;
-    invitation.innerHTML = v ? plaque('Parler à ' + esc(v.fiche.nom) + ' · T', 'data-parler') : offerte ? plaque(esc(a.nom) + ' · T', 'data-approcher') : '';
+    invitation.innerHTML = v ? outilDeScene({ nom: 'Parler à ' + v.fiche.nom, touche: 'T', attrs: 'data-parler' }) : offerte ? outilDeScene({ nom: a.nom, touche: 'T', attrs: 'data-approcher' }) : '';
   }
   /** Garde devant le visiteur l'habitant à qui il parle, et n'en propose pas d'autre. */
   function tenir(parole: Parole | null) {

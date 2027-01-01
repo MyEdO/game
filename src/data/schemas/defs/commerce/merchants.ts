@@ -7,10 +7,11 @@ import { nommerChamps } from '../../grammaire/meta';
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
 import {
-  acheteurSchema,
   exclusSchema,
   qualitesMinimalesSchema,
+  raretesSchema,
   tarifsSchema,
+  acheteurSchema,
   uniteAchetableSchema,
 } from '../../grammaire/offreDuMarchand';
 import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
@@ -68,6 +69,7 @@ const doc = document(
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
+    raretes: raretesSchema.optional(),
     unitKinds: z.array(uniteAchetableSchema).optional(),
   },
   {
@@ -83,6 +85,7 @@ const doc = document(
     licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Licences dont les contacts peuvent renseigner le client sur les articles de ce négoce' },
     curated: { label: 'Objets garantis', hint: 'Possessions toujours en stock chez ce marchand, Disponibilité ignorée' },
     rayon: { label: 'Rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue par famille' },
+    raretes: { label: 'Raretés', hint: 'Tirées à chaque réassort en plus du rayon, un seul exemplaire de chacune, jamais sur commande' },
     unitKinds: {
       label: 'Catégories d’unités vendues',
       hint: 'Types d’unités (bêtes, véhicules terrestres, navires que le lieu reçoit, engins de siège) proposées à l’achat et reprises',

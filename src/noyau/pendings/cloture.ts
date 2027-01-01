@@ -91,6 +91,8 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne/pistes.ts`).
    *  EDOC 052 l.43 ; EDOC 055 l.11 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** Les rencontres et les prises des lieux du tour, ses bandes rentrées défendre les leurs (`tourDeCampagne/bataille.ts`). MyEdO/game#5215 */
+  | { verbe: 'denouerLesLieux' }
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne/bataille.ts`). MyEdO/game#5274 */
   | { verbe: 'reprendreApresLeLieu' }

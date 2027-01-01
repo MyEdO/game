@@ -335,6 +335,9 @@ export const step = {
   'step.reassort': 'Réassort',
   // Poursuite
   'step.pursuitMouvement': 'Mouvement',
+  'step.defenseDuLieu': 'On entre chez vous pendant votre absence. {attaques}.',
+  'step.defenseDuLieu.attaque': '{lieu} : {bandes}',
+  'step.defenseDuLieu.bande': '{bande} ({n})',
   'step.croisement': '{bande}, à {lieu}. En face : {autres}',
   'step.ramassage': '{dit} Ce que vos gens ont trouvé corrompt qui le ramasse.',
   'step.croisement.rupture': '{bande}, à {lieu}, la bataille gagnée. En face : {autres}',

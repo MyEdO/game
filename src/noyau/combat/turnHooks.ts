@@ -34,7 +34,7 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
-import { drQuiBatLIncantation } from '../../engine/flowCore';
+import { drQuiBatLIncantation } from '../../engine/contreLIncantation';
 import {
   apercoit,
   reperagesOuverts,
@@ -51,7 +51,7 @@ import { applyOps } from '../../engine/ops';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { auDRRequis } from '../../engine/tests';
 import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';

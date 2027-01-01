@@ -7,7 +7,8 @@ import { melange } from '../kit/peinture';
 import { garanti } from '../../src/lib/garanti';
 import { armeSeule } from './armes';
 import { OUTILS } from './outilsPeints';
-import { a, BOIS, c, CUIR, EAU, en, FER, LIN, lueur, nu, OR, OS, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
+import { a, BOIS, c, crane, CUIR, EAU, eclat, en, etoile, FER, flamme, LIN, lueur, main, nu, OR, OS, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
+import { SIGNES } from './signesPeints';
 import { BRONZE, ENCRE, rond, trait } from './trace';
 
 const CADRE = '-32 -32 64 64';
@@ -17,16 +18,10 @@ const epee = (k = 1.4) => en(armeSeule('epee'), 0, 0, 0, k);
 const elan = (y: number, x: number, l: number) => c(`M${x},${y}H${x + l}`, OR.moyen, 2);
 const botte = () => a('M-9,-24H7L8,-2C10,4 24,5 25,13V19H-11C-13,8 -8,-6 -9,-24Z', CUIR.moyen) + nu('M-7.6,-22.8H-1L-2,-3C-2,6 -4,12 -4,17.8H-10C-11.4,8 -6.8,-6 -7.6,-22.8Z', CUIR.sombre) + nu('M9,3C12,6 20,7 22.6,12L10,11Z', CUIR.clair)
   + a('M-11,17H25.4V22.6H-11Z', CUIR.sombre) + a('M-11,-26.6H9V-19.6H-11Z', CUIR.clair) + trait('M0,-9L8,-10.6M.6,-3L9,-5', OS.moyen, 2);
-const crane = (m: Matiere, oeil: string) => a('M-18,-5C-19,-29 19,-29 18,-5C18,3 13,6 11,9L10,21H-10L-11,9C-13,6 -18,3 -18,-5Z', m.moyen) + nu('M-15,-7C-15,-20 -4,-23.4 4,-22C-6,-18 -10,-10 -9,1C-13,0 -15,-3 -15,-7Z', m.clair) + nu('M9,-19C18,-12 18,0 10,7L8.6,19.8H4C6,8 12,-4 9,-19Z', m.sombre, 'opacity=".55"')
-  + nu('M-13,-5C-12,-10 -4,-9 -2.6,-4C-4,3 -11,3 -13,-5ZM13,-5C12,-10 4,-9 2.6,-4C4,3 11,3 13,-5Z', ENCRE) + rond(-7.4, -3.6, 2.3, oeil) + rond(7.4, -3.6, 2.3, oeil) + nu('M0,2L-3,8H3Z', ENCRE) + trait('M-5,13V21M0,13V21M5,13V21', ENCRE, 1.8);
 const fleche = (d: string, pointe: string, m: Matiere = OR) => c(d, m.moyen, 5) + a(pointe, m.moyen) + trait(d, m.clair, 1.4);
 const enclume = (m: Matiere, bord: string) => a('M0,-25C8,-19 15,-17 22,-17C23,4 16,18 0,27C-16,18 -23,4 -22,-17C-15,-17 -8,-19 0,-25Z', bord) + a('M0,-18.6C6,-14 11,-12.4 16,-12C16,3 11,13 0,19.6C-11,13 -16,3 -16,-12C-11,-12.4 -6,-14 0,-18.6Z', m.moyen, 1.6) + nu('M0,-17.6C-6,-13.4 -10.6,-11.8 -15,-11.4C-15,3 -10.4,12.4 0,18.6Z', m.clair, 'opacity=".55"');
-const flamme = (m: Matiere) => a('M1,-28C4,-17 18,-11 18,7C18,19 10,26 0,26C-10,26 -18,19 -18,8C-18,0 -13,-5 -11,-12C-7,-10 -6,-7 -6,-4C-1,-10 1,-18 1,-28Z', m.moyen) + nu('M1,-8C4,0 11,3 11,12C11,19 6,23.6 0,23.6C-6,23.6 -11,19 -11,13C-11,8 -8,6 -7,2C-4,4 -4,6 -4,8C-1,4 1,-1 1,-8Z', m.clair) + nu('M0,10C2,14 5,15 5,18.4C5,21.6 3,23 0,23C-3,23 -5,21.4 -5,18.6C-5,15 -1,14 0,10Z', '#ffffff');
 const orbe = (m: Matiere) => rond(0, -3, 24, m.moyen, 'opacity=".28"') + r(0, -3, 17, m.moyen) + nu('M-14,-3A14,14 0 0 1 2,-17C-6,-12 -9,-4 -6,8C-11,7 -14,3 -14,-3Z', m.clair) + nu('M14.6,-3A14.6,14.6 0 0 1 -5,10.7C6,10 12,2 11.6,-12Q14.6,-8 14.6,-3Z', m.sombre) + rond(-6, -10, 3, '#ffffff');
-const etoile = (R: number, creux: number, n: number) => `${Array.from({ length: n * 2 }, (_, i) => { const t = (Math.PI * i) / n - Math.PI / 2, k = i % 2 ? creux : R; return `${i ? 'L' : 'M'}${(k * Math.cos(t)).toFixed(1)},${(k * Math.sin(t)).toFixed(1)}`; }).join('')}Z`;
-const eclat = (x: number, y: number, k = 1, m: Matiere = OR) => en(a(etoile(10, 4, 4), m.clair, 1.8), x, y, 0, k);
 const barre = () => tourne(8, c('M0,-8V-25', BOIS.clair, 3) + r(0, -26, 3, BOIS.moyen, 2)) + `<circle r="17" fill="none" stroke="${ENCRE}" stroke-width="9"/><circle r="17" fill="none" stroke="${BOIS.moyen}" stroke-width="5"/>` + r(0, 0, 6, BRONZE);
-const main = (m: Matiere) => a('M-13,25L-14,8L-24,-3C-26,-7 -21,-10 -18,-7L-12,-1L-14,-19C-14,-24 -8,-24.6 -7,-20L-5,-8L-4,-24C-3.4,-29 3,-29 3,-24L3.4,-8L7,-22C8.4,-26.6 14,-25 13,-20L10.6,-5L15,-13C17.6,-17 22.6,-14 20.6,-10L13,8L11,25Z', m.moyen) + nu('M-11.6,23.6L-12.6,8L-21,-2C-22,-6 -20,-6.6 -18.4,-5L-10.6,3L-8,23.6Z', m.clair) + trait('M-5,-7L-4,-1M3.6,-7L3.4,0M10,-4L8,2', m.sombre, 1.8);
 
 const badaud = (m: Matiere) => a('M-10,13C-11,0 11,0 10,13Z', m.moyen) + r(0, -5, 6.4, PEAU.moyen);
 const epees = () => en(epee(), -20, 20, 45) + en(epee(), 20, 20, -45);
@@ -101,7 +96,7 @@ const OBJETS: readonly { id: string; dessin: () => string }[] = [
   { id: 'action/distraire', dessin: () => a('M-17,14C-15,0 -20,-8 -29,-4C-27,-20 -13,-23 -5,-12C-4,-21 0,-26 0,-30C0,-26 4,-21 5,-12C13,-23 27,-20 29,-4C20,-8 15,0 17,14Z', SANG.moyen) + nu('M0,-24C2,-18 4,-14 5,-9C12,-18 22,-16 26,-7.6C18,-7 14,2 15.4,12.8H0Z', '#5f3f9a') + trait('M0,-26V14', ENCRE, 2) + a('M-19,13H19V22H-19Z', OR.moyen) + [[-29, -2], [0, -29], [29, -2]].map(([x, y]) => r(x * 0.94, y * 0.92, 4, OR.clair, 2)).join('') + trait('M-13,17.5H13', OR.sombre, 2) },
   { id: 'action/tester', dessin: () => a('M0,-28L25,-8L15,26H-15L-25,-8Z', SANG.moyen) + nu('M0,-26L-13,2L-23,-7Z', SANG.clair) + nu('M13,2L23,-7L14,24.4L0,17Z', SANG.sombre) + a('M0,-27L13,3L0,17L-13,3Z', SANG.moyen, 1.8) + trait('M-25,-8L-13,3M25,-8L13,3M0,17V26', ENCRE, 1.8) + trait('M-4,-3L0,-7V7', LIN.clair, 3) },
 ];
-const DESSIN_DE_L_ICONE: ReadonlyMap<string, () => string> = new Map([...OBJETS, ...OUTILS].map((o) => [o.id, o.dessin]));
+const DESSIN_DE_L_ICONE: ReadonlyMap<string, () => string> = new Map([...OBJETS, ...OUTILS, ...SIGNES].map((o) => [o.id, o.dessin]));
 
 /** L'objet de l'icône `id`, tel qu'un sort le reprend. */
 const objet = (id: string): string => garanti(DESSIN_DE_L_ICONE.get(id), id, 'objet peint')();

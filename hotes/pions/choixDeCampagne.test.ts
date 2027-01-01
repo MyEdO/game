@@ -9,7 +9,7 @@ it('chaque campagne est une entrée de l’écran titre ; le clic ouvre la sienn
   const campagnes = [{ id: 'une', titre: 'La première' }, { id: 'deux', titre: 'La seconde' }];
   choixDeCampagne('Le jeu', campagnes, ouvrir)(page);
   const entrees = [...page.querySelectorAll<HTMLElement>('[data-geste]')];
-  expect(entrees.map((b) => [b.dataset.geste, b.textContent!.trim(), b.classList.contains('armee')])).toEqual([['une', 'La première', true], ['deux', 'La seconde', false]]);
+  expect(entrees.map((b) => [b.dataset.geste, b.querySelector('b, span')!.textContent, b.matches('.gs-appel')])).toEqual([['une', 'La première', true], ['deux', 'La seconde', false]]);
   expect(page.textContent).toContain('Le jeu');
   entrees[1].click();
   expect(ouvrir).toHaveBeenCalledExactlyOnceWith(campagnes[1], page);

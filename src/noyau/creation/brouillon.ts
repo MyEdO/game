@@ -1530,7 +1530,7 @@ export type StepId = 'species' | 'variante' | 'career' | 'options' | 'chars' | '
 /** Étapes du créateur dans l'ordre — `star` insérée après `chars` quand la règle optionnelle ADE II
  *  `creation-signes-astraux` est active. SOURCE UNIQUE de l'ordre ET de la présence des étapes (le
  *  rendu et la validation en dérivent — plus d'index positionnel fragile). Étape 8 renommée
- *  « Présentation » (#393, arbitrage README maquettes : « le personnage se PRÉSENTE »). */
+ *  « Présentation » (#393 : « le personnage se PRÉSENTE »). */
 export function stepIds(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): StepId[] {
   const ids: StepId[] = ['species', 'career', 'chars', 'skills', 'trappings', 'details', 'presentation'];
   if (procedureDe(d).signeAstral && regle('creation-signes-astraux', cat)) ids.splice(3, 0, 'star');

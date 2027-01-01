@@ -8,7 +8,18 @@ import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { COUCHES, PAQUETS_DE_L_HOTE_WEB, couvre, dossierDe, fermeParLaSurvie, outillageAtteint, paquetFerme, porteeDeGarde, zoneDe } from './couches.mjs'
+import {
+  COUCHES,
+  PAQUETS_DE_L_HOTE_WEB,
+  couvre,
+  dossierDe,
+  fermeParLaSurvie,
+  ligneDeProjet,
+  outillageAtteint,
+  paquetFerme,
+  porteeDeGarde,
+  zoneDe,
+} from './couches.mjs'
 import { lintFixtures, selectionnerMessages } from './lint.testkit.mjs'
 
 const RACINE = new URL('../../../', import.meta.url)
@@ -137,8 +148,8 @@ test('les sept projets ne passent que par les portes de configuration de leur h�
     ['atelier-pnj', 'pions/pageDAtelier', 'pions/ficheDePnj'],
     ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
     ['lustrie', 'pions/pageDeCampagne', 'pions/pageDeGestion'],
-    ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
-    ['jeu-de-role', 'godot/cibles/propositions/sources/maquettes/elements', 'godot/asset/importer'],
+    ['roguelite', 'ancien/compositionDAventure', 'ancien/renduDAventure'],
+    ['jeu-de-role', 'pions/choixDeCampagne', 'pions/ecranDeCombat'],
   ]) {
     for (const [i, code] of [
       `import '../../hotes/${porte}';`,
@@ -153,4 +164,12 @@ test('les projets ne livrent ni documents web, ni feuilles de style (#5236)', ()
   const sources = listerArbre(fileURLToPath(new URL('projets/', RACINE)), { porte: porteDeTousLesProjets })
   assert.ok(sources.length)
   assert.deepEqual(sources.filter((chemin) => /\.(?:html?|css|less|s[ac]ss|styl(?:us)?|pcss|postcss)$/i.test(chemin)), [])
+})
+
+test('l’ancien kit ne s’affiche que dans les projets restés à lui, et ni le kit ni les pions ne le lisent (#7875)', () => {
+  assert.deepEqual(Object.keys(COUCHES).filter((z) => z !== 'ancien' && COUCHES[z].importe.includes('ancien')), ['roguelite'])
+  assert.throws(() => ligneDeProjet('projets/zz-neuf', { affichages: ['pions', 'ancien'] }), /ancien kit/)
+  const fixtures = ['projets/chroniques/zz-vue.ts', 'projets/malepierre/zz-vue.ts', 'hotes/pions/zz-vue.ts', 'hotes/kit/zz-vue.ts']
+    .map((filePath) => ({ filePath, code: `import '${filePath.startsWith('hotes') ? '../ancien/tour' : '../../hotes/ancien/tour'}';` }))
+  assert.deepEqual(verdicts(fixtures, 'Pureté de couche').map((v) => v !== 'passe'), fixtures.map(() => true))
 })

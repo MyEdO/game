@@ -13,9 +13,9 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
-const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
-  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
-  'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'climatDeVisite',
+  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
+  'pageDAtelierDeVille', 'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 
 const NOMS_DES_MARQUES = marquesDOrigine();
@@ -286,7 +286,7 @@ const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe qu
 const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou, pour un camp sans siège (`campSansSiege`), se prend par `testeurDOffice` ; une prévision passe par `testeurPrevu`.';
 // #1474
 const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
-const PORTE_DU_JET = ['rollSeam', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
+const PORTE_DU_JET = ['rollSeam', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'combat/jetDuTestDeclenche', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
 const GESTES_DU_JET = ['rollTest', 'opposedTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn', 'makeRNG', 'fluxDerive', 'fluxDeCreation', 'battleRng', 'createHero', 'tirerLaFourchette', 'modificateurDeDifficulte'];
 const MODULES_DU_JET = '(^|/)(dice|tests|battleRng|character|statEntry|types|noyau|index)$';
 const SCELLEURS = ['rollFlowSpecs', 'combat/jetDAttaque', 'combat/jetDIncantation'].map((nom) => `src/noyau/${nom}.ts`);

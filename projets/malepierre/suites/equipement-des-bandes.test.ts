@@ -6,12 +6,18 @@ import {
   effectifDeLaCompagnie,
   engagementDeLaRecrue,
   entreeDe,
+  estUneRarete,
   fabriqueLocale,
   fenetreDuJeu,
+  marchandEnVue,
+  paquetDuJeu,
+  toBrass,
   type Combatant,
   type Id,
 } from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { devisDeTroc } from '../../../src/noyau/merchantFlow';
+import { refKey } from '../../../src/engine/careerSlots';
 import { trappingsEnVente } from '../../../src/data/schemas/catalogue/objets';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
 import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
@@ -29,17 +35,18 @@ import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { PROFILS } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
 import { JEU, leverLaBande, partie as PARTIE } from '../partie';
-import { ouvrirLaCampagne } from './bandes.testkit';
+import { malepierre, PROFILS } from '../contenu';
+import { auLieu, ouvrirLaCampagne } from './bandes.testkit';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 /** Par bande : ce que nul autre établissement de la cité ne vend. */
 const EN_PROPRE: Partial<Record<Bande, readonly string[]>> = {
   'soeurs-de-sigmar': ['marteau-de-sigmar', 'fouet-d-acier', 'livre-saint'],
   repurgateurs: ['fer-a-braise', 'marteau-des-sorcieres'],
-  'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre'],
+  'clan-eshin': ['griffes-de-poing', 'lame-suintante', 'etoile-de-malepierre', 'pistolet-a-malepierre', 'poudre-et-balles-en-malepierre', 'filet-eshin', 'sarbacane-eshin', 'flechette-eshin'],
+  'culte-des-possedes': ['epee-en-obsidienne', 'masse-en-obsidienne', 'plastron-du-chaos'],
   'morts-vivants': ['livre-des-morts'],
   'peaux-vertes': ['boulet', 'champignons-de-folie'],
 };
@@ -140,4 +147,54 @@ it('Marienburg part avec un cinquième de couronnes de plus, dit avant le chef e
     return argent.gold;
   };
   expect([bourse('bande-de-mordheim'), bourse('mercenaires-de-marienburg')]).toEqual([JEU.richesseDeDepartDeCompagnie!.gold, 66]);
+});
+
+describe('les raretés des marchands de quartier', () => {
+  sousLaCadence('auto');
+  const AVEC_RARETES = collectionDuCatalogue('merchants', CATALOGUE).filter((m) => m.raretes);
+  const { places } = paquetDuJeu(malepierre).worldMap!;
+
+  it('ne se vendent dans aucun campement, et nul autre marchand ne les tient', () => {
+    const etals = places.flatMap((p) => (p.services ?? []).map((x) => ({ camp: !!p.heberge, archetype: entreeDe('lieuxServices', x.kind.id, CATALOGUE)?.merchantArchetype?.id })));
+    for (const m of AVEC_RARETES) {
+      expect(etals.filter((e) => e.archetype === m.id), m.id).toEqual([{ camp: false, archetype: m.id }]);
+      const rares = new Set<string>(m.raretes!.flatMap((r) => r.parmi));
+      expect(collectionDuCatalogue('merchants', CATALOGUE).flatMap((autre) => (autre.rayon ?? []).filter((id) => rares.has(id))), m.id).toEqual([]);
+    }
+  });
+
+  /** La bande chez le marchand `id`, au lieu qu'elle tient, les raretés qu'il expose. */
+  const chez = (id: string, ...ops: object[]) => {
+    const [lieu, service] = places.flatMap((p) => (p.services ?? []).map((x) => [p, x] as const)).find(([, x]) => entreeDe('lieuxServices', x.kind.id, CATALOGUE)?.merchantArchetype?.id === id)!;
+    const o = (ouverte = ouvrirLaCampagne(1, ['bande-de-mordheim']));
+    leverLaBande(o, 1);
+    const jusqua = (cle: string | null) => jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (cle && fenetreDuJeu(s)?.cle === cle ? true : null));
+    jusqua(null);
+    if (o.partie.etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+    auLieu(o, lieu.id, { op: 'changerDeTenant', lieu: { lieu: { id: lieu.id } }, tenant: { faction: { id: 'bande-de-mordheim' } } }, ...ops);
+    auSiege(o, 'prendreLOffre', [service.id, 'entrer']);
+    jusqua('marchand');
+    const s = o.partie.etat();
+    return { o, exposees: marchandEnVue(s)!.etal.flatMap((f) => f.articles).filter((a) => estUneRarete(s.merchant!, a.id, s.catalogue)) };
+  };
+
+  it.each(AVEC_RARETES.map((m) => m.id))('« %s » en expose le compte, une de chaque, à un prix qu’une bande peut payer', (id) => {
+    const { exposees } = chez(id);
+    expect(exposees.map((a) => a.stock)).toEqual(Array(entreeDe('merchants', id, CATALOGUE)!.raretes!.reduce((n, r) => n + r.count, 0)).fill(1));
+    expect(new Set(exposees.map((a) => a.id)).size).toBe(exposees.length);
+    for (const a of exposees) expect(toBrass(a.prix!), a.nom).toSatisfy((p: number) => p >= 240 && p <= 60 * 240);
+  }, 60_000);
+
+  it('le trésor de chaque menace s’échange chez le marchand de curiosités contre n’importe laquelle de ses pièces rares, un pour une', () => {
+    const tresors = Object.values(PROFILS).flatMap((p) => p.recrues.flatMap((r) => ('fiche' in r ? r.fiche.porte ?? [] : [])));
+    expect(tresors).toHaveLength(6);
+    const { o, exposees } = chez('marchand-de-curiosites', ...tresors.map((objet) => ({ op: 'giveTrapping', objet })));
+    const portes = (id: string) => o.partie.etat().party.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId === id));
+    const s = o.partie.etat();
+    for (const { id } of tresors) for (const a of exposees) {
+      const [tresor] = portes(id);
+      const giveHeroId = s.party.find((h) => h.items?.includes(tresor))!.id;
+      expect(devisDeTroc(s.merchant!, s, { giveHeroId, giveArticle: refKey(id, tresor.spec), getStockId: a.id }, (x) => entreeDe('trappings', x, s.catalogue), s.catalogue), `${id} contre ${a.nom}`).toMatchObject({ refus: null, quote: { giveCount: 1 } });
+    }
+  }, 60_000);
 });

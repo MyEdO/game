@@ -4,12 +4,17 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { minutesParSemaine, MINUTES_PER_DAY } from '../../engine/clock';
 import type { EquipeDeRepaire } from '../equipes';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { ReglageDuTour, LeveeDeFaction, PolitiqueDeFaction, ReponseAuGrief, OrdreDeCampagne, TourDeCampagne } from './etat';
+import type {
+  ReglageDuTour,
+  OrdreDeCampagne,
+  TourDeCampagne,
+  PolitiqueDeFaction,
+} from './etat';
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
-export const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
+export const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, NonNullable<NonNullable<ReglageDuTour['levees']>[Id<'faction'>]>][];
 /** Les réponses du réglage `r`, activité de poursuite par activité, dans leur ordre de déclaration. */
-export const reponsesDu = (r: ReglageDuTour) => Object.entries(r.reponses ?? {}) as [Id<'activity'>, ReponseAuGrief][];
+export const reponsesDu = (r: ReglageDuTour) => Object.entries(r.reponses ?? {}) as [Id<'activity'>, NonNullable<NonNullable<ReglageDuTour['reponses']>[Id<'activity'>]>][];
 
 /** Les politiques du réglage `r`, faction par faction, dans leur ordre de déclaration. */
 export const politiquesDu = (r: ReglageDuTour) => Object.entries(r.politiques ?? {}) as [Id<'faction'>, PolitiqueDeFaction][];

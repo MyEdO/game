@@ -1,6 +1,6 @@
 import type { IconFamily } from '../types';
 
-/* Attaques naturelles des créatures (hotbar de manœuvres — sens : src/noyau/combatManeuvers.ts).
+/* Attaques naturelles des créatures (hotbar de manœuvres — sens : src/noyau/combatManeuvers.ts), et la taille d'une menace, d'un crâne à l'autre.
    Charte : voir defs/action.ts (grille 24×24, trait 1.8 rond, silhouette pleine, une métaphore). */
 
 /** Trait principal. */
@@ -56,6 +56,14 @@ export const icons: IconFamily = [
       `<circle ${F} cx="16.6" cy="19.2" r="0.7"/>`,
   },
   {
+    id: 'creature/oeil-du-chaos',
+    label: 'Corruption',
+    svg:
+      `<path ${K} d="M2.6 12.6 C5.4 8.4 8.6 6.6 12 6.6 C15.4 6.6 18.6 8.4 21.4 12.6 C18.6 16.4 15.4 18 12 18 C8.6 18 5.4 16.4 2.6 12.6 Z"/>` +
+      `<path ${F} d="M12 7.6 C13.9 10.4 13.9 14.4 12 17 C10.1 14.4 10.1 10.4 12 7.6 Z"/>` +
+      `<path ${K} d="M12 6.4 V2.8 M6.2 8 L4.2 4.8 M17.8 8 L19.8 4.8 M8.6 18.2 L7.6 21.2 M15.4 18.2 L16.4 21.2"/>`,
+  },
+  {
     id: 'creature/tentacules',
     label: 'Tentacules',
     svg:
@@ -102,5 +110,29 @@ export const icons: IconFamily = [
       `<path ${K} d="M13.8 8.6 C15.3 10.7 15.3 13.3 13.8 15.4"/>` +
       `<path ${K} d="M16.6 6.6 C18.7 9.6 18.7 14.4 16.6 17.4"/>` +
       `<path ${KF} d="M19.3 4.8 C21.9 8.8 21.9 15.2 19.3 19.2"/>`,
+  },
+  {
+    id: 'creature/crane',
+    label: 'Crâne',
+    svg:
+      // Crâne nu : orbites, nez et dents percés.
+      `<path ${F} fill-rule="evenodd" d="M12 4.2 C7.7 4.2 4.8 7 4.8 10.8 C4.8 13.1 5.8 14.8 7.5 15.9 V18.4 C7.5 19.3 8.1 19.9 9 19.9 H15 C15.9 19.9 16.5 19.3 16.5 18.4 V15.9 C18.2 14.8 19.2 13.1 19.2 10.8 C19.2 7 16.3 4.2 12 4.2 Z M9.1 9.3 a1.9 1.9 0 1 0 0.01 0 Z M14.9 9.3 a1.9 1.9 0 1 0 0.01 0 Z M12 13.4 L13 15.4 H11 Z M10.3 17.4 H11.1 V19.9 H10.3 Z M12.9 17.4 H13.7 V19.9 H12.9 Z"/>`,
+  },
+  {
+    id: 'creature/crane-cornu',
+    label: 'Crâne cornu',
+    svg:
+      // Le même crâne sous deux cornes dressées.
+      `<path ${F} fill-rule="evenodd" d="M12 8.2 C8.5 8.2 6.2 10.5 6.2 13.5 C6.2 15.4 7 16.8 8.4 17.7 V19.9 C8.4 20.7 8.9 21.2 9.7 21.2 H14.3 C15.1 21.2 15.6 20.7 15.6 19.9 V17.7 C17 16.8 17.8 15.4 17.8 13.5 C17.8 10.5 15.5 8.2 12 8.2 Z M9.7 12.2 a1.6 1.6 0 1 0 0.01 0 Z M14.3 12.2 a1.6 1.6 0 1 0 0.01 0 Z M12 15.7 L12.8 17.3 H11.2 Z M10.6 19.1 H11.3 V21.2 H10.6 Z M12.7 19.1 H13.4 V21.2 H12.7 Z"/>` +
+      `<path ${F} d="M6.6 11.6 C3.4 10.6 1.7 7.6 2.6 2.8 C3.9 5.7 5.8 7.4 8.9 8.4 Z M17.4 11.6 C20.6 10.6 22.3 7.6 21.4 2.8 C20.1 5.7 18.2 7.4 15.1 8.4 Z"/>`,
+  },
+  {
+    id: 'creature/crane-couronne',
+    label: 'Crâne couronné',
+    svg:
+      // Cornes et couronne : le maître des lieux.
+      `<path ${F} fill-rule="evenodd" d="M12 8.2 C8.5 8.2 6.2 10.5 6.2 13.5 C6.2 15.4 7 16.8 8.4 17.7 V19.9 C8.4 20.7 8.9 21.2 9.7 21.2 H14.3 C15.1 21.2 15.6 20.7 15.6 19.9 V17.7 C17 16.8 17.8 15.4 17.8 13.5 C17.8 10.5 15.5 8.2 12 8.2 Z M9.7 12.2 a1.6 1.6 0 1 0 0.01 0 Z M14.3 12.2 a1.6 1.6 0 1 0 0.01 0 Z M12 15.7 L12.8 17.3 H11.2 Z M10.6 19.1 H11.3 V21.2 H10.6 Z M12.7 19.1 H13.4 V21.2 H12.7 Z"/>` +
+      `<path ${F} d="M6.6 11.6 C3.4 10.6 1.7 7.6 2.6 2.8 C3.9 5.7 5.8 7.4 8.9 8.4 Z M17.4 11.6 C20.6 10.6 22.3 7.6 21.4 2.8 C20.1 5.7 18.2 7.4 15.1 8.4 Z"/>` +
+      `<path ${F} d="M8.6 7.4 L7.7 2.9 L10.2 4.7 L12 1.4 L13.8 4.7 L16.3 2.9 L15.4 7.4 C13.3 6.6 10.7 6.6 8.6 7.4 Z"/>`,
   },
 ];

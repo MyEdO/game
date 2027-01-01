@@ -93,6 +93,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
+  /** Les exemplaires d'un objet au coffre de toutes les compagnies de la faction ; sans elle, de la compagnie évaluée. MyEdO/game#5215 */
+  readonly auCoffre: (objet: Id<'trapping'>, faction?: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une

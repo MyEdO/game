@@ -6,7 +6,7 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/typ
 import { regleDElanJoue } from '../engine/elan';
 import { nomDe } from '../engine/nom';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction } from './combatLog';
 import { armeADesarmer } from '../engine/combat';

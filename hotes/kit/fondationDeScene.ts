@@ -113,7 +113,7 @@ export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, r
     classe: 'gs-compagnie gs-fondation', titre: texte(titre, 'etape'), refus,
     sous: `<p class="gs-devise">${titre.blason ? ecu(titre.blason, d) : ''}${esc([titre.nom, effectif && `${effectif.membres} sur ${effectif.max}`].filter(Boolean).join(' · '))}</p>${membres.length ? modesDeScene([
       { nom: MOTS.recrues, attrs: 'data-regarde=""', tenue: !membre }, { nom: equipe, marque: aNommer ? MOTS.aNommer : undefined, attrs: `data-regarde="${esc(membres[0].id)}"`, tenue: !!membre },
-    ]) : choix?.length ? modesDeScene(choix) : ''}${bourseDeScene({ argent: comptes.argent, precision: comptes.gages }, d)}`,
+    ]) : choix?.length ? modesDeScene(choix) : ''}${bourseDeScene({ argent: comptes.argent, dit: comptes.gages?.texte, manque: comptes.gages?.manque }, d)}`,
     outils: [...outils, ...(demande ? [] : [{ nom: retour.libelle, touche: 'Échap', attrs: `data-geste="${esc(retour.id)}"`, fermee: retour.refus }])],
     corps: (membre ? rangDeCompagnons(membres.map((e) => debout(e, rangEnPied(e) ? rangDe(e)!.libelle : texte(e, 'metier'), e === vu, rangEnPied(e), d)).join(''), membres.length, 6)
       : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, 'prix') || texte(e, 'metier'), e === vu, undefined, d)).join('')

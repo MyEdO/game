@@ -29,7 +29,7 @@ function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paq
   const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
   clic('[data-id="effets"]');
   clic('[data-id="doctrines"]');
-  clic('[data-piece="liste-du-compendium"] [data-id="embuscade"]');
+  clic('.gs-au-sommaire [data-id="embuscade"]');
   const corriger = async () => {
     clic('[data-id="modifier"]');
     const saisie = $('[data-id="valeur/label"] input') as HTMLInputElement;
@@ -63,7 +63,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     const lu = readFileSync(`src/data/${FICHIER}`, 'utf8');
     expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);
     expect($('[data-id="enregistrer"]'), 'l’atelier fermé').toBeNull();
-    expect($('[data-piece="liste-du-compendium"] [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
+    expect($('.gs-au-sommaire [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
   }, 60_000);
 
   it('sous la composition d’un projet, l’entrée de son livre se corrige puis se supprime au livre, celle de la base se refuse', async () => {
@@ -71,7 +71,7 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre' };
     const { $, ecrits, clic } = ouvrir(true, null, [], { livre: { [FICHIER]: [sienne] } });
     expect($('[data-id="modifier"]')!.outerHTML).toContain('Cette entrée est de la base');
-    clic('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]');
+    clic('.gs-au-sommaire [data-id="doctrine-du-livre"]');
     clic('[data-id="modifier"]');
     const saisie = $('[data-id="valeur/label"] input') as HTMLInputElement;
     saisie.value = 'Relue';
@@ -79,11 +79,11 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     clic('[data-id="enregistrer"]');
     await new Promise((r) => setTimeout(r));
     expect(ecrits.map(([fichier, texte]) => [fichier, JSON.parse(texte)])).toEqual([['composition.json', { livre: { [FICHIER]: [{ ...sienne, label: 'Relue' }] } }]]);
-    expect($('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]')?.textContent).toContain('Relue');
+    expect($('.gs-au-sommaire [data-id="doctrine-du-livre"]')?.textContent).toContain('Relue');
     clic('[data-id="modifier"]');
     clic('[data-id="supprimer"]');
     await new Promise((r) => setTimeout(r));
     expect(JSON.parse(ecrits[1]![1])).toEqual({ livre: {} });
-    expect($('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]')).toBeNull();
+    expect($('.gs-au-sommaire [data-id="doctrine-du-livre"]')).toBeNull();
   }, 60_000);
 });

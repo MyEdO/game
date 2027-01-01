@@ -36,6 +36,7 @@ export const refus = {
   'refus.absentDesEtals': 'Introuvable ici',
   'refus.enVenteAilleurs': 'En vente : {lieu}',
   'refus.bourseInsuffisante': 'Pas assez d’argent : il faut {cout}.',
+  'refus.coffreInsuffisant': 'Il en faut {n} à la réserve, vous en avez {stock} : {objet}.',
   'refus.prixSansPayeur': 'Aucun héros ne paie ce prix.',
   'refus.calePleine': 'La cale a atteint le maximum absolu (surcharge de 150 %) ou la cargaison est épuisée — rien à embarquer.',
   'refus.surcharge': 'Le groupe est trop chargé pour avancer — le voyage s’arrête là (alléger les sacs, puis reprendre).',
@@ -208,7 +209,7 @@ export const refus = {
   'refus.stateLockFlee': '{qui} est {etat} : il ne peut que fuir ou puiser dans sa Détermination.',
   // LDB 59 l.15
   'refus.repliqueReconnue': '{objet} : ce marchand connaît sa marchandise et y reconnaît une réplique.',
-  'refus.outOfTrade': '{objet} ne s’achète, ne se vend ni ne se troque.',
+  'refus.outOfTrade': '{objet} : ni achat, ni vente, ni échange.',
   'refus.sortsImprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',
   'refus.sortsDuGabarit': 'Un gabarit donne ses sorts au PNJ : ils font foi, sans choix d’auteur.',
   'refus.horsListes': '« {sort} » n’est d’aucune liste qu’ouvrent les Talents et Traits de lanceur du PNJ.',

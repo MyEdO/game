@@ -9602,6 +9602,195 @@
     }
   },
   {
+    "id": "se-cacher",
+    "type": "regles",
+    "label": "Se cacher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surprise",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9d1252115d0d2726"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.53, l.57"
+    },
+    "maison": "Le livre laisse au MJ quand se cacher en plein combat : là où nul adversaire ne vous voit, sans être Engagé, au prix de l’Action. Un allié Engagé fait la distraction. Une attaque ou un bruit fort trahit la cachette ; l’adversaire qui l’a sous les yeux au début de son Tour la perce par un Test de Perception Accessible.",
+    "geste": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "engaged"
+            }
+          },
+          {
+            "kind": "hiddenFromFoes"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "tapi"
+            }
+          }
+        ]
+      },
+      "flow": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "engaged",
+              "allie": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantReverseToken",
+                    "sens": "avantage",
+                    "skill": {
+                      "id": "discretion"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": {
+                  "id": "perception"
+                },
+                "face": "adversaires"
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "tapi",
+                    "finDeRencontre": true,
+                    "passive": [
+                      {
+                        "op": "inapercu",
+                        "forme": "tapi",
+                        "reperage": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "accessible"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "tapi",
+                    "effects": [
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onBruit",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sneaking-around",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "2dae8899cce30768"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 134,
+          "note": "CRB 027 l.31, l.33"
+        }
+      }
+    ]
+  },
+  {
     "id": "combiner-les-difficultes",
     "type": "regles",
     "label": "Combiner les Difficultés",
@@ -15491,7 +15680,7 @@
       "page": 173,
       "note": "LDB 18 l.46"
     },
-    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines enrôle ou renvoie, selon sa conduite ; celle qui vend les siens ne demande pas rançon, et les vend au bout du même temps au prix de leur rançon : le personnage d’un joueur sert alors un maître jusqu’à avoir rendu ce prix, tout autre quitte le jeu (Lustria 39 l.49). Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
+    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq par défaut, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines par défaut enrôle, renvoie ou finit la captivité par l’une de ses Activités, selon sa conduite ; celle qui vend les siens ne demande pas rançon, et les vend au bout du même temps au prix de leur rançon : le personnage d’un joueur sert alors un maître jusqu’à avoir rendu ce prix, tout autre quitte le jeu (Lustria 39 l.49). Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
     "tests": [
       {
         "id": "enroler",

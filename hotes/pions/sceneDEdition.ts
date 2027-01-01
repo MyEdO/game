@@ -5,7 +5,7 @@ import { diamondPath } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur } from './surfaceDEdition';
 import { monterLePlanDeScene } from './planDeScene';
-import { pionPose } from './fondDeGroupe';
+import { pionPose } from './pionPose';
 import { bornesDuZoom, caseSousLePoint, dessinerLePlateau, levee, ouvertureDuPlateau, placeDuPion, poserALEchelle, type Plateau } from './plateau';
 
 type SessionDEdition = Parameters<typeof terrainDeLEdition>[0];

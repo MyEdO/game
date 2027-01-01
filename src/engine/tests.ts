@@ -739,7 +739,7 @@ export function drMoyen(cible: Cible, modulation: ModulationDuJet, cat: Catalogu
 }
 
 /** Le jet de chacun des cent dés contre `cible`. LDB 12 l.28 */
-export function jetsDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): JetPose[] {
+export function jetsDesCentDes(cible: Cible, cat: Catalogue = catalogueDuProcessus()): TestResult[] {
   const policy = getTestPolicy(cat);
   return Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible, undefined, policy, cat));
 }

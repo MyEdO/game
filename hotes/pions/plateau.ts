@@ -30,6 +30,8 @@ import {
 import type { Boite, Point } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
+import { garanti } from '../../src/lib/garanti';
+import { objetPeint } from './objetsPeints';
 import { dessinDuBati, idDuBati, traveesDuBati } from './batisDuPlateau';
 import { massesDuPlateau, ombresDuPlateau } from './ombresDuPlateau';
 import {
@@ -1007,6 +1009,10 @@ const CORPS_DU_NOM = 17;
 
 /** Ce dont le bord d'un but se retire de celui de sa case, en cases. */
 const RETRAIT_DU_BORD = 0.05;
+/** Le diamètre du médaillon qui montre au-dessus de sa case l'objet qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
+const OBJET_A_PRENDRE = TW * 0.72;
+/** Le côté d'un lot au fond de l'eau, posé sur sa case, en pixels du plateau. */
+const LOT_AU_FOND = TW * 0.4;
 
 /** De combien la découpe d'un flanc déborde sur le suivant, qu'aucun jour ne les sépare. */
 const JOINT_DU_FLANC = 1.03;
@@ -1112,7 +1118,9 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const hachures = new Map<string, string>();
   /** Par case d'un but, sa marque au sol : sa teinte hachurée, et son bord en retrait de la case. */
   const buts = new Map<string, string>();
-  for (const { cases, camp, banniere, nom } of terrain.buts) {
+  const auxFonds: Debout[] = [];
+  let aPrendre = '';
+  for (const { cases, camp, banniere, nom, objets } of terrain.buts) {
     const du = new Set(cases.map(([x, y]) => `${x},${y}`));
     const teinte = `var(--but-${camp ?? 'aucun'})`, sien = banniere ? ` du-${banniere.camp}` : '';
     const [hachure, motif] = definition('hachure', 'pattern', ` patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="skewY(-26.57)"><rect${sien && ` class="${sien.trim()}"`} width="16" height="6" fill="${teinte}"/>`);
@@ -1130,7 +1138,21 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       const cle = cleDeLaCase(x, y, z);
       buts.set(cle, `${buts.get(cle) ?? ''}<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
     }
-    if (nom !== null && cases.length) {
+    for (const { icone, pos: [ox, oy, oz], auFond } of cases.length ? objets : []) {
+      const objet = garanti(objetPeint(icone), icone, 'objet peint du but');
+      const [cx, cy] = projete(ox, oy, Math.max(0, terrain.hauteursParCouche[oz][Math.round(oy) * w + Math.round(ox)]));
+      if (auFond) {
+        const cote = LOT_AU_FOND, [gauche, haut] = [cx - cote / 2, cy - cote * 0.8];
+        auxFonds.push({
+          profondeur: depth(ox, oy, dims) + RANG_DU_PORTE, cadre: [gauche, haut, cote, cote],
+          dessin: `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${cote * 0.42}" ry="${cote * 0.16}" fill="#120d08" opacity=".5"/>${objet.replace('<svg ', `<svg x="${gauche}" y="${haut}" width="${cote}" height="${cote}" `)}</g>`,
+        });
+        continue;
+      }
+      const r = OBJET_A_PRENDRE / 2, haut = cy - TH * 0.3 - r * 2.7;
+      aPrendre += `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${r * 0.5}" ry="${r * 0.2}" fill="#120d08" opacity=".5"/><path d="M${cx},${cy} L${cx - r * 0.42},${haut + r * 1.86} H${cx + r * 0.42} Z" fill="#e8b93a"/><circle cx="${cx}" cy="${haut + r}" r="${r - 2}" fill="#2a1d33" stroke="#e8b93a" stroke-width="4"/>${objet.replace('<svg ', `<svg x="${cx - r * 0.68}" y="${haut + r * 0.32}" width="${r * 1.36}" height="${r * 1.36}" `)}</g>`;
+    }
+    if (nom !== null && !objets.length && cases.length) {
       const rive = Math.max(...cases.map(([, y]) => y));
       const bout = cases.filter(([, y]) => y === rive);
       const [bx, , bz] = bout[0];
@@ -1276,6 +1298,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         return { profondeur: Math.max(depth(tx, ty, dims), dessus) + RANG_DU_PORTE, cadre: [Math.max(g, cadre[0]), cadre[1], Math.min(d, cadre[0] + cadre[2]) - Math.max(g, cadre[0]), cadre[3]], dessin: aBord(e.navire, `<g ${pose}>${travee}<g clip-path="url(#${idDeLaTravee})">${dessin}</g></g>`) };
       });
     }),
+    ...auxFonds,
     ...terrain.batis.flatMap((b): Debout[] => {
       const { defs, trace, cadre: [bx, by, largeur, hauteur] } = dessinDuBati(b);
       const [[ox], [ax, ay], id, tour] = [point(0, 0), projete(b.ancre.x, b.ancre.y, b.solM), idDuBati(b), boiteDe(b.contour)];
@@ -1298,6 +1321,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
   s = `<rect class="penombre" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${terrain.horsCarte.penombre}"/>${etendue(tapis, 0)}${terrasse.cases.size ? levee() : ''}${s}`;
   for (const { dessin } of debout.sort((a, b) => a.profondeur - b.profondeur)) s += `<g id="${idDuDresse(dessin)}">${dessin}</g>`;
+  s += aPrendre;
   s += noms;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);
   const cadre = [point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)];

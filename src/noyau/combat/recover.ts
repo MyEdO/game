@@ -55,7 +55,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { combatConditionCtx } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
-import { lignesDuJeteur, rollFrozenOpposedAttacker } from './triggeredTest';
+import { lignesDuJeteur, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

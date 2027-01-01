@@ -1,5 +1,5 @@
 /* La planche de l'immersion (`../immersion.ts`) : la vue 3D plein écran, la liste des vues en surimpression. */
-body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--ivoire); overflow: hidden; }
+body:has(> #immersion) { margin: 0; background: #17100a; color: #f3e6c6; overflow: hidden; }
 #immersion { position: fixed; inset: 0; }
 #immersion canvas { display: block; }
 .vues-de-l-immersion { position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -7,13 +7,13 @@ body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--
 .rue-de-la-ville { position: absolute; inset: 0; overflow: hidden; }
 .appel-de-la-rue {
   position: absolute; z-index: 1; margin: 0; max-width: min(18rem, 60vw); transform: translate(-50%, -100%); pointer-events: none;
-  color: var(--ivoire); font: italic 18px "Fell", serif; text-align: center; text-shadow: 0 0 4px #000, 0 1px 8px #000, 0 0 14px #000;
+  color: var(--gs-os); font: italic 18px Alegreya, serif; text-align: center; text-shadow: 0 0 4px #000, 0 1px 8px #000, 0 0 14px #000;
 }
 .commandes-de-ville {
   position: absolute; top: 16px; right: 16px; z-index: 3;
   display: flex; align-items: stretch; gap: 6px; max-width: calc(100% - 32px);
 }
-.commandes-de-ville .plaque { flex-shrink: 0; }
+.commandes-de-ville .gs-outil { flex-shrink: 0; }
 @media (min-width: 641px) {
   .vue-de-la-visite .commandes-de-ville { max-width: calc(100% - 210px); }
 }
@@ -21,29 +21,28 @@ body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--
 .climat-de-ville {
   position: absolute; top: calc(100% + 8px); right: 0; width: min(282px, calc(100vw - 16px));
   box-sizing: border-box; padding: 12px 14px; max-height: calc(100dvh - 110px); overflow: auto;
-  background: var(--chene-nuit); color: var(--ivoire); border: 1px solid var(--or-moyen); border-radius: 4px;
+  background: rgb(var(--gs-fond)); color: var(--gs-os); border: 1px solid rgba(var(--gs-relief), .22);
   box-shadow: 0 6px 22px #0007; font: 16px/1.3 "Alegreya Sans", sans-serif; color-scheme: dark;
 }
 .climat-de-ville:not([hidden]) { display: grid; gap: 12px; }
 .climat-de-ville > :is(header, label) { display: flex; align-items: center; gap: 8px; }
-.climat-de-ville > header { justify-content: space-between; color: var(--or); font: 18px "Fell", serif; }
-.climat-de-ville input { accent-color: var(--or); margin: 0; }
+.climat-de-ville > header { justify-content: space-between; color: var(--gs-or); font: 500 24px "Grenze Gotisch", serif; }
+.climat-de-ville input { accent-color: var(--gs-or); margin: 0; }
 .climat-de-ville input[type="time"], nav .climat-de-ville select {
-  width: auto; margin-left: auto; color: var(--ivoire); border: 1px solid var(--or-moyen);
-  background: #0003; border-radius: 3px; font: inherit; padding: 4px 7px;
+  width: auto; margin-left: auto; color: var(--gs-os); border: 1px solid rgba(var(--gs-relief), .22);
+  background: #0003; font: inherit; padding: 4px 7px;
 }
-.climat-de-ville select option { background: var(--chene-nuit); }
+.climat-de-ville select option { background: rgb(var(--gs-fond)); }
 .climat-de-ville input[type="range"] { width: 100%; }
 .etat-de-ville {
   position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); z-index: 3;
-  padding: 8px 14px; background: var(--chene-nuit); width: max-content; max-width: 90%; text-align: center;
+  padding: 8px 14px; background: rgb(var(--gs-fond)); width: max-content; max-width: 90%; text-align: center;
 }
-.etat-de-ville .glose { color: var(--ivoire); }
 .sans-commandes > :is(.commandes-de-ville, .guide-de-la-ville, .manche-de-la-marche),
 .sans-commandes > .rue-de-la-ville > :not(canvas) { display: none; }
 @media (max-width: 640px) {
   .commandes-de-ville { top: 8px; right: 8px; max-width: calc(100% - 16px); gap: 4px; }
-  .commandes-de-ville .plaque > div { padding-inline: 5px; }
+  .commandes-de-ville .gs-outil { padding-inline: 8px; }
 }
 @media (max-width: 425px) {
   .commandes-de-ville { flex-wrap: wrap; justify-content: flex-end; }
@@ -51,9 +50,9 @@ body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--
 /* la marche au pouce, sur un écran tactile */
 .manche-de-la-marche {
   position: absolute; bottom: 92px; left: 24px; z-index: 3; box-sizing: border-box; width: 120px; height: 120px;
-  border: 2px solid var(--or-moyen); border-radius: 50%; background: #0005; touch-action: none; user-select: none;
+  border: 2px solid rgba(var(--gs-relief), .22); border-radius: 50%; background: #0005; touch-action: none; user-select: none;
 }
-.manche-de-la-marche > i { position: absolute; inset: 30px; border-radius: 50%; background: var(--or-moyen); opacity: .8; pointer-events: none; }
+.manche-de-la-marche > i { position: absolute; inset: 30px; border-radius: 50%; background: rgba(var(--gs-relief), .22); opacity: .8; pointer-events: none; }
 @media not (any-pointer: coarse) { .manche-de-la-marche { display: none; } }
 .erreur-de-planche { margin: 5vh auto; width: min(90%, 54rem); max-height: 85vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-.erreur-de-planche a { display: block; margin-top: 1em; color: var(--or); }
+.erreur-de-planche a { display: block; margin-top: 1em; color: var(--gs-or); }

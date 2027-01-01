@@ -35,10 +35,6 @@ const point = (p: PointDuGuide, r: number, attrs = '', classe = ''): string =>
 export const traceDeLaVille = ({ cadre, eaux, quais, murs, maisons }: DessinDeVille): string => `<svg class="trace-de-la-ville" aria-hidden="true"><symbol id="${TRACE}" ${viewBox(cadre)}>
   <path class="trace-eaux" d="${eaux}"/><path class="trace-quais" d="${quais}"/><path class="trace-maisons" d="${maisons}"/><path class="trace-murs" d="${murs}"/></symbol></svg>`;
 
-/** Les gabarits de la petite carte et du guide. */
-export const PETITE_CARTE = { cadres: [], socle: [] } as const;
-export const GUIDE_DE_VILLE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
-
 /** Le rayon (m) d'un point de la petite carte, et ce que vaut un mètre à l'écran (px). */
 const RAYON_DU_POINT_M = 5;
 export const PX_PAR_M = 1.3;

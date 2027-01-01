@@ -9,7 +9,7 @@ import { rangDeCompagnons } from './compagnieDeScene';
 import { designe, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import {
-  appelDeScene, curseurDeScene, gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, scoresDeScene, type OutilDeScene,
+  appelDeScene, curseurDeScene, gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, scoresDeScene, type OutilDeScene,
 } from './piecesDeScene';
 
 export interface VueDuDomaine {
@@ -18,6 +18,8 @@ export interface VueDuDomaine {
   voie: string | undefined;
   outils: readonly OutilDeScene[];
   refus: string | null;
+  /** Ce que le dernier geste de la page a fait. */
+  dit?: string | null;
 }
 
 /** Ce que tient la page (`TenueAuCommerce`) d'une pièce pressée. */
@@ -37,13 +39,13 @@ function debout(f: FigureDuDomaine, parTroupe: boolean, d: DessinsDeLHote): stri
 const compte = (c: CompteDuDomaine): string => `<div>${c.valeur ? `<em>${esc(c.valeur)}</em>` : ''}<b>${esc(c.nom)}</b>${c.sous ? `<small>${esc(c.sous)}</small>` : ''}${mesure(c.mesure)}</div>`;
 
 /** Les blocs de la feuille, la voie `prise` tenue. */
-const blocs = (liste: FeuilleDuDomaine['blocs'], prise: Bouton | undefined): string => liste.map((x) => {
+const blocs = (liste: FeuilleDuDomaine['blocs'], prise: Bouton | undefined, d: DessinsDeLHote): string => liste.map((x) => {
   if (x.type === 'puce') return ligneDeScene({ nom: x.libelle, precision: x.detail, marques: `<em>${esc(x.valeur ?? '')}</em>` });
   if (x.type === 'ligne') return `<p${x.ton === 'alerte' ? ' class="mal"' : ''}>${esc(x.texte)}</p>`;
   if (x.type === 'curseur') return `<div class="gs-combien"><b>${esc(x.libelle)}</b>${curseurDeScene({ nom: x.libelle, valeur: x.valeur, min: x.min, max: x.max, pas: x.pas, texte: String(x.valeur), attrs: `${designe('curseur', x.id, x.ton, x.refus)} data-curseur="${esc(JSON.stringify({ type: x.verbe, args: x.arguments }))}"`, ferme: x.refus !== null || x.max <= x.min })}</div>`;
-  if (x.type === 'entite') return `<h3>${esc(x.nom)}</h3>${blocs(x.elements as FeuilleDuDomaine['blocs'], prise)}`;
+  if (x.type === 'entite') return `<h3>${esc(x.nom)}</h3>${blocs(x.elements as FeuilleDuDomaine['blocs'], prise, d)}`;
   return `<h3>${esc(x.libelle)}</h3>${x.valeurs.map((b, k) => ligneDeScene({
-    nom: b.libelle, touche: k < 9 ? String(k + 1) : undefined, precision: b.exige, marques: b.prix ? `<em>${esc(b.prix)}</em>` : undefined, tenue: b === prise,
+    tete: b.dessin && peinture(b.dessin, d), nom: b.libelle, touche: k < 9 ? String(k + 1) : undefined, precision: b.exige, marques: b.prix ? `<em>${esc(b.prix)}</em>` : undefined, tenue: b === prise,
     designe: `${designe('voie', b.id)}${apercuDe(b.detail ? { nom: b.libelle, texte: b.detail } : undefined)}`, attrs: ouvre('voie', b.id), fermee: b.refus,
   })).join('')}`;
 }).join('');
@@ -55,7 +57,7 @@ function feuille(f: FeuilleDuDomaine, { voie }: VueDuDomaine, d: DessinsDeLHote)
   const [premier, ...autres] = [...(prise && !prise.page ? [prise] : []), ...f.gestes ?? []];
   return panneauDeScene({
     titre: f.titre, dit: f.note, sousTitre: f.sous || null, cle: f.titre,
-    corps: (f.sujets?.length ? enModes('choisi', f.sujets) : '') + scoresDeScene(f.scores ?? [], Math.min(3, f.scores?.length ?? 1)) + blocs(f.blocs, prise),
+    corps: (f.sujets?.length ? enModes('choisi', f.sujets) : '') + scoresDeScene(f.scores ?? [], Math.min(3, f.scores?.length ?? 1)) + blocs(f.blocs, prise, d),
     pied: outilsDeScene([...autres, ...f.aCote ?? []].map(gesteDuBoutonDeScene)) + (premier ? appelDeScene({ ...gesteDuBoutonDeScene(premier), touche: 'Entrée' }) : ''),
   }, d);
 }
@@ -65,7 +67,7 @@ export function domaineDeScene(v: VueDuDomaine, d: DessinsDeLHote): string {
   const parTroupe = gens.some((x) => x.figures.length > 1);
   const pieces = gens.map((x) => debout(x, parTroupe, d)).join('');
   return pageDeScene({
-    classe: 'gs-compagnie gs-domaine', titre, refus: v.refus, outils: v.outils,
+    classe: 'gs-compagnie gs-domaine', titre, refus: v.refus, dit: v.dit, outils: v.outils,
     sous: `<p>${esc(faits.filter(Boolean).join(' · '))}</p>${services.length > 1 ? `<div class="gs-services">${enModes('service', services)}</div>` : ''}`,
     corps: `<div class="gs-tenue">${parTroupe ? `<div class="gs-troupes">${pieces}</div>` : rangDeCompagnons(pieces, gens.length, 6)}${comptes.length ? `<div class="gs-comptes-du-lieu">${comptes.map(compte).join('')}</div>` : ''}</div>${feuille(f, v, d)}`,
   });

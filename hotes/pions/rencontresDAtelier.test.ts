@@ -155,7 +155,7 @@ describe('les dialogues', () => {
     const quand = dialoguer(d);
     expect([quand.querySelector<HTMLInputElement>('[data-filtre]')!.value, gestes(quand)]).toEqual(['Pont', ['fermerDialogue', 'campDansLaRencontre', 'campDansLaRencontre', 'fermerDialogue', 'poserDansLaRencontre']]);
     const premiere = dialoguer({ ...d, rencontres: [], vers: '', refus: 'Plus de place.' });
-    expect([premiere.querySelector('[data-filtre]'), premiere.querySelector('.glose.avertissement')!.textContent]).toEqual([null, 'Plus de place.']);
+    expect([premiere.querySelector('[data-filtre]'), premiere.querySelector('.gs-refus')!.textContent]).toEqual([null, 'Plus de place.']);
   });
 
   it('le journal d’un combat se lit, ses dés sous chaque coup ; il s’exporte seul ou avec les autres', () => {

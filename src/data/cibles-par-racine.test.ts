@@ -44,7 +44,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.(flow|perRound)[.[]/, fichier: 'miscast.json' },
   { racine: 'declenche', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'tables.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
-  { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course)[.[]/, fichier: 'regles.json' },
+  { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course|geste\.flow)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.entries\[\d+\]\.mount\.siForcee\.price[.[]/, fichier: 'tables.json' },
   { racine: 'declenche', champ: /^\.surmenage\.(temporaire|definitif|marque)[.[]/, fichier: 'domains.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'spells.json' },

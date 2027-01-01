@@ -56,7 +56,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'fenetre.reglages': (Bouton | Choix | Formulaire)[];
   /** les pas de sa séquence. */
   'fenetre.gestes': (Bouton | Choix | Formulaire)[];
-  /** le round et le tour, puis l'état de l'objectif de la bataille quand il a un but au sol. */
+  /** le round et le tour, puis l'état de l'objectif de la bataille quand il a un but au sol, puis le dernier évènement survenu. */
   'combat.tour': Ligne[];
   /**
    * l'ordre du tour en vue, de haut en bas : la tête de l'ordre du round suivant (`ordreDuRoundSuivant`), un rang

@@ -5,7 +5,7 @@
 import type { FaitDuTour } from '../engine/journal';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { campDe, lieuxAPortee } from './camps';
-import { compagnieParId, compagniesDuParticipant, hommesDebout, participantDeLaCompagnie, videeParLaMort } from './compagnies';
+import { compagnieParId, compagniesDuParticipant, hommesDebout, menaceDe, participantDeLaCompagnie, videeParLaMort } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { BandeVue, Compagnie, Jeu } from './etat';
 
@@ -65,13 +65,13 @@ const estEnVue = (s: Jeu, vus: ReadonlySet<IdDeLieu>, x: Compagnie): boolean => 
 };
 
 /** Ce que la compagnie `c` sait de chaque autre du monde `s` ; sans voile (`estVoilee`), elle les voit toutes, comme toujours celles
- *  de son joueur, la garde d'un lieu et les candidats qu'il offre. PUR. */
+ *  de son joueur, la garde d'un lieu, une menace (`menaceDe`) et les candidats qu'il offre. PUR. */
 export function regardDe(s: Jeu, c: Compagnie): (x: Compagnie) => Regard {
   if (!estVoilee(s, c)) return () => EN_VUE;
   const siennes = memesYeux(s, c);
   const portees = siennes.map((x) => lieuxEnVue(s, x));
   return (x) => {
-    if (x.garde || x.candidats || siennes.some((y) => y.id === x.id) || portees.some((vus) => estEnVue(s, vus, x))) return EN_VUE;
+    if (x.garde || x.candidats || menaceDe(s, x) || siennes.some((y) => y.id === x.id) || portees.some((vus) => estEnVue(s, vus, x))) return EN_VUE;
     const [souvenir] = siennes.flatMap((y) => y.aVu?.[x.id] ?? []).sort((a, b) => b.minute - a.minute);
     return { vue: false, ...(souvenir ? { souvenir, ...(portees.some((vus) => vus.has(souvenir.lieu)) ? { partie: true as const } : {}) } : {}) };
   };
@@ -99,7 +99,7 @@ export function bandesVuesNotees(s: Jeu): Partial<Pick<Jeu, 'compagnies'>> {
     compagnies: s.compagnies.map((c) => {
       if (c.garde || c.candidats || !estVoilee(s, c)) return c;
       const vus = lieuxEnVue(s, c);
-      const autres = s.compagnies.filter((x) => x.id !== c.id && !x.garde && !x.candidats && !videeParLaMort(s, x.id) && estEnVue(s, vus, x));
+      const autres = s.compagnies.filter((x) => x.id !== c.id && !x.garde && !x.candidats && !menaceDe(s, x) && !videeParLaMort(s, x.id) && estEnVue(s, vus, x));
       const aVu = {
         ...Object.fromEntries(Object.entries(c.aVu ?? {}).filter(([id]) => connues.has(id))),
         ...Object.fromEntries(autres.map((x): [IdDeCompagnie, BandeVue] => [x.id, { lieu: lieuxDe(s, x).pop()!, minute: s.gameTime, effectif: hommesDebout(s, x.id) }])),

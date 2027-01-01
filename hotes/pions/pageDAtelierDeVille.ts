@@ -5,7 +5,8 @@
  * emprises.
  */
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 import { preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import { batimentsDe, emprisesDe } from './atelierEmprises/ville';
 import type { Etat } from './atelierEmprises/contrat';
@@ -66,8 +67,8 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
     const cadre = document.createElement('section');
     cadre.className = 'apercu-du-trace';
     const liens = document.createElement('nav');
-    liens.className = 'vues-de-l-immersion';
-    liens.innerHTML = plaque('Retour au tracé', 'data-trace', { taille: 'petite' });
+    liens.className = 'vues-de-l-immersion en-scene gs-commandes';
+    liens.innerHTML = outilDeScene({ nom: 'Retour au tracé', attrs: 'data-trace' });
     const attente = document.createElement('div');
     attente.setAttribute('role', 'status');
     attente.className = 'etat-de-ville';
@@ -126,6 +127,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
 /** Monte la page de l'Atelier des villes, ou l'alerte qui dit pourquoi elle ne s'ouvre pas. */
 export async function pageDAtelierDeVille(atelier: AtelierDeVille): Promise<void> {
   const racine = racineDeLaPage();
+  racine.classList.add('en-scene');
   installerLeSignalement(dessinsSansPartie());
   try {
     await monter(racine, atelier);

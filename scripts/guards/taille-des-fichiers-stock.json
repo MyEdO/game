@@ -78,7 +78,7 @@
   "src/noyau/combat/finDeCombat.ts": 1300,
   "src/noyau/combat/incantation.ts": 1500,
   "src/noyau/combat/registre.ts": 1300,
-  "src/noyau/combat/triggeredTest.ts": 2200,
+  "src/noyau/combat/triggeredTest.ts": 1900,
   "src/noyau/combatManeuvers.ts": 1800,
   "src/noyau/creation/brouillon.ts": 2000,
   "src/noyau/creation/vueDeLaCreation.ts": 1400,

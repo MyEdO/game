@@ -2,8 +2,7 @@
  * LA MAIN DU JOUEUR DANS L'ÉCRAN DE COMBAT (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; dans la scène fixe, les zones du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
- * déjà (le chrome du combat, `poserLeChrome`), au socle du tour (`GABARITS.combat`), ou la fenêtre qui tient la main (`fenetreDuCombat`, `GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
- * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste, ou ce que la carte attend du joueur (`consigneDeLaCarte`). L'écran de combat la pose quand sa
+ * déjà (le chrome du combat, `poserLeChrome`), à la console du tour, ou la fenêtre qui tient la main (`fenetreDuCombat`), ou, la fenêtre de fin du combat ouverte, son récit ; et le refus du dernier geste, ou ce que la carte attend du joueur (`consigneDeLaCarte`). L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
 import { garnitureDuRapide } from '../../src/hote/ecran/tour';
@@ -19,6 +18,7 @@ import {
   casesDesCiblesDe,
   champDuClic,
   cleDeLaCase,
+  butsEnVue,
   clicDuCombattant,
   consigneDeLaCarte,
   consigneDuGesteArme,
@@ -29,12 +29,11 @@ import {
   zoneSurLaCase,
 } from '../../src/hote/projection';
 import { tourDeScene } from '../kit/combatDeScene';
-import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
-import { esc } from '../kit/kit';
 import { poserLEcran } from '../kit/pose';
+import type { HabitDuCombat } from './habitDuCombat';
 import { retirerLesOffres } from './offresDuChamp';
 
 /** Les rangs de l'ordre du tour qui jouent encore ce round (`combat.ordre`). */
@@ -62,11 +61,11 @@ export function porteurDuClicDroit(cible: Element): string | undefined {
 
 /** Pose sur le plateau `plateau`, dans le `chrome` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), la case ce qu'il en coûte d'y aller, les cibles marquées (`ciblable`),
- *  au plateau comme à leur rang de l'ordre du tour, qui en scène ouvre sinon la fiche du combattant (#2206), montrée à sa `page` ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
- *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`, en scène `recitEnScene`), en scène la fenêtre à la pièce de `fenetreDeScene` et le tour à `tourDeScene`, monté au gabarit du kit, ou
- *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, l'onglet ou la liste que `pressee` nomme ouvert dans la barre (`tourDeCombat`), l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`), les gestes `aLaFin` à la suite de celui du récit. Rend les
+ *  au plateau comme à leur rang de l'ordre du tour, qui ouvre sinon la fiche du combattant (#2206), montrée à sa `page` ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
+ *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitEnScene`), la fenêtre à la pièce de `fenetreDeScene` ou le tour à `tourDeScene`, ou
+ *  ce qu'en dessine l'`habit` de la page, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, la liste que `pressee` nomme ouverte, l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`), les gestes `aLaFin` à la suite de celui du récit. Rend les
  *  identifiants visibles des participants au jet et les clés des valeurs à retenir avant de les jouer (`clesARetenir`). */
-export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null, page: PageDeLaFiche = FICHE_NEUVE, aLaFin: readonly Bouton[] = []): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
+export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement, o: PartieDeLHote, panneau: PanneauDeLHote, refus: string | null, dessins: DessinsDeLHote, retenue: string | null, pressee?: string, garnie?: string | null, page: PageDeLaFiche = FICHE_NEUVE, habit?: HabitDuCombat, aLaFin: readonly Bouton[] = []): { jeteurs: string[]; aRetenir: ReadonlySet<string> } {
   const etat = o.partie.etat();
   montrerLaZone(plateau, etat, null);
   retirerLesOffres(plateau);
@@ -76,6 +75,7 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const cibles = casesDesCiblesDe(etat, projection.combat);
   const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c]));
   const presences = new Map(projection.presences.map((p) => [cleDeLaCase(p.pos.x, p.pos.y, p.pos.z ?? 0), p.nom]));
+  const buts = new Map(butsEnVue(etat).flatMap((b) => (!b.objets.length || b.nom === null ? [] : b.cases.map(([x, y, z]) => [cleDeLaCase(x, y, z), b.nom!] as const))));
   for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
     const presence = presences.get(el.dataset.cle!);
@@ -83,7 +83,8 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     el.classList.toggle('presence', presence !== undefined);
     if (c) Object.assign(el.dataset, { jeu: JSON.stringify({ type: champ, args: [c.case, null, { confirm: true }] }), bulle: motsDeLaCase(etat, c) });
     else { delete el.dataset.jeu; delete el.dataset.bulle; }
-    if (presence !== undefined) el.dataset.bulle = [presence, el.dataset.bulle].filter(Boolean).join(' · ');
+    const ici = [presence, buts.get(el.dataset.cle!), el.dataset.bulle].filter(Boolean);
+    if (ici.length) el.dataset.bulle = ici.join(' · ');
   }
   const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
@@ -94,33 +95,32 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
-  const enScene = !!main.closest('.en-scene');
   for (const el of chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
     const id = idDuRang(el);
-    const jeu: Jeu | null = id in cibles ? clicDuCombattant(designation, id) : enScene ? { fiche: { porteur: id } } : null;
+    const jeu: Jeu | null = id in cibles ? clicDuCombattant(designation, id) : habit ? null : { fiche: { porteur: id } };
     if (jeu) el.dataset.jeu = JSON.stringify(jeu);
     else delete el.dataset.jeu;
   }
   main.classList.remove('grande-scene');
-  const enImages = enScene ? recitEnScene(etat) : null;
+  const enImages = habit ? null : recitEnScene(etat);
   if (enImages) {
     poserLEcran(main, monterLeGabarit('recitDeScene', { recit: { ...enImages, geste: [...enImages.geste, ...aLaFin] }, refus }, dessins));
     return { jeteurs: [], aRetenir: new Set() };
   }
-  const recit = recitDeLaFenetre(etat);
+  const recit = habit && recitDeLaFenetre(etat);
   if (recit) {
-    main.innerHTML = `${monterLeGabarit('recit', { ...recit, 'recit.geste': [...recit['recit.geste'], ...aLaFin] }, dessins)}${refus ? `<div class="scene-fixe">${avisDeLaScene(esc(refus))}</div>` : ''}`;
+    main.innerHTML = habit.main({ recit: { ...recit, 'recit.geste': [...recit['recit.geste'], ...aLaFin] }, refus }, dessins);
     return { jeteurs: [], aRetenir: new Set() };
   }
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
   const jeteurs = zones['fenetre.corps'].flatMap((e) => (e.type === 'jet' && e.combattant ? [e.combattant] : []));
-  if (enScene && fenetre) {
+  if (!habit && fenetre) {
     poserLEcran(main, monterLeGabarit('fenetreDeScene', { zones: fenetreDuCombat(etat, projection, fenetre, zones), rencontre: null, refus, passe: fenetreSansLecture(etat), sansAttendre: true, enBandeau: seJoueAuTerrain(etat, zones) }, dessins));
     return { jeteurs, aRetenir: new Set() };
   }
-  const lue = enScene && panneau && 'fiche' in panneau ? panneau.fiche : null, scene = lue && ficheEnScene(etat, lue);
+  const lue = !habit && panneau && 'fiche' in panneau ? panneau.fiche : null, scene = lue && ficheEnScene(etat, lue);
   if (lue && scene) {
     main.classList.add('grande-scene');
     poserLEcran(main, monterLeGabarit('ficheDeScene', { zones, scene, ...page, objet: lue.objet, pressee: lue.objet !== undefined, refus }, dessins));
@@ -129,13 +129,9 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const offertes = [...zones['combat.rapides'], ...zones['combat.offres'].flatMap((c) => c.valeurs)];
   const consigne = fenetre ? null : consigneDeLaCarte(etat) ?? consigneDuGesteArme(etat, offertes.find((e): e is Bouton => e.type === 'bouton' && e.presse), viseur);
   const garniture = (garnie && garnitureDuRapide(etat, garnie)) || undefined;
-  if (enScene) {
-    main.innerHTML = tourDeScene(sansChrome, dessins, { pressee, garniture, refus, consigne });
-    return { jeteurs, aRetenir: new Set() };
-  }
-  const fixe = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, garniture });
-  main.innerHTML = `<div class="scene-fixe">${fixe}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
-  return { jeteurs, aRetenir: fenetre ? clesARetenir(zones) : new Set() };
+  main.innerHTML = !habit ? tourDeScene(sansChrome, dessins, { pressee, garniture, refus, consigne })
+    : habit.main({ refus, ...(fenetre ? { fenetre: { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) } } : { tour: sansChrome, pressee, garniture, consigne }) }, dessins);
+  return { jeteurs, aRetenir: habit && fenetre ? clesARetenir(zones) : new Set() };
 }
 
 /** Montre sur le plateau `plateau` ce que couvrirait la zone en pose déposée sur la case ou le combattant `survole`

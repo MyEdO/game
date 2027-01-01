@@ -17,6 +17,7 @@ import type { EncounterDef, Scene, Trigger } from '../monde/scene';
 import { testScene } from '../../scenes/test-fixture';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import { checkBattleOver } from './finDeCombat';
 import { gravir } from './paroi';
@@ -119,6 +120,42 @@ describe('un évènement de Round', () => {
     ouvrirLeRound(3);
     expect([poses(), bataille().auRound]).toEqual([['r2', 'r3'], []]);
   });
+
+  it('annonce celui qui survient, sous sa condition, à l’écran et au journal ; le dernier reste dit (MyEdO/game#5215)', () => {
+    const annonce = (label: string) => ({ label, icone: 'etat/a-terre' as const, texte: `${label} survient.` });
+    combattre(scene({ principale: { auRound: [
+      { round: 2, annonce: annonce('Séisme'), flow: drapeau('s') }, { round: 2, when: { kind: 'flag', expr: 'jamais' }, annonce: annonce('Déluge'), flow: drapeau('d') },
+    ] } }));
+    expect(bataille().evenement).toBeUndefined();
+    ouvrirLeRound(2);
+    expect(bataille().evenement).toEqual({ ...annonce('Séisme'), round: 2 });
+    ouvrirLeRound(3);
+    expect(bataille().evenement?.label).toBe('Séisme');
+    const dits = bataille().log.flatMap((e) => ('entree' in e && e.entree.sorte === 'jalon' && 'moment' in e.entree.jalon && e.entree.jalon.moment === 'evenement' ? [e.entree.jalon] : []));
+    expect(dits).toEqual([{ flux: 'combat', moment: 'evenement', nom: 'Séisme', texte: 'Séisme survient.' }]);
+  });
+
+  it('touche qui se bat encore, de tout camp : tous, ou un seul tiré au dé ; la créature qu’il appelle s’en prend au camp tiré (MyEdO/game#5215)', () => {
+    const ops = (on: 'combattants' | 'combattantAuHasard', ...liste: GameOp[]): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } } as FlowDeScene);
+    const h = combattre(scene({ principale: { auRound: [
+      { round: 2, flow: ops('combattants', { op: 'condition', id: { id: 'a-terre' } }) },
+      { round: 3, flow: ops('combattantAuHasard', { op: 'condition', id: { id: 'assourdi' }, durationRounds: 3 }) },
+      { round: 4, flow: ops('combattantAuHasard', { op: 'summon', creature: { id: 'chien' }, count: 2, camp: 'adverse', conduite: 'soi', surLaCible: true, demeure: true }) },
+    ] } }));
+    const [tombe, ...debout] = bataille().combatants.filter((c) => c.camp === 'ennemis');
+    tombe.dead = true;
+    const porteurs = (etat: string) => bataille().combatants.filter((c) => c.conditions.some((x) => x.id === etat)).map((c) => c.id).sort();
+    ouvrirLeRound(2);
+    expect(porteurs('a-terre')).toEqual([h, ...debout.map((c) => c.id)].sort());
+    ouvrirLeRound(3);
+    expect(porteurs('assourdi')).toHaveLength(1);
+    expect(porteurs('assourdi')[0]).not.toBe(tombe.id);
+    const avant = bataille().combatants.length;
+    ouvrirLeRound(4);
+    const chiens = bataille().combatants.slice(avant);
+    expect(chiens).toHaveLength(2);
+    expect(new Set(chiens.map((c) => c.camp)).size, 'd’un même camp').toBe(1);
+  });
 });
 
 describe('une rencontre entre en renfort', () => {
@@ -130,7 +167,7 @@ describe('une rencontre entre en renfort', () => {
     const [a, b] = ['enemy-renfort-0', 'enemy-renfort-1'];
     expect([qui(a).pos, qui(b).pos]).toMatchObject([{ x: 12, y: 3 }, { x: 13, y: 3 }]);
     expect(bataille().order[bataille().turn], 'l’actif garde la main').toBe(actif);
-    expect([...bataille().order].sort()).toEqual([...bataille().combatants.map((c) => c.id)].sort());
+    expect([...bataille().order].sort()).toEqual(bataille().combatants.map((c) => c.id).sort());
     expect(bataille().order.map((id) => qui(id).initiative!)).toEqual(bataille().combatants.map((c) => c.initiative!).sort((x, y) => y - x));
     expect(new Set(bataille().combatants.map((c) => c.label)).size, 'un nom chacun').toBe(bataille().combatants.length);
     ouvrirLeRound(2);

@@ -1,7 +1,7 @@
 /** Les choix de Grisefosse pour le socle de la compagnie et les cartons de salle. MyEdO/game#5236 */
 import * as J from '../jeu';
 import type { Visee } from '../noyau';
-import { aventure, preferencesDAventure, type SocleDAventure } from '../../../../hotes/pions/compositionDAventure';
+import { aventure, preferencesDAventure, type SocleDAventure } from '../../../../hotes/ancien/compositionDAventure';
 import { carteDeHeros } from './pieces';
 
 /** Les héros disponibles d'abord, puis les hors de combat, puis ceux qui séjournent à un bâtiment. LDB 12 l.195 */

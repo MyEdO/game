@@ -10,12 +10,12 @@ import { isVehicle } from '../engine/coque';
 import { CAMPS_ADVERSES } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { campsPresents } from './blocs';
 import type { IdDeCombattantAPlacer } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { campsPresents } from './blocs';
-import { bordsDuDeploiement } from './monde/bordsDuPlateau';
+import { placesDuCamp } from './monde/bordsDuPlateau';
 import { casesDuRect, occupied, tientDebout } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { coteEntier, footprintTiles } from './monde/footprint';
@@ -26,7 +26,7 @@ import { refuserGeste } from './refusVisible';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Profondeur en cases de la bande où un camp se place, le sixième d'un plateau de vingt-quatre. Valeur d'adaptation MyEdO/game#7875 */
+/** Profondeur en cases de la bande où un camp se place à son bord, le sixième d'un plateau de vingt-quatre. Valeur d'adaptation MyEdO/game#7875 */
 const PROFONDEUR = 4;
 
 /** Le déploiement est-il ouvert : la pause du premier Round d'une bataille à scénario, avant tout Tir rapide (`payerLeTirRapide`). PUR. LDB 11 l.103 ; CRB 021 l.254 */
@@ -40,17 +40,17 @@ const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
 export const combattantsAPlacer = (s: Jeu): string[] =>
   (estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : []);
 
-/** Où `id` peut se placer : les cases libres de la bande de son camp où tient son corps. PUR. */
+/** Où `id` peut se placer : les cases libres des places de son camp (`placesDuCamp`) où tient son corps. PUR. */
 export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   const { battle, scene } = s;
   const c = inBattleId(battle, id);
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
   const cat = catalogueDu(s), n = coteEntier(c), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
-  const { bord: bande } = bordsDuDeploiement(scene, enc, campsPresents(battle).length, PROFONDEUR)[CAMPS_ADVERSES.findIndex((camp) => camp === c.camp)];
+  const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR);
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
-  return casesDuRect(bande).map((p) => ({ ...p, z }))
-    .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z)));
+  return bandes.flatMap((bande) => casesDuRect(bande).map((p) => ({ ...p, z }))
+    .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z))));
 }
 
 /** Ce qui empêche de placer `id` en `vers` ; `null` : il s'y place. PUR. */

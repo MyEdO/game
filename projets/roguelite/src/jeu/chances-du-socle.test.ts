@@ -1,4 +1,4 @@
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../../../src/engine/conditions';
 import { voiesTentables } from '../noyau';

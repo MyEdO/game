@@ -11,13 +11,19 @@ import { groupMatch } from '../groups';
 
 type Facture = (typeof factureSchema.options)[number];
 
+/** La Qualité `id` est-elle celle d'une matière, dont le prix (`facteurDePrix`) compte déjà ce qu'elle confère. DPG 23 l.107 */
+const prixDUneMatiere = (id: string, cat: Catalogue): boolean => {
+  const q = entreeDe('qualities', id, cat);
+  return !!q?.matiere || q?.capabilities?.facteurDePrix !== undefined;
+};
+
 /** Les Qualités d'artisanat de `c`. LDB 60 l.11 */
 export const qualitesDArtisanatDe = (c: QualityCarrier, cat: Catalogue) => qualitesDeLObjet(c, cat).filter((r) => r.data?.subType === 'objet');
 
 /** Les Qualités d'artisanat de `c` qui ont un prix, sans celles que lui confère une matière, qui a son prix, ni sa malédiction.
  *  LDB 60 l.11 ; ZI 48 l.63, l.101 ; VDM 78 l.13 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  c ? qualitesDArtisanatDe({ ...c, qualities: (c.qualities ?? []).filter((q) => { const fiche = entreeDe('qualities', q.id, cat); return !fiche?.matiere && !fiche?.malediction; }) }, cat) : [];
+  c ? qualitesDArtisanatDe({ ...c, qualities: (c.qualities ?? []).filter((q) => !prixDUneMatiere(q.id, cat) && !entreeDe('qualities', q.id, cat)?.malediction) }, cat) : [];
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {

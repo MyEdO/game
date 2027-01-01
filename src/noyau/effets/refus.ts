@@ -7,6 +7,7 @@ import type { Combatant } from '../../engine/types';
 import { estOpDuMonde, seJoueSurLesHerosVises } from '../../engine/famillesDOps';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { attaqueSaCible } from '../../engine/magic';
+import { isOutOfAction } from '../../engine/conditions';
 import { placeById } from '../worldMap';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { ouvrirLeReposDuLieu, refusDuRepos } from '../restFlow';
@@ -80,10 +81,14 @@ export function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros',
   return vivants.filter((h) => h.id === id);
 }
 
+/** Ceux qui se battent encore, de tout camp, en jeu sur le plateau ; aucun hors d'une bataille. PUR. */
+export const combattantsDebout = (s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] =>
+  (batailleEnCours(s)?.combatants ?? []).filter((c) => c.pos && !isOutOfAction(c, catalogueDu(s)));
+
 /** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
  *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
  *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`bateauVise`, `navireVise`), ni titulaire du rôle
- *  (`marinsDuRole`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
+ *  (`marinsDuRole`), ni combattant (`combattantsDebout`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
 export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, porteurId: string | undefined): RaisonDuRefus | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o, (seJoueSurLesHerosVises(o) ? e.heroId : undefined) ?? porteurId)).find((r) => r !== null);
   if (refus !== undefined) return refus;
@@ -91,6 +96,7 @@ export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, 
   const on = e.on ?? 'groupe';
   if (on === 'navire') return bateauVise(s, porteurId) || navireVise(s) ? null : { motif: 'sansNavire' };
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(ciblesDuFlow(s, porteurId, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
+  if (on === 'combattants' || on === 'combattantAuHasard') return refusSansCible(combattantsDebout(s));
   return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }
 

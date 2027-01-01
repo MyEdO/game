@@ -5,12 +5,12 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { memeCleDObjectif, relireLaTenue } from '../etat';
-import type { Jeu, Objective, PorteurDObjectif } from '../etat';
+import type { Jeu, Objective } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { emporterHorsDuBord } from '../stationABord';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { armChapterRecapIfDue } from '../chapitreRecap';
-import { ambitionsDuPorteur, sorteDe, recruterLeHeros, refusDeRecruter } from '../partyFlow';
+import { sorteDe, recruterLeHeros, refusDeRecruter } from '../partyFlow';
 import { consignerLeSolde, franchirLesEtapes, terminerLaSeance, proposerLesReprises, transmettreDesDefunts } from '../paieDesAmbitions';
 import { engagementDeLaPersonne, engagementDeLExpert, engagementDuPersonnage, refusDeLaFiche } from '../creation/engagement';
 import { avecLeDepart } from '../generateur';
@@ -26,7 +26,7 @@ import { haisDeLInterlocuteur, refusDInteragir } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { DE_CENT } from '../../engine/dice';
 import { applyOps } from '../../engine/ops';
-import { estOpDAttaquesSubies, type OpDesAmbitions } from '../../engine/famillesDOps';
+import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { entreeDeFait, faitDAcquis, faitDeChargement, faitDeJauge, faitDEquipage, faitDePossession, sourceDuLot } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -201,7 +201,6 @@ import {
   poserLesEtapes,
   revelerLesObjectifs,
   titrePublic,
-  placeAAccorder,
   herosVivantDuPorteur,
   designeLePorteur,
   idDuPorteur,
@@ -229,10 +228,12 @@ import {
 import { porteurDeLEnv, cibleJouable, messageCibleHorsScene } from './equipage';
 import { estCibleDeScene } from './cibles';
 import { resoudreLesOpsDuMonde } from './opsDuMonde';
+import { changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from '../coffre';
 import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { perdreLAmbition } from './ambitions';
 import { refermer } from '../stateFields';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
@@ -528,6 +529,13 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
+/** La compagnie où entre qui l'Effet `e` engage : la sienne, sinon celle du porteur `porteurId` du Flow ; `undefined` : celle du groupe. */
+const compagnieDeLEngage = (s: Jeu, e: Extract<Effect, { type: 'engagerAGages' }>, porteurId: string | undefined): IdDeCompagnie | undefined =>
+  e.compagnie?.id ?? porteurDuFlow(s, porteurId)?.compagnie;
+
+/** La compagnie du porteur `porteurId` du Flow, sinon celle du groupe. */
+const compagnieDuPorteur = (s: Jeu, porteurId: string | undefined): IdDeCompagnie => porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe;
+
 /**
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
@@ -744,28 +752,28 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     tientLeFlow: true,
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
-      const { personne } = e;
+      const { personne } = e, compagnie = compagnieDeLEngage(s, e, porteurId);
       if (personne !== 'expert' && 'entite' in personne) {
         const ent = s.scene?.entities.find((x) => x.id === personne.entite.id);
         const engagement = ent && engagementDuPersonnage(ent, cat);
-        return engagement ? refusDeRecruter(s, engagement, e.compagnie?.id, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
+        return engagement ? refusDeRecruter(s, engagement, compagnie, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
       }
-      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), e.compagnie?.id, A_GAGES);
+      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), compagnie, auxConditionsDe(personne));
       const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
       if (!preneur) return { motif: 'aucuneCible' };
-      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), e.compagnie?.id, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
+      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), compagnie, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
     },
     apply: (e, env) => {
       const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const { catalogue } = env.get();
-      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), e.compagnie?.id);
+      const { catalogue } = env.get(), compagnie = compagnieDeLEngage(env.get(), e, env.porteurId);
+      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), compagnie);
       const { personne } = e;
       if ('entite' in personne) {
         const { id } = personne.entite;
         const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
         const connus = new Set(env.get().party.map((h) => h.id));
-        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, auxConditionsDe(personne))) return;
+        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, compagnie, auxConditionsDe(personne))) return;
         removeEntity(env.get, env.set, id);
         // La personne engagée finit sa conversation sous l'identité du héros qu'elle est devenue.
         const [heros] = env.get().party.filter((h) => !connus.has(h.id));
@@ -773,7 +781,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         if (heros && dialogue?.speakerId === id) env.set({ dialogue: { ...dialogue, speakerId: heros.id } });
         return;
       }
-      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), compagnie, auxConditionsDe(personne)) || !e.lieu) return;
       const { lieu, etablissement } = refDeLieuDe(e.lieu);
       ecrireLaCarte(env.get, env.set, (carte) => {
         const place = placeById(carte, lieu);
@@ -940,6 +948,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
     apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id), env.porteurId); },
+  },
+
+  changerLeCoffre: {
+    group: 'Récompenses', label: libelleEffet('changerLeCoffre'), icon: 'ressource/bourse',
+    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, count: 1 }),
+    refusDOuverture: (e, s, porteurId) => (e.count < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.count) : null),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.changerLeCoffre.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const compagnie = compagnieDuPorteur(env.get(), env.porteurId);
+      changerLeCoffre(env.set, compagnie, e.objet.id, e.count);
+      direLeCoffre(env.get, compagnie, e.objet.id, e.count);
+    },
   },
 
   franchirLaGarde: {
@@ -1613,45 +1634,6 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], issue?: Is
     }
   }
   return differe;
-}
-
-/** Solde en échec les étapes en cours de l'Ambition `ambitionId`, au porteur qu'en fait sa sorte pour le héros `heroId`
- *  (`porteurDeLaSorte`) ; `false` s'il n'en a aucune en cours. ADE II 33 l.7 */
-function perdreLAmbition(get: Get, set: SetFn, ambitionId: string, heroId: string): boolean {
-  const s = get();
-  const ambition = garanti(ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).get(ambitionId), ambitionId, 'Ambition de la partie');
-  const porteur = porteurDeLaSorte(s, sorteDe(ambition, s), heroId);
-  const enCours = s.objectives.filter((o) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur })));
-  solderLesObjectifs(get, set, enCours, true);
-  return enCours.length > 0;
-}
-
-/** Joue l'op d'Ambition `o` sur les héros `heros` : une place par porteur distinct, la plus ancienne accomplie de chacun, ou celles d'une sorte perdues. */
-export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDesAmbitions, heros: readonly string[]): [] {
-  if (o.op === 'accomplirUneAmbition') heros.forEach((id) => accomplirLaPlusAncienne(get, set, o.sortes, id, !!o.partout));
-  else if (o.op === 'abandonnerLAmbition') heros.forEach((id) => abandonnerLaSorte(get, set, o.sorte.id, id));
-  else {
-    const places = heros.flatMap((id) => placeAAccorder(get(), o.sortes, id) ?? []);
-    const memePorteur = (a: PorteurDObjectif | undefined, b: PorteurDObjectif | undefined) => memeCleDObjectif({ id: '', porteur: a }, { id: '', porteur: b });
-    set((s) => ({ placesDAmbition: [...s.placesDAmbition, ...places.filter((x, i) => places.findIndex((y) => memePorteur(x.porteur, y.porteur)) === i)] }));
-  }
-  return [];
-}
-
-/** Perd chaque Ambition en cours du héros `heroId` qu'il porte sous la sorte `sorteId` (Effet `ambitionLost`). HEPG 17 l.46 */
-function abandonnerLaSorte(get: Get, set: SetFn, sorteId: string, heroId: string): void {
-  for (const { ambition } of ambitionsDuPorteur(get(), { heros: heroId }).filter(({ sorte, enPile }) => sorte.id === sorteId && enPile.length > 0)) perdreLAmbition(get, set, ambition.id, heroId);
-}
-
-/** Accomplit la plus ancienne Ambition en cours du héros `heroId` parmi les sortes `sortes` : ses étapes en cours se soldent,
- *  atteintes ; `partout`, chez tous ceux qui la portent. LSS 41 l.105, l.133 */
-function accomplirLaPlusAncienne(get: Get, set: SetFn, sortes: readonly string[], heroId: string, partout: boolean): void {
-  const s = get();
-  const siennes = [...ambitionsDeLaPartie(s.campaignNarratif, s.catalogue).values()].map((ambition) => ({ ambition, porteur: porteurDeLaSorte(s, sorteDe(ambition, s), heroId) }))
-    .filter(({ ambition, porteur }) => sortes.includes(sorteDe(ambition, s, porteur).id));
-  const ancienne = s.objectives.flatMap((o) => siennes.find(({ ambition, porteur }) => ambition.etapes.some((e) => memeCleDObjectif(o, { id: e.id, porteur }))) ?? [])[0];
-  if (!ancienne) return;
-  solderLesObjectifs(get, set, s.objectives.filter((o) => ancienne.ambition.etapes.some((e) => (partout ? o.id === e.id : memeCleDObjectif(o, { id: e.id, porteur: ancienne.porteur })))));
 }
 
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une

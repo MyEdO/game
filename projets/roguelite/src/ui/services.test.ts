@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { toBrass } from '../noyau';
 import * as J from '../jeu';

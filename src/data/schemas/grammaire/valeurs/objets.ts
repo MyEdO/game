@@ -11,6 +11,7 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
+import { marquerProduit } from '../interne/produits';
 import { INSTANCIABLE_PAR_ID } from '../sousListes';
 import { enumNomme } from './enums';
 import type { couleursSchema } from './apparence';
@@ -23,6 +24,10 @@ export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.
   reduitDR: { label: 'Réduction en DR' },
   grants: { label: 'Accorde' },
 });
+
+/** Des exemplaires d'un objet : `objet` le désigne, `count` les compte. */
+export const lotDObjetSchema = <O extends z.ZodType, N extends z.ZodType>(objet: O, count: N) =>
+  marquerProduit(nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } }), 'lotDObjetSchema', 'lot', { objet, count });
 
 /** Un contenant (`container`) : ce qu'il range, où il se porte, les mains qu'il prend garni et plein.
  *  LDB 64 ; CRB 088 l.23-41 */

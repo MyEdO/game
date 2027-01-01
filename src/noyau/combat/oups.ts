@@ -135,7 +135,8 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul, type DefenseDuCoup } from './coup';
 import { etatDeTourNeuf, ecoulerLeTour } from './tour';
 import { ouvrirEnVol, tomberDuCiel } from './vol';
-import { checkBattleOver, jouerLeMouvementImpose } from './finDeCombat';
+import { checkBattleOver } from './finDeCombat';
+import { jouerLeMouvementImpose } from './deplacementImpose';
 import { fuiteDeLaMontureNonDressee } from './gratuites';
 
 /** La réaction de Porte-bouclier du défenseur `target`, déclarée par le défenseur surfacé, la première du cœur
