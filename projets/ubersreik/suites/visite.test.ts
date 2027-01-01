@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLaScene, type Visite } from '../../../hotes/pions/immersion';
 import { glb, habitantArticule, poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
-import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes, empreinteDuBati } from '../../../src/noyau';
+import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes, preparerEmpreinteDuBati } from '../../../src/noyau';
 import { releverLeBati } from '../../../src/noyau/monde/bati/atelierDuMonde';
 import { ecrireLeReleve, ecrireLeReleveServi } from '../../../src/noyau/monde/bati/releve';
 import adresses from '../adresses.json';
@@ -306,7 +306,7 @@ function batiDe(ville: string, siennes: Adresses, visitees: readonly string[]) {
   const { scene, catalogue } = preparerVilleDuCommun(JSON.parse(ville)).ouvrir().etat(), decors = decorsDuBati(scene!, catalogue), points = arriveesDe(siennes);
   const entieres = new Set([...visitees, ...scene!.emprises!.filter(({ contour }) => points.some((p) => dansLeContour(p, contour))).map(({ id }) => id)]);
   const morceau = ecrireLeReleve(releverLeBati(scene!, decors, entieres));
-  return gzipSync(ecrireLeReleveServi(empreinteDuBati(scene!, decors), [morceau]), { level: 1 });
+  return gzipSync(ecrireLeReleveServi(preparerEmpreinteDuBati(scene!, decors).lire(), [morceau]), { level: 1 });
 }
 
 describe('Ubersreik', () => {

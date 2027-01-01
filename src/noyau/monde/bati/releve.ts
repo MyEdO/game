@@ -16,7 +16,7 @@ import { VUES_DU_BATI, type VueDuBati } from './vues';
 const FINESSE = 1e5;
 /** Un morceau relevé : ses `plans` y sont ceux qu'aucun de ses `batiments` ne porte. */
 type ReleveEcrit = Omit<BatiDUnMorceau, 'vitres'> & { vitres: [string, unknown][] };
-/** Le fichier servi : l'empreinte de la scène relevée (`empreinteDuBati`), le relevé de chacun de ses morceaux, et le nom des fichiers
+/** Le fichier servi : l'empreinte de la scène relevée (`preparerEmpreinteDuBati`), le relevé de chacun de ses morceaux, et le nom des fichiers
  *  de leurs vues. */
 export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[]; dessins?: readonly Record<VueDuBati, string>[] }
 
@@ -82,7 +82,6 @@ function* calculerEmpreinteDuBati(scene: Scene, decors: DecorsDuBati) {
 
 /** L'empreinte de ce dont dépend le bâti de `scene`, la même pour qui le relève et pour qui le lit. */
 export const preparerEmpreinteDuBati = (scene: Scene, decors: DecorsDuBati) => calculProgressif(calculerEmpreinteDuBati(scene, decors));
-export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => preparerEmpreinteDuBati(scene, decors).lire();
 
 /** Le bâti que porte le relevé `servi`, sans un lot. */
 export const lireLeReleve = (servi: Pick<ReleveServi, 'morceaux'>): BatiDUnMorceau =>

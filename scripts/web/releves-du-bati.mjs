@@ -44,9 +44,9 @@ const relever = (morceaux) => avecLePaquet('src/noyau/monde/bati/releve.ts', CAC
 
 /** Dépose sous `sortie` le relevé du bâti de chacune des `villes` à relevé (`villesDImmersion`). */
 async function deposerLesRelevesDuBati(sortie, villes) {
-  const { preparerVilleDuCommun, decorsDuBati, empreinteDuBati, morceauxDuBati, ecrireLeReleveServi } = await chargerAssets([
+  const { preparerVilleDuCommun, decorsDuBati, preparerEmpreinteDuBati, morceauxDuBati, ecrireLeReleveServi } = await chargerAssets([
     "export { preparerVilleDuCommun } from '/src/hote/partieDuCommun.ts';",
-    "export { decorsDuBati, empreinteDuBati, morceauxDuBati } from '/src/noyau/index.ts';",
+    "export { decorsDuBati, preparerEmpreinteDuBati, morceauxDuBati } from '/src/noyau/index.ts';",
     "export { ecrireLeReleveServi } from '/src/noyau/monde/bati/releve.ts';",
   ])
   for (const { source, base, geometrie } of villes) {
@@ -63,7 +63,7 @@ async function deposerLesRelevesDuBati(sortie, villes) {
     }
     const noms = morceaux.map((parts) => tableTotale(VUES_DU_BATI, (vue) => deposer(parts[vue])))
     const lignes = morceaux.map((m) => readFileSync(m.releve, 'utf8'))
-    const texte = ecrireLeReleveServi(empreinteDuBati(scene, decors), lignes, noms)
+    const texte = ecrireLeReleveServi(preparerEmpreinteDuBati(scene, decors).lire(), lignes, noms)
     writeFileSync(join(releve, 'bati.bin'), gzipSync(texte, { level: 9 }))
   }
 }

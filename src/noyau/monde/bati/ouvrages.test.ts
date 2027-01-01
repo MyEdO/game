@@ -17,7 +17,7 @@ import { poserArchesFluviales } from './archesFluviales';
 import { coteDuPalier, sortieDe, tourellesAGravir } from './escaliersDuBati';
 import { tourellesDePlainPied } from './tourelles';
 import { ecrireLeDessin, lireLeDessin } from './dessinsServis';
-import { ecrireLeMorceau, empreinteDuBati, lireLeReleve, preparerEmpreinteDuBati } from './releve';
+import { ecrireLeMorceau, lireLeReleve, preparerEmpreinteDuBati } from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { espaceLibre } from '../batiment/espaceLibre';
@@ -139,6 +139,7 @@ describe('l’abri d’un ponton', () => {
 });
 
 describe('les morceaux du bâti', () => {
+  const empreinteDuBati = (...lus: Parameters<typeof preparerEmpreinteDuBati>) => preparerEmpreinteDuBati(...lus).lire();
   const partage = (...essai: Parameters<typeof sceneDe>) => {
     const scene = sceneDe(...essai);
     return morceauxDuBati(scene, decorsDuBati(scene, cat)).map(([{ emprises }]) => emprises!.map((e) => e.id));
