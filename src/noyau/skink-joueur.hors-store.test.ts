@@ -133,7 +133,8 @@ describe('les Carrières d’un Skink', () => {
     const { skillSlots } = contexteDeCarriere(h, 'soldat', 1, cat);
     const interdits = [{ options: [{ optionId: 'savoir', spec: 'empire' }] }, { options: [{ optionId: 'chevaucher', spec: 'cheval' }] }] as unknown as typeof skillSlots;
     expect(competencesExigees(h, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(5);
-    expect(competencesExigees({ ...h, species: 'humains-reiklander' }, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(7);
+    expect(competencesExigees({ ...h, species: 'humains-reiklander' }, [...skillSlots.slice(0, 5), ...interdits], cat)).toBe(8);
+    expect(competencesExigees(h, [], cat), 'un Niveau qui ne donne aucune Compétence ne s’achève pas de lui-même').toBe(8);
     expect(exigenceDuNiveau(h, cat)).toMatchObject({ competences: competencesExigees(h, skillSlots, cat) });
   });
 

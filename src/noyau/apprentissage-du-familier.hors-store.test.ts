@@ -158,9 +158,9 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
   });
 });
 
-it('ni l’espèce d’un héros ni celle d’un familier animal ne s’interdit rien, ni ne borne ses sorts', () => {
-  const creees = collectionDuCatalogue('species', CAT).filter((e) => e.interdits).map((e) => e.id);
-  expect(creees.sort()).toEqual(['familiers-de-combat', 'familiers-de-pouvoir', 'familiers-de-sorts']);
+it('seules les espèces à qui leur livre ferme quelque chose s’interdisent, jamais un familier animal, et seul un familier créé borne ses sorts (ADE II 16 ; Lustria 67 l.113)', () => {
+  const fermees = collectionDuCatalogue('species', CAT).filter((e) => e.interdits).map((e) => e.id);
+  expect(fermees.sort()).toEqual(['cameleons-joueurs', 'familiers-de-combat', 'familiers-de-pouvoir', 'familiers-de-sorts', 'ogres', 'skinks-joueurs']);
   expect(collectionDuCatalogue('species', CAT).filter((e) => e.sortsDuMaitre !== undefined).map((e) => [e.id, e.sortsDuMaitre])).toEqual([['familiers-de-sorts', 4], ['familiers-de-pouvoir', 0]]);
   expect(interditALEspece({ species: 'humains-reiklander' }, 'talent', parseRefKey('magie-mineure'), CAT)).toBe(false);
 });

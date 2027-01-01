@@ -270,13 +270,14 @@ export function isCareerLevelComplete(
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
 }
 
-/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou tous les emplacements que son
- *  espèce lui laisse (`interditALEspece`) s'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 */
+/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou ceux que son espèce
+ *  lui laisse (`interditALEspece`) quand elle en ferme et qu'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 */
 export function competencesExigees(hero: Pick<Combatant, 'species' | 'traits'>, slots: readonly CareerSlot[], cat: Catalogue = catalogueDuProcessus()): number {
   const ouverte = ({ optionId: id, ...o }: CareerSlot['options'][number]): boolean => id === undefined || (o.wildcard
     ? wildcardSpecs({ optionId: id, ...o }, 'skill', cat).some((spec) => !interditALEspece(hero, 'skill', { id, spec }, cat))
     : !interditALEspece(hero, 'skill', { id, spec: o.spec }, cat));
-  return Math.min(CAREER_SKILLS_ADVANCED, slots.filter((s) => s.options.some(ouverte)).length);
+  const ouverts = slots.filter((s) => s.options.some(ouverte)).length;
+  return ouverts < slots.length ? Math.min(CAREER_SKILLS_ADVANCED, ouverts) : CAREER_SKILLS_ADVANCED;
 }
 
 /** LDB 07 l.124 */
