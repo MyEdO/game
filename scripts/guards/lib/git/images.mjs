@@ -243,7 +243,7 @@ export function lireEnLot(depot, arbre, rels) {
   const noms = new Set(rels.map(nomDe).filter((nom) => nom !== undefined && !lus.has(nom)))
   if (noms.size && !lireLesObjets(depot, [...noms], lus)) return new Map(rels.map((rel) => [rel, null]))
   for (const rel of rels) textes.set(rel, lus.get(nomDe(rel)) ?? null)
-  if (arbre !== INDEX && [...textes.values()].every((t) => t === null)) bornesDe(depot, 'lireEnLot', [arbre], 'tree')
+  if (arbre !== INDEX && !image && [...textes.values()].every((t) => t === null)) bornesDe(depot, 'lireEnLot', [arbre], 'tree')
   return textes
 }
 
