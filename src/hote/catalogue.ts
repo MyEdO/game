@@ -44,10 +44,11 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
  *  celles que les suites ont jugées, ne la juge que sur une bibliothèque éditée. #7810 */
 const aJuger = (): boolean => import.meta.env?.DEV !== false || bibliotheque !== BIBLIOTHEQUE || versionDeLaBibliotheque() > 0;
 
-/** Les compositions jugées sans refus sur la bibliothèque courante à sa version : par leurs modifications, puis leur livre,
- *  l'empreinte de leurs règles et de leurs livres écartés, et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. Sur la
- *  bibliothèque commitée, celle qu'un autre processus a jugée ne se rejuge pas non plus (`jugementsPartages`). */
-const jugeesSurLaBibliotheque = memoByDeps<(m: Modifications) => (l: Livre) => Set<string>>();
+/** Les compositions jugées sans refus sur la bibliothèque courante à sa version : par leur cœur, l'empreinte de leurs règles et de leurs
+ *  livres écartés, et le contenu de leurs modifications et de leur livre (`contenuDe`). Une composition reprise après une autre, ou déclarée une seconde fois, se
+ *  rebâtit sans se rejuger. Sur la bibliothèque commitée, celle qu'un autre processus a jugée ne se rejuge pas non plus (`jugementsPartages`). */
+const jugeesSurLaBibliotheque = memoByDeps<Set<string>>();
+const contenuDe = memoParIdentite((modifications: Modifications) => memoParIdentite((livre: Livre) => JSON.stringify([modifications, livre])));
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
@@ -61,15 +62,14 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const base = [bibliotheque, versionDeLaBibliotheque()];
   const regles = `${composition.proseVO ?? ''}${empreinte(composition)}`;
   return retenu([...base, modifications, livre, regles], () => {
-    const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
-    const cle = `${coeur}${regles}`;
+    const jugees = jugeesSurLaBibliotheque(base, () => new Set());
+    const cle = `${coeur}${regles}${contenuDe(modifications)(livre)}`;
     const partages = bibliotheque === BIBLIOTHEQUE && bibliothequeAuSeed() ? jugementsPartages() : null;
-    const clePartagee = (): string => JSON.stringify([cle, modifications, livre]);
-    if (!aJuger() || jugees.has(cle) || partages?.deja(clePartagee())) return composerSansJuger(bibliotheque, composition, direLaVO);
+    if (!aJuger() || jugees.has(cle) || partages?.deja(cle)) return composerSansJuger(bibliotheque, composition, direLaVO);
     const composee = composerLaComposition(bibliotheque, composition, direLaVO);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     jugees.add(cle);
-    partages?.retenir(clePartagee());
+    partages?.retenir(cle);
     return composee.catalogue;
   });
 }
