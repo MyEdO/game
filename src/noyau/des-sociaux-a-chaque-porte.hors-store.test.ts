@@ -5,14 +5,14 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
-import type { PsychTraitInstance } from '../engine/types';
+import type { PsychTrait } from '../engine/psychology';
 import { testFlow } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { registerScene } from './monde/registreDesScenes';
@@ -32,15 +32,15 @@ type Test = Partial<Parameters<typeof testFlow>[0]>;
 const CHARME = { skill: { id: 'charme' }, difficulty: 'intermediaire', noSupport: true } as const satisfies Test;
 const OR = { tier: 'or', standing: 1 } as const;
 const CONTRE = { opposed: { attacker: 'force', attackerLabel: 'Rival', value: 40, adversaire: { id: 'humain' } } } as Test;
-const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
-const heros = (id: string, catalogue: Catalogue, psychTraits: PsychTraitInstance[] = []) => {
+const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
+const heros = (id: string, catalogue: Catalogue, psychTraits: PsychTrait[] = []) => {
   const h = createHero({ id, idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'bourgeois', label: id, seed: 1 }, catalogue);
   return { ...h, careerLevel: 2, talents: [], skills: [], psychTraits, characteristics: { ...h.characteristics, sociabilite: 50 } };
 };
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Options = { traits?: Parameters<typeof interlocuteurDeTest>[0]; absent?: true; psychTraits?: PsychTraitInstance[]; fixes?: true };
+type Options = { traits?: Parameters<typeof interlocuteurDeTest>[0]; absent?: true; psychTraits?: PsychTrait[]; fixes?: true };
 /** Le Test `test` joué face à l'interlocuteur de fixture, chaque d10 du monde pris dans `d10` : le banc et les dés tirés. */
 function ouvrir(test: Test, d10: readonly number[], { traits = [{ id: CAPRICIEUX_DE_TEST }], absent, psychTraits, fixes }: Options = {}) {
   const catalogue = catalogueDeTest({ ...DOCUMENTS, regles: REGLES });
@@ -72,7 +72,7 @@ describe('l’interlocuteur d’une autre scène que celle du groupe', () => {
 
   /** LDB 21 l.19 */
   it('garde ses Groupes : l’Animosité du testeur envers eux pèse sur le Test', () => {
-    const psychTraits = [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] satisfies PsychTraitInstance[];
+    const psychTraits = [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] satisfies PsychTrait[];
     const mods = (absent?: true) => {
       const { etape } = ouvrir({ testeur: 'anna' }, [], { traits: [], psychTraits, absent });
       return etape()?.mods?.map((m) => m.value);

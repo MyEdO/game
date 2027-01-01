@@ -415,6 +415,7 @@ export const codex = {
   'codex.c.engaged.auDebutDuTour.sujet': 'la cible',
   'codex.c.aBougeOuAgi': 'la cible a bougé ou agi ce tour',
   'codex.c.aBougeOuAgi.non': "la cible n'a ni bougé ni agi ce tour",
+  'codex.c.interlocuteur': "l'interlocuteur est de l'un de ces groupes : {groupes}",
   'codex.c.interlocuteur.un': "l'interlocuteur est du groupe {groupes}",
   'codex.c.interlocuteur.un.non': "l'interlocuteur n'est pas du groupe {groupes}",
   'codex.c.interlocuteur.cibleDuSort': "l'interlocuteur est la cible du Sort",

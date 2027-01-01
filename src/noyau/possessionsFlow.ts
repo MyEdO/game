@@ -77,7 +77,7 @@ function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], t
 }
 
 /** Passe du sac du héros `heroId` à la bête que nomme sa `place`, l'une des possessions neuves `uids`, chaque objet des dotations
- *  `refs` rangé sur une bête : la première de ce nom qui n'en a pas encore un. LDB 08 l.1099 */
+ *  `refs` rangé sur une bête : la première de ce nom sans objet de dotation. LDB 08 l.1099 */
 function chargerSesBetes(get: Get, set: Set, heroId: string, refs: readonly TrappingRef[], uids: readonly string[]): void {
   for (const { id, spec, place } of refs.filter(estDotationDObjet)) {
     if (!place || !('type' in place)) continue;
