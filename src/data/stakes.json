@@ -4810,6 +4810,23 @@
     }
   },
   {
+    "id": "test-de-barre",
+    "type": "stakes",
+    "label": "Tenir la barre",
+    "cascade": "combat",
+    "template": "Réussi : ses DR s’ajoutent à ceux du Test de Navigation. Échec Stupéfiant ou Maladresse : le barreur passe par-dessus bord.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 65,
+      "note": "MSRC 39 l.57"
+    }
+  },
+  {
     "id": "vdm-mouvement-du-vortex",
     "type": "stakes",
     "label": "Mouvement du vortex",

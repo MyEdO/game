@@ -153,6 +153,7 @@ import {
 import { type Applique } from '../engine/faits';
 import { fromBrass, toBrass } from '../engine/money';
 import { entrepris } from './gardesDuTest';
+import { accompagneALaBarre, TEST_DE_BARRE } from './testDeBarre';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (MSRC 30 l.3-13) — ids STABLES de
  *  `skills.json`, JAMAIS des libellés : `testValue` compare `s.spec === spec` à l'ID que porte
@@ -1103,7 +1104,7 @@ function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof 
     const issue = applier(get, set, step, hero, ctx);
     const { catalogue, travelPlan } = get();
     const apres = travelPlan?.vehicle?.wounds.current;
-    const declenche = tenait && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && regle('fleuve-reparation-temporaire-navigation', catalogue))
+    const declenche = tenait && !issue?.insert?.some((s) => s.kind === TEST_DE_BARRE) && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && regle('fleuve-reparation-temporaire-navigation', catalogue))
       || (avant !== undefined && apres !== undefined && apres < avant && regle('fleuve-reparation-temporaire-degats', catalogue)));
     const suite = declenche ? reparationTemporaireDuBateau(get, step.id) : undefined;
     return suite ? { ...issue, insert: [...(issue?.insert ?? []), suite] } : issue;
@@ -1255,17 +1256,17 @@ const APPLIERS = {
     return { applique: etatDuBateau(get, set, (c, cat) => rendus.flatMap((id) => retirerLEtat(c, id, 'tous', cat, source))) };
   }),
   /** MSRC 27 l.9 */
-  fleuveNavigation: entrepris((get, set, step) => {
+  fleuveNavigation: entrepris(accompagneALaBarre((get, set, step) => {
     patchDay(get, set, { timonier: step.actorId, ...(step.result && !step.result.success ? { forceDrift: true } : {}) });
-  }),
+  })),
   /** MSRC 27 l.11 */
   fleuveBarreurSansVoile: entrepris((get, set, step) => {
     if (step.result) patchDay(get, set, { ralentissement: ralentissementSansVoile(step.result, get().catalogue) });
   }),
   /** MSRC 28 l.23 */
-  fleuveVirementDeBord: entrepris((get, set, step) => {
+  fleuveVirementDeBord: entrepris(accompagneALaBarre((get, set, step) => {
     if (step.result && !step.result.success) patchDay(get, set, { pourcentageDuVent: 0 });
-  }),
+  })),
   /** Chavirage (note 4, MSRC 28 l.24) : voile retirée à temps → dérive ; sinon le redressement s'ouvre Round par
    *  Round (une étape INFLUENÇABLE par Round, jusqu'à BE Rounds) ou le bateau coule. Le bateau ne fait au
    *  mieux que DÉRIVER ce jour → `forceDrift`. */
@@ -1434,11 +1435,11 @@ const APPLIERS = {
   },
   /** Évitement INFLUENÇABLE d'un péril à Test de Navigation (Débris, MSRC 31 l.9) : le jet (`step.result`) décide
    *  de la collision → Dégâts à la coque via la conséquence commune. */
-  fleuvePerilNavigation: (get, set, step) => {
+  fleuvePerilNavigation: accompagneALaBarre((get, set, step) => {
     const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!peril) return;
     return resolveRiverPerilConsequence(get, set, peril, step);
-  },
+  }),
   /** Le calfatage d'une coque percée : une brèche colmatée, ses Blessures rendues au dé, puis la suivante. MSRC 29 l.59, MSRC 30 l.9-13 */
   fleuveReparationDeBreche: entrepris((get, set, step) => {
     if (!step.result) return;

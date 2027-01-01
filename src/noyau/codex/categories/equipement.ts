@@ -28,7 +28,7 @@ import { pluriel, t as tr } from '../../../i18n';
 import { damageString } from '../../../engine/items/arme';
 import { formatDice } from '../../../engine/dice';
 import { ammoRangeModLabel, conditionalDamageNote, rangeSpecLabel } from '../../../engine/weaponStats';
-import { qualityRefLabel, refLabel as refLabelAuCatalogue, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel as refLabelAuCatalogue, testSkillLabel, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
@@ -310,6 +310,7 @@ export const CATEGORIES_EQUIPEMENT = {
       meta: facts(
         signedFact(tr('codex.fiche.capacite'), t.capacityPct, ' %'),
         signedFact(tr('codex.fiche.testDeNavigation'), t.navTestMod),
+        fact(tr('codex.fiche.testDeBarre'), t.testDeBarre && testSkillLabel(t.testDeBarre, cat)),
         fact(tr('codex.fiche.belier'), t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
         fact(tr('codex.fiche.choc'), t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),

@@ -57,6 +57,7 @@ import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
+import type * as testDeBarre from './testDeBarre';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
@@ -191,6 +192,7 @@ export type GenreDEtape =
   | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
+  | (typeof testDeBarre.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]

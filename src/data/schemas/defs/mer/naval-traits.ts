@@ -2,6 +2,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /** MDG 54-58 ; MSRC 12 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { testFixeSchema } from '../../grammaire/mecanique/tests';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import {
   bordDuVehiculeSchema,
@@ -100,6 +101,8 @@ const doc = document(
     allegeDuPourtour: z.number().min(0).optional(),
     /** MSRC 39 l.65 */
     navTestMod: z.number().optional(),
+    /** MSRC 39 l.57 */
+    testDeBarre: testFixeSchema.optional(),
     /** SWC 03 l.1146 */
     capacityPct: z.number().optional(),
     /** MDG 56 l.170 */
@@ -147,6 +150,10 @@ const doc = document(
     navTestMod: {
       label: 'Modificateur de manœuvre',
       hint: 'Points au Test de Navigation pour DIRIGER le navire (ex. Bouteur +20, Gréement de course −10)',
+    },
+    testDeBarre: {
+      label: 'Test de barre',
+      hint: 'Le Test que le barreur ajoute à chaque Test de Navigation pour diriger ; vide : aucun',
     },
     capacityPct: {
       label: 'Contenance (%)',

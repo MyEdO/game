@@ -238,6 +238,13 @@ export function navalNavTestModLines(traits: NavalTraitRef[] | undefined, cat: C
   });
 }
 
+/** Le Test que le barreur de la coque `coque` ajoute à chaque Test de Navigation pour diriger, et le Trait ou l'Amélioration
+ *  qui l'exige ; `undefined` sans lui. PUR. MSRC 39 l.57 */
+export function testDeBarreDe(coque: CoqueEquipee, cat: Catalogue = catalogueDuProcessus()) {
+  const trait = hullNavalTraits(coque, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat) ?? []).find((t) => t.testDeBarre);
+  return trait?.testDeBarre && { trait, test: trait.testDeBarre };
+}
+
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle. `bord` : celles qui
  *  n'abritent que ce bord d'un véhicule (`bordCouvert`), au lieu de tout le pont. EW 20 l.54, l.58 ;

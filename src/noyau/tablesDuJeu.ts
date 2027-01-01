@@ -76,6 +76,7 @@ import { TABLES as corruptionDesRegions } from './corruptionDesRegions';
 import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as noyade } from './noyade';
+import { TABLES as testDeBarre } from './testDeBarre';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as verrous } from './verrous';
 import { TABLES as seaActivities } from './seaActivities';
@@ -220,6 +221,7 @@ function assembler() {
     lieuFlow.appliers,
     maladiesALaPorte.appliers,
     noyade.appliers,
+    testDeBarre.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
     etalLotFlow.appliers,

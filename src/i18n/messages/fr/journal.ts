@@ -48,6 +48,7 @@ export const journal = {
   'journal.presence.retourABord': '{name} rejoint l’équipage.',
   'journal.presence.poursuite': '{name} part à la poursuite des fuyards.',
   'journal.presence.perche': '{name} finit dans les branches et quitte le combat.',
+  'journal.presence.parDessusBord': '{name} surnage, loin du combat.',
   'journal.presence.invocation': '{name} entre dans la rencontre, par invocation ({src}).',
   'journal.presence.reconstitution': '{name} se reconstitue ({src}).',
   'journal.presence.abordage': '{name} monte à l’abordage depuis {src}.',

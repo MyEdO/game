@@ -1360,6 +1360,9 @@
     "label": "Safran",
     "icon": "action/tenir-la-barre",
     "kind": "amelioration",
+    "testDeBarre": {
+      "characteristic": "force"
+    },
     "install": {
       "installation": {
         "bands": [
@@ -1447,8 +1450,7 @@
           "sum": "778f6e2c57ff84fb"
         }
       ]
-    },
-    "maison": "DETTE de vocabulaire (#1024) : ce n'est PAS un `skillDRBonus`. Le verbatim ci-dessus impose un SECOND Test (« doivent s'accompagner d'un Test de **Force** »), dont les DR se REPORTENT sur le premier (« les DR de celui-ci peuvent être additionnés »), avec une conséquence propre à l'échec extrême (« un Échec Stupéfiant ou une Maladresse … enverra le malheureux barreur par-dessus bord »). Aucune op ne chaîne un jet secondaire au DR d'un autre : il faut un flux de jet (`docs/ajouter-un-flux-de-jet.md`) branché sur le Test de manœuvre."
+    }
   },
   {
     "id": "plat-bord",

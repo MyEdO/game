@@ -358,6 +358,8 @@ export const step = {
   'step.course.etreinte': 'L’étreinte se resserre sur {nom}',
   'step.course.calme': '{nom} garde son calme',
   'step.noyade': '{nom} se débat sous l’eau',
+  'step.testDeBarre': 'Tenir la barre ({amelioration})',
+  'step.testDeBarre.chute': 'La barre échappe à {nom}, qui passe par-dessus bord.',
   'step.course.noyade': '{nom} garde la tête hors du sable',
   'step.course.percevoir': '{nom} surveille la route',
   'step.course.renes': 'Qui mène l’attelage ?',

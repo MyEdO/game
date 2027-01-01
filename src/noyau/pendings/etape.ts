@@ -184,7 +184,7 @@ export interface CascadeStepMeta {
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
-    | import('./test').TestRetenu
+    | import('./test').TestRetenu | Pick<import('./test').TestRetenu, 'etape'>
     | import('./test').TestOpposeEnAttente
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
@@ -436,6 +436,8 @@ export interface CascadeStepMeta {
   subi?: true;
   /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
   gardes?: 'passees' | 'manquees';
+  /** Le Test de Navigation que l'étape, le Test de barre, retient ; `jouee`, le Test de barre du sien est passé (`testDeBarre.ts`). MSRC 39 l.57 */
+  barre?: Pick<import('./test').TestRetenu, 'etape'> | 'jouee';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
