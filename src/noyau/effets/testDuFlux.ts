@@ -47,6 +47,7 @@ import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../../engine/quali
 import { groupesDesPresents } from '../personneChoisie';
 import { groupeEnJeu, porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
+import { tableTotale } from '../../lib/tableTotale';
 import { nomDe } from '../../engine/nom';
 import { porteurDuFlow } from '../compagnies';
 import { entreeDuJetCache } from '../../engine/journal';
@@ -190,8 +191,8 @@ export const deDeLHumeur = (sujet: SujetDuJet, enFace: readonly (Combatant | und
  *  le sien (`testeurs`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
 export function desDuTestSocial(s: EtatDeJeu, spec: FlowTest, cat: Catalogue, { rival, testeurs }: { rival?: Combatant; testeurs?: readonly Combatant[] } = {}): { [Cle in CleDeDeSocial]?: DiceSpec } {
   const humeur = deDeLHumeur(spec, [spec.autrePartie === undefined ? ficheDeLInterlocuteur(s) : porteurParId(s, spec.autrePartie), rival], cat);
-  const cles: readonly CleDeDeSocial[] = humeur ? testeurs?.map((h) => humeurPour(h.id)) ?? ['capricieux'] : [];
-  return { ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}), ...Object.fromEntries(cles.map((cle) => [cle, humeur])) };
+  const cles: readonly CleDeDeSocial[] = testeurs?.map((h) => humeurPour(h.id)) ?? ['capricieux'];
+  return { ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}), ...(humeur ? tableTotale(cles, () => humeur) : {}) };
 }
 
 /** La Réaction au Statut tombée parmi `des` (`reactionAuStatutDe`). LDB 08 l.38-46 */

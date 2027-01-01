@@ -1344,8 +1344,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     };
   };
   const aJeter = opp && attacker && !ctx.opposedFreeze && !garde ? jetDeLAttaquant(opp, attacker) : undefined;
-  // Le jet de l'attaquant qu'un siège tient attend sa fenêtre, et celui du défenseur l'attend, lui. LDB 12 l.160 ; LDB 17 l.17
-  // Dans une séquence que l'application en cours a parquée sous le combat qu'elle ouvre, cette fenêtre n'irait qu'à l'issue de ce combat : il se jette d'office.
+  // LDB 12 l.160 ; LDB 17 l.17. Dans une séquence que l'application en cours a parquée sous le combat qu'elle ouvre, cette fenêtre n'irait qu'à l'issue de ce combat : il se jette d'office.
   const validee = idDeLEtapeEnValidation();
   const parquee = validee !== null && ctx.get().suspendedCascades.some((p) => p.participants.some((st) => st.id === validee));
   const enFenetre = aJeter && !parquee && surfaceOf(ctx.get, aJeter.jeteur.id) ? aJeter : undefined;
@@ -1428,8 +1427,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const rendue = main();
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto).
     lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: o.winner === 'defenseur', net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : { oppose: o.winner === 'defenseur' ? 'gagne' as const : 'perdu' as const }) }));
-    // LDB 12 l.160
-    if (aJeter) lines.push(...jouerLIssueDuTest(ctx.get, attacker, { issue: issueDeTest(aT, { gagne: o.winner === 'attaquant', net: aT.sl }, cat), de: aT.roll, jet: { porteur: attacker.id, teste: gel.test }, peche: pecheEnFace, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : { oppose: o.winner === 'attaquant' ? 'gagne' as const : 'perdu' as const }) }));
+    if (aJeter) lines.push(...jouerLIssueDuTest(ctx.get, attacker, { issue: issueDeTest(aT, { gagne: o.winner === 'attaquant', net: aT.sl }, cat), de: aT.roll, jet: { porteur: attacker.id, teste: gel.test }, peche: pecheEnFace, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : { oppose: o.winner === 'attaquant' ? 'gagne' as const : 'perdu' as const }) })); // LDB 12 l.160
     ctx.set(touchActors(ctx.get(), touches));
     enfiler(lines);
     if (round && !round.clos) roundSuivant(ctx, cible.id, attacker.id, node, after, round.cumuls);
