@@ -243,16 +243,8 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
-import {
-  lotDeLAchat,
-  offreDuMarchand,
-  prixAuCoffre,
-  qualitesDeLOffre,
-  sousLOffre,
-  venduNonIdentifie,
-  type OffreDuMarchand,
-  type PrixAuCoffre,
-} from './offreDuMarchand';
+import { lotDeLAchat, offreDuMarchand, prixAuCoffre, qualitesDeLOffre, sousLOffre, venduNonIdentifie } from './offreDuMarchand';
+import type { OffreDuMarchand, PrixAuCoffre } from './offreDuMarchand';
 import { raretesTirees, rayonDeLEtal } from './raretesDeLEtal';
 import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
 import { entrepris } from './gardesDuTest';
