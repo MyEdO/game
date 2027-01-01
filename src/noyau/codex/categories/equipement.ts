@@ -320,6 +320,7 @@ export const CATEGORIES_EQUIPEMENT = {
       meta: facts(
         signedFact(tr('codex.fiche.capacite'), t.capacityPct, ' %'),
         signedFact(tr('codex.fiche.testDeNavigation'), t.navTestMod),
+        fact(tr('codex.fiche.cargaisonExposee'), t.cargaisonExposee && tr('codex.fiche.cargaisonExposee.parMarin', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.cargaisonExposee.localisation, undefined, cat), n: t.cargaisonExposee.parMarin })),
         fact(tr('codex.fiche.testDeBarre'), t.testDeBarre && testSkillLabel(t.testDeBarre, cat)),
         fact(tr('codex.fiche.belier'), t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
         fact(tr('codex.fiche.choc'), t.choc ? [

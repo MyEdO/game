@@ -129,7 +129,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee,
   const equipage = tirSurLEquipage(get(), tireur, cible, weapon, res);
   const victime = equipage?.eligibles.length === 1 ? equipage.eligibles[0] : equipage?.eligibles.find((c) => c.id === victimeId);
   if (equipage && !victime) {
-    pousserLaVictimeDuTir(get, set, equipage.eligibles, { bordee: { ...bordee, tirs: [tir, ...tirs] } });
+    pousserLaVictimeDuTir(get, set, equipage.eligibles, { bordee: { ...bordee, tirs: [tir, ...tirs] } }, equipage.coque);
     return true;
   }
   return applyAttackResult(get, set, tireur, cible, weapon, equipage && victime ? equipage.touche(victime) : res,

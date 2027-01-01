@@ -46,7 +46,7 @@ function prixDuLivre(p: Partie, cargoId: string): number {
   return prix[currentSeason(p.etat().gameTime)];
 }
 
-function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
+function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean, taxeDesVentesPct?: number) {
   const mer = voie === 'mer';
   const fenetre = mer ? 'port' : 'marcheDeTerre';
   const porteur = mer ? 'navire' : 'convoi';
@@ -64,7 +64,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
   const reikland = regionDeTest('reikland');
   const carte: WorldMap = {
     id: 'm', label: 'Carte', routes: [], regions: [{ id: reikland, label: 'Reikland' }],
-    places: [{ id: lieuDeTest('A'), label: 'Marché', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, ...(regionConnue ? { region: { id: reikland } } : {}) }],
+    places: [{ id: lieuDeTest('A'), label: 'Marché', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, ...(regionConnue ? { region: { id: reikland } } : {}), ...(taxeDesVentesPct ? { port: { ...maritime, taxeDesVentesPct } } : {}) }],
   };
   const pnj = tousLesHerosDeScenario(idsDeTest)[0];
   const h = withBourseMoney(pnj, fromBrass(1_000 * PA_PER_CO), idsDeTest);
@@ -191,6 +191,51 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       const { devis } = marcheEnVue(petit)!.cargaison.find((c) => c.id === porteur)!.lots[0];
       const [vente, bradage] = voie === 'mer' ? [offerPricePct(maritime, cargoId), dumpingPricePct(maritime, cargoId)!] : [sellOfferPct(land), landDumpingPct(land)!];
       expect([devis?.estimation, devis?.braderie]).toEqual([auSou(vente), auSou(bradage)]);
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it.each(['terre', 'mer'] as const)('%s : la taxe de la ville se prend sur la vente et le bradage, jamais sur l’achat (MDG 10 l.21)', (voie) => {
+    const cent = marcheDeRecolte(voie, true);
+    const taxee = marcheDeRecolte(voie, true, 10);
+    try {
+      const devisDe = ({ p, fenetre, porteur, offre }: typeof cent) => {
+        const etat = p.etat();
+        const lot = marcheEnVue(etat)!.cargaison.find((c) => c.id === porteur)!.lots[0].devis!;
+        return { achat: FORMULES_DES_MARCHES[fenetre].devis(etat, porteur, offre.cargoId, 10, etat.catalogue).estimationGold, vente: toBrass(lot.estimation), braderie: toBrass(lot.braderie!), taxe: lot.taxePct };
+      };
+      const sans = devisDe(cent);
+      const avec = devisDe(taxee);
+      expect([sans.taxe, avec.taxe]).toEqual([0, 10]);
+      expect(avec).toEqual({ achat: sans.achat, vente: Math.round(sans.vente * 0.9), braderie: Math.round(sans.braderie * 0.9), taxe: 10 });
+
+      const { p, fenetre, reserve } = taxee;
+      const libelles = () => JSON.stringify(p.etat().journal);
+      const bourse = () => toBrass(partyMoneyTotal(p.etat));
+      const avant = bourse();
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', reserve.uid] });
+      expect(bourse() - avant).toBe(avec.braderie);
+      expect(libelles()).toContain('taxe de 10 % déduite');
+    } finally {
+      cent.p.fermer();
+      taxee.p.fermer();
+    }
+  });
+
+  it.each(['terre', 'mer'] as const)('%s : la vente conclue dans une ville qui taxe rend le prix du devis (MDG 10 l.21)', (voie) => {
+    const { p, fenetre, porteur, reserve } = marcheDeRecolte(voie, true, 10);
+    try {
+      const bourse = () => toBrass(partyMoneyTotal(p.etat));
+      const reprendre = () => { for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton); };
+      const net = toBrass(marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots[0].devis!.estimation);
+      const avant = bourse();
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
+      draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
+      reprendre();
+      validerLeLotDeDes(p.etat, () => { p.etat().jetValider('cascade'); reprendre(); });
+      draineCascade(p.etat, 30, undefined, () => 'conclure');
+      expect(bourse() - avant).toBe(net);
     } finally {
       p.fermer();
     }

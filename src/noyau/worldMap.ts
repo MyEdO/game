@@ -346,6 +346,7 @@ export function resolvePortRef(port: PortDuDocument | undefined, cat: Catalogue 
     demande: port.demande ?? def.demande,
     cosmopolite: port.cosmopolite ?? def.cosmopolite,
     signal: port.signal ?? def.signal,
+    taxeDesVentesPct: port.taxeDesVentesPct ?? def.taxeDesVentesPct,
   };
 }
 

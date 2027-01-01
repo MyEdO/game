@@ -1802,6 +1802,7 @@ export const ecran = {
   'ecran.marche.testeur': '{nom} · {valeur}',
   'ecran.marche.sansMarchandeur': 'Aucun négociateur disponible',
   'ecran.marche.vente': 'Vente avant Marchandage',
+  'ecran.marche.taxe': 'Taxe des ventes, déduite',
   'ecran.marche.acheteur': 'Recherche d’un acheteur',
   'ecran.marche.ragot': 'Ragot puis cible {cible}',
   'ecran.marche.cible': 'Cible {cible}',

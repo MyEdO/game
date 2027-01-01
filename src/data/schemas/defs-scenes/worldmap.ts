@@ -78,6 +78,8 @@ export const portProfileSchema = nommerChamps(z
     /** Grand port cosmopolite (`MDG 81 l.37-43`). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
+    /** La taxe du vendeur de cargaison, au port comme à la halle du lieu (`prixDeVenteLocal`). MDG 10 l.21 */
+    taxeDesVentesPct: z.number().int().min(1).max(100).optional(),
   })
   .superRefine((port, ctx) => {
     if (port.navalPort !== undefined) return;
@@ -90,7 +92,7 @@ export const portProfileSchema = nommerChamps(z
         });
       }
     }
-  }), { navalPort: { label: "port du catalogue" }, taille: { label: "taille" }, richesse: { label: "richesse" }, production: { label: "production" , texte: { regime: "technique"} }, surplus: { label: "surplus" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, cosmopolite: { label: "cosmopolite" }, signal: { label: "signal du port" } });
+  }), { navalPort: { label: "port du catalogue" }, taille: { label: "taille" }, richesse: { label: "richesse" }, production: { label: "production" , texte: { regime: "technique"} }, surplus: { label: "surplus" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, cosmopolite: { label: "cosmopolite" }, signal: { label: "signal du port" }, taxeDesVentesPct: { label: "taxe des ventes (%)" } });
 
 /** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille ni sa Richesse, que porte le lieu (`tailleEcrite`,
  *  `richesseEcrite`) — indices de commerce terrestre/fluvial (`MSRC 40`). */

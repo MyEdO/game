@@ -40,7 +40,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
 import { rollMerchantSkill } from '../engine/seaVoyage';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
-import { regionDe } from './worldMap';
+import { placeById, regionDe } from './worldMap';
 
 /** Qui marchanderait le mieux parmi `membres`, et sa valeur. */
 export const marchandeurPrevu = (membres: readonly Combatant[], cat: Catalogue) => testeurPrevu({ membres, sansSoutien: true }, MARCHANDAGE, cat);
@@ -66,9 +66,21 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 
+/** La cargaison `cargoId` vendue au lieu `placeId` : le facteur de ce que le vendeur en reçoit, la taxe de la ville déduite
+ *  (`MapPlace.port`), cette taxe en pourcents, nulle sans elle, et le refus. PUR. MDG 10 l.21 */
+export function prixDeVenteLocal(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue) {
+  const { facteur, refus } = prixDeCargaisonLocale(s, placeId, cargoId, cat);
+  const taxePct = (s.worldMap && placeId !== undefined && placeById(s.worldMap, placeId)?.port?.taxeDesVentesPct) || 0;
+  return { facteur: facteur * (1 - taxePct / 100), taxePct, refus };
+}
+
+/** La source au journal d'une vente `geste` de cargaison, avec la taxe `taxePct` déduite. MDG 10 l.21 */
+export const sourceDeVente = (geste: PlayerText, taxePct: number): { libelle: PlayerText } =>
+  ({ libelle: taxePct ? t('cargo.venteTaxee', { geste, pct: taxePct }) : geste });
+
 /** Les termes du bradage d'un lot : son pourcentage du prix de base (`null` : le lieu n'en brade pas), le facteur du prix
- *  local, et son refus. MSRC 40 l.156 ; MDG 81 l.92 */
-export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
+ *  local, la taxe qu'il déduit, et son refus. MSRC 40 l.156 ; MDG 81 l.92 */
+export interface TermesDeBradage { pct: number | null; facteur: number; taxePct: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
  *  `soutiens`, eux-mêmes par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :

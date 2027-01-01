@@ -618,9 +618,9 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
   const passagers = passagersDuTrajet(s, voyageurs);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol && !possede && !bateau;
-  const navireEnMer = routeEnMer(route, cat) ? bateau ?? (mode === 'mer' ? s.vessel : null) : null;
+  const navire = bateau ?? (mode === 'mer' && routeEnMer(route, cat) ? s.vessel : null);
   const dus = peagesDuTrajet(s, route, fromId, mode, {
-    voyageurs: passagers, coque: coqueFluviale ?? (navireEnMer && { creatureId: navireEnMer.vehicleId }),
+    voyageurs: passagers, coque: coqueFluviale ?? (navire && { creatureId: navire.vehicleId }),
     passage: passagePayant, faction: compagnie?.faction,
   });
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
@@ -628,7 +628,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const aSec = (!cost || !toBrass(cost)) && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
-  const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 059 l.7
+  const attele = aSec && (!!bateau || partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule')); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;
   const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : enMer ? millesDeCroisiere(mouvementEnMer, bateau ? bateauVogueDeNuit(bateau.vehicleId, marcheurs.length, cat) : regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? auCourant(vitesseDeDescente(route, mode, coqueFluviale, cat), route, fromId, cat, surchargeDuBateau(s, coqueFluviale, cat))
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), fromId, marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied));

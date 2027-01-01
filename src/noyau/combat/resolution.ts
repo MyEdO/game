@@ -2,7 +2,7 @@ import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
-import { nomEnVue } from '../visionDuGroupe';
+import { facesDesVictimes } from '../visionDuGroupe';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
@@ -58,8 +58,8 @@ import type { De, Jeteur, TestResult, DeJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
+import { cargaisonExposeeDe } from '../../engine/navalTraits';
 import { rigDuNavire, tableDeLaCoque } from '../../engine/shipBuild';
-import { occupantsExposes } from '../../engine/shipCritical';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { COND, hasCondition, inattaquable, isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
@@ -73,6 +73,7 @@ import { isVehicle } from '../../engine/coque';
 import { findTableEntry } from '../../engine/tables';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from '../tablesDeLocalisation';
 import type { Scene } from '../monde/scene';
+import { exposesALEquipage } from '../monde/coqueDeCampagne';
 import { verticalTiles } from '../monde/relief';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { corpsQuiPorte, mouvementDeMarche, dmgProxyDuCoup, combatGeomOf, meleeWeaponInRange } from '../mount';
@@ -237,8 +238,9 @@ export function resolveAttack(
   return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
-/** Un tir qui frappe au hasard un autre que sa cible : ses victimes éligibles, et la touche que chacune subirait. */
-interface TirAuHasard { eligibles: readonly Combatant[]; touche: (victime: Combatant) => AttackResult }
+/** Un tir qui frappe au hasard un autre que sa cible : ses victimes éligibles, et la touche que chacune subirait ; `coque`, celle qui y tient
+ *  pour sa Cargaison. */
+interface TirAuHasard { eligibles: readonly Combatant[]; touche: (victime: Combatant) => AttackResult; coque?: Combatant }
 
 /** Ce que le tir au hasard lit de son attente. */
 type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationAuPalier' | 'lieuDuCritique'>;
@@ -282,30 +284,31 @@ export function tirAuHasard(
   return atk && rendre(engages, atk, { genre: 'tirDevieDansLaMelee' });
 }
 
-/** Les marins exposés de la coque `coque` que frappe un coup à distance au d100 `jet`, inversé sur la table de Localisation du navire ; aucun
- *  quand il se lit ailleurs qu'à l'Équipage. MDG 68 l.7-20 ; MSRC 29 l.7-27 */
-export function marinsFrappes(s: JeuAvecCatalogue, coque: Combatant, jet: number): Combatant[] {
+/** Ceux que frappe à l'Équipage de la coque `coque` (`exposesALEquipage`) un coup à distance au d100 `jet`, inversé sur la table de
+ *  Localisation du navire ; aucun quand il se lit ailleurs. MDG 68 l.7-20 ; MSRC 29 l.7-27 */
+export function frappesALEquipage(s: JeuAvecCatalogue, coque: Combatant, jet: number): Combatant[] {
   const cat = catalogueDu(s);
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   if (!s.battle || !vehicule || !isVehicle(coque)) return [];
   const colonne = tablesDeLocalisationDeNavire(cat).get(tableDeLocalisationDeNavire(tableDeLaCoque(coque, cat), rigDuNavire(vehicule, cat)) ?? '');
   if (!colonne || !entreeDe('localisationsDeCoque', findTableEntry(colonne.rows, reverseRoll(jet)).id, cat)?.frappeEquipage) return [];
-  return occupantsExposes(s.battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
+  return exposesALEquipage(s, coque, s.battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
 }
 
 /**
  * Ce que le tir de `attacker` sur la coque `coque`, au jet FINAL `res`, frappe à l'Équipage : les marins exposés, et la touche du
- * même jet sur chacun ; `null` quand la coque l'encaisse, sa Localisation visée ou lue ailleurs, ou aucun marin n'étant exposé.
+ * même jet sur chacun, la coque elle-même à sa Cargaison ; `null` quand la coque l'encaisse, sa Localisation visée ou lue ailleurs, ou aucun marin n'étant exposé.
  * Une attaque de corps à corps contre le navire porte sur une autre partie. MDG 68 l.7-20, l.47 ; MSRC 29 l.7-27
  */
 export function tirSurLEquipage(s: JeuAvecCatalogue, attacker: Combatant, coque: Combatant, weapon: Weapon, res: AttackResult): TirAuHasard | null {
   if (weapon.type !== 'distance' || !res.hit || res.emplacement) return null;
-  const eligibles = marinsFrappes(s, coque, res.attackerRoll);
+  const eligibles = frappesALEquipage(s, coque, res.attackerRoll);
   const touche = (marin: Combatant): AttackResult => {
+    if (marin.id === coque.id) return { ...res, emplacement: structuredClone(cargaisonExposeeDe(coque, catalogueDu(s))?.localisation) };
     const coup = toucheDuMemeJet(s, { mode: 'melee', weapon, res }, attacker, marin);
     return { ...garanti(coup.mode === 'melee' ? coup.res : undefined, marin.id, 'touche du tir sur le marin'), ...(res.munition ? { munition: res.munition } : {}) };
   };
-  return eligibles.length ? { eligibles, touche } : null;
+  return eligibles.length ? { eligibles, touche, coque } : null;
 }
 
 /** Le jet `detail` d'un tir réussi dans une foule de `nombre`, tel qu'il touche : à 0 DR, les seuls DR ajoutés au jet posé en
@@ -345,15 +348,15 @@ export function victimeDuCoup(
 ): { victime: Combatant; lance: AttackResult } | null {
   const vue = victimeEnVue(get(), attacker, target, weapon, pa, pa.result, victimeId);
   if (!vue.eligibles) return vue;
-  pousserLaVictimeDuTir(get, set, vue.eligibles, { pa: structuredClone(pa) });
+  pousserLaVictimeDuTir(get, set, vue.eligibles, { pa: structuredClone(pa) }, vue.coque);
   return null;
 }
 
-/** Pousse le dé qui désigne parmi `eligibles` celui que frappe le tir `tir`. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
-export function pousserLaVictimeDuTir(get: Get, set: SetFn, eligibles: readonly Combatant[], tir: TirSansVictime): void {
+/** Pousse le dé qui désigne parmi `eligibles` celui que frappe le tir `tir` ; la `coque` y est sa Cargaison. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
+export function pousserLaVictimeDuTir(get: Get, set: SetFn, eligibles: readonly Combatant[], tir: TirSansVictime, coque?: Combatant): void {
   pushDie(set, {
     id: 'victimeDuTir', kind: 'victimeDuTir', icon: 'navigation/des', worldOwner: true,
-    label: tr('step.victimeDuTir', { victimes: eligibles.map((c, i) => `${i + 1} : ${nomEnVue(get(), c.id)}`).join(', ') }),
+    label: tr('step.victimeDuTir', { victimes: facesDesVictimes(get(), eligibles, coque) }),
     spec: { n: 1, sides: eligibles.length },
     meta: { differeLaSuite: true, tirAuHasard: { ...tir, parmi: eligibles.map((c) => c.id) } },
   }, revealPurpose('sequence', false));

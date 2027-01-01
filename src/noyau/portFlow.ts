@@ -45,8 +45,10 @@ import {
   encPayable,
   porteurDuChoix,
   prixDeCargaisonLocale,
+  prixDeVenteLocal,
   refusDuNegoce,
   sansMarchander,
+  sourceDeVente,
   sansMarchandeur,
   type PrixAu,
   type TermesDeBradage,
@@ -445,10 +447,10 @@ const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteAuPort => ({
 
 /** Le prix de la vente `v` du lot `lot` à la variation `pct` du Marchandage. MDG 81 l.76-90. PUR. */
 function termesDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, lot: CargoLot) {
-  const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, lot.cargoId, catalogueDu(s));
+  const { facteur, taxePct, refus } = prixDeVenteLocal(s, s.port?.placeId, lot.cargoId, catalogueDu(s));
   const prixAu: PrixAu = (pct) =>
     enCo(v.sellEnc * lot.basePriceGold * (v.offerPct / 100) * (1 + pct / 100) * facteur);
-  return { prixAu, refus };
+  return { prixAu, taxePct, refus };
 }
 
 /** Le prix de la vente que l'étape de Marchandage `step` porte, son lot à la cale. */
@@ -464,11 +466,11 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const cale = lotALaCale(s, v.lotId);
   if (!cale) return refusDuNegoce([]);
   const { navire, lot } = cale;
-  const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
+  const { prixAu, taxePct, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
   const credits = partsDuGain(s, prix);
-  const source = { libelle: t('port.actionSell') };
+  const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, navire, lot, prix, credits, applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, navire.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(navire.cargo ?? []) - v.sellEnc, source),
@@ -653,8 +655,8 @@ function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortSt
   const cat = catalogueDu(s);
   const { cargoId } = lot;
   const pct = dumpingPricePct(st.port, cargoId, cat);
-  const local = prixDeCargaisonLocale(s, st.placeId, cargoId, cat);
-  return { pct, facteur: local.facteur,
+  const local = prixDeVenteLocal(s, st.placeId, cargoId, cat);
+  return { pct, facteur: local.facteur, taxePct: local.taxePct,
     refus: refusDeLIllicite(s, st, lot) ?? (pct == null ? { motif: 'dumpRefused', cargaison: { id: cargoId } } : local.refus?.raison ?? null) };
 }
 
@@ -674,7 +676,7 @@ export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
   const bradage = termesDeBradageAuPort(s, st, lot);
   return {
     cible: chance.cible, ragot: !!chance.ragot,
-    estimation: vente.prixAu(0),
+    estimation: vente.prixAu(0), taxePct: vente.taxePct,
     braderie: bradage.pct == null || bradage.refus ? null : prixBradeAuPort(lot, bradage.pct, bradage.facteur),
   };
 }
@@ -693,7 +695,7 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const cargo = (navire.cargo ?? []).filter((l) => l.uid !== lotId);
   const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
-  const source = { libelle: t('ecran.marche.braderie') };
+  const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
   log(get, set, [
     ...faitsDeCargaison(get(), navire.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(cargo), source),
     ...faitsDuMouvement(get(), credits, 1, source),

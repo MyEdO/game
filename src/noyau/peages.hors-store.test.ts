@@ -88,6 +88,23 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     expect(du(false, combattantDeTest({ id: 'coque', creatureId: bateau.id })), '3 passages').toEqual({ postes: 3 * 10 * metres, octrois: 12 });
   });
 
+  it('le bateau d’une compagnie paie le fleuve à sa longueur ; à sec, il ne contourne pas les postes (MSRC 23 l.13 ; EDOC 059 l.7)', () => {
+    const [route] = carte({ r1: { b: { id: B }, voie: { id: 'fluvial' }, peage: { id: 'chenal-de-fixture' } } }).routes;
+    const fiche = banc.getState().catalogue['vehicles.json'].find((v) => v.ship && v.voies.some((x) => x.voie.id === 'fluvial'))!;
+    const metres = fiche.voies.find((v) => v.voie.id === 'fluvial')!.longueurM ?? fiche.ship!.longueurM;
+    const auBateau = (brass: number) => {
+      poser(brass, carte({ r1: route }));
+      const s = banc.getState();
+      banc.setState({
+        compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)),
+        possessions: [{ uid: 'coque', nature: 'navire', vehicleId: fiche.id, ownerId: 'a', location: { kind: 'au-lieu', ref: { lieu: A } }, items: [], jauges: {} }] as never,
+      });
+      return devisDeTrajet(banc.getState(), { compagnie: s.compagnieDuGroupe }, route, A, fiche.id as never, { bateau: 'coque' });
+    };
+    expect([metres > 0, auBateau(100000).peages]).toEqual([true, 2 * 10 * metres]);
+    expect(auBateau(1)).toMatchObject({ peages: 2 * 10 * metres, contourne: false });
+  });
+
   it('un pilote se paie au mètre du navire, à l’entrée comme à la sortie du port, en mer aussi, même à qui y réside (MDG 10 l.21)', () => {
     const catalogue = banc.getState().catalogue;
     const navire = catalogue['vehicles.json'].find((v) => v.id === 'cogue')!;

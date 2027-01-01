@@ -141,11 +141,11 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: contre.parryWeapon } : {}) } as const;
   const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true, issueDuFige: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), ...deLaDefense, montee: enDefense,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty, issueDuFige: true }), ...deLaDefense, montee: enDefense,
   });
 }
 

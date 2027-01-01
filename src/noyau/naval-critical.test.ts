@@ -207,6 +207,16 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(critiquesDits(banc)).toEqual([{ localisation: 'equipage', marin: 'm1' }]);
   });
 
+  it('Équipage d’un bateau non ponté chargé : le dé peut désigner sa Cargaison, que la coque encaisse (MDG 68 l.20)', () => {
+    const { s, marins } = armee(1, { creatureId: 'barque-fluviale' });
+    const a = auteur();
+    const banc = enBataille([a, { ...s, navireDeCampagneUid: 'navire-de-test' } as Combatant, ...marins]);
+    banc.setState({ vessel: { uid: 'navire-de-test', vehicleId: 'barque-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'bois', enc: 10 }] } } as never);
+    expect(critiquer(banc, enJeu(banc, 'nav'), { localisation: 5, rangee: 2 }, a)).toEqual(['localisationDeNavire', 'deDuCritiqueDeNavire']);
+    expect(enJeu(banc, 'm0').wounds.current).toBe(13);
+    expect(critiquesDits(banc)).toMatchObject([{ localisation: 'coque' }]);
+  });
+
   it('Équipage sans marin exposé : le coup touche la Coque, et l’entrée le dit (MDG 68 l.20)', () => {
     const { s } = armee(0);
     const a = auteur();

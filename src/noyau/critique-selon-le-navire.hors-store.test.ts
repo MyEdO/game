@@ -259,6 +259,7 @@ describe('le Critique qui prive le navire d’une Amélioration (MDG 70 l.61, l.
     const avant = fonds();
     installerLAmelioration(banc.getState, banc.setState, 'embarcation-de-bord', 1, choisi.modele);
     expect([porte('embarcation-de-bord'), get().vessel!.criticals, avant - fonds()]).toEqual([true, [], prix]);
+    expect(get().vessel!.upgrades, 'le modèle choisi prend la place de l’embarcation perdue').toEqual([{ id: 'embarcation-de-bord', modele: { id: choisi.modele } }]);
   });
 
   it('l’Amélioration de conception revient de même, sans entrer aux Améliorations posées', () => {
