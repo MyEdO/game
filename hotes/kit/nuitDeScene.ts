@@ -1,6 +1,6 @@
 /**
  * LA NUIT EN SCÈNE (MyEdO/game#7801) : la halte où le groupe s'arrête, derrière elle le feu, la salle de l'auberge ou le pont du navire. À gauche
- * chacun des dormeurs, son couchage et son repas ; à droite ce que la maison vend et le geste qui endort tout le monde. Chaînes HTML que
+ * chacun des dormeurs, son couchage et son repas ; à droite ce que la maison vend, la cadence du trajet et le geste qui endort tout le monde. Chaînes HTML que
  * dessinent `routeDeScene.css` et `piecesDeScene.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
@@ -13,7 +13,7 @@ import { de, ligneDe } from './epreuve';
 import { esc } from './kit';
 import { appelDeScene, gravureDeScene, ligneDeScene, membreDeScene, outilsDeScene, panneauDeScene, pucesDeScene, vieDeScene } from './piecesDeScene';
 import { aDeux, fondPeint, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
-import { friseDuTrajet, quandEnRoute } from './routeDeScene';
+import { cadenceDeScene, friseDuTrajet, quandEnRoute } from './routeDeScene';
 
 type Corps = readonly Element[];
 export interface VueDeLaNuit { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; refus: string | null }
@@ -53,7 +53,7 @@ export function nuitDeScene({ zones: z, refus }: VueDeLaNuit, d: DessinsDeLHote)
     pied: aDeux(panneauDeScene({ titre: MOTS.dormeurs, cle: 'dormeurs', corps: `<ul class="gs-dormeurs">${heros.map((h) => dormeur(h, d)).join('')}</ul>` }, d), panneauDeScene({
       titre: hote?.texte ?? MOTS.nuit, cle: 'maison',
       corps: `${refusDeScene(refus)}${offres.map((o) => ligneDeScene({ nom: o.libelle, precision: o.detail, marques: esc(o.valeur ?? ''), tenue: o.prise })).join('')}${pucesDeScene(avis)}${aLaSuite([...(z['fenetre.etape'] ?? []), ...(z['fenetre.reglages'] ?? []), ...reste], d)}`,
-      pied: `${note ? `<p class="gs-note${note.ton === 'alerte' ? ' manque' : ''}">${esc(note.texte)}</p>` : ''}${dormir ? appelDeScene({ ...gesteDe(dormir), touche: 'Entrée' }) : ''}`,
+      pied: `${cadenceDeScene(corps)}${note ? `<p class="gs-note${note.ton === 'alerte' ? ' manque' : ''}">${esc(note.texte)}</p>` : ''}${dormir ? appelDeScene({ ...gesteDe(dormir), touche: 'Entrée' }) : ''}`,
     }, d)),
   });
 }

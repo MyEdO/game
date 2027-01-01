@@ -10,7 +10,8 @@ import type { ImmersionMontee, Reglages, Servis, Ville } from './immersion/contr
 import { respiration } from './respiration';
 import { lireLeLieu } from './immersion/lieu';
 import { monterLeMonde } from './immersion/monde';
-import { Vector2, WebGLRenderer } from 'three';
+import { Matrix4, Vector2, WebGLRenderer } from 'three';
+import { suivreLaCadence } from './cadence';
 import { type Immersion, instantDuCiel } from './immersion/vivante';
 import { ajuster, demonter, dessiner, image, montrerLesProches, reglerLImage } from './immersion/image';
 import { accorderLesPortes, meublerLesMaisons, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
@@ -70,7 +71,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     ...lieu, ...monde, racine, reglages, ville, toile, rendu, rendre, respirer, vie, indications: document.createElement('div'),
     taille: new ResizeObserver(() => ajuster(im)), tampon: new Vector2(), jouee: scene3d, espace: espaceDeLaScene(scene3d, cat),
     instantFixe: { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
-    demonte: false, discussions: 0, enParole: false, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
+    demonte: false, discussions: 0, enParole: false, aDessiner: true, temps: 0, cadence: suivreLaCadence(), regardVu: new Matrix4(), oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
     await poserLesBattants(im);

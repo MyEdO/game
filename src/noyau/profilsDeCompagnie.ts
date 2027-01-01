@@ -143,7 +143,7 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
   if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
-  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction: faction ?? entreeDe('careers', carriere, cat)?.factions?.[0] }, carriere, cat);
+  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction: faction ?? entreeDe('careers', carriere, cat)?.factions?.[0], deLaCampagne: true }, carriere, cat);
   if (faction !== undefined && r.espece !== undefined && !admetLEspece(faction, r.espece, cat)) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: r.espece } };
   if (faction !== undefined && offrent.length === 0) return { motif: 'aucuneEspeceAdmise', faction: { id: faction }, carriere: { id: r.carriere } };
   if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };

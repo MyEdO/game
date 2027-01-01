@@ -1499,6 +1499,45 @@
     }
   },
   {
+    "id": "sac-troue",
+    "type": "garde-robe",
+    "label": "Sac de jute troué",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    },
+    "sommet": -15.4,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-9.6,10.4C-10.8,4 -9.4,-3 -8.6,-7L-9.8,-14.6L-6,-12.4L-1.4,-15L2.6,-12.8L8.4,-15.4L8.6,-7C9.4,-3 10.6,4 9.4,10.2Q4.8,12.2 0,11.2Q-5,12.4 -9.6,10.4Z\" fill=\"var(--accent, #b39a68)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-9.6,10.4C-10.8,4 -9.4,-3 -8.6,-7L-9.8,-14.6L-6,-12.4C-6.8,-6 -7,3 -4.6,11.4Q-7.4,11.4 -9.6,10.4Z\" fill=\"var(--accent-ombre, #7d6a44)\"/><path d=\"M-6,-9.6L6.4,-9.8M-7.6,2.8L7.8,2.4M-7.4,6.8L7.6,6.6M-1.6,-13V10.6M4.6,-12.6L5,10.2\" fill=\"none\" stroke=\"#8f7a4e\" stroke-width=\".35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5.6,-2.6L-3.8,-4.4L-1.2,-3L-1.6,-.4L-4.4,0Z\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\".5\"/><path d=\"M1.6,-3.4L4.4,-4L5.8,-1.6L3.6,.2L1.4,-1Z\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\".5\"/><circle cx=\"-3.1\" cy=\"-2\" r=\".8\" fill=\"#f2ead2\"/><circle cx=\"3.9\" cy=\"-1.9\" r=\".8\" fill=\"#f2ead2\"/><path d=\"M-8.8,8.2Q0,10.4 8.8,8\" fill=\"none\" stroke=\"#6d5531\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5.4,8.6L7.4,13M5.4,8.6L4.4,12.6\" fill=\"none\" stroke=\"#6d5531\" stroke-width=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1.2,5.2h1M.6,5h1M2.4,4.8h1\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\".5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "bec-de-carton",
+    "type": "garde-robe",
+    "label": "Bec de carton",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    },
+    "sommet": -18.6,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-2,-10L-5.6,-15.4L-2.6,-14.2L-2.2,-18.6L.6,-14.4L4.4,-17L3.2,-10Z\" fill=\"#e9e2d2\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-4.8,-14.6L-1.6,-10.6M-1.8,-17.4L.2,-10.8M3.8,-16.2L2,-10.8\" fill=\"none\" stroke=\"#b5ab96\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-7.6L7.4,-8.4L7.8,1.6L-7.4,2.6Z\" fill=\"#7b5f43\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7,-5.6L7,-6.4M-7,.6L7.2,-.4\" fill=\"none\" stroke=\"#5a432d\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2.2,-1.6L14.4,2.6L15.6,6.2L-1.8,4.8Z\" fill=\"#d9b44a\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-2,1.6L15,4.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9.6,1.6L10.4,5.6\" fill=\"none\" stroke=\"#8c6a1e\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-3.6\" cy=\"-3.4\" rx=\"2\" ry=\"1.7\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\".4\"/><ellipse cx=\"3.6\" cy=\"-3.9\" rx=\"1.5\" ry=\"1.9\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\".4\"/><circle cx=\"-3.3\" cy=\"-3.4\" r=\".7\" fill=\"#f2ead2\"/><circle cx=\"3.7\" cy=\"-3.8\" r=\".7\" fill=\"#f2ead2\"/><path d=\"M-7.4,-3L-9.4,-2.2L-8.6,.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\".9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "masque-de-freux",
+    "type": "garde-robe",
+    "label": "Masque de freux-pêcheur",
+    "kind": "variante",
+    "piece": {
+      "id": "casque"
+    },
+    "sommet": -23.4,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-3.4,-9.6Q-8.6,-13.6 -12,-12.6Q-9.4,-15.4 -5.6,-14.6Q-8.4,-19 -8,-21.4Q-3.4,-20.4 -1.6,-15.6Q-1.8,-20.6 1,-23.4Q3.4,-19 2.2,-14.4Q4.6,-17.4 7.4,-17.4Q6.8,-13 3.4,-9.8Z\" fill=\"#b3241f\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7.4,-20.2L-2.2,-12M1,-22L.6,-12M6.4,-16.4L2.6,-11.6M-10.6,-13L-4.6,-11\" fill=\"none\" stroke=\"#7a1613\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.6,-2.4C-8,-13 8,-13 7.6,-2.4C7.6,4.8 4.4,9.6 0,9.6C-4.4,9.6 -7.6,4.8 -7.6,-2.4Z\" fill=\"#24222c\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-7.6,-2.4C-8,-13 2,-12.4 1,-10.4C-3.4,-9 -5.4,-4 -4.6,1.6C-4.2,5.6 -2.6,8.4 0,9.6C-4.4,9.6 -7.6,4.8 -7.6,-2.4Z\" fill=\"#15131b\"/><path d=\"M-6.2,3.6L-3.6,4.4M-5.4,6L-3,6.4M4.8,5.2L6.4,4.2M-6,-6.4L-3.4,-6.6M3.6,-8.4L5.8,-7.2\" fill=\"none\" stroke=\"#4d4a5c\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-2.4,.4C3,-1.8 10.4,.4 16.2,8.8C10,6.6 3.4,7.4 -1.8,6Z\" fill=\"#e2b13a\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M-2,4C4,5.2 10.4,5.2 16.2,8.8C10,6.6 3.4,7.4 -1.8,6Z\" fill=\"#a87a1c\"/><path d=\"M-2,3.6C4,3.4 10,4.8 14.4,7.8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\".6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.2,1.4L2.6,1.9\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-3.2\" cy=\"-2.4\" r=\"2.2\" fill=\"#0c0b10\" stroke=\"#e2b13a\" stroke-width=\".8\"/><circle cx=\"3.4\" cy=\"-2.6\" r=\"2.2\" fill=\"#0c0b10\" stroke=\"#e2b13a\" stroke-width=\".8\"/><circle cx=\"-2.7\" cy=\"-2.9\" r=\".6\" fill=\"#f2ead2\"/><circle cx=\"3.9\" cy=\"-3.1\" r=\".6\" fill=\"#f2ead2\"/></svg>"
+    }
+  },
+  {
     "id": "chapel-a-bougie",
     "type": "garde-robe",
     "label": "Chapel à bougie",
@@ -1985,6 +2024,19 @@
       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 40\"><path d=\"M-5.7,-1.2C-7.5,-2 -7.6,1.8 -5.6,2.6L-5.2,.4Z\" fill=\"var(--peau-ombre, #987661)\" stroke=\"#15100c\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M5.7,-1.2C7.5,-2 7.6,1.8 5.6,2.6L5.2,.4Z\" fill=\"var(--peau, #d9a98a)\" stroke=\"#15100c\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-5.8,-2.8C-6.2,-10 6.2,-10 5.8,-2.8L5.5,1L4.5,4.2L1.8,7.5Q0,8.4 -1.8,7.5L-4.5,4.2L-5.5,1Z\" fill=\"var(--peau, #d9a98a)\"/><path d=\"M-5.8,-2.8L-5.5,1L-4.5,4.2L-1.8,7.5Q0,8.4 1.8,7.5L2.4,6.7Q0,7.2 -1.6,5.8C-3.2,4.4 -3.9,1.8 -4,-1.2L-4.2,-6.4C-5.4,-5.4 -5.9,-4.4 -5.8,-2.8Z\" fill=\"var(--peau-ombre, #987661)\"/><path d=\"M-4.7,-1.3Q-2.6,-1.8 -.9,-.6L-1.2,.6Q-2.8,1.4 -4.4,.5ZM4.7,-1.3Q2.6,-1.8 .9,-.6L1.2,.6Q2.8,1.4 4.4,.5Z\" fill=\"var(--peau-ombre, #987661)\" opacity=\".75\"/><path d=\"M-.6,-.2L-.3,2.3L-1.1,2.9L0,3.3L1.1,2.9L.3,2.4L.1,-.2Z\" fill=\"var(--peau-ombre, #987661)\"/><path d=\"M-5.8,-2.8C-6.2,-10 6.2,-10 5.8,-2.8L5.5,1L4.5,4.2L1.8,7.5Q0,8.4 -1.8,7.5L-4.5,4.2L-5.5,1Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path data-visage=\"oeil\" d=\"M-4.1,.3Q-2.7,-1 -1.1,.5Q-2.6,1.3 -4.1,.3ZM4.1,.3Q2.7,-1 1.1,.5Q2.6,1.3 4.1,.3Z\" fill=\"#e9e2d2\"/><circle data-visage=\"pupille\" cx=\"-2.55\" cy=\"0.2\" r=\"0.76\" fill=\"var(--yeux, #5c6a72)\"/><circle data-visage=\"pupille\" cx=\"2.55\" cy=\"0.2\" r=\"0.76\" fill=\"var(--yeux, #5c6a72)\"/><circle data-visage=\"pupille\" cx=\"-2.55\" cy=\"0.15\" r=\"0.44\" fill=\"#15100c\"/><circle data-visage=\"pupille\" cx=\"2.55\" cy=\"0.15\" r=\"0.44\" fill=\"#15100c\"/><path data-visage=\"oeil\" d=\"M-4.6,-.2Q-2.7,-1.3 -1,.4M4.6,-.2Q2.7,-1.3 1,.4\" stroke=\"#15100c\" stroke-width=\"0.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path data-visage=\"sourcil\" d=\"M-4.7,-1.8L-1.1,-1.3M4.7,-2.6Q3,-3.3 1.1,-2.1\" stroke=\"#15100c\" stroke-width=\".7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-1,2.9Q0,3.5 1,2.9\" stroke=\"#15100c\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path data-visage=\"bouche\" d=\"M-1.7,5.1Q-.7,4.5 0,4.8Q.7,4.5 1.7,5.1Q0,6.3 -1.7,5.1Z\" fill=\"#8a3a30\"/><path data-visage=\"bouche\" d=\"M-1.7,5.1Q0,5.3 1.7,5.1\" stroke=\"#4a1c18\" stroke-width=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-6.2,1C-8,-11.6 8,-11.6 6.2,1L5.2,-.6C5.2,-4 3,-6.2 0,-6.6C-3,-6.2 -5.2,-4 -5.2,-.6Z\" fill=\"var(--cheveux, none)\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M0,-6.8Q-3.4,-6.4 -5.2,-3.2M0,-6.8Q3.4,-6.4 5.2,-3.2\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-4.6,2.2L-2.9,4.8\" stroke=\"#a04a3e\" stroke-width=\".5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke-opacity=\".75\"/></svg>"
     ],
     "sommet": -9
+  },
+  {
+    "id": "humain-sans-tete",
+    "type": "garde-robe",
+    "label": "Cou tranché",
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 9,
+      "note": "EDSH 05 l.67 ; d’après la description : une armure, une hache, et rien au-dessus du col"
+    },
+    "kind": "tete",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 40\"><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H5C4,7.6 3.6,5.6 3.7,3.4Z\" fill=\"var(--peau, #d9a98a)\"/><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H-1.6C-1.9,7.8 -1.9,5.8 -1.7,4.6Z\" fill=\"var(--peau-ombre, #987661)\"/><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H5C4,7.6 3.6,5.6 3.7,3.4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><ellipse cx=\".1\" cy=\"3.4\" rx=\"3.6\" ry=\"1.35\" fill=\"#5e1a16\" stroke=\"#15100c\" stroke-width=\".8\"/><ellipse cx=\".1\" cy=\"3.6\" rx=\"2.5\" ry=\".8\" fill=\"#3a0f0d\"/><ellipse cx=\".3\" cy=\"3.4\" rx=\"1.05\" ry=\".48\" fill=\"#e6dfc6\" stroke=\"#15100c\" stroke-width=\".3\"/><path d=\"M-2.4,4.6l-.1,1.5M1.5,4.9l.1,2.1M2.7,4.4v1.1\" fill=\"none\" stroke=\"#5e1a16\" stroke-width=\".55\" stroke-linecap=\"round\"/></svg>",
+    "sommet": 0
   },
   {
     "id": "halfling",
@@ -19361,6 +19413,51 @@
     }
   },
   {
+    "id": "armure-du-cavalier-sans-tete",
+    "type": "garde-robe",
+    "label": "Armure du cavalier sans tête",
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 9,
+      "note": "EDSH 05 l.67 ; sans illustration, d’après la description : armure noire et lugubre, rien au-dessus du col, une hache de bourreau"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      },
+      "metal": {
+        "id": "fer-sombre"
+      }
+    },
+    "variantesPieces": {
+      "plastron": {
+        "id": "plastron-en-plates"
+      },
+      "tassettes": {
+        "id": "tassettes-en-plates"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "bottes": {
+        "id": "grevieres"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    },
+    "arme": {
+      "id": "grande_hache"
+    },
+    "masque": [
+      "casque"
+    ]
+  },
+  {
     "id": "armure-de-demon-majeur",
     "type": "garde-robe",
     "label": "Armure de démon majeur",
@@ -20528,6 +20625,102 @@
     "porteur": {
       "build": 0.3,
       "stature": 0.96
+    }
+  },
+  {
+    "id": "sac-de-corbillat",
+    "type": "garde-robe",
+    "label": "Costume de corbillat",
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 23,
+      "note": "AU2 12 l.23 ; de simples sacs en toile de jute dans lesquels on a découpé des trous pour les yeux"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-brun"
+      },
+      "vet2": {
+        "id": "tissu-sable"
+      },
+      "accent": {
+        "id": "tissu-sable"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "sac-troue"
+      },
+      "bottes": {
+        "id": "bottines"
+      },
+      "ceinture": {
+        "id": "cordeliere"
+      }
+    }
+  },
+  {
+    "id": "costume-de-boniel",
+    "type": "garde-robe",
+    "label": "Costume bricolé de Freux-pêcheur",
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 29,
+      "note": "AU2 12 l.194 ; « un costume de Freux-pêcheur plutôt ridicule, mais passable »"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      },
+      "vet2": {
+        "id": "tissu-ecru"
+      },
+      "cuir": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "bec-de-carton"
+      },
+      "bottes": {
+        "id": "souliers"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    }
+  },
+  {
+    "id": "costume-du-freux-pecheur",
+    "type": "garde-robe",
+    "label": "Costume du Freux-pêcheur",
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 26,
+      "note": "AU2 12 l.106 ; masque d’oiseau noir, jaune et rouge, pantalon de cavalier sombre, cape noire, gants marron, bottes d’équitation trop grandes"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      },
+      "cuir": {
+        "id": "cuir-brun"
+      }
+    },
+    "variantesPieces": {
+      "casque": {
+        "id": "masque-de-freux"
+      },
+      "bottes": {
+        "id": "bottes-a-revers"
+      }
     }
   },
   {
@@ -25702,6 +25895,27 @@
     ]
   },
   {
+    "id": "tenue-armure-du-cavalier-sans-tete",
+    "type": "garde-robe",
+    "label": "Armure du cavalier sans tête",
+    "kind": "ensemble",
+    "habille": {
+      "id": "armure-du-cavalier-sans-tete",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plastron",
+      "epaulieres",
+      "brassards",
+      "tassettes",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture",
+      "cape"
+    ]
+  },
+  {
     "id": "tenue-armure-de-demon-majeur",
     "type": "garde-robe",
     "label": "Armure de démon majeur",
@@ -26380,6 +26594,61 @@
       "sac-en-main",
       "pied-de-biche-a-la-ceinture",
       "foulard"
+    ]
+  },
+  {
+    "id": "tenue-sac-de-corbillat",
+    "type": "garde-robe",
+    "label": "Costume de corbillat",
+    "kind": "ensemble",
+    "habille": {
+      "id": "sac-de-corbillat",
+      "type": "tenue"
+    },
+    "pieces": [
+      "haut-de-chausses",
+      "tunique-a-manches",
+      "ceinture",
+      "bottes",
+      "casque"
+    ]
+  },
+  {
+    "id": "tenue-costume-de-boniel",
+    "type": "garde-robe",
+    "label": "Costume bricolé de Freux-pêcheur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "costume-de-boniel",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "ceinture",
+      "cape",
+      "casque"
+    ]
+  },
+  {
+    "id": "tenue-costume-du-freux-pecheur",
+    "type": "garde-robe",
+    "label": "Costume du Freux-pêcheur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "costume-du-freux-pecheur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "pourpoint",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture",
+      "cape",
+      "casque"
     ]
   },
   {

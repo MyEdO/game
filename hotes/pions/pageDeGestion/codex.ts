@@ -11,6 +11,6 @@ export function dessinerLeCodex(g: Gestion, v: Vue, z: Partial<ZonesDeLEcran>, c
   const neuve = !!g.codex && g.codex.lue !== lue;
   g.codex = { vue: v, tenue: g.codex?.tenue ?? {}, lue };
   c.poser(monterLeGabarit('compendiumDeScene', { zones: z, tenue: g.codex.tenue }, g.dessins), () => {
-    if (neuve && surUneColonne()) g.vue.querySelector('.gs-lue')?.scrollIntoView({ block: 'start' });
+    if (neuve && surUneColonne()) g.vue.querySelector('.gs-lue > :last-child')?.scrollIntoView({ block: 'start' });
   }, { sansCoin: true, garder: true });
 }

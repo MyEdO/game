@@ -449,6 +449,7 @@ Le texte de Calme, Charme, Commandement, Divertissement, Intimidation, Intuition
 - **Sans vrais outils**, avec une épingle ou un clou : −10. (LDB 09 l.168)
 - **Sans la Compétence**, sur une serrure simple : un seul essai, Test de Dextérité Très Difficile (−30). (LDB 09 l.168)
 - **Une serrure rouillée** peut prendre plus d'un Round par Test. (LDB 09 l.168)
+- **Un lieu chiffre parfois sa serrure** : Intermédiaire (+0) et 3 DR pour des chambres d'auberge, Complexe (−10) et 3 DR pour une cassette. (NDS 06 l.119, NDS 06 l.135)
 
 #### Voler › Faire les poches
 

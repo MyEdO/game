@@ -87,6 +87,10 @@ describe('la nuit', () => {
     expect(jeuDuClic(page.querySelector('.gs-appel')!)).toEqual(dormir.jeu);
     expect(jeuDuClic(page.querySelector('header .gs-outil')!)).toEqual(fermer.jeu);
   });
+
+  it.each([['à l’auberge', 'halte-toit'], ['au bivouac', 'halte-feu']] as const)('la cadence du trajet se change %s, au pied du panneau de la nuit', (_, halte) => {
+    expect(jeux(montrer('repos', chemin([halte])), '.gs-panneau:last-child [role="group"][aria-label="Cadence"]')).toEqual([cadence.jeu]);
+  });
 });
 
 describe('le bord', () => {

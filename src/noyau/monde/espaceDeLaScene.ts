@@ -286,10 +286,13 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       if (!auPlan.has(p.emprise)) for (const s of [recul, -recul]) yield { x: p.x + s * p.nx, y: p.z + s * p.nz };
     }
     const lier = (a: Ebauche, b: Ebauche, passageM?: number) => { a.liens!.push({ vers: b, passageM }); b.liens!.push({ vers: a, passageM }); };
+    const unObstacle = indexDeBoites([...bati.conduits, ...vis, ...meubles].map((o) => [boiteDe(o.contour.slice(0, 1)), o] as const), CELLULE_M);
     function* duPlan(plan: typeof plans[number]): Generator<Ebauche> {
+      const { x0, y0, x1, y1 } = boiteDuPlan(plan), obstacles: typeof vis = [];
+      unObstacle({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => { obstacles.push(o); return false; });
       for (const c of plan.planchers) {
         const autour = [...c.trous, ...plan.volees.filter((v) => v.bas === c.sol).flatMap((v) => v.troncons.map((t) => t.contour)),
-          ...[...bati.conduits, ...vis, ...meubles].filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
+          ...obstacles.filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
         const parois = c.releve ? plan.planchers.filter((q) => q.niveau === c.niveau).flatMap((q) => q.parois) : c.parois;
         for (const contour of [...parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
       }

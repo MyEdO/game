@@ -39,6 +39,8 @@
 .gs-lue caption { padding-bottom: calc(6 * var(--u)); text-align: left; font-weight: 700; color: var(--gs-or); }
 .gs-lue :is(th, td) { padding: calc(6 * var(--u)) calc(12 * var(--u)); border-bottom: 1px solid rgba(var(--gs-relief), .12); text-align: left; vertical-align: top; }
 .gs-lue th { color: var(--gs-os-2); }
+.gs-lue.a-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(20 * var(--u)); }
+.gs-lue.a-deux :is(.gs-faits, .gs-renvois) { columns: 1; }
 /* ce qui y renvoie */
 .gs-qui-y-renvoie .gs-corps > .gs-puces { margin-top: 0; }
 .gs-chrome .gs-qui-y-renvoie .gs-puces > button { min-height: 32px; }
@@ -61,6 +63,7 @@
   .gs-compendium > header > .gs-outils { order: 2; flex: 1 1 100%; justify-content: flex-start; margin: 0; }
   .gs-compendium > header > p { max-width: none; }
   .gs-lue { order: 1; }
+  .gs-lue.a-deux { grid-template: none / minmax(0, 1fr); }
   .gs-qui-y-renvoie { order: 2; }
   .gs-au-sommaire { order: 3; }
   .gs-au-sommaire > .gs-panneau, .gs-rail { max-height: 70vh; }

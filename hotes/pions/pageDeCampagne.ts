@@ -23,7 +23,7 @@ import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
 import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
+import { reglagesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
 import type { RosterDuJeu } from '../../src/hote/roster';
@@ -94,14 +94,14 @@ type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
 /** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine et aux règles maison de `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
  *  monde (`changerDeCadre`). MyEdO/game#4277 */
-type DemandeALaPartie = { ouvrir: string; de: { graine: number; regles: ReturnType<typeof reglesDuStockage> } | { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
+type DemandeALaPartie = { ouvrir: string; de: { graine: number; reglages: ReturnType<typeof reglagesDuStockage> } | { save: Sauvegarde; suivi: SuiviDeLaCampagne | null } } | 'tour' | Appel;
 
 /** Ouvre une partie du jeu de campagne `partie`, neuve ou reprise selon `de`, montrée sur l'écran de la carte de `titre` : son premier
  *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
  *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
  *  sous le cartouche. Le choix et la vue sont à la page. */
 function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, de }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
-  const { o, suivi } = 'graine' in de ? { o: ouvrir(de.graine, { regles: de.regles }), suivi: null } : { o: recharger(de.save), suivi: de.suivi };
+  const { o, suivi } = 'graine' in de ? { o: ouvrir(de.graine, de.reglages), suivi: null } : { o: recharger(de.save), suivi: de.suivi };
   if ('graine' in de) jouerLOuverture(o);
   const { tours, rencontres }: SuiviDeLaCampagne = { tours: [...suivi?.tours ?? []], rencontres: [...suivi?.rencontres ?? []] };
   let combats = 0;
@@ -362,7 +362,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, vie, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, reprise, retour: () => { fermer(); titrer(); } });
   };
   /** Un monde neuf observé, aux règles maison réglées pour le jeu à l'écran titre. MyEdO/game#8053 */
-  const observerUnMondeNeuf = () => ouvrir({ ouvrir: titre, de: { graine: graine(), regles: reglesDuStockage(duGroupe.garde, duGroupe.jeu) } });
+  const observerUnMondeNeuf = () => ouvrir({ ouvrir: titre, de: { graine: graine(), reglages: reglagesDuStockage(duGroupe.garde, duGroupe.jeu) } });
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, de: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   /** La ville visitée en 3D depuis l'écran titre, à pied ou au panorama du lien ; son retour rend l'écran titre. MyEdO/game#7254 */

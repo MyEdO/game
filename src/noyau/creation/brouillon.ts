@@ -130,6 +130,7 @@ import {
   coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  estPropose,
   ouvertParSaRegle,
   regle,
   regleActive,
@@ -187,6 +188,8 @@ export interface CreatorDraft
   /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
    *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
   especeParLaCarriere?: true;
+  /** Un personnage que la campagne déclare : les livres écartés de la partie lui restent ouverts (`seProposeAu`). #4919 */
+  deLaCampagne?: true;
   /** La faction de la compagnie que le héros rejoint, dont il naît membre (`buildHero`) : seuls les espèces et le sexe
    *  qu'elle admet s'offrent (`especesAdmises`, `sexesAdmis`). MyEdO/game#5215 */
   faction?: string;
@@ -348,11 +351,16 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
+/** L'entrée `e` se propose-t-elle au brouillon `d` : son livre n'est pas écarté de la partie (`estPropose`), ou c'est la campagne
+ *  qui la nomme, pour ce personnage (`deLaCampagne`) ou parmi ce que son origine admet (`admises`). #4919 */
+const seProposeAu = (d: Pick<CreatorDraft, 'deLaCampagne'>, admises: readonly string[] | undefined, e: SpeciesData | CareerData, cat: Catalogue): boolean =>
+  !!d.deLaCampagne || !!admises?.includes(e.id) || estPropose(e, cat);
+
 /** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), de la création
- *  (`horsDeLaCreation`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
-export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+ *  (`horsDeLaCreation`), d'un livre proposé (`seProposeAu`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
+export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis' | 'deLaCampagne'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
   const { especes } = d.admis ?? {};
-  const offertes = especesDeLaProcedure(d, cat);
+  const offertes = especesDeLaProcedure(d, cat).filter((e) => seProposeAu(d, especes, e, cat));
   return especes ? offertes.filter((e) => especes.includes(e.id)) : offertes;
 }
 function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): SpeciesData[] {
@@ -428,7 +436,7 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) que la faction qu'il rejoint admet (`admetLEspece`).
  *  MyEdO/game#5215 */
-export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
+export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction' | 'deLaCampagne'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
   especesOffertes(d, cat).filter((s) => admetLEspece(d.faction, s.id, cat));
 
 /** Les espèces admises du brouillon `d` (`especesAdmises`) qui offrent la carrière `carriere` (`carrieresOffertes`).
@@ -536,12 +544,12 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
- *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ou que sa faction ferme
- *  (`carriereDeLaFaction`) ; aucune sans espèce. */
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492), que sa faction ferme
+ *  (`carriereDeLaFaction`) ou dont le livre ne se propose pas (`seProposeAu`) ; aucune sans espèce. */
 export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction));
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction) && seProposeAu(d, d.admis?.carrieres, c, cat));
 }
 
 /** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie

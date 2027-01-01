@@ -1,0 +1,2292 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "1c512b15a344af8d89e34edad1038ec96b080ea9"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Le scénario nécessite un lieu avec des liens relativement forts avec la Bretonnie ; il se déroule à Ubersreik mais peut être adapté à une autre ville fluviale de l'Empire.",
+      "ref": [
+        "AU2 04 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "La voix de l'estafette doit prononcer le nom de famille d'une femme humaine ; sinon il faut modifier les sections suivantes, voire adapter Gele.",
+      "ref": [
+        "AU2 05 l.11"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le nom sur le colis diffère toujours d'une ou deux lettres du nom réel de la récipiendaire : c'est le nom de famille de Gele la pêcheuse.",
+      "ref": [
+        "AU2 05 l.58",
+        "AU2 05 l.75"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Si la boîte est brisée, tous les bocaux volent en éclats, leur contenu se mélange irrémédiablement et les os sont réduits en poussière ; l'urne reste intacte.",
+      "ref": [
+        "AU2 05 l.50"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Retirer l'urne de la boîte ou détruire celle-ci brise un enchantement qui alerte le nécromancien et lui révèle l'emplacement de la boîte.",
+      "ref": [
+        "AU2 05 l.52"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Leidtragende a besoin du contenu de la boîte pour localiser facilement le crâne du Chevalier du Graal ; sans lui, il recourt à des mesures plus rudimentaires.",
+      "ref": [
+        "AU2 05 l.167",
+        "AU2 05 l.191"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Les morts-vivants invoqués par l'Invitation de Vanhel s'écroulent si le lanceur est tué ou gagne l'État Inconscient.",
+      "ref": [
+        "AU2 05 l.207"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Contrainte pour la suite : Leidtragende bat en retraite s'il est en mauvaise posture et n'oubliera pas le groupe de sitôt.",
+      "ref": [
+        "AU2 05 l.253"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Contrainte pour la suite : si les Personnages gardent le secret de Gele, ils gagnent une nouvelle alliée fort utile.",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Bourrasque et pluie dans le quartier des artisans ; une voix appelle un Personnage",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette ouverture d'obligatoire ni d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.5",
+        "AU2 05 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Fritz le Vif remet le colis scellé",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La remise est racontée sans qualification ; seul le nom appelé varie selon les Personnages.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "AU2 05 l.13",
+        "AU2 05 l.15"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Interroger Fritz sur le colis, ses instructions et ses sceaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Ouvert aux Personnages qui souhaitent en demander plus ; aucun passage ne le dit obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.21",
+        "AU2 05 l.34",
+        "AU2 05 l.40"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Ouvrir la boîte mystère et découvrir son contenu",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre prévoit la curiosité du groupe, la réussite et le bris, sans qualifier la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.44",
+        "AU2 05 l.46",
+        "AU2 05 l.50"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Comprendre l'erreur de destinataire et décider de chercher la véritable",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre dit que le groupe a tout intérêt à la retrouver, sans rendre la scène obligatoire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.56",
+        "AU2 05 l.58",
+        "AU2 05 l.60"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Enquête le long des quais du Teübrucke pour trouver Gele",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la recherche ; le livre prévoit aussi son report et son échec.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.64",
+        "AU2 05 l.79"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Filer Gele et surveiller ses allers-retours",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Gele peut être suivie ; aucun passage ne qualifie la filature.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.81"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Aborder Gele au sujet du colis et le lui remettre ou non",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La réaction dépend de l'approche ; aucun passage ne qualifie la rencontre.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 05 l.83",
+        "AU2 05 l.89",
+        "AU2 05 l.91"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Chantage ou demande d'argent : l'échange convenu avec Gele",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnée au comportement des Personnages, non qualifiée.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Gele terrifiée dans les rues après la récupération du paquet par Rojas",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (Gele non localisée et Rojas passé inaperçu), non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.95",
+        "AU2 05 l.97"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Rojas réclame le colis, puis attaque en cas de refus",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (Rojas n'a pas pu s'emparer du colis), non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "AU2 05 l.99",
+        "AU2 05 l.101",
+        "AU2 05 l.103"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Le mot de Gele demandant de laisser le paquet près de la Danseuse émérite",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnelle (Gele non localisée, paquet conservé), non qualifiée.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 05 l.105",
+        "AU2 05 l.107"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La Danseuse émérite et ses cales nécromantiques",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le lieu est décrit sans qu'aucun passage ne qualifie sa visite.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.111",
+        "AU2 05 l.113",
+        "AU2 05 l.115"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Nuit : Leidtragende ranime les pendus avec l'urne puis gagne la chapelle (paquet récupéré intact)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Issue conditionnée au retour du paquet intact, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.167",
+        "AU2 05 l.169"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Nuit : Invitation de Vanhel à la danse macabre (boîte perdue ou détruite)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Issue conditionnée à la perte de la boîte, non qualifiée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.189",
+        "AU2 05 l.191",
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Traverser la ville infestée de zombies",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le nombre d'adversaires dépend du lieu et des intentions des Personnages ; rien ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "AU2 05 l.211",
+        "AU2 05 l.213"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Prévenir Hugo, gardien de la Chapelle du Graal",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à l'avertissement des Personnages, non qualifié.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.236",
+        "AU2 05 l.242"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Interruption à la chapelle : zombies, gardes squelettes, rituel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Réservé aux Personnages qui ont compris et se trouvent près de la chapelle ; non qualifié.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 05 l.217",
+        "AU2 05 l.219",
+        "AU2 05 l.221"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Sir Galleran se relève",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Dépend de l'avancement du rituel ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.221",
+        "AU2 05 l.225"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Retraite du nécromancien et plongeon de Rojas dans la Teufel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à la mauvaise posture du nécromancien, non qualifié.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.253",
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Reconnaissance de Hugo ou découverte de sa cachette",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Dépend de la survie de Hugo ; non qualifié.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Retombées : accusations, réputation, factions, murmures sur les Jungfreud",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Répercussions formulées au conditionnel ou au possible, non qualifiées.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 05 l.259",
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Malaise et cauchemars du porteur du paquet pendant que la pluie persiste",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre annonce le malaise et le Test de Calme sans dire la scène obligatoire ni optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "À la tombée de la nuit, Rojas enquête et tente de s'emparer du colis sans être remarqué",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Branche conditionnée à la rupture de l'enchantement et aux occasions offertes à Rojas ; aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.52",
+        "AU2 05 l.95",
+        "AU2 05 l.99"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Sans intervention, Leidtragende quitte la ville sur la Teufel avec son champion à bord de la Danseuse émérite",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Issue conditionnée à l'absence d'intervention des Personnages, non qualifiée.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Sort de Gele : le bûcher si son aide est découverte, ou son secret gardé et ses cales à vider",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Issue conditionnée à la découverte par les autorités ou au silence des Personnages, non qualifiée.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Nom appelé par l'estafette et, au besoin, adaptation du personnage de Gele selon les Personnages joués.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.11"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Un bon argument sur l'usage d'une Compétence permet un Test Accessible pour ouvrir la boîte : le jugement de l'argument reste au MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 05 l.46"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Briser la boîte réussit avec suffisamment de temps et d'efforts, sans durée chiffrée.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 05 l.50"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Si on l'interroge sans ménagement, Gele peut prétendre à une erreur ; faute de confiance, elle peut faire une scène et accuser les Personnages de vol avant de prévenir le nécromancien.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.83",
+        "AU2 05 l.91"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Selon les actions des Personnages, Gele pourrait déplacer son navire vers un autre point d'amarrage.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Moment de l'attaque de Rojas après un refus : au plus un jour, de préférence quand les Personnages sont isolés ou vulnérables.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 05 l.103"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Le contenu de la chapelle dépend du moment et de ce que Leidtragende prépare ; si les joueurs tardent, le champion est probablement déjà invoqué.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 05 l.219",
+        "AU2 05 l.221"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Rojas guette toute occasion de se défaire de son maître, si un ordre mal formulé le permet.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.219"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "La milice et les soldats d'Altdorf se retrouvent probablement à combattre les morts-vivants selon les actions du nécromancien et du groupe.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les Personnages peuvent être tenus pour complices, être fêtés pour leur héroïsme ou attirer l'attention de factions d'Ubersreik.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 05 l.259"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Leidtragende en mauvaise posture fuit en lançant Perturbant pour embrouiller les Personnages, ou Pont pour s'échapper dans une direction inattendue : le choix du sort est laissé ouvert.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.253"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Leidtragende a accès à un certain nombre de sorts et de rituels supplémentaires tirés de ses livres, que le livre ne liste pas.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 05 l.150"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Que les autorités découvrent ou non l'aide apportée par Gele au nécromancien reste ouvert ; si elles la découvrent, elle est mise au bûcher.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Fritz, sur un Test de Charme réussi : les instructions de livraison étaient trop précises ; Hartwicus, très perturbé, voulait qu'il se débarrasse vite du paquet, à n'ouvrir que par la destinataire.",
+      "ref": [
+        "AU2 05 l.21",
+        "AU2 05 l.32"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le paquet était destiné à une femme humaine au bord de la Teufel.",
+      "ref": [
+        "AU2 05 l.15",
+        "AU2 05 l.60"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les sceaux montrent que le paquet vient de loin : lion d'or de Nuln, tour noire sur fond rouge d'Estalie.",
+      "ref": [
+        "AU2 05 l.36"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les sigles de la boîte semblent familiers à qui connaît le Domaine de la Mort.",
+      "ref": [
+        "AU2 05 l.44"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Contenu de la boîte : os de phalanges de petite taille, bocaux marqués de symboles tracés comme avec du sang (cendres, terreau, huile, fleurs écrasées) et urne sculptée.",
+      "ref": [
+        "AU2 05 l.46"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Savoir (Magie) : une sorte de sort est appliquée au contenu et le déplacer pourrait avoir un effet inconnu.",
+      "ref": [
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Urne à tête de chacal : la Seconde vue y voit de la Dhar, Savoir (Théologie) la rattache à la Néhékhara, et elle contient un cœur qui bat encore.",
+      "ref": [
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Le Magister Gruber sait que le contenu de la boîte et de l'urne relève de la nécromancie.",
+      "ref": [
+        "AU2 05 l.56"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Le nom taché sur l'emballage diffère légèrement de celui de la récipiendaire.",
+      "ref": [
+        "AU2 05 l.58"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Charme ou Ragot : quelqu'un connaît Gele la Femme du fleuve ; en Succès Impressionnant, son navire la Danseuse émérite et son veuvage récent.",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "La surveillance de Gele montre qu'elle est probablement commissionnée par quelqu'un.",
+      "ref": [
+        "AU2 05 l.81"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Tests opposés contre le Calme de Gele : elle masque sa terreur ; le paquet est destiné à quelqu'un d'autre et il est très dangereux.",
+      "ref": [
+        "AU2 05 l.83",
+        "AU2 05 l.85"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Gele, en recevant le colis : « La Chapelle du Graal. Avertissez-le ».",
+      "ref": [
+        "AU2 05 l.89"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Gele pleine de remords crie qu'il l'a emmené à la chapelle et invoque Thomel.",
+      "ref": [
+        "AU2 05 l.97"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Le mot de Gele : on peut encore « le » calmer en laissant le paquet près de la Danseuse émérite.",
+      "ref": [
+        "AU2 05 l.107"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "À bord de la Danseuse émérite : attirail nécromantique, livres interdits dont le Liber Mortis.",
+      "ref": [
+        "AU2 05 l.113"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "La Seconde vue voit la Chapelle du Graal s'embraser de Dhar pendant le rituel.",
+      "ref": [
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "La voix du nécromancien qui invoque s'entend des rues entourant la chapelle.",
+      "ref": [
+        "AU2 05 l.217"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Fritz ne demande pas son reste, ce que les Personnages devraient trouver étrange : la majorité des estafettes reçoivent une compensation du destinataire.",
+      "ref": [
+        "AU2 05 l.15"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Rojas trahit sa nature de mort-vivant : voix réduite à un éraillement rauque, blessures sans sang (changé en poussière), yeux à la pâle lueur fantomatique la nuit.",
+      "ref": [
+        "AU2 05 l.139"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Les enfants de la région jurent que Hugo était chevalier il y a fort longtemps.",
+      "ref": [
+        "AU2 05 l.242"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le colis est attendu par le nécromancien Rule Leidtragende, son véritable propriétaire, qui se sert de Gele pour dissimuler ses activités.",
+      "ref": [
+        "AU2 04 l.9",
+        "AU2 05 l.52",
+        "AU2 05 l.127"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Un apprenti de Leidtragende a envoyé la boîte, préparée d'avance ; les phalanges et les bocaux facilitent son projet d'invocation.",
+      "ref": [
+        "AU2 05 l.129"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Le crâne du Chevalier du Graal Sir Galleran de Grismerie repose anonymement dans un sanctuaire de la Chapelle du Graal d'Ubersreik.",
+      "ref": [
+        "AU2 05 l.123"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Leidtragende a promis à Gele de ramener son mari à la vie, ce qu'il n'a ni le pouvoir ni l'intention de faire.",
+      "ref": [
+        "AU2 05 l.127"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Le plan de Leidtragende prévoit le meurtre de Gele entre Auerswald et Grünburg.",
+      "ref": [
+        "AU2 05 l.165"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Leidtragende est paranoïaque, soupçonne un piège et ne peut plus se déplacer aisément en société à cause de son état contre-nature.",
+      "ref": [
+        "AU2 05 l.125",
+        "AU2 05 l.127"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Ancien étudiant en médecine d'Altdorf vieux de plus d'un siècle d'études, Leidtragende sacrifie des pauvres à ses recherches sur la longévité.",
+      "ref": [
+        "AU2 05 l.133"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Il a perdu l'œil droit ; son orbite à pâle lueur verte est masquée par un cache-œil.",
+      "ref": [
+        "AU2 05 l.135"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Rojas est un diestro estalien mort-vivant qui doit obéir mais commence à détester son maître ; une blessure révèle sa nature et ses yeux luisent la nuit.",
+      "ref": [
+        "AU2 05 l.139"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Écraser le cœur de l'urne en lançant un sort de Nécromancie le réussit instantanément avec +4 DR.",
+      "ref": [
+        "AU2 05 l.154"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Leidtragende cache des pièces et une bourse de pierres d'onyx dans un bocal d'organes à bord du navire.",
+      "ref": [
+        "AU2 05 l.115",
+        "AU2 05 l.117"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Hugo, gardien de la chapelle, a réellement été chevalier.",
+      "ref": [
+        "AU2 05 l.242"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "La chapelle dispose d'une réserve de dons cachée dans un casque décoré.",
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Leidtragende et Rojas logent à bord de la Danseuse émérite, dans les deux cales avant.",
+      "ref": [
+        "AU2 05 l.113",
+        "AU2 05 l.115"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Plan initial de Leidtragende : faire déplacer la Danseuse émérite près de la Chapelle du Graal, s'y glisser de nuit avec Rojas, localiser le crâne par un rituel relativement simple, puis quitter Ubersreik par la rivière le jour suivant.",
+      "ref": [
+        "AU2 05 l.165"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Else Sigloben pourrait soupçonner un rapport entre le paquet et sa mère : c'est une fausse piste.",
+      "ref": [
+        "AU2 05 l.56"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "La présence connue d'un nécromancien à Ubersreik inciterait immédiatement les factions qui s'y disputent le pouvoir à s'unir, même temporairement, pour le détruire.",
+      "ref": [
+        "AU2 05 l.125"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Bourrasque et pluie battante surprennent les Personnages.",
+      "condition": "Au début de l'été, lorsqu'ils traversent le quartier des artisans non loin de la Teufel",
+      "ref": [
+        "AU2 05 l.5"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "L'estafette Fritz le Vif hèle un Personnage et lui remet le colis.",
+      "condition": "Alors que les Personnages tentent d'échapper à la pluie",
+      "ref": [
+        "AU2 05 l.7",
+        "AU2 05 l.13"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Rule est alerté et envoie Rojas enquêter sur sa marchandise.",
+      "condition": "Une fois l'enchantement brisé (urne retirée ou boîte détruite), à la tombée de la nuit",
+      "ref": [
+        "AU2 05 l.52"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Le porteur du paquet est pris d'un malaise croissant et, faute d'un Test de Calme, de cauchemars.",
+      "condition": "Quiconque est en possession du paquet",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Des ennuis surviennent sous la forme de Rojas.",
+      "condition": "Si le groupe reporte de quelques jours la recherche de la destinataire",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Gele, terrifiée, court dans les rues en avouant ce qu'elle sait.",
+      "condition": "Si les Personnages ne la localisent pas et que Rojas a récupéré le paquet sans être remarqué, quand les morts commencent à descendre des potences",
+      "ref": [
+        "AU2 05 l.95"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Rojas offre une seule occasion de lui remettre le colis.",
+      "condition": "S'il ne parvient pas à s'en emparer, soit découvert, soit faute d'occasion",
+      "ref": [
+        "AU2 05 l.99"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Rojas attaque directement les Personnages.",
+      "condition": "S'ils refusent, pas plus d'un jour après",
+      "ref": [
+        "AU2 05 l.103"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Gele fait parvenir un mot aux Personnages.",
+      "condition": "S'ils ne la localisent pas mais conservent le paquet, après qu'elle a appris leur identité en suivant Rojas",
+      "ref": [
+        "AU2 05 l.105"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Leidtragende ranime les pendus Jungfreud, lâche la horde sur le quartier des marchands et le Morgenseite, puis se rend à la chapelle.",
+      "condition": "Si la boîte est revenue intacte : il décide d'agir immédiatement, à la nuit tombée",
+      "ref": [
+        "AU2 05 l.167",
+        "AU2 05 l.169"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Leidtragende lance l'Invitation de Vanhel et marche sur la chapelle avec Rojas et huit gardes squelettes.",
+      "condition": "Si la boîte et son contenu sont perdus ou détruits, une fois certain de la perte, juste après la tombée de la nuit",
+      "ref": [
+        "AU2 05 l.189"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Le rituel aboutit et Leidtragende quitte la ville sur la Danseuse émérite avec son champion.",
+      "condition": "Le rituel prend plus de deux heures ; si les Personnages n'interviennent pas",
+      "ref": [
+        "AU2 05 l.191",
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Les habitants se barricadent, d'autres crient au jugement des dieux dans les rues.",
+      "condition": "Quand les morts-vivants envahissent la ville",
+      "ref": [
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les prêtres de Morr bénissent les rues et enterrent les cadavres ; certains murmurent que la cause de Jungfreud doit être juste.",
+      "condition": "Une fois cette affaire terminée",
+      "ref": [
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Gele fait une scène en accusant bruyamment les Personnages de vol, puis court à son navire informer Leidtragende de la présence du groupe.",
+      "condition": "Si les Personnages ne parviennent pas à gagner sa confiance",
+      "ref": [
+        "AU2 05 l.91"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Gele déplace son navire vers un autre point d'amarrage.",
+      "condition": "En fonction des actions des Personnages",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Les autorités impériales arrêtent le porteur de la boîte ou de l'urne, avec le bûcher pour issue possible.",
+      "condition": "Être arrêté en possession de l'une ou l'autre",
+      "ref": [
+        "AU2 05 l.56"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "L'Invitation de Vanhel prend fin et les morts-vivants invoqués s'écroulent.",
+      "condition": "Le sort dure jusqu'au lever du jour ; il prend fin plus tôt si le lanceur est tué ou gagne l'État Inconscient",
+      "ref": [
+        "AU2 05 l.203",
+        "AU2 05 l.207"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Leidtragende bat en retraite en lançant Perturbant ou Pont.",
+      "condition": "S'il se retrouve en mauvaise posture",
+      "ref": [
+        "AU2 05 l.253"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Rojas se retire, plonge dans la Teufel et ressort quelques milles en aval pour rejoindre Leidtragende.",
+      "condition": "Lorsque le nécromancien lui ordonne de se retirer",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Gele est mise au bûcher.",
+      "condition": "Si les autorités découvrent qu'elle a aidé le nécromancien de quelque manière que ce soit",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Fritz le Vif",
+      "role": "Estafette qui remet le colis mortel à la mauvaise destinataire ; source de ragots sur sa provenance.",
+      "motivation": "Il veut reprendre la route au plus vite. Quelque chose dans ce paquet l'a rebuté. Il se dit fier de n'avoir jamais ouvert un colis.",
+      "ref": [
+        "AU2 05 l.13",
+        "AU2 05 l.19",
+        "AU2 05 l.21",
+        "AU2 05 l.32",
+        "AU2 06 l.5"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Hartwicus",
+      "role": "Un des gars pour qui Fritz livre ; il lui a confié le paquet. Seulement évoqué.",
+      "motivation": "Très perturbé, il voulait que Fritz s'occupe du paquet au plus vite et s'en débarrasse.",
+      "ref": [
+        "AU2 05 l.32"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Gele la pêcheuse (la Femme du fleuve, capitaine de la Danseuse émérite)",
+      "role": "Véritable destinataire du colis et intermédiaire du nécromancien ; alliée possible à la fin.",
+      "motivation": "Veuve rongée par la culpabilité, elle croit la fausse promesse de Leidtragende de ramener Thomel à la vie. Elle a peur du nécromancien et doit protéger le paquet à n'importe quel prix.",
+      "ref": [
+        "AU2 05 l.64",
+        "AU2 05 l.77",
+        "AU2 05 l.87",
+        "AU2 05 l.93",
+        "AU2 05 l.127",
+        "AU2 06 l.14"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Thomel",
+      "role": "Mari défunt de Gele, mort sur le Reik dans une tempête ; levier de la manipulation du nécromancien.",
+      "motivation": "Le livre ne lui en donne aucune (mort avant l'aventure).",
+      "ref": [
+        "AU2 05 l.64",
+        "AU2 05 l.77",
+        "AU2 05 l.127"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Rule Leidtragende, nécromancien",
+      "role": "Antagoniste principal et véritable propriétaire du colis ; il veut le crâne de Sir Galleran de Grismerie.",
+      "motivation": "Érudit autoproclamé obsédé par la prolongation de la vie. Il convoite le crâne d'un Chevalier du Graal, est paranoïaque et n'a aucune intention de mourir.",
+      "ref": [
+        "AU2 04 l.9",
+        "AU2 05 l.121",
+        "AU2 05 l.125",
+        "AU2 05 l.133",
+        "AU2 05 l.135",
+        "AU2 05 l.253",
+        "AU2 06 l.30"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Rojas, revenant (ancien diestro estalien)",
+      "role": "Serviteur mort-vivant envoyé enquêter et récupérer le colis, garde du corps du nécromancien.",
+      "motivation": "Contraint d'obéir à Leidtragende, il réalise peu à peu qu'il le déteste et guette l'occasion de s'en défaire. Il n'a pas vraiment envie de tuer les Personnages.",
+      "ref": [
+        "AU2 05 l.52",
+        "AU2 05 l.103",
+        "AU2 05 l.139",
+        "AU2 05 l.219",
+        "AU2 05 l.255",
+        "AU2 06 l.23"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Hugo, ancien chevalier",
+      "role": "Vieux Bretonnien gardien de la Chapelle du Graal ; à prévenir et à protéger.",
+      "motivation": "Défendre la chapelle est son devoir, et personne ne pourra l'en dissuader.",
+      "ref": [
+        "AU2 05 l.242",
+        "AU2 05 l.257",
+        "AU2 06 l.62"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Sir Galleran de Grismerie",
+      "role": "Chevalier du Graal mort dans le camp de prisonniers, dont le crâne est convoité ; peut être relevé en champion mort-vivant.",
+      "motivation": "Le livre n'en donne aucune ; relevé, il peut être mis à contribution par le nécromancien.",
+      "ref": [
+        "AU2 05 l.123",
+        "AU2 05 l.221",
+        "AU2 05 l.225",
+        "AU2 06 l.69"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Apprenti de Leidtragende (non nommé)",
+      "role": "Il envoie le matériel spécialisé dans la boîte préparée par son maître.",
+      "motivation": "Le livre n'en donne aucune ; il agit sur arrangement de Leidtragende.",
+      "ref": [
+        "AU2 05 l.129"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Zombies Jungfreud (cadavres des partisans pendus)",
+      "role": "Horde ranimée qui ravage la ville et occupe la chapelle.",
+      "motivation": "Ils obéissent aux ordres de Leidtragende.",
+      "ref": [
+        "AU2 05 l.169",
+        "AU2 05 l.178",
+        "AU2 05 l.189",
+        "AU2 05 l.217"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Gardes squelettes",
+      "role": "Huit gardes personnels escortant le nécromancien à la chapelle.",
+      "motivation": "Protéger Leidtragende sur son ordre.",
+      "ref": [
+        "AU2 05 l.187",
+        "AU2 05 l.189",
+        "AU2 05 l.219"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Milice et soldats d'Altdorf",
+      "role": "Patrouilles d'Ubersreik qui combattent probablement les morts-vivants.",
+      "motivation": "Le livre n'en donne aucune ; ils patrouillent actuellement à Ubersreik.",
+      "ref": [
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Citoyens d'Ubersreik",
+      "role": "Foule qui s'abrite de la pluie, puis se barricade ou ajoute à la confusion pendant l'attaque.",
+      "motivation": "Certains crient au jugement des dieux sur Ubersreik ou sur l'Empereur qui a renversé les Jungfreud.",
+      "ref": [
+        "AU2 05 l.7",
+        "AU2 05 l.211",
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Prêtres de Morr",
+      "role": "Après l'affaire, ils bénissent les rues et enterrent correctement les cadavres.",
+      "motivation": "Le livre n'en donne pas au-delà de cet office.",
+      "ref": [
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Émigrés bretonniens locaux et Bretonniens de passage",
+      "role": "Visiteurs fréquents de la Chapelle du Graal.",
+      "motivation": "Présenter leurs respects à la Dame.",
+      "ref": [
+        "AU2 05 l.238"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Rues du quartier des artisans d'Ubersreik, non loin de la Teufel, sous la bourrasque et la pluie : rencontre avec Fritz.",
+      "ref": [
+        "AU2 05 l.5",
+        "AU2 05 l.7",
+        "AU2 05 l.13"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Taverne voisine où Fritz accepte de s'installer et de discuter autour d'une bière.",
+      "ref": [
+        "AU2 05 l.13",
+        "AU2 05 l.21"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Endroit à l'abri des regards indiscrets où la destinataire peut vouloir ouvrir la boîte (non nommé).",
+      "ref": [
+        "AU2 05 l.44"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Les quais le long de la Teufel, dans le Teübrucke : recherche de la véritable destinataire.",
+      "ref": [
+        "AU2 05 l.62",
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Parcours de Gele entre l'amarrage de son navire, à l'extrémité sud du quartier des marchands, et le Sprichstumpf sur la Marktplatz.",
+      "ref": [
+        "AU2 05 l.79",
+        "AU2 05 l.81"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Lieu d'échange du paquet contre de l'argent, choisi par le groupe en cas de chantage.",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "La Danseuse émérite, bateau à voile de Gele amarré au quai : ponts sales, dunettes, dunette de poupe servant de cabine.",
+      "ref": [
+        "AU2 05 l.111",
+        "AU2 05 l.113"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Cales avant de la Danseuse émérite : attirail nécromantique et Liber Mortis dans l'une, couche de Leidtragende et de Rojas dans l'autre.",
+      "ref": [
+        "AU2 05 l.113",
+        "AU2 05 l.115",
+        "AU2 05 l.117"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Nouveau point d'amarrage possible près de la Chapelle du Graal, sur la rive droite de la Teufel.",
+      "ref": [
+        "AU2 05 l.93",
+        "AU2 05 l.165"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Potences de la ville où pendent les partisans Jungfreud, d'où les morts descendent.",
+      "ref": [
+        "AU2 05 l.169",
+        "AU2 05 l.178",
+        "AU2 05 l.189"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Quartier des marchands et Morgenseite, attaqués par la horde.",
+      "ref": [
+        "AU2 05 l.169",
+        "AU2 05 l.189"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Traversée de la ville infestée (Marktplatz, Teübrucke, quais) jusqu'à la rivière.",
+      "ref": [
+        "AU2 05 l.189",
+        "AU2 05 l.213"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Rues entourant la chapelle et son entrée gardée, d'où l'on entend l'invocation.",
+      "ref": [
+        "AU2 05 l.217",
+        "AU2 05 l.219"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Chapelle du Graal, ancien camp de prisonniers bretonniens près de la rive droite de la Teufel : extérieur anodin aux corniches à fleurs de lys, portes latérales et fenêtres à volets.",
+      "ref": [
+        "AU2 05 l.236",
+        "AU2 05 l.238"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Intérieur de la chapelle : sculptures de la Dame du Lac et mur-ossuaire des crânes bretonniens ; rituel, résurrection et combat final, cache de dons dans un casque décoré.",
+      "ref": [
+        "AU2 05 l.123",
+        "AU2 05 l.225",
+        "AU2 05 l.238",
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "La Teufel, voie de fuite de Rojas et du nécromancien.",
+      "ref": [
+        "AU2 05 l.193",
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Tavernes locales où les Personnages héroïques peuvent se voir offrir des tournées après l'affaire.",
+      "ref": [
+        "AU2 05 l.259"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Mot de Gele aux Personnages (« Bande d'inconscients !… Il est encore temps. »), aide de jeu.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.107",
+        "AU2 74 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Appel dans la pluie : « Sigloben ! Dame Sigloben ? » ou « Dame Drakenberg ? ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.11"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Salut de Fritz : « Fritz le Vif, à votre service… J'ai un colis pour vous ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.13"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Fritz : « été chargé de livrer à Ubersreik, à une femme humaine… Des âmes charitables m'ont orienté vers vous ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.15"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Fritz sur les consignes de livraison et le trouble de Hartwicus.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.32"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Fritz sur les sceaux de Nuln et d'Estalie.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.36"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Adieu de Fritz à la destinataire : « Que Sigmar soit avec vous… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.40"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Gele : « Mais il est dangereux… très dangereux ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.85"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Gele chuchote : « La Chapelle du Graal. Avertissez-le ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.89"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Gele terrifiée dans les rues : « Je ne savais pas !… Oh, Thomel, pardonne-moi ! ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.97"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Rojas réclame le colis : « Ce paquet ne vous appartient pas ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.101"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Fritz interrogé davantage admet que la situation est étrange et les instructions de livraison trop précises.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.21"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Ragot sur Gele : son navire la Danseuse émérite et son veuvage récent.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Gele interrogée sans ménagement : réponses prudentes, prétendue erreur, anxiété masquée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.83",
+        "AU2 05 l.87"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Gele, faute de confiance : scène de diversion accusant les Personnages de vol.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.91"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Gele sous chantage : acceptation sèche, exigence du paquet intact et complet, question sur le lieu d'échange.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Hugo prévenu qu'il se prépare quelque chose : il revêt sa vieille armure et tient à défendre la chapelle.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.242"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Reconnaissance de Gele si son secret est gardé, et aide demandée pour vider ses cales.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Reconnaissance de Hugo survivant et partage de la réserve de dons de 50 CO.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Cris dans les rues : les morts-vivants seraient le jugement des dieux sur Ubersreik ou sur l'Empereur.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Murmures d'après l'affaire : la cause de Jungfreud doit être juste si ses adeptes reviennent d'entre les morts.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Ouverture : début d'été, bourrasque et pluie battante, les rues se vident, une voix appelle.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.5",
+        "AU2 05 l.7"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Arrivée de l'estafette et aspect du colis aux sceaux de cire et à l'adresse bavée ; signature dans le petit livre de cuir et départ sans pourboire.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.13",
+        "AU2 05 l.15"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "La boîte mystère en bois sombre aux sigles étranges, et son ouverture par panneaux coulissants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.44",
+        "AU2 05 l.46"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Contenu : phalanges, quatre bocaux marqués de sang, urne à tête de chacal au cœur qui bat ; indices tirés des Tests et de Seconde vue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.46",
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Boîte brisée : bocaux en éclats, os en poussière, urne intacte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.50"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Découverte que le nom sur l'emballage diffère d'une ou deux lettres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.58"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Malaise croissant et cauchemars du porteur du paquet.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Portrait de Gele et surveillance de ses allers-retours.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.77",
+        "AU2 05 l.81"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Description de la Danseuse émérite et de ses cales.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.111",
+        "AU2 05 l.113",
+        "AU2 05 l.115"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Apparence de Leidtragende : petit, accent sylvanien, teint cireux, cache-œil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.135"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Apparence de Rojas : voix éraillée, blessures révélatrices, yeux luisants la nuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.139"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Les morts descendent des potences et ravagent la ville, qui se barricade.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.178",
+        "AU2 05 l.189",
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "La chapelle s'embrase de Dhar ; la voix du nécromancien s'entend depuis les rues.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.193",
+        "AU2 05 l.217"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Échec : le nécromancien quitte la ville avec son champion, laissant Ubersreik envahi.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Résurrection de Sir Galleran à partir des os de la chapelle, zweihänder en main.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.225"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Description de la Chapelle du Graal, dehors et dedans.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.236",
+        "AU2 05 l.238"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Apparence de Hugo et rumeur des enfants sur son passé de chevalier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.242"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Épilogue : fuite de Rojas par la rivière, bûcher pour Gele si découverte, soupçons ou gloire pour le groupe, retour à la normale.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 05 l.255",
+        "AU2 05 l.259",
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Encart du sort « Invitation de Vanhel à la danse macabre » : NI, portée, cible, durée et description.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 05 l.195",
+        "AU2 05 l.197",
+        "AU2 05 l.199",
+        "AU2 05 l.201",
+        "AU2 05 l.203",
+        "AU2 05 l.205",
+        "AU2 05 l.207"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Ragots étrangers de Fritz, qui parle aussi vite qu'il se déplace et voyage de Dunkelberg aux limites nord du Vorbergland.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.19"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Réactions des prétirés au contenu : le Magister Gruber reconnaît la nécromancie, Else Sigloben soupçonne un rapport avec sa mère.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 05 l.56"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Demander plus d'informations à Fritz, pressé de reprendre la route ; en cas de réussite il reste discuter autour d'une chope et livre ses réserves sur le colis.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 05 l.21"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Ouvrir la boîte mystère sans la détruire.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 05 l.46"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Variante pour ouvrir la boîte, si le joueur justifie en quoi une Compétence de son Personnage l'aiderait.",
+      "competence": "Compétence argumentée par le joueur",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 05 l.46"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Déceler qu'un sort a été appliqué au contenu de la boîte et que déplacer les objets pourrait avoir un effet inconnu.",
+      "competence": "Savoir (Magie)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Reconnaître le style de l'urne (Néhékhara).",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Ouvrir l'urne et découvrir le cœur : réussir ou gagner 1 point de Corruption.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 05 l.48"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Quiconque est en possession du paquet : réussir ou subir une série de cauchemars terrifiants et confus.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Trouver quelqu'un qui connaît Gele en temps voulu ; avec Succès Impressionnant ou supérieur, on apprend aussi le nom de son navire et son veuvage.",
+      "competence": "Charme ou Ragot",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 05 l.64"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Comprendre que Gele, interrogée sans ménagement, masque son anxiété et sa terreur.",
+      "competence": "Intuition (opposé au Calme de Gele)",
+      "difficulte": "Test opposé (aucune difficulté écrite)",
+      "ref": [
+        "AU2 05 l.83"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Le Personnage qui discerne la peur de Gele lui fait révéler que le paquet est destiné à quelqu'un d'autre.",
+      "competence": "Charme (opposé au Calme de Gele)",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "AU2 05 l.83"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Si Hugo n'a pas survécu, trouver sa réserve de dons cachée dans un casque décoré.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Rojas (1) : si le paquet n'est pas récupéré en douce, il le réclame une seule fois puis, sur refus, attaque dans la journée qui suit au plus tard, de préférence des Personnages isolés ou vulnérables. Il ne cherche pas à tuer, part avec la boîte et se retire à 4 Blessures ou moins.",
+      "ref": [
+        "AU2 05 l.99",
+        "AU2 05 l.103",
+        "AU2 05 l.156"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Zombies Jungfreud dans les rues : par quartier infesté traversé, l'équivalent de deux zombies par Personnage (exemple du livre : quatre Personnages, huit sur la Marktplatz et huit sur les quais). La milice et les soldats d'Altdorf combattent probablement aussi les morts-vivants.",
+      "ref": [
+        "AU2 05 l.211",
+        "AU2 05 l.213",
+        "AU2 05 l.171"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Dix zombies Jungfreud à l'intérieur de la Chapelle du Graal, pour les Personnages qui ont compris ce qui se passe et se trouvent déjà près d'elle au moment où les morts commencent à revenir à la vie.",
+      "ref": [
+        "AU2 05 l.217"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Huit gardes squelettes escortent le nécromancien, dont trois à l'intérieur de la chapelle et les autres à l'extérieur, à l'entrée.",
+      "ref": [
+        "AU2 05 l.189",
+        "AU2 05 l.219",
+        "AU2 05 l.180"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Rule Leidtragende (1), nécromancien (Peur 1) : en pleine invocation il fait protéger le rituel par les morts-vivants à portée et opte pour l'Esquive s'il doit se défendre ; sinon il invoque d'autres morts-vivants. Il bat en retraite en mauvaise posture (Perturbant ou Pont).",
+      "ref": [
+        "AU2 05 l.141",
+        "AU2 05 l.221",
+        "AU2 05 l.253"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Rojas à la chapelle : s'il s'en est tiré auparavant, il a certainement ordre de défendre le nécromancien, mais guette un ordre mal formulé pour se défaire de son maître ; il se bat jusqu'à l'ordre de retrait puis plonge dans la Teufel.",
+      "ref": [
+        "AU2 05 l.219",
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Sir Galleran (1), champion squelettique à zweihänder, que le nécromancien engage en cas d'affrontement s'il a réussi l'invocation.",
+      "ref": [
+        "AU2 05 l.221",
+        "AU2 05 l.225",
+        "AU2 05 l.227"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Hugo (1), gardien de la chapelle, se bat pour la défendre (côté défense, avec Armure 2 s'il est prévenu).",
+      "ref": [
+        "AU2 05 l.242",
+        "AU2 05 l.244"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Plan initial du nécromancien (avant interception) : si le gardien interfère, Rojas doit s'en débarrasser rapidement.",
+      "ref": [
+        "AU2 05 l.165"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX attribués en plus de ceux d'interprétation et d'amusement, à répartir à la fin de chaque session.",
+      "ref": [
+        "AU2 05 l.265"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "10 PX : avoir interrogé Fritz sur la boîte.",
+      "ref": [
+        "AU2 05 l.267"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "20 PX : avoir ouvert la boîte sans en détruire le contenu.",
+      "ref": [
+        "AU2 05 l.268"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "10 PX : avoir ouvert la boîte brutalement et sans finesse.",
+      "ref": [
+        "AU2 05 l.269"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "5 PX : avoir vendu la boîte ou son contenu.",
+      "ref": [
+        "AU2 05 l.270"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "20 PX : avoir vaincu Rojas.",
+      "ref": [
+        "AU2 05 l.271"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "10 PX : avoir obtenu de Gele des informations sur le nécromancien.",
+      "ref": [
+        "AU2 05 l.273"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "10 PX : avoir prévenu Hugo à temps pour qu'il enfile son armure.",
+      "ref": [
+        "AU2 05 l.274"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "20 PX : avoir vaincu Sir Galleran ou empêché sa résurrection.",
+      "ref": [
+        "AU2 05 l.275"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "10 PX par acte héroïque pendant les attaques de zombies.",
+      "ref": [
+        "AU2 05 l.276"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "30 PX : avoir chassé Rule Leidtragende.",
+      "ref": [
+        "AU2 05 l.277"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "50 PX : avoir arrêté définitivement Leidtragende.",
+      "ref": [
+        "AU2 05 l.278"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Chantage ou demande d'argent à Gele : elle paie la somme demandée en marchandant le moins possible (aucun montant chiffré).",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Liber Mortis de Vanhel dans la cale du bateau : 200 CO ne seraient pas de trop, mais acheteur quasi introuvable et possession passible de mort.",
+      "ref": [
+        "AU2 05 l.113"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Butin du nécromancien : sacoches de pièces d'environ 20 CO, et bourse de pierres d'onyx de 20 CO supplémentaires cachée dans un bocal d'organes.",
+      "ref": [
+        "AU2 05 l.115",
+        "AU2 05 l.117"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Réserve de dons de la chapelle, 50 CO : Hugo, s'il a été aidé à survivre, la partage volontiers ; sinon elle peut être trouvée dans un casque décoré.",
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Relation : Gele, si son secret est gardé, devient une alliée reconnaissante et utile.",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Relations possibles si les exploits sont publics : tournées dans les tavernes après un trajet héroïque, attention d'une ou plusieurs factions d'Ubersreik.",
+      "ref": [
+        "AU2 05 l.259"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Nom de famille de la destinataire : celui d'une femme humaine du groupe, à une ou deux lettres de celui de Gele (dépend de la composition du groupe).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.11",
+        "AU2 05 l.58"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Appartenance éventuelle des Personnages au Guet (« s'ils font encore partie du Guet »), héritée d'une aventure antérieure.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.60"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Rébellion Jungfreud échouée quelques semaines plus tôt : ses partisans pendent encore aux potences (matière des zombies).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.169",
+        "AU2 05 l.189"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Des soldats d'Altdorf patrouillent actuellement à Ubersreik, l'Empereur ayant renversé le règne des Jungfreud.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.211"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Enchantement de la boîte brisé (urne retirée ou boîte détruite) : le nécromancien est alerté, localise la boîte et envoie Rojas à la nuit tombée.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.52"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Boîte brisée de force : bocaux et os irrémédiablement perdus, urne intacte.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.50"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Gele a reçu le paquet : elle souffle « La Chapelle du Graal. Avertissez-le » et prend la fuite. Si les Personnages n'ont pas gagné sa confiance, elle peut les accuser bruyamment de vol, puis informer Leidtragende de leur présence.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.89",
+        "AU2 05 l.91"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Gele non localisée et paquet récupéré par Rojas sans être remarqué : l'affaire ressurgit avec les morts descendant des potences et Gele avouant dans les rues.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.95",
+        "AU2 05 l.97"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Boîte rendue intacte (pot-de-vin, chantage) ou récupérée intacte par Rojas : Leidtragende agit immédiatement, lève une horde depuis les potences et va à la chapelle.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.167",
+        "AU2 05 l.169"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Boîte et contenu perdus ou détruits : Invitation de Vanhel à la danse macabre, zombies dans toute la ville, et tentative d'invocation du champion dans la chapelle avec Rojas et huit gardes squelettes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.189",
+        "AU2 05 l.191"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Hugo prévenu à temps : il revêt son armure (Armure 2).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.242",
+        "AU2 05 l.274"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Hugo survit ou non à l'assaut : décide de sa gratitude et de l'accès à la réserve de dons.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.257"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Sir Galleran invoqué, ou résurrection empêchée.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.221",
+        "AU2 05 l.275"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Fin sans intervention : le nécromancien quitte la ville sur la Teufel avec son champion à bord de la Danseuse émérite, laissant Ubersreik envahi de zombies.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Leidtragende chassé (il n'oubliera pas le groupe) ou arrêté définitivement.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.253",
+        "AU2 05 l.277",
+        "AU2 05 l.278"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Rojas, s'il se retire, ressort en aval pour rejoindre Leidtragende ailleurs.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Sort de Gele : au bûcher si les autorités découvrent son aide au nécromancien ; alliée des Personnages s'ils gardent son secret.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.255"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Exploits rendus publics : Personnages possiblement tenus pour complices (surtout vus livrant le paquet à Gele), ou fêtés et remarqués par des factions d'Ubersreik.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.259"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Après l'affaire, certains murmurent que la cause Jungfreud doit être juste puisque ses adeptes reviennent d'entre les morts.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.261"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Rojas vaincu, ou s'en étant tiré avant l'assaut de la chapelle : dans le second cas, il a certainement l'ordre d'y défendre le nécromancien.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.219",
+        "AU2 05 l.271"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Boîte ou contenu vendus par les Personnages.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.270"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Navire de Gele déplacé ou non vers un autre point d'amarrage.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 05 l.93"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Liber Mortis emporté par les Personnages : toute personne surprise en sa possession dans l'Empire est passible d'une peine de mort immédiate.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 05 l.113"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Aventure prévue sur une ou deux sessions de jeu.",
+      "ref": [
+        "AU2 04 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les Personnages s'apprêtent à vivre une nuit éprouvante, qu'ils cherchent à déjouer le nécromancien ou seulement à survivre jusqu'au lever du soleil.",
+      "ref": [
+        "AU2 04 l.11"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Le livre conseille de réviser les effets de la Peur avant de jouer.",
+      "ref": [
+        "AU2 04 l.15"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Le rituel d'invocation du champion demande plus de deux heures ; si les Personnages n'interviennent pas, le nécromancien parvient à ses fins.",
+      "ref": [
+        "AU2 05 l.191",
+        "AU2 05 l.193"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Si le paquet a été reçu intact ou si les joueurs tardent à rejoindre la chapelle, l'invocation du champion est probablement déjà réussie.",
+      "ref": [
+        "AU2 05 l.221"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Dangerosité de la traversée : pour chaque quartier infesté à traverser, l'équivalent de deux zombies par Personnage à vaincre.",
+      "ref": [
+        "AU2 05 l.213"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "La recherche de la destinataire peut être reportée de quelques jours ; après un refus, Rojas n'attend pas plus d'un jour avant d'attaquer.",
+      "ref": [
+        "AU2 05 l.64",
+        "AU2 05 l.103"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "L'Invitation de Vanhel dure jusqu'au lever du jour.",
+      "ref": [
+        "AU2 05 l.203"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

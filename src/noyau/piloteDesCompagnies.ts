@@ -168,7 +168,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   }
   const r = { ...visee, ...archetypeTire(visee, graine, cat) };
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
-  const vierge: CreatorDraft = { ...neuf, ...('budget' in r && r.budget.naissance && { charMode: 'repartition' as const }), pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
+  const vierge: CreatorDraft = { ...neuf, deLaCampagne: true, ...('budget' in r && r.budget.naissance && { charMode: 'repartition' as const }), pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece, cat), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
