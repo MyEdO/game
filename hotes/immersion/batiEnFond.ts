@@ -2,7 +2,7 @@
  * Le bâti d'une scène calculé hors du fil de l'image, ses morceaux partagés entre plusieurs fils (`filDuBati.ts`) et ses
  * lots transférés sans copie. Sans `Worker` (jsdom), sur-le-champ. MyEdO/game#7374
  */
-import { filsDeFront } from './filDeTravail';
+import { filsDeFront } from '../kit/filDeTravail';
 import { atelierDuMorceau, reunirLeBati, type BatiDUnMorceau, type MorceauDeBati } from '../../src/noyau/index';
 
 /** Ce que rend un fil : la part faite d'un morceau, puis son bâti. */

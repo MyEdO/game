@@ -1288,7 +1288,7 @@ export {
 export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
 export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
-export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
+export { registerScene, sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
