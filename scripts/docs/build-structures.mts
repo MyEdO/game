@@ -40,7 +40,10 @@ function rendu() {
   out += '> Fichier généré par `npm run docs:structures`, jamais édité à la main.\n>\n';
   out += '> Sous quelle forme un concept est-il écrit, dans quel document, sous quel champ ? Les défauts de forme se refusent\n';
   out += '> aux gardes : `src/data/references-jugees.test.ts`, `src/data/redeclarations.test.ts`,\n';
-  out += '> `scripts/guards/lib/formesDeNotion.mts`.\n\n';
+  out += '> `scripts/guards/lib/formesDeNotion.mts`.\n>\n';
+  out += '> **Périmètre mesuré / angles morts** : mesurés, les documents de `src/data` et les paquets de `src/scenes`, lus par leurs defs ; les clés\n';
+  out += '> que rien ne porte se cherchent aussi dans les paquets et les livres des projets livrés. Hors mesure : un concept que le schéma ne pose pas\n';
+  out += '> par un nœud de la grammaire, et toute forme écrite en code.\n\n';
 
   out += '## 1. Documents\n\n';
   for (const [id, retenus] of [[RACINE_DES_DONNEES, 'ses `*.json`'], [RACINE_DES_PAQUETS, 'ses paquets']] as const)

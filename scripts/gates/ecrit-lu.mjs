@@ -245,7 +245,7 @@ export const ECRIT_LU = {
   'villes:interieurs': {
     ecrit: [],
     ...lectureDesZones(['scenes', 'godot'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       '`interieurs-des-villes.mjs` (#5041) LIT src/scenes/villes/ par le module runner de Vite (`chargerAssets`, hotes/godot/asset/charger.mjs), ' +
       'dont le greffon de prose LIT Source/, empaquette le jugement (src/scenes/villes/interieurs.ts) et le joue dans des fils ; le paquet et les ' +
       'verdicts verts vont sous node_modules/.cache/interieurs-des-villes/, que git ignore et qu’aucune gate ne lit',

@@ -33,8 +33,8 @@ import { ADRESSE, CATALOGUE, EXPOSITION, SOURCE_EXTRAITE, SOURCE_SANS_EXTRACTION
 
 /** Les champs du patch d'une entrée : ceux de l'objet que son sceau tient. */
 const champsDuPatch = (patch: unknown): string[] => {
-  const def = defDe(patch);
-  return Object.keys((def?.type === 'pipe' ? defDe(def.in) : def)?.shape as object);
+  const objet = defDe(patch)?.type === 'pipe' ? enfantsDe(patch)[0]?.noeud : patch;
+  return enfantsDe(objet).flatMap((e) => e.cle ?? []);
 };
 
 describe('document() — enveloppe posée par la fabrique', () => {

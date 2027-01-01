@@ -333,6 +333,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-choses.en-rang { --m: calc(74 * var(--u)); --corps: max(13px, calc(18 * var(--u))); grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(4 * var(--u)); justify-content: stretch; align-items: end; }
 .en-rang .gs-chose { grid-template: max-content auto auto / minmax(0, 1fr); }
 .en-rang .gs-chose > b { max-width: none; font-size: clamp(12px, calc(270 * var(--u) / var(--lettres)), var(--corps)); overflow: visible; }
+.en-rang .gs-chose > small { font-size: clamp(11px, calc(100cqw / var(--lettres) * 2), var(--precise)); }
 .en-rang .gs-chose.vu > :first-child { width: calc(var(--m) * 1.25); height: calc(var(--m) * 1.25); }
 /* l'une ou l'autre */
 .gs-choses.ou { column-gap: calc(46 * var(--u)); }
