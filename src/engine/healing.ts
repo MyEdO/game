@@ -20,9 +20,8 @@ import {
   difficulteDeLEtat,
   retirerLEtat,
   raisonVerrouDe,
-  aUnVerrouLevePar,
-  difficultesDesVerrous,
 } from './conditions';
+import { aUnVerrouLevePar, difficultesDesVerrous } from './verrousDEtat';
 import type { OpsCtx } from './ops/contexte';
 import { opsDuPorteur, difficulteDeLaFracture, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';

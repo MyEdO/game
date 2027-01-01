@@ -1,7 +1,8 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
-import { COND, aUnVerrouLevePar, finDEffet, hasCondition, purgerLesEtats, releaseConditionLocks, removeActiveEffects } from './conditions';
+import { COND, finDEffet, hasCondition, purgerLesEtats, releaseConditionLocks, removeActiveEffects } from './conditions';
+import { aUnVerrouLevePar } from './verrousDEtat';
 import { estLEffet } from './cibleDesignee';
 
 const souillure = (e: ActiveEffect): boolean => estLEffet(e, 'souille');

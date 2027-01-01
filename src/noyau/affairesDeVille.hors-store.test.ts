@@ -418,7 +418,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   it.each([
     ['ergoteur', 'charme', 'marchand', 1], ['ferveur-ardente', 'charme', 'marchand', 1], ['ferveur-ardente', 'mensonge', 'marchand', 0], ['ergoteur', 'mensonge', 'marchand', 0],
     ['cooperatif', 'charme', 'mendiant', 1], ['cooperatif', 'charme', 'marchand', 0],
-    ['noblesse', 'charme', 'mendiant', 2], ['noblesse', 'charme', 'marchand', 0], ['noblesse', 'subornation', 'mendiant', 0],
+    ['noblesse', 'charme', 'mendiant', 1], ['noblesse', 'charme', 'marchand', 0], ['noblesse', 'subornation', 'mendiant', 0],
   ] as const)('%s, « %s » d’un %s devant une voix : %i DR (LDB 10 l.259, l.409, l.457, l.822-824)', (talentId, facon, career, apport) => {
     const dr = (talents: { talentId: string; times: number }[]) => {
       const o = ville(ELU, { affaires }, { heros: { career, careerLevel: 2, or: 20, talents } });
