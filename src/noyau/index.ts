@@ -746,7 +746,7 @@ export { cleDuGeste, estATousLesSieges, surfaceTientLaMain, type GesteDuJeu } fr
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './fluxDeJet/fermetures';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
-export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE } from './reglagesDuJet';
+export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTATION, VERBE_DE_REGLAGE, type ReglageDuJet } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglageDuChoixDeFenetre, reglagesDesChoix } from './choixDeFenetre';
 export { type CoutDeLaValeur } from './vocabulaireDesChoix';

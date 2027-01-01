@@ -2461,6 +2461,93 @@
      "commis-aux-prises"
     ]
    }
+  },
+  "classes": {
+   "citadins": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 1,
+     "gravure": "fouille-echoppe-abandonnee",
+     "propos": "Leur ville est tombée, ou les a mis dehors. Ils savent encore ce que vaut une chose, et qui la rachètera."
+    }
+   },
+   "courtisans": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 2,
+     "gravure": "fouille-maison-noble",
+     "propos": "Les salons sont vides, les portraits regardent toujours. Ils gardent leurs manières, et comptent l’argenterie."
+    }
+   },
+   "guerriers": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 3,
+     "gravure": "moment-camp",
+     "propos": "Solde, serment ou vengeance : ils vivent de l’acier, et la malepierre paie mieux que les barons."
+    }
+   },
+   "lettres": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 4,
+     "gravure": "fouille-lueur-verte",
+     "propos": "Ils ont lu ce que fait la pierre verte. Ils sont venus la voir luire de plus près."
+    }
+   },
+   "itinerants": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 5,
+     "gravure": "fouille-pierres-nues",
+     "propos": "Toutes les routes mènent à Mordheim depuis que la comète y est tombée. Aucune n’en revient droite."
+    }
+   },
+   "riverains": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 6,
+     "gravure": "fouille-cave-muree",
+     "propos": "Le fleuve passe sous les murs, et ce qu’il emporte ne paie pas de taxe. Ils connaissent les caves et les caches."
+    }
+   },
+   "roublards": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 7,
+     "gravure": "fouille-demeure-effondree",
+     "propos": "Plus de guet, plus de serrures, plus d’escaliers non plus. Ils passent par ce qui reste."
+    }
+   },
+   "ruraux": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 8,
+     "gravure": "fouille-filon",
+     "propos": "Ils savent suivre une trace et dormir dehors. Ici, le gibier luit dans le noir."
+    }
+   },
+   "cotiers": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 9,
+     "gravure": "ruine-corrompue",
+     "propos": "Ils ont quitté le sel pour la cendre. Un naufrage reste un naufrage, même au milieu des terres."
+    }
+   }
+  },
+  "races": {
+   "humain": {
+    "maison": "Décor et propos du choix dans Mordheim, adaptation MyEdO/game#6587.",
+    "presentation": {
+     "rang": 1,
+     "gravure": "moment-cite",
+     "propos": "La comète a brisé leur ville en une nuit. Ils y reviennent par bandes, pour l’or, pour la foi, ou faute de mieux.",
+     "carriere": {
+      "id": "repurgateur"
+     }
+    }
+   }
   }
  },
  "livre": {
@@ -45572,6 +45659,14 @@
        "min": 16,
        "max": 20
       }
+     ]
+    },
+    "presentation": {
+     "rang": 14,
+     "gravure": "contree-ossuaire",
+     "propos": "La Sylvanie l’envoie chercher la pierre verte. Il a l’éternité devant lui, et soif ce soir.",
+     "figures": [
+      "vampire"
      ]
     }
    }

@@ -171,6 +171,8 @@ type DefenseAnnoncee = NonNullable<ReturnType<typeof defenseAttendueDe>> & { dif
 export interface FenetreDAttaque {
   attaquantId: string;
   cibleId: string;
+  /** Celui dont le corps reçoit le coup : la cible, ou qui le tir a désigné (`victimeEnVue`). */
+  victimeId: string;
   intitule: string;
   sousTitre: string;
   /** L'arme RÉELLEMENT employée (`attackWeaponOf`). */
@@ -361,6 +363,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   return {
     attaquantId: attaquant.id,
     cibleId: cible.id,
+    victimeId: victime.id,
     intitule,
     sousTitre: composeRollLabel(attaquant, intitule, attackTestOf(attaquant, arme, tir ? 'distance' : 'melee', { cat }), cat),
     arme: arme.label,

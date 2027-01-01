@@ -80,7 +80,8 @@
 .gs-fil { position: absolute; isolation: isolate; left: calc(44 * var(--u)); top: calc(34 * var(--u)); width: calc(620 * var(--u)); text-shadow: 0 1px 10px rgba(var(--gs-contour), .8); }
 .gs-fil::before { content: ""; position: absolute; z-index: -1; inset: calc(-120 * var(--u)) calc(-140 * var(--u)) calc(-90 * var(--u)) calc(-140 * var(--u)); background: radial-gradient(closest-side, rgba(var(--gs-fond), .82), rgba(var(--gs-fond), .62) 55%, transparent); }
 .gs-ambition { font: 400 max(16px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
-.gs-but { width: fit-content; margin-top: calc(4 * var(--u)); font: 500 calc(38 * var(--u))/1.08 "Grenze Gotisch", serif; }
+.gs-fil > small { display: block; font: 700 max(14px, calc(18 * var(--u)))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-but { width: fit-content; margin-top: calc(2 * var(--u)); font: 500 calc(38 * var(--u))/1.08 "Grenze Gotisch", serif; }
 .grande-scene .gs-chrome:not(.gs-ecran) .gs-outil { min-height: 40px; font-size: max(16px, calc(20 * var(--u))); }
 .grande-scene .gs-chrome:not(.gs-ecran) :is(small, .gs-equipe .gs-membre, .gs-lieu p, .gs-ambition) { font-size: max(14px, calc(18 * var(--u))); }
 .gs-lieu > .gs-appel { width: fit-content; margin: calc(12 * var(--u)) 0 0 auto; text-align: left; text-shadow: none; }
@@ -488,6 +489,8 @@
   .gs-lecture > * { flex: none; }
   .gs-lui { display: grid; grid-template: auto / calc(200 * var(--u)) minmax(0, 1fr); }
   .gs-lui > :is(.gs-pied, .gs-mesures) { grid-area: auto; }
+  /* ce qui s'apprend d'abord : le profil se lit à l'onglet Combat */
+  .gs-lecture[data-cle$="/progression"] > .gs-lui { display: none; }
   .gs-page { overflow: visible; }
   .gs-page > .gs-tuiles { grid-template-columns: minmax(0, 1fr); }
   .gs-avancement { flex-wrap: wrap; row-gap: calc(18 * var(--u)); }

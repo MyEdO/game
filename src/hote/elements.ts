@@ -43,6 +43,7 @@ import type {
   GesteFermable,
   GesteDuCompendium,
   GesteDuBrouillon,
+  HitLocation,
   IdDeCouche,
   LieuDuPlan,
   FicheDuPorteur,
@@ -337,6 +338,8 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: Apercu;
+  /** la Localisation qu'il vise sur le corps de son choix (`Choix.corps`). */
+  localisation?: HitLocation;
   /** l'écran de ce qu'il engage, quand c'est un choix important (`presentationDuChoix`). MyEdO/game#6587 */
   presentation?: Entite;
   /** la rubrique et la valeur que son libellé dit ensemble, que le kit dessine à part (un fait de la fiche du
@@ -402,6 +405,10 @@ export interface Choix {
   place?: NonNullable<Bouton['place']>;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: LieuDuGeste;
+  /** l'id de celle de ses deux valeurs qui dit oui, quand l'autre dit non. */
+  bascule?: string;
+  /** l'id du combattant dont il vise une Localisation (`Bouton.localisation`) ; absent : aucune, ou un corps qui n'a pas celles d'un humain. */
+  corps?: string;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, ce que son libellé tait (`detail`), si elle
@@ -760,6 +767,12 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   }
 }
 
+/** La valeur qui dit oui parmi les boutons `valeurs` de l'argument `a`, quand il n'attend que vrai ou faux. */
+const ouiOuNon = (a: ArgumentDuGeste, valeurs: readonly Bouton[]): Pick<Choix, 'bascule'> => {
+  const oui = a.valeurs?.length === 2 && a.valeurs.some((v) => v.valeur === false) ? a.valeurs.findIndex((v) => v.valeur === true) : -1;
+  return oui < 0 ? {} : { bascule: valeurs[oui].id };
+};
+
 /** Les verbes qui font avancer une fenêtre : hors d'un jet, ou son lancer et sa validation. */
 const DEROULE_LE_JET: ReadonlySet<ReturnType<typeof verbeDeJetDe>> = new Set([null, 'lancer', 'valider']);
 
@@ -779,9 +792,9 @@ export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton 
     switch (g.rendu) {
       case 'bouton': return { type: 'bouton', id: idDuGeste(g), libelle: g.libelle, jeu: appelDuGeste(g), presse: false, focus: enFocus, detail: null, touche: null, refus: g.raison };
       case 'choix': {
-        const valeurs = valeursDuChoix(g, argumentAChoisir(g), recommandee);
+        const a = argumentAChoisir(g), valeurs = valeursDuChoix(g, a, recommandee);
         const nommee = seuleConsentie(g) ? { libelle: '', valeurs: valeurs.map((v) => ({ ...v, libelle: g.libelle })) } : { libelle: g.libelle, valeurs };
-        return { type: 'choix', id: idDuGeste(g), ton: 'neutre', focus: enFocus, refus: g.raison, ...nommee };
+        return { type: 'choix', id: idDuGeste(g), ton: 'neutre', focus: enFocus, refus: g.raison, ...nommee, ...ouiOuNon(a, valeurs) };
       }
       case 'liste': return { type: 'liste', id: idDuGeste(g), ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, argumentAChoisir(g)) };
       case 'selection': {

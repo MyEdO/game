@@ -45,13 +45,13 @@ function chancesOuIssue(j: Jet, mot: { texte: string; ton: Ton } | null, compte:
 const lesChances = (j: Jet, { pourcent, dit, oppose }: NonNullable<Jet['chances']>): string =>
   `<div class="gs-chances${oppose === 'inconnu' ? ' seules' : ''}" data-bulle="${esc(unies([dit, calcul(j)], '\n'))}"><b>${pourcent} %</b></div>`;
 
-/** Le face-à-face d'un Test opposé qui attend son dé : les deux visages, et entre eux les chances de l'emporter ; face à un adversaire
- *  `inconnu`, des épées entre eux, les seules chances du jet `j` à côté de son visage, et un point d'interrogation sur celui d'en face. */
-function faceAFace(j: Jet, chances: NonNullable<Jet['chances']>, adverse: Jet, moi: string, lui: string, duCoup: string, d: DessinsDeLHote): string {
-  const inconnu = chances.oppose === 'inconnu', dites = lesChances(j, chances);
-  const camp = (x: Jet, dit: string, voile: string, pres: string): string =>
-    `<div class="gs-duelliste"><div>${pres}<span class="gs-face">${x.combattant ? rondDeScene(x.combattant, undefined, d) : '<span class="gs-rond"></span>'}${voile}</span></div><h3>${esc(quiJette(x))}</h3>${dit ? `<small>${esc(dit)}</small>` : ''}</div>`;
-  return `<div class="gs-duel${duCoup}">${camp(j, moi, '', inconnu ? dites : '')}${inconnu ? `<i class="gs-epees">${peinture(EPEES, d)}</i>` : dites}${camp(adverse, lui, inconnu ? '<b>?</b>' : '', '')}</div>`;
+/** Le face-à-face d'un Test opposé : les deux visages, chacun à ce qu'on en `dit`, et entre eux les chances de l'emporter, ou l'issue (`tranche`, HTML) une fois les dés
+ *  tombés ; face à un adversaire inconnu, des épées entre eux, les seules chances du jet `j` à côté de son visage, et un point d'interrogation sur celui d'en face. */
+function faceAFace(j: Jet, adverse: Jet, moi: string, lui: string, tranche: string, duCoup: string, d: DessinsDeLHote): string {
+  const inconnu = !tranche && j.chances?.oppose === 'inconnu', dites = tranche || (j.chances ? lesChances(j, j.chances) : '');
+  const noms = [j, adverse].map(quiJette), lettres = Math.max(...noms.map((n) => n.length));
+  const camp = (x: Jet, dit: string, voile: string, pres: string): string => `<div class="gs-duelliste"><div>${pres}<span class="gs-face"${tranche ? ` data-bulle="${esc(calcul(x))}"` : ''}>${x.combattant ? rondDeScene(x.combattant, undefined, d) : '<span class="gs-rond"></span>'}${voile}</span></div><h3 style="--lettres:${lettres}">${esc(quiJette(x))}</h3>${dit ? `<small>${esc(dit)}</small>` : ''}</div>`;
+  return `<div class="gs-duel${tranche ? ' tranche' : ''}${duCoup}">${camp(j, moi, '', inconnu ? dites : '')}${inconnu ? `<i class="gs-epees">${peinture(EPEES, d)}</i>` : dites}${camp(adverse, lui, inconnu ? '<b>?</b>' : '', '')}</div>`;
 }
 
 /** Quelqu'un, à côté de qui tient la fenêtre : son visage, son nom, ce qu'on en `dit`, puis `bout`. */
@@ -89,13 +89,14 @@ export function jetDeScene(z: Zones, question: string, d: DessinsDeLHote): strin
   const duDe = tables.find((e) => e.id === 'tirage')?.elements ?? [], deNu = de(duDe, 'puce').find((p) => p.id === 'de')?.valeur, autresDes = de(duDe, 'ligne').filter((l) => DU_MEME_TIRAGE.test(l.id)).map((l) => l.texte);
   const libelles = dits.length || !jet ? dits : [jet.libelle];
   const enFace = testeurs.filter((x) => x !== courant).map((x) => contre(x.jet, issue?.ton)), duel = enFace.some((j) => OPPOSE.test(j.id));
-  // Le Test opposé qui attend son dé se lit en face-à-face ; les autres jets restent dessous.
-  const adverse = jet?.chances?.oppose && !issue ? enFace.find((j) => OPPOSE.test(j.id)) ?? enFace[0] : undefined, aPart = enFace.filter((j) => j !== adverse);
-  const armeAdverse = defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', reserves = jet?.reserves?.length && !tombe ? jet.reserves.map(puceDite).join(' · ') : '';
+  // Le Test opposé se lit en face-à-face, avant le dé comme après ; les autres jets restent dessous.
+  const rival = enFace.find((j) => OPPOSE.test(j.id)), adverse = issue ? rival : jet?.chances?.oppose ? rival ?? enFace[0] : undefined, aPart = enFace.filter((j) => j !== adverse);
+  const armeAdverse = defend ? coup.find((l) => l.id === 'arme')?.texte ?? '' : '', reserves = tombe ? '' : (jet?.reserves ?? []).filter((r) => r.valeur !== '0').map(puceDite).join(' · ');
+  const sansCible = coup.filter((l) => l.id !== 'cible').map((l) => l.texte);
   const duCoup = vise && !defend ? ' au-coup' : '';
-  const entete = jet?.chances && adverse
-    ? `${faceAFace(jet, jet.chances, adverse, reserves, defend ? armeAdverse : adverse.libelle, duCoup, d)}<div class="gs-exposition">${paragraphes(dits.filter((x) => x !== unies(coup.map((l) => l.texte))).concat(defend ? [] : coup.filter((l) => l.id !== 'cible').map((l) => l.texte)))}</div>`
-    : `<div class="gs-jet${duCoup}">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3>${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${reserves ? `<small>${esc(reserves)}</small>` : ''}</div>${
+  const entete = jet && adverse
+    ? `${faceAFace(jet, adverse, unies([...(defend ? [] : sansCible), reserves]), defend ? armeAdverse : adverse.libelle, issue ? chancesOuIssue(jet, issue, compte?.texte ?? '', null) : '', duCoup, d)}<div class="gs-exposition">${paragraphes(dits.filter((x) => x !== unies(coup.map((l) => l.texte))))}</div>`
+    : `<div class="gs-jet${duCoup}">${qui ? rondDeScene(qui, undefined, d) : ''}<div>${nom && nom !== titre ? `<h3 style="--lettres:${nom.length}">${esc(nom)}</h3>` : ''}${paragraphes(libelles)}${reserves ? `<small>${esc(reserves)}</small>` : ''}</div>${
       jet && (jet.cible !== null || issue) ? chancesOuIssue(jet, issue, compte?.texte ?? '', enFace.length && !duel ? jet.dr : null) : deNu ? `<div class="gs-chances"${autresDes.length ? ` data-bulle="${esc(autresDes.join('\n'))}"` : ''}><b>${esc(deNu)}</b></div>` : ''}</div>`;
   const reste = corps.filter((e) => !['entite', 'puce', 'ligne', 'jet', 'choix', 'liste', 'bouton'].includes(e.type));
   return entete
