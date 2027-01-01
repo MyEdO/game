@@ -837,6 +837,15 @@
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
+    "id": "cleDuRegard",
+    "type": "primitives.manifest",
+    "label": "cleDuRegard",
+    "fichier": "src/noyau/monde/cleDuRegard.ts",
+    "concept": "clé de mémo d'une scène aux yeux du regard, de la lumière et du tir : la même référence pour deux scènes que ne distinguent que leur récit, leurs places assises ou des entités qui n'arrêtent ni corps ni regard",
+    "perimetre": "tout mémo de vision, de lumière ou d'opacité tenu par une `Scene` (`buildOpaque`, `cacheeDepuis`, `champDeLumiere`, `computeStateVisibleAndLight`)",
+    "verrou": "src/noyau/monde/cleDuRegard.test.ts"
+  },
+  {
     "id": "memoParIdentite",
     "type": "primitives.manifest",
     "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps/parId",

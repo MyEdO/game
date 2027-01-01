@@ -19,6 +19,7 @@ import { brouillonDe, refusDAcquitterUneFaveur } from './verdictsDInterlude/comp
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
 import { conclureLaPratique } from './interlude/pratique';
+import { enGardantSonStatut } from '../engine/trainDeVie';
 import { noterALInterlude } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
@@ -139,7 +140,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1);
+  if (rule('faveur-rumeur-se-repand')) enGardantSonStatut(h, () => { h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1); }, get().catalogue);
   set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;

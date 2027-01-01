@@ -64,7 +64,7 @@ const SUR_LA_VOLEE = 1e-6;
 
 const decorsRetenus = memoByRefDeps<Scene['entities'], Scene['entities']>();
 /** Les décors de `scene` qui arrêtent un corps ou couvrent un regard. */
-const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => {
+export const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => {
   if (e.kind !== 'prop') return false;
   const decor = entreeDe('props', e.decor?.id, cat);
   return aUnCorpsSolide(scene, e, cat) || !!decor?.opaque || !!decor?.cover;
