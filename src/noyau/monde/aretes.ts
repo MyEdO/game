@@ -392,6 +392,7 @@ const oeilsRetenus = memoByRefDeps<Scene, Record<string, number>>();
 export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
   const { w, h } = scene.dimensions;
   const oeils: Record<string, number> = {};
+  if (scene.deplacement === 'libre') return oeils;
   for (const { z } of scene.layers)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {

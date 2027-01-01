@@ -18,6 +18,8 @@ export interface ChampDuSol {
   /** Et la distance (m) au terrain voisin, au plus `BORD_AU_PLUS_M`, prise aux limites des sols tracés. */
   bords: Float32Array;
   terrains: readonly string[];
+  /** Le rang de la campagne hors du relevé. */
+  auLoin: number;
 }
 
 /** Le côté (m) d'un texel, plus grand d'un relevé qui en compterait plus de `TEXELS_AU_PLUS` par côté ; la marge (m) autour
@@ -26,13 +28,14 @@ const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
 /** La plus grande distance (m) relevée à la limite d'un sol. */
 export const BORD_AU_PLUS_M = 3;
 /** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
-const EXACTE_M = 5, PORTEE_M = 24;
+const EXACTE_M = 5;
+export const PORTEE_M = 24;
 /** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs et sur les places qu'ils ferment ;
  *  la campagne au-delà. */
 export const ABORDS_M = 13;
 /** La demi-largeur (m) d'une rue ; un passage plus étroit, et la cour où il mène, gardent la terre du lieu. */
 const RUE_M = 1.3;
-const USURE = 0.5;
+export const USURE = 0.5;
 
 /** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
  *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. L'`eau`
@@ -101,7 +104,7 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
   for (let k = 0; k < rangs.length; k++) if (voisinsDe(k, cote).some((v) => rangs[v] !== rangs[k])) limites[k] = pas / 2;
   propager(limites, cote, pas, 0);
   for (let k = 0; k < bords.length; k++) if (bords[k] === Infinity || bords[k] < limites[k] - 1.5 * pas) bords[k] = limites[k];
-  return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains };
+  return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains, auLoin };
 }
 
 /** Ramène chaque texel de `champ`, au-delà de `exacteM`, à ce qu'il est de loin de ses voisins, en un aller puis un retour. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { solDeLaVille } from './sol';
+import { solDeCampagne, solDeLaVille } from './sol';
 
 const ETENDUE = { x0: -100, z0: -100, x1: 100, z1: 100 };
 function aire(g: ReturnType<typeof solDeLaVille>) {
@@ -18,6 +18,17 @@ function sousLePied(g: ReturnType<typeof solDeLaVille>, x: number, z: number) {
 }
 
 describe('solDeLaVille', () => {
+  it('porte un arbre au-delà des murs et le paysage jusqu’aux angles du panorama', () => {
+    const sol = solDeCampagne(ETENDUE);
+    expect(sousLePied(sol, 75, -140)).toBe(true);
+    for (const x of [-5230, 0, 5230]) for (const z of [-5230, 5230]) expect(sousLePied(sol, x, z)).toBe(true);
+    expect(sousLePied(sol, 0, 0)).toBe(false);
+    expect(sousLePied(sol, -100, 5)).toBe(true);
+    sol.computeBoundingBox();
+    const { min, max } = sol.boundingBox!;
+    expect(aire(sol)).toBeCloseTo((max.x - min.x) * (max.z - min.z) - 200 * 200, 0);
+  });
+
   it('couvre toute l’étendue une seule fois, face au ciel', () => {
     expect(aire(solDeLaVille(ETENDUE))).toBeCloseTo(200 * 200, 0);
   });

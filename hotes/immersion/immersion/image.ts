@@ -54,6 +54,7 @@ function elever(im: Immersion) {
 }
 /** Montre de la ville ce qui se voit d'où se tient l'œil ; de haut, le dedans qu'ouvre la coupe. */
 export function montrerLesProches(im: Immersion) {
+  elever(im);
   const oeil = im.camera.getWorldPosition(new Vector3()), dedansM = im.tranche.parent ? 1.5 * (oeil.y - im.tranche.position.y) : 0;
   im.quartiers?.suivre(im.survol ? im.survol.pilote.centre() : { x: oeil.x + im.origine.x, y: oeil.z + im.origine.z }, dedansM);
   im.mobilier?.suivre(oeil, dedansM);
@@ -63,7 +64,6 @@ export function montrerLesProches(im: Immersion) {
 export function dessiner(im: Immersion) {
   if (!visible(im) || !im.peindre || !(im.oeil || im.survol)) return;
   im.aDessiner = false;
-  elever(im);
   montrerLesProches(im);
   if (ombresTropVieilles(im)) refaireLesOmbres(im);
   if (im.ciel) {
@@ -80,7 +80,8 @@ export const reglerLImage = (im: Immersion) => {
   im.rendu.outputColorSpace = SRGBColorSpace;
   im.rendu.toneMapping = COURBES[im.reglages.courbe];
   im.occultations = suivreLesOccultations(im.rendu, im.scene, im.camera, im.cellules);
-  im.peindre = im.reglages.controle ? () => im.rendu.render(im.scene, im.camera) : lens(im.rendu, im.scene, im.camera, im.milieu.atmosphere, im.origine);
+  const optique = im.reglages.controle ? undefined : lens(im.rendu, im.scene, im.camera, im.milieu.atmosphere, im.origine);
+  im.peindre = optique?.peindre ?? (() => im.rendu.render(im.scene, im.camera));
   const soleilA = (minute: number) => sceneSun(im.scene3d, minute, im.cat);
   if (!im.panorama) im.scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
   else {
@@ -94,6 +95,7 @@ export const reglerLImage = (im: Immersion) => {
     im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe), im.mobilier?.feux);
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;
   }
+  return optique?.programmes;
 };
 export const image = (im: Immersion, maintenant: number) => {
   if (!visible(im)) { im.derniere = undefined; return; }

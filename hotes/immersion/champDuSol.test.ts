@@ -13,6 +13,11 @@ function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = [], 
 }
 
 describe('champDuSol', () => {
+  it('conserve le rang de la campagne même si elle partage le terrain de la cour', () => {
+    const c = champDuSol([], [], { ...NUS, campagne: NUS.cour });
+    expect(c.terrains[c.auLoin]).toBe(NUS.cour);
+  });
+
   it('mesure la distance au mur le plus proche, nulle dans une maison, d’un pas de texel près', () => {
     const lire = champ([rectangle(0, 0, 10, 10), rectangle(16, 0, 26, 10)]);
     expect([[5, 5], [13, 5], [12, 5], [5, 13], [33, 5], [5, 25]].map(([x, z]) => lire(x, z).mur)).toEqual([0, 3, 2, 3, 7, 15].map((d) => expect.closeTo(d, 0)));

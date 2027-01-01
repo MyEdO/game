@@ -480,7 +480,7 @@ export function explorer(page: HTMLElement, visite: Visite, retour: () => void, 
   vue.tabIndex = -1;
   const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>
     poserLEcran(barre, monterLeGabarit('visite', { retour: 'Retour ' + retourVers, dit }, dessins));
-  dire({ texte: 'Chargement de la visite…' });
+  dire({ texte: 'Chargement de la visite…', part: 0 });
   const controle = new AbortController();
   const { signal } = controle;
   let noterSaPlace = () => {}, silence: ReturnType<typeof setTimeout> | undefined;
