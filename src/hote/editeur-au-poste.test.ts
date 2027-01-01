@@ -1840,7 +1840,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     presser('outil/prop'); cliquerLaCase(5, 4); presser('outil/select'); cliquerLaCase(5, 4); presser('entite/cap/E');
     presser('outil/heroStart'); cliquerLaCase(3, 5);
     presser('outil/zone'); presser('zone/trigger'); tirerPar([[6, 4], [7, 5], [8, 6]]);
-    expect((e.vue.zones['editeur.validation'][0] as Ligne).texte).toMatch(/^Validation : 0 erreur\(s\)/);
+    expect((e.vue.zones['editeur.validation'][0] as Ligne).texte).toMatch(/^Validation : 0 erreur/);
     expect(editer(boutonDe(e, 'tester').jeu).essai, 'la scène bâtie se met à l’essai').toBeDefined();
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);
@@ -1861,7 +1861,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     const { editer: rouvrir } = auPoste();
     const rouverte = rouvrir({ ouvrir: servi.id, projet: reluDuDepot(enregistree.depot!.texte) });
     const relue = editer(boutonDe(rouverte, `scenes/${neuve.id}`).jeu);
-    expect((relue.vue.zones['editeur.validation'][0] as Ligne).texte, 'rouverte du dépôt, la porte la lit et la validation ne dit aucune erreur').toMatch(/^Validation : 0 erreur\(s\)/);
+    expect((relue.vue.zones['editeur.validation'][0] as Ligne).texte, 'rouverte du dépôt, la porte la lit et la validation ne dit aucune erreur').toMatch(/^Validation : 0 erreur/);
   });
 });
 
@@ -1943,7 +1943,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     };
     const porteurDe = (id: string) => ((boutonDe(e, id).jeu as { edition: { porteur: { sorte: string; id: string } } }).edition.porteur);
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     expect(validation()).toMatch(sansErreur);
 
     presser('scenes/ajouter');
@@ -2098,7 +2098,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
         saisir(`${nuit}/ops/0/amount`, 1);
       }, 'rats');
     }, 'braise');
-    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur\(s\))/);
+    expect(validation()).toMatch(/^Validation : (aucun défaut|0 erreur)/);
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);
     const scene = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.entities?.some((en) => en.usable))!;
@@ -2159,7 +2159,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
       e = editer({ type: 'valeur', args: [porteur, chemin, ...valeur] });
     };
     const validation = () => (e.vue.zones['editeur.validation'][0] as Ligne).texte;
-    const sansErreur = /^Validation : (aucun défaut|0 erreur\(s\))/;
+    const sansErreur = /^Validation : (aucun défaut|0 erreur)/;
     presser('scenes/ajouter');
 
     const piste = liste('scene/musique/ambient').find((b) => !['scene/musique/ambient/auto', 'scene/musique/ambient/silence'].includes(b.id))!;

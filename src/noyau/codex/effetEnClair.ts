@@ -12,8 +12,7 @@ import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import {
   deElide,
   listeEt,
-  pluriel,
-  t,
+    t,
 } from '../../i18n';
 import { dureePropre } from './mots/portees';
 import { flowMuet, humanizeFlow } from './mots/flux';
@@ -51,7 +50,7 @@ function opsDites(ops: readonly GameOp[], cat: Catalogue): string {
   }
   return [
     etats.length ? t('codex.enClair.gagne', { etats: listeEt(etats) }) : '',
-    blessures ? t('codex.enClair.blessures', { n: blessures, s: pluriel(blessures) }) : '',
+    blessures ? t('codex.enClair.blessures', { n: blessures }) : '',
     ...autres, sequellesDites(sequelles, cat),
   ].filter(Boolean).join(', ');
 }

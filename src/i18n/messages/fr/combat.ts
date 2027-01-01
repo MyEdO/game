@@ -22,7 +22,7 @@ export const combat = {
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
   'touche.localisee': '{tete} ({lieu})',
   'touche.degatsSeuls': '{tete} : {degats} dégâts',
-  'touche.chiffree': '{tete} : {degats} dégâts − {absorbes} ({mitigation}) = {blessures} Blessure{s}',
+  'touche.chiffree': '{tete} : {degats} dégâts − {absorbes} ({mitigation}) = {blessures} {blessures:Blessure|Blessures}',
   'touche.degatsDoubles': '{degats}, doublés (Atout Siège), soit {total}',
   'touche.critique': '{phrase} — CRITIQUE !',
   'touche.mitigationStructure': 'Endurance {be} × {mult}, soit {total}, Taille {taille} contre {tailleAttaquant}, et armure',
@@ -372,7 +372,7 @@ export const combat = {
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
   'suff.libelle': 'Suffocation',
-  'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
+  'suff.countdown': '{name} étouffe — mort dans {n} {n:Round|Rounds}.',
   // ── Stats d'AFFICHAGE d'une arme (`engine/weaponStats.ts`, `ws.*`).
   'ws.degats': 'Dégâts {spec} ({total})',
   'ws.degatsFixes': 'Dégâts {spec}',

@@ -107,7 +107,7 @@ describe('sceneToAscii — round-trip doré (buildScene → export → réimport
     expect(after.map(sansOverlayPerdu)).toEqual(before.map(sansOverlayPerdu));
     const divergents = before.filter((w, i) => w.structure !== after[i].structure || w.appearance !== after[i].appearance);
     expect(divergents.map((w) => [w.x, w.y, w.side, w.z, w.door, w.structure])).toEqual([[21, 4, 'N', 0, true, 'porte']]);
-    expect(exp.warnings.join(' | ')).toMatch(/1 porte\(s\) avec un matériau\/une apparence distincts de « structure=solide-porte-en-bois »/);
+    expect(exp.warnings.join(' | ')).toMatch(/1 porte avec un matériau\/une apparence distincts de « structure=solide-porte-en-bois »/);
   });
 
   it('un plan simple (1 étage, portes/fenêtres/matériau/diagonale/rampe/zones) : géométrie identique', () => {
@@ -307,8 +307,8 @@ describe('clés d’arête hors ASCII', () => {
   it('une allège de 0 m est une donnée : l’export la déclare perdue, comme la croisée qui la porte', () => {
     const scene = buildScene({ id: 'allege', label: 'allege', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', window: true, crossable: true, allege: 0 }] }, CAT);
     const avertissements = sceneToAscii(scene, CAT).warnings.join(' | ');
-    expect(avertissements).toContain('1 croisée(s) franchissable(s) (`WallSeg.crossable`)');
-    expect(avertissements).toContain('1 hauteur(s) d’allège de croisée (`WallSeg.allege`)');
+    expect(avertissements).toContain('1 croisée franchissable (`WallSeg.crossable`)');
+    expect(avertissements).toContain('1 hauteur d’allège de croisée (`WallSeg.allege`)');
   });
 });
 

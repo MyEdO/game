@@ -8,6 +8,7 @@ import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
 import { remplacerLesChamps } from '../../../../engine/variantes';
 import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../../grammaire/ref';
+import { pluriel } from '../../../../i18n';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
@@ -52,7 +53,7 @@ function verifierSousUneGarde(carrieres: Iterable<string>, v: readonly NiveauLu[
     for (const { id, rang, niveau, characteristics, gain } of niveaux) {
       const attendues = niveau === premier ? niveau + 2 : 1;
       if (characteristics && characteristics.length !== attendues)
-        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le Schéma de Progression en ouvre ${attendues} au niveau ${niveau}.`, [rang, 'characteristics']);
+        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique${pluriel(characteristics.length)} — le Schéma de Progression en ouvre ${attendues} au niveau ${niveau}.`, [rang, 'characteristics']);
       if (gain && niveau !== premier)
         refuser(`« ${id} » porte une compétence de gain — seul le premier niveau de la carrière (${premier}) en porte une.`, [rang, 'gain']);
     }
@@ -70,7 +71,7 @@ function verifierSousUneGarde(carrieres: Iterable<string>, v: readonly NiveauLu[
       else if (premiers.has(remplace))
         refuser(`« ${id} » remplace « ${remplace} », premier niveau de sa carrière — un alternatif remplace un niveau suivant.`, [rang, 'alternatifA']);
       else if (cible?.characteristics && characteristics && characteristics.length !== cible.characteristics.length)
-        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
+        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique${pluriel(characteristics.length)} — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
       if (!cible?.carriere) continue;
       const premier = parCarriereRemplacee.get(cible.carriere.id);
       if (premier)

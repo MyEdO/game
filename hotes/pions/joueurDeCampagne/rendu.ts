@@ -25,7 +25,7 @@ import { portraitDePnj } from '../page';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { finDeCampagneEnScene, recitDeLaFenetre, recitEnScene } from '../../../src/hote/recit';
 import { HALTE_SLOT, lireLaSauvegarde, refusDeGarder } from '../../../src/hote/sauvegardes';
-import { t } from '../../../src/i18n';
+import { pluriel, t } from '../../../src/i18n';
 import { batailleLivree, momentsDeLaSemaine } from '../../../src/hote/momentsDeLaSemaine';
 import { deScene, montrerLaCarte, observer, rendreLaCite, sansRepetition, surLaCarte } from './carte';
 import { barreDuProjet, sousUnSeul } from './barre';
@@ -330,7 +330,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     if (choisi) {
       const enRoute = seance.ouvert === 'roles';
       const hommes = troupesDe(membres).find(([m]) => m.troupe === seance.troupe);
-      const combattre = prets === membres.length ? '' : `, ${enLettres(prets)} prêt${prets > 1 ? 's' : ''} à se battre`;
+      const combattre = prets === membres.length ? '' : `, ${enLettres(prets)} prêt${pluriel(prets)} à se battre`;
       const placeDuChoisi = zonesDeLaFiche(s, { porteur: choisi.id })['fiche.porteur'][0]?.elements ?? [];
       const rangs = ([{ id: 'mener', commande: COMMANDES.chef, dite: COMMANDES.chef.nom }, { id: 'lieutenant', commande: COMMANDES.lieutenant, dite: null }] as const).flatMap(({ id, commande, dite }) => {
         const b = elementDe(placeDuChoisi, 'bouton', id);

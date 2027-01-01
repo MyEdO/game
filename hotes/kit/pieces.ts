@@ -28,7 +28,7 @@ import { filet, ligneDeListe, mention, puce as puceDeListe, separateur, type Gen
 import { champ } from './saisies';
 import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
-import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
+import { de, etiquette, glose, ligne, nom as nomme, pluriel, rubrique, sousTitre, titre } from './textes';
 
 /** Les mots qu'une place donne à sa pièce : sa rubrique, sa note, la classe de sa liste ; `ouvre` : le détail
  *  montre le choix de la place. */
@@ -41,8 +41,8 @@ export interface MotsDeLaPiece { rubrique?: string; note?: string; classe?: stri
  *  choisi. */
 const MOTS = {
   jet: 'Le jet', echange: 'en prendre un autre échange les deux', aPalier: 'À', aPalierCompte: 'à', augmentationsA: 'Augmentations à', aChoisir: 'À choisir',
-  acquis: 'Acquis', tires: (n: number, de: string) => `${n} Talent${n > 1 ? 's' : ''} au ${de}`, utilisation: 'Utilisation',
-  choisi: 'Choisi', auChoix: 'Au choix', possessions: (n: number) => `${n} possession${n > 1 ? 's' : ''}`, bourse: 'bourse',
+  acquis: 'Acquis', tires: (n: number, de: string) => `${pluriel(n, 'Talent')} au ${de}`, utilisation: 'Utilisation',
+  choisi: 'Choisi', auChoix: 'Au choix', possessions: (n: number) => pluriel(n, 'possession'), bourse: 'bourse',
   competences: 'Compétences', talents: 'Talents', sansDetail: 'Ce que vous choisirez se lit ici.',
 };
 

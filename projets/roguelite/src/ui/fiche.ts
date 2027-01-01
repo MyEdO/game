@@ -37,6 +37,7 @@ import {
   achat, apercuDePiece, ditLePrix, busteDuHeros, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
   etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, sejourDe,
 } from './pieces';
+import { pluriel } from '../../../../src/i18n';
 
 export const ONGLETS = ['progression', 'talents', 'sorts', 'equipement'] as const;
 export type Onglet = typeof ONGLETS[number];
@@ -75,7 +76,7 @@ function pasAAcheter(e: J.PartieDuRoguelite, h: J.Heros, cible: J.CibleDuPas, no
     verbe: `+${pas.points}`, prix: pas.prix, avoir: h.c.xp ?? 0,
     geste: cible.genre === 'carac' ? { action: 'pas', genre: 'carac', cle: cible.id }
       : { action: 'pas', genre: 'competence', cle: cible.ref.id, spec: cible.ref.spec },
-    apercu: { nom: `${nom} +${pas.points}`, nature: `${pas.fois} Augmentation${pas.fois > 1 ? 's' : ''} · ${pas.prix} PX`, texte: lignes.join('\n') || 'Aucun Test de combat ne change.' },
+    apercu: { nom: `${nom} +${pas.points}`, nature: `${pas.fois} Augmentation${pluriel(pas.fois)} · ${pas.prix} PX`, texte: lignes.join('\n') || 'Aucun Test de combat ne change.' },
   });
 }
 
@@ -110,8 +111,8 @@ function planConseille(e: J.PartieDuRoguelite, h: J.Heros) {
   const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('refus.pxDeLaPremiereEtape', { px: etapes[0].cout }) : '';
   const refus = !objets[0] || objets[0].refus ? (etapes[0] ? refusDesEtapes : objets[0].refus) : '';
   const nature = [
-    objets.length ? t('plan.objets', { n: objets.length, s: objets.length > 1 ? 's' : '', prix: ditLePrix(argent) }) : '',
-    etapes.length ? t('plan.etapes', { n: etapes.length, s: etapes.length > 1 ? 's' : '', px: total }) : '',
+    objets.length ? t('plan.objets', { n: objets.length, prix: ditLePrix(argent) }) : '',
+    etapes.length ? t('plan.etapes', { n: etapes.length, px: total }) : '',
   ].filter(Boolean).join(' · ');
   const texte = [...objets.map((o) => `${o.label} · ${ditLePrix(o.prix)}`), ...etapes.map(ligne)].join('\n');
   return {
@@ -201,7 +202,7 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
   const { e } = ctx;
   const c = h.c;
   return {
-    portrait: portraitDeHeros(h, e.etat.catalogue, 'fiche'), nom: c.label, lignes: [h.espece, carriereDe(h, e.etat.catalogue), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}`],
+    portrait: portraitDeHeros(h, e.etat.catalogue, 'fiche'), nom: c.label, lignes: [h.espece, carriereDe(h, e.etat.catalogue), `Destin ${c.fate ?? 0} · ${h.expeditions} expédition${pluriel(h.expeditions)}`],
     precision: J.deviseDe(h.c.career, e.etat.catalogue), blessures: { pv: Math.max(0, c.wounds.current), max: c.wounds.max },
     marques: [...(h.sejour ? [sejourDe(h.sejour)] : []), etats(c, e.etat.catalogue), etiquettesDeSequelles(c), etiquettesDeSouillure(c, e.etat.catalogue)],
     conseil: progresse || e.expedition ? undefined : 'Relevez la salle d’armes pour dépenser les PX.',
@@ -242,7 +243,7 @@ function ongletTalents(e: J.PartieDuRoguelite, h: J.Heros, progresse: boolean) {
     talents: portes.filter((t) => t.combat).map((t) => ({
       acquis: true, fois: t.fois, nom: t.label, apercu: apercuDuRenvoyable(renvoyable('talents', t.id, t.label, e.etat.catalogue), e.etat.catalogue),
     })),
-    autres: autres ? `Et ${autres} autre${autres > 1 ? 's' : ''}, sans effet en combat.` : undefined,
+    autres: autres ? `Et ${autres} autre${pluriel(autres)}, sans effet en combat.` : undefined,
     conseil: progresse ? undefined : e.expedition ? 'Les Talents s’achètent au hameau.' : 'Relevez la salle d’armes pour en apprendre d’autres.',
   };
 }

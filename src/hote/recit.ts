@@ -11,7 +11,7 @@ import {
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
-import { listeEt, pluriel, t } from '../i18n';
+import { listeEt, t } from '../i18n';
 import { bilanDeLIssue, objetsEmportes, raisonDeLIssue } from './objectif';
 import { bouton, elementsDesGestes, ligne, type Appel, type Bouton, type Element, type Entite, type Ligne } from './elements';
 import { auCoursDuMarche, gainDArgent, gainsDObjets, type GainEnScene } from './gainsEnScene';
@@ -61,7 +61,7 @@ function pxParMontant(etat: Jeu, v: Victoire): { px: number; n: number | null }[
  *  « pour chaque membre » quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il
  *  n'est pas nul. */
 function gainsDeLaVictoire(etat: Jeu, v: Victoire): string[] {
-  const px = pxParMontant(etat, v).map(({ px: montant, n }) => (n === null ? t('ecran.victoire.px.chacun', { px: montant }) : t('ecran.victoire.px', { px: montant, n, s: pluriel(n) })));
+  const px = pxParMontant(etat, v).map(({ px: montant, n }) => (n === null ? t('ecran.victoire.px.chacun', { px: montant }) : t('ecran.victoire.px', { px: montant, n })));
   const argent = v.gold.gold || v.gold.silver || v.gold.brass ? [t('ecran.victoire.bourses', { argent: formatMoney(v.gold) })] : [];
   return [...px, ...argent];
 }
@@ -219,7 +219,7 @@ function lotsDuButin(etat: Jeu & { catalogue?: Catalogue }, v: Victoire, offre: 
 /** Ce que les sacs du groupe gardent des créatures dépecées à la victoire `v`. */
 const recoltesDuGroupe = (etat: Jeu, v: Victoire, cat: Catalogue): string[] => (v.harvested ?? []).map((id) => {
   const n = etat.party.flatMap((h) => h.items ?? []).filter((o) => o.trappingId === cat['recolte.json'].piece.id && o.spec === id).reduce((k, o) => k + (o.qty ?? 1), 0);
-  return t(n ? 'ecran.recit.recolte' : 'ecran.recit.recolte.vide', { nom: garanti(v.defeated.find((d) => d.creatureId === id), id, 'créature dépecée').nom, n, s: pluriel(n) });
+  return t(n ? 'ecran.recit.recolte' : 'ecran.recit.recolte.vide', { nom: garanti(v.defeated.find((d) => d.creatureId === id), id, 'créature dépecée').nom, n });
 });
 
 /** Les vaincus de la victoire `v` en une ligne, les premiers nommés, le geste qui dépèce chacune qui reste à dépecer, et les `recoltes` des autres. */
@@ -256,7 +256,7 @@ export function recitEnScene(etat: Jeu & { catalogue?: Catalogue }): RecitEnScen
   const choix = (axe: string) => ouverts.find((g) => g.cle === cleDuGeste({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe } as GesteDuJeu));
   const depecer = choix('depecer');
   const emportes = gainsDObjets(objetsEmportes(etat), catalogueDu(etat));
-  const px = pxParMontant(etat, v).map(({ px: nombre, n }): GainEnScene => ({ id: `px/${nombre}`, nom: n === null ? t('ecran.gain.px.chacun') : t('ecran.gain.px', { n, s: pluriel(n) }), icone: 'ressource/experience', precieux: false, nombre }));
+  const px = pxParMontant(etat, v).map(({ px: nombre, n }): GainEnScene => ({ id: `px/${nombre}`, nom: n === null ? t('ecran.gain.px.chacun') : t('ecran.gain.px', { n }), icone: 'ressource/experience', precieux: false, nombre }));
   return {
     ...commun, victoire: true, suite: [...(raison ? [raison] : []), ...premierSang(etat)], gains: [...emportes, ...gainDArgent(v.gold), ...px],
     vaincus: vaincusEnScene(v, depecer && elementsDesGestes([depecer])[0], recoltesDuGroupe(etat, v, catalogueDu(etat))), butin: lotsDuButin(etat, v, choix('ligne')), sansButin: !v.gear?.length && !emportes.length && !!etat.battle?.butinDesVaincus,

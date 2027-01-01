@@ -30,7 +30,7 @@ import {
   lieuDuNoeud,
   type EclaireurAuLieu,
 } from '../noyau/index';
-import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
+import { enPhrase, listeEt, nomEtNombre, t } from '../i18n';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { GroupeDePastilles, Pastille } from './pastille';
@@ -76,7 +76,7 @@ const OBJETS_NOMMES = 4;
 const objetEnMots = ({ objet, n }: { objet: string; n: number }, cat: Catalogue): string => nomEtNombre({ nom: refLabelSousCatalogue('trappings', { id: objet }, undefined, cat), nombre: n });
 function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): string {
   const noms = [...new Set(objets.map((o) => objetEnMots(o, cat)))], reste = noms.length - OBJETS_NOMMES;
-  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
+  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste }) : listeEt(noms);
 }
 
 /** Ce que le lieu `l` change pour la bande : ce qu'elle y gagne et y ouvre à le tenir, ses effets, ses dangers. */

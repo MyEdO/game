@@ -46,7 +46,7 @@ const SCENE = (nom: string, volet: string, outil: string, zones: Partial<ZonesDe
   zones: {
     ...CADRE('scene', 'La Diligence'),
     'editeur.scenes': [
-      choix('scenes', '4 scène(s) au projet', ([['la-diligence', 'La Diligence'], ['altdorf-porte-du-loup', 'Altdorf — la porte du Loup'], ['route-principale-virage', 'La route principale — le virage'], ['auberge-des-sept-rayons', 'Auberge des Sept Rayons']] as const)
+      choix('scenes', '4 scènes au projet', ([['la-diligence', 'La Diligence'], ['altdorf-porte-du-loup', 'Altdorf — la porte du Loup'], ['route-principale-virage', 'La route principale — le virage'], ['auberge-des-sept-rayons', 'Auberge des Sept Rayons']] as const)
         .map(([id, libelle]) => bouton(`scenes/${id}`, libelle, { edition: { geste: 'scenes', quoi: 'aller', id } }, id === 'la-diligence')), 'liste'),
       bouton('scenes/ajouter', 'Nouvelle scène', { edition: { geste: 'scenes', quoi: 'ajouter' } }),
       bouton('scenes/dupliquer', 'Dupliquer la scène', { edition: { geste: 'scenes', quoi: 'dupliquer' } }),

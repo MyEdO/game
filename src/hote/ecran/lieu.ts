@@ -1,6 +1,6 @@
 import { testSkillLabel, jourImperial, lieuEnVue, avecLeMontant, argentEnMots, formatMoney, catalogueDu, fromBrass, humanizeRefus } from '../../noyau/index';
 import type { VisiteurEnVue, GesteDuService, Catalogue, AfficheEnVue, PorteParole, Jeu } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { Projection } from '../projection';
 import { sensDeLaDate } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste, boutonDuNoyau, entite } from '../elements';
@@ -33,7 +33,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
     ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
     ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
     ...(e.gages === undefined ? [] : [puce('gages', t('ecran.gages'), formatMoney(fromBrass(e.gages)))]),
-    ...(e.delaiJours === undefined ? [] : [puce('delai', t('carnet.delai'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
+    ...(e.delaiJours === undefined ? [] : [puce('delai', t('carnet.delai'), t('op.frag.jours', { n: e.delaiJours }))]),
   ];
   return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, refus)] };
 }
@@ -54,7 +54,7 @@ const gesteDePourparler = (g: GesteDuService, cat: Catalogue): Element[] => {
 
 /** Ce qui vaut son accueil au héros de `v` : son écart, l'étiquette qui lui manque, et la source de la règle. GMB 33 l.23-25 */
 export const detailDeLAccueil = (v: VisiteurEnVue): string => [
-  t('ecran.lieu.ecart', { n: v.ecart, s: pluriel(v.ecart) }), ...(v.etiquette === null ? [] : [t('ecran.lieu.sansEtiquette', { etiquette: v.etiquette })]), ...(v.source === null ? [] : [v.source]),
+  t('ecran.lieu.ecart', { n: v.ecart }), ...(v.etiquette === null ? [] : [t('ecran.lieu.sansEtiquette', { etiquette: v.etiquette })]), ...(v.source === null ? [] : [v.source]),
 ].join(' · ');
 
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa

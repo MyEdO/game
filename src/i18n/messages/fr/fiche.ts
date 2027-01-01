@@ -70,8 +70,6 @@ export const fiche = {
   // théâtre et j'étais perplexe » — écart maquette/code documenté).
   'party.acts.title': "Les contrats d'engagement",
   'party.acts.subtitle': '{seats} sièges — {sealed} scellés',
-  // Accord singulier (0 ou 1 scellé) — call-site conditionnel (`PartyScreen.tsx`), pas de moteur
-  // de pluriel i18n dans le projet (patron `plural(n)` local aux modales de navire).
   'party.acts.subtitle.one': '{seats} sièges — {sealed} scellé',
   'party.acts.badge': 'Contrat {n}',
   'party.acts.empty.title': 'Un contrat vierge attend son aventurier',
@@ -132,8 +130,8 @@ export const fiche = {
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
   'eff.groupe': 'Le groupe',
-  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} ferme(s), jusqu’à la fin de la prochaine aventure.',
-  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} ferme(s).',
+  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} {n:ferme|fermes}, jusqu’à la fin de la prochaine aventure.',
+  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} {n:ferme|fermes}.',
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
@@ -234,8 +232,8 @@ export const fiche = {
   'eff.etatDuLieu.pose.eau-croupie': 'L’eau de {lieu} est croupie, imbuvable.',
   'eff.etatDuLieu.pose.vivres-gates': 'Les vivres et les boissons des auberges de {lieu} sont gâtés : nul repas à y prendre.',
   'eff.etatDuLieu.blocusLeve': 'Le blocus de {lieu} est levé.',
-  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} Déforestation(s) avant toute Construction.',
-  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} Déforestation(s) encore avant toute Construction.',
+  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} {n:Déforestation|Déforestations} avant toute Construction.',
+  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} {n:Déforestation|Déforestations} encore avant toute Construction.',
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
@@ -349,6 +347,6 @@ export const fiche = {
   'plan.dAbord': 'D’abord : {etapes}',
   'plan.etapeRefusee': '{etape} ({refus})',
   'plan.dOffice': 'Suit son plan seul : {valeur}',
-  'plan.objets': '{n} objet{s} · {prix}',
-  'plan.etapes': '{n} étape{s} · {px} PX',
+  'plan.objets': '{n} {n:objet|objets} · {prix}',
+  'plan.etapes': '{n} {n:étape|étapes} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

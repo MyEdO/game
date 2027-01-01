@@ -28,7 +28,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
@@ -53,7 +53,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 export type GainDAmbition = { px: number } | { destin: number };
 
 /** Le texte du gain `g`. */
-export const texteDuGain = (g: GainDAmbition): PlayerText => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
+export const texteDuGain = (g: GainDAmbition): PlayerText => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin }));
 
 /** Ce que rapporte une Ambition de la sorte `sorte` à un héros de l'édition de `h` : à la séance où elle avance
  *  (`progres`), puis accomplie (`accomplissement`). CRB 017 l.23, l.25, l.70 ; LDB 06 l.477-481, l.519-523 */

@@ -965,7 +965,7 @@ function heurterLEcluse(get: Get, set: Set, id: string, dr: number, rang: number
   if (aCoule(get())) return { applique, insert };
   if (infligees && blessuresDeLaPorte === undefined) {
     insert.push(garanti(dieStep({
-      id: `${id}-porte`, kind: PORTE_DE_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.porteDeLEcluse'), unite: 'Blessures', spec: { ...peril.ecluse.blessuresDeLaPorte.dice },
+      id: `${id}-porte`, kind: PORTE_DE_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.porteDeLEcluse'), unite: t('jet.unite.blessures'), spec: { ...peril.ecluse.blessuresDeLaPorte.dice },
     }), id, 'dé des Blessures de la porte'));
   }
   if (!entre) return { applique, insert: [...insert, approcheDeLEcluse(get, `${id}-retour`)] };
@@ -1315,7 +1315,7 @@ const APPLIERS = {
     if (!obstacle || !step.de?.result) return;
     return { insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.blessuresDuBarrage'),
-      spec: { ...obstacle.blessures.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
+      spec: { ...obstacle.blessures.dice }, unite: t('jet.unite.blessures'), meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
     }), step.id, 'dé des Blessures du barrage')] };
   },
   [BLESSURES_DU_BARRAGE]: (get, _set, step) => {
@@ -1459,7 +1459,7 @@ const APPLIERS = {
     if (wounds.current >= wounds.max) return { applique, insert };
     return { applique, insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_CALFATAGE, worldOwner: true, icon: 'voyage/reparer', label: t('step.fleuveReparationDeBreche'),
-      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessure(s)',
+      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: t('jet.unite.blessures'),
     }), step.id, 'dé du calfatage'), ...insert] };
   }),
   [BLESSURES_DU_CALFATAGE]: (get, set, step) => {

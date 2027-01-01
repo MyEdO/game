@@ -160,7 +160,7 @@ export function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogu
   if (cle === 'conseil' && conseil) {
     if (conseil.phase === 'choix') {
       const n = semainesDuConseil(etat);
-      return [puce('conseil/solde', t('crew.soldeDue', { n, s: n > 1 ? 's' : '' }), formatMoney(fromBrass(n * conseil.wageBrass)))];
+      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(fromBrass(n * conseil.wageBrass)))];
     }
     const { before } = conseil;
     const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));

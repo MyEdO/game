@@ -18,7 +18,7 @@ import {
 } from '../../noyau/index';
 import type { Catalogue, EtapeDeConvalescence, FaitApplique, EntreeDuJournal, Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
-import { listeEt, pluriel, t } from '../../i18n';
+import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { libelleDeLaSource } from '../desAuJournal';
 import {
@@ -49,7 +49,7 @@ export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, 
   return [
     ...(f.origine ? [ligne('corruption/enjeu', t('ecran.corruption.origine', { origine: f.origine }))] : []),
     entite('enjeu', t('ecran.corruption.decide'), f.issues.map((x, k) =>
-      puce(`issue/${k}`, issue(x), x.points ? t('ecran.corruption.points', { n: x.points, s: pluriel(x.points) }) : t('ecran.corruption.aucun')))),
+      puce(`issue/${k}`, issue(x), x.points ? t('ecran.corruption.points', { n: x.points }) : t('ecran.corruption.aucun')))),
   ];
 }
 
@@ -103,7 +103,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'privation': return puce(`${cle}/privation/${f.besoin}/${i}`, t(LIBELLE_DE_PRIVATION[f.besoin]),
       'souffle' in f ? t('ecran.privation.souffle', { s: f.souffle })
         : 'heuresAvantMort' in f ? t('ecran.privation.heuresAvantMort', { n: f.heuresAvantMort })
-        : 'roundsAvantMort' in f ? t('ecran.privation.roundsAvantMort', { n: f.roundsAvantMort, s: pluriel(f.roundsAvantMort) })
+        : 'roundsAvantMort' in f ? t('ecran.privation.roundsAvantMort', { n: f.roundsAvantMort })
         : avecSigne(f.valeur), null, ton);
     case 'sequelle': {
       const localisation = locationLabel(f.localisation, f.forme);

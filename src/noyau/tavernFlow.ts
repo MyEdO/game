@@ -140,7 +140,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import type { Scene } from './monde/scene';
-import { t, pluriel } from '../i18n';
+import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -2478,7 +2478,7 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
     const etape = choiceStep({
       id: `${TAVERN_ERASE_KIND}-${seq.manche}-${camp}`,
       kind: TAVERN_ERASE_KIND,
-      label: t('tavern.cerevisEffaceChoix', { who: nomDe(acteur), marques, s: pluriel(marques) }),
+      label: t('tavern.cerevisEffaceChoix', { who: nomDe(acteur), marques }),
       icon: 'navigation/des',
       actorId: acteur.id,
       options: [

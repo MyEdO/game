@@ -53,6 +53,7 @@ import { datasetArray } from './overrides';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { arcanePhenomena } from './arcanePhenomena';
+import { interpolate } from '../i18n';
 
 /** UN id RÉEL par catégorie Codex atteignable depuis une nature de source — la sonde du chemin RÉEL
  *  (`resolveStake`) : un pool absent rendrait `rule: undefined` sur une entrée pourtant existante. */
@@ -204,7 +205,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
     for (const e of STAKES) {
       const values = Object.fromEntries([...(e.template ?? '').matchAll(/\{(\w+)\}/g)].map((m) => [m[1], '·']));
       const r = resolveStake({ key: { dataset: e.cascade, kind: e.id }, values });
-      const attendu = e.template?.replace(/\{\w+\}/g, '·');
+      const attendu = e.template && interpolate(e.template, values);
       if (r.text !== attendu || r.rule?.id !== e.rule?.id) {
         ecarts.push(`${e.cascade}/${e.id} → texte ${r.text === attendu ? 'tenu' : 'ÉTRANGER'}, foyer ${r.rule?.id ?? 'aucun'} ≠ ${e.rule?.id ?? 'aucun'}`);
       }

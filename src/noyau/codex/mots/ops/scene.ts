@@ -2,7 +2,7 @@
 import { garanti } from '../../../../lib/garanti';
 import type { GameOp } from '../../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { type Catalogue, coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
-import { deFormule, dimensionDite, humanizeFormula, humanizePerSL, metresParDR, plural, quantiteParDRDite } from '../nombres';
+import { deFormule, dimensionDite, humanizeFormula, humanizePerSL, metresParDR, quantiteParDRDite } from '../nombres';
 import { deElide, listeEt, t } from '../../../../i18n';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { refLabel, testSkillLabel } from '../../../../data/schemas/catalogue/libelles';
@@ -35,7 +35,7 @@ function zoneDirigee({ metres, pendantRounds, auxRoundsAjoutes, balayage, effect
 
 /** Le temps qu'une zone change à la ronde. HEPG 46 l.135 */
 const cielAlentourDit = ({ metres, ...axes }: NonNullable<Extract<GameOp, { op: 'zone' }>['cielAlentour']>): string => t('codex.op.zone.cielAlentour', {
-  metres, axes: (['visibilite', 'vent'] as const).flatMap((axe) => (axes[axe] ? [t(`codex.op.zone.cielAlentour.${axe}`, { n: avecSigne(axes[axe]), s: plural(Math.abs(axes[axe]), '', 's') })] : [])).join(', '),
+  metres, axes: (['visibilite', 'vent'] as const).flatMap((axe) => (axes[axe] ? [t(`codex.op.zone.cielAlentour.${axe}`, { n: avecSigne(axes[axe]) })] : [])).join(', '),
 });
 
 /** La barrière d'une zone : ses sens, sa Condition et le Test qui la franchit. */
@@ -87,7 +87,7 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
     case 'mort': return o.radiusM === undefined ? t('codex.op.reveler.mort', { champs }) : t('codex.op.reveler.morts', { champs, n, mois: humanizeFormula(o.count ?? 1, cat) });
     case 'maladies': case 'objetsMagiques': return t(`codex.op.reveler.${o.quoi}`);
     case 'meteo': return t('codex.op.reveler.meteo', { n: humanizeFormula(o.count ?? 1, cat) });
-    case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.count ?? 1, cat) });
+    case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) });
   }
 }
 
@@ -189,10 +189,10 @@ export const MOTS_DE_LA_SCENE = {
       ...(o.auChoix ? [t('codex.op.meteoImposee.auChoix', { axes: o.auChoix.map((axe) => libelleDeValeur(axeDuCielSchema, axe)).join(', ') })] : []),
       ...(o.ventInverse ? [t('codex.op.meteoImposee.ventInverse')] : []),
     ].join(', '),
-    n: humanizeFormula(o.jours ?? o.heures ?? o.minutes ?? 0, cat), s: plural(o.jours ?? o.heures ?? o.minutes ?? 0, '', 's'),
+    n: humanizeFormula(o.jours ?? o.heures ?? o.minutes ?? 0, cat), compte: Number(o.jours ?? o.heures ?? o.minutes ?? 0),
   }),
   porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
-    : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
+    : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
   bruit: () => t('codex.op.bruit'),
   feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
   agrandirLeDecor: (o) => t('codex.op.agrandirLeDecor', { n: o.facteur }),

@@ -101,7 +101,7 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   let manque: DemandeDe | undefined;
   const jours = e.pendantJours === undefined ? undefined : valeurAuxDes(e.pendantJours, targets[0], (spec, rang) => {
     const cle = cleDeDe(rang, 'pendantJours');
-    if (!des.has(cle)) manque ??= { cle, spec, libelle: t('op.differe.deDuree'), unite: 'jours' };
+    if (!des.has(cle)) manque ??= { cle, spec, libelle: t('op.differe.deDuree'), unite: t('jet.unite.jours') };
     return des.get(cle) ?? 0;
   }, catalogue);
   if (manque) { ouvrir(manque); return; }

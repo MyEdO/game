@@ -9,7 +9,7 @@ import {
   testSkillLabel as testSkillLabelAuCatalogue,
 } from '../../../data/schemas/catalogue/libelles';
 import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement, consecrationSchema } from '../../../data/schemas/grammaire/etablissement';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { formatMoney, fromBrass, libelleDuStatut } from '../../../engine/money';
 import { humanizeCondition } from '../mots/conditions';
@@ -654,7 +654,7 @@ export const CATEGORIES_MONDE = {
           fact(nom('resaleRate'), partDuPrix(m.resaleRate)),
           fact(nom('buyMarkup'), partDuPrix(m.buyMarkup)),
           fact(nom('bargainSkill'), m.bargainSkill),
-          fact(nom('restockDays'), m.restockDays === undefined ? null : tr('op.frag.jours', { n: m.restockDays, s: pluriel(m.restockDays) })),
+          fact(nom('restockDays'), m.restockDays === undefined ? null : tr('op.frag.jours', { n: m.restockDays })),
         ),
         sections: () => sections(
           m.rayon ? chips(nom('rayon'), objets(m.rayon)) : chips(nom('categorie'), [...categories(m.categorie.categories), ...groupes(m.categorie.subTypes)]),
@@ -711,7 +711,7 @@ export const CATEGORIES_MONDE = {
         fact(tr('codex.fiche.caracteristique'), g.characteristic ? CHAR_LABELS[g.characteristic] : null),
         fact(tr('codex.fiche.difficulte'), g.difficulty ? libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.speciaux'), g.specials?.length ? g.specials.map((sp) => `${refLabelAuCatalogue('talents', { id: sp.hasTalent }, undefined, cat)} : ${
-          sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' }) : libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat))}`).join(' ; ') : null),
+          sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps }) : libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat))}`).join(' ; ') : null),
         fact(tr('codex.fiche.mode'), g.pot ? tr('codex.fiche.miseEtPotD', { die: formatDice(deDeLaTableTiree(g.pot)) })
           : g.volley ? tr('codex.fiche.voleeDeLancers', { throws: g.volley.throws })
             : g.mode === 'etendu' ? tr('codex.fiche.etenduDr', { v: g.drCible ?? '?' }) : tr('codex.fiche.opposeSimple')),

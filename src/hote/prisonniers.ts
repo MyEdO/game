@@ -12,7 +12,7 @@ import {
   type Catalogue,
   type Jeu,
 } from '../noyau/index';
-import { compteEnLettres, enTete, pluriel, t } from '../i18n';
+import { compteEnLettres, enTete, t } from '../i18n';
 import type { TenueAuCommerce } from './commerce';
 import { auServiceOuvert, voiesDuNoyau, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine, type Voie } from './domaineEnScene';
 import { ligne, puce, type Choix, type Puce } from './elements';
@@ -26,7 +26,7 @@ type Siens = NonNullable<EnVue['siens']>;
 type Vu = Gardes['vu'];
 
 const argent = (sous: number) => formatMoney(fromBrass(sous));
-const compte = (cle: 'nombre' | 'gardes' | 'nombreDesSiens' | 'hommes' | 'jours', n: number) => t(`ecran.prisonniers.${cle}`, { n: n.toLocaleString('fr'), s: pluriel(n) });
+const compte = (cle: 'nombre' | 'gardes' | 'nombreDesSiens' | 'hommes' | 'jours', n: number) => t(`ecran.prisonniers.${cle}`, { n: n.toLocaleString('fr') });
 const nomDit = (c: Vu): string => c.nom ?? t('ecran.prisonniers.garnison');
 const seul = (c: Vu): boolean => c.nom !== null;
 const suite = (...x: (string | null)[]): string => x.filter((y) => y !== null).join(t('ecran.separateur'));
@@ -80,7 +80,7 @@ function lesPrisonniers({ tous, vu, sorts, nombre, deGarde, garde }: Gardes, voi
         },
         {
           id: 'enrolement', nom: t(un ? 'ecran.prisonniers.lEnroler' : 'ecran.prisonniers.lesEnroler'), geste: enrolement, aide: t('ecran.prisonniers.enrolerAide'),
-          exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes, s: pluriel(enrolement.hommes) }),
+          exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes }),
           prix: enrolement.chance === null || enrolement.contre === null ? '' : t('ecran.prisonniers.contre', { n: enrolement.chance, m: enrolement.contre }),
         },
         ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), geste: justice, prix: vu.prime === null ? '' : argent(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),

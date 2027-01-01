@@ -248,7 +248,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.32
     ['froid, l’échéance de la mort', { genre: 'privation', ...sur, besoin: 'froid', valeur: 0, heuresAvantMort: 3 }, 'Cobaye mourra dans 3 h sans protection.'],
     ['air, souffle retenu', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, souffle: 10 }, 'Cobaye retient son souffle (10 s d\'air).'],
     ['air, privé d’air', { genre: 'privation', ...sur, besoin: 'air', valeur: 1 }, 'Cobaye n\'a plus d\'air — la suffocation commence.'],
-    ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Round(s).'],
+    ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Rounds.'],
   ])('%s', (_cas, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f))).toBe(texte);
   });
@@ -1086,7 +1086,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
 
   it('la réserve d’abordage se compte à part (MDG 79 l.62)', () => {
     expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
-      .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
+      .toBe('La Mouette : 16 marins encore en réserve pour l’abordage.');
   });
 });
 
@@ -1143,15 +1143,15 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
     ['sabotage qui cesse', faitDeJauge(coque(), 'sabotage', 2, 0), 'La Sirène : sabotage des Tests d’équipage +2 DR (0).', 'reussite'],
     ['altitude perdue', faitDeJauge(coque(), 'altitude', -12, 78), 'La Sirène : altitude −12 pieds (78).', 'echec'],
-    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
-    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (à bord 14 sur 15).', 'echec'],
-    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (à bord 12 sur 15).', 'echec'],
-    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (à bord 14 sur 15).', 'echec'],
-    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (à bord 15 sur 15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
-    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (à bord 15 sur 15).', 'reussite'],
-    ['recueilli à terme', faitDEquipage(coque(), 'recueilli', 1, 15, 15, { jusqua: 0 }), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au Hexenstag 2512 CI (à bord 15 sur 15).', 'reussite'],
-    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (à bord 15 sur 15).', 'reussite'],
-    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (à bord 14 sur 15) ; solde hebdomadaire 0 sc.', 'echec'],
+    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membres (à bord 13 sur 15).', 'echec'],
+    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre de l’équipage mort (« Navigateur ») (à bord 14 sur 15).', 'echec'],
+    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marins ne sont pas revenus à bord (à bord 12 sur 15).', 'echec'],
+    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin livré au tribut (à bord 14 sur 15).', 'echec'],
+    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrues à l’équipage (« Mousse ») (à bord 15 sur 15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
+    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin recueilli sans solde jusqu’au prochain port (à bord 15 sur 15).', 'reussite'],
+    ['recueilli à terme', faitDEquipage(coque(), 'recueilli', 1, 15, 15, { jusqua: 0 }), 'La Sirène : 1 marin recueilli sans solde jusqu’au Hexenstag 2512 CI (à bord 15 sur 15).', 'reussite'],
+    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin recueilli rejoint l’équipage pour une paie normale (à bord 15 sur 15).', 'reussite'],
+    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre débarqué (« Mousse ») (à bord 14 sur 15) ; solde hebdomadaire 0 sc.', 'echec'],
     ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (à bord 15 sur 15).', 'reussite'],
     ['solde impayée', faitDeGages(coque(), 0), 'Les gages de La Sirène ne sont pas payés.', 'neutre'],
   ])('%s', (_, fait, phrase, ton) => {
@@ -1475,7 +1475,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 30, unite: 'km' }, moyen: { navire, eaux: 'fleuve' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
     ['départ en vol', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 300, unite: 'km' }, moyen: { navire, eaux: 'air' } }, '— La Mouette décolle vers Altdorf (300 km) —'],
     ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
-    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
+    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jours, 80 milles) —'],
     ['reprise', { flux: 'voyage', moment: 'reprise' }, '— Le voyage reprend —'],
     ['interruption', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf') }, '(Voyage vers Altdorf interrompu — il pourra reprendre depuis la carte.)'],
     ['interruption de la traversée rapide', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf'), rapide: true }, "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !"],
@@ -1483,7 +1483,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fleuve' }, '— Altdorf : la barge accoste —'],
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
-    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
+    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jours) —'],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
@@ -1508,8 +1508,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['detroit', { flux: 'detroit', moment: 'courant', detroit: lieu('Fort'), milles: -40 }, 'Fort : le courant entraîne le navire de -40 milles.'],
     ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
     ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
-    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],
-    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche(s) portée(s)).'],
+    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touches, 3 ennemis neutralisés.'],
+    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche portée).'],
     ['bataille sans vainqueur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'egalite', allie, ennemi, detruite: false }, "La bataille s'achève sans vainqueur clair."],
     ['ennemi anéanti', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: true }, "La Horde est anéantie ! L’Ost l'emporte."],
     ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde prend la fuite."],

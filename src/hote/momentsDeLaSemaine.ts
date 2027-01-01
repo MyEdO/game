@@ -3,7 +3,7 @@
  * que chacun un écran montre avant le bilan.
  */
 import { campEnVue, catalogueDu, compagnieParId, membresDeLaCompagnieDuGroupe, type EntreeDuJournal } from '../noyau/index';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import { nousDeLaSemaine, type SemaineVecue } from './bilanDeLaSemaine';
 import { ecuDe, gainsDuLieu, jeuDe, valeurDuLieu } from './citeEnScene';
 import type { Jeu } from './elements';
@@ -48,7 +48,7 @@ export function momentsDeLaSemaine(s: Partie, { entrees }: Pick<SemaineVecue, 'e
   // Un quartier pris et repris dans la semaine ne se dit que d'où il en est.
   const prises = [...new Map(tours.flatMap((e) => (e.fait.genre === 'prise' ? [[e.fait.lieu.id, { f: e.fait }] as const] : []))).values()];
   return [
-    ...(morts.length ? [{ genre: 'mort' as const, titre: morts.length > 1 ? t('ecran.moment.morts', { n: morts.length }) : t('ecran.moment.mort', { noms: morts[0][1].heros.nom }), dits: [...morts.flatMap(([, { heros, cause }]) => (cause ? [t('ecran.moment.mort.cause', { nom: heros.nom, cause: t(`tour.mort.${cause}`) })] : morts.length > 1 ? [heros.nom] : [])), t(vivants.length ? 'ecran.moment.mort.reste' : 'ecran.moment.mort.personne', { n: vivants.length, s: pluriel(vivants.length) })], membres: vivants, gisants: morts.map(([id]) => id) }] : []),
+    ...(morts.length ? [{ genre: 'mort' as const, titre: morts.length > 1 ? t('ecran.moment.morts', { n: morts.length }) : t('ecran.moment.mort', { noms: morts[0][1].heros.nom }), dits: [...morts.flatMap(([, { heros, cause }]) => (cause ? [t('ecran.moment.mort.cause', { nom: heros.nom, cause: t(`tour.mort.${cause}`) })] : morts.length > 1 ? [heros.nom] : [])), t(vivants.length ? 'ecran.moment.mort.reste' : 'ecran.moment.mort.personne', { n: vivants.length })], membres: vivants, gisants: morts.map(([id]) => id) }] : []),
     ...[...mutations].map(([id, { nom, dits }]) => ({ genre: 'mutation' as const, titre: t('ecran.moment.mutation', { nom }), dits, membres: [id] })),
     ...prises.flatMap(({ f }): MomentDeLaSemaine[] => {
       const lieu = campEnVue(s)?.lieux.find((l) => l.id === f.lieu.id), cat = catalogueDu(s);

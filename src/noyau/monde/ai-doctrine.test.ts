@@ -313,7 +313,7 @@ describe('Doctrines — élagage d’une doctrine inconnue au chargement', () =>
 describe('Doctrines — le catalogue porte la sélection du moteur', () => {
   it('un catalogue privé des doctrines que la sélection nomme est refusé, chacune nommée', () => {
     expect(validateDataset('doctrines.json', versDisque([doctrineDeTest('seule')]), catalogueDuProcessus())).toContain(
-      'la sélection du moteur nomme « standard », « meute », « racaille », « soldats », « tirailleurs », « artillerie », « horde », « embuscade », absente(s) du catalogue des doctrines.',
+      'la sélection du moteur nomme « standard », « meute », « racaille », « soldats », « tirailleurs », « artillerie », « horde », « embuscade », absentes du catalogue des doctrines.',
     );
   });
 });

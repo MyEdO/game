@@ -267,7 +267,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { caracDuCombattant, resolveFormula, valeurAuDR, valeurSansTirage, type Referent } from '../../engine/formule';
 import { porteeEnCases } from '../../engine/grid';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
-import { deElide, pluriel, t } from '../../i18n';
+import { deElide, t } from '../../i18n';
 import { depenserLaChance } from '../corruptionFlow';
 import { payerLePrix, prixDeLEtape } from '../bourseFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -805,7 +805,7 @@ function detailDeLOffre(c: Combatant, decline: boolean, branche: Flow | undefine
   const dite = (f: Flow): string => (flowMuet(f) ? t('codex.flow.rien') : humanizeFlow(f, [], cat));
   return { detail: [
     t('offre.test', { sujet: deElide(testSkillLabel(test, cat) ?? t('codex.flow.unTest')), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)), ok: dite(branche.reussite), ko: dite(branche.echec) }),
-    ...(viseLeTest(TEST_DE_PRIERE, test, cat) && c.sinPoints ? [t('offre.colere', { n: c.sinPoints, s: pluriel(c.sinPoints) })] : []),
+    ...(viseLeTest(TEST_DE_PRIERE, test, cat) && c.sinPoints ? [t('offre.colere', { n: c.sinPoints })] : []),
     ...(acte ? [t('offre.acte.oui')] : []),
   ].join(' ') };
 }

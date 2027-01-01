@@ -16,7 +16,7 @@ import {
   type Jeu,
   type PresenceAuCroisement,
 } from '../noyau/index';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 
 /** Une bande croisée : son nom, ses combattants debout, celui qui la mène d'abord, combien ils sont et ce qu'elle fait là ; `neutre` : elle ne se bat pas avec le groupe. */
 export interface BandeEnFace { id: string; nom: string; membres: string[]; neutre: boolean; combien: string; presence: string }
@@ -39,7 +39,7 @@ export function rencontreEnScene(etat: Jeu): RencontreEnScene | null {
     lieu: croisee.lieu, reponse: etape && litLaReponse(etape) ? etape.label ?? null : null, vous: t('ecran.rencontre.vous', { n: croisee.siens }), siens: debout(etat, etat.compagnieDuGroupe, chefDeBande(etat, etat.compagnieDuGroupe)?.id),
     bandes: croisee.bandes.map(({ bande, effectif, chef, presence }) => ({
       id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre', presence: t(PRESENCES[presence]),
-      combien: t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' }),
+      combien: t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, chef: chef?.nom ?? '' }),
     })),
   } : null;
 }

@@ -16,6 +16,7 @@ import {
   baseDeCreation, choix, choixDuDieu, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
   profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
 } from './saisieDAtelier';
+import { pluriel } from '../../src/i18n';
 
 /** Ce qui s'imprime et se copie d'un personnage. */
 export type FicheDAtelier = Record<'fiche', Parameters<typeof ficheSurPapier>[0]> & { habillage: Parameters<typeof ficheSurPapier>[1]; complements: Parameters<typeof ficheSurPapier>[2] };
@@ -128,7 +129,7 @@ const pasAPas = (sorte: SorteDeCreation, [un, autre]: readonly [string, string],
 function selection(n: number): NonNullable<Tous['choix']> {
   const fermee = n ? null : 'Choisissez d’abord un personnage.';
   return {
-    dit: `${n} choisi${n > 1 ? 's' : ''}`,
+    dit: `${n} choisi${pluriel(n)}`,
     gestes: ([['Imprimer', 'imprimerLaSelection'], ['Copier', 'copierLaSelection'], ['Exporter', 'exporterLaSelection'], ['Supprimer', 'supprimerLaSelection']] as const)
       .map(([nom, a]) => ({ nom, attrs: `data-a="${a}"`, fermee })),
     appel: { nom: 'Ajouter à une rencontre', attrs: 'data-a="dansUneRencontre" data-k="selection"', fermee },

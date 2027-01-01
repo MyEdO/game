@@ -16,7 +16,7 @@ import {
   type Jeu,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { dire, pluriel, t } from '../i18n';
+import { dire, t } from '../i18n';
 import type { TenueAuCommerce } from './commerce';
 import { auServiceOuvert, type CompteDuDomaine, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
@@ -39,7 +39,7 @@ const enPied = (etat: Partie, id: string, souci: Souci, heros?: string): string 
 
 const enSuite = (dits: readonly (string | false | null)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
 const voixDites = (n: number) => t('ecran.gouverner.nVoix', { n });
-const enJours = (n: number) => (n ? t('ecran.gouverner.jours', { n, s: pluriel(n) }) : t('ecran.gouverner.ceTour'));
+const enJours = (n: number) => (n ? t('ecran.gouverner.jours', { n }) : t('ecran.gouverner.ceTour'));
 const argent = (sous: number) => formatMoney(fromBrass(Math.abs(Math.round(sous))));
 
 /** Ce que l'issue `i` coûte et fait à la ville ; l'impôt qu'elle fixe, son nom le dit. */
@@ -148,7 +148,7 @@ const OUVRIERS = ['artisan', 'villageois'] as const;
 function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
   const regle = x.vue?.regle;
   const changements = x.vue?.issues.filter((i) => !i.sinon) ?? [], proposee = changements.find((i) => i === x.vue?.choisie) ?? changements[0];
-  const ouvriers = t('ecran.gouverner.ouvriers', { n: x.rues.ouvriers, s: pluriel(x.rues.ouvriers) }), hommes = x.guet.complet === null ? String(x.guet.hommes) : t('ecran.gouverner.sur', { n: x.guet.hommes, complet: x.guet.complet });
+  const ouvriers = t('ecran.gouverner.ouvriers', { n: x.rues.ouvriers }), hommes = x.guet.complet === null ? String(x.guet.hommes) : t('ecran.gouverner.sur', { n: x.guet.hommes, complet: x.guet.complet });
   const etat: Record<string, [string, string]> = {
     impot: [t('ecran.gouverner.parSemaine', { prix: argent(x.recettes) }), t(`ecran.gouverner.niveau.${x.impot}`)],
     guet: [x.corvee ? t('ecran.gouverner.miliceAuTravail') : t('ecran.gouverner.auPoste'), hommes],

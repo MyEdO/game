@@ -2,6 +2,7 @@
  * LECTURES de l'ENJEU d'une clé de dataset sous un catalogue (#5070) : ses catégories d'entrée à pool, le texte que
  * `resolveStake` (`src/data/index.ts`) rendrait et ses trous.
  */
+import { interpolate } from '../../../i18n';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, type CleCodex } from '../_cles-de-dataset.generated';
 import type { z } from 'zod';
@@ -129,24 +130,24 @@ export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; 
   return { ...(texte ? { texte } : {}), ...(e.rule ? { foyer: e.rule } : {}) };
 }
 
-/** Un TROU du gabarit d'enjeu : `{nom}`, rempli par la valeur que le flux calcule (`CatalogStake.values`). */
-const TROU_D_ENJEU = /\{(\w+)\}/g;
+/** Un TROU du gabarit d'enjeu : `{nom}`, ou `{nom:singulier|pluriel}`, rempli par la valeur que le flux calcule (`CatalogStake.values`). */
+const TROU_D_ENJEU = /\{(\w+)(?::[^|}]*\|[^}]*)?\}/g;
+const trousDuGabarit = (texte: string): string[] => [...texte.matchAll(TROU_D_ENJEU)].map((m) => m[1]);
 
 /** Le texte d'une référence d'enjeu de catalogue, avec les valeurs calculées par le flux. */
 export function interpolerLEnjeu(
   ref: { key: StakeKey; values?: Record<string, string | number> }, texte: string | undefined,
 ): string | undefined {
-  return texte?.replace(TROU_D_ENJEU, (_m, nom: string) => {
-    const valeur = ref.values?.[nom];
-    if (valeur == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${nom} »`);
-    return String(valeur);
-  });
+  if (texte === undefined) return undefined;
+  const manquant = trousDuGabarit(texte).find((nom) => ref.values?.[nom] == null);
+  if (manquant) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${manquant} »`);
+  return interpolate(texte, ref.values);
 }
 
 /** Les TROUS du texte d'enjeu de la clé sous `cat` ; `undefined` quand la clé ne nomme aucune entrée d'enjeu. */
 export function trousDeLEnjeu(key: CleDEnjeuSaisie, cat: Catalogue): string[] | undefined {
   const lu = texteDeLEnjeu(key, cat);
-  return lu && [...(lu.texte ?? '').matchAll(TROU_D_ENJEU)].map((m) => m[1]);
+  return lu && trousDuGabarit(lu.texte ?? '');
 }
 
 /** L'enjeu authoré ou de catalogue parle-t-il ? Critère de `stakeSpeaks` (`src/data/index.ts`) hors enjeu dérivé. #1117 */

@@ -29,6 +29,7 @@ import {
   carteDuMembre, chargeDuMembre, dureeDuSejour, enteteDuMembre, offreDAchat, portraitDuMembre,
   rangDuMembre, sacDuMembre, vieDuMembre, type ApercuDAventure as Apercu,
 } from '../../../../hotes/pions/compositionDAventure';
+import { pluriel } from '../../../../src/i18n';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -74,7 +75,7 @@ function ligneDEtat(h: J.Heros, visee: Visee | undefined, meilleur: boolean): Pi
   const s = h.sejour;
   if (visee) return ligneDuMembre({ texte: `${visee.competence} ${visee.cible}`, chances: visee.chances }, meilleur);
   if (c.conditions.length) return ligneDuMembre({ texte: c.conditions.map((e) => texteDeLEtat(e.id, e.value)).join(', ') }, meilleur);
-  if (s) return ligneDuMembre({ texte: `de retour dans ${s.reste} jour${s.reste > 1 ? 's' : ''}`, marque: 'revient' }, meilleur);
+  if (s) return ligneDuMembre({ texte: `de retour dans ${s.reste} jour${pluriel(s.reste)}`, marque: 'revient' }, meilleur);
   if (!J.valide(h)) return ligneDuMembre({ texte: 'hors de combat' }, meilleur);
   const suites = sequelles(c);
   const marques = suites.length ? suites : maladies(c);

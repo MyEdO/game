@@ -16,7 +16,7 @@
  *    on lance chaque étape (RNG, sans influence) et on applique sa conséquence, sans modale.
  */
 import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
-import { t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import { stepInteraction } from './interactionDEtape';
 import type { SequencePotOutcome } from '../engine/sequenceVocab';
 import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -1445,7 +1445,7 @@ function assertBandeDeclarePossession(steps: readonly CascadeStep[]): void {
     const porteurs = new Set(rows.map((r) => r.id)).size;
     if (st.groupOwner) continue;               // possession de GROUPE : toute forme
     if (porteurs <= 1 && st.actorId) continue; // porteur UNIQUE : nommé
-    defautInterne(`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `
+    defautInterne(`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur${pluriel(porteurs)} et AUCUNE possession déclarée `
       + '(`groupOwner` au-delà d\'un porteur, `actorId` pour un seul) — la fenêtre échoirait au siège du monde, '
       + 'et le siège du porteur ne verrait jamais sa rangée.');
   }

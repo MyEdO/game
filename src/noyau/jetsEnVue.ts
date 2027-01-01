@@ -94,7 +94,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { accorder, t } from '../i18n';
+import { interpolate, t } from '../i18n';
 import { attackWeaponOf } from './combat/arme';
 import { contreSortAttendu } from './combat/contreSort';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -832,7 +832,7 @@ export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
-  return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
+  return de.unite ? interpolate(`{n} ${de.unite}`, { n: total }) : String(total);
 }
 
 /** Le nom de la rencontre que lit l'étape à table `s`, une fois son dé tombé : celui de sa rangée. MyEdO/game#7827 */

@@ -55,7 +55,7 @@ function lieuDAuteur(lieu: readonly SegmentDeLieu[]): string {
 
 /** Le compte des fautes qui suivent la première, à la suite de sa phrase ; vide s'il n'y en a qu'une. */
 function autresFautes({ length }: readonly Faute[]): string {
-  return length > 1 ? ` ${t('projet.refus.autresFautes', { n: length - 1, s: length > 2 ? 's' : '' })}` : '';
+  return length > 1 ? ` ${t('projet.refus.autresFautes', { n: length - 1 })}` : '';
 }
 
 /**

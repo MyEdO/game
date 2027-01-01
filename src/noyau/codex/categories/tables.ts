@@ -4,7 +4,7 @@ import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCata
 import { libelleDeValeur, metaDesChamps } from '../../../data/schemas/grammaire/meta';
 import { capaciteDObjetSchema } from '../../../data/schemas/grammaire/valeurs/armes';
 import { temperatureSchema } from '../../../data/schemas/grammaire/temperature';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
@@ -106,7 +106,7 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
   ];
   const regles = [
     ...(e.dispenseSiComplet ? [tr('codex.fiche.dispenseSiComplet')] : []),
-    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante, s: pluriel(e.cransParPieceManquante) })] : []),
+    ...(e.cransParPieceManquante ? [tr('codex.fiche.cransParPieceManquante', { steps: e.cransParPieceManquante })] : []),
   ];
   return tr('codex.fiche.piecesEtRegles', { pieces: pieces.join(', '), regles: regles.join(' ; ') });
 };
@@ -399,7 +399,7 @@ export const CATEGORIES_TABLES = {
     // Enjeux des jets de cascade (#1117, collection #1681), groupés par cascade.
     label: 'codex.fiche.enjeuxDeJet', genre: 'codex.genre.enjeuxDeJet', group: 'tables', sourceRef: 'LDB 09/15/16/18/19/20/21/46/47/62/85 · AA 42-46 · MSRC 7 · MDG 09/12/13/14',
     build: (_bibliotheque, cat) => collectionDuCatalogue('stakes', cat).map((e) => depuisEnveloppe(e, {
-      group: valeurFR(fichierEnjeux, 'cascade', e.cascade), desc: e.template, sections: () => sections(regleChips(e.rule, cat)),
+      group: valeurFR(fichierEnjeux, 'cascade', e.cascade), desc: e.template?.replace(/\{\w+:[^|}]*\|([^}]*)\}/g, '$1'), sections: () => sections(regleChips(e.rule, cat)),
     }, cat)),
   },
   generateurs: {

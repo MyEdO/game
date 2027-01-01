@@ -1,6 +1,6 @@
 /** Les panneaux et les aperçus de la carte du monde, et sa mini-carte. */
 import { pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, type teintesDesFactions } from '../../../src/hote/projection';
-import { contracter, deElide, enTete, t } from '../../../src/i18n';
+import { contracter, deElide, enTete, pluriel, t } from '../../../src/i18n';
 import { accesALaVisite, accesDuJoueur } from '../../kit/domaines';
 import { joue, lieuDesigne, pointsAuCadre } from '../../kit/elements';
 import { esc, jauge, plaque, type Apercu, type GesteEnRond } from '../../kit/kit';
@@ -14,7 +14,7 @@ import type { EcranDeLaCarte } from './modele';
 export const boite = (v: string): number[] => v.split(' ').map(Number);
 
 /** « n membre(s) ». */
-const membres = (n: number) => `${n} membre${n > 1 ? 's' : ''}`;
+const membres = (n: number) => `${n} membre${pluriel(n)}`;
 /** Le nom du lieu `id` du plan `monde`. */
 export const nomDuLieu = (monde: MondeAMontrer, id: string) => monde.lieux.find((l) => l.id === id)?.nom ?? id;
 

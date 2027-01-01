@@ -18,7 +18,7 @@ import {
   reverseSections,
   sections,
 } from '../fiche';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { type RangeeDe, deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
 import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
@@ -114,7 +114,7 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       const { id } = o.id as { id: string };
       const label = refLabelAuCatalogue('etats', { id }, undefined, cat);
       const value = o.value != null ? miscastAmountLabel(o.value) : null;
-      const dur = o.durationRounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds) }) : undefined;
+      const dur = o.durationRounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds), compte: Number(o.durationRounds) }) : undefined;
       const show = value && value !== '1' ? `${value} × ${label}` : label;
       return { t: 'ref', category: 'etats', id, label, show, ...(dur ? { badge: dur } : {}) };
     }
@@ -126,30 +126,30 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${o.localisationAuHasard ? tr('codex.op.blessures.localisationAuHasard') : ''}${drapeaux}` };
     }
     case 'corruption':
-      return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat) }) };
+      return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat), compte: Number(o.amount) }) };
     case 'reduceToZero':
       return { t: 'text', text: tr('codex.fiche.pointsDeBlessureReduitsA0') };
     case 'castPenalty': {
       const skill = o.skill as { id: string } | undefined;
       const skillId = skill?.id;
-      const dur = o.rounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.rounds) })
-        : o.heures != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.heures) })
-        : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes) })
-        : o.jours != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.jours) }) : undefined;
+      const dur = o.rounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.rounds), compte: Number(o.rounds) })
+        : o.heures != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.heures), compte: Number(o.heures) })
+        : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes), compte: Number(o.minutes) })
+        : o.jours != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.jours), compte: Number(o.jours) }) : undefined;
       const eff = effetDeContrecoup({ blocked: !!o.blocked, dissipation: !!o.dissipation, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
     case 'deitySkillMod': {
-      const dur = 'durationHours' in o ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays) });
+      const dur = 'durationHours' in o ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours), compte: Number(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays), compte: Number(o.durationDays) });
       const qui = o.pick === 'all' ? tr('codex.fiche.toutes') : tr('codex.fiche.uneTireeAuHasard');
       return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
     }
     case 'deityBan':
-      return { t: 'kv', k: tr('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays) }) };
+      return { t: 'kv', k: tr('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays), compte: Number(o.durationDays) }) };
     case 'prayerForAction':
-      return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds) }) };
+      return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds), compte: Number(o.durationRounds) }) };
     default:
       return { t: 'text', text: humanizeOp(o as GameOp, cat) };
   }
@@ -170,9 +170,9 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
 
 /** La durée commune des effets d'une rangée, dans son unité. CRB 070 l.177 */
 function dureeDeRangee(d: NonNullable<MiscastRowEntry['duration']>): string {
-  if (d.durationRounds != null) return tr('codex.fiche.roundS', { v: miscastAmountLabel(d.durationRounds) });
-  if (d.durationMinutes != null) return tr('codex.fiche.minuteS', { v: miscastAmountLabel(d.durationMinutes) });
-  return tr('codex.fiche.heureS', { v: miscastAmountLabel(d.durationHours) });
+  if (d.durationRounds != null) return tr('codex.fiche.roundS', { v: miscastAmountLabel(d.durationRounds), compte: Number(d.durationRounds) });
+  if (d.durationMinutes != null) return tr('codex.fiche.minuteS', { v: miscastAmountLabel(d.durationMinutes), compte: Number(d.durationMinutes) });
+  return tr('codex.fiche.heureS', { v: miscastAmountLabel(d.durationHours), compte: Number(d.durationHours) });
 }
 
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
@@ -430,7 +430,7 @@ export const CATEGORIES_MAGIE = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('gods', cat).map((c) => depuisEnveloppe(c, {
       sub: c.titre,
       meta: facts(
-        fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })})`).join(' ; ')),
+        fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche })})`).join(' ; ')),
         fact(tr('codex.fiche.penitences'), penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
       ),
       sections: () => sections(
