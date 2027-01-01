@@ -11,6 +11,10 @@ import { butinDesVaincus, verserLesBourses } from '../effets/butin';
 import { solderCeQuiSEnVa } from '../effets/effets';
 import { sEquipeSeul } from '../lieutenants';
 import { partagerLesSacs } from '../partageDesSacs';
+import { prendreLesObjets } from '../bourseFlow';
+import { menerLesCoffres, pillerLeCoffre } from '../affairesDuCoffre';
+import { changerLeCoffre, direLeCoffre } from '../coffre';
+import { unitesDuTrapping } from '../../engine/items/inventaire';
 import { laisserPartirLeHeros } from '../partyFlow';
 import { estTenueParUnSiege } from '../sieges';
 import { recompenserLaCompagnie } from '../piloteDesCompagnies';
@@ -58,11 +62,23 @@ export function rentrerAuxCamps(get: Get, set: Set): void {
     const ordre = ordres[id];
     const voulu = ordre?.verbe === 'camper' && c.position?.lieu === ordre.lieu && !c.vaincue ? ordre.lieu : ancien;
     const repli = repliDe(get(), c, voulu), camp = repli ?? voulu;
+    if (repli !== undefined) pillerLeCoffre(get, set, id, { repaire: voulu });
     if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
     changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
     quitterLeTrajet(get, set, { compagnie: id });
     gagner(get, set, id, camp);
+  }
+}
+
+/** Les objets que la compagnie `id` garde au coffre (`ReglageDuTour.coffre`), portés par les siens, y passent, dit au journal (fait `coffre`). MyEdO/game#5215 */
+function verserAuCoffre(get: Get, set: Set, id: IdDeCompagnie): void {
+  for (const objet of get().reglageDuTour?.coffre?.objets ?? []) {
+    const siens = effectifDeLaCompagnie(get(), id), n = unitesDuTrapping(siens, objet);
+    if (!n) continue;
+    prendreLesObjets(get, set, siens, { objet, nombre: n }, undefined);
+    changerLeCoffre(set, id, objet, n);
+    direLeCoffre(get, id, objet, n);
   }
 }
 
@@ -144,6 +160,8 @@ function payerLaSurvie(get: Get, set: Set): void {
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 export function cloreLeTour(get: Get, set: Set): void {
   checkPartyWiped(get, set);
+  for (const { id } of get().compagnies) verserAuCoffre(get, set, id);
+  menerLesCoffres(get, set);
   payerLaSurvie(get, set);
   daterLesCompagniesLibres(get, set);
   remettreLesParts(get, set);

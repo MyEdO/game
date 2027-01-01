@@ -2,6 +2,9 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { casesOuvertesA } from './combatGeometry';
+import { zonesEnJeu } from './zones';
+import { tileKey } from './path';
 import { reachTiles } from '../../engine/engagement';
 import { distanceEntre } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
@@ -43,29 +46,24 @@ import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormat
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { postesDeLaCoque, profilDeLaPiece, vehicleCombatant } from '../../engine/vehicle';
 import {
-  idsDesTraitsGagnes,
-  type LivingRef,
-  type Possession,
-  type PossessionVivante,
-  estNeeEnPersonnage,
-  objetsSurElle,
-  possessionLabel,
-  tientSonSac,
+  idsDesTraitsGagnes, estNeeEnPersonnage, objetsSurElle, possessionLabel, tientSonSac,
+  type LivingRef, type Possession, type PossessionVivante,
 } from '../../engine/possession';
 import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { type Scene, layerTiles, tileAt } from './scene';
+import { type Scene, type SceneDeLaPartie, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
 import { porteParLaScene } from './footprint';
+import { shipOfCrew } from './shipPostes';
 import { positionPosee, serreEn } from './poseDuCorps';
 import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
-import { sansCaracteristique, type PorteurDeProfil } from '../../engine/caracteristiqueInexistante';
+import { sansLesInexistantes } from '../../engine/caracteristiqueInexistante';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
@@ -76,13 +74,14 @@ import {
   estUneVraieArme,
   chargerLesArmesDuCombattant,
   objetsDeLInventaire,
+  panoplierChaqueArme,
   objetDeSlot,
   recomputeLoadout,
 } from '../../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { emptyArmour } from '../../engine/items/charge';
 import { hydraterLesPostes } from '../../engine/items/postes';
-import { loadoutSetActive, newLoadoutId } from '../../engine/items/lots';
+import { loadoutSetActive } from '../../engine/items/lots';
 import { resoudreLesDotations } from '../../engine/items/dotations';
 import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
 import { customTrapping } from '../../engine/items/don';
@@ -92,6 +91,7 @@ import {
   doterLePorteur,
   reunirLesBourses,
 } from '../../engine/bourse';
+import { estEauProfonde } from '../../engine/nage';
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
@@ -145,13 +145,16 @@ import {
   faimDesGabarits,
 } from '../../engine/gabaritsDeCreature';
 
+/** Ce que lit de la bataille la pose d'un corps : ses zones, et leurs poseurs. */
+type BatailleDeLaPose = Pick<BattleState, 'combatants'> & Partial<Pick<BattleState, 'zones'>>;
+
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: Combatant, scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'> | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), battle?: BatailleDeLaPose | null): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
@@ -170,6 +173,12 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const req = c.traits || c.activeEffects?.length ? requiredTerrains(c, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
+  // Drapeau POSITIONNEL « dans l'eau profonde », sauf où le porte un sol (`casesOuvertesA`) ou la coque sans ponts de scène dont il est
+  // l'équipage. LDB 09 l.372 ; CRB 032 l.47
+  const coque = scene && shipOfCrew(battle?.combatants ?? [], c.id), aBord = !!coque && !estPoseParSesPonts(scene, coque.id, cat);
+  if (scene && !porte && !aBord && estEauProfonde(c, terrainSousLeCorps(scene, pose, cat), cat)
+    && !casesOuvertesA(c, scene, zonesEnJeu({ battle, scene }), battle?.combatants ?? [], cat).includes(tileKey(pose.x, pose.y, z))) c.dansLEau = true;
+  else if (c.dansLEau) delete c.dansLEau;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
@@ -178,8 +187,8 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
 
 /** Pose `c` sur `p` (`placeCombatant`) et les corps qu'il emmène avec lui (`corpsEntraines`) ; rend la pose de
  *  `c`. LDB 14 l.177 ; VDM 27 l.65 */
-export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
+export function placerLeCouple(battle: BatailleDeLaPose | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat, battle))[0];
 }
 
 /** Terrain sous un corps posé en `p` : celui de sa case, le seul de la ville au déplacement libre. PAS de scène = pas de tuile, donc le terrain que le
@@ -419,15 +428,6 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
  *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.107 ; CRB 102 l.19 */
 const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
   charsRolled ? { ...charsRolled } : aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
-
-/** `profil` à 0 sur chaque Caractéristique que l'individu n'a pas : celles que le tirage de sa naissance en Personnage laisse
- *  à 0 (`charsRolled`), sinon celles que son profil d'origine `origine` n'a pas (`sansCaracteristique`) et que ni
- *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.107 ; EERC 027 l.17 ; ZI 13 l.17-19 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
-const sansLesInexistantes = <P extends Partial<Record<CharKey, number>>>(profil: P, origine: PorteurDeProfil, { fixees, charsRolled }: { fixees?: Partial<Record<CharKey, number>>; charsRolled?: Characteristics }, cat: Catalogue): P => {
-  const out = { ...profil };
-  for (const k of CHAR_KEYS) if (out[k] && (charsRolled ? !charsRolled[k] : fixees?.[k] === undefined && sansCaracteristique(origine, k, cat))) out[k] = 0;
-  return out;
-};
 
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
@@ -788,7 +788,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
   if (porteur.vehicule !== undefined) {
     // MDG 59-70 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
     // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `camp: 'ennemis'`, que
-    // `camp: 'groupe'` du membre change en `'heros'` (`combat/ouverture.ts`).
+    // remplace le `camp: 'groupe'` du membre (`combat/ouverture.ts`).
     const coque = fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
@@ -879,13 +879,6 @@ function equiperDeLInventaire(
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }
   recomputeLoadout(c, cat);
-}
-
-/** Donne son set à chaque arme de `c` qu'aucun de ses sets ne tient. LDB 14 l.136 */
-function panoplierChaqueArme(c: Combatant, cat: Catalogue): void {
-  for (const { uid } of c.items ?? []) {
-    if (objetDeSlot(c, uid, cat) && !c.loadouts?.some((set) => set.main === uid || set.secondaire === uid)) c.loadouts = [...c.loadouts ?? [], { id: newLoadoutId(c), main: uid }];
-  }
 }
 
 /** Un objet hors catalogue d'un personnage de scène (`objetsLibresSchema`). */

@@ -1,0 +1,2760 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "38083512667c4c10544f8e47d279e6e47cc20dd7"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "L'aventure démarre durant les préparatifs funéraires du Doktor, à midi, le jour de son enterrement.",
+      "ref": [
+        "CSTF 07 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "La maison du sacristain et la cabane à outils sont toutes deux fermées à clef.",
+      "ref": [
+        "CSTF 06 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Beaucoup de choses se passent en même temps et les intrigues finiront par se croiser ; les conséquences de ce qui tourne mal reviennent au MJ.",
+      "ref": [
+        "CSTF 05 l.23"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Greta ne peut pas laisser aux funérailles des Fürstenrecht se dérouler (formulation du livre) et compte sur une perturbation aux portes pour échanger les cercueils.",
+      "ref": [
+        "CSTF 08 l.37"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Trois cercueils identiques à suivre : A contient le corps du Doktor, B la contrebande (Délice de Ranald), C un cadavre d'étranger acquis par Christof.",
+      "ref": [
+        "CSTF 08 l.15",
+        "CSTF 08 l.35",
+        "CSTF 09 l.9"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Les Ledermann arrivés les premiers, le père Erwin annonce que leurs funérailles auront lieu en premier.",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Si le père Erwin est tué ou mis hors d'état de nuire, Küster le sacristain peut le remplacer ; à moins qu'un Personnage ou quelqu'un de la foule soit prêtre de Morr, les Fürstenrecht n'ont pas d'autre choix.",
+      "ref": [
+        "CSTF 09 l.87"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Seuls le père Erwin et Küster savent que les pilleurs de tombes habillés en ouvriers n'ont rien à faire dans le jardin.",
+      "ref": [
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Entre membres de groupes rivaux, les Tests de sociabilité sont en règle générale un cran plus difficiles que la normale.",
+      "ref": [
+        "CSTF 09 l.119"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Récompenses en PX qui devraient être accordées (conflit évité, Willa empêchée de tuer ou capturée, Christof capturé, Doktor mort-vivant traité, contrebande mise à jour, scène d'Ute empêchée, Albrecht identifié).",
+      "ref": [
+        "CSTF 10 l.23",
+        "CSTF 10 l.25",
+        "CSTF 10 l.26",
+        "CSTF 10 l.27",
+        "CSTF 10 l.28",
+        "CSTF 10 l.29",
+        "CSTF 10 l.30",
+        "CSTF 10 l.31",
+        "CSTF 10 l.32"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Les contrebandiers se méfieront de tous ceux qui sont au courant de leur opération : conséquence posée pour la suite de la campagne.",
+      "ref": [
+        "CSTF 10 l.9"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Le Doktor doit être transporté à l'endroit prévu avant que le temps ne soit écoulé et qu'il ne se réveille en créature morte-vivante à moitié folle.",
+      "ref": [
+        "CSTF 10 l.15"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Le Doktor mort-vivant, en raison de sa condition unique, ne possède pas les traits Fabriqué et Instable.",
+      "ref": [
+        "CSTF 11 l.364"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Willa applique toujours le bonus de Combat déloyal si elle est forcée de se rabattre sur ses poings.",
+      "ref": [
+        "CSTF 11 l.322"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Guérir le père Erwin nécessite l'intervention des Personnages, avec les compétences et les fournitures adéquates ; il peut alors reprendre son travail après un court délai.",
+      "ref": [
+        "CSTF 09 l.85"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Accroche : la piste de l'ignoble saumure (note sur des « produits marinés », arrivée en ville le jour des funérailles)",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les pistes d'introduction peuvent être utilisées, adaptées ou remplacées : CSTF 05 l.13, CSTF 07 l.9",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 07 l.13"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Accroche : un message vital (lettre à porter au père Erwin Trauer)",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les pistes d'introduction peuvent être utilisées, adaptées ou remplacées : CSTF 05 l.13, CSTF 07 l.9",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Accroche : là où il y a un testament, il y a un parent (nobles alliés des Fürstenrecht)",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les pistes d'introduction peuvent être utilisées, adaptées ou remplacées : CSTF 05 l.13, CSTF 07 l.9",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 07 l.21"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Accroche : régler quelques points de détail (sur la piste de « la Couturière »)",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les pistes d'introduction peuvent être utilisées, adaptées ou remplacées : CSTF 05 l.13, CSTF 07 l.9",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 07 l.25"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Accroche : simplement de passage (une foule en deuil se rassemble)",
+      "statut": "optionnel",
+      "preuveDuStatut": "Les pistes d'introduction peuvent être utilisées, adaptées ou remplacées : CSTF 05 l.13, CSTF 07 l.9",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 07 l.29"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Avant l'aube : les pilleurs de tombes entrent par l'entrée secrète et cachent le cercueil C dans le caveau Y",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle ; la chronologie est seulement dite affectable et modifiable : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.9"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Midi : Küster prépare la chapelle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle ; chronologie dite modifiable : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "13H15 : arrivée des citadins, de Gustav, d'Ute et Willa ; la rumeur de la liaison se répand sous l'œil d'Albrecht",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle ; chronologie dite modifiable : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.17",
+        "CSTF 09 l.19"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "13H15 : Christof rejoint le caveau Y et s'assure que les pilleurs sont prêts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.21"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "13H30 : le cortège des Ledermann quitte la ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.25"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "13H35 : la procession des Fürstenrecht part et tente de rattraper celle des Ledermann",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.29",
+        "CSTF 09 l.31"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "13H45 : arrivée des deux processions et échauffourées à la porte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.35"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "14H00 : le père Erwin et la milice du capitaine Schäler à la porte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.39"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "14H00 : Einzel et Kautabach récupèrent le cercueil B dans le caveau des Fürstenrecht",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.41"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "14H15 : échange du cercueil A contre le cercueil B sur l'autel ; A caché derrière la cabane à outils",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.45",
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Un cercueil suspect : Gustav cherche le Shyish et alerte Erwin, Schäler ou les Personnages",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cet encart d'obligatoire ni d'optionnel ; il est conditionnel à ce que Gustav détecte le Shyish : CSTF 09 l.53",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.51",
+        "CSTF 09 l.53",
+        "CSTF 09 l.55"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "14H30 : un échange d'argent entre les Ledermann et le père Erwin, l'annonce de l'ordre des funérailles et le coup de force des jeunes nobles",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.59",
+        "CSTF 09 l.61"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "14H45 : les funérailles des Ledermann commencent, les Fürstenrecht attendent dehors",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.65"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "14H50 : Ute fait irruption et se jette sur le cercueil ; Willa pique le père Erwin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.69",
+        "CSTF 09 l.71"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "15H00 : la pluie, les Fürstenrecht se ruent vers la chapelle, nouvelles échauffourées",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.75"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "15H15 : éloge funèbre de Reiner, seconde scène d'Ute, fuite de Willa qui poignarde Christof au passage",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Pardonnez-moi, mon père : Erwin hors d'état, soins ou remplacement par Küster, bouclage du cimetière et menace d'émeute",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cet encart d'obligatoire ni d'optionnel ; il est conditionnel, « Si (ou plus probablement, quand) » : CSTF 09 l.83",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.83",
+        "CSTF 09 l.85",
+        "CSTF 09 l.87",
+        "CSTF 09 l.89"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "15H45 : le cercueil B est porté au caveau Ledermann ; Gustav se rapproche de Christof",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.93",
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "15H45 : Willa s'occupe de ses autres cibles puis retire son déguisement et regagne la ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.97"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "16H00 : les pilleurs ouvrent le caveau Ledermann et échangent le cercueil B contre le C",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.101"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "16H05 : découverte du Délice de Ranald et recherche du cercueil perdu dans le cimetière",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.105",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "16H45 : un pilleur surpris dans le caveau Fürstenrecht, lutte et fuite des autres",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "17H00 : le Doktor se réveille, sème la panique et est traqué",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle : CSTF 09 l.5",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.115"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Résolution : les suites auprès des familles, de la milice, de Christof, de l'Ordre d'Améthyste et du Culte de Morr",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ces conséquences d'obligatoires ni d'optionnelles : CSTF 10 l.7",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 10 l.9",
+        "CSTF 10 l.11",
+        "CSTF 10 l.13",
+        "CSTF 10 l.15",
+        "CSTF 10 l.17",
+        "CSTF 10 l.19"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "14H15 : Gustav, s'il a vu l'échange, se faufile pour surveiller et examiner le cercueil A ; Willa peut le remarquer et tenter de le tuer",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène d'obligatoire ni d'optionnelle ; elle est conditionnelle, « Si Gustav Weil voit l'échange » et « Il est possible que Willa le remarque » : CSTF 09 l.47",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les conséquences de ce qui tourne mal reviennent au MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CSTF 05 l.23"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les pistes d'introduction peuvent être utilisées, adaptées, remplacées ou inventées.",
+      "type": "encart-optionnel",
+      "ref": [
+        "CSTF 05 l.13",
+        "CSTF 07 l.9"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Contenu de la lettre portée au père Erwin : peut-être une réponse sur des soupçons envers le Doktor, peut-être un tout autre sujet.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Les événements sont affectés par les actes et la position des Personnages et peuvent être modifiés à la guise du MJ.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CSTF 09 l.5",
+        "CSTF 05 l.17"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le MJ choisit si Gustav voit l'échange des cercueils automatiquement ou sur un Test de Perception dont la difficulté dépend des circonstances.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Willa peut remarquer l'intérêt de Gustav pour le Doktor et tenter de le tuer.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Selon les préférences du MJ, Erwin et Schäler croient Gustav immédiatement, ou des Tests de Charme ou autres sont nécessaires.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.53"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Non convaincant, Gustav peut demander l'aide des Personnages ou décider d'agir par lui-même.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.55"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Erwin peut être mis hors d'état par Willa ou par une autre mésaventure, ce qui interrompt le service.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CSTF 09 l.83"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "La difficulté des Tests de sociabilité entre rivaux peut augmenter à mesure que les événements avancent.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "CSTF 09 l.119"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Le MJ décide si le père Erwin et le Magister Weil en viennent à coopérer ou tentent de se contrecarrer.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.125"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Au choix du MJ, la comtesse Minette fait lancer au groupe une bourse ne contenant pas plus de 20 Couronnes d'or.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CSTF 10 l.11"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Les alliances, missions, parrainages et aventures futures qui découlent de l'aide apportée restent ouvertes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CSTF 10 l.9",
+        "CSTF 10 l.13",
+        "CSTF 10 l.17",
+        "CSTF 10 l.19"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Si Willa est exposée, l'accent extrêmement fort qu'elle prend est au choix du MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 11 l.307"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "La liste des cibles de Willa dépend de la tournure des événements : elle comprendra probablement Gustav et le père Erwin, et les Personnages peuvent s'y retrouver.",
+      "type": "variante-pnj",
+      "ref": [
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Le montant des PX dans chaque fourchette du barème, et les PX libres pour l'interprétation et l'astuce, sont laissés au MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "CSTF 10 l.23",
+        "CSTF 10 l.25",
+        "CSTF 10 l.26",
+        "CSTF 10 l.27",
+        "CSTF 10 l.28",
+        "CSTF 10 l.30",
+        "CSTF 10 l.31",
+        "CSTF 10 l.32"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "La ville n'est pas fixée : n'importe quelle ville de l'Empire, petite ou grande ; le jardin peut être réutilisé dans d'autres aventures en changeant des noms de PNJ et des détails.",
+      "type": "encart-optionnel",
+      "ref": [
+        "CSTF 06 l.5",
+        "CSTF 05 l.11"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Note sur l'expédition de « produits marinés » portant le nom de la ville natale du doktor Ledermann, soupçonnée désigner des cargaisons de corps en fûts de saumure.",
+      "ref": [
+        "CSTF 07 l.13"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Lettre d'un ancien compagnon de la Garde Noire au père Erwin, peut-être une réponse à une enquête sur le Doktor.",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Piste de l'assassin « la Couturière », aux aiguilles empoisonnées, qui mène à la ville ce jour-là.",
+      "ref": [
+        "CSTF 07 l.25"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un caveau (X) sans nom de famille ni blason : un entrepôt déguisé.",
+      "ref": [
+        "CSTF 06 l.25"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Qui s'approche d'Ute avec gentillesse entend l'histoire d'une liaison avec le Doktor et d'un enfant non reconnu, soufflée par Albrecht Wenger.",
+      "ref": [
+        "CSTF 09 l.19"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Christof contourne la foule pour se rendre au caveau Y.",
+      "ref": [
+        "CSTF 09 l.21"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Le cercueil A, camouflé sous un drap près d'un tas de terre derrière la cabane à outils, se remarque sur un Test de Perception.",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "La détection de Shyish par la Seconde vue sur un cercueil ou sur Christof.",
+      "ref": [
+        "CSTF 09 l.51",
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Un échange d'argent entre les Ledermann et le père Erwin, remarquable sur un Test de Perception.",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "En sortant, Ute jette un regard rapide à Wenger et se désintéresse de son enfant disparu.",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Willa retire son déguisement à l'abri d'un caveau, révélant les vêtements d'une halfling.",
+      "ref": [
+        "CSTF 09 l.97"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Le cercueil B ouvert contient une fortune en Délice de Ranald.",
+      "ref": [
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Des ouvriers prétendent faire un travail d'entretien usuel ; seuls Erwin et Küster savent qu'ils n'ont rien à faire là.",
+      "ref": [
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Dans le caveau des Fürstenrecht, un pilleur coincé, des cercueils ouverts et leurs contenus répandus.",
+      "ref": [
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Pendentifs grossiers en forme de portail de la mort des pilleurs, qui se disent appelés par Küster et empêchent qu'on le vérifie.",
+      "ref": [
+        "CSTF 11 l.223"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Christof possède un grimoire contenant Relever les morts et L'appel de Vanhel.",
+      "ref": [
+        "CSTF 11 l.215"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Albrecht Wenger porte un ensemble de lettres d'amour entre sa mère et son père.",
+      "ref": [
+        "CSTF 11 l.282"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "La poupée de Willa aux membres détachables révèle une aiguille enduite de Lotus Noir.",
+      "ref": [
+        "CSTF 11 l.320"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Gustav Weil, en civil, porte ses lettres de créance et ses ingrédients de sorts dans son manteau.",
+      "ref": [
+        "CSTF 11 l.242"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Après l'échange de 16H00, le cercueil du caveau Ledermann, identique à celui du Doktor, contient le cadavre d'un étranger.",
+      "ref": [
+        "CSTF 09 l.101",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Un chariot garé derrière le caveau Y, dont la serrure a été crochetée avant l'aube.",
+      "ref": [
+        "CSTF 09 l.9"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Certains « échecs » médicaux du doktor Ledermann étaient des expériences nécromantiques, et il compte se relever des morts en liche après ses funérailles.",
+      "ref": [
+        "CSTF 08 l.7"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Christof Burcke est l'apprenti en médecine et en nécromancie du Doktor ; il doit échanger les cercueils et emmener le corps à un laboratoire secret pour le rituel khémrien.",
+      "ref": [
+        "CSTF 08 l.15",
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les héritiers de la comtesse Élise ignorent que Greta a une raison impérieuse de garder leur caveau fermé jusqu'aux funérailles du Doktor.",
+      "ref": [
+        "CSTF 08 l.11"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Gustav Weil est un sorcier d'Améthyste qui suit depuis plus d'un an une piste menant au Doktor et assiste incognito aux funérailles.",
+      "ref": [
+        "CSTF 08 l.19"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Albrecht Wenger est le fils illégitime du Doktor et prépare sa revanche à l'enterrement.",
+      "ref": [
+        "CSTF 08 l.23",
+        "CSTF 11 l.269"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Ute Maller est une actrice engagée pour jouer une maîtresse éconduite ; l'« enfant » est une meurtrière halfling, ce qu'Ute ignore tout en sachant qu'elle est halfling.",
+      "ref": [
+        "CSTF 08 l.25"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Ute a deviné la vérité sur la naissance d'Albrecht.",
+      "ref": [
+        "CSTF 11 l.288"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Des nécromanciens correspondants du Doktor ont engagé Willa Belbrag « la Couturière » pour tuer Christof et quiconque en sait trop.",
+      "ref": [
+        "CSTF 08 l.29",
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Greta Ledermann est la plus grande contrebandière de la ville et gagne bien plus que son mari.",
+      "ref": [
+        "CSTF 08 l.33",
+        "CSTF 11 l.81"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "La crypte des Fürstenrecht sert d'entrepôt à Greta ; le cercueil B qui s'y trouve est rempli de Délice de Ranald, avec Einzel et Kautabach pour le déplacer.",
+      "ref": [
+        "CSTF 08 l.33",
+        "CSTF 08 l.35"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Reiner et Dieter Ledermann sont contrebandiers et leurs connaissances médicales ne sont qu'une façade.",
+      "ref": [
+        "CSTF 11 l.98"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Une entrée secrète du jardin est connue des seuls pilleurs de tombes.",
+      "ref": [
+        "CSTF 09 l.9"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Le vrai nom de Kautabach est Vivian.",
+      "ref": [
+        "CSTF 11 l.345"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Les contrebandiers prévoient de revenir plus tard reprendre le cercueil B et sa contrebande dans le caveau Ledermann et d'y remettre le cercueil A avec le corps du Doktor.",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Le Doktor avait fourni un double de la clé du caveau Ledermann, dont Christof et les pilleurs de tombes se servent pour l'ouvrir.",
+      "ref": [
+        "CSTF 09 l.101"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Faute du rituel khémrien à temps, le Doktor se réveille en mort-vivant à moitié fou, doué de volonté ; il a peur de tout le monde sauf de Christof Burcke.",
+      "ref": [
+        "CSTF 10 l.15",
+        "CSTF 11 l.364",
+        "CSTF 11 l.371"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les pilleurs de tombes entrent, cachent le cercueil C au caveau Y et attendent Christof.",
+      "condition": "Avant l'aube",
+      "ref": [
+        "CSTF 09 l.9"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Küster ouvre l'entrepôt et prépare la chapelle.",
+      "condition": "Midi",
+      "ref": [
+        "CSTF 09 l.13"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les citadins, Gustav, Ute et Willa arrivent ; l'histoire d'Ute se répand ; Christof arrive.",
+      "condition": "13H15",
+      "ref": [
+        "CSTF 09 l.17",
+        "CSTF 09 l.19",
+        "CSTF 09 l.21"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Le cortège des Ledermann quitte la ville.",
+      "condition": "13H30",
+      "ref": [
+        "CSTF 09 l.25"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "La procession des Fürstenrecht quitte la ville et accélère.",
+      "condition": "13H35",
+      "ref": [
+        "CSTF 09 l.29",
+        "CSTF 09 l.31"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les gardes Fürstenrecht tentent de prendre la porte, des échauffourées éclatent, des Ledermann vont chercher la milice.",
+      "condition": "13H45",
+      "ref": [
+        "CSTF 09 l.35"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Le père Erwin et la milice arrivent ; Einzel et Kautabach récupèrent le cercueil B.",
+      "condition": "14H00",
+      "ref": [
+        "CSTF 09 l.39",
+        "CSTF 09 l.41"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Einzel et Kautabach remplacent le cercueil A par le B et cachent le A.",
+      "condition": "14H15",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Gustav cherche à se faufiler et à surveiller puis examiner le cercueil A.",
+      "condition": "Si Gustav Weil voit l'échange",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Gustav informe le père Erwin puis le capitaine Schäler de ses soupçons.",
+      "condition": "S'il détecte la présence de Shyish",
+      "ref": [
+        "CSTF 09 l.53"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Gustav approche les Personnages pour qu'ils l'aident, ou agit par lui-même.",
+      "condition": "S'il n'est pas capable de convaincre les autorités, et en supposant que la milice ne l'arrête pas pour diffamation",
+      "ref": [
+        "CSTF 09 l.55"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Le prêtre annonce l'ordre des funérailles ; de jeunes nobles tentent de jeter le cercueil hors de l'autel ; la milice intervient.",
+      "condition": "14H30",
+      "ref": [
+        "CSTF 09 l.59",
+        "CSTF 09 l.61"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Les funérailles de Ledermann commencent.",
+      "condition": "14H45",
+      "ref": [
+        "CSTF 09 l.65"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Ute fait irruption et Willa enfonce une aiguille empoisonnée dans la jambe du père Erwin.",
+      "condition": "14H50",
+      "ref": [
+        "CSTF 09 l.69",
+        "CSTF 09 l.71"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "La pluie commence, les Fürstenrecht gagnent la chapelle, nouvelles échauffourées.",
+      "condition": "15H00",
+      "ref": [
+        "CSTF 09 l.75"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Reiner prononce l'éloge, Ute l'agresse, Willa s'enfuit et poignarde Christof au passage, Ute est raccompagnée en ville.",
+      "condition": "15H15",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Gustav Weil et le capitaine Schäler interdisent de quitter le cimetière, dispute d'autorité et risque d'émeute.",
+      "condition": "Au moment où le père Erwin s'effondre",
+      "ref": [
+        "CSTF 09 l.89"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Le cercueil B est placé dans le caveau Ledermann ; Gustav se rapproche de Christof.",
+      "condition": "15H45 ; si Gustav est encore en vie",
+      "ref": [
+        "CSTF 09 l.93",
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Gustav se retire avec l'intention de suivre Christof en ville.",
+      "condition": "S'il détecte des traces de Shyish sur Christof",
+      "ref": [
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Willa frappe ses autres cibles, puis retire son déguisement et regagne la ville.",
+      "condition": "15H45 ; une fois satisfaite",
+      "ref": [
+        "CSTF 09 l.97"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Christof et les pilleurs échangent le cercueil B contre le C.",
+      "condition": "16H00 ; si Christof est mort, les pilleurs achèvent seuls le travail",
+      "ref": [
+        "CSTF 09 l.101"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Christof et les pilleurs découvrent la contrebande et fouillent le cimetière à la recherche du cercueil perdu.",
+      "condition": "16H05, puis pendant la demi-heure qui suit",
+      "ref": [
+        "CSTF 09 l.105",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Un pilleur est coincé dans le caveau Fürstenrecht ; Christof et les autres quittent le cimetière par l'entrée secrète.",
+      "condition": "16H45 ; Christof s'il est encore en vie",
+      "ref": [
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Le doktor Ledermann se réveille, sort de son cercueil et s'enfuit en semant la panique.",
+      "condition": "17H00",
+      "ref": [
+        "CSTF 09 l.115"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Ute tente de retourner les accusations contre Albrecht.",
+      "condition": "Si Willa est découverte en tant qu'assassin",
+      "ref": [
+        "CSTF 11 l.288"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Willa prend un accent extrêmement fort et s'enfuit, ne se battant qu'acculée.",
+      "condition": "Si Willa est exposée",
+      "ref": [
+        "CSTF 11 l.307"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Willa tente de tuer Gustav Weil.",
+      "condition": "Il est possible qu'elle le remarque et décide qu'il s'intéresse de trop près au Doktor",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Einzel et Kautabach reviennent au cimetière reprendre le cercueil B dans le caveau Ledermann et le remplacer par le cercueil A.",
+      "condition": "Plus tard (retour prévu par les contrebandiers, sans heure donnée)",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Albrecht Wenger, Ute et Willa prennent position au fond de la chapelle, Christof se tient sur le côté.",
+      "condition": "14H30",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Le service funéraire est interrompu ; Küster peut remplacer le père Erwin et mener les funérailles.",
+      "condition": "Si (ou plus probablement, quand) le père Erwin est mis hors d'état de nuire ; remplacement s'il est tué ou mis hors d'état de nuire",
+      "ref": [
+        "CSTF 09 l.83",
+        "CSTF 09 l.87"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Les Fürstenrecht poussent les porteurs et placent leur propre cercueil sur l'autel, leurs gardes bousculant les personnes en deuil.",
+      "condition": "15H45",
+      "ref": [
+        "CSTF 09 l.93"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Les pilleurs de tombes prétendent que Küster les a appelés en renfort et empêchent, violemment s'il le faut, qu'on le vérifie auprès de lui.",
+      "condition": "Si quelqu'un leur fait remarquer que Küster est le seul gardien de ce jardin",
+      "ref": [
+        "CSTF 11 l.223"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Père Erwin Trauer, prêtre de Morr",
+      "role": "Officie aux deux enterrements. Arrive à la porte avec la milice, tranche l'ordre des funérailles, puis est la cible de l'aiguille empoisonnée de Willa. Homme grand et efflanqué, cheveux et barbe noirs, yeux enfoncés, robe noire, voix profonde.",
+      "motivation": "Le livre pose que tout le monde est égal dans la mort (les Ledermann, arrivés les premiers, passent d'abord). Il a des soupçons possibles sur le Doktor (piste d'introduction), la Haine des pilleurs de tombes et des nécromanciens, et une prévention contre les Magisters d'Améthyste. Un échange d'argent avec Greta et ses fils peut être remarqué.",
+      "ref": [
+        "CSTF 11 l.9",
+        "CSTF 11 l.18",
+        "CSTF 09 l.59",
+        "CSTF 09 l.71",
+        "CSTF 09 l.125",
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Hans Küster, sacristain",
+      "role": "Prépare l'entrepôt et la chapelle. Remplace Erwin comme officiant si celui-ci est hors d'état. Sait, avec Erwin, que les pilleurs n'ont rien à faire là.",
+      "motivation": "Aucune motivation propre donnée : il fait sa ronde sans dire un mot aux vivants et a reçu une formation d'initié pour assister un prêtre.",
+      "ref": [
+        "CSTF 11 l.26",
+        "CSTF 09 l.13",
+        "CSTF 09 l.87",
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Capitaine Robert Schäler",
+      "role": "Commande la milice : arrive avec six miliciens à la porte, reçoit les soupçons de Gustav, interdit de quitter le cimetière si Erwin tombe.",
+      "motivation": "Affable et diplomate, préfère désamorcer par les mots. Apprécie tout ce qui rétablit l'ordre, surtout au détriment des gardes Fürstenrecht (ce qu'il n'admettra jamais).",
+      "ref": [
+        "CSTF 11 l.62",
+        "CSTF 09 l.39",
+        "CSTF 09 l.53",
+        "CSTF 09 l.89",
+        "CSTF 10 l.13"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Milicien typique (hommes de Schäler)",
+      "role": "Six miliciens interviennent à la porte puis contre les jeunes nobles.",
+      "motivation": "Aucune motivation donnée. Recrutés pour leurs connaissances locales et leurs compétences sociales plus que pour le combat ; ignorés et écartés par les gardes Fürstenrecht.",
+      "ref": [
+        "CSTF 11 l.45",
+        "CSTF 09 l.39",
+        "CSTF 09 l.61",
+        "CSTF 09 l.123"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Greta Ledermann, veuve et contrebandière",
+      "role": "Cheffe secrète du plus grand gang de contrebande de la ville ; mène l'échange des cercueils pendant les funérailles de son mari. La cinquantaine, yeux bleus, air rusé.",
+      "motivation": "Gagner du temps et sortir sa marchandise (Délice de Ranald) du caveau Fürstenrecht avant qu'il soit ouvert et qu'elle soit découverte ; empêcher les funérailles Fürstenrecht de passer avant.",
+      "ref": [
+        "CSTF 11 l.81",
+        "CSTF 08 l.33",
+        "CSTF 08 l.35",
+        "CSTF 08 l.37",
+        "CSTF 09 l.121"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Reiner et Dieter Ledermann, fils et contrebandiers",
+      "role": "Suivent le cercueil, parlent avec Erwin, écartent Ute du cercueil ; Reiner, l'aîné, prononce l'éloge funèbre.",
+      "motivation": "Passent leur temps à aider leur mère dans la contrebande, leurs connaissances médicales n'étant qu'une façade ; ils ignorent toutefois que de la contrebande est cachée dans le caveau des Fürstenrecht, ce que seuls Greta, Einzel et Kautabach savent.",
+      "ref": [
+        "CSTF 11 l.98",
+        "CSTF 09 l.69",
+        "CSTF 09 l.79",
+        "CSTF 09 l.121"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Christof Burcke, apprenti du Doktor",
+      "role": "Apprenti en médecine et en nécromancie ; pilote l'échange de cercueils avec les pilleurs depuis le caveau Y ; cible de Willa. Mince, environ 25 ans, secret et paranoïaque.",
+      "motivation": "Faire parvenir le corps de son maître au laboratoire caché pour que le rituel khémrien le transforme en liche.",
+      "ref": [
+        "CSTF 08 l.15",
+        "CSTF 11 l.202",
+        "CSTF 09 l.129",
+        "CSTF 10 l.15"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Morri, Klaus et Willi, pilleurs de tombes",
+      "role": "Introduisent le cercueil C, échangent les cercueils, fouillent le cimetière pour retrouver le corps ; l'un d'eux est surpris dans le caveau Fürstenrecht.",
+      "motivation": "Accomplir le travail commandé par Christof (instructions suffisantes même sans lui), rester discrets, fuir la confrontation ; empêcher par tous les moyens qu'on vérifie leur couverture auprès de Küster.",
+      "ref": [
+        "CSTF 11 l.223",
+        "CSTF 09 l.9",
+        "CSTF 09 l.101",
+        "CSTF 09 l.107",
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Gustav Weil, sorcier d'Améthyste",
+      "role": "Enquêteur incognito ; cherche le Shyish sur le cercueil puis sur Christof ; alerte Erwin puis Schäler, peut demander l'aide des Personnages. Grand, émacié, parle peu.",
+      "motivation": "Trouver la preuve que le Doktor pratiquait la nécromancie, au bout d'une piste d'un an, et déterminer combien de personnes étaient de mèche avec lui. Préjugé contre les prêtres de Morr.",
+      "ref": [
+        "CSTF 08 l.19",
+        "CSTF 11 l.242",
+        "CSTF 09 l.51",
+        "CSTF 09 l.53",
+        "CSTF 09 l.55",
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Albrecht Wenger, fils illégitime du Doktor",
+      "role": "Commanditaire du scandale ; observe à l'écart puis au fond de la chapelle. Ignore que la fillette est une assassine.",
+      "motivation": "Amertume d'avoir été rejeté par son père : provoquer un scandale pour entacher le nom des Ledermann. Ne révèle sa filiation qu'à un Personnage particulièrement bienveillant ou sympathique.",
+      "ref": [
+        "CSTF 11 l.269",
+        "CSTF 08 l.23",
+        "CSTF 09 l.19",
+        "CSTF 09 l.127"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Ute Maller, actrice",
+      "role": "Joue la maîtresse éconduite : répand l'histoire, se jette sur le cercueil, interrompt l'éloge. Grande et blonde.",
+      "motivation": "Aspire à la gloire sur les scènes de l'Empire et tient son rôle pour embarrasser la famille. Si Willa est démasquée, elle retourne aussitôt les accusations vers Albrecht.",
+      "ref": [
+        "CSTF 11 l.286",
+        "CSTF 11 l.288",
+        "CSTF 08 l.25",
+        "CSTF 09 l.69",
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Willa « la Couturière » Belbrag, assassine halfling",
+      "role": "Déguisée en fillette d'environ six ans, empoisonne Erwin, poignarde Christof au passage, élimine d'autres témoins puis repart en halfling. Peut viser Weil.",
+      "motivation": "Engagée par des correspondants nécromanciens pour tuer Christof et quiconque en sait trop. Démasquée, elle fuit et ne se bat que si elle est acculée.",
+      "ref": [
+        "CSTF 11 l.307",
+        "CSTF 08 l.29",
+        "CSTF 09 l.47",
+        "CSTF 09 l.71",
+        "CSTF 09 l.79",
+        "CSTF 09 l.97"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Hannes Einzel, contrebandier",
+      "role": "Avec Kautabach, sort le cercueil B du caveau Fürstenrecht puis le substitue au cercueil A. Parle pour les deux.",
+      "motivation": "Vit pour l'excitation des situations périlleuses sous un extérieur blasé ; ne fait confiance qu'à son partenaire ; exécute le plan de Greta.",
+      "ref": [
+        "CSTF 11 l.328",
+        "CSTF 09 l.41",
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Kautabach, contrebandier",
+      "role": "Colosse très reconnaissable, partenaire d'Einzel dans l'échange des cercueils. Kautabach est un surnom ; son vrai nom, Vivian, est tu même à Einzel.",
+      "motivation": "Aucune motivation propre donnée : atout de l'opération des Ledermann, ne fait confiance qu'à Einzel.",
+      "ref": [
+        "CSTF 11 l.345",
+        "CSTF 11 l.328",
+        "CSTF 09 l.41"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Doktor Albrecht Ledermann (décédé)",
+      "role": "Défunt du cercueil A, célébré par la ville ; se réveille à 17h00 derrière la cabane et sème la panique jusqu'à sa destruction.",
+      "motivation": "De son vivant : ressusciter en liche après les funérailles. Réveillé sans le rituel : confus, apeuré, il fuit tout le monde.",
+      "ref": [
+        "CSTF 08 l.7",
+        "CSTF 11 l.364",
+        "CSTF 09 l.115"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Comtesse Minette von Fürstenrecht",
+      "role": "Nouvelle cheffe de la maison ; petite-nièce de la défunte. Ordonne aux gardes d'escorter les jeunes nobles en ville. Mince, nez crochu, la cinquantaine.",
+      "motivation": "Donner à la défunte des funérailles qui impressionnent les habitants, honorent sa mémoire et consolident sa position dominante. Préjugé contre les classes inférieures.",
+      "ref": [
+        "CSTF 11 l.134",
+        "CSTF 09 l.29",
+        "CSTF 09 l.61",
+        "CSTF 11 l.145"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Comtesse Élise von Fürstenrecht (défunte)",
+      "role": "Seconde défunte du jour ; son cercueil et son caveau familial sont au centre de la rivalité et de la contrebande.",
+      "motivation": "Aucune : morte peu après le Doktor.",
+      "ref": [
+        "CSTF 08 l.11",
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Karsen, majordome des Fürstenrecht",
+      "role": "Pousse le cocher à accélérer pour dépasser le cortège Ledermann.",
+      "motivation": "N'apprécie pas que les Fürstenrecht passent après les funérailles d'un roturier.",
+      "ref": [
+        "CSTF 09 l.29",
+        "CSTF 09 l.31"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Chef des gardes de Fürstenrecht (non nommé)",
+      "role": "Revendique l'autorité au nom de la comtesse après la chute d'Erwin.",
+      "motivation": "Imposer l'autorité de la maison Fürstenrecht face au capitaine et à Gustav.",
+      "ref": [
+        "CSTF 09 l.89"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Gardes Fürstenrecht (six en livrée avec hallebardes)",
+      "role": "Flanquent le carrosse, bloquent la porte aux Ledermann, escortent les jeunes nobles, bousculent les endeuillés.",
+      "motivation": "Intimider, imposer le respect et protéger leurs maîtres ; méprisent la milice.",
+      "ref": [
+        "CSTF 09 l.29",
+        "CSTF 09 l.35",
+        "CSTF 09 l.39",
+        "CSTF 09 l.61",
+        "CSTF 09 l.93",
+        "CSTF 09 l.123",
+        "CSTF 11 l.183"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Fürstenrecht de moindre importance (héritiers, jeunes nobles)",
+      "role": "Accompagnent la comtesse ; une poignée tente de jeter le cercueil Ledermann hors de l'autel ; les plus riches envahissent la chapelle sous la pluie.",
+      "motivation": "Voir la comtesse mise en bière pour que le testament soit lu et les biens répartis ; faire respecter leur rang.",
+      "ref": [
+        "CSTF 11 l.149",
+        "CSTF 08 l.11",
+        "CSTF 09 l.61",
+        "CSTF 09 l.75"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Domestiques Fürstenrecht (servantes, valets de pied)",
+      "role": "Suite du cortège, échauffourées avec les endeuillés ; portent des rafraîchissements.",
+      "motivation": "Aucune motivation donnée.",
+      "ref": [
+        "CSTF 11 l.166",
+        "CSTF 09 l.29",
+        "CSTF 09 l.35"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Riverains et anciens patients du Doktor (endeuillés Ledermann)",
+      "role": "Foule qui arrive, suit le cortège, se heurte aux serviteurs ; un groupe va chercher la milice ; certains ramènent Ute en ville.",
+      "motivation": "Pleurer un médecin respecté qui soignait les insolvables ; refuser d'être évincés par des nobles. Après la scène, certains veulent savoir qui a poussé Ute, d'autres les détails de la liaison.",
+      "ref": [
+        "CSTF 08 l.7",
+        "CSTF 11 l.115",
+        "CSTF 09 l.35",
+        "CSTF 09 l.79",
+        "CSTF 09 l.121"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Correspondants nécromanciens du Doktor (non nommés, hors scène)",
+      "role": "Commanditaires de Willa.",
+      "motivation": "Peur d'être découverts après les funérailles.",
+      "ref": [
+        "CSTF 08 l.29",
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Ancien compagnon d'Erwin dans l'Ordre de la Garde Noire (non nommé, hors scène)",
+      "role": "Expéditeur de la lettre que les Personnages apportent (piste d'introduction « Un message vital »).",
+      "motivation": "Peut-être répondre à une enquête d'Erwin sur le Doktor, peut-être un tout autre sujet : le livre le laisse ouvert.",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Prêtre de Morr connu des Personnages (non nommé, hors scène)",
+      "role": "Connaissance faite au cours d'aventures passées, dans la piste d'introduction « Un message vital » ; les Personnages ont été envoyés porter la lettre au père Erwin, le livre ne dit pas expressément par qui.",
+      "motivation": "Aucune motivation donnée ; le livre permet de le remplacer par un Personnage prêtre ou fidèle de Morr.",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Mère d'Albrecht Wenger (non nommée, défunte, hors scène)",
+      "role": "Ancienne liaison du Doktor étudiant ; s'est fait passer pour la grande sœur d'Albrecht ; ses lettres d'amour avec le Doktor sont en possession de son fils.",
+      "motivation": "Aucune motivation donnée : morte le cœur brisé, elle a avoué la vérité à son fils sur son lit de mort.",
+      "ref": [
+        "CSTF 08 l.23",
+        "CSTF 11 l.269",
+        "CSTF 11 l.282"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le Jardin de Morr : cimetière hors de la ville ou près de ses portes, relié par une courte route de gravier.",
+      "ref": [
+        "CSTF 06 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La ville natale du Doktor et la route vers le jardin : départ des deux cortèges, où la route est trop étroite pour dépasser ; lieu de retour d'Ute, des gardes escorteurs et de Willa.",
+      "ref": [
+        "CSTF 09 l.25",
+        "CSTF 09 l.31",
+        "CSTF 09 l.97",
+        "CSTF 07 l.13"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La porte et l'enceinte : grilles de fer à pointes de 3,5 m, double porte de fer dans un mur de pierre à l'avant ; théâtre des échauffourées.",
+      "ref": [
+        "CSTF 06 l.9",
+        "CSTF 09 l.35",
+        "CSTF 09 l.39"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La maison du sacristain : d'un côté de l'entrée, simple deux-pièces fermé à clef.",
+      "ref": [
+        "CSTF 06 l.9"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La cabane à outils (remise) : de l'autre côté de l'entrée, fermée à clef ; brouette, pioches, pelles, outils de jardinage.",
+      "ref": [
+        "CSTF 06 l.9"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "L'arrière de la cabane à outils : près d'un tas de terre, où le cercueil A est caché sous un drap et où le Doktor se réveille.",
+      "ref": [
+        "CSTF 09 l.45",
+        "CSTF 09 l.115",
+        "CSTF 08 l.37"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "La chapelle : structure ouverte de pierre sombre, à arches et sans portes ; autel de pierre drapé de noir, quatre chandeliers, rangées de chaises pliantes.",
+      "ref": [
+        "CSTF 06 l.13",
+        "CSTF 09 l.13",
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "La roseraie autour de la chapelle, avec les roses noires de Morr ; les citadins s'y rassemblent.",
+      "ref": [
+        "CSTF 06 l.17",
+        "CSTF 09 l.17"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Les caveaux des nobles et des plus riches, entourant la roseraie et tournés vers la chapelle.",
+      "ref": [
+        "CSTF 06 l.23"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Les quatre allées principales bordées de caveaux familiaux de plus en plus petits, jusqu'à l'allée de la parcelle des indigents.",
+      "ref": [
+        "CSTF 06 l.23"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Le faux caveau marqué X : entrepôt du matériel de rituel, sans nom ni blason ; les contrebandiers se cachent derrière.",
+      "ref": [
+        "CSTF 06 l.25",
+        "CSTF 09 l.41"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Le caveau Y : serrure crochetée par les pilleurs, cache du cercueil C puis du cercueil B, chariot garé derrière.",
+      "ref": [
+        "CSTF 09 l.9",
+        "CSTF 09 l.21",
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Le caveau de la famille Fürstenrecht : entrepôt et zone de transit de la contrebande ; à 16h45, cercueils ouverts et un pilleur coincé à l'intérieur.",
+      "ref": [
+        "CSTF 08 l.33",
+        "CSTF 09 l.41",
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Le caveau de la famille Ledermann : reçoit le cercueil B, puis le cercueil C après l'échange.",
+      "ref": [
+        "CSTF 09 l.95",
+        "CSTF 09 l.101",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Les quatre quadrants de tombes : pierres tombales et petits monuments, haute bourgeoisie au centre, modestes aux bords.",
+      "ref": [
+        "CSTF 06 l.31"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "La parcelle des indigents : bande herbeuse au fond, tombes non marquées, non entretenues et évitées.",
+      "ref": [
+        "CSTF 06 l.31",
+        "CSTF 06 l.23"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "L'entrée secrète du jardin, connue des seuls pilleurs : arrivée avant l'aube et fuite.",
+      "ref": [
+        "CSTF 09 l.9",
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Le laboratoire secret de Christof, où attendent le manuscrit khémrien et les objets du rituel (destination hors jardin, non décrite).",
+      "ref": [
+        "CSTF 08 l.15",
+        "CSTF 09 l.129"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Note sur l'expédition de « produits marinés » portant le nom de la ville natale du Doktor (accroche). Le livre ne donne pas le texte de la note.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 07 l.13"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Lettre d'un ancien compagnon de la Garde Noire au père Erwin (accroche) ; contenu laissé ouvert, aucun texte donné.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Demande du père Erwin aux porteurs de la lettre : attendre qu'il ait fini quelques enterrements.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Lettres d'amour entre la mère d'Albrecht Wenger et le Doktor (possession d'Albrecht) ; texte non donné.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 11 l.282"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Lettres de créance / licence de collège de Gustav Weil, preuve de son statut ; texte non donné.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 11 l.242",
+        "CSTF 11 l.255"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Les accroches d'arrivée : pourquoi le groupe se trouve au Jardin de Morr cet après-midi, à midi, le jour de l'enterrement (nobles découvrant que d'autres funérailles ont la priorité, traque de la Couturière, simple foule en deuil).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 07 l.5",
+        "CSTF 07 l.21",
+        "CSTF 07 l.25",
+        "CSTF 07 l.29"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Description d'arrivée : la route de gravier, les hautes grilles, la porte, la maison et la remise.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 06 l.5",
+        "CSTF 06 l.9"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Description de la chapelle ouverte, de la roseraie et des roses noires.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 06 l.13",
+        "CSTF 06 l.17"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Description des caveaux et des tombes, du faux caveau sans nom ni blason à la parcelle des indigents.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 06 l.23",
+        "CSTF 06 l.25",
+        "CSTF 06 l.31"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Midi : le sacristain drape l'autel de noir, dresse les chandeliers et les cierges noirs, installe les chaises.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.13"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "13h15 : arrivée des citadins, l'étranger en retrait, la femme voilée et la fillette, Christof contournant la foule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.17",
+        "CSTF 09 l.19",
+        "CSTF 09 l.21"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "La triste histoire que raconte Ute à qui l'approche avec gentillesse : liaison avec le Doktor, enfant non reconnu, pauvreté et disgrâce ; elle se répand dans la foule.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.19"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "13h30 et 13h35 : les deux cortèges quittent la ville (chariot drapé de noir ; carrosse aux six pur-sang et gardes en livrée).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.25",
+        "CSTF 09 l.29"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "La course des cortèges : le majordome donne un coup de coude au cocher (paroles inaudibles), les Fürstenrecht pressent le pas.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.31"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "13h45 : échauffourées à la porte, des endeuillés courent chercher la milice, les nuages de pluie se forment.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.35"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "14h00 : discussion tendue à la porte entre les deux familles, le père Erwin et le capitaine Schäler, chaque famille exigeant de passer la première.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.39"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Indice visuel du cercueil dissimulé qui ressemble à un bout du tas de terre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Gustav informe le père Erwin puis le capitaine de ses soupçons de nécromancie ; s'il échoue, il sollicite l'aide des Personnages étrangers.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.53",
+        "CSTF 09 l.55"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "14h30 : le prêtre annonce que tous sont égaux dans la mort et que les Ledermann, arrivés les premiers, passent d'abord.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Échange d'argent entre Greta, ses fils et le père Erwin, perceptible au regard.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Indignation des Fürstenrecht, tentative de jeter le cercueil hors de l'autel, ordre de la comtesse à ses gardes d'escorter le groupe en ville.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.61"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "14h45 : les Fürstenrecht attendent dehors en pressant le père Erwin ; les funérailles commencent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.65"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "14h50 : irruption d'Ute, cri déchirant, hurlements semi-cohérents sur leur amour, le rejet, la grossesse et la pauvreté ; chuchotements de la foule.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.69"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "La piqûre : la « fillette » ballottée enfonce une aiguille dans la jambe du père Erwin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.71"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "15h00 : la pluie tombe, les Fürstenrecht envahissent la chapelle avec leur cercueil, nouvelles échauffourées.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.75"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "15h15 : éloge funèbre de Reiner sur sa relation avec son père.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Sanglots et commentaires amers d'Ute pendant l'éloge : elle et sa fille ont été rejetées et ignorées.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Fuite de Willa dans la foule qui veut aider la « petite fille », et Ute raccompagnée en ville avec un regard rapide vers Wenger.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Effondrement du père Erwin : Weil et Schäler annoncent que personne ne doit quitter le cimetière ; le chef des gardes réclame l'autorité au nom de la comtesse ; menace d'émeute.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.89"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "15h45 : le cercueil B est porté au caveau Ledermann tandis que les Fürstenrecht s'emparent de l'autel.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.93",
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Retrait de Willa : la « petite fille » errante ôte son déguisement derrière un caveau et repart en halfling.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.97"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "16h00 et 16h05 : échange au caveau Ledermann, découverte du Délice de Ranald dans le cercueil B, fouille frénétique du cimetière.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.101",
+        "CSTF 09 l.105",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Mensonge des pilleurs accostés : travail d'entretien usuel ; si on objecte que Küster est le seul gardien, il les aurait appelés en renfort.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.105",
+        "CSTF 11 l.223"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "16h45 : ouverture du caveau Fürstenrecht, cercueils répandus, lutte avec le pilleur surpris, fuite des autres par l'entrée secrète.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "17h00 : le Doktor force son cercueil, repousse le drap et s'enfuit en poussant d'horribles cris.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.115",
+        "CSTF 11 l.364"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Confidence d'Albrecht Wenger à un Personnage bienveillant : sa naissance, sa mère crue grande sœur, ses vaines tentatives de renouer.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 11 l.269"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Ute accuse Albrecht pour se disculper si Willa est démasquée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 11 l.288"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Willa exposée parle avec un accent extrêmement fort et s'enfuit.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 11 l.307"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Portraits à l'écran des PNJ : Erwin, Küster, Schäler, Greta, les fils, Minette, Christof, pilleurs, Weil, Ute, Willa, Einzel, Kautabach, le Doktor réveillé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 11 l.9",
+        "CSTF 11 l.26",
+        "CSTF 11 l.62",
+        "CSTF 11 l.81",
+        "CSTF 11 l.98",
+        "CSTF 11 l.134",
+        "CSTF 11 l.202",
+        "CSTF 11 l.223",
+        "CSTF 11 l.242",
+        "CSTF 11 l.286",
+        "CSTF 11 l.307",
+        "CSTF 11 l.328",
+        "CSTF 11 l.345",
+        "CSTF 11 l.364"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Épilogue : suites selon l'aide apportée aux Ledermann, aux Fürstenrecht, au capitaine, à Christof, à l'Ordre d'Améthyste et au culte de Morr (dont une bourse lancée par un laquais, au plus 20 couronnes).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 10 l.9",
+        "CSTF 10 l.11",
+        "CSTF 10 l.13",
+        "CSTF 10 l.15",
+        "CSTF 10 l.17",
+        "CSTF 10 l.19"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Avant l'aube : les pilleurs habillés en ouvriers entrent avec un cercueil sur un chariot, crochètent le caveau Y et s'y cachent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.9"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "14h00 et 14h15 : pendant l'altercation, Einzel et Kautabach sortent le cercueil B du caveau Fürstenrecht, se cachent derrière le faux caveau, puis échangent les cercueils sur l'autel.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.41",
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Gustav use de sa Seconde vue pour chercher des traces de Shyish sur ou autour du cercueil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.51"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Küster prend la relève du père Erwin et mène des funérailles correctes, à défaut d'être tout à fait convenables, au mécontentement des Fürstenrecht.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "CSTF 09 l.87"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Les amis des Ledermann pressent Ute de dire qui l'a poussée à agir, d'autres veulent les détails de sa liaison.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Christof face à des Personnages qui l'aident à transporter le corps : reconnaissant, mais lent à faire confiance.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "CSTF 10 l.15"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Remarquer que quelque chose cloche au cercueil A, recouvert d'un drap près du tas de terre derrière la cabane à outils.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-10) ; peut devenir Accessible (+20) si un Personnage a des raisons de croire que le cercueil a été caché dans la zone",
+      "ref": [
+        "CSTF 09 l.45"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Gustav Weil voit l'échange des cercueils : le MJ choisit s'il le voit automatiquement ou s'il doit faire un Test (Test de PNJ).",
+      "competence": "Perception",
+      "difficulte": "déterminée par les circonstances du moment",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Gustav, s'il a détecté du Shyish, informe le père Erwin puis le capitaine Schäler. Selon le MJ, ils le croient aussitôt ou des Tests peuvent être nécessaires.",
+      "competence": "Charme ou tout autre Test semblant adéquat",
+      "difficulte": "non précisée",
+      "ref": [
+        "CSTF 09 l.53"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Remarquer un échange d'argent entre Greta Ledermann (avec ses fils) et le père Erwin ; ouvert à n'importe quel Personnage.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "CSTF 09 l.59"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Les pilleurs de tombes accostés tentent de mentir et prétendent faire un travail d'entretien usuel.",
+      "competence": "Sociabilité (mensonge des PNJ)",
+      "difficulte": "non précisée ; seule la valeur 35 est donnée",
+      "ref": [
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Règle générale de rivalité : les Tests de Sociabilité entre membres de groupes rivaux sont plus durs, et la difficulté peut encore monter à mesure que les événements avancent.",
+      "competence": "Sociabilité (Tests)",
+      "difficulte": "un cran plus difficile que la normale",
+      "ref": [
+        "CSTF 09 l.119"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Devenir des alliés de la famille Ledermann après avoir évité que la contrebande soit révélée aux funérailles : bon contexte et quelques jets réussis.",
+      "competence": "non précisée",
+      "difficulte": "non précisée",
+      "ref": [
+        "CSTF 10 l.9"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Guérir le père Erwin mis hors d'état : le livre demande des Personnages ayant les compétences et les fournitures adéquates, sans écrire de Test chiffré.",
+      "competence": "non précisée (« les compétences et les fournitures adéquates »)",
+      "difficulte": "non précisée",
+      "ref": [
+        "CSTF 09 l.85"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "13H45, portes du jardin : les gardes Fürstenrecht (six en livrée avec hallebardes) tentent de prendre le contrôle de la porte ; échauffourées entre les Ledermann en deuil et les serviteurs Fürstenrecht (nombre non donné). Un groupe de Ledermann part chercher la milice.",
+      "ref": [
+        "CSTF 09 l.29",
+        "CSTF 09 l.35"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "14H00 : les gardes empêchent les Ledermann d'entrer ; arrivent six miliciens menés par le capitaine Schäler, avec le père Erwin.",
+      "ref": [
+        "CSTF 09 l.39"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "14H30 : une poignée de jeunes nobles Fürstenrecht tentent de jeter le cercueil des Ledermann hors de l'autel ; la milice intervient.",
+      "ref": [
+        "CSTF 09 l.61"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "14H50 : Ute Maller se jette sur le cercueil (Greta, Reiner et Dieter tentent de l'écarter) ; Willa, déguisée en enfant, en profite pour piquer le père Erwin à la jambe d'une aiguille empoisonnée.",
+      "ref": [
+        "CSTF 09 l.69",
+        "CSTF 09 l.71"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "15H00 : pluie, les plus riches Fürstenrecht forcent le passage vers la chapelle avec leur cercueil ; nouvelles échauffourées.",
+      "ref": [
+        "CSTF 09 l.75"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "15H15 : Ute se jette sur Reiner ; Willa s'échappe, piquant au besoin quelques personnes avec son aiguille, et tente de poignarder Christof au passage.",
+      "ref": [
+        "CSTF 09 l.79"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Après l'effondrement du père Erwin : interdiction de quitter le cimetière, dispute d'autorité (Gustav Weil, Schäler, chef des gardes Fürstenrecht), jusqu'à un réel danger d'émeute.",
+      "ref": [
+        "CSTF 09 l.89"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "15H45 : les Fürstenrecht poussent les porteurs Ledermann pour placer leur cercueil sur l'autel, leurs gardes bousculant les personnes en deuil.",
+      "ref": [
+        "CSTF 09 l.93"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Willa, assassine halfling, peut tenter de tuer Gustav Weil s'il s'intéresse de trop près au Doktor, puis s'occupe de ses autres cibles (Christof, Gustav, père Erwin, éventuellement les Personnages).",
+      "ref": [
+        "CSTF 09 l.47",
+        "CSTF 09 l.97",
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Willa exposée s'enfuit et ne se bat que si elle est acculée (un profil ; aiguilles enduites de Lotus Noir, coup-de-poing).",
+      "ref": [
+        "CSTF 11 l.307",
+        "CSTF 11 l.320"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "16H05 et la demi-heure suivante : les trois pilleurs de tombes (Morri, Klaus, Willi) peuvent être rencontrés n'importe où ; ils restent discrets et fuient la confrontation.",
+      "ref": [
+        "CSTF 09 l.105",
+        "CSTF 09 l.107"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Les pilleurs de tombes peuvent user de violence pour empêcher quiconque de vérifier leur histoire auprès de Küster.",
+      "ref": [
+        "CSTF 11 l.223"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "16H45 : un pilleur de tombes (un seul) est surpris dans le caveau Fürstenrecht ; lutte pendant qu'il tente de s'échapper.",
+      "ref": [
+        "CSTF 09 l.111"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "17H00 : le Doktor Ledermann mort-vivant (un) sort de son cercueil derrière la cabane et sème la panique jusqu'à être traqué et détruit (Peur 2, Frénésie s'il est acculé).",
+      "ref": [
+        "CSTF 09 l.115",
+        "CSTF 11 l.371"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Opposition possible, sans combat écrit par le livre : les deux contrebandiers Einzel (pistolet, épée) et Kautabach (arbalète lourde, épée), occupés à déplacer les cercueils B et A.",
+      "ref": [
+        "CSTF 09 l.41",
+        "CSTF 09 l.45",
+        "CSTF 11 l.339",
+        "CSTF 11 l.354"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "PX libres pour une bonne interprétation et de l'astuce, en plus du barème.",
+      "ref": [
+        "CSTF 10 l.23"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "10-400 PX (valeur telle qu'imprimée dans le fichier Source/, fourchette anormale au regard des autres lignes, à vérifier au PDF) chaque fois que le conflit Ledermann / Fürstenrecht est évité ou que l'ordre est rétabli.",
+      "ref": [
+        "CSTF 10 l.25"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "10-50 PX à chaque fois que les Personnages empêchent Willa de tuer quelqu'un.",
+      "ref": [
+        "CSTF 10 l.26"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "10-50 PX pour avoir aidé à capturer Christof Burcke.",
+      "ref": [
+        "CSTF 10 l.27"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "10-50 PX pour avoir aidé à capturer Willa Belbrag.",
+      "ref": [
+        "CSTF 10 l.28"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "20 PX pour s'être occupé du Doktor mort-vivant.",
+      "ref": [
+        "CSTF 10 l.29"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "5-25 PX pour avoir mis à jour le réseau de contrebande.",
+      "ref": [
+        "CSTF 10 l.30"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "5-25 PX pour avoir aidé à empêcher Ute de faire une scène.",
+      "ref": [
+        "CSTF 10 l.31"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "5-25 PX pour identifier Albrecht et arrêter le scandale qu'il cherche à déclencher.",
+      "ref": [
+        "CSTF 10 l.32"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Alliance possible avec la famille Ledermann et ses contrebandiers : biens illicites ou biens ordinaires à bas prix, transport secret de personnes et de cargaisons.",
+      "ref": [
+        "CSTF 10 l.9"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Gratitude des Fürstenrecht, de courte durée sans le Talent Noblesse : faveur mineure (introduction, invitation) à demander avant la fin de la journée ; au choix du MJ, une bourse d'au plus 20 Couronnes d'or.",
+      "ref": [
+        "CSTF 10 l.11"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Capitaine de la milice : une ou deux missions, ou des informations sur les habitants et la pègre.",
+      "ref": [
+        "CSTF 10 l.13"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Ordre d'Améthyste : avec Weil comme parrain, un magicien non affilié peut être accepté en formation à l'art de la mort ; Weil peut revenir comme contact et source d'aventures.",
+      "ref": [
+        "CSTF 10 l.17"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Culte de Morr : assistance, formation et pistes d'aventures, comme pour l'Ordre d'Améthyste.",
+      "ref": [
+        "CSTF 10 l.19"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Objet prélevable : anneau valant 3 Couronnes d'or sur le Doktor mort-vivant.",
+      "ref": [
+        "CSTF 11 l.373"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Butin potentiel (le livre ne le présente pas comme une récompense) : une fortune en Délice de Ranald dans le cercueil B.",
+      "ref": [
+        "CSTF 09 l.105"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Gratitude de Christof Burcke pour l'aide au transport du corps de son maître ; sa confiance est lente à venir et la corruption reste un risque constant.",
+      "ref": [
+        "CSTF 10 l.15"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Accroche : les Personnages enquêtaient sur un réseau de nécromanciens et ont découvert une note sur des « produits marinés » portant le nom de la ville natale du Doktor.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 07 l.13"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Accroche : les Personnages connaissent un prêtre de Morr (ou l'un d'eux est prêtre ou fidèle de Morr) et portent une lettre au père Erwin.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 07 l.17"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Accroche : des Personnages nobles sont alliés ou parents éloignés de la famille Fürstenrecht.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 07 l.21"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Accroche : les Personnages suivent la piste de l'assassin « la Couturière ».",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 07 l.25"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Présence d'un prêtre de Morr parmi les Personnages ou la foule : seule alternative à Küster pour officier si Erwin est hors d'état.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.87"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Position des trois cercueils : A (corps du Doktor) mis sous drap derrière la cabane, B (contrebande) sur l'autel puis au caveau Ledermann, puis emporté au caveau Y, C (inconnu) laissé au caveau Ledermann.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.45",
+        "CSTF 09 l.95",
+        "CSTF 09 l.101"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Gustav Weil a vu ou non l'échange des cercueils.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.47"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Gustav détecte du Shyish et convainc ou non les autorités ; sinon il peut approcher les Personnages ou agir seul (la milice peut l'arrêter pour diffamation).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.53",
+        "CSTF 09 l.55"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Père Erwin : guéri (le service reprend), ou tué / hors d'état (Küster le remplace).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.85",
+        "CSTF 09 l.87"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Gustav Weil en vie ou non ; s'il détecte du Shyish sur Christof, il le suivra en ville.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 09 l.95"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Christof Burcke en vie ou mort à 16H00 (les pilleurs de tombes poursuivent le travail s'il est mort).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.101"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Christof Burcke capturé avec l'aide des Personnages.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 10 l.27"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Willa exposée ou capturée ; si elle est découverte, Ute tente de retourner les accusations vers Albrecht.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 10 l.28",
+        "CSTF 11 l.288"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Albrecht Wenger identifié et scandale arrêté, ou non.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 10 l.32"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Doktor réveillé en mort-vivant, puis traqué et détruit.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.115",
+        "CSTF 10 l.29"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Corps du maître transporté ou non au laboratoire à temps, avec l'aide des Personnages (gratitude et confiance lente de Christof).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.15"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Relation avec la famille Ledermann : méfiance envers qui connaît la contrebande, ou alliance si elle est protégée, faveur aussi pour la dissimulation de la nécromancie du Doktor.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.9"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Reconnaissance de la famille Fürstenrecht (dignité préservée).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.11"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Estime du capitaine de la milice selon les troubles prévenus ou l'ordre rétabli.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.13"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Impression faite sur l'Ordre d'Améthyste (Doktor et apprenti démasqués, réseau de correspondants découvert).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.17"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Estime du Culte de Morr (père Erwin aidé, complot déjoué sans faute imputable au père).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.19"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Opération de contrebande des Ledermann révélée ou gardée secrète.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.9",
+        "CSTF 10 l.30"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Scène d'Ute empêchée ou non.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 10 l.31"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Conflit entre les Ledermann et les Fürstenrecht évité, ou ordre rétabli, à chaque occasion.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 10 l.25"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Personnages repérés par Willa comme en sachant trop, donc ajoutés à ses cibles.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "CSTF 09 l.129"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Exposition à la corruption des Personnages qui se mêlent de la nécromancie avec Christof.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "CSTF 10 l.15"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Le livre ne donne ni nombre de séances, ni niveau de dangerosité, ni niveau des Personnages (recherche de « séance », « session », « durée », « difficulté », « dangereux », « débutant », « expérimenté » dans les fichiers 00 à 12 : aucune indication de ce type). Il dit seulement que beaucoup de choses se passent en même temps et que le MJ tranche les conséquences.",
+      "ref": [
+        "CSTF 05 l.23"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Aventure à sept intrigues entremêlées.",
+      "ref": [
+        "CSTF 05 l.15"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Temps de jeu : un seul jour, celui de l'enterrement du Doktor ; l'aventure démarre à midi.",
+      "ref": [
+        "CSTF 07 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "La chronologie des événements va d'avant l'aube (pilleurs de tombes) à 17H00 (réveil du Doktor) ; elle peut être modifiée par les actions des Personnages ou à la guise du MJ.",
+      "ref": [
+        "CSTF 09 l.5",
+        "CSTF 09 l.9",
+        "CSTF 09 l.113"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

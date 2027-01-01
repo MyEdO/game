@@ -19,6 +19,10 @@ export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = ca
 
 /** Groupe d'armes LANCÉES sous `cat` : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.140 ; #4330 */
 export const groupeLance = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'lancee', id, cat);
+
+/** Les armes du Groupe `id` rattrapent-elles un fuyard. DSLF 104 l.19 */
+export const groupePoursuivant = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poursuivante', id, cat);
+
 /** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.140 ; #4330 */
 export const isThrownWeapon = (
   w: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus(),

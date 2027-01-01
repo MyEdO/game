@@ -34,11 +34,11 @@ const LETTRE = 'lettre-de-fixture';
 sousLesFactionsDeTest([
   { ...LA_GUILDE, traite: 'mariages' }, { ...LA_LIGUE, traite: 'mariages' }, LA_BELLIGERANTE,
   { type: 'factions', id: RECLUSE, label: 'La recluse', source: { book: 'livre-de-base', page: 1 }, traite: 'accords', langue: 'saurien', sansArgent: true },
-], [{
+], { 'creatures.json': [{
   id: LETTRE, type: 'creatures', label: 'Lettré', titre: null, folder: 'Test', source: { book: 'livre-de-base', page: 0 },
   char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 10 },
   traits: [], optionals: [], skills: [{ id: 'langue', spec: 'reikspiel', value: 35 }], talents: [], trappings: [], spells: [], desc: '',
-}]);
+}] });
 poserLaTableDesSites(true);
 
 const SEMAINE_DE_JEU = 8 * MINUTES_PER_DAY;

@@ -24,7 +24,7 @@ const feu = findSpellById('grands-feux-d-u-zhul')!;
 const pha = findSpellById('protection-de-pha')!;
 
 const point: EntreeVivante<SpellData> = {
-  ...foret, id: 'epreuve-ancrage-point', label: 'Zone sur un point', cn: 0, variants: undefined,
+  ...foret, id: 'epreuve-ancrage-point', label: 'Zone sur un point', cn: 0, variants: undefined, conditionDeLancement: undefined,
   duration: { kind: 'rounds', value: 2 },
 };
 const cible: EntreeVivante<SpellData> = {

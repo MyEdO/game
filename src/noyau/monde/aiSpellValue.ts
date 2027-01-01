@@ -50,9 +50,7 @@ import { opSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { demandesDeDes, joueLObjetVise } from '../../engine/faitsDOp';
-import {
-  applyOps,
-} from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import {
   caracDuCombattant,
@@ -131,7 +129,8 @@ import { adversairesADesigner, combatantsWithinRadius, moveEnv } from './combatG
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
 import { solPose, type PartDeZone } from './zones';
-import { climbTraverseFor, distancesDeMarcheVers, placesAPortee, tileKey, type Pt } from './path';
+import { distancesDeMarcheVers, placesAPortee, tileKey, traverseeDe, type Pt } from './path';
+import { saitNager } from '../../engine/nage';
 import { meleeReachTiles } from '../../engine/engagement';
 import { echelleDe } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
@@ -651,8 +650,8 @@ function routeOuverte(avant: Combatant, apres: Combatant, adverse: Combatant, ro
   return contactGagne(apres, adverse, rounds, [uneFoisParDecision([avant, adverse], ['approche'], ctx, () => approcheDe(avant, adverse, scene, combatants, cat)), approcheDe(apres, adverse, scene, combatants, cat)], cat);
 }
 
-/** Ce qu'une fiche passe à pied et qu'une autre ne passe pas : ses terrains d'élection, ses arêtes et son vol. */
-const passages = (c: Combatant, cat: Catalogue): string => JSON.stringify([requiredTerrains(c, cat), climbTraverseFor(c.traits, cat), mouvementDeVol(c, cat) != null]);
+/** Ce qu'une fiche passe à pied et qu'une autre ne passe pas : ses terrains d'élection, ses arêtes, son vol et sa nage. */
+const passages = (c: Combatant, cat: Catalogue): string => JSON.stringify([requiredTerrains(c, cat), traverseeDe(c, false, cat), saitNager(c, cat)]);
 
 /** Ce que vaut par Round une fiche face à un adversaire : son Action et son Mouvement, le coup qu'elle reçoit de lui en moins. */
 const forceEnCombat = (c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>

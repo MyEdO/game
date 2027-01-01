@@ -55,7 +55,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { combatConditionCtx } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
-import { lignesDuJeteur, rollFrozenOpposedAttacker } from './triggeredTest';
+import { lignesDuJeteur, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -214,13 +214,12 @@ const drCumuleDe = (porteur: Combatant, etat: string): number => porteur.conditi
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
   const avant = drCumuleDe(porteur, etat);
-  const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
+  const { total: cumul, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
     return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, value: pionsSansLigne(porteur, etat, catalogue) }], {
       idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
     });
   }
-  const cumul = echoue ? 0 : total;
   projeterLesEtats(porteur, porteur.conditions.map((x) => (x.id === etat ? { ...x, drCumule: cumul } : x)));
   const entree: EntreeDuJournal = { sorte: 'etendu', test: 'degagement', objet: libelleDe('etats', etat, catalogue), cumul, cible, ...(echoue ? { echoue: true } : {}) };
   return [entree];

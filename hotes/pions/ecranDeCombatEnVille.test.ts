@@ -77,7 +77,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     champ.scrollLeft += 40;
     champ.dispatchEvent(new Event('scroll'));
     juger('glissée');
-    ecran.querySelector('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    champ.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }));
     champ.dispatchEvent(new Event('scroll'));
     juger('rapprochée');
     expect(ecran.querySelectorAll('.plateau-sol, .case')).toHaveLength(0);

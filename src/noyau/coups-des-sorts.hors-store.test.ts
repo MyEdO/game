@@ -249,4 +249,13 @@ describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
     expect([!!c.dead, c.characteristics.endurance]).toEqual(attendu);
     if (!c.dead) expect([c.fate, c.wounds.current, !!c.outOfRencontre]).toEqual([0, 0, false]);
   });
+
+  it('sans Caractéristique, il ne reste que les Blessures dites, et l’on est debout (EDO 51 l.52)', () => {
+    const { banc, qui } = auCombat({ id: 'cible', x: 5, plus: { camp: 'groupe', fate: 1 } }), { endurance } = qui('cible').characteristics;
+    jouer(banc, qui('cible'), { op: 'kill', survie: { blessures: 1 } });
+    checkBattleOver(banc.getState, banc.setState);
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    const c = qui('cible');
+    expect([!!c.dead, c.fate, c.wounds.current, c.characteristics.endurance, c.conditions]).toEqual([false, 0, 1, endurance, []]);
+  });
 });

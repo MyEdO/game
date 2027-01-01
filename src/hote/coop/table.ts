@@ -37,6 +37,8 @@ export interface Table {
    *  tant que les factions se choisissent, sa place se libère. */
   fermer(siege: number): void;
   choisir(siege: number, faction: string): string | null;
+  /** Le siège `siege` joue sa semaine 0 chez lui, ou en revient. */
+  apprendre(siege: number, enCours: boolean): void;
   envoyer(siege: number, sorte: SorteDePartie): string | null;
   rendre(siege: number, rendue: PartieRendue): string | null;
   /** La sorte de la partie que joue le siège `siege` ; `null` : aucune, ou il est absent. */
@@ -50,7 +52,7 @@ export interface Table {
 }
 
 /** Une place ; `dites` : le JSON de chaque clé de la bataille que son siège a déjà reçue. */
-interface Place { nom: string; faction?: string; lien: 'present' | 'absent' | 'parti'; partie: PartieEnvoyee | null; dites?: Map<string, string> }
+interface Place { nom: string; faction?: string; lien: 'present' | 'absent' | 'parti'; apprend?: boolean; partie: PartieEnvoyee | null; dites?: Map<string, string> }
 
 /** Les clés de `data` dont le JSON n'est plus celui que garde `dites`, qui le retient. */
 export function clesChangees(dites: Map<string, string>, data: Record<string, unknown>): Record<string, unknown> {
@@ -66,9 +68,10 @@ export function clesChangees(dites: Map<string, string>, data: Record<string, un
 const ETAT_DE_LA_SORTE = { fondation: 'fonde', semaine: 'joue', affaire: 'affaire', jet: 'affaire', bataille: 'bataille' } as const satisfies Record<SorteDePartie, PlaceDeLaTable['etat']>;
 
 /** Où en est la place du siège `siege` : absente, sa bataille l'attendant ou non, ou partie, à son choix, à la partie qu'elle joue ou que le monde attend d'elle (`attendu`), en attente d'une semaine que le monde retient encore, au terme de sa campagne, sinon prête. */
-function etatDeLaPlace(siege: number, { lien, partie, faction }: Place, attendu: ReturnType<MondeDeLaTable['attendu']>): PlaceDeLaTable['etat'] {
+function etatDeLaPlace(siege: number, { lien, partie, faction, apprend }: Place, attendu: ReturnType<MondeDeLaTable['attendu']>): PlaceDeLaTable['etat'] {
   if (lien === 'absent' && partie?.sorte === 'bataille') return 'attendu';
   if (lien !== 'present') return lien;
+  if (apprend) return 'apprend';
   const sorte = partie?.sorte ?? attendu;
   if (sorte === 'fini') return sorte;
   if (siege !== 0 && !partie && sorte === 'semaine') return 'ensuite';
@@ -118,7 +121,7 @@ export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: Mess
   return {
     asseoir: (siege, nom, nouveau) => {
       const connue = nouveau ? undefined : places.get(siege);
-      poser(siege, { ...(connue ?? { partie: null }), nom, lien: 'present' });
+      poser(siege, { ...(connue ?? { partie: null }), nom, lien: 'present', apprend: false });
     },
     saluer: (siege) => {
       dire(laTable(), siege);
@@ -147,6 +150,10 @@ export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: Mess
       if (tenant) places.set(autre!, { ...tenant, faction: undefined });
       poser(siege, { ...place, faction });
       return null;
+    },
+    apprendre: (siege, enCours) => {
+      const place = assise(siege);
+      if (place) poser(siege, { ...place, apprend: enCours });
     },
     envoyer: (siege, sorte) => {
       const place = assise(siege);

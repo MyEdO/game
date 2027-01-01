@@ -32,7 +32,7 @@ export function remedeDe(s: EtatDeConsommation, porteur: Combatant, item: ItemIn
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   const fiche = ficheDObjetPorte(item, resoudre);
   let refus: RaisonDuRefus | undefined;
-  for (const { preparation } of usagesCuratifs(fiche)) {
+  for (const { preparation } of usagesCuratifs(fiche, resoudre)) {
     const flow = flowDUsage(item, resoudre, cat, preparation);
     if (!flow) continue;
     const duPatient = refusDUsageSur(s, patient, item, flow, preparation);
@@ -45,16 +45,23 @@ export function remedeDe(s: EtatDeConsommation, porteur: Combatant, item: ItemIn
 /** `r` est-il un remède, et non le refus que rend `remedeDe` ? */
 export const estUnRemede = (r: Remede | RaisonDuRefus): r is Remede => 'porteur' in r && 'flow' in r;
 
-/** Les remèdes de `porteurs` pour `patient`, un par objet du catalogue et par porteur. */
+/** Ce qui distingue deux remèdes d'un même porteur : leur objet, leur spécialisation, et l'issue de leur préparation. CRB 031 l.72-83 */
+function cleDeRemede({ trappingId, spec, preparee }: ItemInstance): string | undefined {
+  const { reussi, sl, critique, maladresse } = preparee?.issue ?? {};
+  return trappingId && [refKey(trappingId, spec), reussi, sl, critique, maladresse].join('#');
+}
+
+/** Les remèdes de `porteurs` pour `patient`, un par clé (`cleDeRemede`) et par porteur : le premier que `remedeDe` admet. */
 export function remedesPour(s: EtatDeConsommation, porteurs: readonly Combatant[], patient: Combatant): Remede[] {
   return porteurs.flatMap((porteur) => {
     const vus = new Set<string>();
     return (porteur.items ?? []).flatMap((item) => {
-      const cle = item.trappingId && refKey(item.trappingId, item.spec);
+      const cle = cleDeRemede(item);
       if (!cle || vus.has(cle)) return [];
-      vus.add(cle);
       const remede = remedeDe(s, porteur, item, patient);
-      return estUnRemede(remede) ? [remede] : [];
+      if (!estUnRemede(remede)) return [];
+      vus.add(cle);
+      return [remede];
     });
   });
 }

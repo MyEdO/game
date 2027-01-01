@@ -32,11 +32,13 @@ export function setGrapple(a: Combatant, b: Combatant): void {
 }
 
 /** La prise neuve de `a` sur `b` : l'Empoignade posée (`setGrapple`), et `membre`, l'attaque naturelle de `a` dont la
- *  touche la pose, noté chez `a` (`prisesParMembre`) ; une prise antérieure de la paire s'oublie. LDB 85 l.405 */
+ *  touche la pose, noté chez `a` (`prisesParMembre`), et chacun la sait nouée depuis son Tour (`prisesDepuisSonTour`) ;
+ *  une prise antérieure de la paire s'oublie. LDB 14 l.159 ; LDB 85 l.405 */
 export function empoigner(a: Combatant, b: Combatant, membre?: string): void {
   oublierLaPrise(a, b.id);
   oublierLaPrise(b, a.id);
   setGrapple(a, b);
+  for (const [x, y] of [[a, b], [b, a]] as const) x.prisesDepuisSonTour = [...(x.prisesDepuisSonTour ?? []).filter((id) => id !== y.id), y.id];
   if (membre) a.prisesParMembre = { ...a.prisesParMembre, [b.id]: membre };
 }
 
@@ -68,12 +70,12 @@ export const cleDeLaPriseResolue = (foe: Pick<Combatant, 'id'>): string => `empo
 export const dominePartenaireDEmpoignade = (a: Combatant, b: Combatant): boolean => elanDe(a) > elanDe(b);
 
 /** Ce que l'Empoigné `a` fait de son tour face à `b` quand briser lui est ouvert (`brisDEmpoignadeParAvantageSuperieur`,
- *  `dominePartenaireDEmpoignade`, ni la prise résolue ce tour, `cleDeLaPriseResolue`, ni l'Action dépensée,
+ *  `dominePartenaireDEmpoignade`, le tour commencé Empoigné, `prisesDepuisSonTour`, ni la prise résolue ce tour, `cleDeLaPriseResolue`, ni l'Action dépensée,
  *  `actionDepensee`, hors la prise que tient son Tentacule, `membreDeLaPrise`) : briser s'il garde sa distance
  *  (`gardeSaDistance`), sinon le Test opposé de Force ; `null` quand briser ne lui est pas ouvert. LDB 14 l.159 ;
  *  LDB 85 l.405 ; CRB 036 l.225 */
 export function voieDEmpoignade(a: Combatant, b: Combatant, actionDepensee: boolean, gardeSaDistance: boolean, cat: Catalogue = catalogueDuProcessus()): 'briser' | 'tester' | null {
-  if (a.freeAttacksThisTurn?.[cleDeLaPriseResolue(b)] || (actionDepensee && membreDeLaPrise(a, b) !== 'tentacules')
+  if (a.freeAttacksThisTurn?.[cleDeLaPriseResolue(b)] || a.prisesDepuisSonTour?.includes(b.id) || (actionDepensee && membreDeLaPrise(a, b) !== 'tentacules')
     || !regleDElanJoue('brisDEmpoignadeParAvantageSuperieur', cat) || !dominePartenaireDEmpoignade(a, b)) return null;
   return gardeSaDistance ? 'briser' : 'tester';
 }

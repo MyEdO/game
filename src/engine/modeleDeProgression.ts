@@ -7,6 +7,7 @@
  */
 import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import type { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { Combatant, EffectSource } from './types';
@@ -22,8 +23,8 @@ export type Coeur = z.output<typeof coeurSchema>;
 
 export type CleDeProgression = Coeur;
 
-/** Le lieu d'un jour de trajet : la route, ou la rivière sur une route fluviale. CRB 076 l.183 */
-export type LieuDuJour = 'route' | 'riviere';
+/** Le lieu d'une rencontre d'un jour de trajet : la route, la rivière sur une route fluviale, ou la ville traversée. CRB 076 l.183 */
+export type LieuDuJour = 'route' | 'riviere' | 'ville';
 
 /** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, ou à bord d'un bateau de rivière (`mode`), la route sinon.
  *  CRB 076 l.183 ; Lustria 83 l.131 */
@@ -121,7 +122,7 @@ export interface ModeleDeProgression {
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité que le membre du
  *  Groupe `groupe` doit à l'ouverture : sous la règle optionnelle `sousRegle`, sauf sous `saufSousRegle`, pour `semainesMin` semaines au moins ; `source`, la règle qui le porte. */
   intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: { source: EffectSource; groupe: string; sousRegle?: RegleOptionnelleId; saufSousRegle?: RegleOptionnelleId; semainesMin?: number } };
-  /** Le voyage : `tablesDuJour`, par lieu du jour (la route ou la rivière), les ids des tables de rencontre (`tables.json`)
+  /** Le voyage : `tablesDuJour`, par lieu du jour (`LieuDuJour`), les ids des tables de rencontre (`tables.json`)
    *  qu'un jour de trajet y tire, aucune à un lieu absent ; `cadence`, le dé tiré chaque jour, dont la face de la route
    *  fait survenir la rencontre, sous la règle optionnelle `regle` quand elle est nommée. */
   voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
@@ -167,7 +168,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: { source: { kind: 'regle', id: 'devoir-de-yenlui-5e' }, groupe: 'elfe', saufSousRegle: 'yenlui' } }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35-37, l.176, l.206
-    voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
+    voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'], ville: ['vie-urbaine'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
     motivation: false, // CRB 116 l.35
   },
@@ -180,26 +181,32 @@ export const cleDeProgression = (hero: Pick<Combatant, 'progression'>): CleDePro
 export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgression => MODELES_DE_PROGRESSION[cleDeProgression(hero)];
 
 /** Une espèce telle qu'un modèle la joue (`especeDuModele`), avec les Traits facultatifs de son profil sous ce modèle,
- *  seule source de ses variantes (`variantesDeLEspece`). LDB 76 l.45 ; CRB 102 l.13 ; #6003 */
-export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonly OptionalEntry[] };
+ *  seule source de ses variantes (`variantesDeLEspece`), et l'âge et l'apparence que sa fiche propose. LDB 76 l.45 ;
+ *  CRB 102 l.13 ; CRB 008 l.45-51 ; #6003 */
+export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonly OptionalEntry[] } & Pick<EntreeDuDataset<'especesCrb'>, 'physique'>;
 
 /** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, les Facultatifs de son profil standard du
  *  bestiaire, ou surchargée par son entrée d'`especesCrb.json` (sans entrée : absente), ses Optional Traits compris. Une
- *  espèce du CRB n'a ni Résilience ni points supplémentaires de Destin. CRB 006 l.19-29 ; LDB 76 l.45 ; CRB 102 l.13 */
+ *  espèce du CRB n'a ni Résilience ni points supplémentaires de Destin. Une seule par espèce, modèle et entrées lues. CRB 006 l.19-29 ;
+ *  LDB 76 l.45 ; CRB 102 l.13 */
 export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue): EspeceDuModele | undefined {
   const sp = entreeDe('species', id, cat);
   if (!sp) return undefined;
   switch (MODELES_DE_PROGRESSION[cle].especes.type) {
-    case 'ldb': return { ...sp, facultatifs: entreeDe('creatures', sp.profilStandard?.id, cat)?.optionals ?? [] };
+    case 'ldb': {
+      const profil = entreeDe('creatures', sp.profilStandard?.id, cat);
+      return especesJouees.ldb(sp, [profil], () => ({ ...sp, facultatifs: profil?.optionals ?? [] }));
+    }
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
-      return e ? {
+      return e ? especesJouees.crb(sp, [e], () => ({
         ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, naissance: undefined, fate: { fate: e.fate, resilience: 0, extra: 0 },
-        facultatifs: e.optionals ?? [],
-      } : undefined;
+        facultatifs: e.optionals ?? [], physique: e.physique,
+      })) : undefined;
     }
   }
 }
+const especesJouees = { ldb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>(), crb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>() };
 
 /** Les postes du barème des deux éditions, dans l'ordre des modèles. */
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];

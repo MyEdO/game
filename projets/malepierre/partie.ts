@@ -4,9 +4,8 @@ import type { Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, lignesSuivantes, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../src/hote/rencontre';
 import { lierAuChef } from '../../src/hote/joueurDeCampagne';
-import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import { campagneDuProjet, contenuDuJeu } from '../../src/hote/jeuDeCampagne';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../src/hote/partie';
-import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { t } from '../../src/i18n';
 import {
   effectifDeLaCompagnie,
@@ -18,30 +17,10 @@ import {
   type Coeur,
   type CreatorDraft,
 } from '../../src/noyau';
-import {
-  malepierre,
-  NIVEAUX,
-  OUVERTURE,
-  PROFILS,
-  REGLAGE_DU_TOUR,
-} from './contenu';
-import { COMPOSITION, type LIVRE } from './livre';
-import { GUIDE } from './guide';
+import { PROJET } from './contenu';
 
-/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, l'effectif de la plus grande bande
- *  (`effectifMax`, MyEdO/game#5215), sa campagne sur la carte de Mordheim, ses profils, son réglage du tour et son livre
- *  (MyEdO/game#5215), la succession d'un patron mort, son meilleur Homme
- *  de main en Commandement, valeur d'adaptation (MyEdO/game#5276), une réserve (MyEdO/game#5474), et la richesse de
- *  départ d'une bande, 50 CO et les 5 du butin de la semaine 0 au premier membre de chaque compagnie, valeurs d'adaptation
- *  (MyEdO/game#7875 ; MyEdO/game#5215), ses
- *  niveaux de difficulté (`NIVEAUX`), sous sa composition (`COMPOSITION`). */
-export const JEU: ContenuDUnJeu<typeof LIVRE> = {
-  id: 'malepierre',
-  tailleDuGroupe: 20, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
-  richesseDeDepartDeCompagnie: { gold: 55, silver: 0, brass: 0 }, profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR, niveaux: NIVEAUX,
-  composition: COMPOSITION,
-  campagnes: [malepierre], scenarios: [],
-};
+/** Ce que le projet déclare à l'ouverture de sa partie. */
+export const JEU = contenuDuJeu(PROJET);
 
 /** La richesse de départ dont une bande du banc de bataille paie l'avance de quinze membres. */
 export const RICHESSE_DU_BANC = { gold: 1000, silver: 0, brass: 0 };
@@ -52,12 +31,8 @@ export const RICHESSE_DU_BANC = { gold: 1000, silver: 0, brass: 0 };
 export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeDepartDeCompagnie): PartieDeLHote =>
   ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), { ...JEU, richesseDeDepartDeCompagnie: richesse }, () => {}), lignes: 0, jour: null });
 
-/** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : guérir l'esprit qui souffre, monter de niveau, s'entraîner au
- *  combat. Valeurs d'adaptation MyEdO/game#7875 ; ADE II 21 l.218 ; CRB 048 l.43-45, l.74-76 ; LDB 23 l.203 */
-const SEMAINE = ['convalescence', 'avancement-de-carriere-5e', 'entrainement-au-combat-5e', 'entrainement-au-combat'];
-
 /** La campagne du projet sous le contenu `jeu`, sa carte et ses compagnies de départ, que sa page joue et observe. */
-export const campagneDe = (jeu: typeof JEU) => partieDeCampagne(malepierre, jeu, { ouverture: OUVERTURE, semaine: SEMAINE, guide: GUIDE });
+export const campagneDe = (jeu: typeof JEU) => campagneDuProjet(PROJET, jeu);
 export const partie = campagneDe(JEU);
 
 /** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets

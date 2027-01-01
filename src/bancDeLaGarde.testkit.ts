@@ -12,7 +12,7 @@ import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
 import { poserLObservateurDesJets } from './engine/tests';
-import { currentSeason, type Season } from './engine/travelStages';
+import { currentSeason, type Season } from './engine/saisons';
 import { MINUTES_PER_DAY } from './engine/clock';
 import { fromBrass } from './engine/money';
 import { withBourseMoney } from './engine/bourse';
@@ -35,12 +35,13 @@ const VILLE = regionDeTest('ville-gardee');
 export const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
-/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`, et aux créatures `creatures` en plus des siennes. */
-export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json'], creatures: readonly unknown[] = []): void {
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`, et aux entrées `enPlus` de chaque dataset en plus des siennes. */
+export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json'], enPlus: { readonly [D in 'creatures.json' | 'activities.json']?: readonly unknown[] } = {}): void {
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions, 'creatures.json': [...BIBLIOTHEQUE['creatures.json'] as readonly unknown[], ...creatures] } as never);
+    const augmentes = Object.entries(enPlus).map(([dataset, entrees]) => [dataset, [...(BIBLIOTHEQUE[dataset] as readonly unknown[]), ...entrees]]);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions, ...Object.fromEntries(augmentes) } as never);
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

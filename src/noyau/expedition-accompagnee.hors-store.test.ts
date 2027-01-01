@@ -47,6 +47,7 @@ import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExped
 import { COMBAT_DE_ROUTE, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
+import { refermer } from './stateFields';
 
 /** La garde, assez faible pour tomber sous les deux livres de règles : ces cas jugent ce que sa défaite ouvre. */
 const LIVRE_DE_LA_GARDE = livreDeLaBete({ endurance: 10, B: 1 });
@@ -582,7 +583,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         draineCascade(() => d.partie.etat());
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.poursuite);
         const battle = d.partie.etat().battle!;
-        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over: { groupe: over } }, pendingCascade: null });
+        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over: { groupe: over } }, ...refermer('pendingCascade') });
         envoyerAuSiege(d, 'fenetreFermer', over);
         expect(poursuitesEnVue(d.partie.etat()).map((p) => p.activite)).toEqual(restent);
         return null;

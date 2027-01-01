@@ -1,7 +1,7 @@
 /**
  * SIGNALER UN PROBLÈME DEPUIS UNE PAGE (MyEdO/game#7765) : la mémoire des gestes de ses parties, le relevé de ses erreurs et
  * de sa console, ouverts au chargement du module, dans la page comme dans le fil de fond de sa partie ; et la fenêtre du gabarit
- * `signalement`, qu'ouvre le geste local `SIGNALER` où qu'il soit posé. Un atelier y joint son ouvrage (`tenirLOuvrage`). Le
+ * `signalementDeScene`, qu'ouvre le geste local `SIGNALER` où qu'il soit posé. Un atelier y joint son ouvrage (`tenirLOuvrage`). Le
  * signalement (`src/hote/signalement.ts`) se copie en texte, se partage en fichier par le navigateur, ou s'enregistre ; `npm run signalement:rejouer` le rejoue.
  */
 import { partiesRetenues, retenirLesGestes } from '../../src/hote/memoireDesGestes';
@@ -13,7 +13,7 @@ import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { choisirUnePlanche, enregistrerLeFichier, FICHIER_REFUSE, pageHebergee } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLEcran } from '../kit/pose';
-import { SIGNALEMENT, type GesteDuSignalement, type VueDuSignalement } from '../kit/signalement';
+import { SIGNALER_UN_PROBLEME, type GesteDuSignalement, type VueDuSignalement } from '../kit/signalementDeScene';
 
 /** Le geste local (`data-geste`) qui ouvre la fenêtre. */
 export const SIGNALER = 'signaler';
@@ -47,7 +47,7 @@ let ouvrage: () => OuvrageTenu | null = () => null;
 export const tenirLOuvrage = (lire: () => OuvrageTenu | null): void => { ouvrage = lire; };
 
 /** L'entrée qui ouvre la fenêtre, pour les menus des pages. */
-export const entreeDuSignalement = (): GesteDePage => ({ id: SIGNALER, libelle: SIGNALEMENT.cadres[0].ruban, refus: null, icone: 'interface/signaler' });
+export const entreeDuSignalement = (): GesteDePage => ({ id: SIGNALER, libelle: SIGNALER_UN_PROBLEME, refus: null, icone: 'interface/signaler' });
 
 /** Ce que garde le stockage du navigateur, chaque valeur longue par sa longueur. */
 function stockageDuSite(): Signalement['stockage'] {
@@ -83,14 +83,14 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
   const { signal } = fermeture;
   const image = imageDeLaPage();
   const tenu = document.activeElement;
-  const couche = Object.assign(document.createElement('div'), { className: `signalement${document.querySelector('.en-scene:not([hidden])') ? ' en-scene' : ''}` });
+  const couche = Object.assign(document.createElement('div'), { className: 'signalement' });
   const derriere = [...document.body.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !e.inert);
   for (const e of derriere) e.inert = true;
   document.body.append(couche);
 
   const vue: VueDuSignalement = { image: null, avis: null, atelier: s.ouvrage !== null, pret: false, hebergee: pageHebergee() };
   const montrer = (de: Partial<VueDuSignalement>): void => {
-    if (!signal.aborted) poserLEcran(couche, monterLeGabarit('signalement', Object.assign(vue, de), dessins));
+    if (!signal.aborted) poserLEcran(couche, monterLeGabarit('signalementDeScene', Object.assign(vue, de), dessins));
   };
   const fermer = (): void => {
     fermeture.abort();

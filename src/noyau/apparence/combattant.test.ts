@@ -132,7 +132,7 @@ const cat = catalogueDeTest({
     { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, localisation: 'Corps' },
   ],
   'talents.json': [
-    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
+    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, max: 1 },
   ],
   'gods.json': [
     { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], associatedSkills: ['priere'], source: SOURCE },
@@ -301,6 +301,14 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE }, avecCreature)!.palette).toEqual({ vet1: '#c8a07a' });
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE, appearanceOverride: { couleurs: { vet1: { id: CHEVEUX } } } }, avecCreature)!.palette)
       .toEqual({ vet1: '#5a3a24' });
+  });
+
+  it('la tenue de métier que son auteur lui donne retire l’habit de sa créature', () => {
+    const creature = { ...cat['creatures.json'][0], appearance: { ...cat['creatures.json'][0].appearance, species: ESPECE_DE_RENDU, habit: { id: TENUE_DE_BASE } } };
+    const avec = catalogueDeTest({ ...livreDe(cat), 'creatures.json': [creature] });
+    const tenueDe = (appearanceOverride?: Combatant['appearanceOverride']) =>
+      porteeDuCombattant(combattantDeTest({ species: ESPECE_DE_RENDU, creatureId: CREATURE, appearanceOverride }), avec)!.portees.find((p) => p.par?.type === 'tenue')?.par?.id;
+    expect([tenueDe(), tenueDe({ tenue: CARRIERE }), tenueDe({ tenue: CARRIERE, habit: { id: TENUE_DU_CULTE } })]).toEqual([TENUE_DE_BASE, TENUE, TENUE_DU_CULTE]);
   });
 
   it('ne met la barbe de sa tenue ni à une femme ni au membre d’une race imberbe, et leur garde sa coiffure', () => {

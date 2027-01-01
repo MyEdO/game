@@ -465,7 +465,7 @@ function subirLEperonnage(get: Get, set: Set, coque: Combatant, corps: Combatant
   const choc = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'choc', when: 'immediate' }] }]);
   const conduite = garanti(defenseDuVehicule(coque, cat), coque.id, 'défense de l’engin qui éperonne').skill.id;
   runCombatFlow(
-    { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: { ...jet, teste: { skill: { id: conduite } } } }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}` } },
+    { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: { ...jet, teste: { skill: { id: conduite } } } }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}`, sansElan: true } },
     cannotDefend(corps, cat) ? choc : testFlow<Effect>({
       ...testDeRegle(EPERONNER, 'esquiver', cat),
       opposed: { attacker: garanti(entreeDe('skills', conduite, cat), conduite, 'Compétence de conduite').characteristic, attackerSkill: { id: conduite }, ...(jet.forcee ? { attackerLabel: t('eperonnage.sansTest') } : {}) },

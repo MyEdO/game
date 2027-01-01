@@ -8,6 +8,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -183,6 +184,8 @@ export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeC
 export interface BandeDeRencontre {
   effectif: string[];
   pertes: string[];
+  /** Ses membres dont la Blessure est déjà comptée. EDO 36 l.27 */
+  blesses?: string[];
   /** Ses membres montés un jour sur le pont d'une coque d'un autre camp. MSRC 43 l.74 */
   abordeurs?: string[];
   /** La coque de son bord a touché une coque adverse (`pontsAuContact`). MSRC 43 l.74 */
@@ -208,16 +211,32 @@ export interface ReserveDeScenario {
   cible: Pt;
 }
 
+/** La personne que le scénario met en jeu (`PersonneDeScenario`), un combattant d'aucun camp : les lieux où elle erre, tour à tour ; qui elle
+ *  suit (`escorte`) ; sous `lien`, l'autel où le camp `camp` la tient attachée tant que `tient`, le Round au bout duquel elle y meurt, et les PX qu'il en
+ *  reçoit ; et la prime que vaut son retour. MyEdO/game#5215 */
+export interface PersonneEnBataille {
+  id: string;
+  itineraire: string[];
+  escorte?: string;
+  lien?: { camp: CampDeLaRencontre; autel: Pt; auRound: number; tient: boolean; offrande?: TermeDeBareme };
+  prime: string[];
+}
+
 /** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
- *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
- *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
+ *  au sol, et si le fuyard lâche les siens (`lachesEnFuite`) ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
+ *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: string[];
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
+  lachesEnFuite?: true;
   cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
+  fond?: { lieu: string; lots: ItemInstance[][] };
+  personne?: PersonneEnBataille;
+  encercle?: CampDeLaRencontre;
+  aguerris?: string[];
   reserve?: ReserveDeScenario;
   renforce?: CampDeLaRencontre;
 }
@@ -299,6 +318,8 @@ export interface BattleState {
   actionPerdue?: true;
   /** Les combattants dont l'attaque de fin de rencontre est jouée (`jouerLesAttaquesDeFin`). TOS 21 l.25 */
   attaquesDeFin?: string[];
+  /** Le combattant de ce Tour, quand il l'a ouvert en vol (`ouvrirEnVol`) : il ne s'y déplace qu'au Vol. LDB 85 l.435 ; CRB 115 l.108 */
+  partiEnVol?: string;
   /** Le combattant de ce Tour, quand il l'a ouvert Engagé (`ouvrirLeTour`). CRB 115 l.374 */
   engageAuDebutDuTour?: string;
 
@@ -349,8 +370,12 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
+  /** Cf. `EncounterDef.onDefeat`. MyEdO/game#687 */
+  onDefeat?: Flow;
   /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) qui n'ont pas encore joué. MyEdO/game#5211 */
   auRound?: import('./monde/scene').EncounterDef['auRound'];
+  /** Le dernier évènement de Round annoncé (`EncounterDef.auRound`, son `annonce`), et son Round. MyEdO/game#5215 */
+  evenement?: import('../data/schemas/grammaire/evenementDeRound').AnnonceDEvenement & { round: number };
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
   /** Le scénario de la bataille (`noyau/objetsDuScenario.ts`), quand une rencontre du tour l'a tiré. MyEdO/game#5215 */
@@ -358,7 +383,7 @@ export interface BattleState {
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
-  /** Une rixe du tour (`RencontreDuTour.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
+  /** Une rixe, du tour (`RencontreDuTour.rixe`) ou de la scène (`EncounterDef.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
   coupsRetenus?: true;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
    *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
@@ -747,6 +772,9 @@ export interface Compagnie {
    *  marché (`TrappingData.valeurDeRevente`), périmés à la suivante ; posés par la vente (`vendreLeLot`), lus par
    *  `partDuCours`. MyEdO/game#5215 */
   readonly ventes?: { readonly semaine: number; readonly nombres: Readonly<Record<string, number>> };
+  /** Absent : la compagnie n'a rien au coffre de son camp. Les exemplaires de chaque objet qu'elle y garde sans que nul des siens les
+   *  porte, posés et retirés par `changerLeCoffre` (`noyau/coffre.ts`). MyEdO/game#5215 */
+  readonly coffre?: Readonly<Partial<Record<Id<'trapping'>, number>>>;
   /** Absent : la compagnie n'est pas vaincue à sa position. Posé par l'après d'une rencontre de lieu à son camp vaincu
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
@@ -855,12 +883,13 @@ export interface Compagnie {
  *  ou la Créature de chacun de ses membres (`composition`, les ids). MyEdO/game#7875 */
 export interface BandeVue { readonly lieu: IdDeLieu; readonly minute: number; readonly effectif: number; readonly composition?: readonly string[] }
 
-/** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
+/** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre, `activite` l'Activité qui finit sa captivité ; l'un
  *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */
 export type CaptifARegler =
   | { readonly captif: string; readonly sort: 'rancon' | 'liberation' | 'justice' }
   | { readonly captif: string; readonly sort: 'enrolement'; readonly hommes: number; readonly essai: number }
   | { readonly captif: string; readonly sort: 'echange'; readonly contre: string }
+  | { readonly captif: string; readonly sort: 'voie'; readonly activite: Id<'activity'> }
   | { readonly captif: string; readonly sort: 'rachat'; readonly montant: number }
   | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
 

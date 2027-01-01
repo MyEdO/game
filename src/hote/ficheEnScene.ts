@@ -7,10 +7,10 @@ import {
   catalogueDu,
   etatInitialDuJeu,
   ficheDuPorteur,
-  paDeLaFiche,
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
   membreParId,
+  paDeLaFiche,
   porteurEnVue,
   rangeSpecLabel,
   type Catalogue,
@@ -126,7 +126,7 @@ export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): {
 }
 
 /** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits ; `apercu` : ce qu'en dit le livre. */
-export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; mesures: Pastille[]; apercu?: Apercu }[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
+export interface CommunDesMembres { scores: PartDuCalcul[]; porte: Pastille[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes d'un membre, puis son armure. */
@@ -137,9 +137,7 @@ const traitsDits = (f: FicheDuPorteur, ids: readonly string[]): string[] => f.tr
 function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
   const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });
   const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
-  const [tete, ...reste] = f.armure;
-  const armure: Pastille[] = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => paDeLaFiche(l) === paDeLaFiche(tete)) ? [{ nom: t('ecran.bande.partout'), valeur: paDeLaFiche(tete) }] : f.armure.map((l) => ({ nom: l.localisation.nom, valeur: paDeLaFiche(l) }));
-  const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
+  const pa = f.armure.map((l) => l.pa), partout = f.armure.length === LOCALISATIONS_DE_COUP.length, [moins, plus] = [partout ? Math.min(...pa) : 0, Math.max(...pa)];
   const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
   return {
     scores: [
@@ -149,15 +147,19 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
       { nom: t('ecran.jauge.blessures'), valeur: f.blessures.join('/') },
     ],
     porte: [
-      ...f.armes.map((a) => {
-        const portee = rangeSpecLabel(a.profil.portee);
-        return { ...lu(a), nom: a.libelle, mesures: [
-          { nom: t('ecran.bande.test'), valeur: String(a.valeur) }, ...(a.profil.degats ? [{ nom: t('ecran.comptoir.nomDesDegats'), valeur: avecSigne(a.profil.degats.total) }] : []),
-          ...(portee ? [{ nom: t('ecran.fiche.portee'), valeur: portee }] : a.profil.allonge ? [{ nom: t('ecran.comptoir.allonge'), valeur: a.profil.allonge.toLowerCase() }] : []),
-          ...(a.munitionManquante ? [{ nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : []),
-        ] };
+      ...f.armes.flatMap((a): Pastille[] => {
+        const portee = rangeSpecLabel(a.profil.portee), apercu = apercuDuRenvoyable(a, cat);
+        return [{
+          icone: a.icone, nom: a.libelle, ...(a.profil.degats ? { valeur: t('ecran.bande.degats', { n: avecSigne(a.profil.degats.total) }) } : {}),
+          apercu: { nom: a.libelle, ...apercu, lignes: [
+            { nom: t('ecran.bande.test'), valeur: String(a.valeur) },
+            ...(portee ? [{ nom: t('ecran.fiche.portee'), valeur: portee }] : a.profil.allonge ? [{ nom: t('ecran.comptoir.allonge'), valeur: a.profil.allonge.toLowerCase() }] : []),
+            ...(a.qualites.length ? [{ nom: t('ecran.bande.qualites'), valeur: a.qualites.map((q) => q.libelle).join(', ') }] : []),
+          ] },
+        }, ...(a.munitionManquante ? [{ icone: 'interface/attention', nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : [])];
       }),
-      ...(portees.length || armure.length ? [{ nom: portees.join(', ') || t('ecran.bande.armure'), mesures: armure }] : []),
+      ...f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p): Pastille => ({ ...lu(p), icone: p.icone, nom: p.libelle })),
+      ...(plus > 0 ? [{ icone: 'objet/bouclier', nom: t('ecran.bande.armure'), valeur: moins === plus ? String(plus) : t('ecran.bande.armureDe', { moins, plus }), apercu: { nom: t('ecran.bande.armure'), lignes: f.armure.map((l) => ({ nom: l.localisation.nom, valeur: paDeLaFiche(l) })) } }] : []),
     ],
     sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
     distingue: [...f.talents.map((x) => ({ ...lu(x), nom: x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle })), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => ({ ...lu(x), nom: x.libelle }))],

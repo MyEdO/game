@@ -416,6 +416,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
+    H.characteristics.agilite = 1; H.characteristics['capacite-de-combat'] = 60; // il pare : seule la Parade cause le Critique
     const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);

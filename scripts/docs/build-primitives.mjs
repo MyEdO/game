@@ -46,7 +46,7 @@ function rendu() {
   out += `Source UNIQUE des motifs récurrents. **Avant d'écrire un composant, un module, un mot-clef d'op —\n`
   out += `et à chaque \`Write\` sous \`src/\` — chercher ici, puis greper 2-3 variantes du concept.** On\n`
   out += `RÉUTILISE ou on ÉTEND la primitive (général + paramétrable) ; chaque option/bouton nouveau se pose\n`
-  out += `DANS la primitive partagée.\n\n`
+  out += `DANS la primitive partagée. Un écran : ses pièces et sa page de départ sont à [ecrans.md](ecrans.md).\n\n`
   out += `Colonnes : **Besoin** = le motif · **Primitive** = le ou les symboles exportés · **Fichier** = la\n`
   out += `source unique · **Périmètre** = où elle est composée · **Verrou** = la garde ou la clause qui\n`
   out += `la tient (\`—\` : la revue seule).\n\n`

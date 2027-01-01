@@ -2,18 +2,18 @@
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { valeurOuTiret } from '../../src/lib/valeurOuTiret';
-import { monnaie } from '../kit/figures';
-import { esc, plaque } from '../kit/kit';
+import { pieceDe } from '../kit/argent';
+import { esc } from '../kit/kit';
 import { listeARegler, nombreARegler, type AReglerEnScene } from '../kit/personnageDeScene';
+import { pucesDeScene, type PuceDeScene } from '../kit/piecesDeScene';
 import { champ, listeAChoisir } from '../kit/saisies';
-import { etiquette, glose, rubrique } from '../kit/textes';
-import { bloc, choix, coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
+import { bloc, choix, coche, COCHE, geste, intertitre, note, type ListeDAtelier } from './saisieDAtelier';
 
 const section = (classe: string, titre: string, contenu: string, attrs = '') => bloc(titre, [contenu], classe, attrs);
 const message = (texte: string) => `<p class="message">${esc(texte)}</p>`;
 const barre = (...champs: string[]) => `<div class="barre">${champs.join('')}</div>`;
-/** Une chose à ajouter d'un clic, parmi d'autres (`.puces`). */
-const proposition = (libelle: string, attrs: string) => etiquette({ texte: esc(`+ ${libelle}`), attrs: `role="button" tabindex="0" ${attrs}` });
+/** Une chose à ajouter d'un clic, parmi d'autres. */
+const proposition = (libelle: string, attrs: string): PuceDeScene => ({ nom: `+ ${libelle}`, attrs });
 const DESSINS = { icone: dessinDeLIcone };
 
 interface Colonne {
@@ -40,9 +40,9 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
     };
   });
   const modif = sources.map((x) => `${x.source} (${x.abrege} ${avecSigne(x.valeur)})`);
-  const note = modif.length ? `<div class="sources-des-modif">${glose({ texte: `Modificateurs : ${esc(modif.join(', '))}` })}</div>` : '';
+  const duModificateur = modif.length ? note(`Modificateurs : ${modif.join(', ')}`) : '';
   const blessures = calculees === undefined ? '' : coche('Blessures calculées', 'data-a="blessuresCalculees"', calculees);
-  return section('grille', '', listeARegler(lignes, [calculees === undefined ? 'Augmentations' : 'Profil', 'Total']) + note + blessures);
+  return section('grille', '', listeARegler(lignes, [calculees === undefined ? 'Augmentations' : 'Profil', 'Total']) + duModificateur + blessures);
 }
 
 interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier; libre: boolean } }
@@ -87,7 +87,7 @@ export function talents(liste: Talent[], offre: Ajout): string {
   return section('talents-du-pnj', '', (lignes.length ? listeARegler(lignes) : message('Aucun Talent.')) + ajout('talents', offre));
 }
 
-const puces = (titre: string, liste: string[]) => (liste.length ? `<div class="niveau-de-carriere">${rubrique({ texte: esc(titre) })}<div class="puces">${liste.join('')}</div></div>` : '');
+const puces = (titre: string, liste: PuceDeScene[]) => (liste.length ? `<div class="niveau-de-carriere">${intertitre(titre)}${pucesDeScene(liste)}</div>` : '');
 /** Un Trait de l'auteur ; `precisions`, celles que son registre connaît ; `aIndice`, il prend un Indice. */
 interface Trait { rang: number; libelle: string; arg?: string; value?: string; aIndice: boolean; precisions?: { options: ListeDAtelier; libre: boolean } }
 interface Propositions { aPreciser: { id: string; label: string }[]; facultatifs: { libelle: string }[] }
@@ -118,22 +118,22 @@ export function aides(offertes: ListeDAtelier, cle: string, niveau?: { choix: Li
   return section('aides', 'Aides de création', barre(
     choix('', 'data-a="aide"', offertes, cle),
     niveau ? choix('Niveau', 'data-a="niveauDAide"', niveau.choix, String(niveau.valeur)) : '',
-    plaque('Appliquer', 'data-a="appliquerAide"', { taille: 'petite' }),
+    geste('Appliquer', 'data-a="appliquerAide"'),
   ));
 }
 
 interface Gabarit { rang: number; libelle: string; choix: { cle: string; libelle: string; valeurs: ListeDAtelier; valeur: string | undefined }[] }
 export function gabarits(liste: Gabarit[], offerts: ListeDAtelier): string {
-  const lignes = liste.map((g) => `<div class="gabarit" data-rang="${g.rang}">${rubrique({ texte: esc(g.libelle) })}${
+  const lignes = liste.map((g) => `<div class="gabarit" data-rang="${g.rang}">${intertitre(g.libelle)}${
     g.choix.map((c) => choix(c.libelle, `data-a="choixDuGabarit" data-cle="${esc(c.cle)}"`, c.valeurs, c.valeur)).join('')}${
-    plaque('Retirer', 'data-a="retirerGabarit"', { taille: 'petite' })}</div>`).join('');
+    geste('Retirer', 'data-a="retirerGabarit"')}</div>`).join('');
   return section('gabarits', 'Gabarits de créature', lignes + choix('', 'data-a="ajouterGabarit"', offerts, undefined, 'Appliquer un gabarit'));
 }
 
 interface Ligne { cle: string; libelle: string; faits: string; retirable: boolean; nombre?: number }
 interface Rayon { titre: string; lignes: Ligne[] }
 /** Les choses tenues d'un même rayon, sous son titre : un objet se compte, à zéro il s'en va ; un sort se retire. */
-const rayon = (sorte: 'possession' | 'sort', { titre, lignes }: Rayon): string => (lignes.length ? `<div class="rayon" data-categorie="${esc(titre)}">${rubrique({ texte: esc(titre) })}${
+const rayon = (sorte: 'possession' | 'sort', { titre, lignes }: Rayon): string => (lignes.length ? `<div class="rayon" data-categorie="${esc(titre)}">${intertitre(titre)}${
   listeARegler(lignes.map((x) => ({
     nom: x.libelle, precision: x.faits, attrs: `data-${sorte}="${esc(x.cle)}"`,
     ...(sorte === 'possession' ? { reglage: compteur('qte', x.cle, `Combien de ${x.libelle}`, x.nombre, { min: x.retirable ? 0 : 1 }) }
@@ -146,13 +146,13 @@ export function possessions(rayons: Rayon[], offerts: ListeDAtelier): string {
   return section('possessions-du-pnj', '', corps + ajouter);
 }
 
-interface Monnaie { cle: string; sorte: Parameters<typeof monnaie>[0]; abr: string; nom: string; valeur: string; attente: string }
+interface Monnaie { cle: string; sorte: Parameters<typeof pieceDe>[0]; nom: string; valeur: string; attente: string }
 export function bourse(pieces: Monnaie[], refus: string | undefined): string {
-  const champs = pieces.map((p) => `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${esc(p.cle)}" min="0" aria-label="${esc(p.nom)}"`, { valeur: p.valeur, attente: p.attente, nature: 'nombre' })}${monnaie(p.sorte, esc(p.abr))}</span>`);
+  const champs = pieces.map((p) => `<span class="champ-de-piece">${champ('', `data-a="bourse" data-k="${esc(p.cle)}" min="0" aria-label="${esc(p.nom)}"`, { valeur: p.valeur, attente: p.attente, nature: 'nombre' })}${pieceDe(p.sorte)}</span>`);
   return section('bourse-du-pnj', 'Bourse', barre(
     ...champs,
     // EDO 79 l.38
-    plaque('Tirer', 'data-a="tirerBourse"', { taille: 'petite', fermee: !!refus, titre: esc(refus ?? 'Une somme selon son Statut') }),
+    geste('Tirer selon son Statut', 'data-a="tirerBourse"', refus ?? null),
   ));
 }
 
@@ -160,8 +160,8 @@ interface Reserve { cle: string; libelle: string; quota?: number; ouverte: boole
 function reserve(l: Reserve): string {
   const ajout = (s: Reserve['sorts'][number]) => proposition(s.libelle, `data-a="ajouterSort" data-k="${esc(s.id)}"`);
   return `<details class="reserve" data-liste="${esc(l.cle)}"${l.ouverte ? ' open' : ''}><summary>${esc(l.libelle)} <small>${l.sorts.length} à ajouter${l.quota === undefined ? '' : ` · ${l.quota} d’office`}</small></summary>${
-    l.quota ? glose({ texte: `Les sorts d’office sont tirés au hasard. Chaque sort que vous ajoutez en remplace un.` }) : ''}<div class="puces">${
-    l.sorts.map(ajout).join('')}${plaque('Tout ajouter', `data-a="toutAjouter" data-k="${esc(l.cle)}"`, { taille: 'petite' })}</div></details>`;
+    l.quota ? note('Les sorts d’office sont tirés au hasard. Chaque sort que vous ajoutez en remplace un.') : ''}${
+    pucesDeScene(l.sorts.map(ajout))}${geste('Tout ajouter', `data-a="toutAjouter" data-k="${esc(l.cle)}"`)}</details>`;
 }
 
 interface Magie {
@@ -175,7 +175,7 @@ export function magie(m: Magie): string {
     m.tenus.map((r) => rayon('sort', r)).join('') || message('Aucun sort connu.'),
     ...m.reserves.map(reserve),
     m.offerts ? choix('', 'data-a="ajouterSort" data-codex="spells"', m.offerts, '', 'Ajouter un sort ou une prière')
-      : glose({ texte: 'Ce profil du bestiaire imprime ses sorts : passez-le en « Saisi à la main » (onglet Origine) pour les changer.' }),
+      : note('Ce profil du bestiaire imprime ses sorts : passez-le en « Saisi à la main » (onglet Origine) pour les changer.'),
   ].join(''));
 }
 

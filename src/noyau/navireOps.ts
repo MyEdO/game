@@ -45,7 +45,7 @@ import type { IdDeCompagnie } from './designations';
 import { flowFromEffects, reecrireLesOps, type EffectOp } from '../engine/flowCore';
 import { tiragesDuFlow } from '../engine/tiragesDeFlow';
 import type { Combatant } from '../engine/types';
-import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { surLeDRDuJeteur } from './combat/jetDuTestDeclenche';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';
 import { hasCondition, retirerLEtat } from '../engine/conditions';
 import { estNavire, profilNavalDe } from '../engine/coque';
@@ -58,7 +58,7 @@ import {
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { jouerLOpDeJauge } from '../engine/faitsDeJauge';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, tonneauxDuBord, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

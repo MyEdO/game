@@ -1,18 +1,24 @@
 /** Ce qu'une page de gestion lit d'une partie : ses zones, son panneau et son commerce, à chaque geste. MyEdO/game#5236, #5742 */
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { comptoirEnScene, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { DomaineEnScene } from '../../src/hote/domaineEnScene';
 import { tenirEnScene } from '../../src/hote/lieuTenu';
+import { groupeEnScene } from '../../src/hote/enScene';
+import { preparatifsEnScene } from '../../src/hote/preparatifsEnScene';
 import { garderEnScene } from '../../src/hote/prisonniers';
 import { gouvernerEnScene } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { Bouton, Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { rosterAMontrer } from '../../src/hote/roster';
-import { dansLaCarte } from '../kit/elements';
+import type { VueDuDepart } from '../kit/departDeScene';
+import { dansLaCarte, elementDe } from '../kit/elements';
+import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 
 type Partie = PartieDeLHote;
 type Etat = ReturnType<Partie['partie']['etat']>;
@@ -20,6 +26,21 @@ type Etat = ReturnType<Partie['partie']['etat']>;
 /** Les pages du domaine d'un groupe : le lieu qu'il tient, la ville qu'il gouverne, ses prisonniers. */
 const DOMAINE = { tenir: tenirEnScene, gouverner: gouvernerEnScene, garder: garderEnScene } as const;
 export type PageDuDomaine = keyof typeof DOMAINE;
+
+/** Le départ du groupe : ce qu'il lui faut avant la route, ou qui il y recrute. */
+export type DepartDuGroupe = { depart: Omit<VueDuDepart, 'refus' | 'outils'> } | { recrutement: Omit<VueDuRecrutement, 'refus'> };
+/** Le poste que la fenêtre `corps` recrute, ou la route qu'elle prépare et ses gestes. */
+function departDuGroupe(etat: Etat, { 'fenetre.corps': corps, 'fenetre.gestes': gestes }: Pick<ZonesDeLEcran, 'fenetre.corps' | 'fenetre.gestes'>): DepartDuGroupe | null {
+  const offre = corps.filter((e) => /^(recrutement|candidat)\/|^(affiche|retour)$/.test(e.id));
+  if (elementDe(offre, 'ligne', 'recrutement/poste')) {
+    const { membres, bourse, places } = groupeEnScene(etat);
+    return { recrutement: { offre, membres, bagages: [bourse, places] } };
+  }
+  const depart = preparatifsEnScene(etat);
+  if (!depart) return null;
+  const boutons = gestes.filter((b): b is Bouton => b.type === 'bouton'), partir = boutons.find((b) => b.focus);
+  return { depart: { depart, partir, rester: boutons.find((b) => b !== partir) } };
+}
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
@@ -42,6 +63,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: (et
   return {
     duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
+    /** Le comptoir de l'échoppe ouverte, sous le regard `regard` du joueur ; `null` ailleurs. */
+    comptoir: (regard: RegardAuComptoir) => (disposition === 'marchand' ? comptoirEnScene(etat, regard) : null),
+    /** Le départ que le groupe prépare, ou celui qu'il y recrute ; `null` ailleurs. */
+    depart: disposition === 'preparatifs' ? departDuGroupe(etat, zones) : null,
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);

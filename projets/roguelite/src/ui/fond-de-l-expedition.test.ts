@@ -3,7 +3,7 @@ import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../../../src/data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../../../src/data/schemas/props.types';
 import type * as J from '../jeu';
-import { fondDuVoyage } from '../../../../hotes/pions/lieuxDAventure';
+import { fondDuVoyage } from '../../../../hotes/ancien/lieuxDAventure';
 
 const VIDE = catalogueDeTest({});
 /** Un arbre d'un mètre, le décor que la lisière de la fixture sème. */

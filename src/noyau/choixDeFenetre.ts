@@ -17,7 +17,13 @@ import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { cibleCodex } from '../data/schemas/catalogue/references';
-import { libelleDeLaCible, refLabel, specLabel } from '../data/schemas/catalogue/libelles';
+import {
+  libelleDeSpecSource,
+  refLabel,
+  specLabel,
+  libelleDeLaCible,
+} from '../data/schemas/catalogue/libelles';
+import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { nomEtNombre, t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -454,10 +460,10 @@ const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(effetDeLActivite(def, 'planifierLInvention')?.recettes ?? {}), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'invention').label,
 };
-/** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 75 l.255 */
-const SPECIALISATION: CibleDeLaComposition<string> = {
-  lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
-  libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
+/** Les spécialisations de l'objet que donne l'Activité (`ouvragesASpecialiser`), chacune nommée par sa source. VDM 75 l.255 ; CRB 031 l.33-35 */
+const SPECIALISATION: CibleDeLaComposition<{ id: string; source: SpecsSource }> = {
+  lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (o) => o.id,
+  libelle: (o, cat) => libelleDeSpecSource(o.source, o.id, cat),
 };
 /** Les structures que bâtit l'Activité (`sortesABatir`), chacune au fret que prend son premier niveau. Lustria 88 l.39-41 */
 const BATIMENT = aCout<string>({
@@ -849,10 +855,10 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 17 l.25, LDB 11 l.97-103
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
-    viser: reglage('debutDuRound', 'viser', (s) => {
+    viser: reglage('debutDuRound', 'viser', (s, _pid, cat) => {
       if (s.preemptAiming) return [ouverte(null, t('valeur.viser.aucun', { nom: nomDuPorteur(s, s.preemptAiming) }))];
       const declares = s.battle?.tirsRapides ?? [];
-      return preemptShooterIds(() => s).map((id) => ({ ...combattant(s, id), ...(declares.some((x) => x.id === id) ? { detail: t('valeur.viser.declare') } : {}) }));
+      return preemptShooterIds(() => ({ ...s, catalogue: cat })).map((id) => ({ ...combattant(s, id), ...(declares.some((x) => x.id === id) ? { detail: t('valeur.viser.declare') } : {}) }));
     }),
   },
   // LDB 23 l.5 : chaque héros compose son Activité, puis la pratique.
@@ -1117,7 +1123,7 @@ const coutsDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
     if (h && def.price) return [[def.id, { prix: resoudreLePrix(s, prixDeLActivite(s, pid, { id: def.id, price: def.price }), pid).montant }] as const];
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
-      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && 'entite' in n.effet.personne)) return;
+      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && ('entite' in n.effet.personne || n.effet.personne.sansGages))) return;
       const personne = n.effet.personne === 'expert' ? h?.expertConnu : n.effet.personne;
       if (personne) engages.push(personne);
     });

@@ -547,6 +547,7 @@ Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (
 - `LDB 14 l.98-100` — Cible sans défense (endormie/inconsciente/sans défense) = touche automatique.
 - `LDB 16 l.15-17` — État *À Terre* dans la liste des États (référence d'application de l'étape 4) ; États ne se cumulent pas (pénalité la plus forte).
 - `EDO 80 l.8-23` — Portes/objets : Test CC (Bagarre) ou arme appropriée, DR + BF en dégâts (moitié des dégâts d'arme si arme), objet = (BE, B), pas de minimum 1 Blessure sur l'inanimé, notation abrégée (D, DR ; FT, B).
+- `NDS 06 l.133` — objet à détruire en un seul Round (idole, BE 5 et B 5) : s'il tient encore, son gardien paraît ; le gardien abattu, l'objet se détruit sans peine.
 
 > « En combat, le DR est utilisé pour déterminer les Dégâts et non obtenir un résultat sur le Tableau des Résultats. » — `LDB 13 l.175`
 
@@ -848,6 +849,7 @@ Ces tables **remplacent** celles du LDB. Les **quatre tableaux complets** (Tête
 - `AA 45 l.5-45, AA 46 l.3-13` — système alternatif d'*Aux Armes* : 2 voies de déclenchement (double avec PB restants ; +10/Blessure au-delà de 0), un seul Critique par coup, valeurs « T » triviales, « Retenir vos coups ».
 - `AA 46 l.15-37 / 2568-2622 / 2625-2682 / 2684-2729` — tables alternatives Tête / Bras / Torse / Jambe (transcrites verbatim ci-dessus ; **remplacent** les tables LDB).
 - `EDO 82 l.67-69` — Trait *Dédoublement* : une Blessure critique (ou 0 Blessure) scinde la créature en deux Horreurs Bleues non blessées.
+- `NDS 07 l.28` — *Nuit de Sang* : l'Horreur rose se divise en deux Horreurs bleues dès qu'elle subit une Blessure critique ou perd toutes ses Blessures.
 - `AU1 14 l.35` — exemple statbloc de Frappe mortelle pour une grande créature (touche sans tuer → balayage).
 - `NADJ 29 l.213` — Critiques multiples : 1 Blessure critique à localisation aléatoire par tranche de 2 PB sous 0 (arrondi au supérieur).
 
@@ -2178,6 +2180,8 @@ Trois cas, du plus simple au plus exigeant :
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
 
+**Lecture maison révisable** (#6977) : le Test de l'échelle donne sa distance réussi ou raté, un DR négatif la raccourcit jusqu'à 0 (`LDB 15 l.55`).
+
 Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
 à l’entrée `escalade` de `src/data/regles.json`.
 
@@ -2329,6 +2333,7 @@ Arbitrages maison (#511) : quand le dernier combattant d'un camp a fui par une i
 - `LDB 15 l.104-106` — *Modificateurs de Mouvement* : différence de M = autant de DR bonus (M 5 vs M 4 → DR +1).
 - `LDB 15 l.108` — exemple à cheval (Perdita M 8 vs Bandits M 7 / M 9 → DR +1 et DR +2).
 - `NADJ 21 l.100` — application en scénario (« Une journée au tribunal ») : gamins des rues fuyards, **Athlétisme 40**, Distance de départ **4** ; très à l'aise en milieu urbain (allées, passages entre bâtiments, trous dans les murs et clôtures).
+- `CQF 09 l.136-142` — application en scénario (« Ce qui frappe ») : Distance de départ **2** depuis la chapelle, **4** depuis la périphérie du campement, **8** hors de vue si les poursuivants devinent la direction du cri (**Perception (Ouïe) Intermédiaire (+0)**) ; **2** ou **4** derrière un fuyard, selon qu'on l'a gardé à l'œil ou non.
 
 > « On compare le DR le plus petit obtenu par les poursuivis au plus haut DR obtenu par les poursuivants, et la différence est ajoutée à la Distance si les poursuivis l'ont emporté et retranchée de cette même Distance si ce sont les poursuivants qui l'ont emporté. » — `LDB 15 l.93`
 

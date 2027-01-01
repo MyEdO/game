@@ -380,35 +380,22 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   return elements;
 }
 
-/** Ce que la fenêtre dit d'un héros du groupe, porté par sa carte (`herosDuGroupe`) plutôt que par son corps : en
- *  route (`Projection.voyage`), chaque jet qu'il jette, sans redire son nom ; à la halte (`Projection.repos`), son couchage et sa
- *  pitance, en listes comme tout choix d'une carte, et ce qui l'attend cette nuit en puces d'alerte. `restants` : les
- *  jets de la fenêtre (`jetsEnVue`) qu'aucune carte ne porte. */
-export function surLesCartes(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): { restants: Element[]; parHeros: Map<string, Element[]> } {
+/** Les jets de la fenêtre (`jetsEnVue`). */
+export const jetsDeLaFenetre = (etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] => p.jets.flatMap((j, i) => elementsDuJet(etat, j, i));
+
+/** À la halte (`Projection.repos`), ce que chaque dormeur porte sur sa carte (`herosDuGroupe`) : son couchage et sa pitance, en listes comme
+ *  tout choix d'une carte, et ce qui l'attend cette nuit en puces d'alerte. */
+export function nuitDesDormeurs(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Map<string, Element[]> {
   const cat = catalogueDu(etat);
-  const vues = p.jets;
-  const jets = vues.flatMap((j, i) => elementsDuJet(etat, j, i));
-  const parHeros = new Map<string, Element[]>();
-  const poser = (h: string, e: Element) => parHeros.set(h, [...(parHeros.get(h) ?? []), e]);
-  for (const d of p.repos?.dormeurs ?? []) {
-    [choixDuDormeur('couchage', d.couchage, cat), choixDuDormeur('pitance', d.pitance, cat)].forEach((c) => poser(d.id, { ...c, type: 'liste' }));
-    d.alertes.forEach((a, i) => {
+  return new Map((p.repos?.dormeurs ?? []).map((d) => [d.id, [
+    ...[choixDuDormeur('couchage', d.couchage, cat), choixDuDormeur('pitance', d.pitance, cat)].map((c): Element => ({ ...c, type: 'liste' })),
+    ...d.alertes.map((a, i): Element => {
       const regle = REGLE_DE_L_ALERTE[a.genre];
       const lue = regle && entreeDe('regles', regle, cat);
       const apercu = lue && apercuDuRenvoyable(renvoyable('regles', lue.id, lue.label, cat), cat);
-      poser(d.id, { ...puce(`alerte/${i}`, texteDeLAlerte(a), null, null, 'alerte'), ...(apercu ? { apercu } : {}) });
-    });
-  }
-  if (!p.voyage) return { restants: jets, parHeros };
-  const qui = new Map<string, string | null>(vues.flatMap((j, i) => j.lignes.map((l, k) => [`jets/${i}/${k}`, l.qui] as const)));
-  const groupe = new Set(etat.party.map((h) => h.id));
-  const restants: Element[] = [];
-  for (const e of jets) {
-    const h = qui.get(e.id);
-    if (h && groupe.has(h)) poser(h, { ...(e as Jet), qui: null });
-    else restants.push(e);
-  }
-  return { restants, parHeros };
+      return { ...puce(`alerte/${i}`, texteDeLAlerte(a), null, null, 'alerte'), ...(apercu ? { apercu } : {}) };
+    }),
+  ]]));
 }
 
 const etapeEnCours = ({ pendingCascade: pc }: Jeu) => pc?.participants[pc.cursor];

@@ -140,23 +140,6 @@ jobs:
         continue-on-error: true
         if: ${{ !cancelled() && steps.server-install.outcome == 'success' }}
         run: npm run server:typecheck
-      # La passe des maquettes (#4585, `npm run godot:maquettes`) : chaque état de chaque écran de
-      # `hotes/godot/cibles/propositions/sources/maquettes/` rendu et relevé, 10 à 15 min, trop lourd pour le budget de
-      # `ci.yml`. Le Chromium épinglé des planches (`EPINGLE`, scripts/recette/navigateur.mjs, que `rendre.mjs` lance), installé
-      # ici par le Playwright des devDependencies sous son propre `PLAYWRIGHT_BROWSERS_PATH`.
-      - id: godot-maquettes
-        continue-on-error: true
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/chromium-epingle
-        run: |
-          npx playwright install chromium
-          npm run godot:maquettes
-      - if: ${{ !cancelled() && steps.godot-maquettes.outcome == 'failure' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: godot-maquettes
-          path: dist/maquettes-passe
       # Ce qu'une image de la visite d'Ubersreik demande à la carte graphique, aux lieux les plus chargés (#7374) : la ville entière
       # relevée puis ouverte sans carte graphique, une vingtaine de minutes, trop lourd pour le budget de `ci.yml`.
       - id: immersion-plafond
@@ -253,7 +236,6 @@ jobs:
             raw-check-code-refs=${{ steps.raw-check-code-refs.outcome }}
             server-install=${{ steps.server-install.outcome }}
             server-typecheck=${{ steps.server-typecheck.outcome }}
-            godot-maquettes=${{ steps.godot-maquettes.outcome }}
             immersion-plafond=${{ steps.immersion-plafond.outcome }}
             python-3d=${{ steps.python-3d.outcome }}
             personnage-3d-tout=${{ steps.personnage-3d-tout.outcome }}

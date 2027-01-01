@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { typesDeLArme } from '../engine/typesDeDegats';
 import { opsHorsDeLEchec } from './verdictsDInterlude/cibles';
 import type { ActivityDef } from '../engine/activities';
 import { posteDeLaBataille } from './monde/shipPostes';
@@ -314,10 +315,10 @@ export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): Trigge
     return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
   });
 
-/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
+/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte, ou tout combattant (`chezTous`). GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
-  if (!estPersonnageJoueur(actor)) return [];
-  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && regleActive(r.id, cat) === true
+  const joueur = estPersonnageJoueur(actor);
+  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && (joueur || r.chezTous) && regleActive(r.id, cat) === true
     ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
 }
 
@@ -780,8 +781,8 @@ export interface TriggerCtx {
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
  *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
-export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType'> {
-  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
+export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType' | 'typesDesDegats'> {
+  return { typesDesDegats: typesDeLArme(weapon, cat), matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
 }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue
@@ -882,7 +883,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` et `onMortDUnAffecte` : ne réagit qu'à l'État de l'événement (Mâchoires → 'sonne').
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
-  if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
+  if (eff.psychType && eff.psychType !== (ctx.etatPsychologique ?? ctx.test?.psych)) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   if (eff.characteristic && (!ctx.test || effectiveSkillCharKey(actor, ctx.test.teste, undefined, get().catalogue) !== eff.characteristic)) return aucune;
   if (eff.enDefense && !ctx.test?.enDefense && ctx.test?.contexte !== 'dissipation') return aucune;

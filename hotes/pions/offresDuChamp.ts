@@ -1,8 +1,8 @@
 /**
- * LES OFFRES DU CHAMP DE BATAILLE (MyEdO/game#7930) : ce que l'actif peut faire d'une porte, d'une paroi, d'un vide ou d'une entité, posé dans le calque des pions, là où il se tient.
+ * LES OFFRES DU CHAMP (MyEdO/game#7930) : ce que l'actif, ou le groupe en exploration, peut faire d'une porte, d'une paroi, d'un vide ou d'une entité, posé dans le calque des pions, là où il se tient.
  */
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { gestesDAreteDuTour, portesDuTour, type GesteDArete } from '../../src/hote/gestesDuChamp';
+import { gestesDAreteOfferts, portesOffertes, type GesteDArete } from '../../src/hote/gestesDuChamp';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { joue, type DessinsDeLHote } from '../kit/elements';
 import { esc, rond } from '../kit/kit';
@@ -13,9 +13,9 @@ import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau'
 /** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
 const EPAISSEUR_DE_PORTE_M = 0.9;
 
-/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque porte du bâti que le mobile du tour touche (`portesDuTour`). */
-export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof portesDuTour>[0]): void {
-  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesDuTour(etat)) {
+/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque porte du bâti que le mobile touche (`portesOffertes`). */
+export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof portesOffertes>[0]): void {
+  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesOffertes(etat)) {
     const [px, py] = sol.centre(x, y, 1, 0);
     const auMetre = (sol.centre(x + 1, y, 1, 0)[0] - px) / sol.terrain.metresParCase;
     const el = document.createElement('button');
@@ -29,15 +29,18 @@ export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Par
   }
 }
 
-/** Le dessin d'un geste d'arête : la porte, ou le franchissement qu'il joue. */
-const dessinDuGeste = ({ verbe, args }: GesteDArete['geste']): string =>
-  verbe === 'actionnerLaPorte' ? 'outil-de-carte/porte' : args[1] === 'escalade' ? 'action/escalader' : args[1] === 'chute' ? 'action/sauter-en-bas' : 'ressource/mouvement';
+/** Le dessin de chaque moyen d'ouvrir une porte verrouillée. */
+const DESSIN_DU_MOYEN: Record<string, string> = { crochetage: 'interface/verrou', dexterite: 'objet/main', force: 'action/enfoncer' };
 
-/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque geste que le mobile du tour joue sur une arête de la grille
- *  (`gestesDAreteDuTour`) : ses ronds sur la case d'en face, à la hauteur du mobile, chacun nommé en bulle. */
-export function offrirLesAretes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof gestesDAreteDuTour>[0], dessins: Pick<DessinsDeLHote, 'icone'>): void {
+/** Le dessin d'un geste d'arête : la porte ou le moyen qui l'ouvre, ou le franchissement qu'il joue. */
+const dessinDuGeste = ({ verbe, args }: GesteDArete['geste']): string =>
+  verbe === 'actionnerLaPorte' ? DESSIN_DU_MOYEN[String(args[1])] ?? 'outil-de-carte/porte' : args[1] === 'escalade' ? 'action/escalader' : args[1] === 'chute' ? 'action/sauter-en-bas' : 'ressource/mouvement';
+
+/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque geste que le mobile joue sur une arête de la grille
+ *  (`gestesDAreteOfferts`) : ses ronds sur la case d'en face, à la hauteur du mobile, chacun nommé en bulle. */
+export function offrirLesAretes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof gestesDAreteOfferts>[0], dessins: Pick<DessinsDeLHote, 'icone'>): void {
   const parArete = new Map<string, GesteDArete[]>();
-  for (const g of gestesDAreteDuTour(etat)) {
+  for (const g of gestesDAreteOfferts(etat)) {
     const cle = `${g.vers.x},${g.vers.y}`;
     parArete.set(cle, [...parArete.get(cle) ?? [], g]);
   }
@@ -56,6 +59,9 @@ export function offrirLesAretes(calque: HTMLElement, sol: SolDuCombat, etat: Par
 /** Ce dont les offres d'une entité du champ se posent au-dessus d'elle, dans le repère d'une figure : de la tête de sa figure et de sa jauge, ou de sa case
  *  quand elle n'a pas de pion. */
 const AU_DESSUS = { figure: 16, sansPion: 40 };
+
+/** Retire du plateau `plateau` les portes et les offres posées dans son calque. */
+export const retirerLesOffres = (plateau: HTMLElement): void => plateau.querySelectorAll('.porte-du-tour, .pastilles-entite').forEach((el) => el.remove());
 
 /** Porte de la zone `main` au calque `calque` du plateau `sol` les offres de chaque entité de la scène (`tourDeCombat`, `data-sur`), au-dessus de sa figure parmi les
  *  `pions`, sinon de sa case : elles la suivent quand le champ défile ou se rapproche, à la taille du tour de l'actif (`.pastilles-entite`, `pions.css`). */

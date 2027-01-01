@@ -63,7 +63,7 @@ export const posteDeRecompenseSchema = enumNomme({
 } satisfies Record<PosteDeRecompense, string>);
 
 /** Le terme « poste du barème », jugé par `refusDuTermeDeBareme`. */
-const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, value: z.number().optional() }).superRefine((t, ctx) => {
+export const termeDeBaremeSchema = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, value: z.number().optional() }).superRefine((t, ctx) => {
   const refus = refusDuTermeDeBareme(t);
   if (refus) ctx.addIssue({ code: 'custom', path: ['value'], message: texteDeLaFaute(refus) });
 }), { bareme: { label: 'poste du barème' }, value: { label: 'valeur choisie' } });
@@ -106,7 +106,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       // MDG 79 l.166 ; Salzenmund 69 l.46.
       marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.union([z.literal(true), z.literal('illicite')]) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
       // LDB 51 l.232-249 ; CRB 076 l.127-138.
-      marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
+      marquerProduit(termeDeBaremeSchema, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
@@ -134,6 +134,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LSS 41 l.41.
       marquerProduit(nommerChamps(z.strictObject({ standing: z.literal(true) }), { standing: { label: "Standing" } }), 'optionsDeFormule', 'standing'),
+      // CRB 070 l.527 ; CRB 067 l.366.
+      marquerProduit(nommerChamps(z.strictObject({ skillOf: ref('skill') }), { skillOf: { label: "valeur de Compétence" } }), 'optionsDeFormule', 'skillOf'),
       // DPG 21 l.55, l.79.
       marquerProduit(nommerChamps(z.strictObject({ niveauDuTalent: ref('talent') }), { niveauDuTalent: { label: "niveau du Talent" } }), 'optionsDeFormule', 'niveauDuTalent'),
       // LDB 23 l.116.

@@ -209,10 +209,9 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'groupe')!;
       expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
-      const rang = racine.querySelector(`.chrome-du-combat #ordre [data-entite][data-id="ordre/${barge.id}"]`);
+      const rang = racine.querySelector(`.chrome-du-combat .gs-ordre [data-entite][data-id="ordre/${barge.id}"]`);
       expect(rang?.getAttribute('data-ton'), 'la barge au rang des héros de l’ordre du tour').not.toBe('echec');
-      expect(rang?.querySelector('.qui > :first-child')?.textContent).toBe(barge.nom);
-      expect(rang?.querySelector('.pv')?.textContent).toBe(barge.pb.join(' / '));
+      expect(rang?.getAttribute('data-bulle')).toBe(`${barge.nom} · ${barge.pb.join(' / ')}`);
     } finally {
       o.partie.fermer();
     }

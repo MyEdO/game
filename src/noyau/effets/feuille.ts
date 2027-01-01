@@ -35,6 +35,7 @@ import type { EffetATirer } from './equipage';
 import {
   porteurDeLEnv,
   cibleJouable,
+  CLE_DU_COMBATTANT,
   CLE_DU_MEMBRE_DU_BORD,
   rapporterLesMaladies,
   equipageABord,
@@ -44,7 +45,7 @@ import {
 import type { MembreEmbarque } from '../registresDuBord';
 import { pousserUnDeDuMonde, porterOpsCtx, ctxRepris, applyLeafOps } from './ops';
 import { amesDuBord, membreTire, avecSaDuree } from './opsDuMonde';
-import { ciblesDesOperations } from './refus';
+import { ciblesDesOperations, combattantsDebout } from './refus';
 import { makeEffectEnv } from './environnement';
 import { MAIN_RENDUE } from './marche';
 import type { CibleDEffetDeScene } from './cibles';
@@ -64,7 +65,7 @@ export const seuilDeLaPetitePriere = (priant: Combatant, cat: Catalogue): number
   1 + Math.max(0, augmentationsDe(priant, { id: 'priere' }, cat)) * Number(regle('priere-petites-bonus-par-avance', cat));
 
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
- *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
+ *  du navire, membre du bord, combattant tiré, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
  *  (`effetDe`). MDG 79 l.65, l.69, l.84 ; #7587 */
 export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
@@ -93,6 +94,12 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
       return;
     }
     targets = [tire.heros];
+  } else if (on === 'combattants') targets = combattantsDebout(env.get());
+  else if (on === 'combattantAuHasard') {
+    const debout = combattantsDebout(env.get());
+    const face = debout.length > 1 ? des.get(CLE_DU_COMBATTANT) : 1;
+    if (face === undefined) { ouvrir({ cle: CLE_DU_COMBATTANT, spec: { n: 1, sides: debout.length }, libelle: t('eff.combattantAuHasard.de') }); return; }
+    targets = debout.slice(face - 1, face);
   } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
   if (!targets.length) {
     if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }), env.porteurId);
@@ -148,8 +155,8 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
   if (!env.get().battle) ouvrirLesContagions(env.get, env.set, cibles.map((c) => c.id));
 }
 
-/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants y sont cuits en héros). */
-const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants'] satisfies CibleDEffetDeScene[];
+/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants et les volontaires y sont cuits en héros). */
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
 
 /** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
  *  jouerait sur tout le groupe. */

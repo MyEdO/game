@@ -22,7 +22,7 @@ const SORT = 'sort-du-banc';
 
 const CATALOGUE = catalogueDeTest({
   'skills.json': [{ id: 'metier', type: 'skills', label: 'Métier', characteristic: 'dexterite', acces: 'avancee', specs: [{ id: 'forgeron', label: 'Forgeron' }], source }],
-  'talents.json': [{ id: 'sens-aiguise', type: 'talents', label: 'Sens aiguisé', source, max: null, test: null, specs: [{ id: 'gout', label: 'Goût' }] }],
+  'talents.json': [{ id: 'sens-aiguise', type: 'talents', label: 'Sens aiguisé', source, max: null, specs: [{ id: 'gout', label: 'Goût' }] }],
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du banc', class: { id: idDeFixtureSousCatalogue('classe', 'classe-du-banc', undefined, vide) }, source }],
   'careerLevels.json': [{
     id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', carriere: { id: CARRIERE }, niveau: 1,

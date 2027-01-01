@@ -9,7 +9,7 @@ const ORIGINE = { x: 100, z: 200 };
 const table = (x: number, z: number, sol = 0): MeubleDOffice => ({
   prop: 'table', emprise: 'a', x, z, lacet: 0, niveau: 0, sol, haut: 0.8, contour: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([u, v]) => ({ x: x + u, y: z + v })),
 });
-const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOffice => ({ emprise, boite: { x0: x - 4, y0: 196, x1: x + 4, y1: 204 }, meubles: () => meubles });
+const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOffice => ({ emprise, boite: { x0: x - 4, y0: 196, x1: x + 4, y1: 204 }, avancer: () => true, meubles: () => meubles });
 /** Une chandelle au milieu de la table. */
 const CHANDELLE: FoyerPose = { place: new Vector3(0, 1, 0), largeurM: 0.02, genre: 'flammeche', abrite: true, couleur: '#ffbf66' };
 const SOURCE: SourceDeLumiere = { cle: 'posee/table', x: 0, y: 0, z: 0, hM: 0, rayonCases: 10, couleur: '#ffbf66', energie: 1, scintillement: null, visuel: null, son: null };
@@ -21,22 +21,27 @@ const monter = (maisons: MaisonDOffice[]) => {
   return { poses, changer, charger, flammes, mobilier: meublerAutour(maisons, decors, { origine: ORIGINE, altitudeDe: () => 2, pauvre: () => false, charger, changer, bruler: () => flammes }) };
 };
 
+/** L'œil se tient en `x` jusqu'à ce que ses maisons soient meublées, et leurs modèles lus. */
+const seTenir = async ({ changer, mobilier }: ReturnType<typeof monter>, x: number) => {
+  do {
+    changer.mockClear();
+    mobilier.suivre(new Vector3(x, 3.6, 0));
+    await new Promise((suite) => { setTimeout(suite); });
+  } while (changer.mock.calls.length);
+};
+
 describe('meublerAutour', () => {
   it('pose les meubles à portée de l’œil, à l’altitude de leur maison, et les retire quand il s’éloigne', async () => {
-    const { poses, changer, charger, mobilier } = monter([maison('a', 100, [table(101, 200), table(99, 201)]), maison('b', 160, [table(160, 200)])]);
-    mobilier.suivre(new Vector3(0, 3.6, 0));
-    await vi.waitFor(() => expect(changer).toHaveBeenCalled());
-    mobilier.suivre(new Vector3(0, 3.6, 0));
+    const rue = monter([maison('a', 100, [table(101, 200), table(99, 201)]), maison('b', 160, [table(160, 200)])]), { poses, charger } = rue;
+    await seTenir(rue, 0);
     expect(poses).toEqual([[1, 2, 0], [-1, 2, 1]]);
-    mobilier.suivre(new Vector3(60, 3.6, 0));
+    await seTenir(rue, 60);
     expect(poses).toEqual([[60, 2, 0]]);
     expect(charger).toHaveBeenCalledTimes(1);
   });
   it('allume la chandelle d’un meuble montré, la garde la même d’un tri à l’autre, et l’éteint quand l’œil s’éloigne', async () => {
-    const { flammes, changer, mobilier } = monter([maison('a', 100, [table(101, 200)])]);
-    mobilier.suivre(new Vector3(0, 3.6, 0));
-    await vi.waitFor(() => expect(changer).toHaveBeenCalled());
-    mobilier.suivre(new Vector3(0, 3.6, 0));
+    const rue = monter([maison('a', 100, [table(101, 200)])]), { flammes, mobilier } = rue;
+    await seTenir(rue, 0);
     const [feu] = mobilier.feux();
     expect([feu.place.toArray(), feu.solM(), feu.abrite]).toEqual([[1, 3, 0], 2, true]);
     expect(flammes.tenir.mock.lastCall![0]).toHaveLength(1);
@@ -45,6 +50,12 @@ describe('meublerAutour', () => {
     expect(flammes.tenir).toHaveBeenCalledTimes(1);
     mobilier.suivre(new Vector3(60, 3.6, 0));
     expect([mobilier.feux(), flammes.tenir.mock.lastCall![0]]).toEqual([[], []]);
+  });
+  it('meuble une maison pièce par pièce, une par image', () => {
+    let pieces = 3;
+    const avancer = vi.fn(() => !--pieces), { mobilier, charger } = monter([{ ...maison('a', 100, [table(101, 200)]), avancer }]);
+    const vus = Array.from({ length: 5 }, () => { mobilier.suivre(new Vector3(0, 3.6, 0)); return [avancer.mock.calls.length, charger.mock.calls.length]; });
+    expect(vus).toEqual([[0, 0], [1, 0], [2, 0], [3, 1], [3, 1]]);
   });
   it('arrête l’œil au meuble de son étage, et le laisse s’en écarter', () => {
     const { mobilier } = monter([maison('a', 100, [table(101, 200)])]), libre = (de: number, vers: number, y = 0) => mobilier.passageLibre({ x: de, y: 200 }, { x: vers, y: 200 }, y, 0.36);

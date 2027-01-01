@@ -652,7 +652,7 @@
    },
    {
     "talentId": "artiste",
-    "spec": "tatouage",
+    "spec": "tissage",
     "times": 1
    },
    {
@@ -705,7 +705,7 @@
    },
    {
     "id": "art",
-    "spec": "tatouage",
+    "spec": "tissage",
     "characteristic": "dexterite",
     "advances": 0
    },

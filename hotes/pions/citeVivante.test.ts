@@ -7,8 +7,8 @@ import { monterLeFondDeLaCite } from './citeVivante';
 import { dessinsSansPartie } from './page';
 
 const TELEPHONE = { l: 390, h: 844 };
-const lieu = (id: string, x: number, etat: LieuDeLaCite['etat']): LieuDeLaCite => ({ id, nom: id, x, y: 0.5, etat, sien: false, couleur: null, bandes: [], dessous: null, signes: [] });
-const choisi = { id: 'camp', titre: 'Camp', tenant: null, phrases: [], atouts: [], gestes: [], aAlleger: null };
+const lieu = (id: string, x: number, etat: LieuDeLaCite['etat']): LieuDeLaCite => ({ id, nom: id, x, y: 0.5, etat, sien: false, couleur: null, bandes: [], dessous: null, gain: null, signes: [] });
+const choisi = { id: 'camp', titre: 'Camp', sousTitre: null, tenant: null, menaces: [], lignes: [], bataille: null, gestes: [], aAlleger: null };
 
 /** Où l'écran du téléphone montre chaque lieu de la dernière des cartes `cartes`, montrées l'une après l'autre. */
 const montrees = (...cartes: LieuDeLaCite[][]): number[] => {

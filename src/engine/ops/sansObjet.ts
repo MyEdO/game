@@ -54,10 +54,11 @@ import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../
 import { ouvrageAAmeliorer } from '../activities';
 import { MINUTES_PER_DAY } from '../clock';
 import { campOf } from '../relations';
-import { bonus, effectiveChar } from '../characteristics';
+import { bonusDe } from '../characteristics';
 import { aideOperante, cappedHealAmount, guerisonReservee, plaieAPanser, soinMagiqueOperant } from '../healing';
 import { blessuresDExposition } from '../passifsDePrivation';
 import { exemplaireSansEffet } from '../items/don';
+import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
 import { deitySkills, focaliseEncore, priestCult } from '../magic';
 import { degatsSubis } from '../repair';
@@ -354,7 +355,7 @@ export function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof
   const origine = effectRef({ source: { kind: 'objet', id } });
   const fiche = entreeDe('trappings', id, cat);
   const empoisonne = (preparation: PreparationId | undefined): boolean => {
-    const usage = usageDe(fiche, preparation);
+    const usage = usageDe(fiche, trappingDuCatalogue(cat), preparation);
     return !!usage && usageDePoison(usage.consumable);
   };
   return (e) => memeSource(effectRef(e), origine) && (!fiche?.preparations || empoisonne(e.source?.preparation));
@@ -472,7 +473,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'nourrir':
       if (o.enCas ? c.hunger?.coveredDay : c.hunger?.coveredDay === true) return { op: 'nourrir', cause: 'journeeCouverte' };
-      return o.enCas && (c.hunger?.enCas ?? 0) >= bonus(effectiveChar(c, 'endurance', cat)) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
+      return o.enCas && (c.hunger?.enCas ?? 0) >= bonusDe(c, 'endurance', undefined, cat) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
     case 'heal': {
@@ -539,11 +540,11 @@ export function sortOublie(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuCont
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
   return c.spells?.find((id) => id === sort);
 }
-/** Le passif `op` tel que son effet le garde : le dé tombé de `skillMod.plus` s'ajoute à son modificateur. TT 11 l.292 */
+/** Le passif `op` tel que son effet le garde : son `plus`, résolu, s'ajoute à son modificateur. TT 11 l.292 */
 export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue): O {
-  if (op.op !== 'skillMod' || op.plus === undefined) return structuredClone(op);
-  const { plus, ...reste } = op;
-  return { ...reste, mod: op.mod + resolveFormula(plus, c, undefined, undefined, undefined, undefined, undefined, undefined, cat) } as O;
+  if ((op.op !== 'skillMod' && op.op !== 'charMod') || op.plus === undefined) return structuredClone(op);
+  const { plus, mod, ...reste } = op, resolue = (f: Parameters<typeof resolveFormula>[0]): number => resolveFormula(f, c, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  return { ...reste, mod: resolue(mod) + resolue(plus) } as O;
 }
 
 /** Les écrits de `c` où ce Sort est inscrit, quand `o` les efface (`ecrits`). EDOC 104 l.25 */

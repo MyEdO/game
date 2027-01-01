@@ -15,7 +15,7 @@ import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { AUX_ORDRES, PREDICTION, SUITES } from './joueurDeCampagne.testkit';
-import { vecue } from './joueurDeCampagne/semaineZero';
+import { vecue } from './guide';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 /** Le geste de la carte qui ouvre la page de la semaine au camp. */
@@ -137,12 +137,17 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       await livrer();
     };
     /** Les gestes de la table, et ceux de son avis sur l'écran de combat. */
-    const gestes = () => tous(':is(.gestes-de-la-table, .avis-de-la-table) button') as HTMLButtonElement[];
-    const geste = (libelle: string) => gestes().find((b) => b.textContent === libelle);
+    const gestes = () => tous(':is(.gs-table > footer, .avis-de-la-table) button') as HTMLButtonElement[];
+    /** Le nom d'un geste, sans la touche ni la raison qu'il montre. */
+    const nomDe = (b: HTMLButtonElement) => { const seul = b.cloneNode(true) as HTMLElement; seul.querySelectorAll('.gs-touche, small').forEach((e) => e.remove()); return seul.textContent; };
+    const ouvert = (b?: HTMLButtonElement) => b && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
+    const geste = (libelle: string) => gestes().find((b) => nomDe(b) === libelle);
     /** L'écran de combat ouvert sur sa page. */
     const combat = () => $('.combat:not([hidden]) .combat-ecran');
     const j = {
       nom, siege, solo, stocke, $, tous, clic, ouvrir, geste, combat,
+      /** Le geste `libelle` se montre, fermé. */
+      ferme: (libelle: string) => !!geste(libelle) && !ouvert(geste(libelle)),
       page: () => racine,
       dit: () => racine.textContent!.replace(/\s/g, ' '),
       champ: (id: string) => $(`[data-id="${id}"] input`) as HTMLInputElement,
@@ -162,13 +167,13 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         await livrer();
       },
       async presser(libelle: string) {
-        expect(geste(libelle)?.disabled, `${nom} : ${libelle} parmi ${gestes().map((b) => b.textContent)}`).toBe(false);
+        expect(ouvert(geste(libelle)), `${nom} : ${libelle} parmi ${gestes().map(nomDe)}`).toBe(true);
         geste(libelle)!.click();
         await livrer();
       },
       async choisir(faction: string) {
-        await clic(`.rang-des-ecus [data-id="faction/${faction}"]`);
-        await clic(`.fonder [data-id="choisir/${faction}"]:enabled`);
+        await clic(`.gs-faction [data-regarde="faction/${faction}"]`);
+        await clic(`.gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`);
       },
       /** Fonde sa bande de trois, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
@@ -194,10 +199,10 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         return noms;
       },
       /** Chaque siège de la table : son nom, sa faction, où il en est. */
-      sieges: () => tous('.table-en-ligne .siege .pied').map((p) => [...p.children].map((c) => c.textContent)),
-      titre: () => $('.table-en-ligne [role="heading"]')?.textContent,
+      sieges: () => tous('.gs-sieges > li').map((p) => [...p.querySelectorAll(':scope > :is(b, span, em)')].map((c) => c.textContent)),
+      titre: () => $('.gs-table h1')?.textContent,
       /** Ce que montre sa table. */
-      table: () => ($('.table-en-ligne')?.textContent ?? '').replace(/\s/g, ' '),
+      table: () => ($('.gs-table')?.textContent ?? '').replace(/\s/g, ' '),
       /** Ce que la table dit sur son écran de combat. */
       avis: () => (combat()?.querySelector('.avis-de-la-table:not([hidden])')?.textContent ?? '').replace(/\s/g, ' '),
       /** Mène ses fenêtres jusqu'à sa scène, passe sa semaine au camp depuis la carte, puis mène ce qu'elle lui demande. */
@@ -215,7 +220,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       pas: () => clic(j.suite() ?? 'une suite'),
       /** Mène ses fenêtres et sa fouille jusqu'à la table ou à sa scène. */
       async mener() {
-        for (let n = 0; n < 300 && !$('.table-en-ligne') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
+        for (let n = 0; n < 300 && !$('.gs-table') && ($(PREDICTION) || !$(AUX_ORDRES)) && !j.seBat(); n++) await j.pas();
       },
       /** Une bataille est-elle ouverte sur sa page ? */
       seBat: () => combat() !== null,

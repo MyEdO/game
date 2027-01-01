@@ -167,6 +167,11 @@ function quay(e: ReikEntry, start: boolean, cat: Catalogue): Scene {
   }, cat);
 }
 
+/** Le point du ruban fluvial schématique au rang `i` de `RIVER_ORDER` : x croît amont→aval, y ondule. */
+const auRuban = (i: number) => ({ x: Math.round(6 + (i / (RIVER_ORDER.length - 1)) * 88), y: Math.round(34 + 20 * Math.sin(i * 0.8)) });
+/** Le point à mi-chemin de `a` et `b`, par où passe la route qui les relie. */
+const aMiChemin = (a: { x: number; y: number }, b: { x: number; y: number }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
 // ── Génère lieux + scènes + routes depuis l'Index (RIVER_ORDER) ──────────────────────────────────────
 function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const entries = RIVER_ORDER.map(byId);
@@ -175,8 +180,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const places: CarteEcrite['places'] = entries.map((e, i) => ({
     id: `p-${e.id}`,
     label: e.label,
-    // Ruban fluvial schématique : x croît amont→aval, y ondule (sans chevauchement des médaillons).
-    pos: { x: Math.round(6 + (i / (RIVER_ORDER.length - 1)) * 88), y: Math.round(34 + 20 * Math.sin(i * 0.8)) },
+    pos: auRuban(i),
     scene: { id: `quai-${e.id}` },
     taille: e.taille,
     richesse: e.r!,
@@ -198,6 +202,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     return {
       id: id ?? `r-${aId}-${bId}`,
       a: { id: placeIdOf(aId) }, b: { id: placeIdOf(bId) },
+      points: [aMiChemin(auRuban(RIVER_ORDER.indexOf(aId)), auRuban(RIVER_ORDER.indexOf(bId)))],
       km,
       modes: ['barge-fluviale', 'pied'],
       perilDie: 0,
@@ -211,12 +216,15 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   for (let i = 0; i < RIVER_ORDER.length - 1; i++) {
     routes.push(bargeRoute(RIVER_ORDER[i], RIVER_ORDER[i + 1], 30));
   }
-  // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge (M8 × 6 h = 48 km) —
+  // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge vers l'aval —
   // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, MSRC 40 l.146-152). Cette descente
   // est JOUÉE (MSRC 26 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
   // atteignable : débris flottants (MSRC 31 l.7-9) et barrage de débris (MSRC 31 l.11).
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
   grunburgAltdorf.voie = { id: 'fluvial' };
+  grunburgAltdorf.aval = { id: placeIdOf(SELL_ID) };
+  // LDB 53 l.9 ; LDB 52 l.100
+  grunburgAltdorf.provenances = { ...grunburgAltdorf.provenances, courant: { maison: 'La Teufel passe à Grünburg et rejoint le Reik, qui descend vers Altdorf.' } };
   // Débris à 55 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
   // Source. MSRC 31 l.9
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au

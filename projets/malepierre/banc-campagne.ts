@@ -1,14 +1,14 @@
 // Banc de la campagne de Mordheim (MyEdO/game#5215) : l'IA mène les huit bandes jusqu'à la fin de la campagne lue sous
 // chacune d'elles, une partie par bande et par graine donnée en argument (1 sans argument). Une ligne par partie : la semaine et le titre de la fin,
 // ou celle où la bande est anéantie, le camp vainqueur, les vivants de la bande, la durée de calcul, les lieux et l'or de
-// chaque faction ; puis le bilan : les victoires par camp, les semaines de fin et les défaites avant la semaine
+// chaque faction, la réserve de chaque bande ; puis le bilan : les victoires par camp, les semaines de fin et les défaites avant la semaine
 // `SEMAINE_PRECOCE` ; et ce que vivent les bandes (`Vecu`), en moyenne par semaine de bande debout. MyEdO/game#7875
 // Usage : npx tsx projets/malepierre/banc-campagne.ts 1 2 3
 import { ok } from 'node:assert/strict';
 import { reglerUnePreference } from '../../src/hote/preferences';
 import { choisirSansJoueur } from '../../src/hote/rencontre';
 import { jouerLeTourDeCampagne } from '../../src/hote/tour';
-import { effectifDeLaCompagnie, PARTICIPANT_LOCAL, PA_PER_CO, toBrass, totalDesBourses, type Jeu } from '../../src/noyau';
+import { auCoffre, effectifDeLaCompagnie, PARTICIPANT_LOCAL, PA_PER_CO, toBrass, totalDesBourses, type Jeu } from '../../src/noyau';
 import { IDS_DES_BANDES, type Bande } from './livre';
 import { JEU } from './partie';
 import { campagneSansJoueur } from './suites/bandes.testkit';
@@ -67,11 +67,13 @@ function jouerLaCampagne(graine: number, faction: Bande, vecu: Vecu): { semaine:
     }
     const or = new Map<string, number>();
     for (const c of s.compagnies) if (c.faction) or.set(c.faction, (or.get(c.faction) ?? 0) + toBrass(totalDesBourses(effectifDeLaCompagnie(s, c.id))) / PA_PER_CO);
+    const [objet] = s.reglageDuTour!.coffre!.objets;
+    const reserves = new Map(s.compagnies.flatMap((c) => (auCoffre(c, objet) ? [[c.faction ?? c.id, auCoffre(c, objet)] as const] : [])));
     const fin = s.finsAtteintes[PARTICIPANT_LOCAL];
     // Une fin perdue va à la rivale qui tient le plus de lieux.
     const gagnee = fin !== undefined && !s.campaignNarratif!.clotures.find((c) => c.id === fin)!.perdue;
     const vainqueur = gagnee ? faction : rang(lieux).find(([f]) => f !== faction && IDS_DES_BANDES.some((id) => id === f))?.[0] ?? 'personne';
-    console.info(`[banc campagne] ${faction} · graine ${graine} · semaine ${semaine()} · ${s.pendingChapterRecap ? `${fin} (${s.pendingChapterRecap.titre})` : 'bande anéantie'} · vainqueur ${vainqueur} · ${vivants()} vivants · ${((performance.now() - debut) / 1000).toFixed(0)} s · lieux : ${liste(lieux)} · or : ${liste(or)}`);
+    console.info(`[banc campagne] ${faction} · graine ${graine} · semaine ${semaine()} · ${s.pendingChapterRecap ? `${fin} (${s.pendingChapterRecap.titre})` : 'bande anéantie'} · vainqueur ${vainqueur} · ${vivants()} vivants · ${((performance.now() - debut) / 1000).toFixed(0)} s · lieux : ${liste(lieux)} · or : ${liste(or)} · réserves : ${liste(reserves)}`);
     return { semaine: semaine(), gagnee, vainqueur };
   } finally {
     o.partie.fermer();

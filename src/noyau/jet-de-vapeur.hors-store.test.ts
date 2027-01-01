@@ -43,11 +43,11 @@ const BANC = station('banc-de-test'), TOIT = station('toit-de-test');
 type Manoeuvre = ReturnType<typeof datasetArray<'maneuvers'>>[number];
 type Engin = ReturnType<typeof datasetArray<'siegeEngines'>>[number];
 
-const souffleDe = (id: string, plus: Pick<Manoeuvre, 'stat' | 'range' | 'blast' | 'trajet'>, ops: { ignoreTB: boolean; ignoreAP: boolean }): EntreeVivante<Manoeuvre> => ({
+const souffleDe = (id: string, plus: Pick<Manoeuvre, 'stat' | 'range' | 'blast' | 'trajet' | 'sansElan'>, ops: { ignoreTB: boolean; ignoreAP: boolean }): EntreeVivante<Manoeuvre> => ({
   id, type: 'maneuvers', label: id, kind: 'souffle', activation: 'action', coutEnAvantage: 0, defense: 'esquive', ciblage: 'zone', rendu: { id: 'souffle' }, source: SOURCE, ...plus,
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { indiceOf: true }, parDR: { every: 1, amount: 1 }, ...ops }] } } }],
 });
-const VAPEUR_DE_TEST = souffleDe('vapeur-de-test', { stat: { id: 'projectiles', spec: 'ingenierie' }, range: { plus: 20 }, blast: { plus: 5 }, trajet: true }, { ignoreTB: false, ignoreAP: true });
+const VAPEUR_DE_TEST = souffleDe('vapeur-de-test', { stat: { id: 'projectiles', spec: 'ingenierie' }, range: { plus: 20 }, blast: { plus: 5 }, trajet: true, sansElan: true }, { ignoreTB: false, ignoreAP: true });
 /** Le souffle du second engin : une Caractéristique, un rayon, aucun couloir, et l'Endurance ignorée. */
 const GERBE = souffleDe('gerbe-de-test', { stat: 'capacite-de-tir', range: { plus: 40 }, blast: { plus: 2 } }, { ignoreTB: true, ignoreAP: true });
 poserLeDataset('jauges', (l) => [...l.map((j) => (j.id === VAPEUR ? { ...j, effects: [] } : j)),

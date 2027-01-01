@@ -7,15 +7,15 @@
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
 import { ecu, poseDeLEmbleme, styleDeLaTeinte, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
+import { quandDuMonde } from '../../src/hote/projection';
 import {
   HERALDIQUE_DE_LA_CARTE,
   LARGEUR_DU_PION,
   piedsDesPions,
   pointDeLEndroit,
-  quandDuMonde,
   resteDuTrajet,
   teintesDesFactions,
-} from '../../src/hote/projection';
+} from '../../src/hote/pionsDeLaCarte';
 import { pointeDeFleche } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 

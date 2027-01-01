@@ -23,12 +23,14 @@ import * as creatureTemplatesDef from './schemas/defs/creatures/creatureTemplate
 import * as trappingsDef from './schemas/defs/objets/trappings';
 import * as creaturesDef from './schemas/defs/creatures/creatures';
 import * as weaponGroupsDef from './schemas/defs/combat/weaponGroups';
+import * as grappleDef from './schemas/defs/combat/grapple';
 import * as maneuversDef from './schemas/defs/creatures/maneuvers';
 import * as miscastDef from './schemas/defs/magie/miscast';
 import * as reglesDef from './schemas/defs/regles/regles';
 import * as qualitiesDef from './schemas/defs/objets/qualities';
 import * as etatsDef from './schemas/defs/combat/etats';
 import * as mutationsDef from './schemas/defs/sante/mutations';
+import * as mutationTablesDef from './schemas/defs/sante/mutationTables';
 import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/sante/psychology';
 import * as skillsDef from './schemas/defs/personnages/skills';
@@ -53,6 +55,7 @@ import { entreeEffective } from '../engine/variantes';
 import { books, characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { CLES_DU_NOM } from './schemas/grammaire/document';
 import { violationsDesLivres, violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
@@ -86,6 +89,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [trappingsDef.file, [...trappingsDef.cles]],
   [creaturesDef.file, [...creaturesDef.cles]],
   [creatureTemplatesDef.file, [...creatureTemplatesDef.cles]],
+  [grappleDef.file, [...grappleDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
   [miscastDef.file, [...miscastDef.cles]],
@@ -102,6 +106,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [maladiesDef.file, [...maladiesDef.cles]],
   [symptomsDef.file, [...symptomsDef.cles]],
   [mutationsDef.file, [...mutationsDef.cles]],
+  [mutationTablesDef.file, [...mutationTablesDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
@@ -331,6 +336,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
   [creatureTemplatesDef.file, creatureTemplatesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
+  [grappleDef.file, grappleDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [miscastDef.file, miscastDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
@@ -346,6 +352,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
   [mutationsDef.file, mutationsDef.VARIANT_RESOLVED_FIELDS],
+  [mutationTablesDef.file, mutationTablesDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
@@ -376,10 +383,10 @@ function variantFieldsOf(node: unknown, path = ''): { key: string; fields: strin
   return out;
 }
 
-/** Champs déclarés hors de la liste blanche du dataset. */
+/** Champs déclarés hors du nom de l'entrée (`CLES_DU_NOM`) et de la liste blanche du dataset. */
 function unresolvedVariantFields(node: unknown, resolved: readonly string[] | undefined) {
   return variantFieldsOf(node)
-    .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved ?? []).includes(f)) }))
+    .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved && [...CLES_DU_NOM, ...resolved].includes(f))) }))
     .filter((v) => v.extra.length > 0);
 }
 
@@ -519,7 +526,7 @@ const A_TRAITER_880: { id: string; tokens: string[] }[] = [];
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file, breathTypesDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, trappingsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, mutationsDef.file, domainsDef.file, godsDef.file, breathTypesDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

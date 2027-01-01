@@ -24,7 +24,7 @@ describe('sceneEntitySchema — un personnage NOMME sa fiche (#1882)', () => {
   });
 
   it('un Talent de combat pris plus de fois que son Maxi est refusé à son rang, Maxi par spécialisation compris (CRB 021 l.13)', () => {
-    const talent = (id: string, max: 1 | { parSpecialisation: 1 }) => ({ id, type: 'talents' as const, label: id, max, test: null, source: { book: 'core-rulebook-5e' as const, page: 1 } });
+    const talent = (id: string, max: 1 | { parSpecialisation: 1 }) => ({ id, type: 'talents' as const, label: id, max, source: { book: 'core-rulebook-5e' as const, page: 1 } });
     const cat = catalogueAvec({ 'talents.json': [talent('au-nombre', 1), talent('par-spec', { parSpecialisation: 1 })] });
     const fautesDe = (id: string, times: number) => refusDeLEntite({ id: 'p', kind: 'personnage', statblock: FICHE, combat: { talents: [{ id, spec: 'a', times }] } } as never, cat)
       .map((f) => [f.chemin.join('.'), f.message]);

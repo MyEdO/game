@@ -8,12 +8,15 @@
  *
  * - `initialFields()` : le bloc `{ champ: init }` complet — l'état `create()` le spread (forme à plat
  *   IDENTIQUE : `snapshotSave`/coop itèrent `Object.keys(etatInitialDuJeu())`, indépendant de l'ordre).
+ * - `refermer(...cles)` : `{ champ: init }` des champs nommés, la seule fermeture d'un champ du manifeste qu'admet le
+ *   `Set` d'un flux (`flowTypes.ts`).
  * - `resetFields(scope)` : le sous-ensemble `{ champ: init }` des champs dont `resetOn` inclut `scope`.
  *   Les sites de reset font `set({ ...resetFields('scene'), …spécifique })` au lieu de re-lister.
  *
  * INVARIANT : `resetFields(scope)` reproduit EXACTEMENT le patch (clés + valeurs) que le site faisait
  * à la main. Un champ réinitialisé à une valeur ≠ `init` reste EXPLICITE hors `resetFields`, sur son site.
  */
+import { tableTotale } from '../lib/tableTotale';
 import type { EtatDeJeu } from './etat';
 
 /** Contextes de réinitialisation. `scene` = changement de scène (`quitterLaScene`) ;
@@ -27,7 +30,7 @@ export type ResetScope = 'scene' | 'combatStart';
 export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}` ? K : never }[keyof EtatDeJeu];
 
 /** Le manifeste : pour chaque champ transitoire, sa valeur initiale et les contextes qui le
- *  réinitialisent. SOURCE UNIQUE des clés — `FieldKey` en est DÉRIVÉ (fin de la double-liste). Le
+ *  réinitialisent. SOURCE UNIQUE des clés — `ChampTransitoire` en est DÉRIVÉ (fin de la double-liste). Le
  *  `satisfies` borne chaque clé à `keyof EtatDeJeu` ET lie `init` au type du champ : bidirectionnel
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
@@ -112,32 +115,29 @@ const STATE_FIELDS = {
   & { readonly [K in PendingKey]: { readonly init: EtatDeJeu[K]; readonly resetOn: readonly ResetScope[] } };
 
 /** Clés du manifeste — SOURCE des champs transitoires, dérivée de `STATE_FIELDS` (plus de double-liste). */
-type FieldKey = keyof typeof STATE_FIELDS;
+export type ChampTransitoire = keyof typeof STATE_FIELDS;
 
-const FIELD_KEYS = Object.keys(STATE_FIELDS) as FieldKey[];
+const FIELD_KEYS = Object.keys(STATE_FIELDS) as ChampTransitoire[];
+
+/** La valeur initiale de `cle`. `init` est PARTAGÉE par le manifeste : tableau et objet se copient, qu'aucune partie ne
+ *  mute celle d'une autre. */
+function valeurInitiale(cle: ChampTransitoire): unknown {
+  const v = STATE_FIELDS[cle].init;
+  return Array.isArray(v) ? [...v] : v !== null && typeof v === 'object' ? { ...v } : v;
+}
+
+/** Les champs transitoires `cles`, chacun à sa valeur initiale. */
+export function refermer<K extends ChampTransitoire>(...cles: readonly K[]): Pick<EtatDeJeu, K> {
+  return tableTotale(cles, valeurInitiale) as Pick<EtatDeJeu, K>;
+}
 
 /** Bloc complet `{ champ: init }` des champs transitoires — assemblé dans l'état initial du store. */
-export function initialFields(): Pick<EtatDeJeu, FieldKey> {
-  const out = {} as Pick<EtatDeJeu, FieldKey>;
-  for (const k of FIELD_KEYS) {
-    // `init` est une valeur PARTAGÉE du manifeste ; les array (`[]`) ET les objets (`{}`, ex.
-    // `sceneInstances`) sont copiés pour qu'aucune instance de store ne mute la valeur du manifeste
-    // (sinon fuite entre parties). Les primitives (bool/number/null) restent partagées sans risque.
-    const v = STATE_FIELDS[k].init;
-    (out as Record<FieldKey, unknown>)[k] =
-      Array.isArray(v) ? [...v] : v !== null && typeof v === 'object' ? { ...v } : v;
-  }
-  return out;
+export function initialFields(): Pick<EtatDeJeu, ChampTransitoire> {
+  return refermer(...FIELD_KEYS);
 }
 
 /** Sous-ensemble `{ champ: init }` des champs dont `resetOn` inclut `scope` — patch de reset. */
-export function resetFields(scope: ResetScope): Partial<Pick<EtatDeJeu, FieldKey>> {
-  const out: Partial<Record<FieldKey, unknown>> = {};
-  for (const k of FIELD_KEYS) {
-    // `satisfies` narrowit les `resetOn: []` en `never[]` → on relit via le type garanti par le satisfies.
-    if (!(STATE_FIELDS[k].resetOn as readonly ResetScope[]).includes(scope)) continue;
-    const v = STATE_FIELDS[k].init;
-    out[k] = Array.isArray(v) ? [...v] : v;
-  }
-  return out as Partial<Pick<EtatDeJeu, FieldKey>>;
+export function resetFields(scope: ResetScope): Partial<Pick<EtatDeJeu, ChampTransitoire>> {
+  // `satisfies` narrowit les `resetOn: []` en `never[]` → on relit via le type garanti par le satisfies.
+  return refermer(...FIELD_KEYS.filter((k) => (STATE_FIELDS[k].resetOn as readonly ResetScope[]).includes(scope)));
 }

@@ -19,6 +19,7 @@ export const exploration = {
   'carnet.montant': 'Montant',
   'carnet.restant': 'Reste',
   'carnet.lieu': 'Lieu',
+  'carnet.mene': 'Mène à',
   'carnet.rumeur.neeA': 'Source',
   'carnet.rumeur.jour': 'Nouvelle du',
   'carnet.rumeur.biens': 'Biens',
@@ -76,7 +77,6 @@ export const exploration = {
   'extinction.detail': 'Intensité {n}. {test}',
   'extinction.detailAcces': 'Intensité {n}. {acces}, puis {test}',
   'extinction.renoncer': 'Laisser brûler',
-  'fouille.geste': 'Fouiller la pièce',
   // ── ARÊTES UTILISABLES (`noyau/aretes.ts`, `arete.*`) : les gestes qu'une ARÊTE offre au joueur. ──
   'arete.porteExterieureFermee': 'Porte extérieure fermée',
   'arete.porteFermee': 'Porte fermée',
@@ -111,7 +111,6 @@ export const exploration = {
   'site.adversaire': '{nombre} × {nom}',
   // Ligne de réponse de dialogue (#1869) : le NUMÉRO est le rang à l'écran (l'adresse de la touche),
   // le TAG est DÉRIVÉ du flux de la réponse — Compétence et Difficulté résolues au registre.
-  'dlg.choiceNum': '{n}.',
   'dlg.seTaire': 'En rester là',
   'dlg.testTag': '[{quoi} — {diff}]',
   'dlg.testTagInterlocuteur': '[Jet de l’interlocuteur : {quoi} — {diff}]',

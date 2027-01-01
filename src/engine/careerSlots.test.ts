@@ -394,7 +394,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
       { ...competence, id: 'cs-ouverte', label: 'Ouverte', specsOpen: true, specs: [{ id: 'cs-libellee', label: 'Libellée' }] },
       { ...competence, id: 'cs-source', label: 'À source', specsSource: 'weaponGroupsMelee' },
     ],
-    'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, test: null, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
+    'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
     'weaponGroups.json': [
       { id: 'cs-groupe-neuf', type: 'weaponGroups', label: 'Mêlée neuve', kind: 'weapon', combat: 'melee', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
       { id: 'cs-groupe-tir', type: 'weaponGroups', label: 'Tir', kind: 'weapon', combat: 'distance', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },

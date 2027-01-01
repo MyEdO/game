@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { t } from '../../../src/i18n';
 import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import { lire, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
+import { lire, livrer, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
 import { RESUMEE } from './resumee.testkit';
@@ -26,9 +26,13 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
   const lireSaFin = async (texte: string, lui: Joueur, ...autres: Joueur[]) => {
     for (let n = 0; n < 60 && !lui.dit().includes(texte); n++) {
       const semaine = [RESTER, AUX_ORDRES].find((s) => lui.$(s));
-      if (semaine && !lui.suite()) await lui.clic(semaine);
-      else if (!lui.$('.table-en-ligne')) await lui.pas();
-      else for (const j of autres) await j.mener();
+      if (lui.seBat()) await lui.combattre();
+      else if (lui.suite()) await lui.pas();
+      else if (semaine) await lui.clic(semaine);
+      else {
+        for (const j of autres) await (j.seBat() ? j.combattre() : j.mener());
+        await livrer(1_000);
+      }
     }
     expect(lui.dit(), `${lui.nom} lit sa fin`).toContain(texte);
     for (const j of autres) expect(j.dit(), `${j.nom} lit la fin de ${lui.nom}`).not.toContain(texte);
@@ -59,14 +63,15 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     for (const j of invites) await j.mener();
     expect(invites.map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chaque invité').toEqual([true, true]);
     expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 2 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
-    expect(marc.tous('.gestes-de-la-table button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
+    expect(marc.tous('.gs-table > footer button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
-    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst.
+    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait.
+    neGarderQue(monde(), { factions: [MORDHEIM, SIGMAR, ESHIN], ...IA_EN_LIGNE });
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
-      return { tenants: Object.fromEntries(s.worldMap!.places.flatMap((p) => (p.id === IA_EN_LIGNE.garde ? [] : [[p.id, tenant]]))), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
+      return { tenants: Object.fromEntries(s.worldMap!.places.flatMap((p) => (p.id === IA_EN_LIGNE.garde || s.compagnies.some((c) => c.faction !== SIGMAR && c.position?.lieu === p.id) ? [] : [[p.id, tenant]]))), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
     });
     await lireSaFin(MITTHERBST.perdu, carl, marc, anna);
     await lireSaFin(MITTHERBST.gagne, anna, marc, carl);
@@ -80,7 +85,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     const { marc, anna, membresDeMarc } = await enCite();
     aneantirLeGroupe(recue());
     await lireSaFin(PERDUE, anna, marc);
-    expect(anna.tous('.gestes-de-la-table button').map((b) => b.textContent)).toEqual([]);
+    expect(anna.tous('.gs-table > footer button').map((b) => b.textContent)).toEqual([]);
     expect(marc.$(AUX_ORDRES), 'la semaine 1 de Marc').not.toBeNull();
     await marc.ordonner();
     await marc.mener();
@@ -93,7 +98,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     const elle = joueur(autreSoir, 'Anna', 0, anna.solo), lui = joueur(autreSoir, 'Marc', 1, marc.solo);
     await elle.repondre('reprendre');
     await elle.heberger();
-    expect(elle.sieges()[0]).toEqual(['Anna', '', t('ecran.table.fini')]);
+    expect(elle.sieges()[0]).toEqual(['Anna', t('ecran.table.sansBande'), t('ecran.table.fini')]);
     expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 2 }));
     await lui.repondre('salon');
     await lui.rejoindre();

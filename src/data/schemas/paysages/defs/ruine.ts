@@ -3,12 +3,12 @@ import { n } from '../formes';
 
 /**
  * La cité en ruine à contre-jour sous la comète : trois rangs de maisons éventrées, la fosse qui rougeoie, ses veines et
- * ses cristaux. Les tracés sont ceux de la maquette validée des écrans d'ouverture, tirés aux mêmes graines.
+ * ses cristaux.
  * MyEdO/game#5215
  */
 const ID = 'ruine-corrompue';
 
-/** Le tirage à graine de la maquette, dont ses tracés dépendent. */
+/** Le tirage à graine dont ses tracés dépendent. */
 function alea(graine: number): () => number {
   let s = graine;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };

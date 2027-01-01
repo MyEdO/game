@@ -122,10 +122,29 @@ développe. Chaque ligne nomme le passage et ce qu'il fonde.
 | `MSR 55 l.123`, `MSR 57 l.94`, `MSR 58 l.13`, `MSR 64 l.30`, `MSR 69 l.7` | hors-la-loi et château von Wittgenstein |
 | `NADJ 46 l.31` | la gravin Maria-Ulrike et ses rivaux |
 
-### Chapitres 1 et 2 de L'Ennemi dans l'Ombre
+### Chapitres 1 à 6 de L'Ennemi dans l'Ombre
 
 `EDO 06 l.5-7`, `EDO 07 l.7`, `EDO 08 l.3-57`, `EDO 14 l.5-45`, `EDO 16 l.15-68` et `EDO 17 l.5-9` : l'auberge, la route,
 le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » (dossiers du projet du jeu de rôle).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `EDO 21 l.17-30` | l'arrivée à Altdorf, et ce que la ville fait aux nouveaux venus et à leur Sixième Sens |
+| `EDO 24 l.5-25`, `EDO 26 l.5-121` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
+| `EDO 29 l.5`, `EDO 30 l.5-15`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
+| `EDO 32 l.5-105` | Weissbruck, et l'attaque du Bérébéli : fumée de la cabine, pots d'huile enflammée, amarre |
+| `EDO 33 l.5-20`, `EDO 34 l.5-13` | ce que la lettre de « Q.F. » laisse déduire, le sort d'Adolphus, et la Bögen à remonter |
+| `EDO 36 l.9-35` | Adolphus Kuftsos et ses hommes de main, que sa blessure et un Commandement raté laissent Brisés |
+| `EDO 38 l.5-17`, `EDO 39 l.5-75` | l'arrivée à Bögenhafen, le faux cabinet de Garten Weg et son piège : porte et fenêtres verrouillées (BE 2, B 6), l'entité de la ruelle de derrière |
+| `EDO 40 l.7-10` | les récompenses du chapitre 5 |
+| `EDO 42 l.5-34` | la Schaffenfest, son enceinte et son Guet : arrestation, plastron réduit aux échauffourées |
+| `EDO 43 l.5-76` | les guérisseurs, les rumeurs et Megret la mystique |
+| `EDO 43 l.78-199` | les événements de la foire et ses jeux : course à pied, ancre, poteau graissé, marteau, tir à la corde |
+| `EDO 44 l.5-51` | le ring de Klaus Schattiger, le marché aux bestiaux et les lices |
+| `EDO 44 l.55-87` | le Tribunal des Fêtes, ses jurés, ses amendes et ses heures de pilori ; Gottri |
+| `EDO 44 l.89-122` | la Zoocopée, l'évasion du gobelin et sa poursuite jusqu'aux égouts |
+| `EDO 45 l.3-12`, `EDO 46 l.5-160` | les récompenses et les profils du chapitre 6 |
+| `EDO 75 l.200-232` | l'appontement Haagen, la Dreieckeplatz et le Palais de Justice |
 
 ## EXCLU des règles
 

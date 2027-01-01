@@ -1,6 +1,6 @@
 /** Le choix d'une campagne, avant la page de celle-ci. MyEdO/game#5004 */
 import { entite, ligne } from '../../src/hote/elements';
-import { PAYSAGE_DU_SOIR } from '../kit/decision';
+import { PAYSAGE_DU_SOIR } from '../kit/paysage';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLEcran } from '../kit/pose';
 import { dessinsSansPartie, installerLaPage, racineDeLaPage } from './page';
@@ -13,10 +13,10 @@ export const choixDeCampagne = <C extends { id: string; titre: string }>(titre: 
     const choix = document.createElement('div');
     choix.className = 'accueil-de-campagne';
     page.append(choix);
-    poserLEcran(choix, monterLeGabarit('accueil', {
-      'accueil.reprise': [], 'accueil.gestes': [], 'partie.gestes': [],
+    poserLEcran(choix, monterLeGabarit('accueilDeScene', { refus: null, raccourcis: campagnes.map((c) => ({ id: c.id, libelle: c.titre, refus: null })), zones: {
+      'accueil.reprise': [], 'accueil.gestes': [],
       'accueil.titre': [entite('titre', titre, [ligne('sur', 'Warhammer Fantasy'), ligne('campagne', question), { type: 'paysage', id: 'decor', paysage: [...PAYSAGE_DU_SOIR] }])],
-    }, dessinsSansPartie(), { raccourcis: campagnes.map((c) => ({ id: c.id, libelle: c.titre, refus: null })) }));
+    } }, dessinsSansPartie()));
     choix.addEventListener('click', (e) => {
       const id = (e.target as Element).closest<HTMLElement>('[data-geste]')?.dataset.geste;
       const campagne = campagnes.find((c) => c.id === id);

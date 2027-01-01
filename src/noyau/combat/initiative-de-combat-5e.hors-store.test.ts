@@ -31,7 +31,7 @@ const REFLEXES = 'talent-reflexes-de-fixture';
 const VIF = 'talent-vif-de-fixture';
 const RIPOSTE = 'talent-riposte-de-fixture';
 const RAPIDE = 'qualite-rapide-de-fixture';
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
 const CAT = catalogueAvec({
   'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true }), { ...talent(VIF, {}), passive: [{ op: 'charMod', characteristic: 'initiative', mod: 5 }] }],
   'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), passive: [{ op: 'weaponRollMod', phase: 'initiative', flatMod: 2 }] }],

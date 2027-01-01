@@ -10,26 +10,13 @@ import { ligneDeListe, puce } from './listes';
 export const segments = (options: (readonly [string, string, (string | null)?, string?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus, detail]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ' disabled' : ''}${refus || detail ? ` data-bulle="${esc([detail, refus].filter(Boolean).join('\n'))}"` : ''}>${n}</button>`).join('')}</span>`;
 
-/** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
- *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */
-export const pasAPas = (lue: string, { avant, apres, attrs = '' }: { avant?: string; apres?: string; attrs?: string }, d: { icone: (id: string) => DessinDIcone }): string => {
-  const pas = (joue: string | undefined, icone: string) => `<button type="button" class="pas" ${joue ?? 'disabled'}>${picto(d.icone(icone), 15, 'currentColor', 2)}</button>`;
-  return `<span class="pas-a-pas choix"${attrs && ` ${attrs}`} data-primitive="pasAPas">${pas(avant, 'interface/precedent')}<b class="rubrique">${lue}</b>${pas(apres, 'interface/suivant')}</span>`;
-};
-
 /** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
  *  la valeur tenue. */
 export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }
-/** Les valeurs d'un réglage, pas à pas. */
-export function valeursDuReglage({ a, valeurs, tenue }: ReglageDePage, d: { icone: (id: string) => DessinDIcone }): string {
-  const rang = valeurs.findIndex(([k]) => k === tenue);
-  const pas = (v: readonly [string, string] | undefined) => v && `data-a="${esc(a)}" data-k="${esc(v[0])}" aria-label="${esc(v[1])}"`;
-  return pasAPas(esc(valeurs[rang]?.[1] ?? ''), { avant: pas(valeurs[rang - 1]), apres: pas(valeurs[rang + 1]) }, d);
-}
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
- *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
- *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
+ *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état
+ *  d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
  *  attente (le jeu a le curseur natif) ; `enTitre` : le nom de ce que l'écran montre, modifiable à la place de son
  *  titre. */
 export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false, enTitre = false } = {}) =>
@@ -37,21 +24,6 @@ export const champ = (libelle: string, attrs: string, { valeur = '', attente = '
     ? `<textarea ${attrs} placeholder="${esc(attente)}">${esc(valeur)}</textarea>`
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
     enSaisie ? `<span class="valeur-saisie${valeur ? '' : ' attente'}" aria-hidden="true">${esc(valeur || attente)}<i class="curseur-texte"></i></span>` : ''}</label>`;
-
-/** Écrire un code de `n` caractères : son `libelle`, une case par caractère de sa `valeur`, sur le champ qui le porte et
- *  que son étiquette vise au clic (`ecrireLeCode`). */
-export const codeEnCases = (libelle: string, valeur: string, n: number) =>
-  `<label class="champ" data-primitive="codeEnCases"><span class="rubrique">${libelle}</span><span class="cases chiffres"><input type="text" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(valeur)}">${
-    Array.from({ length: n }, (_, k) => `<b>${esc(valeur[k] ?? '')}</b>`).join('')}</span></label>`;
-
-/** Montre dans ses cases le code écrit au champ `cible`, en capitales ; rien ailleurs. */
-export function ecrireLeCode(cible: EventTarget | null): void {
-  if (!(cible instanceof HTMLInputElement)) return;
-  const cases = cible.closest('[data-primitive="codeEnCases"]')?.querySelectorAll('b');
-  if (!cases) return;
-  cible.value = cible.value.toUpperCase();
-  cases.forEach((b, k) => { b.textContent = cible.value[k] ?? ''; });
-}
 
 /** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom ; `attrs`, les siens sur son
  *  bouton, après ceux de la liste. */

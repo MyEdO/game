@@ -500,6 +500,27 @@
     "rendu": null
   },
   {
+    "id": "sauvetage-d-un-noye",
+    "type": "actions",
+    "label": "Secourir un noyé",
+    "icon": "nautique/natation",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "secourirUnNoye",
+    "candidates": "cibles-noyees",
+    "coutAction": "action",
+    "rule": {
+      "id": "nage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 157,
+      "note": "CRB 032 l.49"
+    },
+    "rendu": null
+  },
+  {
     "id": "achever",
     "type": "actions",
     "label": "Coup de grâce",
@@ -569,8 +590,7 @@
     "surface": "action",
     "gate": "action-libre-hors-frenesie-fantassin",
     "run": "prendreLaDefensive",
-    "candidates": "competences-de-garde",
-    "maison": "Une Compétence groupée se choisit pour toutes ses Spécialisations.",
+    "candidates": "competences-de-defense",
     "coutAction": "action",
     "rule": {
       "id": "sur-la-defensive",
@@ -945,6 +965,46 @@
       "book": "lords-of-stone-and-steel",
       "page": 57,
       "note": "LSS 38 l.15, l.25"
+    },
+    "rendu": null
+  },
+  {
+    "id": "rester-en-vol",
+    "type": "actions",
+    "label": "Rester en vol",
+    "icon": "nautique/vent",
+    "surface": "situation",
+    "gate": "vol-a-tenir",
+    "run": "basculerLeVol",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "tir-en-vol",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.433"
+    },
+    "rendu": null
+  },
+  {
+    "id": "fin-de-vol",
+    "type": "actions",
+    "label": "Se poser",
+    "icon": "nautique/vent",
+    "surface": "situation",
+    "gate": "vol-a-finir",
+    "run": "basculerLeVol",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "tir-en-vol",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.433"
     },
     "rendu": null
   },
@@ -1479,7 +1539,8 @@
     "gate": [
       "monte",
       "mouvement-intact",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "au-sol"
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",
@@ -1812,7 +1873,7 @@
       "id": "intimider-en-combat",
       "type": "regle"
     },
-    "maison": "Un seul Test opposé, contre le meilleur Calme des adversaires en vue ; la Peur touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches (LDB 09 l.273, l.287 ; l’opposant d’un groupe est muet, LDB 12 l.160-166).",
+    "maison": "Un seul Test opposé, contre le meilleur Calme des adversaires en vue ; la Peur touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches (LDB 09 l.273, l.287 ; l’opposant d’un groupe est muet, LDB 12 l.160-166). Un adversaire qu’un Test raté a libéré de sa peur ne se laisse intimider de nouveau qu’à un prochain Round, et le Test qui le vise est Complexe (−10) : le livre dit « un modificateur négatif », sans le chiffrer (LDB 09 l.287).",
     "source": {
       "book": "livre-de-base",
       "page": 123,
@@ -1856,6 +1917,81 @@
       "book": "livre-de-base",
       "page": 121,
       "note": "LDB 09 l.204"
+    },
+    "rendu": null
+  },
+  {
+    "id": "ordre-de-lacher",
+    "type": "actions",
+    "label": "Ordonner de lâcher son arme",
+    "icon": "drapeau/peur",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "ordre-en-combat",
+      "adversaire-aux-ordres"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "ordre-de-lacher",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre le meilleur Calme de ceux qui ont peur ; l’ordre touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches, comme Intimider. Qui obéit laisse tomber son arme à ses pieds (LDB 09 l.287, « lâche ton arme »).",
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "rendu": null
+  },
+  {
+    "id": "ordre-de-fuir",
+    "type": "actions",
+    "label": "Ordonner de partir",
+    "icon": "drapeau/peur",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "ordre-en-combat",
+      "adversaire-aux-ordres"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "ordre-de-fuir",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre le meilleur Calme de ceux qui ont peur ; l’ordre touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches, comme Intimider. Qui obéit reçoit un État Brisé et quitte le combat comme cet État le dit (LDB 09 l.287, « dégage de là »).",
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.287"
+    },
+    "rendu": null
+  },
+  {
+    "id": "ordre-a-l-animal",
+    "type": "actions",
+    "label": "Ordonner à l’animal de fuir",
+    "icon": "drapeau/peur",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "ordre-en-combat",
+      "adversaire-aux-ordres"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "ordre-a-l-animal",
+      "type": "regle"
+    },
+    "maison": "L’animal s’oppose par sa Force Mentale, comme à Dresser ; qui obéit reçoit un État Brisé : il fuit (LDB 09 l.209, « ordonner à la bête de fuir »).",
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.207-209"
     },
     "rendu": null
   },

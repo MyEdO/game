@@ -1471,6 +1471,14 @@ describe('l’éditeur de carte au poste, l’inspecteur d’arête', () => {
     expect([inspecte('arete/secreteIncomplete'), boutonDe(e, 'arete/fermee').presse, boutonDe(e, 'arete/fermee').refus])
       .toEqual([undefined, true, 'Une porte secrète est fermée au départ : décochez d’abord « Porte secrète »']);
 
+    e = presser(boutonDe(e, 'arete/verrou/ajouter'));
+    expect(inspecte('arete/verrou/0/solidite')).toMatchObject({ texte: 'Solidité : celle de sa Structure' });
+    e = presser(boutonDe(e, 'arete/verrou/0/solidite/dire'));
+    e = presser(boutonDe(e, 'arete/verrou/0/solidite/B/moins'));
+    expect(inspecte('arete/verrou/0/solidite')).toMatchObject({ texte: 'Solidité : BE 2, B 7' });
+    e = presser(boutonDe(e, 'arete/verrou/0/solidite/aucune'));
+    expect(inspecte('arete/verrou/0/solidite')).toMatchObject({ texte: 'Solidité : celle de sa Structure' });
+
     e = presser(boutonDe(e, 'arete/cloison'));
     e = presser(boutonDe(e, 'arete/fenetre'));
     e = presser(boutonDe(e, 'arete/franchissable'));

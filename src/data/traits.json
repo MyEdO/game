@@ -907,7 +907,7 @@
     },
     "effects": [
       {
-        "trigger": "onRoundEnd",
+        "trigger": "onHitTaken",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -915,13 +915,106 @@
             "kind": "all",
             "of": [
               {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
+              },
+              {
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "etat": "en-flammes"
+                  "etat": "brise"
                 },
-                "op": ">=",
-                "value": 1
+                "op": "==",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "brise"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onGainCondition",
+        "etat": "en-flammes",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "etat": "brise"
+            },
+            "op": "==",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "brise"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onWoundLoss",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
               },
               {
                 "kind": "compare",
@@ -1031,7 +1124,33 @@
     },
     "capabilities": {
       "leap": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bounce",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92b2c36ca4158d6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.37"
+        }
+      }
+    ]
   },
   {
     "id": "brutal",
@@ -2473,12 +2592,14 @@
           "damageImmunity": [
             "poison"
           ],
-          "franchitLesMurs": true
+          "franchitLesMurs": true,
+          "traverseLesSolides": true
         }
       }
     ],
     "capabilities": {
-      "franchitLesMurs": true
+      "franchitLesMurs": true,
+      "traverseLesSolides": true
     }
   },
   {
@@ -2669,7 +2790,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Véloce (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "491ea8694a117784"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.284"
+        }
+      }
+    ]
   },
   {
     "id": "forme-de-guerriere-naiade",
@@ -5653,6 +5800,32 @@
     ],
     "attaque": true,
     "difficulty": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "breath",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "06cca73371c65f0c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.41"
+        }
+      }
+    ],
     "value": {
       "base": 0,
       "parPoint": 100
@@ -6504,7 +6677,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : deux fois le Talent Véloce (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fc010739ee12d576"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.108-110"
+        }
+      }
+    ]
   },
   {
     "id": "vomissement",
@@ -6766,7 +6965,51 @@
         "page": 9,
         "quote": "Si le démon subit une Blessure Critique ou l'intégralité de ses Blessures, il se divise en deux Horreurs bleues plus petites"
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onCritSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "reduceToZero"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onZeroWounds",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "horreur-bleue"
+                },
+                "count": 2,
+                "surLaCible": true,
+                "conduite": "soi"
+              },
+              {
+                "op": "banish"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "feu-de-tzeentch",
@@ -16214,5 +16457,36 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "metamorphe",
+    "type": "traits",
+    "label": "Métamorphe (Grand félin)",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-metamorphe-creature",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f101b07f6b77b4c"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "forme-de-grand-felin"
+      },
+      {
+        "id": "forme-humaine-du-felin"
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87
+    }
   }
 ]

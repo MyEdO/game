@@ -20,11 +20,11 @@ export const lacherALaSouris = (racine: HTMLElement): void =>
 export const gesteALaTouche = (racine: ParentNode, touche: string): HTMLElement | undefined =>
   [...racine.querySelectorAll<HTMLElement>('[data-touche]')].find((b) => b.dataset.touche === touche);
 
-/** Presse dans la fenêtre que `dans` pose devant la scène (`.gs-devant`) le bouton qui porte la touche de `e` ; Entrée, à défaut, la ligne déjà
+/** Presse dans l'écran hors de la partie que montre `dans`, ou dans la fenêtre qu'il pose devant la scène (`.gs-devant`), le bouton qui porte la touche de `e` ; Entrée, à défaut, la ligne déjà
  *  choisie. `false` : aucune fenêtre, ou aucun bouton à elle. */
 export function presserDevant(dans: Element, e: KeyboardEvent): boolean {
-  const fenetre = dans.querySelector('.gs-devant');
-  if (!fenetre || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.('input, textarea, select, dialog, .pause')) return false;
+  const fenetre = dans.querySelector('.gs-devant, .gs-hors-partie');
+  if (!fenetre || !dans.isConnected || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element | null)?.closest?.('input, textarea, select, dialog, .pause')) return false;
   const touche = nomDeLaTouche(e);
   if (touche === 'Entrée' && repondAEntree(fenetre)) return false;
   const bouton = gesteALaTouche(fenetre, touche)

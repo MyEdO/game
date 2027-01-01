@@ -15,7 +15,7 @@ import { projetSchema } from '../defs-scenes/projet';
 import { versDisque } from '../grammaire/prose';
 import { ecartsDeLaRegle } from '../defs/regles/reglesOptionnelles';
 import { jugerSousCatalogue } from './references';
-import { bibliothequeDe, collectionDuCatalogue, type Catalogue } from './catalogue';
+import { bibliothequeDe, collectionDuCatalogue, documentsDe, type Catalogue } from './catalogue';
 import { composerSansJuger, type CompositionDuProjet } from './composition';
 import { entryKey } from './libelles';
 import { auChemin, estObjet } from '../../../lib/objet.mjs';
@@ -61,6 +61,17 @@ export function entreesDeLaCategorie(categorie: string, bib: Bibliotheque): Entr
 
 /** La racine du dataset-objet de la catégorie `categorie` dans `bib`. */
 export const objetDeLaCategorie = (categorie: string, bib: Bibliotheque): unknown => bib[DATASET_FICHIER_DERIVE[OBJECT_CATEGORY[categorie].ds]];
+
+/** Pourquoi l'atelier, qui n'écrit sous `cat` que le livre d'un projet (`Composition.livre`), n'y écrit pas l'entrée de rang
+ *  `index` de la catégorie `categorie` (`-1` : une entrée neuve) : une catégorie qui n'est pas une liste à la racine de son
+ *  document, ou une entrée de la base ; `null` s'il l'écrit, ou sans livre. MyEdO/game#5218 */
+export function refusHorsDuLivre(categorie: string, index: number, cat: Catalogue): string | null {
+  if (!cat.composition.livre) return null;
+  const ds = editableDataset(categorie);
+  if (!ds || DATASET_SUITE_DERIVE[ds]) return 'Le livre d’un projet n’ajoute rien à cette catégorie.';
+  return index >= 0 && index < entreesDeLaCategorie(categorie, bibliothequeDe(cat)).length
+    ? 'Cette entrée est de la base, pas du livre du projet : elle s’édite au Compendium de la base.' : null;
+}
 
 /** Le nœud ancêtre `ancetre` (un préfixe de la suite de sa collection) de la catégorie `categorie` dans `bib`. */
 function noeudDeLAncetre(categorie: string, ancetre: string, bib: Bibliotheque): unknown {
@@ -119,12 +130,12 @@ function refsDOpAChoisir(dataset: CleDeDataset, entree: Entry, cat: Catalogue): 
 }
 
 /** Valide l'entrée `entry` de la catégorie `categoryKey` AVANT persist, au rang `selfIndex` (−1 pour une création) de
- *  sa collection dans la bibliothèque de `cat`, sous `cat` : identité (id non vide + unique, libellé non vide),
+ *  sa collection dans les documents de `cat` (`documentsDe`), sous `cat` : identité (id non vide + unique, libellé non vide),
  *  références nichées et références d'op à choisir. Le parse de la racine juge la mutation complète. */
 export function validateEntry(categoryKey: string, entry: Entry, selfIndex: number, cat: Catalogue): string[] {
   const errors: string[] = [];
   const ds = editableDataset(categoryKey);
-  const entries = ds ? entreesDeLaCategorie(categoryKey, bibliothequeDe(cat)) : [];
+  const entries = ds ? entreesDeLaCategorie(categoryKey, documentsDe(cat)) : [];
   if (entries.some((e) => typeof e.id === 'string')) {
     const id = typeof entry.id === 'string' ? entry.id.trim() : '';
     if (!id) errors.push('id vide — identifiant stable requis');
@@ -205,9 +216,9 @@ interface DocumentLu {
 const sousLaCompositionDuProjet = memoParIdentite((cat: Catalogue) => memoParIdentite((composition: CompositionDuProjet): Catalogue =>
   composerSansJuger(bibliothequeDe(cat), { ...cat.composition, ...composition })));
 
-/** Chaque document de la bibliothèque de `cat` qui porte une clé de dataset, et chaque paquet `paquets`. */
+/** Chaque document de `cat` (`documentsDe`) qui porte une clé de dataset, et chaque paquet `paquets`. */
 const documentsLus = (paquets: readonly PaquetLu[], cat: Catalogue): readonly DocumentLu[] => {
-  const bib = bibliothequeDe(cat);
+  const bib = documentsDe(cat);
   return [
     ...FICHIERS_DES_DATASETS.map((fichier) => ({ fichier, schema: schemaForFile(fichier), document: bib[fichier] as object, cat })),
     ...paquets.map(({ fichier, projet, composition }) => ({ fichier, schema: projetSchema, document: projet as object, cat: composition ? sousLaCompositionDuProjet(cat)(composition) : cat })),
@@ -235,7 +246,7 @@ const motsDuDocument = (document: object): ReadonlySet<string> => {
  * chemins qu'une référence typée attribue à son espace.
  */
 const lecteurDesReferences = memoParIdentite((cat: Catalogue): (lu: DocumentLu, id: string) => IndexDesReferences | undefined => {
-  const identites = entreesDesCollections(bibliothequeDe(cat));
+  const identites = entreesDesCollections(documentsDe(cat));
   const lire = ({ fichier, schema, document, cat: sien }: DocumentLu): IndexDesReferences => {
     const typees = new Map<string, Designation[]>();
     const chaines = new Map<string, Designation[]>();
@@ -310,22 +321,22 @@ function designationsHors(cibles: readonly CibleDeReference[], id: string, hors:
     .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, d.cat))}`);
 }
 
-/** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans la bibliothèque de `cat` et dans les paquets
+/** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans les documents de `cat` (`documentsDe`) et dans les paquets
  *  `paquets`, sous `cat` (`designationsHors`), une référence typée de son espace, hors de l'entrée elle-même : la
  *  suppression se refuse. Aucune pour un dataset-objet, qu'aucune référence ne vise. */
 export function designations(categoryKey: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
   if (!editableDataset(categoryKey)) return [];
-  const hors = entreesDeLaCategorie(categoryKey, bibliothequeDe(cat)).find((e) => e.id === id);
+  const hors = entreesDeLaCategorie(categoryKey, documentsDe(cat)).find((e) => e.id === id);
   return designationsHors(typesDeLaCategorie(categoryKey), id, hors, paquets, cat);
 }
 
 /** Qui désigne l'élément de clé `cle` valant `id` de la liste au chemin `liste` de l'entrée enregistrée au rang `index`
- *  de la catégorie `categoryKey` (sa configuration, d'un dataset-objet) dans la bibliothèque de `cat`, hors de
+ *  de la catégorie `categoryKey` (sa configuration, d'un dataset-objet) dans les documents de `cat`, hors de
  *  l'élément lui-même (`designationsHors`) : une référence typée de l'espace de la liste (`fichier#…`, `cleNichee`), une
  *  référence locale de sa collection dans son propre document, ou une chaîne égale, sous `cat` ; aucune si l'entrée
  *  enregistrée ne porte pas cet élément. */
 export function designationsDeLElement(categoryKey: string, index: number, liste: readonly (string | number)[], cle: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
-  const bib = bibliothequeDe(cat);
+  const bib = documentsDe(cat);
   const ds = editableDataset(categoryKey);
   const entree: unknown = ds ? entreesDeLaCategorie(categoryKey, bib)[index] : objetDeLaCategorie(categoryKey, bib);
   const elements = auChemin(entree, liste);

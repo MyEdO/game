@@ -82,7 +82,7 @@ import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, competencesExigees, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees, caracDeProfil } from './characteristics';
-import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
+import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele, especeDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 import { parsePsychTraits } from './psych/registry';
@@ -426,12 +426,9 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   charAdvancesAlloc?: Partial<Record<CharKey, number>>;
   /** Répartition des points supplémentaires Destin/Résilience. */
   fateSplit?: { fate: number; resilience: number };
-  /** Espèce jouée sous le modèle de la création (`especeDuModele`), en place de celle de `speciesId` ; la variante
-   *  (`variante`) se lit à ses Facultatifs. */
-  espece?: EspeceDuModele;
   /** Réserves de départ, en place de celles de l'espèce et de `fateSplit`. */
   reserves?: ReservesDeDepart;
-  /** Modèle de progression du héros (`Combatant.progression`). */
+  /** Modèle de progression du héros (`Combatant.progression`), sous lequel son espèce se joue (`especeDuModele`). #6129 */
   progression?: Combatant['progression'];
   /** Langues d'espèce, chacune à ses `points`. CRB 008 l.55 */
   langues?: readonly { ref: RefDesignee; points: number }[];
@@ -566,7 +563,7 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
 
 /** Les choix d'un héros, ses Talents d'espèce, sa variante et ses dotations RÉSOLUS : l'entrée de `heroDesChoix`. */
 type ChoixDuHeros = Omit<CreateHeroOptions,
-  'speciesId' | 'espece' | 'variante' | 'manualChars' | 'careerLevel' | 'trappingChoices'
+  'speciesId' | 'variante' | 'manualChars' | 'careerLevel' | 'trappingChoices'
   | 'seed' | 'speciesTalentChoices' | 'randomSpecPicks'> & {
   espece: SpeciesData;
   /** Les valeurs de départ, sans les Augmentations de `charAdvancesAlloc`. */
@@ -592,7 +589,7 @@ interface SourceDeChoix {
  *  `batirLeHeros` l'assemble. */
 export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { speciesId, manualChars, careerLevel: niveau = 1, trappingChoices, randomSpecPicks: _utilisations, ...choix } = opts;
-  const espece = opts.espece ?? entreeDe('species', speciesId, cat);
+  const espece = especeDuModele(cleDeProgression(opts), speciesId, cat);
   if (!espece) throw new Error(`Espèce inconnue : ${speciesId}`);
   const levels = ligneDuHeros({ species: speciesId }, opts.careerId, cat);
 
@@ -628,7 +625,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     espece,
     characteristics,
     speciesTalents: speciesTalents.map((x) => x.ref),
-    variante: opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte'),
+    variante: opts.variante && garanti(poseDeLaVariante(espece, opts.variante, cat), opts.variante.facultatif, 'variante offerte'),
     dotations: resoudreLesDotations(refs, (de) => rollDice(de, fluxDesPossessions)),
     choixDeDotation: trappingChoices,
   }, {

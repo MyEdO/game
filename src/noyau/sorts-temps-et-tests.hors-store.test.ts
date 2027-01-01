@@ -8,7 +8,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { rollBatchParticipant, passerDevant } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { runFlow } from './effets/effets';
-import { startIntimider } from './combatManeuvers';
+import { startIntimider } from './influenceAuCombat';
 import { runCombatFlow } from './combat/triggeredTest';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';

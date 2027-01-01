@@ -34,7 +34,7 @@ export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' 
 /** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`valeurDInstance`), sinon le prix de
  *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) et celui de ses matières ; 0 sans prix. LDB 60 l.11,
  *  l.42 ; ADE II 12 l.106 ; CRB 087 l.56 */
-export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec' | 'dosesPrises' | 'qty'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec' | 'dosesPrises' | 'qty'> & { enc?: number }, t: Pick<TrappingData, 'id' | 'price'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const propre = valeurDInstance(i, cat);
   if (propre) return toBrass(propre);
   const prix = t && prixDeLaFiche({ price: prixDeFicheDeLObjet(i, t, cat), qualities: i.qualities }, partRestante(i, cat) * facteurDePrixDeLObjet(i, cat), cat);
@@ -270,3 +270,7 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
   used.qty = (used.qty ?? 0) - unites;
   if (used.qty <= 0) poste.ammo = poste.ammo.filter((i) => i.uid !== used.uid);
 }
+
+/** Les artefacts (`TrappingData.artefact`) que porte `c`. */
+export const artefactsDe = (c: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
+  (c.items ?? []).filter((i) => entreeDe('trappings', i.trappingId, cat)?.artefact);

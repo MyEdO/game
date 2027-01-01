@@ -67,7 +67,8 @@ export function randomSpeciesTable(
     die: deDeLaTableTiree(table),
     entries: table.entries.map(({ id, min, max }) => {
       const race = garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar.id;
-      return { min, max, ids: [id, ...especes.filter((s) => s.refChar.id === race && s.id !== id).map((s) => s.id)] };
+      const deLaRace = especes.filter((s) => s.refChar.id === race).map((s) => s.id);
+      return { min, max, ids: [...deLaRace.filter((s) => s === id), ...deLaRace.filter((s) => s !== id)] };
     }),
   };
 }

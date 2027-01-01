@@ -10,7 +10,7 @@ import { type MatiereDArmure } from '../grammaire/valeurs/armure';
 import type { TrappingData } from '../trappings.types';
 import {
   coeurDeLaPartie, collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, entreeDeLEdition,
-  ouvertParSaRegle, type Catalogue, type EntreeDuDataset,
+  estPropose, ouvertParSaRegle, type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 import { porteLeMarqueur } from './marqueurs';
 import { parserSousCatalogue } from './references';
@@ -208,12 +208,12 @@ const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
 export const qualitesDesPiecesDuLivre = (livre: string, type: string | undefined, cat: Catalogue): ReadonlySet<string> =>
   (type === undefined ? undefined : qualitesDesPiecesParLivre(cat).get(`${livre}:${type}`)) ?? new Set();
 
-/** Les objets offerts au joueur : ouverts par leur règle, de l'édition de la partie (`entreeDeLEdition`), hors des
+/** Les objets offerts au joueur : ouverts par leur règle, d'un livre proposé (`estPropose`), de l'édition de la partie (`entreeDeLEdition`), hors des
  *  pièces qu'une armure d'une pièce absorbe. CRB 116 l.3-35 ; #4208 ; #6981 */
 export const trappingsEnVente = memoParIdentite((cat: Catalogue): TrappingData[] => {
   const collection = collectionDuCatalogue('trappings', cat);
   const edition = coeurDeLaPartie(cat);
-  return trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && entreeDeLEdition(t, collection, edition, cat)
+  return trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && estPropose(t, cat) && entreeDeLEdition(t, collection, edition, cat)
     && (t.remplace !== undefined || !bandesDe(t.id, cat).length));
 });
 

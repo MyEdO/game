@@ -856,6 +856,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",
@@ -945,6 +946,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",
@@ -9942,6 +9944,68 @@
       "facteurDePrix": 8,
       "alliage": "ithilmar"
     }
+  },
+  {
+    "id": "gromril",
+    "type": "qualities",
+    "label": "Gromril",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gromril-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "674bfde0e55811a1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 91,
+      "note": "DPG 23 l.101-107"
+    },
+    "capabilities": {
+      "facteurDePrix": 128,
+      "alliage": "gromril"
+    },
+    "forgeeParGroupes": [
+      "nain"
+    ],
+    "confere": [
+      {
+        "id": "solide",
+        "value": 4
+      }
+    ],
+    "selonLObjet": [
+      {
+        "formes": [
+          "hache",
+          "grande_hache"
+        ],
+        "confere": [
+          {
+            "id": "devastatrice"
+          }
+        ]
+      },
+      {
+        "formes": [
+          "marteau_guerre"
+        ],
+        "confere": [
+          {
+            "id": "percutante"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "armure-draconique",

@@ -28,7 +28,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 /** Une carte à deux villes à plan dans le Reikland, et un bourg hors de toute ville, à `bourg` : Altdorf, son palais et
  *  ses docks reliés par une rue, une colline à son décor, et Le Port, une ville dans Altdorf, et son quai ; Ubersreik et
  *  sa place du marché ; une route du bourg aux docks, une du marché au bourg, une du quai au bourg, une du quai aux
- *  docks. */
+ *  docks, chacune par un point de son cadre. */
 const carte = (bourg = { x: 10, y: 10 }) => carteEcrite({
   id: 'carte', label: 'Carte',
   regions: [
@@ -45,11 +45,11 @@ const carte = (bourg = { x: 10, y: 10 }) => carteEcrite({
     { id: 'quai', label: 'Le Quai', pos: { x: 50, y: 50 }, scene: { id: 'quai' }, region: { id: 'port' } },
   ],
   routes: [
-    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
-    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, km: 20, modes: ['pied'] },
-    { id: 'marche-bourg', a: { id: 'marche' }, b: { id: 'bourg' }, km: 30, modes: ['pied'] },
-    { id: 'quai-bourg', a: { id: 'quai' }, b: { id: 'bourg' }, km: 30, modes: ['pied'] },
-    { id: 'quai-docks', a: { id: 'quai' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
+    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, points: [{ x: 50, y: 45 }], km: 1, modes: ['pied'] },
+    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, points: [{ x: 18, y: 28 }], km: 20, modes: ['pied'] },
+    { id: 'marche-bourg', a: { id: 'marche' }, b: { id: 'bourg' }, points: [{ x: 45, y: 25 }], km: 30, modes: ['pied'] },
+    { id: 'quai-bourg', a: { id: 'quai' }, b: { id: 'bourg' }, points: [{ x: 24, y: 22 }], km: 30, modes: ['pied'] },
+    { id: 'quai-docks', a: { id: 'quai' }, b: { id: 'docks' }, points: [{ x: 84, y: 88 }], km: 1, modes: ['pied'] },
   ],
 });
 
@@ -123,7 +123,7 @@ describe('la carte du monde : chaque ville en un seul symbole, d’où partent s
 });
 
 describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
-  it('le palais et les docks, la rue entre eux, le symbole du Port, ville dans la ville, et la route du bourg tracée jusqu’au bord, vers le bourg', () => {
+  it('le palais et les docks, la rue entre eux, le symbole du Port, ville dans la ville, et la sortie vers le bourg, sans trait : la route du bourg se trace au monde', () => {
     const plan = auCadre('altdorf');
     expect(lu(plan)).toEqual({
       lieux: [
@@ -132,12 +132,12 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
         { id: 'port', x: 0.9, y: 0.9, ville: true, ici: false },
         { id: 'bourg', ...auBord(-20, -30), ville: false, ici: false },
       ],
-      routes: [['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks'], ['quai-bourg', 'port', 'bourg'], ['quai-docks', 'port', 'docks']],
+      routes: [['rue', 'palais', 'docks'], ['quai-docks', 'port', 'docks']],
     });
     expect(plan.ville).toEqual({ id: 'altdorf', nom: 'Altdorf', sortie: { verbe: 'changerDeCadre', args: [null] } });
   });
 
-  it('le plan d’une ville dans une ville : chaque route qui en sort au bord, vers son autre bout au premier cadre qui les sépare ; on en sort vers la ville qui la contient', () => {
+  it('le plan d’une ville dans une ville : une sortie au bord pour chaque route qui en sort, vers son autre bout au premier cadre qui les sépare, sans trait ; on en sort vers la ville qui la contient', () => {
     const plan = auCadre('port');
     expect(lu(plan)).toEqual({
       lieux: [
@@ -145,7 +145,7 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
         { id: 'bourg', ...auBord(-20, -30), ville: false, ici: false },
         { id: 'docks', ...auBord(-10, -10), ville: false, ici: false },
       ],
-      routes: [['quai-bourg', 'quai', 'bourg'], ['quai-docks', 'quai', 'docks']],
+      routes: [],
     });
     expect(plan.ville).toEqual({ id: 'port', nom: 'Le Port', sortie: { verbe: 'changerDeCadre', args: ['altdorf'] } });
   });

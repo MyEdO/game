@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { jouerLInitiative, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { modificateursDeVisibiliteDuTir } from '../../../src/noyau/combat/environnement';
 import { meteoDuLieu, tempeteDuLieu } from '../../../src/noyau/meteoDuLieu';
@@ -15,7 +14,7 @@ describe('l’abordage d’Olg se livre sous la météo de mer de sa scène (#63
   it('hors de tout jour de mer, le combat a ses quatre axes, leurs effets et leur rendu', () => {
     const { getState: s } = ouvrirLeBanc({ desFixes: true });
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
-    expect(poserLaCampagne(s, campagneDuJeu(garanti(campagnes.find((c) => c.id === 'loup-et-saumure'), 'loup-et-saumure', 'campagne livrée')), 'ls-abordage-olg')).toBeNull();
+    expect(poserLaCampagneLivree(s, garanti(campagnes.find((c) => c.id === 'loup-et-saumure'), 'loup-et-saumure', 'campagne livrée'), 'ls-abordage-olg')).toBeNull();
     naitreDOffice(s);
     s().lancerLeCombat(s().scene!.encounters[0].id, undefined, { noSurprise: true });
     jouerLInitiative(s);

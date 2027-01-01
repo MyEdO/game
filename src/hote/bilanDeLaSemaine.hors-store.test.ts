@@ -76,6 +76,14 @@ describe('le bilan de la semaine', () => {
     ]);
   });
 
+  it('les captifs d’autrui se comptent, une ligne par lieu et par sort ; ceux du groupe se nomment', () => {
+    const { bande, ailleurs } = bilan([], () => ['Karl', 'Odo', 'mira'].flatMap((nom) => [
+      { genre: 'prisonniers', sort: 'pris', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom }, { genre: 'prisonniers', sort: 'rancon', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom, montant: 20 },
+    ]));
+    expect(ailleurs.map((x) => x.nom)).toEqual([expect.stringMatching(/prisonniers : 2 hommes/), expect.stringMatching(/rançon demandée pour 2 hommes : 3 pistoles 4 sous/)]);
+    expect(bande).toHaveLength(2);
+  });
+
   it('un objectif secret révélé est aux nouvelles de la bande de son héros, sinon à celles des autres (MyEdO/game#5278)', () => {
     const revele = (porteur: { id: string; nom: string }, nom: string) => ({ genre: 'objectif-revele', porteur, objectif: { id: nom, nom } }) as const;
     const { bande, ailleurs } = bilan([], () => [revele({ id: 'mira', nom: 'Mira' }, 'Voler le sceau'), revele({ id: 'odo', nom: 'Odo' }, 'Brûler le pont')]);
@@ -107,10 +115,19 @@ describe('le bilan de la semaine', () => {
       { genre: 'prise', lieu: { id: 'le-puits', nom: 'Le puits' }, tenant: adverse },
     ]);
     expect(bande).toEqual([
-      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'nouveau tenant : Guilde des marchands', mal: true }),
+      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'perdu', dit: 'Nouveau tenant : Guilde des marchands', mal: true }),
       expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
     ]);
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
+  });
+
+  it('ce que fouille une autre bande tient en son écu et le lieu, sa phrase au survol ; deux autres qui se croisent n’en disent rien', () => {
+    const [x, y] = [{ id: 'la-guilde', nom: 'Guilde des marchands' }, { id: 'la-ligue', nom: 'La Ligue' }];
+    const { ailleurs } = bilan([], () => [
+      { genre: 'croisement', lieu: TOUR, compagnies: [x, y], fouilles: [x, y] },
+      ...[x, y].map((compagnie) => ({ genre: 'fouille' as const, compagnie, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } })),
+    ]);
+    expect(ailleurs).toEqual([x, y].map(({ nom }) => ({ icone: 'creature/cornes', nom: 'Fouille : La tour de l’Horloge', dit: expect.stringContaining(nom) })));
   });
 
   it('des rivaux levés pour prendre un lieu de la bande sont une menace, pour prendre celui d’une autre une nouvelle (Lustria 86 l.100)', () => {

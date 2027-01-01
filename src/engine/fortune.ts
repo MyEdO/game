@@ -105,7 +105,7 @@ export function fateSaveOptions(source: FateSaveSource, cat: Catalogue): readonl
 
 /** L'entité que la cause d'une mort désigne : la maladie nommée, ou la source de l'effet. */
 export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =>
-  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
+  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' || cause.genre === 'captivite' ? cause.source : undefined);
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347 ; le fait de la
  *  mort est émis dans `a`. */
@@ -155,7 +155,7 @@ export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | u
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. `survie` : ce que
- *  le Destin laisse à la place, sans sortie de la rencontre ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
+ *  le Destin laisse à la place, sans sortie de la rencontre ni Inconscient tant qu'il reste des Blessures ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
  *  LRCC 65 l.84 */
 export function survivreParLeDestin(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
@@ -170,9 +170,11 @@ export function survivreParLeDestin(
   a.push(...sacrifice.map((fait) => entreeDeFait(c, fait)));
   if (cause.genre === 'maladie' && cause.maladieId) retarderParLeDestin(c, cause.maladieId, cat);
   if (survie) {
-    const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
-    c.characteristics[survie.characteristic] += rendu;
-    solderLesPertes(c, survie.characteristic, rendu);
+    if (survie.characteristic !== undefined && survie.value !== undefined) {
+      const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
+      c.characteristics[survie.characteristic] += rendu;
+      solderLesPertes(c, survie.characteristic, rendu);
+    }
     viderLesBlessures(c, auteur, a, cat, undefined, survie.blessures);
     applyZeroWounds(c, auteur, a, cat);
     return true;

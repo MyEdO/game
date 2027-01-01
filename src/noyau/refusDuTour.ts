@@ -13,7 +13,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
-import { detourneDe } from '../engine/engagement';
+import { detourneDe, isEngaged } from '../engine/engagement';
 import { conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { attaqueImposee, toursImposes } from '../engine/tourImpose';
 import { isInanimate } from '../engine/structures';
@@ -29,11 +29,12 @@ import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
-import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { armesDuTirRapide, attaqueAvantLeRoundDe, niDIncantationLibre } from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
   refusDuMouvement,
+  refusEnVol,
   sansTourPropre,
   actionDeLaMonturePrise,
   courtSansAction,
@@ -142,18 +143,36 @@ export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSo
   });
 }
 
+/** La clé d'imputation (`freeAttacksThisRound`) d'un Tir rapide qui prend l'unique attaque du Round. */
+export const TIR_RAPIDE = 'tir-rapide';
+
+/** `c` a pris avant le premier tour l'unique attaque de son Round (`attaqueAvantLeRound`). CRB 021 l.254 */
+export const refusAttaqueDuRound = (c: Combatant): RaisonDuRefus | null =>
+  (c.freeAttacksThisRound?.[TIR_RAPIDE] ? { motif: 'attaqueDuRoundPrise', qui: nomDe(c) } : null);
+
+/** Pourquoi `c` ne fait pas de Tir rapide dans `battle`, `null` s'il le peut : hors d'état d'agir, son Action à venir déjà
+ *  prise, sans arme qui le permette (`armesDuTirRapide`) ; sous `attaqueAvantLeRound`, Engagé. Verdict UNIQUE de l'offre, du geste et de l'IA. LDB 11 l.103 ; CRB 021 l.254 */
+export function refusDeTirerAvantLeRound(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const etat = refusHorsDEtatDAgir(c, cat);
+  if (etat) return etat;
+  if (c.loseNextAction) return { motif: 'actionSpent' };
+  if (!armesDuTirRapide(c, cat).length) return { motif: 'tirRapideSansArme', qui: nomDe(c) };
+  return attaqueAvantLeRoundDe(c, cat) && isEngaged(c, battle.combatants, cat) ? { motif: 'alreadyEngaged' } : null;
+}
+
 /** Celles de ces sources que `c` n'a pas encore jouées ce Round (compteur partagé `freeAttacksThisTurn['arme']`), la prochaine en
  *  tête. */
 export const gratuitesDArmeRestantes = (c: Combatant, cat: Catalogue): EffectSource[] =>
   sourcesDesGratuitesDArme(c, cat).slice(c.freeAttacksThisTurn?.['arme'] ?? 0);
 
 /** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => gratuitesDArmeRestantes(c, cat).length > 0;
+export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !refusAttaqueDuRound(c) && gratuitesDArmeRestantes(c, cat).length > 0;
 
-/** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
+/** Aucune attaque d'Arme jouable : l'unique attaque du Round prise (`refusAttaqueDuRound`), ou ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
 export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
+  return refusAttaqueDuRound(c) ?? (hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat));
 }
 
 /** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */
@@ -291,10 +310,10 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
-  return refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
+  return refusEnVol(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 

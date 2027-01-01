@@ -448,7 +448,8 @@
       {
         "titre": "Équipement des Nains",
         "sections": [
-          "4e/equipement#armes-et-reliques-des-nains--dpg-24-à-26"
+          "4e/equipement#armes-et-reliques-des-nains--dpg-24-à-26",
+          "4e/forteresses-naines#gromril--dpg-23"
         ]
       },
       {
@@ -889,6 +890,7 @@
           "4e/maladies#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie",
           "4e/maladies#poux--msr-53",
           "4e/maladies#pourriture-de-nurgle--lrcc-65",
+          "4e/maladies#vérole-des-goules--au3-26",
           "4e/forteresses-naines#maladies-du-clan-morbidus",
           "4e/maladies#maladies-de-la-lustrie--lustria-79",
           "4e/maladies#symptômes--12-kinds-ldb-20",
@@ -1543,6 +1545,7 @@
           "4e/bestiaire#catalogue-du-bestiaire",
           "4e/bestiaire#trait-de-créature--créature-marine-mdg",
           "4e/bestiaire#traits-de-créature-de-lempire-en-ruine-eer-eerc",
+          "4e/bestiaire#le-félin-garou-et-le-happeur-carnivore-edoc",
           "5e/bestiaire#profils-despèce",
           "5e/bestiaire#ungrakks-brayherd",
           "5e/bestiaire#peuples-du-reikland",
@@ -1561,6 +1564,7 @@
           "4e/combat#trait-nuée",
           "4e/bestiaire#bêtes-dulthuan-swc",
           "4e/bestiaire#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp",
+          "4e/bestiaire#pestigors-et-gardes-de-manoir-au3",
           "4e/bestiaire#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc",
           "5e/bestiaire#localisations-dune-créature",
           "5e/bestiaire#autres-profils-du-bestiaire",

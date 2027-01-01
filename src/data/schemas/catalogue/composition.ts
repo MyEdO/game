@@ -68,13 +68,15 @@ export type ModificationsJugees = Modifications & { readonly [JUGEES]: true };
 export type LivreJuge = Livre & { readonly [JUGEES]: true };
 
 /** La composition qu'un jeu déclare : ses règles, fermées au registre des règles optionnelles, ses modifications,
- *  son livre, son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`) et ce qui se lit de la VO (`ProseVO`). */
+ *  son livre, son cœur de règles (absent : `'4e'`, `coeurDeLaPartie`), ce qui se lit de la VO (`ProseVO`) et les livres qu'il ne
+ *  propose pas (`livreEcarte`). */
 export interface CompositionDeclaree {
   readonly regles: { readonly [I in RegleOptionnelleId]?: ValeurDeRegle[I] };
   readonly modifications?: Modifications;
   readonly livre?: Livre;
   readonly coeur?: Coeur;
   readonly proseVO?: ProseVO;
+  readonly livresEcartes?: Composition['livresEcartes'];
 }
 
 /** Ce que `composerLaComposition` reçoit : les règles d'un catalogue ou d'un jeu, ses modifications, son livre et son
@@ -85,6 +87,7 @@ export interface CompositionAJuger {
   readonly livre?: Livre;
   readonly coeur?: Coeur;
   readonly proseVO?: ProseVO;
+  readonly livresEcartes?: Composition['livresEcartes'];
 }
 
 /** Ce que le fichier de composition d'un projet (`composition.json`) ajoute à la base et ce qu'il en change : ce sous quoi
@@ -199,12 +202,11 @@ function refusDuLivre(bibliotheque: Readonly<Record<string, unknown>>, livre: Li
  * catalogue composé (`modification-invalide`) : un document modifié se juge une fois, directement.
  */
 export function composerLaComposition(bibliotheque: Readonly<Record<string, unknown>>, composition: CompositionAJuger, dire?: DireLaVO): Resultat {
-  const { modifications } = composition;
-  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}) };
+  const { modifications, livre } = composition;
+  const fondement: Composition = { regles: composition.regles, ...(composition.coeur ? { coeur: composition.coeur } : {}), ...(composition.proseVO ? { proseVO: composition.proseVO } : {}), ...(composition.livresEcartes?.length ? { livresEcartes: composition.livresEcartes } : {}) };
   const parCle = Object.entries(modifications ?? {})
     .map(([cle, parId]) => ({ cle: cle as CleModifiable, parId: new Map(Object.entries(parId as Readonly<Record<string, object>>)) }))
     .filter(({ parId }) => parId.size > 0);
-  const livre = composition.livre && Object.keys(composition.livre).length ? composition.livre : undefined;
 
   const refusDuLivreSeul = livre ? refusDuLivre(bibliotheque, livre) : [];
   if (refusDuLivreSeul.length) return { ok: false, refus: refusDuLivreSeul };

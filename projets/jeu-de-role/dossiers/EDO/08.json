@@ -1,0 +1,4937 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Si les joueurs sont bloqués, des PNJ (dont le doktor Malthusius) peuvent les débloquer ; il est acceptable de fournir quelques indices, mais « évitez néanmoins de leur rendre les choses trop faciles ».",
+      "ref": [
+        "EDO 56 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les évènements surviennent dans l'ordre indiqué, sauf si le MJ décide que les actions des Personnages forcent les PNJ concernés à modifier leurs plans.",
+      "ref": [
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Les Personnages devraient revoir le doktor Malthusius lors du premier jour de leur enquête.",
+      "ref": [
+        "EDO 57 l.15"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Pendant la soirée de la réunion, maintenir les Personnages dans l'incertitude sans les placer dans des situations aux conséquences irréversibles.",
+      "ref": [
+        "EDO 57 l.108"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Toute initiative visant à s'introduire sur les lieux de la réunion devrait être découragée.",
+      "ref": [
+        "EDO 57 l.116"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Contrainte pour la suite : le temple secret découvert est abandonné ; le rituel a lieu le lendemain soir comme prévu, dans un autre lieu révélé plus tard.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Contrainte pour la suite : le rituel est effectué dans l'un des entrepôts de Teugen dans l'Ostendamm ; le temple est vidé, son contenu transféré et tout ce que les aventuriers ont pu prendre est remplacé.",
+      "ref": [
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Si Teugen n'est plus le grand méchant et que le rôle de Steinhäger change aussi, il sera peut-être nécessaire de changer les initiales du mouchoir et le propriétaire de l'entrepôt.",
+      "ref": [
+        "EDO 58 l.87"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Si Teugen est rendu vampire, assurer à Gideon une solution de secours au cas où Teugen disparaîtrait (un autre membre de l'Ordo Septenarius pour accomplir le rituel).",
+      "ref": [
+        "EDO 58 l.117"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Si Teugen porte des mutations, elles doivent rester mineures et facilement dissimulables, et il doit lui être facile de nier les accusations.",
+      "ref": [
+        "EDO 58 l.123"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Heinrich devrait apparaître aux Personnages comme la seule personne à Bögenhafen qui croit à leur histoire, bien qu'il n'agisse que dans son propre intérêt.",
+      "ref": [
+        "EDO 58 l.229"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Faire comprendre aux joueurs que leurs Personnages ont offensé Magirius s'ils refusent son invitation à dîner.",
+      "ref": [
+        "EDO 58 l.414"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Le jour de la cérémonie, Magirius, ayant appris (à la réunion de la veille au soir) que le rituel implique un sacrifice humain, prend peur et contacte les aventuriers.",
+      "ref": [
+        "EDO 59 l.7",
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Ne remettre le Document 9 aux joueurs que si les Personnages arrivent à dérober la lettre d'une manière ou d'une autre ; pendant l'entretien, ne révéler que ce qui a pu être déchiffré à l'envers.",
+      "ref": [
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Remettre le Document 8 aux joueurs quand les Personnages ramassent le parchemin tombé (ou trouvé).",
+      "ref": [
+        "EDO 57 l.78"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Au sortir du temple : personne ne croit à son existence",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Présentation du chapitre ; aucun passage ne qualifie ce moment d'obligatoire ou d'optionnel.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 55 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Par où commencer : le juge Richter, l'entrepôt, le bassin à trois cavités",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages commenceront sans doute par se rendre auprès du juge Richter » : supposition, sans qualification.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 56 l.9",
+        "EDO 56 l.11"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Retrouver en surface les bâtiments qui correspondent aux lieux des égouts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à la carte tracée (« Si les Personnages ont tracé une carte ») ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 56 l.15",
+        "EDO 56 l.17"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Rester en planque pour surveiller un lieu",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages peuvent décider de surveiller un endroit » : possibilité, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 56 l.21"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Jour 1 : revoir le doktor Malthusius dans sa roulotte",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Les Personnages devraient revoir le doktor Malthusius lors du premier jour de leur enquête. »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 57 l.15",
+        "EDO 57 l.17"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Recueillir les rumeurs de Bögenhafen (marchands, Gideon, Ordo Septenarius)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Les rumeurs « proviennent de la bouche des PNJ » ; aucun passage ne qualifie leur collecte.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.21"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Parler du démon à Malthusius : il refuse de s'engager mais suggère des pistes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à ce que les Personnages lui parlent du temple ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.40",
+        "EDO 57 l.46",
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "On parle d'un illuminé qui divague dans un square",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Évènement du Jour 1 : « Les évènements suivants surviennent dans l'ordre où ils sont indiqués, à moins que… »",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 57 l.52",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Jour 2 : le prophète du Destin vocifère dans le square",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Les Personnages croisent le chemin » d'Ulthar ; évènement qui survient dans l'ordre indiqué.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 57 l.58",
+        "EDO 57 l.64",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Suivre Ulthar jusqu'à la Fosse et découvrir son corps",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné : « Si les Personnages tentent de suivre Ulthar », « Si les Personnages trouvent la masure ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.66",
+        "EDO 57 l.68",
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Le mauvais œil : Gideon surveille les Personnages et fait disparaître les témoins",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Pendant tout l'après-midi, Gideon surveillera de près les Personnages » ; évènement du Jour 2.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 57 l.74",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "L'invitation : une lettre tombe d'une poche (Document 8)",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Évènement du Jour 2 qui survient dans l'ordre indiqué ; la forme est libre (« peut être utilisé de différentes façons »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.78",
+        "EDO 57 l.80",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Les hommes de main encerclent et intimident les Personnages",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Juste après la tombée de la nuit, neuf hommes […] convergent » ; évènement qui survient dans l'ordre indiqué.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 57 l.92",
+        "EDO 57 l.96",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Jour 3 : la réunion du Conseil intérieur chez Teugen, vue de l'Adel Ring",
+      "statut": "obligatoire",
+      "preuveDuStatut": "Évènement du Jour 3 : « Le soir, Teugen demande au Conseil intérieur […] de se réunir » ; survient dans l'ordre indiqué.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.104",
+        "EDO 57 l.110",
+        "EDO 57 l.114",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Ce qui se dit à la réunion et les doutes de Magirius",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Récit au MJ de ce qui se passe à huis clos ; aucun passage ne qualifie une scène jouable.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Jour 4 : les surveillants suivent les Personnages et les font acculer",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Deux coupe-jarrets […] suivent les Personnages pendant toute la journée » ; évènement du Jour 4.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 57 l.128",
+        "EDO 57 l.130",
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Au Tribunal des Fêtes : le juge Richter annonce la mort du gobelin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le premier endroit où les Personnages sont susceptibles de se rendre » ; « Aucun ordre de passage n'est requis ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.11",
+        "EDO 58 l.13",
+        "EDO 58 l.15",
+        "EDO 58 l.5"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Pendant ce temps : Teugen et Gideon déplacent le rituel et verrouillent l'enquête",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Encart « Pendant ce temps » destiné au MJ ; aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "coupe",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.19",
+        "EDO 58 l.21"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Apporter le corps de Gottri au juge",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné : « Si les Personnages ont apporté le cadavre du nain ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.29",
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Le juge est tombé malade : interroger la greffière Andrea",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné : « Si les Personnages retournent voir Richter par la suite ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.37",
+        "EDO 58 l.39",
+        "EDO 58 l.41"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Aux appartements de Richter : Gertie, le doktor Heichtdorn et le juge délirant",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Lieu visité à l'initiative des joueurs ; aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 58 l.45",
+        "EDO 58 l.69",
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Une lune mauvaise se lève : Morrslieb enfle jour après jour",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les événements suivants sont entièrement facultatifs. »",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.49",
+        "EDO 58 l.53",
+        "EDO 58 l.57",
+        "EDO 58 l.61",
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "À l'hôtel de ville : le greffier Arbeitwert",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.77",
+        "EDO 58 l.81",
+        "EDO 58 l.95",
+        "EDO 58 l.97"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "L'entrevue avec le conseiller Teugen dans la pénombre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à l'insistance auprès du greffier ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.97",
+        "EDO 58 l.105",
+        "EDO 58 l.129",
+        "EDO 58 l.137"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Une rencontre sanglante : Teugen réellement vampire",
+      "statut": "optionnel",
+      "preuveDuStatut": "« cette blague est tout à fait facultative » ; « Si vous choisissez cette option ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.111",
+        "EDO 58 l.115",
+        "EDO 58 l.117"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Se heurter aux archives de la ville fermées",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ; les archives « ne sont pas accessibles aux Personnages ».",
+      "mediasCandidats": [
+        "resume",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.143"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Surveiller l'hôtel de ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette planque.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.147"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Retour dans les égouts : le temple vidé",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les aventuriers peuvent retourner dans les égouts » : possibilité sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.151",
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Aux Piques Croisées : Baumann et les Doigts Crochus",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages se rendent aux Piques Croisées » : conditionnel, sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.178",
+        "EDO 58 l.182",
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "L'entretien avec Franz Steinhäger à ses bureaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.217",
+        "EDO 58 l.219",
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Heinrich Steinhäger propose la mort de son frère",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages se tourneront peut-être vers Heinrich » : possibilité sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.225",
+        "EDO 58 l.231",
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Cambrioler de nuit les bureaux Steinhäger",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages peuvent tenter d'entrer » : possibilité sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Fouiller les bureaux de Franz (porte secrète, tiroir, chambre forte) et d'Heinrich",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la fouille.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.241",
+        "EDO 58 l.249",
+        "EDO 58 l.251",
+        "EDO 58 l.253",
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Se renseigner aux portes des maisons marchandes de l'Adel Ring",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages peuvent aller se renseigner » : possibilité sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.261",
+        "EDO 58 l.263"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Incursion ou planque à la résidence Teugen (chiens, gardes, flash rose)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie cette scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.267",
+        "EDO 58 l.269",
+        "EDO 58 l.271",
+        "EDO 58 l.275"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "L'audience chez Hieronymus Ruggbroder",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à une lettre d'introduction réussie ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.281",
+        "EDO 58 l.283",
+        "EDO 58 l.285"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "À l'entrepôt n°4 : la version d'Anton Breugel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Un banal accident : Anton repêché dans la rivière",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conséquence du passage à l'entrepôt ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "dialogue"
+      ],
+      "ref": [
+        "EDO 58 l.297",
+        "EDO 58 l.299"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "La Schaffenfest s'achève",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Information de calendrier ; aucun passage ne qualifie une scène.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.303",
+        "EDO 58 l.305"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "Faire son rapport à la caserne du Guet",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné : « Si les Personnages tentent de venir y faire leur rapport ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.309",
+        "EDO 58 l.311",
+        "EDO 58 l.313"
+      ]
+    },
+    {
+      "id": "b41",
+      "titre": "Interroger le capitaine du Guet et le sergent",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages voudront peut-être parler à Reiner Goetrin ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.317",
+        "EDO 58 l.319",
+        "EDO 58 l.321"
+      ]
+    },
+    {
+      "id": "b42",
+      "titre": "Prier dans un temple et recevoir un message divin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages peuvent avoir recours à la prière » : possibilité sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.325",
+        "EDO 58 l.329"
+      ]
+    },
+    {
+      "id": "b43",
+      "titre": "Au temple de Bögenhauer : appréhension et vision de la ville qui s'effondre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.352",
+        "EDO 58 l.354"
+      ]
+    },
+    {
+      "id": "b44",
+      "titre": "Au temple de Shallya : Marlene Rubistein",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.358",
+        "EDO 58 l.360",
+        "EDO 58 l.362"
+      ]
+    },
+    {
+      "id": "b45",
+      "titre": "Au temple de Verena : mère Greta et la bibliothèque",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.368",
+        "EDO 58 l.370",
+        "EDO 58 l.375",
+        "EDO 58 l.376"
+      ]
+    },
+    {
+      "id": "b46",
+      "titre": "À la Guilde des Débardeurs : Gurney Dumkopf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "b47",
+      "titre": "À la Guilde des Ferronniers : le cercle de cuivre commandé par Teugen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.390"
+      ]
+    },
+    {
+      "id": "b48",
+      "titre": "À la Guilde des Médecins : le doktor Heichtdorn",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.394",
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "b49",
+      "titre": "À la Guilde des Pleureurs : les morts mutilés et le corps de Karl Teugen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.400",
+        "EDO 58 l.402"
+      ]
+    },
+    {
+      "id": "b50",
+      "titre": "À la Guilde des Marchands : Friedrich Magirius",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "EDO 58 l.406",
+        "EDO 58 l.408",
+        "EDO 58 l.414"
+      ]
+    },
+    {
+      "id": "b51",
+      "titre": "Le dîner à la Truite d'Or et les explications de Magirius",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné à l'acceptation de l'invitation ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "EDO 58 l.418",
+        "EDO 58 l.420",
+        "EDO 58 l.426",
+        "EDO 58 l.444"
+      ]
+    },
+    {
+      "id": "b52",
+      "titre": "L'heure du rituel approche : Magirius effrayé contacte les aventuriers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« tout change le jour de la cérémonie » : le livre l'annonce sans le qualifier d'obligatoire ou d'optionnel.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 59 l.5",
+        "EDO 59 l.7"
+      ]
+    },
+    {
+      "id": "b53",
+      "titre": "Richter va tout raconter au conseiller Teugen à l'hôtel de ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Conditionné : « Si Richter a été mis au courant pour le gobelin ou le temple secret » ; aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.35"
+      ]
+    },
+    {
+      "id": "b54",
+      "titre": "Surveiller les bureaux de Steinhäger : allées et venues, départs à la tombée de la nuit",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« La surveillance des bureaux n'a que peu d'intérêt » : le livre juge son utilité sans la dire obligatoire ni optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 58 l.211"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Fournir ou non quelques indices et coups de pouce si les joueurs sont en difficulté (Malthusius ou autres PNJ).",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 56 l.5",
+        "EDO 57 l.46"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Si les joueurs prennent une direction inattendue, le MJ décide des conséquences selon les motivations des PNJ et la chronologie.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 56 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "L'ordre des évènements peut être modifié si les actions des Personnages forcent les PNJ à changer leurs plans.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 57 l.7"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Ajouter d'autres évènements et rencontres si le MJ le désire, juste assez pour montrer une ville animée.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 57 l.9"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Malthusius peut être revu à l'initiative des Personnages, en ville ou près du Tribunal des Fêtes.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 57 l.15"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "L'invitation peut être utilisée de différentes façons : lettre tombée d'une poche, trouvée par terre ou devant une porte.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 57 l.80"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les évènements du Jour 3 peuvent être joués dès le Jour 2 si les Personnages progressent vite.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 57 l.100"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Le bruit de fond de l'Adel Ring (querelleurs, gardes trop zélés, diversions) est laissé à l'entière discrétion du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 57 l.106"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Réaction à l'abordage des PNJ au crépuscule laissée au bon sens du MJ, sans conséquence irréversible.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 57 l.108"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Les évènements de la lune sont entièrement facultatifs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 58 l.49"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Si le rôle de Teugen ou de Steinhäger change, changer les initiales du mouchoir et le propriétaire de l'entrepôt ; les faux indices pourraient mener à Teugen.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 58 l.87"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "La blague du vampire est facultative et peut être ignorée.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 58 l.111"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Teugen peut être réellement un vampire ou un mutant qui en a les caractéristiques, susceptible de se changer en monstre enragé.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 58 l.115",
+        "EDO 58 l.117"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Teugen peut présenter une ou deux mutations mineures (sabots fendus, langue fourchue) ou être autre chose qu'il ne paraît.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 58 l.121",
+        "EDO 58 l.123"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Si le MJ le désire, encourager les joueurs à se mettre dans l'embarras face au faux vampire, ou dédramatiser par le vin de la même carafe.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 58 l.127"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Le MJ ne révèle de la lettre que ce que le Personnage a pu déchiffrer à l'envers.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Bonus au Test de Petites Prières accordés comme le MJ les juge appropriés (piété, don, Compétence Prière).",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 58 l.331"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "La présence du dieu peut se manifester visiblement (brise, appliques, statue qui pleure), avec une possible invitation à rejoindre le culte.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 58 l.333"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Si le rituel de Teugen échoue, les preuves remises à Ruggbroder aboutissent après plusieurs mois à la saisie des biens des familles impliquées.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 58 l.287",
+        "EDO 58 l.289"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Des PX supplémentaires peuvent être accordés pour d'autres évènements.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 60 l.15"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Composition des hommes de main adaptée au groupe : voyous de base seuls, ou un ou deux chefs et des Traits standards en plus.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 61 l.11"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Ajuster la Difficulté du Test de Charme si l'histoire servie au passant ou à la patrouille n'est pas crédible.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 58 l.165",
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Demander les Tests de planque plus souvent qu'une fois par heure dans certains quartiers.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 56 l.21"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Si Teugen est un vampire, choisir la solution de secours de Gideon : par exemple un autre membre de l'Ordo Septenarius pour accomplir le rituel.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 58 l.117"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Choisir le Personnage qu'Ulthar dévisage, idéalement celui qui ressemble à Kastor Lieberung.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 57 l.64"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le bassin à trois cavités découvert peut prouver que la créature est morte dans les égouts.",
+      "ref": [
+        "EDO 56 l.9",
+        "EDO 57 l.40"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Les lieux en surface au-dessus des égouts : Bureaux de Steinhäger au-dessus du temple secret, Piques Croisées au-dessus de la porte.",
+      "ref": [
+        "EDO 56 l.17"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Les autorités refusent à Malthusius le corps du gobelin.",
+      "ref": [
+        "EDO 57 l.17",
+        "EDO 57 l.42"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Malthusius suggère la bibliothèque du Temple de Verena.",
+      "ref": [
+        "EDO 57 l.46"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Gottri a été vu à la tombée de la nuit allant vers la ville avec un jeune homme en livrée à croix ou fleur rouge.",
+      "ref": [
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Johannes Teugen est revenu de Nuln à la mort de son frère Karl il y a deux ans et a stoppé le déclin de l'entreprise.",
+      "ref": [
+        "EDO 57 l.28",
+        "EDO 57 l.30"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Gideon passe pour un cousin éloigné de Johannes Teugen, arrivé avec son retour de Nuln.",
+      "ref": [
+        "EDO 57 l.34"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Divagations d'Ulthar : « J'en vois sept, j'en vois neuf », « L'étoile dans le cercle », « Méfiez-vous de l'homme qui n'est pas un homme ».",
+      "ref": [
+        "EDO 57 l.62"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Le corps d'Ulthar porte un médaillon au symbole de la maison Teugen.",
+      "ref": [
+        "EDO 57 l.68"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Les blessures d'Ulthar ressemblent à celles du corps d'Adolphus Kuftsos.",
+      "ref": [
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Document 8 : convocation du Conseil intérieur chez Johannes Teugen une heure après le coucher du soleil.",
+      "ref": [
+        "EDO 57 l.78",
+        "EDO 57 l.84",
+        "EDO 57 l.88"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Des hommes de main portent l'emblème de la corde et de la poulie, celui de la Guilde des Débardeurs.",
+      "ref": [
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Les membres du Conseil intérieur convergent chez Teugen avec leurs robes en paquets.",
+      "ref": [
+        "EDO 57 l.110",
+        "EDO 57 l.112",
+        "EDO 57 l.114"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Richter désigne l'entrepôt n°4 de l'Ostendamm, propriété de la famille Steinhäger.",
+      "ref": [
+        "EDO 58 l.15"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Le monogramme du mouchoir trouvé dans le temple est celui de Franz Steinhäger (fausse piste).",
+      "ref": [
+        "EDO 58 l.23",
+        "EDO 58 l.87"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Gottri a été vu en dernier avec un serviteur portant la livrée de la famille Teugen.",
+      "ref": [
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Andrea : le juge était pâle et choqué après la visite du capitaine du Guet, qui avait un comportement étrange et semblait amusé.",
+      "ref": [
+        "EDO 58 l.39",
+        "EDO 58 l.41"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Le juge Richter n'a pas été malade depuis des années.",
+      "ref": [
+        "EDO 58 l.69"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "La maladie de Richter est identifiable comme la Fièvre cérébrale pourpre.",
+      "ref": [
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Teugen a les dents longues et pointues, le teint pâle et un médaillon à l'emblème de sa famille.",
+      "ref": [
+        "EDO 58 l.125",
+        "EDO 58 l.127"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Teugen dit faire partie de l'Ordo Septenarius et renvoie vers Magirius.",
+      "ref": [
+        "EDO 58 l.135"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Dans le temple vidé : traces de peinture et copeaux de cuivre du sciage du cercle.",
+      "ref": [
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Les Doigts Crochus : entrée du temple sous les bureaux de Steinhäger depuis un an à un an et demi, visites nocturnes de Steinhäger et d'autres marchands, chants et cris.",
+      "ref": [
+        "EDO 58 l.184",
+        "EDO 58 l.185",
+        "EDO 58 l.186"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Les Doigts Crochus : corps mutilés, cœur arraché, mendiants morts ; Gottri était un vagabond alcoolique connu d'eux.",
+      "ref": [
+        "EDO 58 l.187",
+        "EDO 58 l.188",
+        "EDO 58 l.189"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Symbole de l'Ordo Septenarius au bas d'une lettre sur le bureau de Franz.",
+      "ref": [
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "Porte secrète dans le bureau de Franz menant à la cave du temple.",
+      "ref": [
+        "EDO 58 l.241"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Document 9 : « le temple est prêt », l'œuvre sera achevée au douzième coup de minuit après la fin de la Schaffenfest, signé Teugen.",
+      "ref": [
+        "EDO 58 l.245",
+        "EDO 58 l.247"
+      ]
+    },
+    {
+      "id": "ind28",
+      "texte": "Tiroir de Franz : liste des entrepôts, médaillon et feuilles au symbole de l'Ordo, Document 9.",
+      "ref": [
+        "EDO 58 l.249"
+      ]
+    },
+    {
+      "id": "ind29",
+      "texte": "Caché derrière le tiroir : un livre au nom de Teugen contenant des Sorts de Magie noire.",
+      "ref": [
+        "EDO 58 l.251"
+      ]
+    },
+    {
+      "id": "ind30",
+      "texte": "Chambre forte : lettre de Teugen non signée rappelant qu'un mendiant sera emmené au temple pour le consacrer.",
+      "ref": [
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "ind31",
+      "texte": "Bureau d'Heinrich : lettre à Herr Schultz exprimant son ressentiment envers Franz.",
+      "ref": [
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "ind32",
+      "texte": "Aux maisons marchandes, on renvoie les curieux de l'Ordo vers le conseiller Magirius.",
+      "ref": [
+        "EDO 58 l.263"
+      ]
+    },
+    {
+      "id": "ind33",
+      "texte": "Flash de lumière rose et tentacules à une fenêtre de la résidence Teugen vers minuit, une seule fois.",
+      "ref": [
+        "EDO 58 l.275"
+      ]
+    },
+    {
+      "id": "ind34",
+      "texte": "Ruggbroder connaît l'implication de Teugen, Steinhäger et Magirius.",
+      "ref": [
+        "EDO 58 l.285"
+      ]
+    },
+    {
+      "id": "ind35",
+      "texte": "Anton raconte avoir battu à mort le gobelin, ce qui contredit la version de la caisse.",
+      "ref": [
+        "EDO 58 l.293",
+        "EDO 58 l.13"
+      ]
+    },
+    {
+      "id": "ind36",
+      "texte": "Le capitaine du Guet était à son bureau le jour où Richter est tombé malade et ne l'a pas rencontré.",
+      "ref": [
+        "EDO 58 l.319",
+        "EDO 58 l.321"
+      ]
+    },
+    {
+      "id": "ind37",
+      "texte": "Messages divins : catastrophe, mensonges en chaîne (un, sept, sept par sept), péril causé par la quête de profit.",
+      "ref": [
+        "EDO 58 l.337",
+        "EDO 58 l.341",
+        "EDO 58 l.342"
+      ]
+    },
+    {
+      "id": "ind38",
+      "texte": "Vision au temple de Bögenhauer : une porte du Chaos s'ouvre au milieu de la ville.",
+      "ref": [
+        "EDO 58 l.354"
+      ]
+    },
+    {
+      "id": "ind39",
+      "texte": "Marlene Rubistein nomme Magirius et Steinhäger comme donateurs de l'Ordo.",
+      "ref": [
+        "EDO 58 l.362"
+      ]
+    },
+    {
+      "id": "ind40",
+      "texte": "Mère Greta : organisation basée sur le chiffre sept, dons aux temples, existence connue depuis environ deux ans.",
+      "ref": [
+        "EDO 58 l.368"
+      ]
+    },
+    {
+      "id": "ind41",
+      "texte": "Passage de bibliothèque sur Morrslieb annonçant la venue du Grand Architecte.",
+      "ref": [
+        "EDO 58 l.375"
+      ]
+    },
+    {
+      "id": "ind42",
+      "texte": "Journal d'Ulthar : Karl Teugen mort d'un mal étrange, visage violacé, langue enflée.",
+      "ref": [
+        "EDO 58 l.376"
+      ]
+    },
+    {
+      "id": "ind43",
+      "texte": "La Guilde des Ferronniers a fabriqué pour Teugen un cercle de cuivre de 4,5 m il y a environ deux ans.",
+      "ref": [
+        "EDO 58 l.390"
+      ]
+    },
+    {
+      "id": "ind44",
+      "texte": "Heichtdorn a déjà vu cette maladie : à la mort de Karl Teugen.",
+      "ref": [
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "ind45",
+      "texte": "Guilde des Pleureurs : nombre anormal de pauvres mutilés enterrés ; description du corps violacé de Karl Teugen.",
+      "ref": [
+        "EDO 58 l.400",
+        "EDO 58 l.402"
+      ]
+    },
+    {
+      "id": "ind46",
+      "texte": "Magirius révèle la structure de l'Ordo (49 membres, Conseil intérieur de 7) et attribue le temple à Teugen.",
+      "ref": [
+        "EDO 58 l.426",
+        "EDO 58 l.438"
+      ]
+    },
+    {
+      "id": "ind47",
+      "texte": "Gottri a passé la journée au pilori pour ivresse et n'a été libéré qu'au crépuscule ; Richter ignore la suite.",
+      "ref": [
+        "EDO 58 l.29"
+      ]
+    },
+    {
+      "id": "ind48",
+      "texte": "Un Personnage doté de Sixième Sens se sent observé tout l'après-midi du Jour 2, sans pouvoir dire par qui.",
+      "ref": [
+        "EDO 57 l.74"
+      ]
+    },
+    {
+      "id": "ind49",
+      "texte": "Message de Verena : la magie ne modifie pas les règles du commerce, elle ne fait que briser les lois de la raison.",
+      "ref": [
+        "EDO 58 l.348"
+      ]
+    },
+    {
+      "id": "ind50",
+      "texte": "Magirius admet que l'Ordo pratique des « simulacres de rituels », avec cérémonies, serments et grades d'initiation.",
+      "ref": [
+        "EDO 58 l.434"
+      ]
+    },
+    {
+      "id": "ind51",
+      "texte": "Mère Greta confirme la mort de Karl Teugen et la reprise des affaires par Johannes, et renvoie vers la Guilde des Médecins ou celle des Pleureurs.",
+      "ref": [
+        "EDO 58 l.378"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Gideon a assassiné Ulthar pour le faire taire.",
+      "ref": [
+        "EDO 57 l.68"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Ulthar était un proche de Karl Teugen ; son esprit n'a pas survécu à la mort de son ami.",
+      "ref": [
+        "EDO 61 l.35"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les hommes de main ont été engagés par Teugen via Gurney et ignorent pour qui ils travaillent.",
+      "ref": [
+        "EDO 57 l.92"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "La plupart des membres croient que le rituel altère le marché pour les enrichir.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Teugen prévoit de sacrifier les autres pour sauver son âme.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Gideon est seul à savoir que le rituel ouvrira un portail vers les Royaumes du Chaos au cœur de la ville.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Le gobelin a été dévoré par le démon gardien.",
+      "ref": [
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Teugen et Gideon transfèrent le rituel dans un entrepôt de Teugen dans l'Ostendamm.",
+      "ref": [
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Teugen a diffusé la version officielle de la mort du gobelin, décourage les enquêtes et prépare Magirius aux questions.",
+      "ref": [
+        "EDO 58 l.21",
+        "EDO 58 l.95"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Les initiales du mouchoir sont une fausse piste vers Franz Steinhäger, pour éloigner de Johannes Teugen.",
+      "ref": [
+        "EDO 58 l.87"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Le juge Richter a la Fièvre cérébrale pourpre, transmise par Gideon.",
+      "ref": [
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Teugen n'est pas un vampire : pâleur et dents pointues viennent d'années passées à manipuler le Dhar.",
+      "ref": [
+        "EDO 58 l.127"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Teugen a restreint l'accès aux archives de la ville.",
+      "ref": [
+        "EDO 58 l.143"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Les Piques Croisées sont le repaire des Doigts Crochus, avec une entrée secrète vers les égouts et les cellules de la caserne.",
+      "ref": [
+        "EDO 58 l.159",
+        "EDO 58 l.172"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Albrecht connaît l'implication de son père dans l'Ordo, qu'il croit inoffensive.",
+      "ref": [
+        "EDO 58 l.201"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Heinrich veut écarter Franz et dénoncera les Personnages s'ils le tuent.",
+      "ref": [
+        "EDO 58 l.227",
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "La lumière rose à la résidence Teugen est Gideon changeant de forme.",
+      "ref": [
+        "EDO 58 l.275"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "Anton a reçu de Steinhäger une version à raconter.",
+      "ref": [
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "Gideon assassine Anton, dont la mort passe pour une noyade d'ivrogne.",
+      "ref": [
+        "EDO 58 l.297"
+      ]
+    },
+    {
+      "id": "sec20",
+      "texte": "Gurney a été payé par Teugen pour faire pression sur les Personnages.",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "sec21",
+      "texte": "Franz Steinhäger veut évincer Teugen après le rituel et apprend la magie, rendu capable par l'influence chaotique de Gideon.",
+      "ref": [
+        "EDO 61 l.57"
+      ]
+    },
+    {
+      "id": "sec22",
+      "texte": "Teugen et Gideon soupçonnent les visées de Steinhäger et le laissent faire jusqu'à sa mort lors du rituel.",
+      "ref": [
+        "EDO 61 l.59"
+      ]
+    },
+    {
+      "id": "sec23",
+      "texte": "Magirius croit à la promesse de Teugen et ne sait rien de la vraie nature du rituel.",
+      "ref": [
+        "EDO 61 l.126",
+        "EDO 61 l.128"
+      ]
+    },
+    {
+      "id": "sec24",
+      "texte": "Tzeentch et ses sbires s'apprêtent à détruire Bögenhafen pour créer un Portail du Chaos au milieu de l'Empire ; les changements de Morrslieb en sont le signe.",
+      "ref": [
+        "EDO 58 l.49"
+      ]
+    },
+    {
+      "id": "sec25",
+      "texte": "Le « capitaine du Guet » venu voir Richter avant sa maladie n'était pas Reiner Goetrin, resté toute la journée dans son bureau ; la fièvre du juge lui vient de Gideon, qui change de forme.",
+      "ref": [
+        "EDO 58 l.39",
+        "EDO 58 l.41",
+        "EDO 58 l.73",
+        "EDO 58 l.275",
+        "EDO 58 l.319"
+      ]
+    },
+    {
+      "id": "sec26",
+      "texte": "Teugen a annoncé au Conseil intérieur qu'un sacrifice humain est nécessaire au rituel.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Malthusius apprend aux Personnages que Gottri a été aperçu avec un jeune homme en livrée.",
+      "condition": "« Si Gottri est évoqué » ; « À la fin de la journée »",
+      "ref": [
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le fou du square est de retour.",
+      "condition": "« sera de retour le Jour 2 »",
+      "ref": [
+        "EDO 57 l.52"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Ulthar dévisage un Personnage, crie que la Marque est sur eux puis disparaît vers le bac et la Fosse.",
+      "condition": "« Si les Personnages s'approchent de lui »",
+      "ref": [
+        "EDO 57 l.64"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Gideon surveille de près les Personnages ; les PNJ mineurs interrogés ont de bonnes chances d'être morts ensuite.",
+      "condition": "Jour 2, « Pendant tout l'après-midi » ; mort constatée « s'ils reviennent lui poser d'autres questions »",
+      "ref": [
+        "EDO 57 l.74"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Un parchemin tombe de la poche de Magirius ou de Steinhäger.",
+      "condition": "« Alors qu'ils surveillent Friedrich Magirius ou Franz Steinhäger »",
+      "ref": [
+        "EDO 57 l.78"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Neuf hommes de main convergent sur les Personnages et les menacent.",
+      "condition": "Jour 2, « Juste après la tombée de la nuit » ; aucun geste agressif à moins d'être attaqués ou provoqués",
+      "ref": [
+        "EDO 57 l.92",
+        "EDO 57 l.96"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Teugen réunit le Conseil intérieur chez lui.",
+      "condition": "Jour 3, « une heure après le coucher du soleil »",
+      "ref": [
+        "EDO 57 l.104"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Magirius rentre chez lui, ressort avec ses robes ; Steinhäger part dix minutes après ; cinq autres visiteurs arrivent.",
+      "condition": "Magirius reste « environ une heure » ; Steinhäger « dix minutes après » ; les cinq « Au cours de la demi-heure suivant »",
+      "ref": [
+        "EDO 57 l.110",
+        "EDO 57 l.112",
+        "EDO 57 l.114"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les portes sont verrouillées, gardes postés et trois chiens lâchés.",
+      "condition": "« Une fois le dernier invité arrivé »",
+      "ref": [
+        "EDO 57 l.120"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Magirius, pris de doutes, décide de contacter les Personnages.",
+      "condition": "« En sortant de la réunion », après s'être débattu avec sa conscience « pendant un moment »",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Deux coupe-jarrets suivent les Personnages et rappellent les neuf gros bras pour les passer à tabac, les dépouiller et les jeter à la rivière.",
+      "condition": "Jour 4, « s'ils les aperçoivent persévérer dans leur enquête » ; « Si les Personnages parviennent à se débarrasser d'eux, ils reviendront plus tard »",
+      "ref": [
+        "EDO 57 l.128"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "La Garde arrive sur le combat et les malfrats fuient.",
+      "condition": "« 50% de chances à chaque Round que la Garde arrive dans 1d10 Rounds »",
+      "ref": [
+        "EDO 57 l.130"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Morrslieb est pleine, puis grossit, se rapproche et prend un visage.",
+      "condition": "Jour 1, Jour 2, Jour 3 (facultatif)",
+      "ref": [
+        "EDO 58 l.53",
+        "EDO 58 l.57",
+        "EDO 58 l.61"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "La lune inflige une Exposition Mineure à la Corruption.",
+      "condition": "Jour 3 : « plus d'une demi-heure en plein air » ; « Si l'aventure dure plus de trois jours »",
+      "ref": [
+        "EDO 58 l.63",
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Teugen découvre l'excursion, déplace le rituel et entrave l'enquête auprès du Conseil, du capitaine et du juge.",
+      "condition": "« Les actions des Personnages ne sont pas passées inaperçues » : Gideon rapporte seulement que le gobelin a été dévoré ; ce sont les recherches de Teugen qui « lui permettront de rapidement découvrir l'excursion des Personnages dans les égouts »",
+      "ref": [
+        "EDO 58 l.19",
+        "EDO 58 l.21"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Richter se rend à l'hôtel de ville tout raconter à Teugen (puis tombe malade, remplacé par le juge Gorvintz).",
+      "condition": "« Si Richter a été mis au courant pour le gobelin ou le temple secret », « sitôt après le départ les Personnages »",
+      "ref": [
+        "EDO 58 l.35",
+        "EDO 58 l.37"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Richter meurt de la maladie.",
+      "condition": "Sans le remède : « dans moins d'une semaine » ; correctement soigné, il délire une semaine puis guérit trois semaines plus tard",
+      "ref": [
+        "EDO 58 l.394",
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Un passant interroge les Personnages et avertit le Guet, ou une patrouille arrive.",
+      "condition": "En soulevant une plaque d'égout : 1d100 sous le nombre de Personnages x 10 ; le Guet arrive en 2d10 minutes après un échec au passant",
+      "ref": [
+        "EDO 58 l.151",
+        "EDO 58 l.165",
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Le chien de garde aboie, le gardien se réveille et appelle le Guet.",
+      "condition": "Bruit à l'effraction et Test de Perception du chien réussi ; réveil « au bout d'1d10 Rounds », patrouille « 1d10 + 10 minutes plus tard »",
+      "ref": [
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Les gardes du corps de Teugen arrivent, puis six serviteurs.",
+      "condition": "Incursion nocturne : « un Round plus tard » ; serviteurs si les gardes ne maîtrisent pas les intrus « en 5 Rounds »",
+      "ref": [
+        "EDO 58 l.271"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Gideon change de forme : flash rose et tentacules à l'étage.",
+      "condition": "« vers minuit », pour des Personnages en planque ; une seule fois",
+      "ref": [
+        "EDO 58 l.275"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Gideon assassine Anton, repêché dans la rivière.",
+      "condition": "« Au cours de la soirée après le passage des Personnages à l'entrepôt » ; corps repêché le lendemain matin",
+      "ref": [
+        "EDO 58 l.297"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "La foire ferme et le champ de foire se vide.",
+      "condition": "« La foire dure trois jours » ; remballage le quatrième jour, vide après",
+      "ref": [
+        "EDO 58 l.303",
+        "EDO 58 l.305"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Magirius contacte les aventuriers.",
+      "condition": "« le jour de la cérémonie », ayant appris que le rituel implique un sacrifice humain",
+      "ref": [
+        "EDO 59 l.5",
+        "EDO 59 l.7"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Heinrich dénonce les Personnages au lieu de les payer.",
+      "condition": "« Si les Personnages acceptent et passent à l'acte »",
+      "ref": [
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Morrslieb prend une expression de déception puis décroît, ou s'ouvre sur un hurlement de triomphe et devient une Exposition Modérée à la Corruption dans un rayon de 149 km.",
+      "condition": "« Si le rituel de Teugen est interrompu » ; « si la cérémonie est menée à son terme, et que le Portail du Chaos est ouvert » (facultatif)",
+      "ref": [
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Le doktor Malthusius quitte Bögenhafen.",
+      "condition": "« il partira dès que la foire sera terminée »",
+      "ref": [
+        "EDO 57 l.44"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Marlene Rubistein est absente, en visite chez les malades.",
+      "condition": "« Il n'y a que 35% de chances qu'elle se trouve au temple ou à la soupe populaire lorsque les Personnages se présentent »",
+      "ref": [
+        "EDO 58 l.360"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Teugen quitte l'hôtel de ville et rentre directement à sa propriété de l'Adel Ring.",
+      "condition": "« toujours à la même heure, une fois la nuit venue »",
+      "ref": [
+        "EDO 58 l.147"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Johannes Teugen",
+      "role": "Chef de la famille Teugen et conseiller ; meneur du rituel, il entrave l'enquête, reçoit les PJ à l'hôtel de ville et réunit le Conseil intérieur. Pas de section ni de profil propre dans le fichier 61.",
+      "motivation": "Prévoit de sacrifier les autres membres pour sauver son âme ; à l'hôtel de ville, veut convaincre les PJ que l'affaire est en cours d'examen.",
+      "ref": [
+        "EDO 57 l.28",
+        "EDO 57 l.122",
+        "EDO 58 l.21",
+        "EDO 58 l.105",
+        "EDO 58 l.129"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gideon",
+      "role": "Présenté comme un cousin éloigné de Teugen ; surveille les PJ, fait taire Ulthar, assassine Anton, transmet la fièvre à Richter. Change de forme la nuit.",
+      "motivation": "Seul à savoir que le rituel ouvrira un portail vers les Royaumes du Chaos au cœur de la ville.",
+      "ref": [
+        "EDO 57 l.34",
+        "EDO 57 l.68",
+        "EDO 57 l.74",
+        "EDO 57 l.122",
+        "EDO 58 l.73",
+        "EDO 58 l.275",
+        "EDO 58 l.297"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Friedrich Magirius",
+      "role": "Maître de la Guilde des Marchands, conseiller, membre de l'Ordo ; invite les PJ à la Truite d'Or ; pris de doutes, contacte les PJ.",
+      "motivation": "Croit à la promesse de Teugen de faire de Bögenhafen le cœur du commerce de l'Empire, et que l'Ordo n'a rien de maléfique ; prend peur en apprenant qu'il faut un sacrifice humain.",
+      "ref": [
+        "EDO 57 l.110",
+        "EDO 57 l.122",
+        "EDO 58 l.408",
+        "EDO 58 l.436",
+        "EDO 59 l.7",
+        "EDO 61 l.124",
+        "EDO 61 l.126",
+        "EDO 61 l.128"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Franz Steinhäger",
+      "role": "Chef de la maison Steinhäger, membre du Conseil intérieur ; porte les robes à la réunion ; détient la lettre de Teugen. Profil au fichier 61.",
+      "motivation": "S'enrichir vite par le plan de Teugen, puis l'écarter et prendre la direction de l'Ordo ; irrité par l'effraction du temple.",
+      "ref": [
+        "EDO 57 l.112",
+        "EDO 58 l.195",
+        "EDO 58 l.219",
+        "EDO 61 l.55",
+        "EDO 61 l.57",
+        "EDO 61 l.61"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Heinrich Steinhäger",
+      "role": "Frère cadet de Franz (42 ans) ; semble croire les PJ, leur propose de tuer Franz, puis les dénonce s'ils le font.",
+      "motivation": "Très jaloux de son aîné, veut l'évincer et prendre le contrôle des affaires familiales.",
+      "ref": [
+        "EDO 58 l.201",
+        "EDO 58 l.227",
+        "EDO 58 l.229",
+        "EDO 58 l.231",
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Albrecht Steinhäger",
+      "role": "Fils de Franz, présent aux bureaux le jour.",
+      "motivation": "Aucune motivation donnée ; il sait que son père est dans l'organisation et la croit une branche inoffensive de la Guilde des Marchands.",
+      "ref": [
+        "EDO 58 l.201",
+        "EDO 58 l.215"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Gerhardt Schutz, le gardien des bureaux Steinhäger",
+      "role": "Gardien présent nuit et jour ; filtre l'entrée et appelle le Guet. Profil au fichier 61, dont le nom complet est inséré dans l'en-tête du tableau.",
+      "motivation": "Très loyal, empêche toute effraction ; pas suicidaire, se rend ou s'enfuit si cela tourne mal.",
+      "ref": [
+        "EDO 58 l.215",
+        "EDO 58 l.217",
+        "EDO 58 l.237",
+        "EDO 61 l.77",
+        "EDO 61 l.85"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Longcroc (chienne de garde)",
+      "role": "Chienne du gardien, lâchée dans la cour la nuit.",
+      "motivation": "Se lie avec qui la nourrit ou réussit le Test d'Emprise sur les animaux.",
+      "ref": [
+        "EDO 58 l.237",
+        "EDO 61 l.97"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Matthias Wertz, les trois employés et les deux gardes du corps de Franz",
+      "role": "Personnel présent aux bureaux ; les gardes du corps protègent Franz (profil Coupe-Jarret).",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 57 l.112",
+        "EDO 58 l.215"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Garde du corps d'Heinrich",
+      "role": "Vient chercher Heinrich un peu avant le crépuscule.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.211"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Doktor Malthusius",
+      "role": "Coup de pouce du groupe : offre tabac et eau-de-vie, suggère la bibliothèque de Verena, peut enquêter sur Gottri au champ de foire.",
+      "motivation": "Désolé d'avoir perdu son attraction ; évite les ennemis puissants et l'interdiction de son spectacle, partira après la foire, aide s'il ne risque rien.",
+      "ref": [
+        "EDO 56 l.5",
+        "EDO 57 l.17",
+        "EDO 57 l.44",
+        "EDO 57 l.46",
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Juge Richter",
+      "role": "Préside le Tribunal des Fêtes ; alerte Teugen puis tombe malade (fièvre cérébrale pourpre).",
+      "motivation": "Tient l'affaire du gobelin pour close, ne croit rien sans preuve ; informé du temple, va demander conseil à Teugen.",
+      "ref": [
+        "EDO 58 l.13",
+        "EDO 58 l.35",
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Andrea, greffière de Richter",
+      "role": "Accueille les PJ au tribunal, annonce la maladie du juge, renseigne sur la visite du prétendu capitaine du Guet et sur les appartements.",
+      "motivation": "Aucune motivation donnée.",
+      "ref": [
+        "EDO 58 l.11",
+        "EDO 58 l.37",
+        "EDO 58 l.39",
+        "EDO 58 l.41"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Juge Gorvintz",
+      "role": "Remplace Richter au tribunal.",
+      "motivation": "Très occupé ; ne recevra les PJ que pour les condamner aux travaux forcés.",
+      "ref": [
+        "EDO 58 l.37"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Gertie, gouvernante de Richter",
+      "role": "57 ans, au service du juge depuis vingt ans ; filtre l'entrée des appartements.",
+      "motivation": "Adore Richter et s'inquiète au plus haut point de sa maladie.",
+      "ref": [
+        "EDO 58 l.45",
+        "EDO 58 l.69",
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Doktor Reinhold Heichtdorn",
+      "role": "Maître de la Guilde des Médecins, au chevet de Richter ; a vu la même maladie chez Karl Teugen.",
+      "motivation": "Très occupé, renvoie vite les importuns ; aime parler boutique ; soigne le juge si on lui fournit le traitement.",
+      "ref": [
+        "EDO 58 l.71",
+        "EDO 58 l.394",
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Mehralmann Arbeitwert, greffier de l'hôtel de ville",
+      "role": "Accueille les PJ, rédige un rapport, les conduit à Teugen ou les éconduit.",
+      "motivation": "Sceptique et méprisant, pense que les PJ mentent ; Teugen lui a demandé de les décourager d'enquêter.",
+      "ref": [
+        "EDO 58 l.77",
+        "EDO 58 l.91",
+        "EDO 58 l.95",
+        "EDO 58 l.97"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Gardes de l'hôtel de ville",
+      "role": "Quatre gardes escortent dehors les PJ insistants.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.139"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Ulthar l'instable (prophète du Destin)",
+      "role": "Mendiant vociférant au square, habitant de la Fosse, auteur du journal de la bibliothèque ; tué par Gideon. Le « fou du square » du Jour 1 n'est pas nommé mais revient le Jour 2.",
+      "motivation": "Ancien proche de Karl Teugen, esprit brisé d'avoir vu son ami mourir ; se méfie des gens habillés en marchands.",
+      "ref": [
+        "EDO 57 l.52",
+        "EDO 57 l.58",
+        "EDO 57 l.64",
+        "EDO 57 l.68",
+        "EDO 58 l.376",
+        "EDO 61 l.35",
+        "EDO 61 l.37"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Karl Teugen (mort)",
+      "role": "Frère aîné de Johannes, mort il y a deux ans ; objet d'indices (journal, médecins, pleureurs, médaillon).",
+      "motivation": "Personnage défunt, aucune motivation.",
+      "ref": [
+        "EDO 57 l.28",
+        "EDO 57 l.68",
+        "EDO 58 l.376",
+        "EDO 58 l.402"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Gottri Gurnisson (mort)",
+      "role": "Nain dont le corps peut être rapporté ; dernière fois vu avec un serviteur en livrée Teugen.",
+      "motivation": "Vagabond alcoolique arrivé il y a quelques mois ; aucune motivation donnée.",
+      "ref": [
+        "EDO 58 l.29",
+        "EDO 58 l.31",
+        "EDO 58 l.189"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Serviteur en livrée de la famille Teugen",
+      "role": "Jeune homme vu emmenant Gottri vers la ville.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 57 l.48",
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Neuf hommes de main et leur porte-parole",
+      "role": "Intimident les PJ le Jour 2 au soir ; rappelés le Jour 4 pour les passer à tabac.",
+      "motivation": "Engagés par Teugen, ignorent pour qui ils travaillent et suivent les instructions de Gurney.",
+      "ref": [
+        "EDO 57 l.92",
+        "EDO 57 l.96",
+        "EDO 57 l.128",
+        "EDO 61 l.9"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Deux coupe-jarrets surveillants",
+      "role": "Suivent les PJ toute la journée du rituel et rameutent les neuf gros bras.",
+      "motivation": "Rouer les PJ de coups, les dépouiller et les jeter à la rivière s'ils persévèrent.",
+      "ref": [
+        "EDO 57 l.128",
+        "EDO 61 l.13"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Chef de bande (profil générique)",
+      "role": "Meneur optionnel des voyous.",
+      "motivation": "Aucune donnée hors traits du profil.",
+      "ref": [
+        "EDO 61 l.11",
+        "EDO 61 l.23"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Serviteurs et gardes du corps de la réunion chez Teugen",
+      "role": "Deux serviteurs aux portes, gardes du corps en cottes de mailles, trois chiens lâchés après la fermeture.",
+      "motivation": "Refouler les étrangers d'une soirée privée ; attaquer si l'on force le passage.",
+      "ref": [
+        "EDO 57 l.116",
+        "EDO 57 l.118",
+        "EDO 57 l.120"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Cinq autres membres du Conseil intérieur (non nommés)",
+      "role": "Visiteurs bien habillés, paquet sous le bras, se rendant à la réunion.",
+      "motivation": "La plupart des membres croient que le rituel altérera le marché et les enrichira.",
+      "ref": [
+        "EDO 57 l.114",
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Gurney Dumkopf",
+      "role": "Colosse dirigeant la Guilde des Débardeurs ; huit hommes à l'arrière-salle.",
+      "motivation": "Ne trahit pas Teugen, qui a payé cher et a toujours été un bon employeur.",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Franz Baumann",
+      "role": "Tenancier des Piques Croisées, vend des informations et interroge les PJ sur la « porte ».",
+      "motivation": "Adorateur de Ranald au côté plutôt méchant ; monnaie ses informations.",
+      "ref": [
+        "EDO 58 l.159",
+        "EDO 58 l.178",
+        "EDO 58 l.182",
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Reinhold et Reinhardt (« Rein et Rein »)",
+      "role": "Videurs jumeaux de Baumann.",
+      "motivation": "Ne le quittent pas d'une semelle ; aucune autre motivation donnée.",
+      "ref": [
+        "EDO 58 l.168",
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Doigts Crochus (clients et barmans)",
+      "role": "Ordre de Ranald ; 2d10 clients prêts à soutenir Baumann.",
+      "motivation": "Aucune motivation donnée au-delà du soutien à Baumann.",
+      "ref": [
+        "EDO 58 l.159",
+        "EDO 58 l.170"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Hieronymus Ruggbroder",
+      "role": "Chef d'une famille opposée à l'Ordo ; reçoit sur lettre et paie informations (5 CO) et preuves (25 CO).",
+      "motivation": "Craint que l'Ordo ne détruise sa famille ; veut discréditer les familles impliquées auprès du graf.",
+      "ref": [
+        "EDO 58 l.281",
+        "EDO 58 l.285",
+        "EDO 58 l.287"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Graf von Saponatheim (hors scène)",
+      "role": "Recevrait les preuves de Ruggbroder au Château Grauenberg.",
+      "motivation": "Relations compliquées avec le Conseil de la Ville ; finira par saisir les biens.",
+      "ref": [
+        "EDO 58 l.287"
+      ]
+    },
+    {
+      "id": "pnj34",
+      "nom": "Anton Breugel",
+      "role": "Gardien ivrogne de l'entrepôt n°4 ; contredit la version officielle, assassiné ensuite.",
+      "motivation": "Perturbé par les questions ; préfère sa version héroïque de la mort du gobelin.",
+      "ref": [
+        "EDO 58 l.293",
+        "EDO 58 l.297"
+      ]
+    },
+    {
+      "id": "pnj35",
+      "nom": "Reiner Goetrin (aussi écrit Goertrin), capitaine du Guet",
+      "role": "Capitaine du Guet ; établit qu'il n'a pas rencontré Richter. Profil au fichier 61.",
+      "motivation": "Sa préoccupation est la loi à la Schaffenfest ; pas de temps pour les illuminés.",
+      "ref": [
+        "EDO 58 l.317",
+        "EDO 58 l.319",
+        "EDO 61 l.83",
+        "EDO 61 l.106"
+      ]
+    },
+    {
+      "id": "pnj36",
+      "nom": "Sergent de permanence",
+      "role": "Prend les rapports à la caserne, confirme l'emploi du temps du capitaine.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.309",
+        "EDO 58 l.321"
+      ]
+    },
+    {
+      "id": "pnj37",
+      "nom": "Marlene Rubistein",
+      "role": "Unique prêtresse de Shallya (temple, infirmerie, soupe populaire) ; loue Magirius et Franz.",
+      "motivation": "Visite les malades et tient la soupe populaire ; très agréable.",
+      "ref": [
+        "EDO 58 l.358",
+        "EDO 58 l.360",
+        "EDO 58 l.362"
+      ]
+    },
+    {
+      "id": "pnj38",
+      "nom": "Mère Greta Harbokka",
+      "role": "Dirige le temple de Verena (45 ans) ; renseigne et peut chercher à la bibliothèque.",
+      "motivation": "Répond aux questions polies ; cherche pour les PJ contre un don ou un Test de Charme.",
+      "ref": [
+        "EDO 58 l.366",
+        "EDO 58 l.368",
+        "EDO 58 l.372"
+      ]
+    },
+    {
+      "id": "pnj39",
+      "nom": "Employé d'accueil de la Guilde des Marchands",
+      "role": "Renseigne sur les maisons marchandes et fait patienter avant Magirius.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.406",
+        "EDO 58 l.408"
+      ]
+    },
+    {
+      "id": "pnj40",
+      "nom": "Portiers des maisons de l'Adel Ring",
+      "role": "Donnent les informations sur les familles sans laisser entrer ; renvoient vers Magirius pour l'Ordo.",
+      "motivation": "Magirius a laissé instruction de lui envoyer les curieux.",
+      "ref": [
+        "EDO 58 l.261",
+        "EDO 58 l.263"
+      ]
+    },
+    {
+      "id": "pnj41",
+      "nom": "Gardes du corps et serviteurs de la résidence Teugen",
+      "role": "Expulsent les intrus ; au Guet à la seconde capture.",
+      "motivation": "S'occuper des intrus ; aucune autre donnée.",
+      "ref": [
+        "EDO 58 l.267",
+        "EDO 58 l.271",
+        "EDO 58 l.273"
+      ]
+    },
+    {
+      "id": "pnj42",
+      "nom": "Portier et personnel de la Truite d'Or",
+      "role": "Accueillent Magirius et ses invités ; quasi impossibles à interroger.",
+      "motivation": "Tiennent le peu qu'ils savent pour confié sous le sceau du secret.",
+      "ref": [
+        "EDO 58 l.418",
+        "EDO 58 l.448"
+      ]
+    },
+    {
+      "id": "pnj43",
+      "nom": "Passant et patrouille de gardes des égouts",
+      "role": "Rencontre aléatoire à l'ouverture d'une plaque.",
+      "motivation": "Le passant avertit le Guet si l'histoire ne le convainc pas ; la patrouille accuse de délit d'intention.",
+      "ref": [
+        "EDO 58 l.165",
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "pnj44",
+      "nom": "Adolphus Kuftsos (corps)",
+      "role": "Corps mutilé dont les blessures ressemblent à celles d'Ulthar.",
+      "motivation": "Personnage mort.",
+      "ref": [
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "pnj45",
+      "nom": "L'assemblée des colombes (douze femmes de la ville)",
+      "role": "Assistent régulièrement Marlene Rubistein au temple de Shallya et à la soupe populaire.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.360"
+      ]
+    },
+    {
+      "id": "pnj46",
+      "nom": "Pleureur de la Guilde des Pleureurs (non nommé)",
+      "role": "Renseigne sur les pauvres mutilés enterrés et décrit le corps de Karl Teugen.",
+      "motivation": "Aucune donnée ; il parle de son travail sur le corps en homme de métier.",
+      "ref": [
+        "EDO 58 l.400",
+        "EDO 58 l.402"
+      ]
+    },
+    {
+      "id": "pnj47",
+      "nom": "Le démon gardien du temple",
+      "role": "A dévoré le gobelin ; sa présence est niée par Teugen et Magirius.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.19",
+        "EDO 58 l.133",
+        "EDO 58 l.440"
+      ]
+    },
+    {
+      "id": "pnj48",
+      "nom": "Herr Schultz, d'Altdorf (hors scène)",
+      "role": "Destinataire de la lettre où Heinrich se plaint de Franz.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "pnj49",
+      "nom": "Serviteurs de la résidence Ruggbroder",
+      "role": "Ne soupçonnent pas l'existence de l'Ordo ; indiquent à qui a Savoir-vivre (Nobles ou Serviteurs) qu'il faut une lettre d'introduction.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 58 l.279",
+        "EDO 58 l.281"
+      ]
+    },
+    {
+      "id": "pnj50",
+      "nom": "Patrouille de la Garde (Jour 4)",
+      "role": "Peut arriver sur le combat contre les malfrats et arrêter les Personnages pour désordre et bagarre.",
+      "motivation": "Aucune donnée.",
+      "ref": [
+        "EDO 57 l.130"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Tribunal des Fêtes : salle d'audience de Richter, ouverte jusqu'au troisième jour de la Schaffenfest.",
+      "ref": [
+        "EDO 58 l.9",
+        "EDO 58 l.11"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Appartements du juge Richter au Palais de Justice : porte ornée d'une chouette, chambre du malade.",
+      "ref": [
+        "EDO 58 l.39",
+        "EDO 58 l.45",
+        "EDO 58 l.71"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Hôtel de ville : accueil du greffier.",
+      "ref": [
+        "EDO 58 l.77"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Bureau du conseiller Teugen : couloir lambrissé, porte en chêne à plaque, pièce aux rideaux tirés, bureau en acajou.",
+      "ref": [
+        "EDO 58 l.101",
+        "EDO 58 l.103"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Archives de la ville, à l'hôtel de ville, inaccessibles aux PJ.",
+      "ref": [
+        "EDO 58 l.143"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Abords de l'hôtel de ville (planque) ; Teugen en part à la nuit.",
+      "ref": [
+        "EDO 58 l.147"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Rues et bouches d'égout, puis égouts.",
+      "ref": [
+        "EDO 58 l.151"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Temple secret sous les bureaux de Steinhäger, vidé, porte réparée et verrouillée.",
+      "ref": [
+        "EDO 58 l.19",
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Les Piques Croisées : taverne à un étage près de la caserne ; bar, arrière-salle, cave avec entrée secrète vers les égouts.",
+      "ref": [
+        "EDO 58 l.159",
+        "EDO 58 l.161",
+        "EDO 58 l.172",
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Bureaux de Steinhäger : bâtiment de plain-pied au symbole du tonneau, loge, salles de réception et de conférence, cabinets de travail, cour au chien.",
+      "ref": [
+        "EDO 58 l.203",
+        "EDO 58 l.205",
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Bureau de Franz Steinhäger : porte secrète vers la cave, tiroir fermé, chambre forte derrière une carte.",
+      "ref": [
+        "EDO 58 l.241",
+        "EDO 58 l.249",
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Bureau d'Heinrich Steinhäger, non verrouillé.",
+      "ref": [
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Adel Ring : demeures des familles marchandes et parc animé au crépuscule.",
+      "ref": [
+        "EDO 57 l.104",
+        "EDO 58 l.261"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Résidence Teugen : jardin clos de murs, portes, maison ; lieu de la réunion du Conseil intérieur.",
+      "ref": [
+        "EDO 57 l.116",
+        "EDO 57 l.120",
+        "EDO 58 l.267"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Demeures de Magirius et de Steinhäger sur l'Adel Ring, d'où ils partent à la réunion.",
+      "ref": [
+        "EDO 57 l.110",
+        "EDO 57 l.112"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Résidence Ruggbroder, ouverte sur invitation écrite.",
+      "ref": [
+        "EDO 58 l.281",
+        "EDO 58 l.285"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Entrepôt n°4 de Steinhäger sur l'Ostendamm (le 4e depuis l'ouest).",
+      "ref": [
+        "EDO 58 l.15",
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Entrepôt de Teugen dans l'Ostendamm, nouvel emplacement du rituel.",
+      "ref": [
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Champ de foire de la Schaffenfest ; vide après le quatrième jour.",
+      "ref": [
+        "EDO 58 l.303",
+        "EDO 58 l.305"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Roulotte du doktor Malthusius.",
+      "ref": [
+        "EDO 57 l.17"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Caserne du Guet : accueil du sergent.",
+      "ref": [
+        "EDO 58 l.309",
+        "EDO 58 l.313"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Bureau du capitaine du Guet.",
+      "ref": [
+        "EDO 58 l.317",
+        "EDO 58 l.319"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Temple de Bögenhauer, sans prêtre, rempli d'offrandes.",
+      "ref": [
+        "EDO 58 l.352"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Temple de Shallya et son infirmerie ; soupe populaire à l'Hospice de la Fosse.",
+      "ref": [
+        "EDO 58 l.358"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Temple de Verena et sa bibliothèque.",
+      "ref": [
+        "EDO 58 l.366",
+        "EDO 58 l.370"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Guilde des Débardeurs : locaux et arrière-salle.",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Guilde des Ferronniers.",
+      "ref": [
+        "EDO 58 l.390"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Guilde des Médecins.",
+      "ref": [
+        "EDO 58 l.394"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Guilde des Pleureurs.",
+      "ref": [
+        "EDO 58 l.400"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Guilde des Marchands : bureau d'accueil orné, entretien avec le maître de guilde.",
+      "ref": [
+        "EDO 58 l.406",
+        "EDO 58 l.408"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "La Truite d'Or : portier, salle à manger ; accès sur invitation d'un membre.",
+      "ref": [
+        "EDO 58 l.418",
+        "EDO 58 l.446"
+      ]
+    },
+    {
+      "id": "lieu32",
+      "texte": "Square où prêche Ulthar.",
+      "ref": [
+        "EDO 57 l.52",
+        "EDO 57 l.58"
+      ]
+    },
+    {
+      "id": "lieu33",
+      "texte": "Bac de Kringler, qu'Ulthar prend pour rejoindre la Fosse.",
+      "ref": [
+        "EDO 57 l.64",
+        "EDO 57 l.66"
+      ]
+    },
+    {
+      "id": "lieu34",
+      "texte": "La Fosse et la masure abandonnée d'Ulthar.",
+      "ref": [
+        "EDO 57 l.68",
+        "EDO 61 l.37"
+      ]
+    },
+    {
+      "id": "lieu35",
+      "texte": "Rues de la ville au soir : encerclement par les hommes de main (ou intérieur d'un bâtiment).",
+      "ref": [
+        "EDO 57 l.92"
+      ]
+    },
+    {
+      "id": "lieu36",
+      "texte": "Extérieur du faux cabinet des juristes dans Garten Weg, rappelé pour le corps de Kuftsos.",
+      "ref": [
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "lieu37",
+      "texte": "Endroit isolé où les gros bras acculent les Personnages le Jour 4, près de la rivière où ils comptent les jeter.",
+      "ref": [
+        "EDO 57 l.128"
+      ]
+    },
+    {
+      "id": "lieu38",
+      "texte": "Rue ou trajet du soir où aborder Heinrich lorsqu'il rentre chez lui.",
+      "ref": [
+        "EDO 58 l.225"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture du chapitre : le temple découvert, personne n'y croit, course contre la montre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 55 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Accueil de Malthusius dans sa roulotte : gobelin tué dans un entrepôt, refus de rendre le corps.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.17"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Malthusius convaincu : réplique sur le refus des autorités de rendre le corps.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.42"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Malthusius refuse de s'engager, suggère des pistes et la bibliothèque de Verena.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.44",
+        "EDO 57 l.46"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Malthusius rapporte que Gottri a été vu avec un jeune homme en livrée à croix ou fleur rouge.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Rumeurs sur les maisons marchandes, Magirius et Johannes Teugen (phrase coupée en deux par l'extraction).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.25",
+        "EDO 57 l.26",
+        "EDO 57 l.27",
+        "EDO 57 l.28",
+        "EDO 57 l.30"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Rumeur sur Gideon.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.34"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Rumeur sur l'Ordo Septenarius auprès des jeunes marchands.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.38"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Conversation surprise à propos d'un illuminé dans un square.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.52"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Ulthar : les quatre phrases répétées (« Maudits ! »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.60"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Ulthar : divagations (sept et neuf, étoile dans le cercle, homme qui n'est pas un homme).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.62"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Ulthar : « La Marque est sur vous ! » puis sa fuite dans la foule.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.64"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Découverte du corps d'Ulthar, gorge arrachée ; médaillon Teugen et puces.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.68",
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Sensation d'être observé (Sixième Sens) ; témoins retrouvés morts.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.74"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Un parchemin tombe de la poche de Magirius ou de Franz.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.78",
+        "EDO 57 l.80"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Document 8 : « Une heure après le coucher du soleil », signé Johannes Teugen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.82",
+        "EDO 57 l.84",
+        "EDO 57 l.86",
+        "EDO 57 l.88"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Approche des neuf hommes de main et pendentifs à la corde et à la poulie.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.92",
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Avertissement du voyou (« Nous avons un message pour vous »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 57 l.96"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Animation de l'Adel Ring au soir de la réunion.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.104",
+        "EDO 57 l.106"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Magirius abordé : il va dîner chez son ami Teugen, puis appelle au secours.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.110"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Franz abordé : il appelle à l'aide, protégé par ses gardes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.112"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Arrivée des cinq autres visiteurs avec leurs paquets.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.114"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Refus des serviteurs et gardes du corps : soirée privée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.116",
+        "EDO 57 l.118"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Verrouillage des portes, patrouille et chiens lâchés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.120"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Annonce de Teugen au Conseil intérieur : temple abandonné, rituel le lendemain ailleurs.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Passage à tabac prévu et arrivée possible de la Garde au Jour 4.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 57 l.128",
+        "EDO 57 l.130"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Richter reçoit les PJ : gobelin écrasé par une caisse, affaire close, entrepôt Steinhäger.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.13",
+        "EDO 58 l.15"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Richter face au mouchoir et à la demande de récompense.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.23",
+        "EDO 58 l.25"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Richter face au corps de Gottri et ce qu'il sait du pilori.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.29"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Ragots sur Gottri et le serviteur en livrée Teugen.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Andrea : maladie du juge, visite du capitaine, comportement étrange.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.37",
+        "EDO 58 l.39",
+        "EDO 58 l.41"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Morrslieb, Jour 1 : pleine, lumière verte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.53"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Morrslieb, Jour 2 : arrêtée au-dessus de la ville, visage grimaçant.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.57"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Morrslieb, Jour 3 : encore grossie, visage mouvant, langue verte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.61",
+        "EDO 58 l.63"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Morrslieb, Jour 4 et suivants : déception si le rituel échoue, hurlement de triomphe s'il réussit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Gertie à la porte, le juge jamais malade depuis des années.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.45",
+        "EDO 58 l.69"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Doktor Heichtdorn en partant (« J'ai un autre patient à voir »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.71"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "État de Richter alité : yeux exorbités, langue gonflée, délire.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Arbeitwert : refus de paiement, puis 10/- de logement par personne.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.77",
+        "EDO 58 l.81",
+        "EDO 58 l.89",
+        "EDO 58 l.91"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Arbeitwert : « Fa ne me conferne pas ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.83"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Arbeitwert le lendemain : « Le Conseil vous remercie pour votre aide ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.95"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Entrée dans le bureau sombre de Teugen, gobelet rouge, dents pointues, médaillon.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.103",
+        "EDO 58 l.107",
+        "EDO 58 l.125"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Accueil de Teugen (« Bonjour. Veuillez entrer »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.105"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Teugen minimise : récompense conditionnelle, chapelles privées, jeux d'ombre, Ordo charitable, renvoi vers Magirius.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.129",
+        "EDO 58 l.131",
+        "EDO 58 l.133",
+        "EDO 58 l.135",
+        "EDO 58 l.137"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Temple secret vidé : octogramme effacé, peinture et copeaux de cuivre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Passant et patrouille à la bouche d'égout.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.165",
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Description des Piques Croisées et de leur affluence.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.159",
+        "EDO 58 l.161"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Informations vendues par Baumann (six points) et interrogatoire sur la porte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.184",
+        "EDO 58 l.185",
+        "EDO 58 l.186",
+        "EDO 58 l.187",
+        "EDO 58 l.188",
+        "EDO 58 l.189",
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Description du bâtiment Steinhäger.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.203",
+        "EDO 58 l.205"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Franz Steinhäger excédé (« pas de temps à perdre avec des imbéciles ») et renvoi des PJ.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.219"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Symbole de l'Ordo aperçu au bas d'une feuille, que Franz recouvre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Heinrich : compassion intéressée et offre de 15 à 20 CO pour la mort de Franz.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.229",
+        "EDO 58 l.231"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Document 9 : « Tout se passe bien », signé Teugen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.243",
+        "EDO 58 l.245",
+        "EDO 58 l.247"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Contenu du tiroir : liste des entrepôts, médaillon, parchemins de l'Ordo.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.249"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Petit livre de Teugen en Langue (Magick) caché derrière le tiroir.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.251"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Lettre non signée de Teugen sur le mendiant (le livre n'en donne que la teneur).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Lettre d'Heinrich à Herr Schultz (teneur seule).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Flash rose et tentacules à la fenêtre de la résidence Teugen vers minuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.275"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Lettre de réponse de Ruggbroder invitant les PJ le soir même (texte non donné).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.283"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Entretien avec Ruggbroder et son offre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.285"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Anton : « Déguerpissez et ne revenez pas sinon j'appelle le Guet ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Anton raconte avoir battu à mort le gobelin, puis se ravise.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Annonce de la noyade d'Anton.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.297",
+        "EDO 58 l.299"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Foire remballée puis champ vide.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.303",
+        "EDO 58 l.305"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Rapport au sergent et classement de la mort de Gottri.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.309",
+        "EDO 58 l.311",
+        "EDO 58 l.313"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Capitaine du Guet : impatience, puis démenti de sa visite à Richter ; confirmation du sergent.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.319",
+        "EDO 58 l.321"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Miracles mineurs au temple (bougies, appliques, statue qui pleure).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.333"
+      ]
+    },
+    {
+      "id": "txt68",
+      "texte": "Message divin de Bögenhauer.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.337"
+      ]
+    },
+    {
+      "id": "txt69",
+      "texte": "Message divin de Handrich.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.338"
+      ]
+    },
+    {
+      "id": "txt70",
+      "texte": "Message divin de Morr.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.340"
+      ]
+    },
+    {
+      "id": "txt71",
+      "texte": "Message divin de Myrmidia.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.341"
+      ]
+    },
+    {
+      "id": "txt72",
+      "texte": "Message divin de Ranald.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.342"
+      ]
+    },
+    {
+      "id": "txt73",
+      "texte": "Message divin de Rhya.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.343"
+      ]
+    },
+    {
+      "id": "txt74",
+      "texte": "Message divin de Sigmar.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.344"
+      ]
+    },
+    {
+      "id": "txt75",
+      "texte": "Message divin de Shallya.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.345"
+      ]
+    },
+    {
+      "id": "txt76",
+      "texte": "Message divin de Taal.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.346"
+      ]
+    },
+    {
+      "id": "txt77",
+      "texte": "Message divin d'Ulric.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.347"
+      ]
+    },
+    {
+      "id": "txt78",
+      "texte": "Message divin de Verena.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.348"
+      ]
+    },
+    {
+      "id": "txt79",
+      "texte": "Appréhension et vision de Bögenhafen s'effondrant au temple de Bögenhauer.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.352",
+        "EDO 58 l.354"
+      ]
+    },
+    {
+      "id": "txt80",
+      "texte": "Marlene Rubistein parle des dons de l'Ordo, de Magirius et de Franz.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.362"
+      ]
+    },
+    {
+      "id": "txt81",
+      "texte": "Mère Greta explique ce qu'elle sait de l'Ordo.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.368"
+      ]
+    },
+    {
+      "id": "txt82",
+      "texte": "Passage de bibliothèque sur la lune grimaçante et le Grand Architecte.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.375"
+      ]
+    },
+    {
+      "id": "txt83",
+      "texte": "Journal d'Ulthar sur la maladie et la mort de Karl Teugen (deux entrées).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.376"
+      ]
+    },
+    {
+      "id": "txt84",
+      "texte": "Gurney, Test de Charme réussi : amical et jovial sans trahir Teugen ; si les PJ insistent, il leur demande de partir sans se départir de son sourire.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "txt85",
+      "texte": "Commande du cercle de cuivre révélée à la Guilde des Ferronniers.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.390"
+      ]
+    },
+    {
+      "id": "txt86",
+      "texte": "Heichtdorn : maladie déjà vue chez Karl Teugen, pronostic pour Richter.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.394",
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "txt87",
+      "texte": "Pleureur : description du cadavre de Karl Teugen.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.402"
+      ]
+    },
+    {
+      "id": "txt88",
+      "texte": "Magirius écoute puis invite à dîner (« une malheureuse série de malentendus »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.412"
+      ]
+    },
+    {
+      "id": "txt89",
+      "texte": "Propos de table de Magirius pendant le repas.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.420"
+      ]
+    },
+    {
+      "id": "txt90",
+      "texte": "Discours de Magirius sur l'Ordo Septenarius à la Truite d'Or.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.424",
+        "EDO 58 l.426",
+        "EDO 58 l.428",
+        "EDO 58 l.430",
+        "EDO 58 l.432",
+        "EDO 58 l.434"
+      ]
+    },
+    {
+      "id": "txt91",
+      "texte": "Magirius écarte démons et temple, puis met fin à l'entretien.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.436",
+        "EDO 58 l.438",
+        "EDO 58 l.440",
+        "EDO 58 l.442"
+      ]
+    },
+    {
+      "id": "txt92",
+      "texte": "L'heure du rituel approche : Magirius prend peur et contacte les PJ (aucun texte de sa prise de contact).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 59 l.7"
+      ]
+    },
+    {
+      "id": "txt93",
+      "texte": "Andrea accueille les PJ, demande la raison de leur venue et les prie de revenir dans quinze minutes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.11"
+      ]
+    },
+    {
+      "id": "txt94",
+      "texte": "Malthusius doute d'abord du démon : les PJ n'ont-ils pas été trompés par les ombres et les échos des égouts ?",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 57 l.40"
+      ]
+    },
+    {
+      "id": "txt95",
+      "texte": "Portiers de l'Adel Ring : pour l'Ordo Septenarius, s'adresser au conseiller Magirius à la Guilde des Marchands.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.263"
+      ]
+    },
+    {
+      "id": "txt96",
+      "texte": "Description de la résidence Teugen : jardin privé en retrait de la rue, murs de pierre et portes de 4,5 m.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 58 l.267"
+      ]
+    },
+    {
+      "id": "txt97",
+      "texte": "Avertissement des gardes du corps de Teugen aux intrus capturés : ils n'auront peut-être pas autant de chance la prochaine fois.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.271"
+      ]
+    },
+    {
+      "id": "txt98",
+      "texte": "Mère Greta sur Karl Teugen : sa mort, la reprise par Johannes, renvoi vers les Médecins ou les Pleureurs.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.378"
+      ]
+    },
+    {
+      "id": "txt99",
+      "texte": "Gurney, Test de Charme échoué : « Disparaissez si vous ne voulez pas avoir d'ennuis ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "txt100",
+      "texte": "Guilde des Pleureurs : nombre anormal de pauvres enterrés, mendiants mutilés, le cœur souvent manquant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.400"
+      ]
+    },
+    {
+      "id": "txt101",
+      "texte": "Magirius reçoit les PJ, leur demande en quoi l'Ordo les intéresse et écoute sans rien laisser paraître.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.410"
+      ]
+    },
+    {
+      "id": "txt102",
+      "texte": "Magirius déçu et offensé par le refus de son invitation, qui met fin à la conversation.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 58 l.414"
+      ]
+    },
+    {
+      "id": "txt103",
+      "texte": "Portrait d'Ulthar : cheveux et barbe gris, peau marquée, accent très éduqué, toux et marmonnements.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 61 l.35",
+        "EDO 61 l.37"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Carte des égouts : un Personnage ayant Art (Cartographie) identifie ce qui est au-dessus d'un point ; un second lieu sur Succès Impressionnant (+4 DR).",
+      "competence": "Orientation",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 56 l.15"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Retrouver les lieux de surface quand personne ne sait dessiner correctement une carte (jet de l'auteur de la carte).",
+      "competence": "Orientation",
+      "difficulte": "Presque Impossible (-40)",
+      "ref": [
+        "EDO 56 l.15"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Planque : un Test par heure (voire plus) pour ne pas être interpellé par la Garde.",
+      "competence": "Discrétion (Urbaine)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 56 l.21"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Obtenir les rumeurs de la ville (marchands, Gideon, Ordo).",
+      "competence": "Ragot",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 57 l.21"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Un Personnage ayant Langue (Guilde) interroge de jeunes marchands sur les œuvres de l'Ordo Septenarius.",
+      "competence": "Ragot",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 57 l.38"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Convaincre Malthusius qu'un démon a tué le gobelin (le bassin du gobelin suffit aussi).",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 57 l.40"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Suivre Ulthar dans la foule.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 57 l.66"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Se renseigner au square sur la demeure d'Ulthar.",
+      "competence": "Ragot",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 57 l.66"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Retrouver Ulthar dans la Fosse, avec une dépense d'au moins 3 pistoles.",
+      "competence": "Subornation",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 57 l.66"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Constater la ressemblance entre les blessures d'Ulthar et celles d'Adolphus Kuftsos.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Remarquer les pendentifs à la corde et à la poulie portés par les hommes de main.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Reconnaître l'emblème de la Guilde des Débardeurs, première voie.",
+      "competence": "Savoir (Bögenhafen)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Reconnaître l'emblème de la Guilde des Débardeurs, deuxième voie.",
+      "competence": "Savoir (Reikland)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Reconnaître l'emblème, troisième voie (bonus de +20 aux anciens Débardeurs ou Marchands).",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 57 l.94"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Apprendre qu'on a vu Gottri partir vers la ville avec un serviteur en livrée Teugen.",
+      "competence": "Ragot",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.31"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Andrea révèle la visite du capitaine du Guet au juge.",
+      "competence": "Ragot",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 58 l.39"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Rester plus d'une demi-heure au clair de Morrslieb (Jour 3, puis Jour 4 et suivants).",
+      "competence": "Test d'Exposition à la Corruption",
+      "difficulte": "Exposition Mineure à la Corruption",
+      "ref": [
+        "EDO 58 l.63",
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Portail du Chaos ouvert : exposition pour toute cible à 149 km de Bögenhafen, en 10 minutes.",
+      "competence": "Test d'Exposition à la Corruption",
+      "difficulte": "Exposition Modérée à la Corruption",
+      "ref": [
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Convaincre Gertie de laisser entrer chez Richter ; Facile (+40) avec un Apothicaire, un Médecin ou une Prêtresse de Shallya.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0) ; Facile (+40)",
+      "ref": [
+        "EDO 58 l.69"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Identifier la Fièvre cérébrale pourpre de Richter et son remède.",
+      "competence": "Savoir (Médecine)",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Persuader le greffier de payer (modificateurs de Sociabilité si non lavés).",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.79"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Obtenir du greffier une audience avec un responsable (mène à Teugen).",
+      "competence": "Charme ou Intimidation",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 58 l.97"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Remarquer les dents longues et pointues de Teugen.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.107",
+        "EDO 58 l.125"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Option « vampire » : un raté en moment de stress ou de tentation transformerait Teugen en monstre.",
+      "competence": "Calme",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 58 l.115"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Repérer une plaque d'égout sous les immondices.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.151"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Traces de peinture et copeaux de cuivre dans le temple vidé.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Table des égouts 01-90 : justifier sa présence auprès d'un passant (difficulté ajustée si l'histoire n'est pas crédible) ; échec = Guet en 2d10 minutes.",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.165"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Table des égouts 91-00 : s'expliquer devant une patrouille ; échec = amende de 2d10 pistoles, sous peine de prison et confiscation.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Parler à Baumann en Langue (Voleurs) pour acheter ses informations ; un niveau plus facile avec Savoir-vivre (Criminels).",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.180",
+        "EDO 58 l.182"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Réduire le prix des informations de Baumann.",
+      "competence": "Marchandage",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 58 l.182"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Passer le gardien des bureaux Steinhäger, avec un prétexte d'affaire.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.217"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Tout Test de Charme raté devant Franz Steinhäger fait expulser le groupe définitivement.",
+      "competence": "Charme",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 58 l.219"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Lire à l'envers la lettre portant le symbole de l'Ordo (Personnage à la meilleure Perception).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.221"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "Faire monter la prime d'Heinrich de 15 à 20 CO.",
+      "competence": "Marchandage",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 58 l.231"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Portes des bureaux Steinhäger fermées à clé (BE 3, B 10).",
+      "competence": "Non nommée par le livre (porte verrouillée)",
+      "difficulte": "D -20, DR 4",
+      "ref": [
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "test36",
+      "texte": "Le chien de garde entend les intrus (puis réveille le gardien en 1d10 Rounds).",
+      "competence": "Perception (chien)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "test37",
+      "texte": "Découvrir la porte secrète du bureau de Franz.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 58 l.241"
+      ]
+    },
+    {
+      "id": "test38",
+      "texte": "Ouvrir la porte secrète verrouillée (BE 5, B 15).",
+      "competence": "Non nommée par le livre (porte verrouillée)",
+      "difficulte": "D -30, DR 4",
+      "ref": [
+        "EDO 58 l.241"
+      ]
+    },
+    {
+      "id": "test39",
+      "texte": "Tiroir du bureau de Franz fermé à clé (BE 2, B 4).",
+      "competence": "Non nommée par le livre (serrure)",
+      "difficulte": "D -20, DR 6",
+      "ref": [
+        "EDO 58 l.249"
+      ]
+    },
+    {
+      "id": "test40",
+      "texte": "Coffres de la chambre forte fermés à clé (BE 9, B 20).",
+      "competence": "Non nommée par le livre (serrure)",
+      "difficulte": "D -40, DR 8",
+      "ref": [
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "test41",
+      "texte": "Obtenir des informations du portier d'une maison marchande (modifié par l'apparence ; +20 avec Savoir-vivre (Serviteurs)).",
+      "competence": "Ragot",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.261"
+      ]
+    },
+    {
+      "id": "test42",
+      "texte": "Franchir les murs de 4,5 m de la résidence Teugen (Grimpeur annule la Difficulté).",
+      "competence": "Escalade",
+      "difficulte": "Impossible (-50)",
+      "ref": [
+        "EDO 58 l.267"
+      ]
+    },
+    {
+      "id": "test43",
+      "texte": "Franchir les portes de 4,5 m de la résidence Teugen.",
+      "competence": "Escalade",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.267"
+      ]
+    },
+    {
+      "id": "test44",
+      "texte": "Portes de la résidence Teugen verrouillées la nuit.",
+      "competence": "Non nommée par le livre (porte verrouillée)",
+      "difficulte": "D -10, DR 5",
+      "ref": [
+        "EDO 58 l.267"
+      ]
+    },
+    {
+      "id": "test45",
+      "texte": "Chien agrippé à un Personnage sur le mur ; victoire du chien = chute de 2 mètres.",
+      "competence": "Force",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 58 l.269"
+      ]
+    },
+    {
+      "id": "test46",
+      "texte": "Rédiger la lettre d'introduction à Ruggbroder.",
+      "competence": "Art (Écriture)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.283"
+      ]
+    },
+    {
+      "id": "test47",
+      "texte": "Même lettre, pour un Personnage disposant de Lire/Écrire.",
+      "competence": "Intelligence",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 58 l.283"
+      ]
+    },
+    {
+      "id": "test48",
+      "texte": "Faire parler Anton, gardien de l'entrepôt n°4 (une bouteille ajoute +60).",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.293"
+      ]
+    },
+    {
+      "id": "test49",
+      "texte": "Obtenir de voir le capitaine du Guet (ou Talent Savoir-vivre (Nobles)).",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.317"
+      ]
+    },
+    {
+      "id": "test50",
+      "texte": "Calmer le capitaine pour apprendre qu'il n'a pas vu Richter ; échec = mis à la porte.",
+      "competence": "Charme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 58 l.319"
+      ]
+    },
+    {
+      "id": "test51",
+      "texte": "Apprendre du sergent que le capitaine était dans son bureau (+20 avec Savoir-vivre (Soldats)).",
+      "competence": "Ragot",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.321"
+      ]
+    },
+    {
+      "id": "test52",
+      "texte": "Avec un clergé, les Tests de Sociabilité baissent d'un niveau de Difficulté avec Savoir-vivre (Fidèles).",
+      "competence": "Tests basés sur la Sociabilité",
+      "difficulte": "Difficulté diminuée d'1 niveau",
+      "ref": [
+        "EDO 58 l.325"
+      ]
+    },
+    {
+      "id": "test53",
+      "texte": "Prier dans un temple pour recevoir le « message » du dieu ; bonus à l'appréciation (piété, don, Prière) ; inutile avec Visions sacrées.",
+      "competence": "Petites Prières",
+      "difficulte": "Non précisée par le livre (bonus laissés au MJ)",
+      "ref": [
+        "EDO 58 l.329",
+        "EDO 58 l.331"
+      ]
+    },
+    {
+      "id": "test54",
+      "texte": "Recherche à la bibliothèque de Verena (Lire/Écrire requis ; 2 h par tentative) ; une information par Test.",
+      "competence": "Recherche",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.370",
+        "EDO 58 l.372"
+      ]
+    },
+    {
+      "id": "test55",
+      "texte": "Même recherche sans la Compétence Recherche (4 h par tentative).",
+      "competence": "Intelligence",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "EDO 58 l.370",
+        "EDO 58 l.372"
+      ]
+    },
+    {
+      "id": "test56",
+      "texte": "Obtenir de mère Greta qu'elle fasse la recherche (ou don d'au moins 10 pistoles).",
+      "competence": "Charme",
+      "difficulte": "Très difficile (-30)",
+      "ref": [
+        "EDO 58 l.372"
+      ]
+    },
+    {
+      "id": "test57",
+      "texte": "Dans les guildes, Savoir-vivre (Guildes) diminue la Difficulté des Tests de Sociabilité.",
+      "competence": "Tests de Sociabilité",
+      "difficulte": "Difficulté diminuée d'1 niveau",
+      "ref": [
+        "EDO 58 l.382"
+      ]
+    },
+    {
+      "id": "test58",
+      "texte": "Accueil par Gurney (+20 aux anciens Débardeurs) ; échec puis refus de partir = huit voyous attaquent.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "test59",
+      "texte": "Apprendre la commande par Teugen du cercle de cuivre.",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.390"
+      ]
+    },
+    {
+      "id": "test60",
+      "texte": "Obtenir à contrecœur l'aide du maître de la Guilde des Médecins.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.394"
+      ]
+    },
+    {
+      "id": "test61",
+      "texte": "Parler boutique avec Heichtdorn pour de meilleurs résultats.",
+      "competence": "Savoir (Médecine)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.394"
+      ]
+    },
+    {
+      "id": "test62",
+      "texte": "Guilde des Pleureurs : apprendre les enterrements de pauvres mutilés (+20 aux fidèles de Morr).",
+      "competence": "Ragot",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 58 l.400"
+      ]
+    },
+    {
+      "id": "test63",
+      "texte": "Guilde des Marchands : informations sur les Maisons marchandes (un niveau de plus ou de moins selon la classe et la tenue).",
+      "competence": "Ragot",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 58 l.406"
+      ]
+    },
+    {
+      "id": "test64",
+      "texte": "Se lier avec la chienne Longcroc (ou lui donner à manger).",
+      "competence": "Emprise sur les animaux",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 61 l.97"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Jour 2 à la tombée de la nuit (ordre des évènements) : neuf hommes de main engagés par Teugen, armés de massues et pieds de chaise, encerclent le groupe pour l'intimider ; un seul l'aborde en intérieur. Ils n'agressent que s'ils sont attaqués ou provoqués.",
+      "ref": [
+        "EDO 57 l.92",
+        "EDO 57 l.96"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Franz Steinhäger en route vers la réunion, protégé par deux gardes du corps (profil Coupe-Jarret) s'il est abordé.",
+      "ref": [
+        "EDO 57 l.112"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Entrée de la réunion chez Teugen : deux serviteurs, puis deux gardes du corps en cottes de mailles à manches, rejoints par deux autres si le groupe force le passage.",
+      "ref": [
+        "EDO 57 l.116",
+        "EDO 57 l.118"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Pendant la réunion : deux gardes du corps à l'entrée, deux en patrouille dans le jardin, trois chiens de garde lâchés.",
+      "ref": [
+        "EDO 57 l.120"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Jour 4 : deux Coupe-Jarrets filent le groupe et rappellent les neuf gros bras (passage à tabac, dépouillement, rivière) ; ils reviennent si on s'en débarrasse. À chaque Round, 50% que la Garde arrive dans 1d10 Rounds, les malfrats fuient.",
+      "ref": [
+        "EDO 57 l.128",
+        "EDO 57 l.130"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Hôtel de ville, visiteurs trop insistants : quatre gardes les escortent dehors.",
+      "ref": [
+        "EDO 58 l.139"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Sortie des égouts, résultat 91-00 ou passant alerté : patrouille de quatre gardes.",
+      "ref": [
+        "EDO 58 l.165",
+        "EDO 58 l.166"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Les Piques Croisées : Baumann, plusieurs barmans, les videurs jumeaux Reinhold et Reinhardt, et 2d10 clients des Doigts Crochus en soutien.",
+      "ref": [
+        "EDO 58 l.168",
+        "EDO 58 l.170"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Questions sur la porte des égouts : arrière-salle, huit individus rejoignent le groupe avec Baumann et les jumeaux.",
+      "ref": [
+        "EDO 58 l.191"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Bureaux Steinhäger de jour : gardien, deux gardes du corps de Franz, un chef de service, trois employés, les trois Steinhäger ; de nuit, gardien et chien seuls.",
+      "ref": [
+        "EDO 58 l.215"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Effraction nocturne des bureaux : chien, gardien réveillé qui appelle le Guet, patrouille de quatre hommes en 1d10 + 10 minutes.",
+      "ref": [
+        "EDO 58 l.237"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Résidence Teugen de nuit : trois chiens de garde et quatre gardes du corps (arrivée un Round après les aboiements) ; six serviteurs avec gourdins si le groupe n'est pas maîtrisé en 5 Rounds. Une seconde capture mène au Guet.",
+      "ref": [
+        "EDO 58 l.267",
+        "EDO 58 l.271",
+        "EDO 58 l.273"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Guilde des Débardeurs : Gurney et huit voyous, qui attaquent après un Test raté et un refus de partir.",
+      "ref": [
+        "EDO 58 l.386"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Option « vampire » : Teugen enragé, au profil de WFJDR page 330.",
+      "ref": [
+        "EDO 58 l.115"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Profils génériques : Coupe-Jarret (Bronze 3, B 15) et Chef de bande (Argent 3, B 24) ; ajouter un ou deux chefs et des Traits si le groupe a besoin de répondant.",
+      "ref": [
+        "EDO 61 l.11",
+        "EDO 61 l.17",
+        "EDO 61 l.27"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Gardien Gerhardt Schutz (B 11 ; se rend ou fuit si cela tourne mal) et pit bull Longcroc (B 10). Sur le fichier, l'en-tête du statbloc de Gerhardt est inséré dans le tableau de la section caserne du Guet.",
+      "ref": [
+        "EDO 61 l.77",
+        "EDO 61 l.85",
+        "EDO 61 l.87",
+        "EDO 61 l.102"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Statblocs de PNJ susceptibles d'opposition : Franz Steinhäger (B 21, magie mineure) et capitaine Reiner Goertrin (B 25, armure 3). Leurs valeurs M à Soc sont identiques sur le fichier.",
+      "ref": [
+        "EDO 61 l.65",
+        "EDO 61 l.69",
+        "EDO 61 l.110",
+        "EDO 61 l.116"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "Franz Steinhäger abordé dans la rue : réaction très désagréable de sa part et de celle de ses gardes du corps.",
+      "ref": [
+        "EDO 58 l.199"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Adel Ring le soir de la réunion, au choix du MJ : jeunes querelleurs, gardes du corps trop zélés ou suspicieux, patrouille de gardes.",
+      "ref": [
+        "EDO 57 l.104",
+        "EDO 57 l.106"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "5 PX pour avoir découvert que le temple secret est sous les bureaux de Steinhäger.",
+      "ref": [
+        "EDO 60 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "10 PX pour s'être lié d'amitié avec les Doigts Crochus (si ce n'était pas déjà fait).",
+      "ref": [
+        "EDO 60 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "5 à 10 PX par endroit visité ayant donné des informations utiles.",
+      "ref": [
+        "EDO 60 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "5 PX pour une ou plusieurs visions sacrées.",
+      "ref": [
+        "EDO 60 l.12"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "30 PX pour s'être rendu à la Truite d'Or avec Magirius ; les montants servent d'indications pour d'autres évènements.",
+      "ref": [
+        "EDO 60 l.13",
+        "EDO 60 l.15"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Remboursement du logement par l'hôtel de ville : 10/- par personne, non négociable ; aucune récompense pour le gobelin.",
+      "ref": [
+        "EDO 58 l.77",
+        "EDO 58 l.81"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Heinrich promet 15 CO par membre (20 par Marchandage) pour la mort de Franz, mais dénonce le groupe au lieu de payer.",
+      "ref": [
+        "EDO 58 l.231",
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Ruggbroder offre 5 CO pour des informations et 25 CO pour des preuves tangibles.",
+      "ref": [
+        "EDO 58 l.285"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Tiroir de Franz : liste des entrepôts, médaillon en bronze, parchemins de l'Ordo, éventuellement le Document 9.",
+      "ref": [
+        "EDO 58 l.249"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Livre caché de Teugen en Langue (Magick) : Effrayant, Explosion, Poussée, Sang corrosif, Vision dans l'obscurité.",
+      "ref": [
+        "EDO 58 l.251"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Chambre forte : deux coffres de 100 CO chacun et une lettre non signée de Teugen.",
+      "ref": [
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Lettre d'Heinrich à Herr Schultz (bureau non verrouillé).",
+      "ref": [
+        "EDO 58 l.257"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Corps d'Ulthar : un médaillon de la maison Teugen.",
+      "ref": [
+        "EDO 57 l.68"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Document 8 (invitation au Conseil intérieur), ramassé derrière Magirius ou Steinhäger.",
+      "ref": [
+        "EDO 57 l.78",
+        "EDO 57 l.84"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Relation : Malthusius suggère des pistes et peut enquêter sur Gottri au champ de foire.",
+      "ref": [
+        "EDO 57 l.46",
+        "EDO 57 l.48"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Relation : Heichtdorn, impressionné, confie avoir vu la même maladie chez Karl Teugen.",
+      "ref": [
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Relation : Gertie, informée du diagnostic de la maladie de Richter, est très reconnaissante.",
+      "ref": [
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Trousseau de clés de Gerhardt Schutz : ouvre toutes les serrures du bâtiment Steinhäger, sauf la porte de la cave.",
+      "ref": [
+        "EDO 61 l.93"
+      ]
+    },
+    {
+      "id": "rec19",
+      "texte": "Un Personnage dont un prêtre voit le miracle mineur peut être sollicité pour rejoindre le culte, occasion d'un changement de Carrière.",
+      "ref": [
+        "EDO 58 l.333"
+      ]
+    },
+    {
+      "id": "rec20",
+      "texte": "En plus des PX listés, les récompenses habituelles pour une bonne partie et une bonne interprétation.",
+      "ref": [
+        "EDO 60 l.7"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Temple du Chaos découvert sous la ville, que personne ne croit exister.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 55 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Gobelin poursuivi dans les égouts et non capturé : récompense attendue mais refusée.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.9",
+        "EDO 58 l.77"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Bassin à trois cavités rapporté ou non (preuve pour Richter, convainc Malthusius).",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 56 l.9",
+        "EDO 57 l.40"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Mouchoir au monogramme de Franz Steinhäger trouvé dans le temple.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.23",
+        "EDO 58 l.87"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Objets pris dans le temple par les aventuriers (Teugen les remplace).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.19"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Carte des égouts tracée ou non, et par un cartographe ou non.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 56 l.15"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Porte du temple sur les égouts enfoncée ou non précédemment.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Corps de Gottri Gurnisson rapporté ou non.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.29",
+        "EDO 58 l.311"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Doigts Crochus déjà rencontrés dans les égouts, amitié déjà acquise ou non.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.178",
+        "EDO 60 l.10"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Corps d'Adolphus Kuftsos vu ou non devant le faux cabinet de Garten Weg.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 57 l.70"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Personnage ressemblant à Kastor Lieberung (cible du cri d'Ulthar).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 57 l.64"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Teugen déplace le rituel et le contenu du temple vers l'un de ses entrepôts de l'Ostendamm ; temple vidé, octogramme effacé.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.19",
+        "EDO 57 l.122",
+        "EDO 58 l.155"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Version officielle imposée par Teugen (gobelin tué chez Steinhäger), enquêtes découragées, Magirius averti, archives fermées.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.21",
+        "EDO 58 l.143"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Richter informé du gobelin ou du temple : il consulte Teugen, tombe malade, Gorvintz le remplace.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.35",
+        "EDO 58 l.37",
+        "EDO 58 l.73"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Sort de Richter : guéri (délire une semaine, rétabli trois semaines après) si le traitement est fourni, sinon mort attendue en moins d'une semaine.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.394",
+        "EDO 58 l.396"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Ulthar assassiné par Gideon.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 57 l.68"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Anton Breugel assassiné le soir de la visite des Personnages à l'entrepôt.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.297"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "PNJ mineurs interrogés pendant le mauvais œil de Gideon : probablement morts au retour.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 57 l.74"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Dîner à la Truite d'Or accepté ou refusé avec Magirius (30 PX, explication de l'Ordo, puis Magirius ne veut plus être dérangé).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.414",
+        "EDO 58 l.444",
+        "EDO 60 l.13"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Magirius, pris de doutes puis de peur devant le sacrifice humain, décide de contacter les Personnages.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 57 l.122",
+        "EDO 59 l.7"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Franz Steinhäger refuse de revoir les Personnages (temple évoqué ou Charme raté).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.219"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Pacte avec Heinrich pour tuer Franz : en cas de passage à l'acte, Heinrich les dénonce.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.231",
+        "EDO 58 l.233"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Preuves remises à Ruggbroder : saisie des biens des familles impliquées après plusieurs mois, si le rituel échoue.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.287",
+        "EDO 58 l.289"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Capture par les gardes de Teugen comptée : la seconde mène au Guet pour tentative de vol et agression.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.271",
+        "EDO 58 l.273"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Endroits visités avec informations utiles, visions sacrées reçues, découverte du temple sous les bureaux (lus par le barème de PX).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 60 l.9",
+        "EDO 60 l.11",
+        "EDO 60 l.12"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Amitié nouée avec les Doigts Crochus et Franz Baumann pendant l'enquête (10 PX) ; elle permet de se cacher aux Piques Croisées à la fin du chapitre suivant.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 60 l.10",
+        "EDO 70 l.50"
+      ]
+    },
+    {
+      "id": "etat27",
+      "texte": "Franz Steinhäger tué à la demande d'Heinrich ; au rituel, un membre du Conseil intérieur tué ou gravement blessé plus tôt est remplacé.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 58 l.233",
+        "EDO 69 l.67"
+      ]
+    },
+    {
+      "id": "etat28",
+      "texte": "Preuves obtenues ou non : Document 8, Document 9, livre de Magie noire de Teugen, lettre sur le mendiant.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 57 l.78",
+        "EDO 58 l.249",
+        "EDO 58 l.251",
+        "EDO 58 l.253"
+      ]
+    },
+    {
+      "id": "etat29",
+      "texte": "Après l'entrevue avec Teugen, les Personnages ne passent plus le greffier de l'hôtel de ville.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 58 l.139"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Enquête structurée en jours : Jour 1, Jour 2, Jour 3 (veille du rituel) et Jour 4 (jour du rituel), évènements dans l'ordre sauf si les Personnages font changer les plans des PNJ.",
+      "ref": [
+        "EDO 57 l.7",
+        "EDO 57 l.11",
+        "EDO 57 l.54",
+        "EDO 57 l.98",
+        "EDO 57 l.124"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Si les Personnages avancent vite, les évènements du Jour 3 peuvent servir dès le Jour 2.",
+      "ref": [
+        "EDO 57 l.100"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Course contre la montre : le rituel approche à leur insu, et même un groupe dans l'impasse voit tout changer le jour de la cérémonie.",
+      "ref": [
+        "EDO 55 l.5",
+        "EDO 59 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "La foire dure trois jours (le tribunal des Fêtes siège jusqu'au troisième) ; le champ de foire est vide après le quatrième.",
+      "ref": [
+        "EDO 58 l.9",
+        "EDO 58 l.303",
+        "EDO 58 l.305"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "La lettre de Teugen fixe l'achèvement au douzième coup de minuit après la fin de la Schaffenfest.",
+      "ref": [
+        "EDO 58 l.245"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "La lune prévoit un cas où l'aventure dépasse trois jours.",
+      "ref": [
+        "EDO 58 l.67"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Difficulté d'enquête : des échecs répétés peuvent bloquer le groupe ; des PNJ et quelques indices le débloquent, sans rendre les choses trop faciles.",
+      "ref": [
+        "EDO 56 l.5"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Dangerosité modulable : voyous de base pour un groupe peu orienté combat, chefs et Traits en plus sinon.",
+      "ref": [
+        "EDO 61 l.11"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Maintenir l'incertitude sans conséquences irréversibles lors de la filature du Jour 3 ; l'intrusion dans la réunion doit être découragée.",
+      "ref": [
+        "EDO 57 l.108",
+        "EDO 57 l.116"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "Recherche en bibliothèque : deux heures par tentative avec Recherche, quatre sinon.",
+      "ref": [
+        "EDO 58 l.372"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "Le rituel a lieu le lendemain soir de la réunion du Conseil intérieur, comme prévu, malgré la découverte du temple.",
+      "ref": [
+        "EDO 57 l.122"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

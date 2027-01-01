@@ -1,25 +1,10 @@
-/** Les barres hors d'un écran plein : l'en-tête d'une partie de groupe sur ses panneaux, et les commandes posées sur une
- *  visite 3D. MyEdO/game#5236 */
-import { esc, gesteEnRond, jauge, plaque, type GesteEnRond } from './kit';
-import { glose } from './textes';
-
-/** L'en-tête en table. */
-export const EN_TETE_DU_GROUPE = { cadres: [], socle: [] } as const;
-
-/** Ce que l'en-tête montre : où en est la partie, et le
- *  rond qui la quitte. */
-export interface VueDeLEnTeteDuGroupe { texte: string; sortie?: GesteEnRond }
-
-export const enTeteDuGroupe = ({ texte, sortie }: VueDeLEnTeteDuGroupe): string =>
-  glose({ texte: esc(texte) }) + (sortie ? gesteEnRond(sortie) : '');
-
-/** La barre d'une visite en table. */
-export const VISITE = { cadres: [], socle: [] } as const;
+/** Les commandes posées sur une visite 3D. MyEdO/game#5236 */
+import { esc } from './kit';
+import { jaugeDeScene, outilDeScene } from './piecesDeScene';
 
 /** Ce que la barre d'une visite montre : son `retour`, et ce qu'elle dit (`null`, rien) : l'`alerte` d'un échec, la
  *  `part` chargée, ou les commandes. */
 export interface VueDeLaVisite { retour: string; dit: { texte: string; alerte?: true; part?: number } | null }
 
-export const barreDeLaVisite = ({ retour, dit }: VueDeLaVisite): string => plaque(esc(retour), 'data-retour-carte data-id="retour-carte"')
-  + (dit ? `<div role="${dit.alerte ? 'alert' : 'status'}" data-zone-posee="dit">${glose({ texte: esc(dit.texte), variante: dit.alerte ? 'avertissement' : 'courante' })}${
-    dit.part === undefined ? '' : jauge(dit.part, { teinte: 'or', taille: 'forte' })}</div>` : '');
+export const barreDeLaVisite = ({ retour, dit }: VueDeLaVisite): string => outilDeScene({ nom: retour, attrs: 'data-retour-carte data-id="retour-carte"' })
+  + (dit ? `<div role="${dit.alerte ? 'alert' : 'status'}" class="${dit.alerte ? 'gs-refus' : 'gs-dit'}" data-zone-posee="dit">${esc(dit.texte)}${dit.part === undefined ? '' : jaugeDeScene(dit.part, 1)}</div>` : '');

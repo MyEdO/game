@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { ficheDuPorteur, type Catalogue, type Jeu as Partie } from '../../../src/noyau';
 import type { Apercu } from '../../../src/hote/elements';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
-import { ficheDuHeros } from '../../../hotes/kit/fiche';
+import { ficheEnScene } from '../../../src/hote/ficheEnScene';
+import { ficheDeScene } from '../../../hotes/kit/ficheDeScene';
 import { MONTREE } from '../../../hotes/kit/survols';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
@@ -76,8 +77,8 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
 
     const etat = gardee();
     const heros = etat.party[0];
-    const fiche = pose(ficheDuHeros(zonesDeLaFiche(etat, { porteur: heros.id }), dessinsDeLaPage(() => etat), { pressee: 'section/talents' }));
-    const cases = [...fiche.querySelectorAll<HTMLElement>('.carac')].map((c) => c.dataset.apercu && JSON.parse(c.dataset.apercu) as Apercu);
+    const fiche = pose(ficheDeScene({ zones: zonesDeLaFiche(etat, { porteur: heros.id }), scene: ficheEnScene(etat, { porteur: heros.id })!, onglet: 'combat', pressee: false, deroule: '', refus: null }, dessinsDeLaPage(() => etat)));
+    const cases = [...fiche.querySelectorAll<HTMLElement>('.gs-scores > *')].map((c) => c.dataset.apercu && JSON.parse(c.dataset.apercu) as Apercu);
     expect([cases.length > 0, cases.every((a) => a && a.nom.length > 2 && a.pied)], 'chaque case du profil de la fiche : son nom entier, sa source').toEqual([true, true]);
     const f = ficheDuPorteur(etat, heros.id)!;
     const communs = f.talents.flatMap((x) => {

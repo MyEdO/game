@@ -51,9 +51,23 @@ export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, nombre: numb
   }));
 }
 
-/** D'où part un camp, ce à quoi il fait face, s'il se serre autour de son départ, faute de colonne le long de son bord, et si une coque
- *  l'embarque à l'ouverture (`embarquerLeGroupe`). */
-export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true; embarque?: boolean }
+/** Le milieu du plateau `scene` : le quart de son rectangle jouable en largeur, sa moitié en hauteur. Valeur d'adaptation MyEdO/game#5215 */
+export function milieuDuPlateau(scene: Scene): RectDeCases {
+  const { x, y, w, h } = rectJouable(scene);
+  return { x: x + Math.floor(w * 3 / 8), y: y + Math.floor(h / 4), w: Math.ceil(w / 4), h: Math.ceil(h / 2) };
+}
+
+/** Où se place le camp `camp` d'une rencontre à `nombre` camps `enc`, le camp `encercle` au milieu du plateau : chacun à son bord, l'attaquant
+ *  seul à celui que le camp du milieu a laissé aussi. Valeur d'adaptation MyEdO/game#5215 */
+export function placesDuCamp(scene: Scene, enc: EncounterDef, camp: CampDeLaRencontre, nombre: number, encercle: CampDeLaRencontre | undefined, profondeur?: number): RectDeCases[] {
+  if (camp === encercle) return [milieuDuPlateau(scene)];
+  const bords = bordsDuDeploiement(scene, enc, nombre, profondeur), bordDe = (c: CampDeLaRencontre) => bords[CAMPS_ADVERSES.indexOf(c)].bord;
+  return encercle && nombre === 2 ? [bordDe(camp), bordDe(encercle)] : [bordDe(camp)];
+}
+
+/** D'où part un camp, ce à quoi il fait face, s'il se serre autour de son départ, faute de colonne le long de son bord, si une coque
+ *  l'embarque à l'ouverture (`embarquerLeGroupe`), et d'où part sa seconde moitié. */
+export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true; embarque?: boolean; revers?: DepartDeCamp }
 
 const milieuDe = (r: RectDeCases): Pt => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
 
@@ -65,8 +79,9 @@ const ECART_DES_DEPARTS = 6;
 
 /** Le départ de chaque camp d'une rencontre à `nombre` camps `enc` sur le plateau `scene`, dans leur ordre : le groupe de `depart` et le
  *  premier adverse de son point d'entrée, face à face, les suivants serrés au plus près du milieu de leur bord (`bordsDuDeploiement`)
- *  où l'on tient debout (`tientDebout`), à l'écart des autres s'il se peut (`ECART_DES_DEPARTS`), face au bord d'en face, et à un siège (`EncounterDef.siege`) du côté de l'assaillant. MyEdO/game#5210 */
-export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number): DepartDeCamp[] {
+ *  où l'on tient debout (`tientDebout`), à l'écart des autres s'il se peut (`ECART_DES_DEPARTS`), face au bord d'en face, et à un siège (`EncounterDef.siege`) du côté de l'assaillant ; le camp `encercle`, serré au milieu du
+ *  plateau, l'attaquant seul pour moitié à chaque bord (`placesDuCamp`). MyEdO/game#5210 ; MyEdO/game#5215 */
+export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, encercle?: CampDeLaRencontre): DepartDeCamp[] {
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
   const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set());
   const portee = Math.max(scene.dimensions.w, scene.dimensions.h);
@@ -78,5 +93,13 @@ export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nom
     const aLEcart = (x: number, y: number) => debout(x, y) && [...bords.slice(0, 2).map((face) => auPlusPres(face.bord, { x, y })), ...pris].every((autre) => chebyshev(autre, { x, y }) >= ECART_DES_DEPARTS);
     departs.push({ depart: premiereCaseEnAnneaux(milieu, 0, portee, aLEcart) ?? premiereCaseEnAnneaux(milieu, 0, portee, debout) ?? milieu, cibles: [milieuDe(enFace)], serre: true });
   }
-  return departs;
+  if (!encercle) return departs;
+  const milieu = milieuDe(milieuDuPlateau(scene));
+  const centre = premiereCaseEnAnneaux(milieu, 0, portee, debout) ?? milieu;
+  const laisse = departs[CAMPS_ADVERSES.indexOf(encercle)];
+  return departs.map((d): DepartDeCamp => {
+    if (d === laisse) return { depart: centre, cibles: departs.filter((a) => a !== laisse).map((a) => a.depart), serre: true };
+    const face = { ...d, cibles: [centre] };
+    return nombre === 2 ? { ...face, revers: { depart: laisse.depart, cibles: [centre] } } : face;
+  });
 }
