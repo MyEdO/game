@@ -23,6 +23,7 @@ import type { Parole } from './habitants';
 import {
   ouEstLOeil,
   place,
+  placerAuDepart,
   plonger,
   portesDuRez,
   poser,
@@ -74,21 +75,22 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     demonte: false, discussions: 0, enParole: false, aDessiner: true, temps: 0, cadence: suivreLaCadence(), regardVu: new Matrix4(), oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
+    const depart = placerAuDepart(im);
     await poserLesBattants(im);
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', () => demonter(im), { once: true, signal: im.vie.signal });
     racine.append(toile, im.indications);
-    if (dessins) await ouvrirLesQuartiers(im, dessins, avancer);
+    if (dessins) await ouvrirLesQuartiers(im, depart, dessins, avancer);
     else await im.battants?.monter(portes);
     if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
-    reglerLImage(im);
+    const optique = reglerLImage(im);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);
     await respirer();
     const seuils = adressesDevantLesSeuils(ville?.adresses ?? [], portesDuRez(im), (x, z) => libreDansLaRue(im, x, z));
     await respirer();
-    im.ciel?.actualiser(camera, instantDuCiel(im));
     montrerLesProches(im);
-    await prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part));
+    im.ciel?.actualiser(camera, instantDuCiel(im));
+    await Promise.all([optique, prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part))]);
     im.taille.observe(racine);
     ajuster(im);
     if (ville) accueillirLesHabitants(im, ville, seuils);

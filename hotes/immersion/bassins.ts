@@ -4,7 +4,7 @@ import { Box3, BufferAttribute, type Frustum, type Group, type Material, Mesh, S
 import { estUneVitre, type LotDeBati } from '../../src/noyau/index';
 import { type Cellule, type Cellules, regardDe } from './cellules';
 import { enDixBits } from './lotDuBati';
-import { type Champ, creuserDesReserves, dessinsDUneReserve, suitesDIndices } from './reserves';
+import { type Champ, creuserDesReserves, dessinsDUneReserve, envoisDuBati, suitesDIndices } from './reserves';
 
 /** Les indices par sommet d'un bâti fait de pans : six pour quatre, et un peu de marge. */
 const INDICES_PAR_SOMMET = 1.55;
@@ -107,6 +107,7 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
     { nom: 'color', par: 4, octets: 1, genre: gl.UNSIGNED_INT_2_10_10_10_REV, normalise: true, de: (lot) => enDixBits(lot.couleurs) },
     { nom: 'usure', par: 4, octets: 1, genre: gl.UNSIGNED_BYTE, normalise: true, de: (lot) => lot.usures },
   ];
+  const envois = envoisDuBati(gl);
   const creuser = (champs: readonly Champ[]) => creuserDesReserves(rendu, champs, INDICES_PAR_SOMMET, ({ geometrie, octetsDIndice }) => dessinsDUneReserve((m, { peint, ombre }) => {
     const maillage = new Mesh(geometrie, m), rangees: Rangees = new Map();
     maillage.castShadow = ombre;
@@ -114,9 +115,9 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
     dessinerParCellules(rendu, cellules, maillage, rangees, octetsDIndice === 4, peint);
     ensemble.add(maillage);
     return rangees;
-  }));
+  }), envois);
   const usees = creuser(CHAMPS), neuves = creuser(CHAMPS.filter(({ nom }) => nom !== 'usure'));
-  /** Ce que deviennent les `tranches` d'un lot versé. Rien n'y retient ses tableaux, que la carte graphique a pris. */
+  /** Les tranches d'un lot, publiées après l'envoi de ses tableaux. */
   const suivre = (tranches: readonly Tranche[], sphere: Sphere, dessins: readonly Rangees[], rendre: () => void) => {
     let montre = false;
     const lot: LotVerse = {
@@ -124,6 +125,7 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
       get montre() { return montre; },
       set montre(oui) {
         if (oui === montre) return;
+        if (oui) envois.vider();
         montre = oui;
         for (const rangees of dessins) montrer(rangees, tranches, oui);
         cellules.perimer();
@@ -133,6 +135,7 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
     return { lot, oublier() { lot.montre = false; rendre(); for (const { cellule } of tranches) cellules.quitter(cellule); } };
   };
   return {
+    vider: envois.vider,
     /** Verse `lot`, caché ; `oublier` rend sa place. */
     async verser(lot: LotDeBati): Promise<{ lot: LotVerse; oublier(): void }> {
       const m = await matiere(lot.mat, lot.portee === 'dedans'), { ranges, tranches } = triParCellule(lot, cellules);

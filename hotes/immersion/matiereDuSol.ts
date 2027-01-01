@@ -32,7 +32,7 @@ function pileDecodee(images: readonly Texture[]): DataArrayTexture {
   });
   const pile = new DataArrayTexture(octets, COTE_DES_IMAGES, COTE_DES_IMAGES, Math.max(1, images.length));
   pile.generateMipmaps = true;
-  return pile;
+  return rendreALEnvoi(pile);
 }
 
 /** Les `images` compressées, une par couche, toutes du même côté. */
@@ -84,6 +84,7 @@ const SOMMETS = `
 const FRAGMENTS = (n: number) => `
  varying vec3 site;
  uniform highp sampler2D terrainsDuSol;
+ uniform float campagne;
  uniform highp sampler2DArray albedos;
  uniform highp sampler2DArray reliefs;
  uniform sampler2D humus;
@@ -107,7 +108,8 @@ const FRAGMENTS = (n: number) => `
  float boueDuSol;
  /* Le rang du terrain d'un texel, puis la distance (m) à sa limite. */
  vec2 solDuTexel(ivec2 i) {
-   return texelFetch(terrainsDuSol,clamp(i,ivec2(0),textureSize(terrainsDuSol,0)-1),0).rg*vec2(255.,${BORD_AU_PLUS_M.toFixed(1)});
+   if(any(lessThan(i,ivec2(0)))||any(greaterThanEqual(i,textureSize(terrainsDuSol,0)))) return vec2(campagne,${BORD_AU_PLUS_M.toFixed(1)});
+   return texelFetch(terrainsDuSol,i,0).rg*vec2(255.,${BORD_AU_PLUS_M.toFixed(1)});
  }
  /* Un sol meuble se lit deux fois, tourné, pour que son motif ne se répète pas à l'œil. */
  void couche(int k,float part,vec2 p,vec2 dx,vec2 dy) {
@@ -271,6 +273,7 @@ const PEINTURE = `
  *  terre des joints et des pieds de mur, `origine` celle de la scène au relevé. */
 export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[], humus: Texture, atmosphere: Atmosphere, origine: { x: number; z: number }): MeshStandardMaterial {
   const { mesures, terrains: terrainsDuSol } = texturesDuChamp(champ);
+  const { auLoin } = champ;
   atmosphere.champDuSol.value = mesures;
   atmosphere.cadreDuChamp.value.set(champ.x, champ.z, champ.largeurM);
   const peints = [...new Set(terrains.flatMap((t) => t.albedo ?? []))], bosses = [...new Set(terrains.flatMap((t) => t.relief ?? []))];
@@ -279,6 +282,7 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
   m.customProgramCacheKey = () => 'sol:' + terrains.length;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere, {
+      campagne: { value: auLoin },
       terrainsDuSol: { value: terrainsDuSol }, albedos: { value: albedos }, reliefs: { value: reliefs }, rangs: { value: terrains.map((t) => new Vector2(t.albedo ? peints.indexOf(t.albedo) : -1, t.relief ? bosses.indexOf(t.relief) : -1)) }, humus: { value: humus },
       origine: { value: new Vector3(origine.x, 0, origine.z) },
       teintes: { value: terrains.map((t) => new Color(t.teinte)) }, durs: { value: terrains.map((t) => Number(t.dur)) },

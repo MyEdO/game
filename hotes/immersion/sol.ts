@@ -1,5 +1,6 @@
 /** Le sol plat d'une ville hors de son volume. */
 import { BufferAttribute, BufferGeometry } from 'three';
+import { LOIN_DE_L_OEIL } from './lumiere';
 
 export interface Etendue { x0: number; z0: number; x1: number; z1: number }
 
@@ -29,6 +30,22 @@ export function solDeLaVille({ x0, z0, x1, z1 }: Etendue, lit: readonly { x: num
       positions.push(...A, ...D, ...C, ...A, ...C, ...B);
     }
   }
+  return solPlat(positions);
+}
+
+/** La campagne autour de l’étendue détaillée. Les angles du plan lointain débordent sa distance axiale
+ *  (5 130 m au-delà du sol sur les cadrages de #7374). */
+export function solDeCampagne({ x0, z0, x1, z1 }: Etendue) {
+  const cadre = (m: number) => [[x0 - m, 0, z0 - m], [x0 - m, 0, z1 + m], [x1 + m, 0, z1 + m], [x1 + m, 0, z0 - m]];
+  const bord = cadre(0), horizon = cadre(2 * LOIN_DE_L_OEIL), positions: number[] = [];
+  for (let i = 0; i < bord.length; i++) {
+    const j = (i + 1) % bord.length;
+    positions.push(...bord[i], ...horizon[i], ...horizon[j], ...bord[i], ...horizon[j], ...bord[j]);
+  }
+  return solPlat(positions);
+}
+
+function solPlat(positions: number[]) {
   const geometrie = new BufferGeometry(), normales = new Float32Array(positions.length);
   for (let i = 1; i < normales.length; i += 3) normales[i] = 1;
   geometrie.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
