@@ -14,7 +14,6 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { refusDeRecuperation } from '../engine/rest';
-export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { REGLE_DES_GAGES, type CodexTarget } from '../engine/ruleRefs';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export {

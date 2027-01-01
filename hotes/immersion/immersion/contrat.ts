@@ -48,7 +48,7 @@ export interface Servis {
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
  *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre) ;
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
-export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee'] | (PlaceDuVisiteur & Pick<VueDeLOeil, 'oeilM' | 'champDeg'>); apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
 
 /** Une place dans la ville, en mètres du relevé, et la hauteur de son sol au-dessus de la rue. */
 export type PlaceDuVisiteur = AdresseDeVille['arrivee'] & { hautM: number };

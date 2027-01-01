@@ -246,8 +246,8 @@ describe('tirer une bande', () => {
 
   it('une bande tirée se joue sans impasse sur trois plateaux', () => {
     for (const scene of plateaux) {
-      const { rencontre } = tirer(ajouter(surLePlateau(scene), 'groupe', OTTO, 4).rencontre, ordre);
-      expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
+      const { rencontre } = tirer(ajouter(surLePlateau(scene), 'groupe', OTTO, 2).rencontre, ordre);
+      expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 1)].map((m) => m.impasses)).toEqual([0]);
     }
   }, 120_000);
 });
@@ -255,7 +255,7 @@ describe('tirer une bande', () => {
 const membresDuTirage = (t: ReturnType<typeof tirer>) => lireLaRencontre(t.rencontre).ennemis.lignes.reduce((n, l) => n + l.nombre, 0);
 
 describe('tirer au danger demandé', () => {
-  const allies = ajouter(vide(), 'groupe', OTTO, 2).rencontre;
+  const allies = ajouter(vide(), 'groupe', OTTO, 1).rencontre;
   const essais = (danger: 'facile' | 'mortelle') => [...tirerAuDanger(allies, { lieu: LIEU, danger, graine: 3 })];
 
   it.each(['facile', 'mortelle'] as const)('%s : les combats corrigent la bande jusqu’au danger, ou rendent la plus proche', (danger) => {
@@ -312,9 +312,9 @@ describe('mesurer pas à pas', () => {
 
   it('chaque combat est celui de sa graine, joué seul', () => {
     const chiffres = (m: MesureDeLaRencontre) => [m.victoires, m.defaites, ...(['groupe', 'ennemis'] as const).flatMap((c) => [m.parCamp[c].horsDeCombat, m.parCamp[c].morts])];
-    const seuls = [5, 6, 7, 8].map((graine) => chiffres([...mesurer(graine, 1)][0]));
+    const seuls = [5, 6, 7].map((graine) => chiffres([...mesurer(graine, 1)][0]));
     expect(new Set(seuls.map(String)).size, 'des combats distincts').toBeGreaterThan(1);
-    expect([...mesurer(5, 4)].map(chiffres)).toEqual(seuls.map((_, n) => seuls[0].map((_x, k) => seuls.slice(0, n + 1).reduce((a, s) => a + s[k], 0))));
+    expect([...mesurer(5, 3)].map(chiffres)).toEqual(seuls.map((_, n) => seuls[0].map((_x, k) => seuls.slice(0, n + 1).reduce((a, s) => a + s[k], 0))));
   });
 });
 

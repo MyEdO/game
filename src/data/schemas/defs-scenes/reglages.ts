@@ -277,7 +277,6 @@ const filmsSchema = nommerChamps(z.strictObject({ ouverture: texte.optional(), f
 export const reglagesDuMondeOuvertSchema = nommerChamps(z.strictObject({ maison: texte, tailleDuGroupe: compte, tour: reglageDuTourSchema }), {
   maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, tour: { label: 'tour' },
 });
-export type ReglagesDuMondeOuvert = z.output<typeof reglagesDuMondeOuvertSchema>;
 
 /** Les réglages d'une campagne : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; la Compétence qui désigne le successeur d'un patron mort ; la bourse
  *  de départ d'une compagnie ; son ouverture ; ce que chaque membre fait d'office de sa semaine, dans l'ordre ; son tour ; ses niveaux de difficulté, dans l'ordre où ils s'offrent ;

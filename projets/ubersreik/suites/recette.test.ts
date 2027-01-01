@@ -24,7 +24,8 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande, type Contrebandiers } from '../../../src/contrebande.testkit';
 import adresses from '../adresses.json';
 import { ubersreik } from '../contenu';
-import { jouerLeTour, ouvrir, partie, projeterLaPartie, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 /** La région à plan de la ville. */
@@ -41,7 +42,7 @@ const etatDuMonde = (o: PartieAuGroupe) => {
 /** La rencontre jouée sans les pas de son combat : ce qui se compare d'un rejeu à l'autre. */
 const sansPas = ({ combat: { pas: _, ...combat }, ...r }: RencontreJouee) => ({ ...r, combat });
 
-const o = ouvrir(1);
+const ouvrir = ouvrirAuDepartRetenu(partie), o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet ubersreik (MyEdO/game#5994)', () => {

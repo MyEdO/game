@@ -56,7 +56,7 @@ export const carreau: Objet = (ctx) => {
 /** Le même, tiré de l'étui de la ceinture : `sorti`, de 0 à 1, ce qu'on en voit de part et d'autre du poing. */
 export const carreauPris = (sorti: number): Objet => (ctx) => { ctx.beginPath(); ctx.rect(-5, -15 * sorti, 10, 28 * sorti); ctx.clip(); carreau(ctx); };
 
-/** Une pelle, la prise au milieu du manche, le fer en haut. */
+/** Une pelle, la prise au milieu du manche, le fer en haut. @internal */
 export const pelle: Objet = (ctx) => {
   plein(ctx, [[-1.3, 24], [-1.3, -22], [1.3, -22], [1.3, 24]], '#6b4a2c');
   plein(ctx, [[-4.4, 23], [4.4, 23], [4.4, 26], [-4.4, 26]], '#6b4a2c');

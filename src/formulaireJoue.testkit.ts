@@ -390,22 +390,11 @@ const discriminantsJoues = new WeakMap<EcritureJouee[], Set<string>>();
 /** L'ensemble de la partie `out` dans `table`, créé vide. */
 const deLaPartie = <T>(table: WeakMap<EcritureJouee[], Set<T>>, out: EcritureJouee[]): Set<T> => table.get(out) ?? table.set(out, new Set()).get(out)!;
 
-/** Les jeux entiers déjà joués de chaque partie (`uneFoisParPartie`), par son `out`. */
-const jeuxJoues = new WeakMap<EcritureJouee[], Set<string>>();
-
-/** Joue `jeu`, de nom `nom`, une fois dans la partie `out`. */
-export function uneFoisParPartie(out: EcritureJouee[], nom: string, jeu: () => void): void {
-  const joues = deLaPartie(jeuxJoues, out);
-  if (joues.has(nom)) return;
-  joues.add(nom);
-  jeu();
-}
-
 /** Les écritures d'un nouveau document, jouées dans la même partie que `out` : ce qu'elle a déjà joué d'un formulaire que les deux documents
  *  portent ne s'y rejoue pas. */
 export function memePartie(out: EcritureJouee[]): EcritureJouee[] {
   const suite: EcritureJouee[] = [];
-  for (const table of [empreintesJouees, variantesJouees, unionsPosees, clesPosees, discriminantsJoues, jeuxJoues]) table.set(suite, deLaPartie(table, out));
+  for (const table of [empreintesJouees, variantesJouees, unionsPosees, clesPosees, discriminantsJoues]) table.set(suite, deLaPartie(table, out));
   return suite;
 }
 

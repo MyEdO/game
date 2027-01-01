@@ -932,7 +932,6 @@ export { presencesRevelees, type PresenceRevelee } from './revelation';
 export { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 export { etatInitialDuJeu } from './etatInitial';
 export { emptyScene } from './monde/sceneNeuve';
-export type { Effect } from '../data/schemas/defs-scenes/effets';
 export type { DocumentNarratif, NarratifBlock, PresetPnj } from '../data/schemas/defs-scenes/narratif';
 export { augmenterLaCompetence } from '../engine/character';
 export { surFichesFigees } from '../engine/fichesFigees';

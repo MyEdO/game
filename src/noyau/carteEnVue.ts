@@ -95,6 +95,7 @@ import {
 } from './miseEnPageDuPlan';
 import { rameAForcer } from './propulsionDeRiviere';
 import { iconeDeLObjet } from './ficheDuPorteur';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { artefactsDe } from '../engine/items/inventaire';
 import { itemLabel } from '../engine/items/don';
 import { estTenueParUnSiege } from './sieges';
@@ -554,6 +555,9 @@ const nomEtDetenus = (s: Pick<Jeu, 'detenus'>, lieu: IdDeLieu, sv: ResolvedPlace
   return noms ? t('justice.detenus', { geole: sv.label, noms }) : sv.label;
 };
 
+/** La mise en page retenue par carte, rebâtie dès que change ce qu'elle pose (`planDepuis`). #5041 */
+const miseDuPlan = memoParIdentiteEtDeps<WorldMap, ReturnType<typeof placerLesEtiquettes> & { corps: number }>();
+
 /** Le plan de la carte `map` au cadre `cadre` (`planDuCadre`), sur ses lieux visibles (`visiblePlaces`) et ses routes
  *  tracées, vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), mis en page sur ce qu'il montre.
  *  Chaque lieu visible aux proportions du cadre, ou les seuls lieux `montres` et les routes qui les relient, sans le
@@ -593,14 +597,16 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     return n ? [n] : [];
   }) : []);
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
-  const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(lieux, groupeAuPlan, bouts, boites, traits, !montres, niveaux, c) });
-  let mise = auCorps(0);
-  for (let essai = 0; essai < ESSAIS_DU_CORPS; essai++) {
-    const tenu = ecran.corps / (CADRE.w * pixelsDUneUnite(ecran, mise.emprise));
-    if (tenu <= mise.corps) break;
-    mise = auCorps(tenu * SURPLUS_DU_CORPS);
-  }
-  const { places, emprise, corps } = mise;
+  const { places, emprise, corps } = miseDuPlan(map, [JSON.stringify([lieux, groupeAuPlan, [...bouts], boites, traits, niveaux, ecran])], () => {
+    const auCorps = (c: number) => ({ corps: c, ...placerLesEtiquettes(lieux, groupeAuPlan, bouts, boites, traits, !montres, niveaux, c) });
+    let mise = auCorps(0);
+    for (let essai = 0; essai < ESSAIS_DU_CORPS; essai++) {
+      const tenu = ecran.corps / (CADRE.w * pixelsDUneUnite(ecran, mise.emprise));
+      if (tenu <= mise.corps) break;
+      mise = auCorps(tenu * SURPLUS_DU_CORPS);
+    }
+    return mise;
+  });
   return {
     lieux: lieux.map(({ l, tenant, etablissements, icone }, i) => ({ ...l, ...places[i], tenant, etablissements, icone })),
     compagnies: compagniesDuPlan(s, projete),

@@ -20,7 +20,7 @@ import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
 import { contourAuNiveau, passageEntreConduits, toucheLaVis, toucheLeBati, type ContourDeDecor, type DecorsDuBati } from './partsDesCases';
 import { propMaterial } from './matieres';
-import { buildPropVolumes, decorEnVolume } from './propVolumes';
+import { decorEnVolume, volumesParPrimitive } from './propVolumes';
 
 type Point = Emprise['contour'][number];
 
@@ -30,6 +30,7 @@ interface PrismeDeDecor { pose: string; prop: PropData; contour: Point[]; bas: n
 /** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, sur une couche de la scène ou un étage de
  *  maison ; les solides par défaut. */
 function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = (e: SceneEntity, _prop: PropData) => aUnCorpsSolide(scene, e, cat)) {
+  const volumes = volumesParPrimitive();
   const mpc = sceneMetresPerTile(scene), enCouche = scene.layers.some((l) => l.z === z);
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || (e.z ?? 0) !== z || (!enCouche && solDEtage(scene, e, cat) === undefined)) continue;
@@ -39,7 +40,7 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
     const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, echelle: e.echelle, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
       pose: e.id, prop, sol: solDuDecor(scene, e, cat),
-      primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
+      primitives: volumes(prop, ancrage, mpc),
     };
   }
 }
@@ -171,21 +172,37 @@ const maisonsRetenues = memoByRefDeps<Scene, MaisonAuPied[]>();
 
 /** Les maisons de `scene` sur la couche `z`, quelle que soit la hauteur de l'œil. */
 const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], conduits: readonly Conduit[], enCases: (p: { x: number; z: number }) => Point, mpc: number) =>
-  maisonsRetenues(scene, [z, portes, conduits], () => (scene.emprises ?? []).map((reference): MaisonAuPied => {
-    const emprise = reference.id;
-    const contour = contourAuNiveau(reference, z, mpc);
-    const e = contour === reference.contour ? reference : { ...reference, contour };
-    const seuils = z === 0 ? portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id) : [];
-    if (!seuils.length) return { emprise, plein: contour };
-    const entrees = seuils.filter((p) => !p.leveeM);
-    const plein = e.batisseur?.type === 'cloture' || !entrees.length;
-    const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
-    const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
-      p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
-    })));
-    const points = contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
-    return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
-  }));
+  maisonsRetenues(scene, [z, portes, conduits], () => {
+    const parEmprise = new Map<string, { seuils: PorteDuBati[]; conduits: Conduit[] }>();
+    if (z === 0) {
+      function ajouter(emprise: string, porte: PorteDuBati) {
+        const maison = parEmprise.get(emprise);
+        if (maison) maison.seuils.push(porte);
+        else parEmprise.set(emprise, { seuils: [porte], conduits: [] });
+      }
+      for (const p of portes) {
+        ajouter(p.emprise, p);
+        if (p.voisine && p.voisine.emprise !== p.emprise) ajouter(p.voisine.emprise, p);
+      }
+      if (parEmprise.size) for (const c of conduits) parEmprise.get(c.emprise)?.conduits.push(c);
+    }
+    return (scene.emprises ?? []).map((reference): MaisonAuPied => {
+      const emprise = reference.id;
+      const contour = contourAuNiveau(reference, z, mpc);
+      const maison = parEmprise.get(emprise);
+      if (!maison) return { emprise, plein: contour };
+      const { seuils, conduits } = maison;
+      const e = contour === reference.contour ? reference : { ...reference, contour };
+      const entrees = seuils.filter((p) => !p.leveeM);
+      const plein = e.batisseur?.type === 'cloture' || !entrees.length;
+      const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
+      const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
+        p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
+      })));
+      const points = contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
+      return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits } };
+    });
+  });
 
 /** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, les murs de celles dont un plan les porte (`espaceLibre`), et les décors. */
 export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string>; decors?: true }

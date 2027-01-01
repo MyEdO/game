@@ -404,14 +404,14 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
-    const plan = planFranchissement(scene, from, to);
+    const { catalogue: cat } = get();
+    const plan = planFranchissement(scene, from, to, cat);
     if (plan.kind !== 'enjamber') throw new Error(`franchirLArete : l'arête franchissable ne planifie pas d'enjambée (${plan.kind})`);
     if (!battle) {
       bus.emit(EVT.ANIM_MOVE, { id: mover.id, path: [verdict.case, plan.to] });
       poserLeGroupe(get, set, plan.to);
       return;
     }
-    const { catalogue: cat } = get();
     const echelle = echelleDe(scene);
     const cout = mouvementDeLEnjambee(plan.allege, echelleDeMarche(battle, mover, echelle, cat));
     const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
@@ -434,7 +434,7 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const { escalade } = verdict.mobile;
       if (escalade) return memeCase(vers, de) || (vers.x === escalade.arrivee.x && vers.y === escalade.arrivee.y) ? CORPS_DU_FRANCHISSEMENT.escalade(get, set, verdict, de, vers) : void refuserGeste(get, set, { motif: 'surLaParoi', qui: nomDe(verdict.mobile) });
       if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
-      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers, get().catalogue, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },

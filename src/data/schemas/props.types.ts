@@ -99,9 +99,13 @@ export const cransDuDecor = (orientation: OrientationDeDecor): number =>
  * builder volumique qu'à la résolution d'assise : deux copies divergeraient.
  * `CAP_IDENTITE_PROP` sans biais est l'identité ; chaque cran vaut 45° horaires. PURE.
  */
+export function rotationDuDecor(orientation: OrientationDeDecor) {
+  const a = angleDuDecor(orientation), cos = Math.cos(a), sin = Math.sin(a);
+  return (x: number, y: number): [number, number] => [x * cos - y * sin, x * sin + y * cos];
+}
+
 export function rotatePropLocal(x: number, y: number, orientation: OrientationDeDecor): [number, number] {
-  const a = angleDuDecor(orientation);
-  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  return rotationDuDecor(orientation)(x, y);
 }
 
 /**

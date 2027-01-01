@@ -1,10 +1,10 @@
-/** Les compositions qu'un autre processus a jugées sans refus sur la bibliothèque commitée (`composerLeJeu`) : les workers
- *  d'un lancement de la suite s'y partagent leurs jugements (`src/hote/partageSurDisque.testkit.ts`) ; hors d'elle, aucun
+/** Les compositions et les paquets de campagne qu'un autre processus a jugés sans refus (`composerLeJeu`, `paquetDuJeu`) : les
+ *  workers d'un lancement de la suite s'y partagent leurs jugements (`src/hote/partageSurDisque.testkit.ts`) ; hors d'elle, aucun
  *  partage. MyEdO/game#5041 */
 export interface JugementsPartages {
-  /** La composition `cle` a-t-elle été jugée sans refus ? */
+  /** Ce que nomme `cle` a-t-il été jugé sans refus ? */
   deja(cle: string): boolean;
-  /** Retient la composition `cle`, jugée sans refus. */
+  /** Retient `cle`, jugé sans refus. */
   retenir(cle: string): void;
 }
 
