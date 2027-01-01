@@ -25,9 +25,8 @@
 // les modules de `src/` aux chemins de son commit : à chaque module que la plage renomme (`ceQuiChange(…).renommages`)
 // et que l'image n'a pas, un RENVOI vers son fichier (`poserUnRenvoi`), retiré après la mesure ; à chaque donnée `.json`
 // de `src/`, sa copie. Un chemin que la mesure ou un générateur ÉNUMÈRE (un chapitre de `Source/`, le `format.ts` d'un
-// projet) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ `fichier` et le nom de def
-// qu'il porte, en une passe, avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité
-// de `-M` n'est pas un renommage.
+// projet) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ `fichier`, en une passe,
+// avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité de `-M` n'est pas un renommage.
 // SCISSIONS (#7921) : un module `x.ts` que la plage remplace par les modules d'un dossier `x/` se lit aux deux bornes
 // (`scissionsDe`) : à son ancien chemin, un RENVOI vers tous ses modules ; au chemin de chacun, un RENVOI vers lui.
 // ANGLES MORTS : une forme générée que `src/` ET le détecteur lisent, changée des deux côtés de la plage, peut empêcher
@@ -488,12 +487,11 @@ type MesureDUnDetecteur = { readonly detecteur: string } & (
 );
 
 /** Les comptes `comptes` de la base aux chemins de la tête : le champ `fichier` de chaque entrée que la plage renomme
- *  (`renommages`, chemin de la base ↦ chemin de la tête) et le nom de module `def` qu'elle en porte, en UNE passe — un
- *  échange ou une chaîne ne se recompose pas. PURE. */
+ *  (`renommages`, chemin de la base ↦ chemin de la tête), en UNE passe — un échange ou une chaîne ne se recompose pas. PURE. */
 const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): Comptes =>
   new Map([...comptes].map(([nom, entrees]) => [nom, entrees.map((e) => {
     const vers = typeof e.fichier === 'string' ? renommages.get(e.fichier) : undefined;
-    return vers === undefined ? e : { ...e, fichier: vers, ...(e.def === undefined ? {} : { def: posix.basename(vers) }) };
+    return vers === undefined ? e : { ...e, fichier: vers };
   })]));
 
 /** La paire base/tête mesurée EN MÊME TEMPS par `detecteur`, chaque borne dans son image, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
