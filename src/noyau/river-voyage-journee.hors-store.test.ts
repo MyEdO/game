@@ -47,7 +47,7 @@ import { setClotureDeCascade } from './tableDEtape';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import { jeuBranche } from './branchement';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { deMin, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import { lieuDuGroupe, type MapRouteTrace } from './worldMap';
@@ -60,6 +60,9 @@ import { aguerrir } from './descente.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { banc, BE_DE_LA_BARGE, get, launch, malus, rouvrirLeBanc, set } from './descenteDuFleuve.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 beforeEach(() => rouvrirLeBanc());
 

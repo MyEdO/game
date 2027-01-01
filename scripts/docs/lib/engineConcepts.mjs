@@ -210,6 +210,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/contacts.ts', "Contacts d'un héros : leurs deux qualités, leur présence, leur évolution"],
   ['src/engine/justice.ts', 'Casier : le délit qui pend, sa gravité, les condamnations, les lieux qui mettent hors la loi'],
   ['src/engine/journal.ts', 'Journal du noyau : ses entrées, que chaque hôte rédige'],
+  ['src/engine/butsDeCampagne.ts', "Buts de campagne d'une compagnie de l'IA"],
   ['src/engine/landCargo.ts', 'Cargaison terrestre'],
   ['src/engine/lecture.ts', "Magie : lecture d'un parchemin de sort"],
   ['src/engine/localisationDuCoup.ts', "Localisation d'un coup : la case lue selon la Forme de la créature"],

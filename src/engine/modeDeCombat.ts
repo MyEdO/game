@@ -614,6 +614,7 @@ interface CoupPorte {
 declare const NEE: unique symbol;
 /** Un coup qui touche, né par `naitreLaTouche`, relance de sa Localisation tranchée. LDB 18 l.53, l.55 ; AA 45 l.5, l.11 */
 export interface CoupQuiTouche extends CoupPorte { hit: true; readonly [NEE]: true }
+/** Le résultat d'un coup, qu'il touche ou manque. */
 // eslint-disable-next-line murs/marques -- #2763 : la réunion de la touche et du manque, pas un second nom de la marque : `as CoupQuiTouche` reste refusé.
 export type AttackResult = CoupQuiTouche | (CoupPorte & { hit: false });
 

@@ -364,6 +364,7 @@
         "dialogue"
       ],
       "ref": [
+        "EDO 26 l.59",
         "EDO 26 l.61",
         "EDO 26 l.61",
         "EDO 26 l.63",
@@ -801,7 +802,7 @@
       "texte": "Max Ernst a été engagé pour intervenir si les Personnages attaquent les jeunes nobles, venus appâter des roturiers.",
       "ref": [
         "EDO 26 l.49",
-        "EDO 26 l.61"
+        "EDO 26 l.59"
       ]
     },
     {
@@ -1019,7 +1020,7 @@
       "evenement": "Max Ernst repousse sa chaise, se dirige vers les Personnages et les avertit de sa voix rauque.",
       "condition": "Si les Personnages s'avèrent incapables de se retenir et souhaitent passer à l'attaque contre les nobles.",
       "ref": [
-        "EDO 26 l.61"
+        "EDO 26 l.59"
       ]
     }
   ],
@@ -1092,6 +1093,7 @@
       "ref": [
         "EDO 26 l.45",
         "EDO 26 l.47",
+        "EDO 26 l.59",
         "EDO 26 l.61",
         "EDO 26 l.61",
         "EDO 28 l.34"
@@ -1351,7 +1353,7 @@
         "EDO 26 l.5",
         "EDO 26 l.7",
         "EDO 26 l.47",
-        "EDO 26 l.61",
+        "EDO 26 l.59",
         "EDO 28 l.129"
       ]
     },
@@ -1724,7 +1726,7 @@
       "texte": "Avertissement de Max : « Je ne ferais pas ça si j'étais vous, crânes de piaf. Pourquoi ne pas vous asseoir et vous amuser comme tout le monde ? »",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 26 l.61"
+        "EDO 26 l.59"
       ]
     },
     {
@@ -1978,6 +1980,7 @@
       "id": "renc4",
       "texte": "Max Ernst, spadassin (1, profil fourni) : provoque les Personnages, attaque pour assommer ou désarmer en combat loyal, se bat sérieusement contre plusieurs, et tue s'il est en sous-nombre ; sans aide des nobles ni des gardes.",
       "ref": [
+        "EDO 26 l.59",
         "EDO 26 l.61",
         "EDO 26 l.61",
         "EDO 28 l.36"
@@ -2284,7 +2287,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 26 l.61",
+        "EDO 26 l.59",
         "EDO 27 l.11"
       ]
     },

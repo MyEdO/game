@@ -39,6 +39,7 @@ import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { RATION, verserALaCompagnie, verserAuGroupe } from './skeggi.testkit';
 import { enTexte } from '../../../src/lib/enTexte';
 
@@ -164,9 +165,10 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
 };
 
 /** Une partie à la graine `graine` où chacun des `suivants` est aux gages d'une compagnie que leur faction pose au départ à la
- *  Playa (MyEdO/game#7007), à son poste de marche s'il en a un, leur première semaine payée. */
+ *  Playa (MyEdO/game#7007), à son poste de marche s'il en a un, leur première semaine payée, sans autre compagnie que les siennes. */
 function embaucher<K extends string>(graine: number, suivants: Readonly<Record<K, { carriere: string; role?: string }>>) {
   const x = ouvrir(graine);
+  changer(x.partie, ({ compagnies, compagnieDuGroupe }) => ({ compagnies: compagnies.filter((c) => c.id === compagnieDuGroupe || c.faction === EMPLOYEUR) }));
   const quis = Object.keys(suivants) as K[];
   const heros = tableTotale(quis, (qui, rang) => leverLeHeros(x, suivants[qui].carriere, rang));
   const cies = quis.map((qui) => {
@@ -253,8 +255,8 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 52));
-const auSite = detenteur(laPremiere(suivreAuSite, 11));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 53));
+const auSite = detenteur(laPremiere(suivreAuSite, 12));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */

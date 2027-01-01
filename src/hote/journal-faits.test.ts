@@ -43,6 +43,10 @@ import { redigerLEntree } from './journal';
 import { tonDeLEntree } from './recitDuCoup';
 import { heros } from '../cobaye.testkit';
 import type { RaisonDeLEntree, RaisonDuRetrait } from '../engine/raisonsDePresence';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 describe('le journal rédige un Critique de coque (#4574)', () => {
   const RANGEES = 'rangeesDeCritiqueDeCoque';

@@ -50,6 +50,7 @@ import {
 import { normText } from '../../src/data/schemas/source/decoupe/unites.ts'
 import { ouDe } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
 import { CLE_PAR_DEFAUT, RACINES_PAR_DEFAUT, RACINE_DEPOT, adressesDuDepot } from './adresses.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 import { ancresDObjet, jsonIndente, remplacerAncre } from './reecriture-ancree.mjs'
 
@@ -195,7 +196,7 @@ export function reparerAdresses({
   chemin = cheminChapitre,
 } = {}) {
   const retenue = (a) => !dataset || a.fichier.endsWith(`/${dataset}.json`)
-  const inventaire = () => adressesDuDepot(racines, racine, cle).filter(retenue)
+  const inventaire = () => adressesDuDepot(racines, racine, cle, porteDeTousLesProjets).filter(retenue)
 
   /** @type {Map<string, { chapitre: object|null, raison: string|null }>} */
   const memoOrigine = new Map()
@@ -344,7 +345,7 @@ export function optionsDe(argv) {
   return {
     dataset: valeur('--dataset') ?? null,
     depuis: valeur('--depuis') ?? 'HEAD',
-    racines: valeur('--racine') ? [valeur('--racine')] : RACINES_PAR_DEFAUT,
+    racines: valeur('--racine') ? [valeur('--racine')] : [...RACINES_PAR_DEFAUT, 'projets'],
     cle: valeur('--cle') ?? CLE_PAR_DEFAUT,
     apply: argv.includes('--apply'),
   }

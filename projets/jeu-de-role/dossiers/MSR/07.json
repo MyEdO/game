@@ -53,14 +53,14 @@
       "texte": "Brutagh ne doit pas être vu avant d'attaquer.",
       "ref": [
         "MSR 60 l.17",
-        "MSR 60 l.19"
+        "MSR 60 l.17"
       ]
     },
     {
       "id": "imp8",
       "texte": "La herse empêche de repartir en bateau ; les aventuriers doivent être découragés de plonger à la porte fluviale.",
       "ref": [
-        "MSR 60 l.130"
+        "MSR 60 l.128"
       ]
     },
     {
@@ -255,7 +255,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.34"
+        "MSR 60 l.32"
       ]
     },
     {
@@ -268,8 +268,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.38",
-        "MSR 60 l.44"
+        "MSR 60 l.36",
+        "MSR 60 l.42"
       ]
     },
     {
@@ -282,7 +282,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.58"
+        "MSR 60 l.56"
       ]
     },
     {
@@ -296,7 +296,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.62"
+        "MSR 60 l.60"
       ]
     },
     {
@@ -309,7 +309,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.74"
+        "MSR 60 l.72"
       ]
     },
     {
@@ -323,8 +323,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.87",
-        "MSR 60 l.89"
+        "MSR 60 l.85",
+        "MSR 60 l.87"
       ]
     },
     {
@@ -338,9 +338,9 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.95",
-        "MSR 60 l.130",
-        "MSR 60 l.134"
+        "MSR 60 l.93",
+        "MSR 60 l.128",
+        "MSR 60 l.132"
       ]
     },
     {
@@ -354,8 +354,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 60 l.112",
-        "MSR 60 l.120"
+        "MSR 60 l.110",
+        "MSR 60 l.118"
       ]
     },
     {
@@ -368,7 +368,7 @@
         "resume"
       ],
       "ref": [
-        "MSR 60 l.138"
+        "MSR 60 l.136"
       ]
     },
     {
@@ -464,8 +464,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 62 l.21",
-        "MSR 62 l.25"
+        "MSR 62 l.19",
+        "MSR 62 l.23"
       ]
     },
     {
@@ -479,8 +479,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 62 l.29",
-        "MSR 62 l.33"
+        "MSR 62 l.27",
+        "MSR 62 l.31"
       ]
     },
     {
@@ -628,9 +628,9 @@
         "coupe"
       ],
       "ref": [
-        "MSR 65 l.17",
-        "MSR 65 l.38",
-        "MSR 65 l.42"
+        "MSR 65 l.15",
+        "MSR 65 l.36",
+        "MSR 65 l.40"
       ]
     },
     {
@@ -643,9 +643,9 @@
         "coupe"
       ],
       "ref": [
-        "MSR 65 l.46",
-        "MSR 65 l.54",
-        "MSR 65 l.80"
+        "MSR 65 l.44",
+        "MSR 65 l.52",
+        "MSR 65 l.78"
       ]
     },
     {
@@ -659,9 +659,9 @@
         "coupe"
       ],
       "ref": [
+        "MSR 65 l.82",
         "MSR 65 l.84",
-        "MSR 65 l.86",
-        "MSR 65 l.110"
+        "MSR 65 l.108"
       ]
     },
     {
@@ -1079,7 +1079,7 @@
       "texte": "Présence des survivants de la patrouille et morts antérieurs à ajouter ou retirer du tableau des positions des gardes.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 58 l.35"
+        "MSR 58 l.33"
       ]
     },
     {
@@ -1147,7 +1147,7 @@
       "texte": "Événements d'ambiance de la caverne à utiliser ou non.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 60 l.112"
+        "MSR 60 l.110"
       ]
     },
     {
@@ -1155,7 +1155,7 @@
       "texte": "Profil de garde normal pour Hans si nécessaire.",
       "type": "variante-pnj",
       "ref": [
-        "MSR 62 l.21"
+        "MSR 62 l.19"
       ]
     },
     {
@@ -1181,7 +1181,7 @@
       "texte": "Encadré : la Chose du potager reçoit des jambes et patrouille la haute lice.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 65 l.80"
+        "MSR 65 l.78"
       ]
     },
     {
@@ -1189,7 +1189,7 @@
       "texte": "Encadré : la Chose du charnier envahit toute la haute lice, planche étroite, tentacules.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 65 l.110"
+        "MSR 65 l.108"
       ]
     },
     {
@@ -1374,21 +1374,21 @@
       "texte": "Traces de ventouses au sol à l'entrée de la grotte et dans les galeries, menant à la présence de Brutagh.",
       "ref": [
         "MSR 60 l.9",
-        "MSR 60 l.116"
+        "MSR 60 l.114"
       ]
     },
     {
       "id": "ind2",
       "texte": "Squelette aux os détachés et à la moelle aspirée.",
       "ref": [
-        "MSR 60 l.34"
+        "MSR 60 l.32"
       ]
     },
     {
       "id": "ind3",
       "texte": "Trappe dissimulée au plafond de la pièce en haut de l'escalier des tunnels, menant à la basse lice.",
       "ref": [
-        "MSR 60 l.138"
+        "MSR 60 l.136"
       ]
     },
     {
@@ -1432,7 +1432,7 @@
       "id": "ind9",
       "texte": "Les hommes-oiseaux donnent des informations sur la configuration du château et ses occupants.",
       "ref": [
-        "MSR 65 l.42"
+        "MSR 65 l.40"
       ]
     },
     {
@@ -1574,7 +1574,7 @@
       "texte": "La famille ignore le tunnel rempli d'eau qui relie le fleuve aux cavernes sous la basse lice.",
       "ref": [
         "MSR 58 l.11",
-        "MSR 60 l.93"
+        "MSR 60 l.91"
       ]
     },
     {
@@ -1619,8 +1619,8 @@
       "id": "sec7",
       "texte": "La fosse servait de ménagerie ; Margritte y jette ses expériences ratées, amalgamées en une seule entité.",
       "ref": [
-        "MSR 65 l.84",
-        "MSR 65 l.104"
+        "MSR 65 l.82",
+        "MSR 65 l.102"
       ]
     },
     {
@@ -1775,7 +1775,7 @@
       "condition": "Si la porte principale puis la porte intérieure tombent ; ils ne continuent que si Doppler ou un sergent les motive.",
       "ref": [
         "MSR 58 l.25",
-        "MSR 58 l.27"
+        "MSR 58 l.25"
       ]
     },
     {
@@ -1783,7 +1783,7 @@
       "evenement": "Les gardes du donjon se rassemblent dans la lice et vont vers la porte principale.",
       "condition": "20 Rounds après une alarme.",
       "ref": [
-        "MSR 58 l.29"
+        "MSR 58 l.27"
       ]
     },
     {
@@ -1791,7 +1791,7 @@
       "evenement": "Les gardes se replient dans le donjon en attendant que Doppler jauge la situation.",
       "condition": "Si les assaillants arrivent directement par la lice.",
       "ref": [
-        "MSR 58 l.29"
+        "MSR 58 l.27"
       ]
     },
     {
@@ -1831,7 +1831,7 @@
       "evenement": "Un hurlement retentit et des bruits semblent encercler le groupe.",
       "condition": "Alors qu'ils observent le squelette.",
       "ref": [
-        "MSR 60 l.34"
+        "MSR 60 l.32"
       ]
     },
     {
@@ -1839,7 +1839,7 @@
       "evenement": "La sangsue géante attaque depuis le plafond.",
       "condition": "Le premier à remonter respirer après la deuxième section sous-marine.",
       "ref": [
-        "MSR 60 l.89"
+        "MSR 60 l.87"
       ]
     },
     {
@@ -1847,7 +1847,7 @@
       "evenement": "Les gardes à la porte fluviale interpellent les inconnus.",
       "condition": "Tout inconnu déboulant par les escaliers.",
       "ref": [
-        "MSR 60 l.95"
+        "MSR 60 l.93"
       ]
     },
     {
@@ -1911,7 +1911,7 @@
       "evenement": "Un homme-oiseau saute et donne des coups de bec.",
       "condition": "Dès qu'ils comprennent qu'on n'a rien à leur donner à manger.",
       "ref": [
-        "MSR 65 l.19"
+        "MSR 65 l.17"
       ]
     },
     {
@@ -1919,7 +1919,7 @@
       "evenement": "La porte du potager s'ouvre d'elle-même.",
       "condition": "Si quiconque s'approche de la porte.",
       "ref": [
-        "MSR 65 l.46"
+        "MSR 65 l.44"
       ]
     },
     {
@@ -2085,7 +2085,7 @@
       "evenement": "Les vers fouetteurs jaillissent et arrachent un morceau de chair.",
       "condition": "Quand le déclencheur détecte du mouvement dans un rayon de 5 mètres ; plus d'attaque pendant 4 heures une fois nourris.",
       "ref": [
-        "MSR 60 l.44"
+        "MSR 60 l.42"
       ]
     },
     {
@@ -2093,7 +2093,7 @@
       "evenement": "Les rats géants se précipitent sur les aventuriers.",
       "condition": "Dès qu'ils arrivent à 3 mètres de leur antre.",
       "ref": [
-        "MSR 60 l.58"
+        "MSR 60 l.56"
       ]
     },
     {
@@ -2109,7 +2109,7 @@
       "evenement": "Otto ouvre les portes de l'écurie et lâche 1d10+4 chevaux sur les aventuriers.",
       "condition": "S'il est attaqué.",
       "ref": [
-        "MSR 62 l.25"
+        "MSR 62 l.23"
       ]
     },
     {
@@ -2151,7 +2151,7 @@
       "evenement": "La Chose de la fosse s'écroule sur elle-même et prend au piège ceux qui s'attardent.",
       "condition": "Une fois réduite à 0 Point de Blessure, pour ceux qui restent en bas plus de 3 Rounds.",
       "ref": [
-        "MSR 65 l.100"
+        "MSR 65 l.98"
       ]
     }
   ],
@@ -2197,7 +2197,7 @@
       "motivation": "Cruel, vaniteux, prend plaisir à la torture ; priorités en cas d'assaut : empêcher d'ouvrir la porte et d'atteindre la haute lice ; surpris seul, se rend mais tente de piéger et ment sur les gardes.",
       "ref": [
         "MSR 58 l.17",
-        "MSR 58 l.29",
+        "MSR 58 l.27",
         "MSR 63 l.90",
         "MSR 63 l.94",
         "MSR 74 l.39",
@@ -2245,7 +2245,7 @@
       "ref": [
         "MSR 58 l.13",
         "MSR 58 l.21",
-        "MSR 58 l.27",
+        "MSR 58 l.25",
         "MSR 74 l.13"
       ]
     },
@@ -2255,7 +2255,7 @@
       "role": "Gardent la porte fluviale, poste de garde en zone 9.",
       "motivation": "Boivent et jouent aux cartes avec les provisions du bateau confisqué ; interpellent tout inconnu venant des escaliers.",
       "ref": [
-        "MSR 60 l.95"
+        "MSR 60 l.93"
       ]
     },
     {
@@ -2335,7 +2335,7 @@
       "motivation": "Attaque à la fourche quiconque approche de ses chevaux.",
       "ref": [
         "MSR 62 l.19",
-        "MSR 62 l.21"
+        "MSR 62 l.19"
       ]
     },
     {
@@ -2344,7 +2344,7 @@
       "role": "Écurie des chevaux d'attelage (zone 7). Le livre écrit aussi « Dorf » pour Dolf.",
       "motivation": "Ne se battent que pour se défendre ; Otto lâche les chevaux s'il est attaqué.",
       "ref": [
-        "MSR 62 l.25"
+        "MSR 62 l.23"
       ]
     },
     {
@@ -2518,10 +2518,10 @@
       "role": "Cobayes de Margritte dans la volière (zone 31) ; informateurs sur le château visible.",
       "motivation": "Réclament à manger ; préfèrent négocier qu'être blessés ; mémoire de quelques secondes.",
       "ref": [
-        "MSR 65 l.17",
-        "MSR 65 l.25",
-        "MSR 65 l.36",
-        "MSR 65 l.42"
+        "MSR 65 l.15",
+        "MSR 65 l.23",
+        "MSR 65 l.34",
+        "MSR 65 l.40"
       ]
     },
     {
@@ -2634,42 +2634,42 @@
       "id": "lieu4",
       "texte": "Caverne, zones 2 à 6 : squelette au croisement, vers fouetteurs, rats géants, champignons scintillants, chauves-souris géantes.",
       "ref": [
-        "MSR 60 l.34",
-        "MSR 60 l.38",
-        "MSR 60 l.58",
-        "MSR 60 l.62",
-        "MSR 60 l.74"
+        "MSR 60 l.32",
+        "MSR 60 l.36",
+        "MSR 60 l.56",
+        "MSR 60 l.60",
+        "MSR 60 l.72"
       ]
     },
     {
       "id": "lieu5",
       "texte": "Zone 7, ruisseau souterrain menant à nage à la crique de la porte fluviale (sangsue géante au plafond).",
       "ref": [
-        "MSR 60 l.87",
-        "MSR 60 l.89"
+        "MSR 60 l.85",
+        "MSR 60 l.87"
       ]
     },
     {
       "id": "lieu6",
       "texte": "Zone 8, porte fluviale : herse sur le Reik, bateau des aventuriers confisqué, escalier en spirale (zone 10) vers les oubliettes sous la haute lice, que le livre appelle ici « donjon » sans désigner le donjon de la basse lice.",
       "ref": [
+        "MSR 60 l.91",
         "MSR 60 l.93",
-        "MSR 60 l.95",
-        "MSR 60 l.130"
+        "MSR 60 l.128"
       ]
     },
     {
       "id": "lieu7",
       "texte": "Zone 9, poste de garde : table, chaises, lits superposés, mises de cartes.",
       "ref": [
-        "MSR 60 l.134"
+        "MSR 60 l.132"
       ]
     },
     {
       "id": "lieu8",
       "texte": "Escaliers 10 et 11 : le 10 va de la porte fluviale aux cachots sous la haute lice (le livre écrit « donjon sous la haute lice ») ; le 11 va du réseau de galeries à une trappe dans les ruines de la basse lice. Le livre réemploie les numéros 10 et 11 pour deux pièces du donjon de la basse lice.",
       "ref": [
-        "MSR 60 l.138",
+        "MSR 60 l.136",
         "MSR 63 l.9",
         "MSR 63 l.13"
       ]
@@ -2721,23 +2721,23 @@
       "texte": "Zones 6 et 7, écuries et logements à l'étage.",
       "ref": [
         "MSR 62 l.19",
-        "MSR 62 l.25"
+        "MSR 62 l.23"
       ]
     },
     {
       "id": "lieu15",
       "texte": "Zone 8 de la cour, remise à calèches (numéro partagé avec la porte fluviale).",
       "ref": [
-        "MSR 62 l.29",
-        "MSR 60 l.91"
+        "MSR 62 l.27",
+        "MSR 60 l.89"
       ]
     },
     {
       "id": "lieu16",
       "texte": "Zone 9 de la cour, forge abandonnée (numéro partagé avec le poste de garde).",
       "ref": [
-        "MSR 62 l.33",
-        "MSR 60 l.132"
+        "MSR 62 l.31",
+        "MSR 60 l.130"
       ]
     },
     {
@@ -2833,27 +2833,27 @@
       "id": "lieu27",
       "texte": "Zone 31, volière (ancien solarium).",
       "ref": [
-        "MSR 65 l.13",
-        "MSR 65 l.15"
+        "MSR 65 l.11",
+        "MSR 65 l.13"
       ]
     },
     {
       "id": "lieu28",
       "texte": "Zone 32, potager aux plantes mutantes, lianes et gueule, cabane à outils.",
       "ref": [
-        "MSR 65 l.46",
-        "MSR 65 l.52",
-        "MSR 65 l.58"
+        "MSR 65 l.44",
+        "MSR 65 l.50",
+        "MSR 65 l.56"
       ]
     },
     {
       "id": "lieu29",
       "texte": "Zone 33, le charnier : fosse à grille et trappe, la Chose au fond.",
       "ref": [
+        "MSR 65 l.82",
         "MSR 65 l.84",
         "MSR 65 l.86",
-        "MSR 65 l.88",
-        "MSR 65 l.104"
+        "MSR 65 l.102"
       ]
     },
     {
@@ -3031,7 +3031,7 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 70 l.58",
-        "MSR 21 l.95"
+        "MSR 21 l.93"
       ]
     },
     {
@@ -3207,9 +3207,9 @@
       "texte": "Interrogatoire des hommes-oiseaux : réponses courtes et vagues en reikspiel simplifié, demandes de nourriture.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 65 l.25",
-        "MSR 65 l.38",
-        "MSR 65 l.42"
+        "MSR 65 l.23",
+        "MSR 65 l.36",
+        "MSR 65 l.40"
       ]
     },
     {
@@ -3270,8 +3270,8 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 58 l.25",
-        "MSR 58 l.27",
-        "MSR 58 l.29"
+        "MSR 58 l.25",
+        "MSR 58 l.27"
       ]
     },
     {
@@ -3296,10 +3296,10 @@
       "texte": "Ambiances de la caverne : traces de ventouses, visage flottant, hurlements, cliquetis de pierres.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 60 l.116",
-        "MSR 60 l.120",
-        "MSR 60 l.124",
-        "MSR 60 l.128"
+        "MSR 60 l.114",
+        "MSR 60 l.118",
+        "MSR 60 l.122",
+        "MSR 60 l.126"
       ]
     },
     {
@@ -3307,7 +3307,7 @@
       "texte": "Remous et silhouette écailleuse à la porte fluviale.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 60 l.130"
+        "MSR 60 l.128"
       ]
     },
     {
@@ -3343,9 +3343,9 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 65 l.7",
-        "MSR 65 l.15",
-        "MSR 65 l.46",
-        "MSR 65 l.86"
+        "MSR 65 l.13",
+        "MSR 65 l.44",
+        "MSR 65 l.84"
       ]
     },
     {
@@ -3451,7 +3451,7 @@
       "texte": "Descente dans la fosse du charnier : brume, bras gris, têtes déformées.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 65 l.88"
+        "MSR 65 l.86"
       ]
     },
     {
@@ -3532,7 +3532,7 @@
       "competence": "Calme (Peur)",
       "difficulte": "Peur 2",
       "ref": [
-        "MSR 60 l.34"
+        "MSR 60 l.32"
       ]
     },
     {
@@ -3541,7 +3541,7 @@
       "competence": "Perception",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 60 l.42"
+        "MSR 60 l.40"
       ]
     },
     {
@@ -3550,7 +3550,7 @@
       "competence": "Savoir (Bêtes)",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "MSR 60 l.42"
+        "MSR 60 l.40"
       ]
     },
     {
@@ -3559,7 +3559,7 @@
       "competence": "Calme",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "MSR 60 l.44"
+        "MSR 60 l.42"
       ]
     },
     {
@@ -3568,7 +3568,7 @@
       "competence": "Résistance",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 60 l.62"
+        "MSR 60 l.60"
       ]
     },
     {
@@ -3577,7 +3577,7 @@
       "competence": "Non nommée par le livre",
       "difficulte": "Non précisée",
       "ref": [
-        "MSR 60 l.87"
+        "MSR 60 l.85"
       ]
     },
     {
@@ -3586,7 +3586,7 @@
       "competence": "Calme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 60 l.89"
+        "MSR 60 l.87"
       ]
     },
     {
@@ -3595,7 +3595,7 @@
       "competence": "Perception/Discrétion",
       "difficulte": "Test opposé",
       "ref": [
-        "MSR 60 l.95"
+        "MSR 60 l.93"
       ]
     },
     {
@@ -3604,7 +3604,7 @@
       "competence": "Calme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 60 l.120"
+        "MSR 60 l.118"
       ]
     },
     {
@@ -3613,7 +3613,7 @@
       "competence": "Perception",
       "difficulte": "Difficile (-20)",
       "ref": [
-        "MSR 60 l.138"
+        "MSR 60 l.136"
       ]
     },
     {
@@ -3676,9 +3676,9 @@
       "competence": "Crochetage (colonne « Diff/DR » du tableau)",
       "difficulte": "-10/2 ; barrée : ne peut pas être crochetée",
       "ref": [
-        "MSR 62 l.43",
-        "MSR 62 l.44",
-        "MSR 62 l.46"
+        "MSR 62 l.41",
+        "MSR 62 l.42",
+        "MSR 62 l.44"
       ]
     },
     {
@@ -3687,7 +3687,7 @@
       "competence": "Crochetage (colonne « Diff/DR » du tableau)",
       "difficulte": "+0/2",
       "ref": [
-        "MSR 62 l.45"
+        "MSR 62 l.43"
       ]
     },
     {
@@ -3760,7 +3760,7 @@
       "competence": "Crochetage",
       "difficulte": "D +20, DR 0",
       "ref": [
-        "MSR 65 l.38"
+        "MSR 65 l.36"
       ]
     },
     {
@@ -3769,7 +3769,7 @@
       "competence": "Athlétisme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "MSR 65 l.40"
+        "MSR 65 l.38"
       ]
     },
     {
@@ -3778,7 +3778,7 @@
       "competence": "Escalade",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 65 l.40"
+        "MSR 65 l.38"
       ]
     },
     {
@@ -3787,7 +3787,7 @@
       "competence": "Calme (Peur)",
       "difficulte": "Peur 2",
       "ref": [
-        "MSR 65 l.86"
+        "MSR 65 l.84"
       ]
     },
     {
@@ -3796,7 +3796,7 @@
       "competence": "Calme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 65 l.88"
+        "MSR 65 l.86"
       ]
     },
     {
@@ -4017,14 +4017,14 @@
         "MSR 58 l.21",
         "MSR 58 l.23",
         "MSR 58 l.25",
-        "MSR 58 l.27"
+        "MSR 58 l.25"
       ]
     },
     {
       "id": "renc3",
       "texte": "Après l'alarme, les gardes du donjon mettent 20 Rounds à gagner la porte principale ; un assaut par la lice les fait se replier au donjon.",
       "ref": [
-        "MSR 58 l.29"
+        "MSR 58 l.27"
       ]
     },
     {
@@ -4076,48 +4076,48 @@
       "texte": "Brutagh le mutant (1), qui harcèle à distance avant d'attaquer ; 2 PA au tronc, aux bras et à la tête.",
       "ref": [
         "MSR 60 l.13",
-        "MSR 60 l.19",
-        "MSR 60 l.26"
+        "MSR 60 l.17",
+        "MSR 60 l.24"
       ]
     },
     {
       "id": "renc10",
       "texte": "2 vers fouetteurs, qui attaquent toujours en premier et cessent 4 heures une fois nourris.",
       "ref": [
-        "MSR 60 l.38",
-        "MSR 60 l.50",
-        "MSR 60 l.54"
+        "MSR 60 l.36",
+        "MSR 60 l.48",
+        "MSR 60 l.52"
       ]
     },
     {
       "id": "renc11",
       "texte": "4 rats géants.",
       "ref": [
-        "MSR 60 l.58",
-        "MSR 60 l.68"
+        "MSR 60 l.56",
+        "MSR 60 l.66"
       ]
     },
     {
       "id": "renc12",
       "texte": "6 chauves-souris géantes à souffle empoisonné.",
       "ref": [
-        "MSR 60 l.74",
-        "MSR 60 l.79"
+        "MSR 60 l.72",
+        "MSR 60 l.77"
       ]
     },
     {
       "id": "renc13",
       "texte": "1 sangsue géante dans le passage noyé.",
       "ref": [
-        "MSR 60 l.89",
-        "MSR 60 l.100"
+        "MSR 60 l.87",
+        "MSR 60 l.98"
       ]
     },
     {
       "id": "renc14",
       "texte": "3 gardes peu vigilants au poste de la porte fluviale.",
       "ref": [
-        "MSR 60 l.95"
+        "MSR 60 l.93"
       ]
     },
     {
@@ -4155,14 +4155,14 @@
       "texte": "Hans Shumacher à l'écurie, fourche en main (profil de garde possible) ; poux.",
       "ref": [
         "MSR 62 l.19",
-        "MSR 62 l.21"
+        "MSR 62 l.19"
       ]
     },
     {
       "id": "renc20",
       "texte": "Otto et Dolf, qui ne se battent que pour se défendre ; Otto attaqué lâche 1d10+4 chevaux.",
       "ref": [
-        "MSR 62 l.25"
+        "MSR 62 l.23"
       ]
     },
     {
@@ -4235,27 +4235,27 @@
       "id": "renc29",
       "texte": "Volière : une vingtaine d'hommes-oiseaux (le tableau porte 24) ; l'un donne des coups de bec et se chasse d'un geste.",
       "ref": [
+        "MSR 65 l.15",
         "MSR 65 l.17",
-        "MSR 65 l.19",
-        "MSR 65 l.27"
+        "MSR 65 l.25"
       ]
     },
     {
       "id": "renc30",
       "texte": "Potager : 50 lianes grimpantes, remplacées aussitôt, et la gueule (44 B) dont la mort met fin au combat.",
       "ref": [
-        "MSR 65 l.54",
-        "MSR 65 l.64",
-        "MSR 65 l.74"
+        "MSR 65 l.52",
+        "MSR 65 l.62",
+        "MSR 65 l.72"
       ]
     },
     {
       "id": "renc31",
       "texte": "La Chose dans la fosse (52 B, 5 tentacules, Taille Énorme) ; à sa mort, 3 Rounds pour sortir.",
       "ref": [
-        "MSR 65 l.94",
-        "MSR 65 l.98",
-        "MSR 65 l.100"
+        "MSR 65 l.92",
+        "MSR 65 l.96",
+        "MSR 65 l.98"
       ]
     },
     {
@@ -4521,7 +4521,7 @@
       "id": "rec6",
       "texte": "Tables de jeu des gardes : 5d10 pistoles (poste de la porte fluviale), 3d10 pistoles d'argent (porte).",
       "ref": [
-        "MSR 60 l.134",
+        "MSR 60 l.132",
         "MSR 61 l.46"
       ]
     },
@@ -4658,7 +4658,7 @@
       "id": "rec24",
       "texte": "Informations des hommes-oiseaux et de Ludwig sur le château, la famille et Gotthard.",
       "ref": [
-        "MSR 65 l.42",
+        "MSR 65 l.40",
         "MSR 66 l.49"
       ]
     },
@@ -4673,7 +4673,7 @@
       "id": "rec26",
       "texte": "Récupération du bateau des aventuriers, entreposé à la porte fluviale ou emporté en aval.",
       "ref": [
-        "MSR 60 l.95",
+        "MSR 60 l.93",
         "MSR 72 l.5"
       ]
     },
@@ -4692,7 +4692,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 58 l.29",
+        "MSR 58 l.27",
         "MSR 59 l.7",
         "MSR 60 l.5"
       ]
@@ -4714,7 +4714,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 58 l.35"
+        "MSR 58 l.33"
       ]
     },
     {
@@ -4723,7 +4723,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 60 l.95"
+        "MSR 60 l.93"
       ]
     },
     {
@@ -5016,7 +5016,7 @@
       "id": "dur8",
       "texte": "La Chose du potager est difficile à battre mais peut-être trop facile à éviter.",
       "ref": [
-        "MSR 65 l.80"
+        "MSR 65 l.78"
       ]
     },
     {
@@ -5024,7 +5024,7 @@
       "texte": "Les encadrés « joueurs grognards » proposent de durcir le chapitre pour des joueurs expérimentés.",
       "ref": [
         "MSR 59 l.61",
-        "MSR 65 l.110",
+        "MSR 65 l.108",
         "MSR 69 l.219"
       ]
     },
@@ -5055,7 +5055,7 @@
       "id": "dur13",
       "texte": "Le charnier peut être trop facile à éviter pour des joueurs grognards.",
       "ref": [
-        "MSR 65 l.110"
+        "MSR 65 l.108"
       ]
     },
     {

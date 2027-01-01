@@ -157,7 +157,7 @@ Ce que joue la campagne « diligence » au deuxième tome (dossiers `MSR` du pro
 | `MSR 15 l.15-67` | Altdorf : contrôle du fleuve, avis de recherche (20 % par jour), filature de la Main Pourpre, entraînement |
 | `MSR 76 l.5-33` | l'aval ou l'amont au départ de Wittgendorf, et ce qui arrive à qui refuse les Blucher |
 | `MSR 77 l.5-35` | l'achat de la cargaison à 15 % au-dessus du prix, et le contrat des Blucher |
-| `MSR 78 l.5-49` | l'auberge Le Col du Cygne et ses clients |
+| `MSR 78 l.5-48` | l'auberge Le Col du Cygne et ses clients |
 | `MSR 83 l.7-19` | Klaus le contremaître |
 | `MSR 83 l.23-47` | les quatre façons de perdre le bateau à Altdorf, ou de l'y laisser à quai |
 

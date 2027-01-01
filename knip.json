@@ -13,6 +13,7 @@
     "hotes/immersion/filDesDessins.ts!",
     "hotes/immersion/filDesEbauches.ts!",
     "hotes/immersion/filDuBati.ts!",
+    "hotes/immersion/filDuSol.ts!",
     "hotes/texte/serveur.ts!",
     "projets/roguelite/src/main.ts!",
     "projets/roguelite/{balayage,equilibrage,catalogue}.ts!",
@@ -35,7 +36,7 @@
     "hotes/ancien/editeur/page.ts!",
     "hotes/pions/compendium/page.ts!",
     "hotes/pions/tourner.ts!",
-    "hotes/pions/{galerie,galerieDesDecors,plancheDuKit}.ts!",
+    "hotes/pions/{animation,cinematiques,galerie,galerieDesDecors,plancheDuKit}.ts!",
     "src/scenes/villes/interieurs.ts!"
   ],
   "project": [

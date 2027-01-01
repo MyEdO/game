@@ -388,9 +388,9 @@ describe('réparation d’adresse — le dépôt RÉEL et le filtre de document 
   });
 
   it('`optionsDe` lit la ligne de commande — et ses défauts sont `HEAD`, tout le dépôt, sans écriture', () => {
-    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: false });
+    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', racines: ['src/data', 'src/scenes', 'projets'], cle: 'descRef', apply: false });
     expect(optionsDe(['--dataset', 'psychology', '--depuis', '2998720aa', '--apply'])).toEqual({
-      dataset: 'psychology', depuis: '2998720aa', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: true,
+      dataset: 'psychology', depuis: '2998720aa', racines: ['src/data', 'src/scenes', 'projets'], cle: 'descRef', apply: true,
     });
     expect(optionsDe(['--racine', 'scripts/raw', '--dataset', 'releve-rappel', '--cle', 'adresse'])).toEqual({
       dataset: 'releve-rappel', depuis: 'HEAD', racines: ['scripts/raw'], cle: 'adresse', apply: false,

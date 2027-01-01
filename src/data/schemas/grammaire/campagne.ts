@@ -21,7 +21,7 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
-import type { ButDeCampagne } from '../../../engine/journal';
+import type { ButDeCampagne } from '../../../engine/butsDeCampagne';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,

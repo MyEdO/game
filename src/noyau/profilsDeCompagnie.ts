@@ -20,7 +20,7 @@ import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoi
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { Compagnie, Jeu } from './etat';
-import type { ButDeCampagne } from '../engine/journal';
+import type { ButDeCampagne } from '../engine/butsDeCampagne';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';

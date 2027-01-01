@@ -256,7 +256,7 @@ function enHautDeLaCoteEncore(): void {
   p.suivre('couper', 'fin');
 }
 
-describe('la justice (AU2 12 l.158-204 ; AU2 13)', () => {
+describe('la justice (AU2 12 l.158-202 ; AU2 13)', () => {
   it('le butin rendu, un verdict, deux jumeaux, et un innocent au bout d’une corde', () => {
     leContrat();
     enDiligence();

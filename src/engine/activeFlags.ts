@@ -49,7 +49,7 @@ export const relanceDeTable = (c: Combatant, tableId: string): ActiveEffect | un
  *  LDB 12 l.40 ; HEPG 09 l.156 ; HEPG 40 */
 export interface JetARelancer { readonly attaque?: { readonly manquee: boolean }; readonly relance?: boolean; readonly psych?: string; readonly domaine?: string; readonly enVoyage?: boolean; readonly dAutrui?: boolean; readonly contexte?: ContexteDeTest }
 
-/** Ce que l'op `o` met à l'effet qui porte sa relance, hors de sa durée et de ce qu'elle compte. PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.158 ; HEPG 40 */
+/** Ce que l'op `o` met à l'effet qui porte sa relance, hors de sa durée et de ce qu'elle compte. PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.156 ; HEPG 40 */
 export const effetDeLaRelance = (o: Extract<GameOp, { op: 'freeReroll' }>, restantes?: number): Partial<ActiveEffect> => ({
   ...(o.tables && !o.enVoyage ? {} : { freeReroll: true }), ...(o.effet ? { effectId: o.effet } : {}),
   ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),

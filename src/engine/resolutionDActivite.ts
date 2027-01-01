@@ -40,6 +40,7 @@ type FeuilleDe<T extends FeuilleDeBoucle['type']> = Extract<FeuilleDeBoucle, { t
  *  `firstRoundBonus`, le premier Round (ADE II 28 l.15) ; `planningBonus`, la prochaine Planification (ADE II 28 l.19, l.44) ; à l'échelle
  *  `fixed`, `perDR` (ADE II 29 l.42), `perHit` ou `perKill` (ADE II 29 l.30, l.36). */
 export type BattleOutcome = FeuilleDe<'peserSurLaBataille'>;
+/** Ce qu'une issue pèse sur la Bataille de masse (`BattleOutcome.target`). */
 export type BattleOutcomeTarget = BattleOutcome['target'];
 /** Les cibles d'issue qu'un Test ultérieur dépense (`ActivityDef.testModFrom`). */
 export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
@@ -202,6 +203,7 @@ function parcourirLesBranches(resolution: ResolutionDActivite | undefined, visit
 
 const TRAVAUX_DE_MER = { commerceDOpportunite: true, cartographierLaMer: true, entrainerLEquipage: true, entretenirLeNavire: true } as const satisfies Record<TravailDeMer['type'], true>;
 
+/** La feuille `effet` est-elle un travail de mer (`TRAVAUX_DE_MER`) ? PUR. */
 export const estTravailDeMer = (effet: EffectOp | FeuilleDeBoucle): effet is TravailDeMer => effet.type in TRAVAUX_DE_MER;
 
 /** Le travail de mer que joue l'Activité ; `undefined` : aucun. PUR. MDG 80 */

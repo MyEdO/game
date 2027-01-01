@@ -1,5 +1,5 @@
 import { severiteEffective } from './passifsDeMaladie';
-import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour, idDeMaladie } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour, idDeMaladie, MALADIES_DE_TEST } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
  *
@@ -33,6 +33,9 @@ import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe, type Applique } from './faits';
 import { poserLesBlessures } from './characteristics';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Le fait d'État `id` que porte la source `src` : un pion gagné (`+`) ou perdu (`-`). */
 const porte = (sens: '+' | '-', id: string, src: { category: string; id: string }) =>

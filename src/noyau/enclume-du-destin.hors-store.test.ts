@@ -15,7 +15,7 @@ import { draineCascade } from './cascade.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { previewAttack } from './combat/apercu';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { runesAPortee } from './combat/incantation';
+import { runesAPortee } from './combat/supportDuSort';
 import type { BattleState } from './etatDeBataille';
 import { fenetreADessiner } from '../hote/gestes';
 import { fenetreDIncantation } from './fenetreDIncantation';

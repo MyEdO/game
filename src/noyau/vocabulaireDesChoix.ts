@@ -119,7 +119,7 @@ export function deLaPaie(s: Jeu, { factorId }: PayChoice, cat: Catalogue): Valeu
 }
 /** Le choix du héros `pid` pour la semaine en mer, et l'Activité qu'il a choisie. */
 export const choixDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => (pid === undefined ? undefined : s.pendingSeaActivities?.picks[pid] ?? undefined);
-export const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
+const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const id = choixDuHeros(s, pid)?.activityId;
   return id === undefined ? undefined : activityById(id, cat);
 };

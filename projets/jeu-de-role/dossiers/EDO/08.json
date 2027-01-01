@@ -1079,8 +1079,8 @@
       "texte": "Si le rituel de Teugen échoue, les preuves remises à Ruggbroder aboutissent après plusieurs mois à la saisie des biens des familles impliquées.",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 58 l.287",
-        "EDO 58 l.289"
+        "EDO 58 l.285",
+        "EDO 58 l.285"
       ]
     },
     {
@@ -2323,7 +2323,7 @@
       "role": "Recevrait les preuves de Ruggbroder au Château Grauenberg.",
       "motivation": "Relations compliquées avec le Conseil de la Ville ; finira par saisir les biens.",
       "ref": [
-        "EDO 58 l.287"
+        "EDO 58 l.285"
       ]
     },
     {
@@ -4400,7 +4400,7 @@
       "id": "renc18",
       "texte": "Franz Steinhäger abordé dans la rue : réaction très désagréable de sa part et de celle de ses gardes du corps.",
       "ref": [
-        "EDO 58 l.199"
+        "EDO 58 l.197"
       ]
     },
     {
@@ -4779,8 +4779,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 58 l.287",
-        "EDO 58 l.289"
+        "EDO 58 l.285",
+        "EDO 58 l.285"
       ]
     },
     {

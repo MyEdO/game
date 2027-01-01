@@ -1,4 +1,4 @@
-import { idDeMaladie } from '../engine/maladie.testkit';
+import { idDeMaladie, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { rangeeAuTotal } from '../engine/travelTables.testkit';
 import { auContact } from './monde/footprint';
 import { nomDe } from '../engine/nom';
@@ -79,6 +79,9 @@ import {
   set,
   vivres,
 } from '../navireFlow.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 poserLeBanc();
 

@@ -35,11 +35,8 @@ import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import {
-  poseDuSupport,
-  formeDuLancer,
-  surincantationRejugee,
-} from './combat/incantation';
+import { formeDuLancer, surincantationRejugee } from './combat/incantation';
+import { poseDuSupport } from './combat/supportDuSort';
 import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
 import { castOvercastAxes, drDeSurincantation, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';

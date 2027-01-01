@@ -66,7 +66,8 @@ import { gabaritAppliqueSchema } from '../../data/schemas/grammaire/gabaritDeCre
 import { axeDuCielSchema, cielEcritSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { noeudDe } from '../../engine/factions';
-import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
+import { type FaitDuTour } from '../../engine/journal';
+import { BUTS_DE_CAMPAGNE } from '../../engine/butsDeCampagne';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';

@@ -53,6 +53,7 @@ import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
 import type { EtenduMene, FaitDuGrappin, RaisonDuRefus, SortDesPrisonniers } from './raisonsDuRefus';
 import { type BattleOutcome, type BattleOutcomeTarget, type BattleTestModPool } from './resolutionDActivite';
+import type { ButDeCampagne } from './butsDeCampagne';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -71,7 +72,7 @@ type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: tru
 export type IntentionRevelee =
   | { nature: 'camp'; hostile: boolean }
   | { nature: 'attaque' | 'rien' }
-  | { nature: 'but'; but: (typeof BUTS_DE_CAMPAGNE)[number]; lieu: PlayerText };
+  | { nature: 'but'; but: ButDeCampagne; lieu: PlayerText };
 
 /** Ce que l'op `reveler` dit de l'état. #6255 */
 export type FaitRevele =
@@ -410,12 +411,6 @@ export type EtapeDuSort =
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
-
-/** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7420, MyEdO/game#6335 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'sevir', 'detrousser', 'patrouiller', 'replier'] as const;
-/** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
-export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
  *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 21 l.261-263 ; MyEdO/game#7708 */

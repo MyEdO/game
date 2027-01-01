@@ -56,12 +56,12 @@ export function suiteDesSorts(url: string, coeur: Coeur): void {
 
 /** Une tranche d'une `famille` que l'IA sert à son tour joué, `relever` rendant celles des entrées qu'il ne sert pas. */
 function suiteDesTours<E extends { id: string }>(
-  url: string, coeur: Coeur, famille: Famille, titre: string, entreesDe: (cat: Catalogue) => readonly E[], relever: (banc: Banc, entrees: readonly E[]) => NonServie[],
+  url: string, coeur: Coeur, famille: Famille, titre: string, entreesDe: (cat: Catalogue) => readonly E[], relever: (banc: Banc, entrees: readonly E[], coeur: Coeur) => NonServie[],
 ): void {
   const { cat, nom, entrees, juger } = partDeLaFamille(url, coeur, famille, entreesDe);
 
   it(`${titre} ${nom} : chaque entrée est servie, ou au stock`, () => {
-    juger(surUnBancHorsTest((banc) => { banc.recomposer(cat); setCadence('auto'); return relever(banc, entrees); }));
+    juger(surUnBancHorsTest((banc) => { banc.recomposer(cat); setCadence('auto'); return relever(banc, entrees, coeur); }));
   }, 120_000);
 }
 

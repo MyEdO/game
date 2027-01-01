@@ -8,10 +8,6 @@ export const CODE_DIFFERE = 75
  */
 export const CODE_SOURCE_MODIFIEE = 79
 
-/** Code de sortie « RELEVÉ NON VIDE » d'un rendu de maquette allé à son terme (`scripts/maquettes/rendre.mjs`), distinct
- *  du 1 de Node pour une exception non rattrapée (#5750). Valeur maison, hors de la plage sysexits.h. */
-export const CODE_RELEVE_NON_VIDE = 80
-
 /** Verdict d'un processus enfant : un enfant tué par signal, ou clos sans code, ne réussit pas. */
 export function codeEnfant(code, signal) {
   return signal ? 1 : (code ?? 1)

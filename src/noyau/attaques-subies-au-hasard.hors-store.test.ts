@@ -37,6 +37,9 @@ import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { attaques, etatTouche, op, rats } from './attaquesSubies.testkit';
 import { COND } from '../engine/etatsNommes';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 afterEach(() => {
   vi.restoreAllMocks();

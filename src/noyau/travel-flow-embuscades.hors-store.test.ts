@@ -58,6 +58,9 @@ import {
   setup,
 } from './trajetATerre.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, MALADIE_DE_TEST]);
 
 beforeEach(() => rouvrirLeBanc());
 /** La scène B portant la Rencontre de A, ses personnages renommés : un id de personnage ne se répète pas entre les scènes

@@ -16,6 +16,7 @@ import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
+import { ouvrirLeReflet } from '../../../hotes/pions/reflet';
 import { REGLAGES } from '../contenu';
 import { campagneDe, JEU } from '../partie';
 import { compagnieDe, recharger, sauver, secretDe, TROIS_FACTIONS, troisBandesFondees } from './bandes.testkit';
@@ -57,7 +58,7 @@ const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
 type Joueur = ReturnType<typeof joueur>;
 
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue, 2); }, 240_000);
 
 /** `fondees`, les bandes des sièges `sieges` au même lieu, qui n'est le repaire d'aucune (`MapPlace.heberge`), la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
 function auMemeLieu(sieges: readonly number[]): { save: SaveGame; membres: string[][] } {
@@ -143,7 +144,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
   tenirLesPages('manuel');
   beforeEach(unEcranParPage);
 
-  it('Anna contre Carl, Marc à la table : Anna coupée, la bataille l’attend ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne ; chacun ferme sa fin, et la semaine reprend', async () => {
+  it('Anna contre Carl, Marc à la table : Anna coupée, la bataille l’attend ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne ; chacun ferme sa fin, et la semaine reprend ; un hôte qui se bat confie Anna de son écran de combat', async () => {
     const sieges = [ANNA, CARL];
     const { relais, marc, anna, carl, membres } = await enBataille(sieges);
     const tous = [marc, anna, carl];
@@ -212,17 +213,22 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
       await livrer(500);
     }
     expect(saSemaine(second), second.table()).toBe(true);
-  }, 600_000);
 
-  it('Marc confie la bande d’Anna depuis son écran de combat', async () => {
-    const { relais, marc, anna, membres } = await enBataille([MARC, ANNA]);
-    relais.couper(anna.siege);
-    await livrer(1_000);
-    expect(marc.avis()).toContain(t('ecran.table.batailleAttend', { noms: 'Anna' }));
-    await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
-    await livrer(1_000);
-    expect(marc.avis()).toBe('');
-    // Un tour de plus que n'a d'hommes la bande de Marc : celle d'Anna a joué un Round.
-    await faireJouer([marc], () => marc.toursFinis() <= membres[MARC].length);
+    // À l'écran de combat d'un hôte qui se bat, ce que la bataille attend, et qui s'y confie ; son geste est celui de la table.
+    const [envoyee] = deLaBataille(relais, CARL);
+    const section = document.createElement('section');
+    carl.$('.gs-table')!.closest('main')!.append(section);
+    const vie = new AbortController(), aLaTable = vi.fn();
+    const reflet = ouvrirLeReflet({
+      campagne, jeu: JEU, envoyee: envoyee as Extract<NetMessage, { kind: 'partie' }>, siege: CARL, section, vie: vie.signal, stockage: null, enScene: {}, envoyer: () => {}, reprendreLaCadence: () => {}, aLaTable,
+    })!;
+    const avis = () => section.querySelector<HTMLElement>('.avis-de-la-table:not([hidden])');
+    reflet.attendre({ texte: t('ecran.table.batailleAttend', { noms: 'Anna' }), aConfier: [{ siege: ANNA, nom: 'Anna' }] });
+    expect(avis()!.textContent).toContain(t('ecran.table.batailleAttend', { noms: 'Anna' }));
+    [...avis()!.querySelectorAll('button')].find((b) => b.textContent === t('ecran.table.confier', { nom: 'Anna' }))!.click();
+    expect(aLaTable.mock.calls).toEqual([[{ table: 'confier', siege: ANNA }]]);
+    reflet.attendre(null);
+    expect(avis()).toBeNull();
+    reflet.fermer();
   }, 600_000);
 });

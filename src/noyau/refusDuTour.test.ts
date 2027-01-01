@@ -75,7 +75,7 @@ describe('Rampant : aucune Action de Course (MSRC 52 l.41)', () => {
   });
 });
 
-describe('Neige et blizzard : aucun mouvement plus rapide que la marche (EDOC 052 l.39)', () => {
+describe('Neige et blizzard : aucun mouvement plus rapide que la marche (EDOC 052 l.37)', () => {
   it('le temps que subit le porteur ferme la Course et la Charge ; la pluie les laisse', () => {
     const { c, battle } = porteur(4, []);
     const verdicts = (temps: NonNullable<NonNullable<typeof c.ciel>['temps']>) => {

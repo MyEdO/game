@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { champDuSol, type SolTrace } from './champDuSol';
+import { releverLeSol } from './immersion/terrain';
 
 const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
 const NUS = { ville: 'pave', cour: 'terre', campagne: 'herbe' };
@@ -68,4 +69,28 @@ describe('champDuSol', () => {
     const c = champDuSol([rectangle(-900, -300, 1100, 200)], [], NUS);
     expect([c.cote, c.x < -900, c.x + c.largeurM > 1100, c.z < -300, c.z + c.largeurM > 200]).toEqual([2048, true, true, true, true]);
   });
+});
+
+it('ferme le fil du sol dès la réponse, la panne ou la fin de la visite', async () => {
+  const fermer = vi.fn(), visite = new AbortController();
+  const fil = { terminate: fermer, postMessage: vi.fn(), onmessage: (_e: unknown) => {}, onerror: (_e: unknown) => {} };
+  vi.stubGlobal('Worker', class { constructor() { return fil; } });
+  try {
+    const relever = () => releverLeSol(visite.signal, [], [], NUS);
+    const premier = relever(), rendu = champDuSol([], [], NUS);
+    expect(fil.postMessage).toHaveBeenCalledWith({ rang: 0, demande: [[], [], NUS] }, []);
+    fil.onmessage({ data: { rang: 0, rendu } });
+    expect(await premier).toBe(rendu);
+    expect(fermer).toHaveBeenCalledTimes(1);
+    const second = relever();
+    fil.onerror({ preventDefault() {}, message: 'panne' });
+    await expect(second).rejects.toThrow('panne');
+    expect(fermer).toHaveBeenCalledTimes(2);
+    const dernier = relever();
+    visite.abort(new Error('départ'));
+    await expect(dernier).rejects.toThrow('départ');
+    expect(fermer).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

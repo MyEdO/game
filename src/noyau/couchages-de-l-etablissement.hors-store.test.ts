@@ -3,7 +3,7 @@
  * porteur, `PlaceService.rest`, résolu une fois à l'ouverture du repos et porté par `PendingRest` : couchages, pitances,
  * prix (`prixDuCouchage`) et risque (`risquesDesCouchages`) le lisent là. ACE 23 l.56 ; LDB 66 l.5, l.12-16, l.28
  */
-import { idDeMaladie } from '../engine/maladie.testkit';
+import { idDeMaladie, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -17,6 +17,9 @@ import { toBrass } from '../engine/money';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 23 l.56' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 23 l.56 */

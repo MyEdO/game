@@ -9,6 +9,7 @@ import { documentDeProjet, parseProject, ProjetRefuse } from './documentDeProjet
 import { emptyNarratif } from './monde/campaignNarratif';
 import { composerLeJeu } from '../hote/catalogue';
 import { emptyScene } from './monde/sceneNeuve';
+import { jugementsPartages, partagerLesJugements } from '../lib/jugementsPartages';
 
 const fichier = 'banc-projet.json';
 const paquetLitteral = JSON.parse(JSON.stringify(documentDeProjet(
@@ -139,5 +140,28 @@ describe('paquetDuJeu et campagneDuJeu — le paquet passé par la porte au gest
     );
     expect(() => paquetDuJeu(refusee)).toThrow(ProjetRefuse);
     expect(() => campagneDuJeu(refusee)).toThrow(ProjetRefuse);
+  });
+
+  it('un paquet prouvé par un autre processus ne se reprouve pas ; un autre paquet, ou sous un autre catalogue, si ; un refus ne se retient pas (#5041)', () => {
+    const avant = jugementsPartages(), prouves = new Set<string>(), vues: boolean[] = [];
+    const lu = (paquet: typeof paquetLitteral, cat?: ReturnType<typeof composerLeJeu>) => paquetDuJeu(campagneDuPaquet(paquet, fichier, cat));
+    const autreCatalogue = composerLeJeu({ regles: {}, coeur: '5e' });
+    partagerLesJugements({ deja(cle) {
+        vues.push(prouves.has(cle));
+        return vues[vues.length - 1];
+      }, retenir: (cle) => { prouves.add(cle); } });
+    try {
+      const prouve = lu(paquetLitteral);
+      expect(lu(paquetLitteral)).toEqual(prouve);
+      expect(vues).toEqual([false, true]);
+      lu({ ...paquetLitteral, versionContenu: 3 });
+      lu(paquetLitteral, autreCatalogue);
+      expect(vues).toEqual([false, true, false, false]);
+      const refuse = { ...paquetLitteral, scenes: [] };
+      for (const _ of [1, 2]) expect(() => lu(refuse)).toThrow(ProjetRefuse);
+      expect(vues.slice(4), 'un refus se rejuge').toEqual([false, false]);
+    } finally {
+      partagerLesJugements(avant);
+    }
   });
 });

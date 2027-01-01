@@ -142,7 +142,12 @@ function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: Refu
 export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessus()): ProjectDoc {
   const refus = validerFormeVivante(projetSchema, data, cat);
   if (refus) throw refusDeFormeVivante('Projet', refus);
-  // La porte VIENT de prouver la forme : le document se relit donc sous sa VUE TS, en une conversion
+  return lireLeProjetProuve(data, cat);
+}
+
+/** Le document `data`, que la porte a prouvé sous `cat`, tel que `parseProject` le rend. */
+export function lireLeProjetProuve(data: unknown, cat: Catalogue): ProjectDoc {
+  // La porte a prouvé la forme : le document se relit donc sous sa VUE TS, en une conversion
   // (`ProjetProuve`, ci-dessus) plutôt que par un aller-retour `unknown`. Les champs d'identité sortent
   // du RESTE, typés : rien de ce que le document porte en plus ne peut s'y glisser muet.
   const doc = data as ProjetProuve;

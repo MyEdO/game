@@ -73,7 +73,7 @@ describe('Temps du lieu au tir et en mêlée (EDOC 052 l.29, l.33, l.78 ; LDB 14
   it('pluie diluvienne : aucune ligne en mêlée (EDOC 052 l.33 ne règle que le tir)', () => {
     expect(negatives(envDe({ scene: scene({ meteo: { temps: { id: 'pluie-diluvienne' } } }), weapon: sword }).env)).toEqual([]);
   });
-  it('blizzard : tir impossible (EDOC 052 l.80), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
+  it('blizzard : tir impossible (EDOC 052 l.78), attaque de mêlée sous sa règle d’attaque (LDB 14 l.76)', () => {
     const blizzard = scene({ meteo: { temps: { id: 'blizzard' } } });
     expect(envDe({ scene: blizzard }).blocked).toBe('temps');
     expect(negatives(envDe({ scene: blizzard, weapon: sword }).env)).toEqual([[refDeRegle('climat-extreme'), ligneDeValeur('climat-extreme', 'climat-extreme', undefined, CAT)!.value]]);

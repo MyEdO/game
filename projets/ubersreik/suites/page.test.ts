@@ -7,22 +7,10 @@
  *  aux Doigts crochus, pour une rencontre dès le premier tour. */
 import { passer, GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { servirLaPartie } from '../../../hotes/pions/pageDeCampagne';
 import { demarrer } from '../page';
-import { partie } from '../partie';
-import { guerreOuverte } from './guerreOuverte.testkit';
-
-/** La partie de la page, ses compagnies de faction réduites au guet et aux Doigts crochus. */
-const enPetit: typeof partie = {
-  ...partie,
-  ouvrir: (...entrees) => {
-    const o = partie.ouvrir(...entrees);
-    changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.filter((c) => !c.faction || ['guet-d-ubersreik', 'doigts-crochus'].includes(c.faction)) }));
-    return o;
-  },
-};
+import { enPetit, guerreOuverte } from './guerreOuverte.testkit';
 
 type Demande = Parameters<ReturnType<typeof servirLaPartie>>[0];
 

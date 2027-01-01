@@ -76,7 +76,6 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ontDeQuoiAccrocher } from '../engine/capabilities';
-import { effectiveTalents } from '../engine/talentsPossedes';
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
  *  déplaçant que l'arête offre. */
@@ -343,7 +342,7 @@ function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, action
 /** `c` ouvre-t-il une paroi qui exige Grimpeur : par son Talent, ou par ce que porte l'un des `porteurs` (`ontDeQuoiAccrocher`) ?
  *  LDB 15 l.57 ; LDB 74 l.45 ; CRB 100 l.52 */
 const aDeQuoiGravir = (c: Combatant, porteurs: readonly Combatant[], cat: Catalogue): boolean =>
-  effectiveTalents(c, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0) || ontDeQuoiAccrocher(porteurs);
+  featureLevel(c, 'grimpeLesParoisReservees', cat) > 0 || ontDeQuoiAccrocher(porteurs);
 
 /** Le corps de chaque geste déplaçant, le geste accordé (`gesteDArete`), depuis la case du mobile. */
 type CorpsDuFranchissement = (get: Get, set: Set, verdict: GesteOuvert, from: Pt, to: Pt) => void;
@@ -447,14 +446,14 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
-    const plan = planFranchissement(scene, from, to);
+    const { catalogue: cat } = get();
+    const plan = planFranchissement(scene, from, to, cat);
     if (plan.kind !== 'enjamber') throw new Error(`franchirLArete : l'arête franchissable ne planifie pas d'enjambée (${plan.kind})`);
     if (!battle) {
       bus.emit(EVT.ANIM_MOVE, { id: mover.id, path: [verdict.case, plan.to] });
       poserLeGroupe(get, set, plan.to);
       return;
     }
-    const { catalogue: cat } = get();
     const echelle = echelleDe(scene);
     const cout = mouvementDeLEnjambee(plan.allege, echelleDeMarche(battle, mover, echelle, cat));
     const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
@@ -477,7 +476,7 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const { escalade } = verdict.mobile;
       if (escalade) return memeCase(vers, de) || (vers.x === escalade.arrivee.x && vers.y === escalade.arrivee.y) ? CORPS_DU_FRANCHISSEMENT.escalade(get, set, verdict, de, vers) : void refuserGeste(get, set, { motif: 'surLaParoi', qui: nomDe(verdict.mobile) });
       if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
-      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers, get().catalogue, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },

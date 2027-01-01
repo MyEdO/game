@@ -29,7 +29,7 @@ function enquete(scene: string, jour: 1 | 2 | 3 | 4, heure: number, flags: Recor
   sonner(heure);
 }
 
-describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
+describe('les bureaux de Steinhäger (EDO 58 l.197-255)', () => {
   /** La nuit, dans la cour, devant la niche. */
   const deNuit = (flags: Record<string, true> = {}) => { enquete(BUREAUX, 2, 22, flags); aller(14, 22); ferme(); expect(su('bureaux-la-nuit')).toBe(true); };
 

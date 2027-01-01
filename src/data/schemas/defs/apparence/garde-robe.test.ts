@@ -22,7 +22,7 @@ import { idDeFixture } from '../../../idDeFixture.testkit';
 
 type Entree = { id: string; [k: string]: unknown };
 
-const TETE = '<svg viewBox="-20 -30 40 40"></svg>', COIFFURE = '<svg viewBox="-20 -30 40 60"></svg>', FIGURINE = '<svg viewBox="-50 -130 100 150"></svg>';
+const TETE = '<svg viewBox="-20 -30 40 40"><path data-visage="oeil" d="M-4,-2h8"/></svg>', COIFFURE = '<svg viewBox="-20 -30 40 60"></svg>', FIGURINE = '<svg viewBox="-50 -130 100 150"></svg>';
 const SOURCE = { book: 'livre-de-test', page: 1 };
 const piece = (id: string) => idDeFixture('gardeRobe', id, 'piece');
 const CARRIERE = idDeFixture('career', 'carriere-de-test'), DIEU = idDeFixture('god', 'dieu-de-test');
@@ -221,8 +221,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une tête vue de face qui ne marque pas ses yeux est refusée (#7981)', () => {
-    const { svg } = gardeRobeJson.find((e) => e.id === 'humain')!;
-    expect(refus(avec('humain', { svg: svg!.replace(/data-visage/g, 'data-autre') }))).toMatch(/« humain » ne marque pas ses yeux/);
+    expect(refus(avec('race-de-test', { svg: TETE.replace(/data-visage/g, 'data-autre') }))).toMatch(/« race-de-test » ne marque pas ses yeux/);
   });
 
   it('chaque race de rendu livrée a sa tête dans la garde-robe', () => {

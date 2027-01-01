@@ -26,12 +26,15 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { bonus, effectiveChar, poserLesBlessures } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
-import { enJours } from '../../../../src/engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
 import { COND, DESIGNATIONS, limiteDeCritiques } from '../../../../src/noyau';
 import { hasCondition } from '../../../../src/engine/conditions';
 import { humanizeRefus } from '../noyau';
 import { poserLInventaire } from '../../../../src/engine/items/pose';
+import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), dont le quatrième héros est blessé. */
 function avecUnBlesse(graine: number, coeur?: Coeur): { e: PartieDuRoguelite; id: string } {

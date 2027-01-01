@@ -17,7 +17,7 @@ import {
 } from '../data/schemas/catalogue/composition';
 import { direLaVO } from '../noyau/index';
 import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
-import { jugementsPartages } from './jugementsPartages';
+import { jugementsPartages } from '../lib/jugementsPartages';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
 let bibliotheque: Readonly<Record<string, unknown>> = BIBLIOTHEQUE;
