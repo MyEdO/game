@@ -93,14 +93,15 @@ export async function poserLeBestiaire(
     if (!c.pos || (c.outOfRencontre && !c.dead) || !combattantEnVue(etat, c)) return [];
     if (tenu && c.creatureId !== tenu.profil) return [];
     const forme = formeDuCombattant(c, catalogue);
-    if (!forme?.corps) return [];
-    const { id, palette } = forme.corps;
+    if (!forme) return [];
+    const id = forme.corps?.id, palette = forme.corps?.palette;
     // Un assemblage propre au profil garde son porteur de référence et ses clips.
     const profil = c.creatureId;
-    const tetes = entreeDe('creatures', profil, catalogue)?.traits.find((t) => t.id === 'tetes-multiples')?.value;
-    const anatomie = profil && typeof tetes === 'number' && Number.isInteger(tetes) && tetes > 0
+    const tetes = id && entreeDe('creatures', profil, catalogue)?.traits.find((t) => t.id === 'tetes-multiples')?.value;
+    const anatomie = id && profil && typeof tetes === 'number' && Number.isInteger(tetes) && tetes > 0
       ? bases.get(modeleDuProfil(id, profil, tetes)) : undefined;
-    const base = anatomie ?? (profil ? bases.get(modeleDuProfil(id, profil)) : undefined) ?? bases.get(id);
+    const portrait = profil ? bases.get(modeleDuProfil(id ?? 'habitant', profil)) : undefined;
+    const base = anatomie ?? portrait ?? (id ? bases.get(id) : undefined);
     if (!base) return [];
     const { porteur } = base;
     const points = pointsDuCorps(scene, c, c.pos, catalogue);

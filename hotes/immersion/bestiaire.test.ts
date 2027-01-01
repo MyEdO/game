@@ -223,6 +223,44 @@ it('choisit les têtes de la fiche avant le portrait et le corps, sans suivre le
   await chargerAvec(7, base.fichier);
 });
 
+it('charge uniquement le portrait de l’habitant demandé et le cadre à phase fixe avec un autre profil de sa race', async () => {
+  const charger = servirLeCorps(), ensemble = new Group();
+  const catalogue = { ...etat.catalogue, 'planDeBestiaire.json': [
+    { id: 'petit', race: { id: 'commune' }, echelle: 0.8 },
+    { id: 'grand', race: { id: 'commune' }, echelle: 1.2 },
+  ] } as unknown as typeof etat.catalogue;
+  const [a, b, c] = etat.battle!.combatants;
+  const combatants = [a, b, { ...a, id: 'sans-profil', creatureId: undefined }, { ...c, creatureId: 'sans-plan' }];
+  const partie = { ...etat, catalogue, battle: { ...etat.battle!, combatants } };
+  const bases = new Map<string, BaseServie>([
+    ['humanoide', base], ['habitant', base], ['commune', base], ['habitant--profil--sans-plan', base],
+  ]);
+  expect(await poserLeBestiaire(partie, bases, ensemble, () => 0)).toBeUndefined();
+  expect(charger).not.toHaveBeenCalled();
+  const grand = { ...base, fichier: 'grand.glb', porteur: { taille: 'grande' as const, echelleDArt: 1.2 } };
+  bases.set('habitant--profil--grand-profil', grand);
+  const seul = await poserLeBestiaire(partie, bases, ensemble, () => 0, { role: 'repos', phase: 0.25 });
+  expect(charger).toHaveBeenCalledExactlyOnceWith(grand.fichier);
+  expect(ensemble.children[0].children.map(o => o.name)).toEqual(['b']);
+  const portrait = ensemble.getObjectByName('b')!.children[0];
+  expect((portrait.children[0] as Mesh<BoxGeometry, MeshStandardMaterial>).material.color.getHexString()).toBe('ffffff');
+  expect(portrait.position.y).toBeCloseTo(0.05);
+  seul!.avancer(0.25);
+  expect(portrait.position.y).toBeCloseTo(0.05);
+  seul!.demonter();
+
+  bases.set('habitant--profil--petit-profil', { ...base, fichier: 'petit.glb' });
+  const paire = await poserLeBestiaire(partie, bases, ensemble, () => 0);
+  expect(ensemble.children[0].children.map(o => [o.name, o.scale.x])).toEqual([['a', 1], ['b', 1]]);
+  const vue = { nom: 'face', regard: 'immersion' as const, case: { x: 0, y: 0 }, lacet: 0, tangage: 0, champDeg: 25 };
+  const [cadre] = paire!.cadrerLeBestiaire('petit-profil', [vue], 1, 'grand-profil');
+  paire!.placer(cadre);
+  const [petitPose, grandPose] = ensemble.children[0].children;
+  expect(petitPose.position.y).toBe(grandPose.position.y);
+  expect(petitPose.position.distanceTo(grandPose.position)).toBeGreaterThan(1);
+  paire!.demonter();
+});
+
 it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa propre échelle', async () => {
   const charger = servirLeCorps(), ensemble = new Group();
   const propre = { ...base, fichier: 'grand.glb', porteur: { taille: 'grande' as const, echelleDArt: 1.2 } };
