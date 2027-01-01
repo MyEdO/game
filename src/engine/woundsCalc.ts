@@ -30,6 +30,7 @@ import { degatsAttenues, paContreLesTypes, sourceDuCoup } from './typesDeDegats'
 import { isEngin, isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { tailleCourante } from './size';
 
 /** Ce que la touche de `weapon` par `attaquant` à la `location` de `target` laisse déduire de ses Dégâts : le Bonus
  *  d'Endurance et les PA, sauf ceux que l'arme ignore. ACE 33 l.89 ; DPG 34 l.167 */
@@ -82,7 +83,7 @@ export function woundsFromHit(
   totalDamage = degats;
   // `AA 77 l.7` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonusContreLesDegats(target, cat, source) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
+  const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonusContreLesDegats(target, cat, source) * structureEnduranceMult(weapon, target, attaquant && tailleCourante(attaquant), cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 29 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.

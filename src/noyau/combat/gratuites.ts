@@ -22,7 +22,7 @@ import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, attaquePayable } from './advantagePool';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { refusDAttaquer, refusSansMouvementIntact } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
 import { adversairesEngages } from './surnombre';
@@ -482,7 +482,7 @@ export function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Com
 export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   if (isOutOfAction(tgt, cat)) return [];
-  if (def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat)) setEngaged(attacker, tgt);
+  if (def.entraine === 'proieEngagee' && sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) > 0 && auContact(get().scene, attacker, tgt, cat)) setEngaged(attacker, tgt);
   return offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt);
 }
 
@@ -494,7 +494,7 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const cat = get().catalogue;
   const proie = corpsQuiRecule(b.combatants, tgt);
   const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
-  if (!subi || !proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
+  if (!subi || !proie?.pos || !attacker.pos || sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) <= 0) return { lignes: [], attend: false };
   const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);
   if (r.pulled <= 0) return { lignes: [], attend: false };
   const { bouge, attend } = poserLeRecul(get, set, tgt, r);

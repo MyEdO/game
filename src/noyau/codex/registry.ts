@@ -28,7 +28,7 @@ import { effectiveMovement } from '../../engine/encumbrance';
 import { charAbr, skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { caracteristiqueAbsente, effectiveChar } from '../../engine/characteristics';
 import { valeurOuTiret } from '../../lib/valeurOuTiret';
-import { SIZE_LABEL, effectiveSize } from '../../engine/size';
+import { SIZE_LABEL, tailleCourante } from '../../engine/size';
 import { skillBaseValue } from '../../engine/skills';
 import { damageString } from '../../engine/items/arme';
 import { modeleSu } from '../../engine/items/connaissance';
@@ -250,7 +250,7 @@ export function combatantSections(c: Combatant, nomDIndividu: NomDIndividu | und
   const charRows: CodexRow[] = [
     { t: 'kv', k: 'M', v: String(effectiveMovement(c, cat)), kref: { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') } },
     ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: valeurOuTiret(caracteristiqueAbsente(c, k, cat) ? null : effectiveChar(c, k, cat)), kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
-    { t: 'kv', k: tr('codex.fiche.taille'), v: SIZE_LABEL[effectiveSize(c.size)] }, // Taille : pas une caractéristique → pas de lien Codex
+    { t: 'kv', k: tr('codex.fiche.taille'), v: SIZE_LABEL[tailleCourante(c)] }, // Taille : pas une caractéristique → pas de lien Codex
   ];
   const skillRows: CodexRow[] = (c.skills ?? []).map((s) =>
     idRefRow('skills', s.id, s.spec, `${skillInstanceLabel(s, cat)} ${skillBaseValue(c, { skill: s }, cat)}`, cat),

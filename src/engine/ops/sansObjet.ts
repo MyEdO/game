@@ -219,8 +219,9 @@ export type RaisonSansObjet =
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
   /** La Blessure critique écartée : la coque n'a pas de table de Critiques (`tableDeLaCoque`), son porteur y est immunisé
    *  (EERC 030 l.17), l'armure de la `localisation` l'ignore (LDB 60 l.50 ; ADE II 21 l.341), ou son porteur n'a pas cette
-   *  `localisation` (CRB 038 l.51-53) ; `forme` absente : humanoïde. `premiereDuJour` : `eviterLePremier`. ADE II 21 l.501 */
-  | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'immunite' | 'premiereDuJour' }
+   *  `localisation` (CRB 038 l.51-53) ; `forme` absente : humanoïde. `premiereDuJour` : `eviterLePremier`. ADE II 21 l.501 ;
+   *  `mortSubite` : `usesSuddenDeath`. LDB 18 l.44 */
+  | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'immunite' | 'premiereDuJour' | 'mortSubite' }
   /** Le Critique d'Équipage que son déclencheur n'inflige pas à l'équipage. MDG 68 l.4-20 */
   | { motif: 'critiqueEcartee'; cause: 'equipageEpargne' }
   /** La rangée `rangee` d'une coque qui la relance (`relanceSi`). EW 17 l.32, l.36 */

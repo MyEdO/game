@@ -18,7 +18,7 @@ import { campOf, effectivelyHostile } from '../engine/relations';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
 import { possessionLoadEnc } from '../engine/possession';
-import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
+import { sizeGap, sizeVehicleEnc, tailleCourante } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
@@ -104,7 +104,7 @@ function chargeAvec(s: Pick<Jeu, 'possessions'>, combatants: readonly Combatant[
   if (fiche?.chargement === undefined || fiche.bords || vehicule.crewIds?.includes(c.id)) return undefined;
   const gens = [...(bordDe(combatants, vehicule, cat)?.gens ?? []).filter((x) => !isOutOfAction(x, cat)), c];
   const p = possessionEnJeu(s, vehicule.id), poids = sizeVehicleEnc(cat);
-  return { used: gens.reduce((n, x) => n + poids[effectiveSize(x.size)], p ? possessionLoadEnc(p, s.possessions, cat) : 0), capacity: fiche.chargement };
+  return { used: gens.reduce((n, x) => n + poids[tailleCourante(x)], p ? possessionLoadEnc(p, s.possessions, cat) : 0), capacity: fiche.chargement };
 }
 
 /** Ceux de `combatants` en état qui se tiennent à bord de `vehicule`, et parmi eux les tenants de `station` ; ses places, sans borne quand la
@@ -126,7 +126,7 @@ export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
   const fiche = ficheDeLaCoque(vehicule, cat);
   const ligneDe = (id: string | undefined) => fiche?.stations?.find((s) => s.station.id === id);
   const bordDeLa = (id: string | undefined) => fiche?.bords?.find((b) => b.id === ligneDe(id)?.bord?.id);
-  const inadaptee = (x: Combatant, id: string | undefined): RaisonDuRefus | null => (bordDeLa(id) && sizeGap(x.size, undefined, cat) > 0
+  const inadaptee = (x: Combatant, id: string | undefined): RaisonDuRefus | null => (bordDeLa(id) && sizeGap(tailleCourante(x), undefined, cat) > 0
     ? { motif: 'tropGrandPourLaPlace', qui: nomDe(x), vehicule: nomDe(vehicule) } : null);
   const refus = inadaptee(c, station.id);
   if (refus) return { refus };

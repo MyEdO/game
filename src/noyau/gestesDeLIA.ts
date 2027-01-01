@@ -38,7 +38,7 @@ import { estDistrait } from '../engine/effetsActifs';
 import { meleeReachTiles } from '../engine/engagement';
 import { slBonus } from '../engine/formule';
 import { effectiveMovement } from '../engine/encumbrance';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
 import { bouclierUtilisable } from '../engine/items/lots';
 import { choisirLaMunition, loadWeapon, munitionQuiManque } from '../engine/items/munitions';
@@ -603,7 +603,7 @@ const viser: ValeurDuGeste = (x) => {
 // ── Les modes, les postures et l'équipement ───────────────────────────────────────────────────────────────────
 
 /** L'adversaire de Taille supérieure, que ni le Battement ni le Désarmement n'atteint. CRB 021 l.63, l.195 */
-const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.size, x.cat) > 0;
+const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(tailleCourante(c), tailleCourante(x.moi), x.cat) > 0;
 
 /** L'effet du coup porté au mode sur `cible`, en échange des Dégâts de la touche. CRB 021 l.63, l.191, l.195, l.592 ;
  *  LDB 62 l.270-272 */

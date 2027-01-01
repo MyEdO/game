@@ -345,7 +345,7 @@ describe('la Magie de village et la Sorcellerie', () => {
       return [vus, etats(b, 'e')];
     };
     const VUS = [undefined, 'conditionDeLancement'];
-    expect([joue(5), joue(8)]).toEqual([[VUS, ['extenue:2', 'hemorragique:1']], [VUS, ['extenue:4', 'brise:1', 'hemorragique:1']]]);
+    expect([joue(5), joue(8)]).toEqual([[VUS, ['hemorragique:1', 'extenue:2']], [VUS, ['hemorragique:1', 'extenue:4', 'brise:1']]]);
   });
 });
 

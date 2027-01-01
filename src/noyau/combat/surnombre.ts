@@ -12,7 +12,7 @@ import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
 import { bouclierQuiAFrappe } from '../../engine/qualities/dispatch';
-import { compteAuSurnombre, cranDeTaille } from '../../engine/size';
+import { compteAuSurnombre, cranDeTaille, tailleCourante } from '../../engine/size';
 import { isInanimate } from '../../engine/structures';
 import { auContact } from '../monde/footprint';
 import { estUnEspaceClos } from '../monde/path';
@@ -64,11 +64,11 @@ interface Surnombre {
 /** Le compte de l'unité au Surnombre, par son plus grand membre. CRB 115 l.246-252 ; CRB 115 l.308 ; CRB 036 l.246 ;
  *  arbitrage #4202 */
 const compteDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
-  Math.max(...membres.map((c) => (c.swarm ? 1 : compteAuSurnombre(c.size, cat))));
+  Math.max(...membres.map((c) => (c.swarm ? 1 : compteAuSurnombre(tailleCourante(c), cat))));
 
 /** Le cran de Taille de l'unité, par son plus grand membre. CRB 036 l.246 ; arbitrage #4202 */
 const cranDeLUnite = ({ membres }: UniteDeCombat, cat: Catalogue): number =>
-  Math.max(...membres.map((c) => cranDeTaille(c.size, cat)));
+  Math.max(...membres.map((c) => cranDeTaille(tailleCourante(c), cat)));
 
 /** LDB 13 l.171 ; LDB 14 l.108 ; LDB 10 l.761 ; CRB 036 l.191 ; CRB 021 l.137 ; CRB 115 l.246-256 ; CRB 115 l.308 ;
  *  arbitrage #4202. */

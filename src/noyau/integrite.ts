@@ -18,7 +18,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { degradation, palierDuLieu, plagesDuRisque, risqueDe, type GesteRisque } from '../engine/integrite';
 import { hasQuality } from '../engine/qualities/dispatch';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { effectiveSize } from '../engine/size';
+import { tailleCourante } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
@@ -250,7 +250,7 @@ const attaqueRisquee: CombatHook = {
     if (!self || !res) return;
     const cat = get().catalogue;
     const actes = [...(weapon ? ['attaque' as const] : []), ...(attackerFumbled(res, weapon, self, cat) ? ['maladresse' as const] : [])];
-    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) });
+    risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) });
   },
 };
 
@@ -262,7 +262,7 @@ const sortRisque: CombatHook = {
   id: 'integrite-sort',
   phase: 'onCastResolved',
   run: ({ get, set, self, sort }) => {
-    if (self && sort && degatsDeZone(sort)) risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['sortDeZone'] });
+    if (self && sort && degatsDeZone(sort)) risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes: ['sortDeZone'] });
   },
 };
 
@@ -273,7 +273,7 @@ const renversementRisque: CombatHook = {
   run: ({ get, set, self, etat }) => {
     if (!self || etat !== COND.aTerre) return;
     if (regleDeLaPose(self.conditions.find((x) => x.id === etat), get().catalogue)?.passage) return;
-    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] });
+    risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes: ['renversement'] });
   },
 };
 

@@ -7,7 +7,7 @@ import { effectiveMovement } from './encumbrance';
 import { mutationsComptees } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { sizeGap, type SizeCategory } from './size';
+import { sizeGap, type SizeCategory, tailleCourante } from './size';
 import { actorStatus } from './social';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from './jauges';
 import { garanti } from '../lib/garanti';
@@ -65,7 +65,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
   mouvement: () => effectiveMovement(ref, cat),
-  cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
+  cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, tailleCourante(ref), cat)),
   niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
   reserve: (quoi) => {

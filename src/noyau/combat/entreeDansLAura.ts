@@ -8,7 +8,7 @@ import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { PassiveMod } from '../../engine/ops/passifs';
-import { effectiveSize, SIZE_ORDER } from '../../engine/size';
+import { SIZE_ORDER, tailleCourante } from '../../engine/size';
 import { passifsRecus } from '../../engine/suspension';
 import { passivePartLine } from '../../engine/trauma';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -57,7 +57,7 @@ interface Alerte { objet: PlayerText; bruyante: boolean; nombre?: number; porteu
 function alertesDe(c: Combatant, mods: readonly PassiveMod[], cat: Catalogue): Alerte[] {
   const veilles = new Map<string, PassiveMod[]>();
   for (const m of mods) {
-    if (m.op.op !== 'sentinelle' || m.op.skill || m.op.metalOuGemme || SIZE_ORDER[effectiveSize(c.size)] < SIZE_ORDER[m.op.tailleMin]) continue;
+    if (m.op.op !== 'sentinelle' || m.op.skill || m.op.metalOuGemme || SIZE_ORDER[tailleCourante(c)] < SIZE_ORDER[m.op.tailleMin]) continue;
     const { ref, label } = passivePartLine(m, 0, cat);
     const cle = ref ? `${ref.category}/${ref.id}` : label;
     veilles.set(cle, [...(veilles.get(cle) ?? []), m]);

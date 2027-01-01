@@ -162,6 +162,7 @@ export const combat = {
   'cf.localisationSansObjet': '{name} n’a rien à la localisation {loc} : le Critique porte sur la localisation {vers}.',
   'cf.critiqueVise': '{name} : « {critique} » cède la place à ce que le coup visait.',
   'cf.critiqueImmunite': '{name} est immunisé aux Critiques : la Blessure critique est écartée.',
+  'cf.critiqueMortSubite': '{name} relève de la Mort subite : la Blessure critique est écartée.',
   'cf.critiqueLocalisationAbsente': 'Localisation absente chez {name} ({loc}) : la Blessure critique est écartée.',
   'cf.critiquePremiereDuJour': '{name} ignore sa première Blessure Critique du jour.',
   'cf.critiqueIgnoreParLArmure': "L'armure de {name} ({loc}) ignore la Blessure critique du coup.",

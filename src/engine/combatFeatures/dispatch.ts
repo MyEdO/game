@@ -27,7 +27,7 @@ import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualit
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
-import { effectiveSize } from '../size';
+import { tailleCourante } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
@@ -541,7 +541,7 @@ export function aggregateCapabilities(c: Combatant, cat: Catalogue = catalogueDu
 /** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear`, ou le plus
  *  haut Indice chiffré (`peurChiffree`), celui de sa Taille effective s’il est dit. LDB 10 « Effrayant » ; CRB 021 l.290 */
 export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const taille = effectiveSize(c.size);
+  const taille = tailleCourante(c);
   const chiffres = featuresOf(c, cat).flatMap(({ def }) => (def.peurChiffree ? [def.peurChiffree.parTaille?.[taille] ?? def.peurChiffree.indice] : []));
   return Math.max(levelSum(c, (d) => !!d.causesFear, cat), ...chiffres);
 }

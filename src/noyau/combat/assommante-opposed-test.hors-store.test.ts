@@ -16,6 +16,9 @@ import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { doAttack } from './porterLeCoup';
+import { applyAttackResult } from './toucheDuCoup';
+import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
+import type { AttackResult } from '../../engine/combat';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
@@ -168,6 +171,26 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     })]);
   });
 
+  it.each([[5, 95, true], [95, 5, false]])('(d) porteur HÉROS : sa Force se jette dans sa fenêtre, puis la victime que nul ne tient contre elle, une fois (%i contre %i)', (duHeros, deLaVictime, sonnee) => {
+    const { H, prey } = setup();
+    H.characteristics.force = 50;
+    prey.characteristics.endurance = 50;
+    fireTriggers(banc.getState, H, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', set: banc.setState });
+    const ouvertes = banc.getState().pendingCascade!.participants;
+    expect(ouvertes.map((x) => [x.kind, x.actorId, x.result, x.teste])).toEqual([['adverseDuTestOppose', H.id, null, { characteristic: 'force' }]]);
+    const sonne = () => hasCondition(banc.getState().battle!.combatants.find((c) => c.id === prey.id)!, 'sonne');
+    banc.getState().jetLancer('cascade', ouvertes[0].id);
+    banc.getState().jetImposerLeResultat('cascade', duHeros, ouvertes[0].id);
+    expect(sonne(), 'rien avant la clôture').toBe(false);
+    let deLaVictimeJouee: unknown;
+    const fin = banc.subscribe((s) => { deLaVictimeJouee = s.pendingCascade?.participants.find((x) => x.kind === 'testDeclenche' && x.result) ?? deLaVictimeJouee; });
+    imposerLesD100(deLaVictime);
+    banc.getState().jetValider('cascade');
+    fin();
+    expect(deLaVictimeJouee).toMatchObject({ actorId: prey.id, meta: { opposed: { attackerId: H.id, aT: { roll: duHeros }, issueDuFige: true } }, result: { roll: deLaVictime } });
+    expect(sonne()).toBe(sonnee);
+  });
+
   it('(c) touche AILLEURS qu’à la Tête : aucun Test (la Condition `location:tete` ne passe pas)', () => {
     seedBattleRng(5);
     const { wielder, prey } = setup();
@@ -206,5 +229,23 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     g().jetValider('cascade');
     expect(gratuites()).toBe(1);
     expect(defenseEnCours(g())).toMatchObject({ attackerId: E.id, defenderId: H.id });
+  });
+
+  it('porteur HÉROS : la gratuite de son coup attend sa Force, puis la Résistance de la victime. LDB 10 l.78 ; LDB 62 l.233', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    const g = banc.getState;
+    H.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
+    H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    poserLElan(H, 3);
+    E.wounds = blessuresDeBase(200, 200, E);
+    banc.setState({ battle: { ...g().battle! } });
+    const res = { hit: true, attackerRoll: 20, netSL: 3, location: 'tete', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    applyAttackResult(g, banc.setState, H, E, H.weapons[0], res, { suite: { passe: PASSE } });
+    const etapes = () => (g().pendingCascade?.participants ?? []).map((x) => [x.kind, x.actorId, !!x.committed]);
+    expect(etapes()).toEqual([['adverseDuTestOppose', H.id, false]]);
+    imposerLesD100(5, 95);
+    g().jetLancer('cascade', g().pendingCascade!.participants[0].id);
+    g().jetValider('cascade');
+    expect(etapes()).toEqual([['adverseDuTestOppose', H.id, true], ['testDeclenche', E.id, true], ['choixDeclenche', H.id, false]]);
   });
 });

@@ -85,6 +85,7 @@ import { estUnCoupCritique } from '../../engine/critical';
 import { encaisserLaToucheSansJet } from './toucheSansJet';
 import { appliquerToucheDeProjectile, jouerLeRebond } from './sortSurCible';
 import { resumeEnemyTurn } from './passageDuTour';
+import { tailleCourante } from '../../engine/size';
 
 
 /**
@@ -363,7 +364,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   if (op.weapon === 'choc' && jetDeLAuteur) {
     const eperonne = !!marcheDe(actor, cat);
     return applyAttackResult(get, set, actor, target, arme, toucheAuJetPose(actor, target, arme, { ...jetDeLAuteur, piece: true, label: arme.label, base: jetDeLAuteur.target, modifier: 0 }, jetDeLAuteur.sl,
-      { ...provenanceDuCoup(get(), actor, target), catalogue: cat }, false, { sb: 0, size: eperonne ? actor.size : target.size },
+      { ...provenanceDuCoup(get(), actor, target), catalogue: cat }, false, { sb: 0, size: eperonne ? tailleCourante(actor) : tailleCourante(target) },
       jetDeLAuteur.forcee && 'corps'), { suite: eperonne ? { ...suite, enchainement: { mode: 'aucun' }, eperonnage: true } : suite });
   }
   // HEPG 30

@@ -31,7 +31,7 @@ import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
 import { evalCondition } from '../engine/flowCore';
 import { peutLancerLeTest } from '../engine/structures';
@@ -80,7 +80,7 @@ function modificateursDuContact(get: Get, lanceur: Combatant, cible: Combatant, 
   const m: ModificateursDuTest = { mods: [...propres], modsDR: [], sources: [] };
   const { env, flankRear } = attackEnv(get, lanceur, cible, arme);
   verser(m, ...env, ...incomingAttackLines(cible, 'melee', { attaquant: lanceur, flankRear, deja: env }, cat), weaponReachPenalty(arme, cible.weapons.find((w) => w.type === 'melee'), cat), ...cibleSansVue(cible)); // LDB 62 l.170 ; CRB 038 l.268
-  if (!lanceur.swarm && !cible.swarm && sizeGap(lanceur.size, cible.size, cat) < 0) verser(m, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
+  if (!lanceur.swarm && !cible.swarm && sizeGap(tailleCourante(lanceur), tailleCourante(cible), cat) < 0) verser(m, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   return { surLaCible: m.mods, surLeDR: m.modsDR, sources: m.sources, plafond: 'difficultes' as const };
 }
 

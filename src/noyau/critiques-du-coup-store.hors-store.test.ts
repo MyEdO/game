@@ -636,7 +636,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
   it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 45 l.15, l.45)", () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
     expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
-    expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
+    expect(journal().filter((l) => /blessure critique/i.test(l)), 'la seule voix de la Blessure critique la dit écartée (LDB 18 l.44)').toEqual([expect.stringMatching(/Mort subite.*écartée/)]);
   });
 
   it('cible Chanceux : la touche dit la Blessure critique, seule voix du critique (LDB 46 l.30)', () => {

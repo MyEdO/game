@@ -13,7 +13,7 @@ import { casesDansLaPortee } from '../../engine/grid';
 import { nomDe } from '../../engine/nom';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { effectivelyHostile } from '../../engine/relations';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { testValue } from '../../engine/skills';
 import { isInanimate } from '../../engine/structures';
 import { traitCapability } from '../../engine/traits/dispatch';
@@ -61,7 +61,7 @@ const ficheDe = (cat: Catalogue) => garanti(entreeDe('regles', FICHE, cat)?.renv
 /** Les créatures que le couple de `chargeur` renverse s'il leur passe dessus : adverses, debout, plus petites que `monture`. */
 const renversables = (battle: BattleState, chargeur: Combatant, monture: Combatant, passees: readonly string[], cat: Catalogue): Combatant[] =>
   battle.combatants.filter((c) => !!c.pos && !c.mountId && !passees.includes(c.id) && !isInanimate(c) && !isOutOfAction(c, cat)
-    && effectivelyHostile(chargeur, c) && sizeGap(c.size, monture.size, cat) < 0);
+    && effectivelyHostile(chargeur, c) && sizeGap(tailleCourante(c), tailleCourante(monture), cat) < 0);
 
 /** Ouvre la Charge de `chargeur` sur `cible` par `chemin` quand sa monture y renverse quelqu'un (`premierHeurt`) : le joueur renverse ou
  *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 68 l.23 ; LDB 85 l.373-374 */

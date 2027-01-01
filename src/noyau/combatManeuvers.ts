@@ -155,7 +155,7 @@ import {
   seuilsDeSauvegarde,
 } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
-import { effectiveSize, sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -409,7 +409,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !!t.pos &&
       !!c.pos &&
       auContact(scene, c, t, cat) &&
-      sizeGap(c.size, t.size, cat) >= ecart,
+      sizeGap(tailleCourante(c), tailleCourante(t), cat) >= ecart,
   );
 }
 
@@ -891,7 +891,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
 function measureMeters(spec: ManeuverMeasure | null | undefined, ref: Combatant, cat: Catalogue): number | null {
   if (!spec) return null;
   const m = (spec.bonusOf ? bonusDe(ref, spec.bonusOf, undefined, cat) : 0) + (spec.charOf ? effectiveChar(ref, spec.charOf, cat) : 0)
-    + (spec.parTaille?.[effectiveSize(ref.size)] ?? spec.plus ?? 0);
+    + (spec.parTaille?.[tailleCourante(ref)] ?? spec.plus ?? 0);
   return m > 0 ? m : null;
 }
 
@@ -1311,7 +1311,7 @@ export function competencesDeGarde(defender: Combatant, combatants: readonly Com
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (campOf(foe) === campOf(attacker) || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
-  return foeArmed && sizeGap(foe.size, attacker.size, cat) < 1 && isEngagedWith(attacker, foe);
+  return foeArmed && sizeGap(tailleCourante(foe), tailleCourante(attacker), cat) < 1 && isEngagedWith(attacker, foe);
 }
 
 /** Avantage retiré à l'adversaire par un Battement RÉUSSI de `dr` DR : LDB (l.103) « −1 et −1 par DR » ;
@@ -1381,7 +1381,7 @@ export function adversairesADesarmer(c: Combatant, combatants: readonly Combatan
     ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping, cat)
     : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
-    campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));
+    campOf(f) !== campOf(c) && sizeGap(tailleCourante(f), tailleCourante(c), cat) <= 0 && !!armeAPerdre(f));
 }
 
 /** Les alliés au contact de `c` (`alliesAuContactParmi`) qui portent comme lui le Talent qui transmet le Momentum au rang
@@ -1430,7 +1430,7 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
     meta: { source: entiteDAction('distraire') },
     annulable: {},
-  }, { adversaire: foe, sujet, difficulty: 'intermediaire', issueDuFige: true });
+  }, { adversaire: foe, sujet, difficulty: 'intermediaire' });
 }
 
 /** Ouvre le Distraire de `mover` parmi les adversaires `candidats` (`distraireFoes`) : l'étape de son Test contre le seul,
@@ -1460,7 +1460,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
     meta: { source: entiteDAction('desarmer') },
     annulable: {},
-  }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne, issueDuFige: true });
+  }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne });
 }
 
 /** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
@@ -1527,7 +1527,7 @@ function etapeDIntimider(get: Get, mover: Combatant, { action, cibles, test, dif
     meta: { source: entiteDAction(action), cibles },
     annulable: {},
   }, {
-    adversaire: opposant, sujet, difficulty: DIFFICULTE_PAR_DEFAUT, issueDuFige: true,
+    adversaire: opposant, sujet, difficulty: DIFFICULTE_PAR_DEFAUT,
     // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
     ligne: valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: sujet, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat),
   });

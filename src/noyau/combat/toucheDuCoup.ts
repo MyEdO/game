@@ -62,7 +62,7 @@ import {
   viseeDuCoup,
 } from './critique';
 import { porteUneLame } from '../../engine/items/arme';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import type { PendingBladeTrap } from '../pendings/incident';
 import { proposerLePiegeALame } from './defense';
 import { nomDe } from '../../engine/nom';
@@ -168,7 +168,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
     acquerirLesEtapesDuCoup(get, set, attacker.id);
     const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
     // CRB 086 l.270
-    if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
+    if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(tailleCourante(target), tailleCourante(attacker), get().catalogue) >= 0)) {
       const pbt: PendingBladeTrap = { defenderId: target.id, attackerId: attacker.id, weapon, parryWeaponUid: res.parryWeapon.uid!, defSL: dd.sl, roll: dd.roll };
       proposerLePiegeALame(get, set, pbt, target, attacker, res.parryWeapon);
     } else {
@@ -412,7 +412,7 @@ function appliquerLaTouche(
   if (lieuDuDouble && localisationsAbsentes(target, get().catalogue).has(lieuDuDouble)) {
     critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
   }
-  if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
+  if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || compte.critiqueEcarte || coupCritique || plaieSurDegats(target, lieu, res))) {
     // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 45 l.5 ; AA 77 l.13, l.22 ; MDG 70 l.5 ; MDG 56 l.39.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;

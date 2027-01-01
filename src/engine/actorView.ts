@@ -17,7 +17,7 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Combatant, EffectSource } from './types';
 import { caracteristiquesEffectives } from './characteristics';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
-import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
+import { SIZE_ORDER, cranDeTaille, tailleCourante } from './size';
 import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { altitudeDe, aPassifVisible } from './trauma';
@@ -62,8 +62,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   const chaosDomain = chaosDomainOf(c, cat);
   const sortsDesEtats = sortsDesEtatsDe(c);
   const immediats: Omit<ActorView, 'chars'> = {
-    id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
-    cranDeTaille: cranDeTaille(c.size, cat),
+    id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[tailleCourante(c)],
+    cranDeTaille: cranDeTaille(tailleCourante(c), cat),
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     armes: c.weapons.map(weaponIdentity),

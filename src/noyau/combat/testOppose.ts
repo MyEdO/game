@@ -17,10 +17,10 @@ import { tenuParUnHumain } from '../sieges';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { PartDeTable } from '../tablesPosees';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { etapeDeLAdversaire, rollFrozenOpposedAttacker } from './triggeredTest';
 
 /** Ce que `adversaire` oppose : son Test, sa Difficulté, sa ligne, et ce que la Taille impose au Test opposé de Force. */
-interface Opposition extends Pick<OpposedFreeze, 'selonLaTaille' | 'issueDuFige'> {
+interface Opposition extends Pick<OpposedFreeze, 'selonLaTaille'> {
   adversaire: Combatant;
   sujet: SujetContextualise;
   difficulty: Difficulty;
@@ -38,17 +38,13 @@ export function etapeOpposee(get: Get, spec: MonoSpec, { adversaire, sujet, diff
   const opposition: Omit<OpposedFreeze, 'aT'> = { attackerId: adversaire.id, attackerName: nomDe(adversaire), test: designeGaranti(sujet, spec.id), difficulty, defenderMustWin: true, ...reste };
   if (!tenuParUnHumain(get(), adversaire.id)) {
     const aT = rollFrozenOpposedAttacker(adversaire, sujet, difficulty, whenHolds, cat, ligne);
-    return monoStep({ ...spec, meta: { ...spec.meta, opposed: { aT, ...opposition } } }, cat);
+    return monoStep({ ...spec, meta: { ...spec.meta, opposed: { aT, ...opposition, issueDuFige: true } } }, cat);
   }
   const etape = monoStep({ ...spec, annulable: undefined, meta: { ...spec.meta, opposed: opposition as OpposedFreeze } }, cat);
   if (!etape) return undefined;
   const { opposed: _sansJet, ...meta } = etape.meta ?? {};
-  return monoStep({
-    id: `${spec.id}-adverse`, kind: 'adverseDuTestOppose', label: spec.label, icon: spec.icon, actor: adversaire, difficulty,
-    ligne: { ...ligne, test: { ...sujet, contexte: sujet.contexte ?? 'oppose' }, whenHolds },
-    stake: enjeu ?? ('from' in spec.stake ? spec.stake : derivedStake(garanti(spec.meta?.source, spec.id, 'source du Test opposé'), cat)),
-    meta: { ...(spec.meta?.source ? { source: spec.meta.source } : {}), opposeEnAttente: { etape: { ...etape, meta }, opposition } },
-  }, cat);
+  return etapeDeLAdversaire({ ...etape, meta }, adversaire, { sujet, difficulty, ligne, whenHolds }, opposition,
+    enjeu ?? ('from' in spec.stake ? spec.stake : derivedStake(garanti(spec.meta?.source, spec.id, 'source du Test opposé'), cat)), cat);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -62,7 +58,9 @@ export const TABLES = {
       if (!estJete(step.result)) return {};
       const { etape, opposition } = garanti(step.meta?.opposeEnAttente, step.id, 'Test opposé en attente');
       const aT = jetDeLOpposition(step, step.result, get().catalogue);
-      return { insert: [{ ...etape, meta: { ...etape.meta, opposed: { aT, ...opposition, issueDuFige: true } } }] };
+      // La suite que cette étape porte attend le jet qu'elle insère.
+      const { apresSuite } = step.meta ?? {};
+      return { insert: [{ ...etape, meta: { ...etape.meta, opposed: { aT, ...opposition }, ...(apresSuite ? { apresSuite } : {}) } }], suite: [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 };

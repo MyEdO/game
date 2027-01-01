@@ -176,11 +176,11 @@ describe("Le Coup Critique du passage à 0 reste au Personnage, en aa (#1595 c.6
 describe('critiquesDuCoup — Mort subite (LDB 18 l.44, l.46 ; AA 45 l.43, l.45 ; #1595 c.6219992594)', () => {
   it('ldb : aucun Critique, même sur un double ; la Mort subite sur le dépassement, sans relance de Localisation', () => {
     expect(relanceLaLocalisation(figurant, { coupCritique: 'double', prise: true, current: 3 }, 'ldb')).toBe(false);
-    expect(compte(figurant, 'ldb', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: true, relance: false, blessures: 5 });
-    expect(compte(figurant, 'ldb', { cc: 'double', current: 8, lost: 5 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 5 });
+    expect(compte(figurant, 'ldb', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: true, relance: false, blessures: 5, critiqueEcarte: true });
+    expect(compte(figurant, 'ldb', { cc: 'double', current: 8, lost: 5 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 5, critiqueEcarte: true });
   });
   it('aa : aucun Critique, et la sortie reste celle de horsDeCombatParMortSubite', () => {
-    expect(compte(figurant, 'aa', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 5 });
+    expect(compte(figurant, 'aa', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 5, critiqueEcarte: true });
   });
   it('le PNJ important reçoit ses Critiques', () => {
     expect(compte(personnage, 'ldb', { cc: 'double', current: 3, lost: 5 }).critiques).toHaveLength(2);

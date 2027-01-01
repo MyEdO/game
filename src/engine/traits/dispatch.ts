@@ -8,7 +8,7 @@ import { elanDe } from '../elan';
 import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
-import { sizeGap, type SizeCategory } from '../size';
+import { sizeGap, type SizeCategory, tailleCourante } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
@@ -438,13 +438,13 @@ export function isSkittishMount(traits: TraitList | undefined, cat: Catalogue = 
 /** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 67 l.9, AA 70 l.21 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
  *  Dressé (Monture) et `competenceDuCavalier` : #4816). */
 export function accepteUnCavalier(
-  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string; readonly dompteurId?: string },
-  cavalier: Pick<Combatant, 'id' | 'size' | 'skills'>,
+  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly activeEffects?: Combatant['activeEffects']; readonly creatureId?: string; readonly dompteurId?: string },
+  cavalier: Pick<Combatant, 'id' | 'size' | 'activeEffects' | 'skills'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture.traits, 'monture', cat)
-    && sizeGap(cavalier.size, monture.size, cat) <= 0
+    && sizeGap(tailleCourante(cavalier), tailleCourante(monture), cat) <= 0
     && (!exigee || actorHasSkill(cavalier, exigee, cat))
     && (!monture.dompteurId || monture.dompteurId === cavalier.id);
 }
