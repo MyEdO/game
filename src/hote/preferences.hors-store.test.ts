@@ -21,6 +21,7 @@ const avec = (valeur: unknown) => {
 };
 
 beforeEach(() => {
+  chargerLesPreferences(null);
   setCadence(CADENCE_DEFAULT);
   setDesFixes(DES_FIXES_DEFAULT);
   reglerLeVolume('musique', VOLUME_DEFAUT);
