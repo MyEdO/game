@@ -544,6 +544,19 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
   });
 
+  it('un défilement du champ encore à dire quand la scène finit ne lit plus cette scène (MyEdO/game#7875)', () => {
+    vi.useFakeTimers();
+    const ecran = document.createElement('div'), vie = new AbortController(), erreurs: string[] = [];
+    const relever = (ev: ErrorEvent) => { erreurs.push(ev.message); ev.preventDefault(); };
+    addEventListener('error', relever);
+    ouvrirLeCombat(ecran, { ...projet, vie: vie.signal });
+    const champ = ecran.querySelector('.champ-de-bataille')!;
+    vie.abort();
+    champ.dispatchEvent(new Event('scroll'));
+    removeEventListener('error', relever);
+    expect(erreurs).toEqual([]);
+  });
+
   it.each([
     ['victoire', 'fenetre.victoire', 'La route est libre.'],
     ['defaite', 'fenetre.defaite', 'Le groupe se replie.'],

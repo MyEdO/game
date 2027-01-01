@@ -79,8 +79,9 @@ const CIEL_D_UN_SIGNE = 'signe-nuit';
 
 /** Le ciel du signe astral `id`, ses étoiles devant la nuit ; la nuit seule quand sa donnée n'en dessine pas. */
 export const cielDuSigne = (id: string, cat: Catalogue): IdDeCouche[] => [CIEL_D_UN_SIGNE, ...[presentationDeLEntree({ collection: 'stars', id }, cat)?.gravure ?? []].flat()];
-/** La phrase en italique qui ouvre la description d'une carrière dans son livre. LDB 08 */
-const accroche = (textes: readonly string[]): string | undefined => textes.find((x) => /^\*[^*«]+\*$/.test(x))?.slice(1, -1);
+/** Ce qui ouvre la description `textes` de la carrière `id` : la phrase en italique de son livre, ou le premier paragraphe d'une carrière maison. LDB 08 */
+const accroche = (id: string, textes: readonly string[], cat: Catalogue): string | undefined =>
+  textes.find((x) => /^\*[^*«]+\*$/.test(x))?.slice(1, -1) ?? (entreeDe('careers', id, cat)?.maison ? textes[0] : undefined);
 
 /** L'écran de l'espèce, de la carrière ou du signe que dit la page `page` : sa gravure et son propos, ses faits et ses choses, et qui la porte, le personnage même dans cette carrière. */
 export function presentationDeLaPage(entree: EntreePresentee, page: Entite, cat: Catalogue): Entite {
@@ -92,7 +93,7 @@ export function presentationDeLaPage(entree: EntreePresentee, page: Entite, cat:
   return entite(`presentation/${collection}`, page.nom, [
     { type: 'paysage', id: 'gravure', paysage: collection === 'stars' ? cielDuSigne(id, cat) : [p.gravure] },
     ...(p.nomCourt ? [ligne('court', p.nomCourt)] : []),
-    ligne('question', t(`crea.choix.${collection}.question`)), ligne('propos', (collection === 'careers' && accroche(textes)) || p.propos), ligne('engager', t(`crea.choix.${collection}.engager`)),
+    ligne('question', t(`crea.choix.${collection}.question`)), ligne('propos', (collection === 'careers' && accroche(id, textes, cat)) || p.propos), ligne('engager', t(`crea.choix.${collection}.engager`)),
     ...page.elements.slice(0, fin).filter((e) => e.type !== 'paysage'),
     ...figures.map((f): Element => ({ ...portraitDe(f), id: 'incarne' })),
   ]);

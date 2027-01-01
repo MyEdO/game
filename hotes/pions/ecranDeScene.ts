@@ -72,6 +72,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     cacher: () => { racine.hidden = true; },
     /** Montre la cité vue du camp, sur le plan `plan`. MyEdO/game#7875 */
     montrerLaCite(plan: MondeAMontrer, vue: VueDeLaCite): void {
+      // La carte s'ouvre entière, la fiche de son lieu pliée à son pied (`gs-pli`, au téléphone).
+      if (!racine.matches('.en-cite')) racine.classList.add('fiche-pliee');
       poserDevant(s, monterLeGabarit('citeDeScene', vue, dessins), { moment: momentTenu(), au: 'cite' });
       s.fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       s.fondDeLaCite.mesurer();

@@ -165,9 +165,9 @@ export interface ChoseDeScene {
   prix?: string; sous?: string; cher?: boolean; coche?: boolean; long?: boolean;
 }
 /** Une entrée que son livre nomme avec sa spécialité : « Langue (Bretonnien) ». */
-const AVEC_SPECIALITE = /^(.+?) \((.+)\)$/;
+const nomEtSpecialite = (nom: string): readonly string[] => nom.match(/^(.+?) \((.+)\)$/)?.slice(1) ?? [nom];
 function uneChose({ dessin, image, nom, mot, valeur, attrs, designe: id = '', apercu = '', dit, tenue, vu, bon, mal, pale, touche: t, fermee, dose, prix, sous, cher, coche, long }: ChoseDeScene, choisir: boolean, d: DessinsDeLHote): string {
-  const [, tete = nom, specialite] = nom.match(AVEC_SPECIALITE) ?? [], precision = [specialite, mot].filter(Boolean).join(' · ');
+  const [tete, specialite] = nomEtSpecialite(nom), precision = [specialite, mot].filter(Boolean).join(' · ');
   const face = `${image ?? `<i${choisir ? ' class="gs-medaillon"' : ''}>${dessin ? peinture(dessin, d) : ''}</i>`}${touche(t)}<b style="--lettres:${tete.length}">${esc(tete)}</b>${valeur && !dose ? `<em>${esc(valeur)}</em>` : ''}${precision ? `<small style="--lettres:${precision.length}">${esc(precision)}</small>` : ''}${prix ? `<em>${prix}</em>` : ''}${uneCaseDeScene(coche)}${sous ? `<span>${sous}</span>` : ''}`;
   const classe = Object.entries({ vu, bon, mal, pale, cher, long }).filter(([, oui]) => oui).map(([c]) => c).join(' '), deDose = dose ? '' : `${id} `;
   const chose = attrs === undefined ? `<span class="gs-chose ${classe}" ${deDose}${apercu}${auSurvol(dit)}>${face}</span>`
@@ -184,7 +184,7 @@ const LETTRES_D_UNE_CHOSE = { valeur: 16, nom: 24 }, LETTRES_D_UN_FAIT = { valeu
 /** Des choses qui se lisent, chacune à sa valeur entière ; serrées quand ce sont des faits, dont aucun n'ouvre de fiche ; `menent` : celles qui ont leurs `attrs` mènent où elles disent. */
 export function chosesLuesDeScene(choses: readonly ChoseDeScene[], d: DessinsDeLHote, { menent = false }: { menent?: boolean } = {}): string {
   const serrees = choses.some((c) => !!c.valeur && !c.apercu && c.attrs === undefined), borne = serrees ? LETTRES_D_UN_FAIT : LETTRES_D_UNE_CHOSE;
-  return chosesDeScene(choses.map((c) => ({ ...c, attrs: menent ? c.attrs : undefined, long: (c.valeur ?? '').length > borne.valeur || c.nom.length > borne.nom })), d, { serrees });
+  return chosesDeScene(choses.map((c) => ({ ...c, attrs: menent ? c.attrs : undefined, long: (c.valeur ?? '').length > borne.valeur || nomEtSpecialite(c.nom)[0].length > borne.nom })), d, { serrees });
 }
 /** Ce qu'une chose dit d'elle une fois choisie, chaque mesure à son dessin. */
 export const mesuresDUneChose = (mesures: readonly MesureDUneChose[], d: DessinsDeLHote): string =>
@@ -195,6 +195,32 @@ export const etapesDeScene = (etapes: readonly { nom: string; dessin: string; im
   const dedans = `${image ?? `<i class="gs-medaillon">${peinture(dessin, d)}</i>`}<b>${esc(nom)}</b>`;
   return attrs === undefined ? `<span>${dedans}</span>` : `<button type="button"${faite ? ' class="faite"' : ''} aria-pressed="${tenue}" ${attrs}${auSurvol(dit)}>${dedans}</button>`;
 }).join('')}</nav>`;
+
+/** Ce qui ne dit que oui ou non : son nom, ce que le oui donnerait, et le loquet qui va de l'un à l'autre. */
+export const basculeDeScene = ({ nom, valeur, allumee, attrs, touche: t, fermee, seule }: GesteDeScene & { valeur?: string | null; allumee: boolean; seule?: boolean }): string =>
+  `<button type="button" role="switch" class="gs-bascule${seule ? ' seule' : ''}"${seule ? ` aria-label="${esc(nom)}"` : ''} aria-checked="${allumee}" ${presser({ touche: t, attrs, fermee })}${auSurvol(fermee)}>${seule ? '' : `<span>${esc(nom)}</span>`}${valeur ? `<em>${esc(valeur)}</em>` : ''}<i></i></button>`;
+
+type Localisation = NonNullable<Bouton['localisation']>;
+/** Où chaque Localisation se lit : son point sur une figure debout, en centièmes de son cadre, la zone qui la prend, le côté et la rangée de son nom. */
+const SUR_LE_CORPS: Readonly<Record<Localisation, { x: number; y: number; zone: readonly [x: number, y: number, l: number, h: number]; aGauche: boolean; rang: number }>> = {
+  tete: { x: 50, y: 20, zone: [34, 3, 32, 30], aGauche: true, rang: 1 }, corps: { x: 50, y: 47, zone: [37, 34, 26, 27], aGauche: false, rang: 1 },
+  brasD: { x: 30, y: 52, zone: [14, 34, 22, 34], aGauche: true, rang: 2 }, brasG: { x: 70, y: 52, zone: [64, 34, 22, 34], aGauche: false, rang: 2 },
+  jambeD: { x: 41, y: 80, zone: [25, 68, 24, 30], aGauche: true, rang: 3 }, jambeG: { x: 59, y: 80, zone: [51, 68, 24, 30], aGauche: false, rang: 3 },
+};
+/** La hauteur, en centièmes, où se lit le nom d'une rangée. */
+const HAUTEUR_DU_RANG = (rang: number): number => (rang * 2 - 1) * 100 / 6;
+/** Une Localisation que l'on vise : son nom, ce qu'on y risque. */
+export interface LieuDuCorps { localisation: Localisation; nom: string; valeur?: string | null; tenue: boolean; attrs: string }
+/** Le corps `figure` (HTML) où l'on vise, sous le `nom` de ce qu'on y choisit : chaque Localisation, son nom relié à sa place, se prend à l'un ou à l'autre ; en tête, celle que
+ *  l'on tient et ce qu'on y risque, ou une seule fois ce qu'on risque à toutes, puis `ailleurs` (HTML) : ce qui ne vise rien. */
+const MOT_DE_LA_VISEE = 'Viser';
+export const corpsDeScene = ({ nom, figure, lieux, ailleurs = '' }: { nom: string; figure: string; lieux: readonly LieuDuCorps[]; ailleurs?: string }): string => {
+  const places = lieux.map((l) => ({ ...l, ...SUR_LE_CORPS[l.localisation] })), tenu = lieux.find((l) => l.tenue), egales = new Set(lieux.map((l) => l.valeur)).size === 1;
+  const enTete = tenu ?? (egales && lieux[0].valeur ? { nom: MOT_DE_LA_VISEE, valeur: lieux[0].valeur } : undefined);
+  return `<header class="gs-en-tete-de-choix"><h3>${esc(nom)}</h3>${enTete ? `<b${tenu ? ' class="tenu"' : ''}>${esc(enTete.nom)}${enTete.valeur ? ` <em>${esc(enTete.valeur)}</em>` : ''}</b>` : ''}${ailleurs}</header><div class="gs-corps-vise"><div class="gs-vise">${figure}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${places.map((l) => `<path class="${l.tenue ? 'tenu' : ''}" d="M${l.aGauche ? 0 : 100},${HAUTEUR_DU_RANG(l.rang).toFixed(1)}L${l.x},${l.y}"/>`).join('')}</svg>${
+    places.map((l) => `<span aria-hidden="true" class="${l.tenue ? 'tenu' : ''}" style="left:${l.zone[0]}%;top:${l.zone[1]}%;width:${l.zone[2]}%;height:${l.zone[3]}%" ${l.attrs}><i style="left:${((l.x - l.zone[0]) / l.zone[2] * 100).toFixed(0)}%;top:${((l.y - l.zone[1]) / l.zone[3] * 100).toFixed(0)}%"></i></span>`).join('')}</div>${
+    places.map((l) => `<button type="button" class="${l.aGauche ? 'a-gauche' : 'a-droite'}" style="grid-row:${l.rang}" aria-pressed="${l.tenue}" ${l.attrs}>${esc(l.nom)}${l.valeur && !egales ? ` <em>${esc(l.valeur)}</em>` : ''}</button>`).join('')}</div>`;
+};
 
 /** Des faits, un par rangée. */
 export const faitsDeScene = (faits: readonly { libelle: string; valeur: string }[]): string =>

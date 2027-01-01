@@ -24,15 +24,16 @@ const montrees = (...cartes: LieuDeLaCite[][]): number[] => {
   return cartes[cartes.length - 1].map((l) => parseFloat(transform.slice('translate('.length)) + l.x * parseFloat(width));
 };
 
-it('à l’ouverture, le lieu offert le plus proche se voit, si loin soit-il', () => {
-  const [camp, proche, lointain] = montrees([lieu('camp', 0.3, 'camp'), lieu('proche', 0.55, 'offert'), lieu('lointain', 0.9, 'offert')]);
-  expect(camp).toBeCloseTo(TELEPHONE.l / 2);
+it('à l’ouverture, le camp et le lieu offert le plus proche se voient, si loin soit-il ; un trop lointain reste hors de l’écran', () => {
+  const [camp, proche, lointain] = montrees([lieu('camp', 0.3, 'camp'), lieu('proche', 0.55, 'offert'), lieu('lointain', 0.95, 'offert')]);
+  expect(camp).toBeGreaterThan(0);
   expect(proche).toBeGreaterThan(camp);
   expect(proche).toBeLessThan(TELEPHONE.l);
+  expect((camp + proche) / 2).toBeCloseTo(TELEPHONE.l / 2);
   expect(lointain).toBeGreaterThan(TELEPHONE.l);
 });
 
-it('du plan de la ville à la carte entière, la vue se recentre sur le camp ; le même camp la laisse où elle est', () => {
+it('du plan de la ville à la carte entière, la vue se cadre de nouveau ; le même camp la laisse où elle est', () => {
   expect(montrees([lieu('quartier', 0.3, 'camp')], [lieu('ville', 0.7, 'camp')])[0]).toBeCloseTo(TELEPHONE.l / 2);
   expect(montrees([lieu('ville', 0.3, 'camp')], [lieu('ville', 0.7, 'camp')])[0]).toBeGreaterThan(TELEPHONE.l);
 });

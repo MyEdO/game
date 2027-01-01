@@ -11,10 +11,10 @@ const figures = refs('creature', { min: 1 });
 const LIBELLES = { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, propos: { label: 'propos', texte: { regime: 'narration' } }, rang: { label: 'rang' } } as const;
 
 /** Ce que l'écran qui offre une compagnie en dit au joueur : son nom sous l'écu, son propos, son rang parmi celles qu'il
- *  offre, et les créatures qu'elle engage plus tard, montrées avec sa bande (`figures`). MyEdO/game#5215 */
+ *  offre. MyEdO/game#5215 */
 export const presentationDeCompagnieSchema = nommerChamps(
-  z.strictObject({ nomCourt, propos, rang, figures: figures.optional() }),
-  { ...LIBELLES, figures: { label: 'créatures à venir' } },
+  z.strictObject({ nomCourt, propos, rang }),
+  LIBELLES,
 );
 
 /** Ce que l'écran d'un choix important montre de l'entrée : son rang parmi celles qu'il offre, son nom quand son libellé la distingue d'une autre sorte, son `nomCourt` sous son écu, sa gravure, ce qu'il en dit au joueur, les créatures qui s'y tiennent avec lui, ou la carrière sous laquelle il s'y voit né de cette race. */

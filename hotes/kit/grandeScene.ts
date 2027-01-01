@@ -59,9 +59,11 @@ export interface VueDeLaGrandeScene {
   remede?: GesteDeScene | null;
 }
 
+/** Ce que le groupe a devant lui, à côté de ses objectifs plus lointains, que dit son journal. */
+const MOT_DU_BUT = 'À faire';
 /** Le fil de l'histoire : ce qu'il faut faire, et pourquoi au survol ; l'Ambition à défaut. */
 export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>): string =>
-  (but ? `<div class="gs-fil"><div class="gs-but"${but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div></div>` : ambition ? `<div class="gs-fil"><div class="gs-ambition">${esc(ambition)}</div></div>` : '');
+  (but ? `<div class="gs-fil"><small>${MOT_DU_BUT}</small><div class="gs-but"${but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div></div>` : ambition ? `<div class="gs-fil"><div class="gs-ambition">${esc(ambition)}</div></div>` : '');
 
 /** Où en est le groupe, au-dessus des gestes rangés : sa bourse, puis son Ambition. */
 export const affairesDuGroupe = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, bourse: Parameters<typeof bourseDeScene>[0], d: DessinsDeLHote): string =>
