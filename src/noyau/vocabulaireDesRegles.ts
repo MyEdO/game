@@ -310,6 +310,7 @@ export type {
   CharKey,
   Combatant,
   ConditionInstance,
+  HitLocation,
   ItemInstance,
   LigneDeDR,
   LigneDeSource,

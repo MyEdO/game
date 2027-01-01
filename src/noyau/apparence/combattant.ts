@@ -56,9 +56,9 @@ const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => {
   return { ...creature, ...(habit && !sienne?.tenue ? { habit } : {}), ...sienne };
 };
 
-/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
+/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon sa tenue `tenue`, sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
  *  si l'espèce n'y porte pas la base humanoïde. */
-const raceDeRendu = (c: Combatant, cat: Catalogue) => entreeDe('raceAppearance', apparenceDAuteur(c, cat).rendu?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
+const raceDeRendu = (c: Combatant, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue) => entreeDe('raceAppearance', (apparenceDAuteur(c, cat).rendu ?? tenue?.rendu)?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
 
 /** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
  *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433) ; d'un objet, le corps de son id (#7418). */
@@ -239,13 +239,13 @@ function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, a
  *  sa carrière, à défaut celle que nomme son auteur, et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`), sauf son ornement si cette pièce offre un cimier. Son emblème est celui du porteur (`emblemeDe`), sinon celui de sa tenue. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
-  const race = raceDeRendu(c, cat);
-  if (!race) return null;
-  const tete = ligneDeGardeRobe('tete', race.id, cat);
   const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
+  const race = raceDeRendu(c, tenue, cat);
+  if (!race) return null;
+  const tete = ligneDeGardeRobe('tete', race.id, cat);
   const duMetier = new Set<Weapon>(), auBouclier = c.weapons?.some(isShieldItem) ?? false;
   const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, auBouclier, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
   const variantes = tenue?.variantesPieces, piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];

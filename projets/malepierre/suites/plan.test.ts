@@ -60,8 +60,7 @@ describe('le plan d’un membre', () => {
     const { xp, etapes, faites, toutes, passage } = progressionEnScene(etat(o), homme.id)!;
     const plan = planEnVue(etat(o), homme.id)!.etapes.filter((e) => e.genre !== 'niveau');
     expect([xp, etapes.map((e) => e.px), toutes - faites]).toEqual([100, plan.map((e) => e.cout), etapes.length]);
-    let reste = 100;
-    expect(etapes.map((e) => e.loin)).toEqual(etapes.map((e) => (reste -= e.px) < 0));
+    expect(etapes.map((e) => e.loin), 'chacune de son rang selon ses seuls PX').toEqual(etapes.map((e) => e.px > 100));
     expect(etapes.some((e) => !e.loin) && etapes.some((e) => e.loin)).toBe(true);
     expect(passage).toMatchObject({ niveau: (homme.careerLevel ?? 1) + 1, semaines: 1, loin: true });
     expect(ficheEnScene(etat(o), { porteur: homme.id }, 'progression')?.plan?.progression?.etapes[0], 'la même à sa fiche').toEqual(etapes[0]);

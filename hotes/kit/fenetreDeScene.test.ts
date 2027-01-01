@@ -166,10 +166,34 @@ describe('la fenêtre où un dé se joue', () => {
     auDe({ id: 'defense/jet' }, { 'fenetre.corps': [jet({ id: 'defense/jet' }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', chances: { pourcent: 38, dit: '' } })] });
     expect([document.querySelector('.gs-autres-jets [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-autres-jets b'), dit('.gs-autres-jets em')]).toEqual(['r', 'Ratichon', '38 %']);
   });
-  it.each([['reussite', 'réussite', 'Échec'], ['echec', 'échec', 'Réussite']] as const)('l’échange fini en %s pour qui se défend, son adversaire finit de l’autre côté, quoi qu’ait dit son propre dé', (ton, verdict, enFace) => {
+  it.each([['reussite', 'réussite', 'Réussite'], ['echec', 'échec', 'Échec']] as const)('l’échange fini en %s pour qui se défend garde les deux visages à leur place, son issue entre eux, et tait le propre dé de l’adversaire', (ton, verdict, mienne) => {
     const tombe = { resultat: '30', verdict, ton, chances: undefined } as const;
     auDe({}, { 'fenetre.corps': [jet({ id: 'defense/jet', ...tombe }), jet({ id: 'attaque', qui: 'Ratichon', combattant: 'r', ...tombe })], 'fenetre.gestes': [VALIDER] });
-    expect(dit('.gs-autres-jets em')).toBe(enFace);
+    expect([dit('.gs-duel > .gs-issue b'), [...document.querySelectorAll('.gs-duelliste h3')].map((h) => h.textContent), document.querySelectorAll('.gs-issue').length, document.querySelector('.gs-autres-jets')]).toEqual([mienne, ['Skritt', 'Ratichon'], 1, null]);
+  });
+  it('un coup se vise sur le corps de qui le reçoit, sans viser se choisit à côté ; un oui ou non bascule, sa valeur pour oui', () => {
+    const regler = (id: string, libelle: string, reste: Partial<Bouton>) => bouton(id, libelle, 'jetRegler', ['cascade', id], reste);
+    const tete = regler('tete', 'Tête', { localisation: 'tete', detail: '19 %' }), hasard = regler('hasard', 'Au hasard', { presse: true, detail: '39 %' });
+    const non = regler('non', 'Non', { presse: true }), oui = regler('oui', 'Oui', { detail: '41 %' });
+    auDe({}, { 'fenetre.reglages': [{ ...choix(hasard, tete), libelle: 'Localisation', corps: 'r' }, { ...choix(non, oui), libelle: 'Retenir ses coups', bascule: 'oui' }] });
+    const loquet = document.querySelector<HTMLElement>('[role="switch"]')!;
+    expect([document.querySelector('.gs-vise [data-figure]')!.getAttribute('data-figure'), dit('.gs-en-tete-de-choix h3'), dit('.gs-en-tete-de-choix button'), loquet.textContent, loquet.getAttribute('aria-checked')]).toEqual(['r', 'Localisation', 'Au hasard 39 %', 'Retenir ses coups41 %', 'false']);
+    [...document.querySelectorAll<HTMLElement>('.gs-corps-vise button')].find((b) => b.textContent!.includes('Tête'))!.click();
+    loquet.click();
+    expect(presses).toEqual([tete.jeu, oui.jeu]);
+  });
+  it.each([
+    ['toutes se valent, aucune tenue : leur chance se lit une fois, en tête', '19 %', false, 'Viser 19 %', ['Tête', 'Corps']],
+    ['toutes se valent, la tête tenue : elle se lit en tête', '19 %', true, 'Tête 19 %', ['Tête', 'Corps']],
+    ['elles diffèrent : chacune garde la sienne', '41 %', true, 'Tête 19 %', ['Tête 19 %', 'Corps 41 %']],
+  ] as const)('les Localisations : %s', (_, auCorps, presse, enTete, noms) => {
+    const regler = (id: 'tete' | 'corps', libelle: string, reste: Partial<Bouton>) => bouton(id, libelle, 'jetRegler', ['cascade', id], { localisation: id, ...reste });
+    auDe({}, { 'fenetre.reglages': [{ ...choix(regler('tete', 'Tête', { detail: '19 %', presse }), regler('corps', 'Corps', { detail: auCorps })), libelle: 'Localisation', corps: 'r' }] });
+    expect([dit('.gs-en-tete-de-choix > b'), [...document.querySelectorAll('.gs-corps-vise button')].map((b) => b.textContent)]).toEqual([enTete, noms]);
+  });
+  it('renoncer au jet se tient à côté de son lancer, pas parmi ce qui le règle', () => {
+    auDe({}, { 'fenetre.gestes': [LANCER, bouton('n', 'Annuler', 'jetAnnuler', ['cascade'])] });
+    expect([[...document.querySelectorAll('.gs-decision > *')].map((b) => b.textContent!.includes('Annuler')), lignes().length]).toEqual([[true, false], 0]);
   });
   it('une table qui porte le nom de la fenêtre ne le redit pas', () => {
     const table = { type: 'entite', id: 'table', ton: 'neutre', nom: 'Les voleurs', elements: [ligne('rangee', 'Personne ne vient.')] } as never;

@@ -1,5 +1,6 @@
 /** Les Elfes noirs de la côte de Skeggi (MyEdO/game#8019) : leurs barques débarquent une bande toutes les dix semaines, qui cherche un temple
  *  à piller. Lustria 39 l.13, l.41, l.49 ; Lustria 54 l.47 */
+import { seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
@@ -15,8 +16,11 @@ const ANSE = 'anse-aux-barques';
 /** Les minutes entre deux bandes : dix semaines de huit jours. */
 const RYTHME = 10 * 8 * 24 * 60;
 
-/** Un tour de `x`, la séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
-const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+/** Un tour de `x`, les Elfes noirs seuls au pays avec le groupe, la séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
+const jouerUnTour = (x: Ouverte): void => {
+  seulsAuPays(x.partie, [ELFES]);
+  drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+};
 /** Joue les tours de `x` jusqu'à l'échéance d'une bande, le tour de l'échéance compris. */
 const jusquALEcheance = (x: Ouverte): void => {
   for (const passees = Math.floor(x.partie.etat().gameTime / RYTHME); Math.floor(x.partie.etat().gameTime / RYTHME) === passees;) {

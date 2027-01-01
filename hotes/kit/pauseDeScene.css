@@ -59,6 +59,7 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
   .gs-options .gs-ligne[data-vers-section] { flex: none; width: auto; max-height: none; min-height: 44px; font-size: 16px; }
   .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
   .gs-options > .gs-panneau:last-of-type { max-height: 42vh; }
+  .gs-options.sans-regle > .gs-panneau:last-of-type > :not(footer) { display: none; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

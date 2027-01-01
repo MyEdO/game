@@ -65,13 +65,20 @@ const libelleDuChoix = (f: Forme, o: string): string =>
 const lecture = (r: OptionalRule, v: number): string =>
   r.kind !== 'param' || r.modificateur === undefined ? String(v) : avecSigne(r.modificateur === 'malus' ? -v : v);
 
+/** Le choix entre non et oui `id`, qui vaut `valeur` et que `regler` change. */
+const ouiOuNon = (id: string, libelle: string, valeur: boolean, regler: (v: boolean) => Appel, refus: string | null): Choix => ({
+  type: 'choix', id, ton: 'neutre', libelle, focus: false, refus, bascule: `${id}/true`,
+  valeurs: [false, true].map((v) => ({ type: 'bouton', id: `${id}/${v}`, libelle: dit(v), jeu: regler(v), presse: v === valeur, focus: false, detail: null, touche: null, refus })),
+});
+const dit = (v: boolean): string => t(v ? 'valeur.oui' : 'valeur.non');
+
 /** Le contrôle de l'entrée `f`, de valeur `valeur`, dont le geste est le verbe `verbe` des réglages. */
 function controle(verbe: 'preference' | 'regle', f: Forme, valeur: PrefValue, refus: string | null): Choix | Curseur {
   const id = `${verbe}/${f.id}`;
   const valeurDe = (v: PrefValue, libelle: string): Bouton => ({ type: 'bouton', id: `${id}/${v}`, libelle, jeu: { type: verbe, args: [f.id, v] }, presse: v === valeur, focus: false, detail: null, touche: null, refus });
   switch (f.kind) {
     case 'flag':
-      return { type: 'choix', id, ton: 'neutre', libelle: f.label, focus: false, refus, valeurs: [valeurDe(false, t('valeur.non')), valeurDe(true, t('valeur.oui'))] };
+      return ouiOuNon(id, f.label, valeur as boolean, (v) => ({ type: verbe, args: [f.id, v] }), refus);
     case 'mode':
       return { type: f.options.length > OPTIONS_EN_RANGEE ? 'liste' : 'choix', id, ton: 'neutre', libelle: f.label, focus: false, refus, valeurs: f.options.map((o) => valeurDe(o, libelleDuChoix(f, o))) };
     case 'param':
@@ -139,12 +146,12 @@ function preferenceEnScene(p: Preference): PreferenceEnScene {
 /** Le livre au choix `l` tel que les options le montrent : ce qu'il apporte, et s'il se propose ; `duJeu` : les livres que le jeu écarte de
  *  lui-même, son départ. #4919 */
 function livreEnScene({ livre, apports, propose }: ReturnType<typeof lireLesRegles>['livres'][number], duJeu: readonly string[], refus: string | null): RegleEnScene {
-  const depart = !duJeu.includes(livre.id), dit = (v: boolean) => t(v ? 'valeur.oui' : 'valeur.non'), id = `livre/${livre.id}`;
+  const depart = !duJeu.includes(livre.id), id = `livre/${livre.id}`;
   const regler = (v: boolean): Appel => ({ type: 'livre', args: [livre.id, v] });
   return {
     id, nom: livre.label, maison: null, changee: propose !== depart, lecture: null, action: null,
     aide: t('houseRules.livre.aide', { liste: enListe(apports.map(({ quoi, n }) => t(`houseRules.livre.${quoi}`, { n }))) }),
-    controle: { type: 'choix', id, ton: 'neutre', libelle: livre.label, focus: false, refus, valeurs: [false, true].map((v) => ({ type: 'bouton', id: `${id}/${v}`, libelle: dit(v), jeu: regler(v), presse: v === propose, focus: false, detail: null, touche: null, refus })) },
+    controle: ouiOuNon(id, livre.label, propose, regler, refus),
     depart: { lecture: dit(depart), duLivre: false, remettre: regler(depart) },
   };
 }

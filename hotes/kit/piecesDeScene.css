@@ -130,6 +130,7 @@
 /* la chose qu'on regarde, en tête de ce qui s'en lit */
 .gs-regardee { --a-son-nom: calc(390 * var(--u)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-bottom: calc(14 * var(--u)); }
 .gs-regardee > :is(.gs-medaillon, .gs-astre, .gs-rond, .ecu) { --m: max(64px, calc(112 * var(--u))); grid-row: 1 / 3; grid-column: 1; width: var(--m); height: var(--m); margin-right: calc(18 * var(--u)); box-sizing: border-box; }
+.gs-regardee > .gs-medaillon > svg:not(.objet-peint) { color: var(--gs-or); }
 .gs-regardee > h2 { grid-column: 2; align-self: end; margin: 0; font: 500 clamp(19px, calc(var(--a-son-nom) / var(--lettres) * 2.15), calc(44 * var(--u)))/1.05 "Grenze Gotisch", serif; color: var(--gs-or-vif); }
 .gs-regardee > em { grid-area: 1 / 3 / 3 / 4; font: 700 max(28px, calc(56 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 .gs-regardee > p { grid-column: 2; align-self: start; margin: 0; font: max(15px, calc(21 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
@@ -237,6 +238,11 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-une-case { position: absolute; z-index: 1; top: calc(-4 * var(--u)); left: calc(50% + var(--m) * .2); box-sizing: border-box; min-width: max(20px, calc(32 * var(--u))); padding: 0 calc(5 * var(--u)); border-radius: 99px; background: var(--gs-or-vif); color: rgb(var(--gs-contour)); box-shadow: 0 0 0 calc(3 * var(--u)) rgb(var(--gs-fond)); font: 800 max(12px, calc(18 * var(--u)))/max(18px, calc(28 * var(--u))) "Alegreya Sans", sans-serif; text-align: center; }
 .gs-lieu-signe { display: flex; align-items: center; gap: calc(12 * var(--u)); min-width: 0; font: 600 max(15px, calc(22 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 .gs-lieu-signe > :is(svg, .objet-peint, .ecu) { flex: none; width: max(20px, calc(30 * var(--u))); height: max(22px, calc(34 * var(--u))); color: var(--gs-or); }
+/* ce qui se paie, et ce qu'il en reste, au-dessus du grand bouton */
+.gs-solde { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(12 * var(--u)); margin: 0 0 calc(8 * var(--u)); padding-inline: calc(12 * var(--u)); text-align: right; font: max(15px, calc(19 * var(--u)))/1.3 "Alegreya Sans", sans-serif; text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
+.gs-solde > .gs-visages { margin: 0; }
+.gs-solde > :last-child { flex: 1; }
+.gs-solde > .mal { color: var(--gs-perte); }
 .gs-visages { display: flex; flex-wrap: wrap; row-gap: calc(4 * var(--u)); margin-top: calc(4 * var(--u)); padding-left: calc(10 * var(--u)); }
 .gs-visages > .gs-rond { flex: none; width: max(30px, calc(48 * var(--u))); margin-left: calc(-10 * var(--u)); }
 .gs-coche { flex: none; display: grid; place-items: center; box-sizing: border-box; width: max(20px, calc(32 * var(--u))); height: max(20px, calc(32 * var(--u))); border: 2px solid var(--gs-rond); color: var(--gs-sur-insigne); }
@@ -285,7 +291,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chose > :first-child { grid-row: 1 / 3; align-self: center; box-sizing: border-box; width: var(--m); height: var(--m); }
 .gs-chose > i { display: grid; place-items: center; }
 .gs-chose > i > svg { display: block; width: 88%; height: 88%; color: var(--gs-or); }
-.gs-chose > b { grid-column: 2 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 clamp(13px, calc((100cqw - var(--m) - 11 * var(--u)) / var(--lettres) * 2.1), var(--corps))/1.2 "Alegreya Sans", sans-serif; }
+.gs-chose > b { grid-column: 2 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 clamp(12px, calc((100cqw - var(--m) - 11 * var(--u)) / var(--lettres) * 2.1), var(--corps))/1.2 "Alegreya Sans", sans-serif; }
 .gs-chose:not(:has(> em, > small)) > b { grid-row: 1 / 3; align-self: center; }
 .gs-chose > em { grid-column: 2; font: 700 max(16px, calc(22 * var(--u)))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
 .gs-chose > small { grid-column: 3; overflow: hidden; font: 500 var(--precise)/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); white-space: nowrap; text-overflow: ellipsis; }
@@ -293,9 +299,9 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chose > .gs-touche { position: absolute; top: auto; bottom: 0; left: calc(var(--m) - 12px); min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; }
 .gs-choses:not(.a-choisir) > .gs-chose.long { grid-column: 1 / -1; }
 .gs-choses:not(.a-choisir) > .gs-chose.long > em { grid-column: 2 / -1; font-size: max(15px, calc(20 * var(--u))); line-height: 1.25; white-space: normal; }
-.gs-choses.serrees { --m: max(24px, calc(34 * var(--u))); --corps: max(14px, calc(19 * var(--u))); grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(max(104px, calc(160 * var(--u))), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
+.gs-choses.serrees { --m: max(24px, calc(34 * var(--u))); --corps: max(14px, calc(19 * var(--u))); grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(max(104px, calc(160 * var(--u))), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
 .gs-choses.serrees > .gs-chose { column-gap: max(5px, calc(8 * var(--u))); }
-.gs-choses.serrees > .gs-chose > b { font-size: clamp(12px, calc((100cqw - var(--m) - 8 * var(--u)) / var(--lettres) * 2.1), var(--corps)); }
+.gs-choses.serrees > .gs-chose > b { font-size: clamp(12px, calc((100cqw - var(--m) - 8 * var(--u)) / var(--lettres) * 1.8), var(--corps)); }
 .gs-chose.pale, .gs-chose[aria-disabled="true"] { opacity: .55; }
 .gs-chose.mal > :is(b, em) { color: var(--gs-perte); }
 .gs-chose.bon > em { color: var(--gs-vive); }
@@ -306,7 +312,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-choses.a-choisir { --m: max(60px, calc(96 * var(--u))); --place: max(104px, calc(186 * var(--u))); grid-template-columns: repeat(auto-fill, minmax(var(--place), max-content)); gap: calc(20 * var(--u)) calc(12 * var(--u)); justify-content: start; }
 .a-choisir .gs-chose { container-type: normal; grid-template: var(--m) auto auto auto / minmax(0, var(--place)); justify-content: center; justify-items: center; align-content: start; row-gap: calc(2 * var(--u)); text-align: center; }
 .a-choisir .gs-chose > * { grid-column: 1; grid-row: auto; max-width: 100%; }
-.a-choisir .gs-chose > .gs-medaillon > svg { width: 82%; height: 82%; }
+:is(.a-choisir .gs-chose, .gs-regardee) > .gs-medaillon > svg { width: 82%; height: 82%; }
 .a-choisir .gs-chose > b { margin-top: calc(7 * var(--u)); max-width: none; font-size: clamp(12px, calc(var(--place) / var(--lettres) * 1.9), var(--corps)); overflow: visible; }
 .a-choisir .gs-chose > small { order: 1; }
 .a-choisir .gs-chose > em { order: 2; }
@@ -333,6 +339,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-choses.en-rang { --m: calc(74 * var(--u)); --corps: max(13px, calc(18 * var(--u))); grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(4 * var(--u)); justify-content: stretch; align-items: end; }
 .en-rang .gs-chose { grid-template: max-content auto auto / minmax(0, 1fr); }
 .en-rang .gs-chose > b { max-width: none; font-size: clamp(12px, calc(270 * var(--u) / var(--lettres)), var(--corps)); overflow: visible; }
+.en-rang .gs-chose > small { font-size: clamp(11px, calc(100cqw / var(--lettres) * 2), var(--precise)); }
 .en-rang .gs-chose.vu > :first-child { width: calc(var(--m) * 1.25); height: calc(var(--m) * 1.25); }
 /* l'une ou l'autre */
 .gs-choses.ou { column-gap: calc(46 * var(--u)); }
@@ -369,6 +376,39 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-chrome .gs-etapes > span { color: var(--gs-refuse); }
 .gs-etapes > button:hover > b { color: var(--gs-or-vif); }
 /* des mots à la file, sans cadre : un point les sépare, rogné en tête de ligne, un trait dessous dit ceux qui se pressent */
+/* ce qui ne dit que oui ou non : son nom, ce que le oui donnerait, le loquet */
+.gs-chrome .gs-bascule { display: flex; align-items: center; gap: calc(14 * var(--u)); box-sizing: border-box; width: 100%; min-height: max(40px, calc(54 * var(--u))); padding: 0 calc(32 * var(--u)); background: none; text-align: left; font: 500 max(16px, calc(25 * var(--u)))/1.2 Alegreya, serif; color: var(--gs-os); }
+.gs-chrome .gs-bascule.seule { width: auto; padding-inline: calc(6 * var(--u)); }
+.gs-bascule > span { flex: 1; min-width: 0; }
+.gs-bascule > em { font: 700 max(15px, calc(23 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-bascule > i { flex: none; position: relative; width: calc(var(--loquet) * 1.9); height: var(--loquet); --loquet: max(18px, calc(26 * var(--u))); border-radius: var(--loquet); background: rgba(var(--gs-relief), .3); transition: background .15s; }
+.gs-bascule > i::after { content: ""; position: absolute; inset: 3px auto 3px 3px; aspect-ratio: 1; border-radius: 50%; background: var(--gs-os-2); transition: translate .15s, background .15s; }
+.gs-bascule[aria-checked="true"] > i { background: var(--gs-or); }
+.gs-bascule[aria-checked="true"] > i::after { translate: calc(var(--loquet) * .9) 0; background: rgb(var(--gs-contour)); }
+.gs-bascule[aria-disabled="true"] { opacity: .55; }
+.gs-chrome .gs-bascule:not([aria-disabled="true"]):hover { background: none; color: var(--gs-or-vif); }
+.gs-en-tete-de-choix { display: flex; align-items: center; justify-content: space-between; gap: calc(20 * var(--u)); min-height: calc(54 * var(--u)); padding-inline: calc(32 * var(--u)); }
+.gs-chrome .gs-en-tete-de-choix > :is(h3, .gs-puces) { margin: 0; }
+.gs-en-tete-de-choix > b { font: 700 max(16px, calc(24 * var(--u)))/1.1 "Alegreya Sans", sans-serif; white-space: nowrap; }
+.gs-en-tete-de-choix > b > em { font-style: normal; color: var(--gs-or); }
+.gs-en-tete-de-choix > .tenu, .gs-en-tete-de-choix > .tenu > em { color: var(--gs-or-vif); }
+/* le corps où l'on vise : la figure au milieu, chaque Localisation à sa hauteur, son nom relié à sa place */
+.gs-corps-vise { display: grid; grid-template: repeat(3, 1fr) / minmax(0, 1fr) calc(180 * var(--u)) minmax(0, 1fr); column-gap: calc(8 * var(--u)); height: calc(204 * var(--u)); margin: 0 calc(32 * var(--u)); }
+.gs-corps-vise > .gs-vise { grid-area: 1 / 2 / -1; position: relative; overflow: hidden; }
+/* debout dans tout le cadre : les pieds d'une figure sont à 130 des 150 de son dessin */
+.gs-vise > svg.figurine { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateY(10%) scale(2); transform-origin: 50% 86.7%; }
+.gs-vise > svg.figurine > :not(defs, .corps) { display: none; }
+.gs-vise > svg:last-of-type { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--gs-os-2); stroke-width: 1px; opacity: .8; pointer-events: none; }
+.gs-vise > svg > path { vector-effect: non-scaling-stroke; }
+.gs-vise > svg > path.tenu { stroke: var(--gs-or-vif); stroke-width: 2px; }
+.gs-vise > span { position: absolute; cursor: pointer; }
+.gs-vise > span > i { position: absolute; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border: 1px solid rgb(var(--gs-contour)); border-radius: 50%; background: var(--gs-os); transform: translate(-50%, -50%); }
+.gs-vise > span:hover > i { background: var(--gs-or-vif); }
+.gs-vise > span.tenu > i { width: calc(24 * var(--u)); height: calc(24 * var(--u)); background: var(--gs-or-vif); box-shadow: 0 0 calc(14 * var(--u)) var(--gs-lueur); }
+.gs-chrome .gs-corps-vise > button { align-self: center; grid-column: 3; display: grid; min-height: calc(64 * var(--u)); align-content: center; padding: 0; background: none; text-align: left; font: 500 max(15px, calc(25 * var(--u)))/1.1 Alegreya, serif; color: var(--gs-os); white-space: nowrap; }
+.gs-chrome .gs-corps-vise > button.a-gauche { grid-column: 1; text-align: right; }
+.gs-corps-vise > button > em { font: 700 max(15px, calc(23 * var(--u)))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-chrome .gs-corps-vise > button:is(:hover, [aria-pressed="true"]) { background: none; color: var(--gs-or-vif); }
 .gs-puces { overflow-x: clip; display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--u)) calc(14 * var(--u)); }
 .gs-chrome .gs-puces > * { position: relative; box-sizing: border-box; max-width: 100%; padding: calc(3 * var(--u)) 0; font: 600 max(15px, calc(19 * var(--u)))/1.3 "Alegreya Sans", sans-serif; }
 .gs-puces > * + span::before { content: "·"; position: absolute; right: calc(100% + 7 * var(--u)); transform: translateX(50%); color: var(--gs-or); }
@@ -499,7 +539,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-precisions > small { grid-area: 1 / 1; }
 .gs-precisions > [aria-hidden] { visibility: hidden; }
 .gs-reglage > button:first-child::before { content: ""; position: absolute; inset: 0; }
-.gs-reglage > :is(.gs-modes, .gs-curseur) { position: relative; flex: none; max-width: 100%; }
+.gs-reglage > :is(.gs-modes, .gs-curseur, .gs-bascule) { position: relative; flex: none; max-width: 100%; }
 .gs-reglage > em { font: 700 max(14px, calc(19 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); text-align: right; }
 .gs-reglage > :is(small, .gs-precisions) { flex: 1 0 100%; }
 .gs-chrome .gs-reglage:not(.tenu):has(> button:first-child):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
@@ -555,6 +595,8 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
   .gs-ecran { gap: calc(18 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); }
 }
 @media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vw / 720); } }
+/* au pouce, les crans de deux choses voisines se tiennent à l'écart */
+@media (max-width: 899px) and (orientation: portrait) { .gs-choses.a-choisir:has(> .gs-dose) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 899px) and (orientation: portrait) { .gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(100vw - 280 * var(--u)); } }
 @media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
 @media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vh / 760); } }

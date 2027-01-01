@@ -419,7 +419,7 @@ const dansLOrdreDesNoms = (options: OptionDeCreation[]): OptionDeCreation[] => {
   const nom = (o: OptionDeCreation): string => (o.genre === 'nom' ? o.nom : '');
   return [...options].sort((a, b) => nom(a).localeCompare(nom(b), 'fr'));
 };
-export const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: RaisonDuRefus | null = null, renvoi: CibleDuCompendium | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
+export const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: RaisonDuRefus | null = null, renvoi: CibleDuCompendium | null = null): Extract<OptionDeCreation, { genre: 'nom' }> => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
 /** Le choix de l'utilisation du Talent `id` à `adresse` : chaque utilisation de `pool` par le geste `nom`, `choisie`
  *  marquée. LDB 10 l.17 */
 export const choixDUtilisation = (adresse: AdresseDeCreation, id: string, pool: readonly string[], choisie: string | null | undefined, nom: 'utilisation' | 'utilisationOctroyee', cat: Catalogue): RubriqueDeCreation =>
@@ -746,7 +746,7 @@ export function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   return [
     gesteDe('tirage', geste('tirerUneVariante')),
     choix('variante', { genre: 'page', quoi: 'variante' }, [
-      nomme(t('crea.vue.aucuneVariante'), geste('variante', null), d.variante === null),
+      { ...nomme(t('crea.vue.aucuneVariante'), geste('variante', null), d.variante === null), icone: 'interface/interdit' },
       ...variantesOffertes(d, cat).map((pose) => {
         const cle = garanti(cleDuTrait(pose), pose.id, 'clé de la variante');
         return nomme(dataLabel(traitLisible(pose, undefined, cat)), geste('variante', cle), d.variante?.facultatif === cle, null, renvoyable('traits', pose.id, pose.id, cat).renvoi);

@@ -1,4 +1,4 @@
-/** La campagne de Mordheim sans écran (MyEdO/game#5215) : son ouverture au 6 Pflugzeit 2512, chaque lieu de sa carte, une
+/** La campagne de Mordheim sans écran (MyEdO/game#5215) : son ouverture au 6 Pflugzeit 2002, chaque lieu de sa carte, une
  *  semaine où l'IA mène les huit bandes, la garde des menaces, les camps sans bataille, la paie de la Fosse,
  *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille de chaque camp, chaque fin et leur priorité, et la
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
@@ -137,15 +137,15 @@ beforeAll(() => {
 describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
-  it('s’ouvre sans refus sur la carte, au 6 Pflugzeit 2512, la bande à Essen ralliée à sa faction, chaque garde à son quartier, et Mittherbst à venir', () => {
+  it('s’ouvre sans refus sur la carte, au 6 Pflugzeit 2002, la bande à Essen ralliée à sa faction, chaque garde à son quartier, et Mittherbst à venir', () => {
     const o = ouvrirLaCampagne(1, [BANDE]);
     parties.push(o);
     const s = o.partie.etat();
-    expect(toDate(s.gameTime)).toMatchObject({ annee: 2512, jour: 6, mois: { id: 'pflugzeit' } });
+    expect(toDate(s.gameTime)).toMatchObject({ annee: 2002, jour: 6, mois: { id: 'pflugzeit' } });
     expect([s.screen, s.worldMap!.depart?.id, s.tourDeCampagne?.numero]).toEqual(['campaign', 'bourg', 1]);
     expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)).toMatchObject({ faction: BANDE, position: { lieu: 'bourg' } });
     expect(Object.fromEntries(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).map((c) => [c.position!.lieu, c.faction]))).toEqual(GARDES);
-    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ annee: 2512, intercalaire: { id: 'mittherbst' } });
+    expect(toDate(jourDuDrapeau(s)), 'le jour où tombe le drapeau').toMatchObject({ annee: 2002, intercalaire: { id: 'mittherbst' } });
   }, 60_000);
 
   it('le tour où tombe Mittherbst lève son drapeau', () => {
