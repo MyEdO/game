@@ -3162,9 +3162,11 @@
         "label": "Oubli",
         "ops": [
           {
-            "op": "oublierLeSort"
+            "op": "oublierLeSort",
+            "page": true
           }
         ],
+        "maison": "Le lanceur tient le livre des deux mains : il étouffe la page en feu, et le grimoire ne reçoit aucun État En flammes (VDM 10 l.262). Lecture révisable.",
         "source": {
           "book": "vents-de-la-magie",
           "page": 25,
@@ -9234,6 +9236,199 @@
           "book": "temple-of-spite",
           "page": 63,
           "note": "TOS 27 l.46"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscast-grimoire",
+    "type": "miscast",
+    "label": "Incantations Imparfaites de Grimoire",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 165,
+      "note": "TABLEAU D'INCANTATION IMPARFAITE DE GRIMOIRE, VDM 76 l.34-44"
+    },
+    "gravite": "grimoire",
+    "entries": [
+      {
+        "id": "grimoire-marquer-les-esprits",
+        "min": 1,
+        "max": 2,
+        "label": "Marquer les esprits",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "sum": [
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                1
+              ]
+            },
+            "ignoreTB": false,
+            "ignoreAP": true
+          },
+          {
+            "op": "retenirLeSort"
+          }
+        ],
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-incantation-imparfaite-de-grimoire",
+              "secOcc": 1,
+              "row": "01–02",
+              "col": "#2",
+              "sum": "af172c80b99fdec1"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 165,
+          "note": "VDM 76 l.40"
+        }
+      },
+      {
+        "id": "grimoire-qui-n-enchante-rien",
+        "min": 3,
+        "max": 10,
+        "label": "Qui n’enchante rien n’a rien",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "sum": [
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                4
+              ]
+            },
+            "ignoreTB": false,
+            "ignoreAP": true
+          }
+        ],
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-incantation-imparfaite-de-grimoire",
+              "secOcc": 1,
+              "row": "03–10",
+              "col": "#2",
+              "sum": "862f65c25c2bba3f"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 165,
+          "note": "VDM 76 l.41"
+        }
+      },
+      {
+        "id": "grimoire-aucun-effet",
+        "min": 11,
+        "max": 90,
+        "label": "Aucun effet",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-incantation-imparfaite-de-grimoire",
+              "secOcc": 1,
+              "row": "11–90",
+              "col": "#2",
+              "sum": "934307dc6d7d438d"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 165,
+          "note": "VDM 76 l.42"
+        }
+      },
+      {
+        "id": "grimoire-partir-en-fumee",
+        "min": 91,
+        "max": 95,
+        "label": "Partir en fumée",
+        "ops": [
+          {
+            "op": "oublierLeSort",
+            "page": true
+          }
+        ],
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-incantation-imparfaite-de-grimoire",
+              "secOcc": 1,
+              "row": "91–95",
+              "col": "#2",
+              "sum": "8b63e43d09a36452"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 165,
+          "note": "VDM 76 l.43"
+        }
+      },
+      {
+        "id": "grimoire-bruler-le-manuel",
+        "min": 96,
+        "max": 100,
+        "label": "Brûler le manuel par les deux bouts",
+        "ops": [
+          {
+            "op": "detruireLObjet",
+            "vise": "grimoire"
+          }
+        ],
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "76",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-d-incantation-imparfaite-de-grimoire",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "#2",
+              "sum": "25d7925d6d02050e"
+            }
+          ]
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 165,
+          "note": "VDM 76 l.44"
         }
       }
     ]

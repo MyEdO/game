@@ -244,6 +244,34 @@ describe('la nuit des bêtes hors du groupe (LDB 18 l.294)', () => {
   });
 });
 
+describe('la toilette des bêtes à l’aube (LDB 46 l.68)', () => {
+  const SALE = { corps: { conditions: [{ id: 'extenue', value: 1, unlockBy: 'toilette' as const, deverrouillerSeulement: true }] } } as unknown as Partial<Bete>;
+  const sale = (b: Banc, uid: string): boolean => corps(b, uid)?.conditions?.some((c) => c.unlockBy === 'toilette') ?? false;
+  const MER = { id: 'mer-de-test', a: { id: LIEU }, b: { id: DESERT }, km: 100, modes: [], voie: { id: 'maritime' } } as never;
+  const SEC = lieuDeTest('lieu-sec-de-test');
+  const enMer = (b: Banc): void => {
+    const id = b.getState().compagnies[1]!.id;
+    b.setState({ worldMap: { ...CARTE, places: [...CARTE.places, { id: SEC, label: 'Sec', pos: { x: 5, y: 9 }, scene: { id: 'scene-seche' } }], routes: [MER] }, tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'mer-de-test', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: DESERT }, depart: 0, heures: 8, H: 8, arrivee: 90 * J, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: null } } } } as never);
+  };
+  const auTour = (b: Banc): void => b.setState({ tourDeCampagne: premierTour(0, 1) as never });
+  const auGite = (b: Banc): void => b.setState((s) => ({ tourDeCampagne: premierTour(0, 1) as never, party: s.party.map((h) => ({ ...h, gitePaye: 1 })) }));
+  it.each<[string, Omit<Monde, 'betes'>, Partial<Bete>, ((b: Banc) => void) | null, boolean]>([
+    ['du groupe, son maître au gîte', { party: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT } }, {}, auGite, false],
+    ['du groupe, au campement sec', { party: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT } }, {}, auTour, true],
+    ['de la réserve, son maître logé', EN_RESERVE, {}, null, false],
+    ['de la réserve, au campement sec', { autre: { membres: [heros('maitre', SOIGNEUR)], position: { lieu: DESERT } } }, {}, null, true],
+    ['de la réserve, en mer', { autre: { membres: [heros('maitre', SOIGNEUR)] } }, {}, enMer, false],
+    ['déposée au lieu désert, son maître logé', EN_RESERVE, auLieu(DESERT), null, true],
+    ['déposée à terre loin de l’eau, son maître en mer', { autre: { membres: [heros('maitre', SOIGNEUR)] } }, auLieu(SEC), enMer, true],
+  ])('%s', (_cas, monde, extra, poser, reste) => {
+    const b = monter({ ...structuredClone(monde), betes: [bete('chien', 'maitre', { ...structuredClone(SALE), ...extra })] });
+    poser?.(b);
+    expect(sale(b, 'chien'), 'prémisse : souillée').toBe(true);
+    passer(b, J, REUSSITE);
+    expect(sale(b, 'chien')).toBe(reste);
+  });
+});
+
 describe('les bourses (AA 70 l.29 ; LDB 66 l.14)', () => {
   it('l’écurie du maître logé se paie de sa bourse chaque jour ; vide, sa bête est négligée', () => {
     const b = monter({ reserve: [{ heros: heros('maitre', {}, ECURIE), noeud: AUBERGE }], betes: [bete('chien', 'maitre')] });

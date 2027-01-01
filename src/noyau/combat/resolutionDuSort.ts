@@ -103,7 +103,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
-import { declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } from './contrecoupDuSort';
+import { applyMiscast, declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } from './contrecoupDuSort';
 import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { entreeDeFait } from '../../engine/faits';
@@ -377,7 +377,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   const issues = new Set<ReturnType<typeof declencherLImparfaite>['issue']>();
   return {
     reussi, inscription, options, issues,
-    optionsDuSort: { ...regimeDuSort(caster, contrecoups, spell, composant && !imposee, cat), dr: res.sl },
+    optionsDuSort: { ...regimeDuSort(caster, contrecoups, spell, composant && !imposee, cat), dr: res.sl, ...(spell.grimoire ? { grimoire: spell.grimoire } : {}) },
     suites: suitesDuTest(get, caster, contrecoups, { propre, roll: res.roll, reussi, composant }, !isSort || res.sansTest),
     contrecoup: (severite: MiscastSeverity, opts: OptionsDeLImparfaite): EntreeDuJournal[] => {
       const { lignes: siennes, issue } = declencherLImparfaite(get, set, caster, severite, { ...opts, ...options });
@@ -506,7 +506,7 @@ function soufflerDuSort({ get, set, passe, cat, caster, spell, res, battle, port
 }
 
 /** Les contrecoups du Test : les ops de son dé, ses Incantations Imparfaites que les options prises n’écartent pas, et l'énergie
- *  étrangère d'un jet raté. TOS 27 l.33 ; TOS 28 l.12 */
+ *  étrangère d'un jet raté ; le Sort lu au grimoire tire en plus sur la table du livre à sa Maladresse. TOS 27 l.33 ; TOS 28 l.12 ; VDM 76 l.36 */
 function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupes, reglages, infligees, lignes }: Lancement, { suites, optionsDuSort, contrecoup, reussi }: TestDuLancement): void {
   const epargnes = groupes.filter((g) => !g.siDegats || infligees > 0)
     .flatMap((g) => g.options.flatMap((o) => (o.epargne && reglages.optionsDeSurincantation?.includes(o.cle) ? [o.epargne] : [])));
@@ -514,6 +514,9 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
   for (const { severite, zone, sansRemede } of epargnes.includes('tout') ? [] : suites.tirages) {
     lignes.push(...contrecoup(severite, { ...optionsDuSort, ...sujetsDuTirage(get, set, caster, zone), sansRemede, ...(spell.imparfaite ? { sortSubi: spell.imparfaite } : {}), ...(epargne ? { epargneDeCorruption: epargne } : {}) }));
     epargne = 0;
+  }
+  if (spell.grimoire && isSort && res.isFumble && regleActive('magie-vdm-incantation', cat)) {
+    lignes.push(...applyMiscast(get, set, caster, 'grimoire', { sort: spell.id, grimoire: spell.grimoire }));
   }
   if (!isSort || res.sansTest || reussi) return;
   const domaine = auDomaineDuLancement(caster, spell, cat).domain?.id;

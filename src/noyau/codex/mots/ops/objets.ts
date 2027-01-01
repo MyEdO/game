@@ -91,7 +91,7 @@ export const MOTS_DES_OBJETS = {
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
   piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),
   maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
-  detruireLObjet: (o) => t(o.vise === 'objetUtilise' ? 'codex.op.objetDetruit.objetUtilise' : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
+  detruireLObjet: (o) => t(o.vise !== 'armeVisee' ? `codex.op.objetDetruit.${o.vise}` : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),
   removeShipPoste: (o) => t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') }),
   light: (o, cat) => t('codex.op.lumiere', { n: humanizeFormula(o.radiusM, cat) }) + (o.feu ? t('codex.op.lumiere.feu') : '') + (o.perceLesTenebres ? t('codex.op.lumiere.perceLesTenebres') : ''),

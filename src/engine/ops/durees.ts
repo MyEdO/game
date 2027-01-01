@@ -62,8 +62,9 @@ import { suspendSource } from '../suspension';
 import { objetsMagiques, prisesEntieres, retirerLesUnites } from '../items/inventaire';
 import { hasQuality } from '../qualities/dispatch';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { oublierLeSort, sortsDeToutDomaine } from '../grimoire';
+import { oublierLeSort, retenirLeSort, sortsDeToutDomaine } from '../grimoire';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 
 type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {
@@ -385,13 +386,26 @@ export const OPS_DE_LA_DUREE = {
       appliquer({ op: 'suspendreLObjet', origine: { id: id as Id<'trapping'> } }, duree);
     }
   },
-  // CRB 070 l.208 ; EDOC 104 l.116
+  // VDM 76 l.40
+  retenirLeSort: (o, { target, ctx, cat, appliquer }) => {
+    const sort = entreeDe('spells', ctx.sortDuContrecoup, cat);
+    if (!sort || target.spells?.includes(sort.id)) return;
+    retenirLeSort(target, sort, undefined, cat);
+    appliquer(o);
+  },
+  // CRB 070 l.208 ; EDOC 104 l.116 ; VDM 10 l.262
   oublierLeSort: (o, { target, ctx, cat, sujets, source, sortie, appliquer, lecteurDe }, rang) => {
     const oublie = sortOublie(target, o, ctx, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('sort'));
     const ecrits = ecritsOublies(target, o, ctx);
-    if (ecrits.length) retirerLesUnites(target, prisesEntieres(target, ecrits), sortie, sourceDuLot(ctx), cat);
+    if (o.page) {
+      for (const livre of ecrits) {
+        const sort = garanti(ctx.sortDuContrecoup, livre.uid, 'Sort lu au grimoire') as Id<'spell'>;
+        livre.sortsEcrits = livre.sortsEcrits?.filter((id) => id !== sort);
+        appliquer({ op: 'oublierLeSort', spell: { id: sort }, page: true });
+      }
+    } else if (ecrits.length) retirerLesUnites(target, prisesEntieres(target, ecrits), sortie, sourceDuLot(ctx), cat);
     if (oublie === undefined) return;
-    const { durationDays: _jours, ...oubli } = o;
+    const { durationDays: _jours, page: _page, ...oubli } = o;
     const nomme = o.auHasard ? { op: 'oublierLeSort' as const, spell: { id: oublie as Id<'spell'> } } : oubli;
     if (o.durationDays !== undefined) {
       const duree = durationFromOp(o, ctx, sujets);

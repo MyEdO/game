@@ -160,7 +160,8 @@ export function effectiveSpellOf(
   const subject = { id: spell.id, domain: spell.domain?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, politiqueDIncantation('niDuGrimoire', cat));
   const reduit = spell.ritual?.reduced;
-  return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
+  const grimoire = support.inscription ? lanceur && carriedGrimoire(lanceur, pc.spellId)?.uid : support.uid;
+  return { ...spell, ...(grimoire ? { grimoire } : {}), cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
 
 /** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 12 l.11, l.207 */

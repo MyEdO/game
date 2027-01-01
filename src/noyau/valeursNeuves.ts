@@ -302,6 +302,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'regainDeFortune': return { op: 'regainDeFortune', plafond: 0, jusqua: 'intermedeOuTrahison' };
     case 'fortuneCorruptrice': return { op: 'fortuneCorruptrice' };
     case 'oublierLeSort': return { op: 'oublierLeSort' };
+    case 'retenirLeSort': return { op: 'retenirLeSort' };
     case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
     case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, value: 50, tailleMin: 'petite' };
     case 'sortDeLOccupant': return { op: 'sortDeLOccupant', value: 50, parmi: [{ spell: { id: '' }, target: 'adversaire' }] };

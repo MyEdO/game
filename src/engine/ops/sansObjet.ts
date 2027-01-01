@@ -118,7 +118,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'location' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'attackKind' | 'affliction' | 'sourceSpell' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'objet' | 'victime' | 'now' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'location' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'attackKind' | 'affliction' | 'sourceSpell' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'grimoire' | 'objet' | 'victime' | 'now' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -550,9 +550,11 @@ export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue
   return { ...reste, mod: resolue(mod) + resolue(plus) } as O;
 }
 
-/** Les écrits de `c` où ce Sort est inscrit, quand `o` les efface (`ecrits`). EDOC 104 l.25 */
-export function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
+/** Les écrits de `c` où ce Sort est inscrit, quand `o` les efface (`ecrits`), ou le grimoire où il le lit, quand elle en brûle la page (`page`).
+ *  EDOC 104 l.25 ; VDM 10 l.262 */
+export function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'grimoire' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
+  if (o.page) return (c.items ?? []).filter((i) => i.uid === ctx.grimoire && !i.destroyed && !!sort && !!i.sortsEcrits?.includes(sort));
   const cat = catalogueDu(ctx);
   return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort && !p.recueil ? [p.item] : [])) : [];
 }

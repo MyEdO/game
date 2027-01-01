@@ -96,7 +96,8 @@ function rangeesLisibles(o: Extract<GameOp, { op: 'rollTable'; entries: unknown 
 }
 
 export const MOTS_DE_LA_DUREE = {
-  oublierLeSort: (o, cat) => (o.spell ? t('codex.op.oublierLeSort.nomme', { sort: refLabel('spells', o.spell, undefined, cat) }) : t(o.auHasard ? 'codex.op.oublierLeSort.auHasard' : 'codex.op.oublierLeSort')) + (o.ecrits ? t('codex.op.oublierLeSort.ecrits') : '') + pendant(o, cat),
+  retenirLeSort: () => t('codex.op.retenirLeSort'),
+  oublierLeSort: (o, cat) => o.page ? (o.spell ? t('codex.op.oublierLeSort.page.nomme', { sort: refLabel('spells', o.spell, undefined, cat) }) : t('codex.op.oublierLeSort.page')) : (o.spell ? t('codex.op.oublierLeSort.nomme', { sort: refLabel('spells', o.spell, undefined, cat) }) : t(o.auHasard ? 'codex.op.oublierLeSort.auHasard' : 'codex.op.oublierLeSort')) + (o.ecrits ? t('codex.op.oublierLeSort.ecrits') : '') + pendant(o, cat),
   grantCareerTalent: (o, cat) => t('codex.op.octroiDeTalentDeCarriere', { nom: refLabel('talents', o.talent, undefined, cat) }),
   dissiper: (o, cat) => t(o.essai ? 'codex.op.dissiper.essai' : 'codex.op.dissiper', {
     quoi: listeEt([...(o.spells ? [t(`codex.op.dissiper.${o.spells}`) + (o.domains || o.chaos ? t('codex.op.dissiper.domaines', { noms: [...(o.domains ?? []).map((id) => refLabel('domains', { id }, undefined, cat)), ...(o.chaos ? [t('codex.op.dissiper.chaos')] : [])].join(', ') }) : '')] : []), ...(o.prieres ? [t('codex.op.dissiper.prieres')] : []), ...(o.service ? [t('codex.op.dissiper.service')] : []), ...(o.spell ? [t('codex.op.dissiper.sort', { nom: refLabel('spells', o.spell, undefined, cat) })] : [])]),

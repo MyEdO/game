@@ -192,6 +192,7 @@ export const step = {
   'step.incantationImparfaiteMineure': 'Incantation Imparfaite Mineure',
   'step.colereDesDieux': 'Colère des dieux',
   'step.complicationMagique': 'Complication magique',
+  'step.incantationImparfaiteDeGrimoire': 'Incantation Imparfaite de Grimoire',
   // Le titre de la révélation d'une Incantation Imparfaite, et l'en-tête court de son étape.
   'step.incantationImparfaite': 'Incantation Imparfaite',
   'step.imparfaite': 'Imparfaite',
