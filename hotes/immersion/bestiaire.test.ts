@@ -36,7 +36,7 @@ const tenu = {
 } as const;
 const prises = { main: { os: 'paume', position: [0, 2, 0], rotation: [0, Math.PI / 2, 0] } } as const;
 
-it('transporte le rigide entier entre les prises et le laisse suivre le poignet du seul profil inspecté', async () => {
+it('transporte le rigide dégainé entre les prises et le laisse suivre le poignet du seul profil inspecté', async () => {
   const origine = new Bone(), paume = new Bone(), piece = new Group();
   origine.name = tenu.source.os;
   paume.name = prises.main.os;
@@ -46,7 +46,9 @@ it('transporte le rigide entier entre les prises et le laisse suivre le poignet 
   const bois = new MeshStandardMaterial({ name: 'plastron' });
   const detruire = vi.spyOn(bois, 'dispose');
   piece.add(new Mesh(new BoxGeometry(), bois), new Mesh(new BoxGeometry(), bois));
-  origine.add(new Bone(), piece);
+  const etui = new Mesh(new BoxGeometry(), bois);
+  etui.userData.fourreau = true;
+  origine.add(new Bone(), piece, etui);
   const scene = new Group().add(paume), objet = new Group().add(origine);
   const animations = [new AnimationClip('souffle', 1, [new NumberKeyframeTrack('paume.position[y]', [0, 1], [0, 1])])];
   const charger = vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
@@ -64,6 +66,7 @@ it('transporte le rigide entier entre les prises et le laisse suivre le poignet 
   expect(monte.children.every((m) => m.castShadow && m.receiveShadow)).toBe(true);
   expect((monte.children[0] as Mesh).material).toBe(bois);
   expect(piece.parent).toBe(origine);
+  expect(etui.parent).toBe(origine);
   expect(paume.children).toHaveLength(0);
   const avant = monte.getWorldPosition(new Vector3());
   vie!.avancer(0.5);

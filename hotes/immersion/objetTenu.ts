@@ -18,7 +18,7 @@ export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Atta
   const origine = objet.getObjectByName(source.os), main = porteur.getObjectByName(cible.os);
   if (!(origine instanceof Bone) || !(main instanceof Bone)) throw new Error('Os de prise absent du modèle.');
   const versLaMain = repereDePrise(cible).multiply(repereDePrise(source).invert());
-  const pieces = origine.children.filter((enfant) => !(enfant instanceof Bone) && enfant.getObjectByProperty('isMesh', true));
+  const pieces = origine.children.filter((enfant) => !(enfant instanceof Bone) && enfant.userData.fourreau !== true && enfant.getObjectByProperty('isMesh', true));
   if (!pieces.length) throw new Error('Aucun objet rigide à la prise main.');
   for (const piece of pieces) {
     const copie = piece.clone();
