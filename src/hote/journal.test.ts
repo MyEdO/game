@@ -1696,7 +1696,7 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
     ['météo en mer (MDG 63 l.5)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'weather', id: 'mer-des-griffes' },
-      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est' })],
+      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est', aspect: 'vent latéral' })],
     ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'river-navigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
     ['repères au signal (MDG 64 l.31, l.47)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,

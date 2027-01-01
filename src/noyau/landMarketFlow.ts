@@ -57,6 +57,7 @@ import {
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
   ouvrirLeChoixDeNegoce,
+  encPayable,
   porteurDuChoix,
   prixDeCargaisonLocale,
   refusDuNegoce,
@@ -426,22 +427,21 @@ export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: bo
   return Math.max(0, Math.round(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100) * PA_PER_CO)) / PA_PER_CO;
 }
 
-/** Les termes de l'achat de `enc` de l'offre `offre` : ceux du commerce, ou d'une offre de contrebande le coût de son statut,
+/** Les termes de l'achat de l'offre `offre`, le prix de `enc` compris : ceux du commerce, ou d'une offre de contrebande le coût de son statut,
  *  les termes de son Marchandage (`termes`), et `sansMarchandage` quand son statut n'en admet pas. PUR. MSRC 40 l.124-128 ;
  *  Salzenmund 71 l.71-81 */
-function termesDAchatALaHalle(s: Jeu, offre: LandOffer, enc: number, cat: Catalogue) {
+function termesDAchatALaHalle(s: Jeu, offre: LandOffer, cat: Catalogue) {
   const local = prixDeCargaisonLocale(s, s.landMarket?.placeId, offre.cargoId, cat);
   const statut = offre.statut === undefined ? undefined : statutDeContrebande(offre.statut, cat);
-  const partiel = enc < offre.enc;
   const demande = offre.basePrice * ((statut?.coutPct ?? 100) / 100) * local.facteur;
-  const prixGoldAu = (pct: number) => prixDuLotDeCargaison(enc, demande, partiel, pct, cat);
+  const prixGoldAu = (enc: number, pct: number) => prixDuLotDeCargaison(enc, demande, enc < offre.enc, pct, cat);
   return {
-    partiel, prixGoldAu, refus: local.refus,
+    prixGoldAu, refus: local.refus,
     termes: statut && cat['contrebande.json'].marchandage.achat, sansMarchandage: statut?.sansMarchandage === true,
   };
 }
 
-/** Devis d'achat d'un lot : `enc` retenu (défaut : l'offre entière dans la place libre du porteur),
+/** Devis d'achat d'un lot : `enc` retenu (défaut : ce que la bourse paie, `encPayable`, de l'offre dans la place libre du porteur),
  *  estimation AVANT Marchandage (après, au Marchandage consigné de l'offre), PLANCHER au meilleur Marchandage possible du groupe
  *  (`remiseMaximaleDeMarchandage`), au prix demandé sans Marchandage, et refus (`null` : le geste passe au Marchandage). Une bourse sous le
  *  plancher refuse avant le jet ; entre le plancher et le prix, elle se juge après le jet. */
@@ -457,14 +457,15 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   if (!offre) return { enc: 0, partiel: false, estimationGold: 0, plancherGold: 0, refus: { motif: 'offreRetiree' } };
   const porteur = bulkCarriers(vueDuMarche(s), cat).find((c) => c.id === porteurId);
   const libre = porteur ? carrierFreeEnc(porteur) : 0;
-  const want = Math.max(0, Math.min(Math.floor(enc ?? Math.min(offre.enc, libre || offre.enc)), offre.enc));
-  const { partiel, prixGoldAu, refus, termes, sansMarchandage } = termesDAchatALaHalle(s, offre, want, cat);
+  const { prixGoldAu, refus, termes, sansMarchandage } = termesDAchatALaHalle(s, offre, cat);
   // Une offre déjà marchandée se rachète à son issue consignée, sans remarchander. CRB 028 l.182
   const consigne = offre.marchandage?.pct;
-  const plancherGold = prixGoldAu(consigne ?? (sansMarchandage ? 0 : -remiseMaximaleDeMarchandage(vueDuMarche(s).party, cat, termes)));
-  const base = { enc: want, partiel, estimationGold: prixGoldAu(consigne ?? 0), plancherGold, offre, porteur };
-  if (want <= 0) return { ...base, refus: { motif: 'rienAAcheter' } };
   const min = minCargoEnc(cat);
+  const voulu = enc ?? encPayable(vueDuMarche(s), min, Math.min(offre.enc, libre || offre.enc), (n) => fromBrass(prixGoldAu(n, consigne ?? 0) * PA_PER_CO));
+  const want = Math.max(0, Math.min(Math.floor(voulu), offre.enc));
+  const plancherGold = prixGoldAu(want, consigne ?? (sansMarchandage ? 0 : -remiseMaximaleDeMarchandage(vueDuMarche(s).party, cat, termes)));
+  const base = { enc: want, partiel: want < offre.enc, estimationGold: prixGoldAu(want, consigne ?? 0), plancherGold, offre, porteur };
+  if (want <= 0) return { ...base, refus: { motif: 'rienAAcheter' } };
   if (want < min) return { ...base, refus: { motif: 'lotMinimal', min } };
   if (!porteur) return { ...base, refus: { motif: 'sansPorteur' } };
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: dataLabel(porteur.label), libre, capacite: porteur.capacity } };
@@ -489,8 +490,8 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const offre = st?.offers.find((o) => o.id === a.offreId);
   const porteur = bulkCarriers(vueDuMarche(s), cat).find((c) => c.id === a.porteurId);
   if (!st || !offre || !porteur) return refusDuNegoce([]);
-  const { prixGoldAu, refus: refusDuPrix } = termesDAchatALaHalle(s, offre, a.want, cat);
-  const prixAu: PrixAu = (pct) => fromBrass(prixGoldAu(pct) * PA_PER_CO);
+  const { prixGoldAu, refus: refusDuPrix } = termesDAchatALaHalle(s, offre, cat);
+  const prixAu: PrixAu = (pct) => fromBrass(prixGoldAu(a.want, pct) * PA_PER_CO);
   const prix = prixAu(issue.pct);
   const refus: RaisonDuRefus | null = a.want > offre.enc ? { motif: 'offreRetiree' }
     : !carrierCanLoad(porteur, a.want) ? { motif: 'contenance', porteur: dataLabel(porteur.label), libre: carrierFreeEnc(porteur), capacite: porteur.capacity } : null;
@@ -509,9 +510,9 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
 
 /** L'issue de l'étape de Marchandage d'achat jetée `step`, aux termes de son offre. */
 function issueDAchatALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue): IssueDuNegoce {
-  const { offreId, want } = achatDeLEtape(step);
+  const { offreId } = achatDeLEtape(step);
   const offre = s.landMarket?.offers.find((o) => o.id === offreId);
-  return issueDuNegoce(s, step, 'achat', false, cat, offre && termesDAchatALaHalle(s, offre, want, cat).termes);
+  return issueDuNegoce(s, step, 'achat', false, cat, offre && termesDAchatALaHalle(s, offre, cat).termes);
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné avec son lieu, son
@@ -546,10 +547,10 @@ function enjeuDuMarchandage(kind: typeof LAND_BUY_BARGAIN_KIND | typeof LAND_SEL
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta` ; annulée, rien n'est acheté. MSRC 40 l.124 */
 function marchandageDAchatALaHalle(s: Jeu, meta: CascadeStepMeta, cat: Catalogue): BuiltCascadeStep {
-  const { offreId, want } = achatDeLEtape({ meta });
+  const { offreId } = achatDeLEtape({ meta });
   const offre = garanti(s.landMarket?.offers.find((o) => o.id === offreId), offreId, 'offre à marchander');
   return etapeDeMarchandage(vueDuMarche(s), vueDuMarche(s).party, LAND_BUY_BARGAIN_KIND, t('port.actionBuy'),
-    enjeuDuMarchandage(LAND_BUY_BARGAIN_KIND, 'contrebande-achat-marchandage', termesDAchatALaHalle(s, offre, want, cat).termes, cat), meta, {}, cat);
+    enjeuDuMarchandage(LAND_BUY_BARGAIN_KIND, 'contrebande-achat-marchandage', termesDAchatALaHalle(s, offre, cat).termes, cat), meta, {}, cat);
 }
 
 /** ACHAT d'une cargaison : refus de `devisDAchatDeCargaison`, puis Marchandage opposé contre le marchand, sa valeur
@@ -563,7 +564,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   if (devis.refus) { refuserGeste(get, set, devis.refus); return; }
   const achat: AchatALaHalle = { porteurId, offreId, want: devis.enc };
   const best = marchandeurDuGroupe(vueDuMarche(get()).party, cat);
-  const consignee = devis.offre.marchandage ?? (termesDAchatALaHalle(get(), devis.offre, devis.enc, cat).sansMarchandage ? { pct: 0 } : undefined);
+  const consignee = devis.offre.marchandage ?? (termesDAchatALaHalle(get(), devis.offre, cat).sansMarchandage ? { pct: 0 } : undefined);
   if (!best || consignee) {
     log(get, set, conclureLAchatALaHalle(get, set, achat, consignee ? { pct: consignee.pct, negociateur: null } : sansMarchandeur()));
     return;
@@ -806,8 +807,8 @@ export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue
     const { offreId, want } = achatDeLEtape(step);
     const offre = st.offers.find((o) => o.id === offreId);
     if (!offre) return;
-    const { prixGoldAu, termes } = termesDAchatALaHalle(s, offre, want, cat);
-    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: fromBrass(prixGoldAu(0) * PA_PER_CO), termes };
+    const { prixGoldAu, termes } = termesDAchatALaHalle(s, offre, cat);
+    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: fromBrass(prixGoldAu(want, 0) * PA_PER_CO), termes };
   }
   if (step.kind !== LAND_SELL_BARGAIN_KIND) return;
   const v = venteDeLEtape(step);

@@ -34,6 +34,7 @@ import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
+import type { EcartDeStatut } from '../../data/schemas/grammaire/valeurs/recolte';
 import type { RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs/poursuite';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
@@ -553,9 +554,9 @@ export function capaciteSurLaCompetence(
   return teste && featuresOf(c, cat).find(({ def }) => def[champ]?.some((s) => refCouvre(s, teste)))?.ctx.source;
 }
 
-/** Un Talent de `c` le tient-il un Échelon au moins au-dessus de qui est des Groupes `devant` ? CRB 021 l.440 */
-export function echelonAuDessusDe(c: Combatant, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): true | undefined {
-  return featuresOf(c, cat).some(({ def }) => def.echelonAuDessusSauf && !def.echelonAuDessusSauf.some((g) => groupMatch(g, devant, cat))) || undefined;
+/** Un Talent de `c` le tient-il au-dessus, en `mesure`, de qui est des Groupes `devant` ? LDB 10 l.824 ; CRB 021 l.440 */
+export function auDessusDe(c: Combatant, mesure: EcartDeStatut, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def: { auDessusDesAutres: tenu } }) => tenu?.mesure === mesure && !tenu.sauf.some((g) => groupMatch(g, devant, cat)));
 }
 
 /** La source d'Avantage du Talent de `c` qui l'introduit auprès d'un Échelon supérieur à un Test de `competence`.

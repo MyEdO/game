@@ -340,7 +340,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     bataille(mage('shallya'), nain({ pos: { x: 20, y: 20 } }));
     deDeCombat(5);
     g().incanterLeSort('h', 'arme-aethyrique');
-    g().cliquerLeCombattant('h', { confirm: true });
     expect([kinds(), incanter(cle), etat()]).toEqual([['infraction'], 1, attendu]);
   });
 
@@ -365,7 +364,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     bataille(mage('shallya', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
     deDeCombat(5);
     g().incanterLeSort('h', 'arme-aethyrique');
-    g().cliquerLeCombattant('h', { confirm: true });
     expect(kinds()).not.toContain('infraction');
     expect([incanter('persister', forme), etat()]).toEqual([portes, [1, peche, 0]]);
   });
@@ -390,7 +388,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
       bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
       deDeCombat(5);
       g().incanterLeSort('h', 'arme-aethyrique');
-      g().cliquerLeCombattant('h', { confirm: true });
       expect([incanter('persister', 'arme-simple'), etat(), tenue()]).toEqual([1, [1, 2, 0], expect.stringContaining('Arme simple')]);
     });
 
@@ -398,7 +395,6 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
       bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
       deDeCombat(5);
       g().incanterLeSort('h', 'arme-aethyrique');
-      g().cliquerLeCombattant('h', { confirm: true });
       g().jetRegler('cascade', 'formeConjuree', 'arme-simple', idDeLIncantation(g()));
       expect([kinds()[0], incantationEnCours(g())!.result]).toEqual(['infraction', null]);
       avanceEtapeCascade(g, undefined, () => 'renoncer');

@@ -34,7 +34,8 @@ import type { z } from 'zod';
 import type { ArbreDeFlow, FormesDeFlow, NoeudsCommuns } from '../data/schemas/grammaire/mecanique/fabrique';
 import type { CoutDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EffetDeclencheMoteur, GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { EcartDeStatut, Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import type { Condition, partyWhoSchema } from '../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 import type {
   JetDecidable,
   Opposition,
