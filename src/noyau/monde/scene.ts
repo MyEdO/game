@@ -338,6 +338,8 @@ export interface SceneEffectZone {
   etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). */
+  auCombat?: true;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;

@@ -2,6 +2,7 @@
 import { enScene } from '../../../src/hote/enScene';
 import { bourseDeLaCompagnie, idDeLieuSchema, lieuDuGroupe, toBrass, trajetsDepuis } from '../../../src/noyau';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { neLeverQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { partie } from '../skeggi';
 import { avec, conteur, PAQUET, type JoueurDeSkeggi } from './conteur.testkit';
 import { rechargerAvec } from './skeggi.testkit';
@@ -32,10 +33,11 @@ function meneur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) {
     gain: (geste: () => void) => { const avant = bourse(); geste(); return bourse() - avant; },
     /** Sauve la partie, change ses données par `changer`, et la reprend. */
     reprendre: (changer: Parameters<typeof rechargerAvec>[1]) => { j.o = { ...j.o, ...rechargerAvec(j.o, changer) }; },
-    /** Prend `route` jusqu'à `vers`, `drainer` répondant à ce qui arrête les semaines du trajet. */
+    /** Prend `route` jusqu'à `vers`, sans levée, `drainer` répondant à ce qui arrête les semaines du trajet. */
     aller: (drainer: (o: JoueurDeSkeggi['o'], jouer: () => void) => void, route: string, vers: string, mode = 'knarr') => {
       j.o.partie.envoyer({ type: 'ordonner', args: [s().compagnieDuGroupe, { verbe: 'deplacer', route, vers: { lieu: idDeLieuSchema.parse(vers) }, mode }] } as never);
       j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
+      neLeverQue(j.o.partie, []);
       for (let n = 0; n < 4 && lieuDuGroupe(s())?.id !== vers; n++) drainer(j.o, () => partie.jouerLeTour(j.o));
     },
   };

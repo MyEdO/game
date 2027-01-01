@@ -1,5 +1,6 @@
 /** Luthor Harkon dans ses suites : sa politique, sa ville, son armée, et ce qu'on a promis contre lui. MyEdO/game#8124 */
 import { expect } from 'vitest';
+import { neLeverQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { partie } from '../skeggi';
 import type { auLarge } from './grandLarge.testkit';
 
@@ -22,10 +23,11 @@ const abattre = (x: Meneur, qui: (faction: string | undefined) => boolean) => x.
 export const battre = (x: Meneur) => abattre(x, (f) => f === HARKON);
 /** Le pays sans ses autres bandes : Harkon, les villes et le groupe. */
 export const seuls = (x: Meneur) => abattre(x, (f) => f !== HARKON);
-/** Passe `n` semaines à son lieu, le groupe nourri et soigné, `drainer` répondant à ce qui les arrête. */
+/** Passe `n` semaines à son lieu, le groupe nourri et soigné, Harkon seul à lever, `drainer` répondant à ce qui les arrête. */
 export const passerLesSemaines = (drainer: Parameters<Meneur['aller']>[0]) => (x: Meneur, n: number) => {
   for (let k = 0; k < n; k++) {
     x.jouer({ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'heal', amount: 20 }] });
+    neLeverQue(x.j.o.partie, [HARKON]);
     x.envoyer('ouvrirLeLieu');
     drainer(x.j.o, () => partie.jouerLeTour(x.j.o));
     x.envoyer('fenetreFermer', 'ecranDuLieu');

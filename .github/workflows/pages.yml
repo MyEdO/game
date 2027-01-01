@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
   issues: write
   pages: write
@@ -59,6 +60,17 @@ jobs:
           path: dist/site
           # Un nom par tentative : l'artefact d'une tentative ratée reste au run, et deux du même nom refusent le déploiement.
           name: github-pages-${{ github.run_attempt }}
+      # GitHub liste l'artefact avec retard : sans attente, le déploiement n'en trouve aucun et rougit.
+      - name: Attendre que l’artefact soit listé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages-$GITHUB_RUN_ATTEMPT" --jq .total_count || echo 0)
+            [ "$n" -gt 0 ] && exit 0
+            sleep 5
+          done
+          echo "::error::l’artefact github-pages-$GITHUB_RUN_ATTEMPT n’est pas listé après deux minutes"; exit 1
       - id: deploiement
         uses: actions/deploy-pages@v5
         with:

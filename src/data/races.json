@@ -10720,7 +10720,15 @@
           }
         ]
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 15,
+      "gravure": "contree-brumes",
+      "propos": "Né des bassins sacrés, vif et obéissant. Les Anciens ont laissé un plan, les prêtres-mages le lisent, et lui l’exécute.",
+      "figures": [
+        "skinks"
+      ]
+    }
   },
   {
     "id": "gobelin",

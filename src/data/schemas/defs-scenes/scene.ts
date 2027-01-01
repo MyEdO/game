@@ -682,6 +682,8 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   /** L'État d'où viennent les effets de la zone, et la fiche du geste qu'elle offre (`BattleZone.source`). EDO 32 l.89 */
   etat: ref('etat').optional(),
   who: conditionSurLaVue('Zone de scène').optional(),
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). EDO 32 l.89 */
+  auCombat: z.literal(true).optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */
@@ -699,7 +701,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   (zone.tiles ?? []).forEach((t, i) => {
     if (t.z !== undefined && t.z !== etage) ctx.addIssue({ code: 'custom', path: ['tiles', i, 'z'], message: `zone intérieure « ${zone.id} » : la case (${t.x},${t.y}) est à l'étage ${t.z}, la pièce à l'étage ${etage} (\`z\`) — une pièce vit à un seul étage` });
   });
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, roundTest: { label: "Test de chaque Round", hint: "Son échec joue les effets par Round" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, etat: { label: "État qu’elle donne", hint: "Le geste qu’elle offre en porte la fiche" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, roundTest: { label: "Test de chaque Round", hint: "Son échec joue les effets par Round" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, etat: { label: "État qu’elle donne", hint: "Le geste qu’elle offre en porte la fiche" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, auCombat: { label: "seulement au combat", hint: "Vide : en exploration aussi" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
 
 /** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé, que la scène compose. */
