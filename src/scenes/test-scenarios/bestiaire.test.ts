@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../../noyau/betesDeFixture.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import { validateScene } from '../../noyau/validateScene';
@@ -12,6 +14,17 @@ it('maintient la rencontre dans son arène lorsque la planche est agrandie', () 
     creature: expect.objectContaining({ id: 'araignee-geante' }), pos: expect.objectContaining({ x: 18, y: 15 }),
   }));
   expect(validateScene([scene]).filter(w => w.level === 'error')).toEqual([]);
+});
+
+it('conserve le facultatif et son argument sur le porteur de la planche', () => {
+  const option = { id: 'nuee', arg: 'Essaim de fixture' } as const;
+  const cat = catalogueAvec({
+    ...LIVRE_DE_LA_BETE,
+    'creatures.json': [{ ...LIVRE_DE_LA_BETE['creatures.json']![0], optionals: [option] }],
+  });
+  const { scene } = construireBestiaire(idsDeTest, cat, BETE_DE_FIXTURE, undefined, option);
+  expect(scene.entities.find(e => e.creature?.id === BETE_DE_FIXTURE)?.combat?.optionals).toEqual([option]);
+  expect(validateScene([scene], undefined, undefined, cat).filter(w => w.level === 'error')).toEqual([]);
 });
 
 it('garde les deux sujets sur des cases distinctes dans la planche', () => {

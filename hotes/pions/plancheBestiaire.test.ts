@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
+import { avecLeLivre } from '../../src/data/schemas/catalogue/catalogue';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../../src/hote/catalogue';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../../src/noyau/betesDeFixture.testkit';
 import * as scenarios from '../../src/hote/partieDeScenario';
 import { coeurDeLaPartie, combattantEnVue, entreeDe } from '../../src/noyau/index';
 import * as immersion from '../immersion/immersion';
@@ -34,7 +37,7 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
     try {
       expect(combattantEnVue(etat, chien)).toBe(false);
       const vue = await projection(id, autre);
-      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre, undefined, undefined);
+      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre, undefined, undefined, undefined);
       expect(vue.battle).toBe(etat.battle);
       expect(combattantEnVue(vue, chien)).toBe(true);
       expect(etat.party.map(c => c.id)).toEqual(groupe);
@@ -126,6 +129,63 @@ it('refuse les paramètres de règles ambigus, mal formés ou étrangers au prof
   for (const saisie of ['{"absente":true}', '{"profils-de-lustria":"true"}', '{"profils-du-rat-cornu":"inconnu"}']) {
     await expect(ouvrir(saisie)).rejects.toThrow('règles refusées');
   }
+});
+
+const nueeImprimee = 'nuee-imprimee-de-fixture';
+const solitaire = 'solitaire-de-fixture';
+const optionDeNuee = { id: 'nuee', arg: 'Essaim de fixture' };
+
+function installerLesProfils() {
+  const bibliotheque = bibliothequeDeLHote();
+  const bete = LIVRE_DE_LA_BETE['creatures.json']![0];
+  remplacerLaBibliotheque(avecLeLivre(bibliotheque, {
+    ...LIVRE_DE_LA_BETE,
+    'creatures.json': [
+      { ...bete, optionals: [optionDeNuee], variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, optionals: [] }] },
+      { ...bete, id: nueeImprimee, label: 'Nuée de fixture', traits: [optionDeNuee] },
+      { ...bete, id: solitaire, label: 'Solitaire de fixture' },
+    ],
+  }));
+  onTestFinished(() => remplacerLaBibliotheque(bibliotheque));
+}
+
+it('forme la nuée facultative de la fiche pour la seule visite demandée', async () => {
+  installerLesProfils();
+  page.servir({ 'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]' });
+  const arret = new Error('Projection reçue');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = async (profil: string, suffixe = '') => {
+    const url = new URLSearchParams('scenario=bestiaire&vue=face&profil=' + profil + suffixe);
+    monter.mockClear();
+    await expect(monterLaPlanche(document.createElement('div'), url)).rejects.toBe(arret);
+    return monter.mock.calls[0][1].battle!.combatants.find(c => c.creatureId === profil)!;
+  };
+  try {
+    const volee = await ouvrir(BETE_DE_FIXTURE, '&nuee=1');
+    expect(volee.swarm).toBe(true);
+    expect(volee.traits).toContainEqual(expect.objectContaining(optionDeNuee));
+    expect((await ouvrir(BETE_DE_FIXTURE)).swarm).toBeFalsy();
+    expect((await ouvrir(nueeImprimee)).swarm).toBe(true);
+  } finally {
+    monter.mockRestore();
+  }
+});
+
+it('refuse une nuée absente des facultatifs du catalogue actif ou ambiguë dans l’URL', async () => {
+  installerLesProfils();
+  const ouvrir = (url: string) => monterLaPlanche(document.createElement('div'), new URLSearchParams(url));
+  const planche = 'scenario=bestiaire&profil=' + BETE_DE_FIXTURE;
+  for (const cible of ['scenario=bestiaire', 'scenario=autre&profil=' + BETE_DE_FIXTURE, planche + '&profil=' + solitaire,
+    planche + '&comparer=' + solitaire]) {
+    await expect(ouvrir(cible + '&nuee=1')).rejects.toThrow('un seul profil');
+  }
+  for (const suffixe of ['', '0', 'true', '1&nuee=1']) {
+    await expect(ouvrir(planche + '&nuee=' + suffixe)).rejects.toThrow('nuee=1');
+  }
+  for (const [profil, coeur] of [[solitaire, '4e'], [nueeImprimee, '4e'], [BETE_DE_FIXTURE, '5e']] as const) {
+    expect(() => scenarios.partieDuBestiaire(profil, undefined, coeur, undefined, true)).toThrow('Nuée non facultative');
+  }
+  expect(() => scenarios.partieDuBestiaire(BETE_DE_FIXTURE, solitaire, undefined, undefined, true)).toThrow('un seul profil');
 });
 
 it('garde le groupe de la rencontre jouable en l’absence de profil', async () => {

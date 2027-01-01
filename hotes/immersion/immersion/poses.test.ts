@@ -13,7 +13,7 @@ const pose = (prop: string, x: number): PoseDeDecor => ({ prop, cle: prop + x, a
 const charger = (poses: PoseDeDecor[], respirer = respiration(), signal = new AbortController().signal) => {
   const servis: Servis = {
     decors: new Map(poses.map(({ prop }) => [prop, { fichier: prop, modele: prop, surfaces: [] }])),
-    textures: '', fichiers: new Set(), compressees: new Map(), kits: new Map(), vehicules: new Map(),
+    textures: '', fichiers: new Set(), compressees: new Map(), kits: new Map(), vehicules: new Map(), corps: new Map(),
   };
   const depart = reperesDuReleve({ origineDuReleve: { x: 90, z: 40 }, metresPerTile: 2 }).enScene({ x: 70, y: 42 });
   return decorsPoses(poses, catalogueDeTest({}), 'ete', 2, servis, () => 'ciel', [], (p) => p.x > 0, { depart, respirer, signal });

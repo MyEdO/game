@@ -7,6 +7,7 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { OptionalDeScene } from '../../data/schemas/defs-scenes/scene';
 import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
@@ -38,7 +39,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 
 // En revue, dégager la caméra des bords du sol et espacer les deux empreintes.
 const placeDuProfil = { x: 24, y: 24 };
-const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Scene => buildScene({
+const construireScene = (cat: Catalogue, profil?: string, comparer?: string, facultatif?: OptionalDeScene): Scene => buildScene({
   id: 'test-bestiaire',
   label: 'Bestiaire, traits & états',
   desc: 'Arène de test.',
@@ -57,6 +58,7 @@ const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Sc
       id: 'enc-bestiaire',
       enemies: profil !== undefined ? [profil, ...(comparer === undefined ? [] : [comparer])].map((id, i) => ({
         creature: { id }, pos: { ...placeDuProfil, x: placeDuProfil.x + 5 * i },
+        ...(facultatif && i === 0 ? { optionals: [facultatif] } : {}),
       })) : [
         // Traits de créature (LDB 85).
         { creature: { id: 'fantome' }, pos: { x: 14, y: 4 } }, // Éthéré + Instable + Peur
@@ -87,12 +89,12 @@ const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Sc
 }, cat);
 
 /** La rencontre entière ou une planche pour un ou deux profils. */
-export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string, comparer?: string) =>
+export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string, comparer?: string, facultatif?: OptionalDeScene) =>
   ({
     party: profil !== undefined && coeurDeLaPartie(cat) === '5e'
       ? [lanceuse(idNeuf, 'hedda', 'Hedda (Bêtes)', 'bete', [], cat)]
       : groupe(idNeuf, cat),
-    scene: construireScene(cat, profil, comparer),
+    scene: construireScene(cat, profil, comparer, facultatif),
   });
 
 export const scenario: TestScenario = {

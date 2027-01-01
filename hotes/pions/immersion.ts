@@ -94,6 +94,7 @@ export interface Visite {
   coeur?: (typeof COEURS_DE_REGLES)[number];
   regles?: Record<string, unknown>;
   comparer?: string;
+  nuee?: boolean;
   instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
   ville?: string;
@@ -163,7 +164,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
   const bestiaire = !donnees && id === BESTIAIRE;
   const partie = donnees ? donnees.ouvrir(visite.groupe?.carnet().portes) : bestiaire && visite.profil !== undefined
-    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur, visite.regles) : scenarios!.partieDuScenario(id);
+    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur, visite.regles, visite.nuee) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -274,6 +275,11 @@ function reglesDeLaPlanche(parametres: URLSearchParams, profil?: string) {
 export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
   const id = parametres.get('scenario');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
+  const nuee = parametres.has('nuee');
+  if (nuee) {
+    if (parametres.getAll('nuee').length !== 1 || parametres.get('nuee') !== '1') throw new Error('Le paramètre nuee=1 doit apparaître une seule fois.');
+    if (!profil || parametres.getAll('profil').length !== 1 || parametres.has('comparer')) throw new Error('La nuée demande un seul profil du bestiaire, sans comparaison.');
+  }
   const regles = reglesDeLaPlanche(parametres, profil);
   const vie = new AbortController();
   const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
@@ -295,7 +301,7 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, comparer, nuee, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';
