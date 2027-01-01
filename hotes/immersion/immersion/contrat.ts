@@ -101,7 +101,6 @@ export interface Ville {
   base: string;
   habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
-  signal: AbortSignal;
   auPoste?: PresenceAuPoste;
   /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
   aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;

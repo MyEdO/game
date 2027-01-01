@@ -423,7 +423,8 @@ export function enveloppeConvexe(points: readonly Sommet[]): Sommet[] {
   const croix = (o: Sommet, a: Sommet, b: Sommet) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const demi = (suite: readonly Sommet[]) => suite.reduce<Sommet[]>((h, p) => {
     while (h.length >= 2 && croix(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
-    return [...h, p];
+    h.push(p);
+    return h;
   }, []);
   const bas = demi(tries);
   const haut = demi([...tries].reverse());
