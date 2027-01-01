@@ -15,6 +15,12 @@ const memoSur = <K, V>(cache: { get(key: K): V | undefined; has(key: K): boolean
 /** Mémoïsation par IDENTITÉ de la clé : une valeur par référence, bâtie à sa première lecture. */
 export const memoParIdentite = <K extends object, V>(build: (key: K) => V): (key: K) => V => memoSur(new WeakMap<K, V>(), build);
 
+const premiersParId = memoParIdentite((liste: readonly { readonly id: string }[]): ReadonlyMap<string, unknown> =>
+  new Map(liste.map((e) => [e.id, e] as const).reverse()));
+
+/** Le premier élément d'`id` dans `liste`, dont l'index se bâtit une fois ; `undefined` : aucun. */
+export const parId = <T extends { readonly id: string }>(liste: readonly T[], id: string): T | undefined => premiersParId(liste).get(id) as T | undefined;
+
 /** Mémoïsation par VALEUR d'une clé primitive, le temps d'une lecture : le mémo retient chaque clé tant qu'il vit. */
 export const memoParValeur = <K extends string | number, V>(build: (key: K) => V): (key: K) => V => memoSur(new Map<K, V>(), build);
 

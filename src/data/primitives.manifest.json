@@ -839,9 +839,9 @@
   {
     "id": "memoParIdentite",
     "type": "primitives.manifest",
-    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps",
+    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps/parId",
     "fichier": "src/lib/memoParIdentite.ts",
-    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
+    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `parId` l'élément d'un id dans une liste indexée une fois, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
