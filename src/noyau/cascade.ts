@@ -1551,7 +1551,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
       verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
-      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
+      ...(meta?.issueTue === true ? { tue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
     }] : []),
   ];
 }

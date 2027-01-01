@@ -5,7 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { hasCondition } from '../../engine/conditions';
+import { hasCondition, stacks } from '../../engine/conditions';
 import { resolveOpposed } from '../../engine/tests';
 import { jete } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
@@ -189,6 +189,26 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     fin();
     expect(deLaVictimeJouee).toMatchObject({ actorId: prey.id, meta: { opposed: { attackerId: H.id, aT: { roll: duHeros }, issueDuFige: true } }, result: { roll: deLaVictime } });
     expect(sonne()).toBe(sonnee);
+  });
+
+  describe('l’issue propre du jet du porteur de l’arme (LDB 12 l.160)', () => {
+    const DEPIT = { label: 'Dépit de test', bonus: 0, duration: { scale: 'permanent' }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } } }] } as never;
+    /** Les Aveuglé que son propre jet, tombé à `de`, vaut au porteur, face à une victime tenue ou non par un siège. */
+    const aveugleA = (victime: 'H' | 'prey', de: number): number => {
+      const { H, wielder, prey } = setup();
+      wielder.characteristics.force = 50;
+      wielder.activeEffects = [DEPIT];
+      imposerLesD100(de, 50);
+      fireTriggers(banc.getState, wielder, 'onHit', { victim: victime === 'H' ? H : prey, weapon: assommante(), location: 'tete', set: banc.setState });
+      if (victime === 'H') {
+        banc.getState().jetLancer('cascade', banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!.id);
+        banc.getState().jetValider('cascade');
+      }
+      return stacks(banc.getState().battle!.combatants.find((c) => c.id === wielder.id)!, 'aveugle');
+    };
+    it.each([['H', 95, 1], ['H', 5, 0], ['prey', 95, 1], ['prey', 5, 0]] as const)('victime %s, dé %i : %i', (victime, de, attendu) => {
+      expect(aveugleA(victime, de)).toBe(attendu);
+    });
   });
 
   it('(c) touche AILLEURS qu’à la Tête : aucun Test (la Condition `location:tete` ne passe pas)', () => {

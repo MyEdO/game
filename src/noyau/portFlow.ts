@@ -54,7 +54,7 @@ import {
   type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
-import { toBrass, fromBrass, PA_PER_CO, toMoney, priceToMoney, type Money } from '../engine/money';
+import { toBrass, fromBrass, PA_PER_CO, auSou, enCo, priceToMoney, type Money } from '../engine/money';
 import {
   payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
   porteursDeLaCotisation, type EtatDesConditions,
@@ -219,7 +219,7 @@ const navireDuPort = (s: Jeu, uid: string | undefined): NavireAuPort | undefined
 /** Prix de `enc` de l'offre `offre` en CO (MDG 81 l.13-43, MDG 79 l.174) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, offre.cargoId, catalogueDu(s));
-  const prixGoldAu = (enc: number, pct: number) => Math.max(0, Math.round(enc * offre.basePrice * facteur * (1 - (offre.remisePct ?? 0) / 100) * (1 + pct / 100)));
+  const prixGoldAu = (enc: number, pct: number) => auSou(enc * offre.basePrice * facteur * (1 - (offre.remisePct ?? 0) / 100) * (1 + pct / 100));
   return { prixGoldAu, refus };
 }
 
@@ -243,12 +243,12 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const termes = offre ? termesDAchatAuPort(s, offre) : null;
   // Une offre déjà marchandée se rachète à son issue consignée, sans remarchander. CRB 028 l.182
   const consigne = offre?.marchandage?.pct;
-  const voulu = enc ?? (termes ? encPayable(s, 1, Math.min(max, Math.max(libre, 1)), (n) => toMoney({ gold: termes.prixGoldAu(n, consigne ?? 0) })) : 0);
+  const voulu = enc ?? (termes ? encPayable(s, 1, Math.min(max, Math.max(libre, 1)), (n) => enCo(termes.prixGoldAu(n, consigne ?? 0))) : 0);
   const want = Math.max(0, Math.min(Math.floor(voulu), max));
   const plancherGold = termes?.prixGoldAu(want, consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(want, consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
   if (!offre) return { ...base, refus: { motif: 'offreRetiree' } };
-  const plancher = toMoney({ gold: plancherGold }), horsBourse = refusDuMontant(s, plancher);
+  const plancher = enCo(plancherGold), horsBourse = refusDuMontant(s, plancher);
   const refus: RaisonDuRefus | null = !navire ? { motif: 'horsDuNavire' } : want <= 0 ? { motif: 'calePleine' }
     : termes?.refus?.raison ?? (horsBourse && plancherGold < base.estimationGold ? { motif: 'bourseSousPlancher', plancher } : horsBourse);
   return refus === null ? { ...base, offre, refus } : { ...base, refus };
@@ -345,7 +345,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   if (enc <= 0) return refusDuNegoce([entreeDeRefus({ motif: 'calePleine' })]);
   const { prixGoldAu, refus } = termesDAchatAuPort(s, { ...offre, basePrice: a.basePrice });
   if (refus) return refusDuNegoce([refus.entree]);
-  const prixAu: PrixAu = (pct) => toMoney({ gold: prixGoldAu(enc, pct) });
+  const prixAu: PrixAu = (pct) => enCo(prixGoldAu(enc, pct));
   const prix = prixAu(issue.pct);
   const refusDeLaBourse = refusDuMontant(s, prix);
   if (refusDeLaBourse) return refusDuNegoce([...entreesDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
@@ -447,7 +447,7 @@ const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteAuPort => ({
 function termesDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, lot: CargoLot) {
   const { facteur, refus } = prixDeCargaisonLocale(s, s.port?.placeId, lot.cargoId, catalogueDu(s));
   const prixAu: PrixAu = (pct) =>
-    fromBrass(Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (v.offerPct / 100) * (1 + pct / 100) * facteur)) * PA_PER_CO);
+    enCo(v.sellEnc * lot.basePriceGold * (v.offerPct / 100) * (1 + pct / 100) * facteur);
   return { prixAu, refus };
 }
 
@@ -548,7 +548,7 @@ export function devisMarchandeAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step
     if (!offre || !navire) return;
     const enc = Math.min(a.want, offre.enc, encEmbarquable(s, catalogueDu(s), navire));
     const { prixGoldAu } = termesDAchatAuPort(s, { ...offre, basePrice: a.basePrice });
-    return { sens: 'achat' as const, lot: offre.label, enc, estimation: toMoney({ gold: prixGoldAu(enc, 0) }) };
+    return { sens: 'achat' as const, lot: offre.label, enc, estimation: enCo(prixGoldAu(enc, 0)) };
   }
   if (step.kind !== PORT_SELL_BARGAIN_KIND) return;
   const v = venteDeLEtape(step);
@@ -663,7 +663,7 @@ export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot:
 }
 
 const prixBradeAuPort = (lot: CargoLot, pct: number, facteur: number) =>
-  fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur)) * PA_PER_CO);
+  enCo(lot.enc * lot.basePriceGold * (pct / 100) * facteur);
 
 /** Prix d'offre du lot entier. Le Ragot éventuel précède le dé d'acheteur. MDG 81 l.55-92 */
 export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {

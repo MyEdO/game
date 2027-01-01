@@ -43,6 +43,7 @@ import { regleDeLEnjeu } from '../../data';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../../data';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { traitCapability } from '../../engine/traits/dispatch';
 import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../../engine/qualities/dispatch';
 import { groupesDesPresents } from '../personneChoisie';
 import { groupeEnJeu, porteurParId } from '../monde/combatants';
@@ -68,7 +69,7 @@ function lignesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant,
 
 /** La ligne de DR de l'humeur capricieuse tirée au dé `de`, sous le libellé et la règle de son enjeu ; aucune quand elle ne
  *  change rien. MSRC 52 l.19-29 */
-function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] {
+export function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] {
   const dr = de === undefined ? 0 : drDuCapricieux(de, cat);
   if (!dr) return [];
   const { label } = garanti(entreeDe('stakes', 'capricieux', cat), 'capricieux', 'enjeu de l’humeur capricieuse');
@@ -159,11 +160,17 @@ export type DesDuTestSocial = { reaction?: number; capricieux?: number };
 /** Le Test social qu'attend son dé `cle` (`CascadeStepMeta.testSocial`). */
 export type TestSocialEnAttente = { test: FlowTest; actorId?: string; parmi?: string[]; des: DesDuTestSocial; cle: keyof DesDuTestSocial };
 
-/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
-export const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } => ({
-  ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}),
-  ...(isSocialTest(spec, cat) && spec.vsCapricieux ? { capricieux: deDuCapricieux(cat) } : {}),
-});
+/** Le dé que le Test `sujet` tire de l'humeur de ceux qui lui font face, s'il est de Sociabilité et que l'un d'eux en a une
+ *  (`humeurCapricieuse`). MSRC 52 l.19-29 */
+export const deDeLHumeur = (sujet: SujetDuJet, enFace: readonly (Combatant | undefined)[], cat: Catalogue): DiceSpec | undefined =>
+  (isSocialTest(sujet, cat) && enFace.some((c) => traitCapability(c?.traits, 'humeurCapricieuse', cat)) ? deDuCapricieux(cat) : undefined);
+
+/** Les dés sociaux que le Test `spec` demande face à son autre partie (`FlowTest.autrePartie`), à défaut l'interlocuteur du
+ *  dialogue. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+export function desDuTestSocial(s: EtatDeJeu, spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } {
+  const capricieux = deDeLHumeur(spec, [spec.autrePartie === undefined ? ficheDeLInterlocuteur(s) : porteurParId(s, spec.autrePartie)], cat);
+  return { ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}), ...(capricieux ? { capricieux } : {}) };
+}
 
 /** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi` ; le Test d'une
  *  Activité d'interlude se jette seul, sauf prise en commun, aux modificateurs de sa composition (`voiesDuTest`) et de l'atelier où elle
@@ -227,8 +234,8 @@ export function openSkillTest(
   },
 ): boolean {
   const cat = get().catalogue;
-  const attendus = desDuTestSocial(spec, cat);
-  const [reactionTiree, capricieux] = (['reaction', 'capricieux'] as const).map((cle) => (attendus[cle] ? garanti(opts?.des?.[cle], cle, 'dé social du Test') : undefined));
+  const reactionTiree = reactionAuStatutActive(spec, cat) ? garanti(opts?.des?.reaction, 'reaction', 'dé social du Test') : undefined;
+  const capricieux = opts?.des?.capricieux;
   const reaction = reactionTiree === undefined ? undefined : reactionAuStatutDe(reactionTiree, cat);
   const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;

@@ -62,7 +62,7 @@ describe.each([['LDB 46', false, { cerumen: 18, distraction: 63, soin: 'intermed
     expect(stacks(vif(lanceur), 'assourdi')).toBe(1);
     expect(raisonVerrouDe(vif(lanceur), 'assourdi')).toBeTruthy();
     expect(healDifficulty('aideMedicale', banc.getState().catalogue, vif(lanceur))).toBe(des.soin);
-    releaseConditionLocks(vif(lanceur), 'medicalAid');
+    releaseConditionLocks(vif(lanceur), 'medicalAid', undefined, { parSonTest: true });
     expect(stacks(vif(lanceur), 'assourdi')).toBe(0);
   });
 

@@ -73,7 +73,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { OpposedFreeze } from './pendings/gels';
 import { garanti } from '../lib/garanti';
-import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import { auSou, enCo, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
   payFromGroup,
   distributeCredit,
@@ -424,7 +424,7 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
 /** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, majoré pour un lot `partiel`
  *  (MSRC 40 l.128), puis `pct`, l'effet du Marchandage (MSRC 40 l.124). */
 export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: boolean, pct: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(0, Math.round(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100) * PA_PER_CO)) / PA_PER_CO;
+  return auSou(enc * basePrice * (1 + (partiel ? partialSurchargePct(cat) : 0) / 100) * (1 + pct / 100));
 }
 
 /** Les termes de l'achat de l'offre `offre`, le prix de `enc` compris : ceux du commerce, ou d'une offre de contrebande le coût de son statut,
@@ -461,7 +461,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   // Une offre déjà marchandée se rachète à son issue consignée, sans remarchander. CRB 028 l.182
   const consigne = offre.marchandage?.pct;
   const min = minCargoEnc(cat);
-  const voulu = enc ?? encPayable(vueDuMarche(s), min, Math.min(offre.enc, libre || offre.enc), (n) => fromBrass(prixGoldAu(n, consigne ?? 0) * PA_PER_CO));
+  const voulu = enc ?? encPayable(vueDuMarche(s), min, Math.min(offre.enc, libre || offre.enc), (n) => enCo(prixGoldAu(n, consigne ?? 0)));
   const want = Math.max(0, Math.min(Math.floor(voulu), offre.enc));
   const plancherGold = prixGoldAu(want, consigne ?? (sansMarchandage ? 0 : -remiseMaximaleDeMarchandage(vueDuMarche(s).party, cat, termes)));
   const base = { enc: want, partiel: want < offre.enc, estimationGold: prixGoldAu(want, consigne ?? 0), plancherGold, offre, porteur };
@@ -470,7 +470,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   if (!porteur) return { ...base, refus: { motif: 'sansPorteur' } };
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: dataLabel(porteur.label), libre, capacite: porteur.capacity } };
   if (refus) return { ...base, refus: refus.raison };
-  const plancher = fromBrass(plancherGold * PA_PER_CO);
+  const plancher = enCo(plancherGold);
   if (refusDuMontant(vueDuMarche(s), plancher)) return { ...base, refus: { motif: 'bourseSousPlancher', plancher } };
   return { ...base, porteur, refus: null };
 }
@@ -491,7 +491,7 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   const porteur = bulkCarriers(vueDuMarche(s), cat).find((c) => c.id === a.porteurId);
   if (!st || !offre || !porteur) return refusDuNegoce([]);
   const { prixGoldAu, refus: refusDuPrix } = termesDAchatALaHalle(s, offre, cat);
-  const prixAu: PrixAu = (pct) => fromBrass(prixGoldAu(a.want, pct) * PA_PER_CO);
+  const prixAu: PrixAu = (pct) => enCo(prixGoldAu(a.want, pct));
   const prix = prixAu(issue.pct);
   const refus: RaisonDuRefus | null = a.want > offre.enc ? { motif: 'offreRetiree' }
     : !carrierCanLoad(porteur, a.want) ? { motif: 'contenance', porteur: dataLabel(porteur.label), libre: carrierFreeEnc(porteur), capacite: porteur.capacity } : null;
@@ -685,7 +685,7 @@ function termesDeVenteALaHalle(s: Jeu, st: LandMarketState, v: VenteALaHalle, lo
   const base = lot.basePriceGold * facteur;
   const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(rumeursDePrix(s), vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
     : connu ? base * connu.mult : lot.achat?.prixGold ?? base;
-  const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * offre * (1 + pct / 100) * PA_PER_CO)));
+  const prixAu: PrixAu = (pct) => enCo(v.sellEnc * offre * (1 + pct / 100));
   return { prixAu, refus, termes: illicite ? cat['contrebande.json'].marchandage.vente : undefined };
 }
 
@@ -808,7 +808,7 @@ export function devisMarchandeALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue
     const offre = st.offers.find((o) => o.id === offreId);
     if (!offre) return;
     const { prixGoldAu, termes } = termesDAchatALaHalle(s, offre, cat);
-    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: fromBrass(prixGoldAu(want, 0) * PA_PER_CO), termes };
+    return { sens: 'achat' as const, lot: offre.label, enc: want, estimation: enCo(prixGoldAu(want, 0)), termes };
   }
   if (step.kind !== LAND_SELL_BARGAIN_KIND) return;
   const v = venteDeLEtape(step);
@@ -834,7 +834,7 @@ export function refusDeBradageALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue = c
 }
 
 const prixBradeALaHalle = (lot: CargoLot, pct: number, facteur: number) =>
-  fromBrass(Math.max(0, Math.round(lot.enc * lot.basePriceGold * (pct / 100) * facteur * PA_PER_CO)));
+  enCo(lot.enc * lot.basePriceGold * (pct / 100) * facteur);
 
 /** Mise à prix de tout le lot, avant le dé d'acheteur et l'opposition. MSRC 40 l.142-156 */
 export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {

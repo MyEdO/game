@@ -102,7 +102,8 @@
             },
             "value": 1,
             "unlockBy": "medicalAid",
-            "pionDistinct": true
+            "pionDistinct": true,
+            "difficulty": "intermediaire"
           }
         ],
         "source": {

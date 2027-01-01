@@ -167,6 +167,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   seesInDark: z.boolean().optional(),
   /** MSRC 45-52 */
   wakelessBite: z.boolean().optional(),
+  /** MSRC 52 l.19-29 */
+  humeurCapricieuse: z.boolean().optional(),
   /** ADE II 12 l.106 */
   encumbranceFactor: z.number().optional(),
   /** ADE II 12 l.106 */
@@ -251,6 +253,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   noRun: { label: 'Course interdite' },
   seesInDark: { label: 'Voit dans l’obscurité comme en plein jour' },
   wakelessBite: { label: 'Morsure sans réveil' },
+  humeurCapricieuse: { label: 'Humeur capricieuse', hint: 'Un Test de Sociabilité face à lui tire d’abord le Tableau de Capricieux' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
   castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },

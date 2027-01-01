@@ -587,11 +587,11 @@ export function hitModifiers(): readonly HitModifier[] {
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
+      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; la seule morsure de qui a la capacité `wakelessBite`, MSRC 52 l.45
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ attacker, target, res }) => {
-        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+      toucher: ({ attacker, target, weapon, res }) => {
+        if (!res.hit || !isMagicallyAsleep(target) || (weapon?.attackKind === 'morsure' && traitCapability(attacker.traits, 'wakelessBite'))) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),

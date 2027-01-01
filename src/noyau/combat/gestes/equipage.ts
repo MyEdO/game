@@ -34,11 +34,11 @@ import { hasCommandTeam } from '../../../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from '../../monde/commandTeam';
 import type { Flow } from '../../../data/schemas/defs-scenes/effets';
 import { markActed } from '../tourPilote';
-import { openSkillTest } from '../../effets/testDuFlux';
+import { ouvrirLeTestDuFlow } from '../../effets/branches';
 import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
-import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { EMPTY_FLOW, testFlow } from '../../../engine/flowCore';
 import { ouvrirLeDesamorcage } from '../../pieceCoincee';
 
 /** Les gestes de l'équipage : le navire, ses postes et ses pièces. */
@@ -135,7 +135,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     // « Diriger l'équipe » (Commandant d'équipe, AA 86 l.29-35) : le Personnage doté du Talent aide une équipe
-    // servant une Arme d'équipe à portée de voix — Test de Commandement RÉUTILISÉ (openSkillTest,
+    // servant une Arme d'équipe à portée de voix — Test de Commandement RÉUTILISÉ (ouvrirLeTestDuFlow,
     // LANCEUR restreint à l'acteur actif ; Soutien laissé au régime général du § Soutien,
     // LDB 12 l.187-198). Sur réussite, chaque chef dirigé qui l'entend (`ceuxQuiEntendent`, VDM 43 l.23) est lié au commandant (op
     // `teamCommander`) → son équipe tire ensuite au score de Projectiles du commandant (substitution `attackEnv`).
@@ -149,9 +149,9 @@ export function gestesDEquipage(get: Get, set: Set) {
       const onSuccess: Flow = { kind: 'sequence', etapes: ceuxQuiEntendent(get, active, chiefs).map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'direction-equipe' } })]) } }); // le Test EST l'Action (réussite ou non)
-      openSkillTest(get, set,
-        { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, chiefs[0].id, 'equipage'), difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) },
-        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      ouvrirLeTestDuFlow(get, set,
+        testFlow({ skill: { id: 'commandement' }, autrePartie: chiefs[0].id, ...contexteDeBord(battle.combatants, active.id, chiefs[0].id, 'equipage'), difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) }, onSuccess, EMPTY_FLOW),
+        combatConditionCtx(active, {}, faitsDuLieu(get)), { actorId: active.id }, undefined, undefined);
       bus.emit(EVT.SCENE_DIRTY);
     },
     // DPG 30 l.167
