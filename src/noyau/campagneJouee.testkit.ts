@@ -92,7 +92,7 @@ export const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** `id` n'a plus que `current` Blessures. */
+/** `id` tombe à `current` Blessures. */
 export const resteDeBlessures = (id: string, current: number) => poserLesBlessures(combattant(id), { ...combattant(id).wounds, current });
 /** Les héros entrés dans la bataille : un duel n'en prend qu'un. */
 const engages = () => get().party.filter((h) => get().battle!.combatants.some((c) => c.id === h.id));

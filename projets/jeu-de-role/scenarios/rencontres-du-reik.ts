@@ -11,6 +11,7 @@ import {
   carteEcrite,
   entreeDe,
   flowFromEffects,
+  sceneDuJeu,
   testFlow,
   type Catalogue,
   type Scene,
@@ -18,7 +19,6 @@ import {
 import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { bergeDuReik } from './_berge-du-reik';
 import { diligenceCampaign } from '../campagnes';
-import { sceneDuJeu } from '../../../src/noyau/campagneLivree';
 
 const QUAI = 'reik-quai-de-kemperbad', EMBUSCADE = 'reik-embuscade', CAVALIERS = 'reik-cavaliers';
 /** Les deux cavaliers de la Couronne Rouge ont été croisés. */

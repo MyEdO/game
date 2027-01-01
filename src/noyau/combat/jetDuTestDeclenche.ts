@@ -2,7 +2,19 @@
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
-import { issueAgregee, jeterLeTest, cibleDe, contexteDuJet, type CeQueTeste, type TestResult, estJete, hydrateTR, drAuDe, avecLesDesTombes, bumpSL } from '../../engine/tests';
+import {
+  issueAgregee,
+  jeterLeTest,
+  cibleDe,
+  contexteDuJet,
+  type CeQueTeste,
+  type TestResult,
+  estJete,
+  hydrateTR,
+  drAuDe,
+  avecLesDesTombes,
+  bumpSL,
+} from '../../engine/tests';
 import { type OpposedResult } from '../../engine/testOppose';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
