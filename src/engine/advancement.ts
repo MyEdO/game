@@ -44,6 +44,7 @@ import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDePro
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
+import { enGardantSonStatut } from './trainDeVie';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
  *  l.91 ; CRB 018 l.43 */
@@ -486,7 +487,8 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
 }
 
 /** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 85 l.5 ; EDOC 095 l.13 ; MSRC 61 l.177 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 85 l.5 ; EDOC 095 l.13 ; MSRC 61 l.177 ;
+ *  GMB 33 l.31-33 */
 export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(career, level, alternatif, cat);
@@ -495,6 +497,5 @@ export function poserLaCarriere(hero: Combatant, career: string, level: number, 
   const { [career]: ouvert, ...autres } = hero.passagesOuverts ?? {};
   if (ouvert !== undefined && ouvert <= level) hero.passagesOuverts = Object.keys(autres).length ? autres : undefined;
   hero.careerHistory = { ...history, [career]: Math.max(history[career] ?? 0, level) };
-  hero.career = career;
-  hero.careerLevel = level;
+  enGardantSonStatut(hero, () => { hero.career = career; hero.careerLevel = level; }, cat);
 }
