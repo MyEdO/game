@@ -66,7 +66,7 @@ export async function poserLeBestiaire(
   etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, bases: Servis['corps'], ensemble: Group, altitudeA: (x: number, z: number, h?: number) => number,
   instant?: Reglages['instantDuBestiaire'],
 ) {
-  if (instant && !(instant.phase >= 0 && instant.phase <= 1)) throw new Error('Phase du bestiaire attendue entre 0 et 1.');
+  if (instant?.phase !== undefined && !(instant.phase >= 0 && instant.phase <= 1)) throw new Error('Phase du bestiaire attendue entre 0 et 1.');
   if (!etat.battle || !bases.size) return;
   const { scene, catalogue } = etat, mpc = sceneMetresPerTile(scene);
   const chargeur = new GLTFLoader();
@@ -114,15 +114,11 @@ export async function poserLeBestiaire(
     const animer = (corps: typeof exemplaire, phase: number) => {
       const mouvement = new AnimationMixer(corps);
       const action = mouvement.clipAction(clip).play();
-      action.time = phase * clip.duration;
-      if (instant) {
-        action.setLoop(LoopOnce, 1).clampWhenFinished = true;
-        action.time = instant.phase * clip.duration;
-        action.paused = true;
-      } else if (role === 'mort') {
-        action.setLoop(LoopOnce, 1).clampWhenFinished = true;
-        action.time = clip.duration;
-      }
+      const mort = (instant?.role ?? role) === 'mort';
+      action.paused = instant?.phase !== undefined;
+      if (action.paused || mort) action.setLoop(LoopOnce, 1).clampWhenFinished = true;
+      const depart = mort ? Number(!instant) : phase;
+      action.time = (instant?.phase ?? depart) * clip.duration;
       mouvement.update(0);
       return mouvement;
     };

@@ -33,7 +33,10 @@ const base: BaseServie = {
 function servirLeCorps() {
   const matiere = new MeshStandardMaterial({ name: 'plastron' });
   const scene = new Group().add(new Mesh(new BoxGeometry(), matiere));
-  const animations = [new AnimationClip('souffle', 1, [new NumberKeyframeTrack('.position[y]', [0, 0.5, 1], [0, 0.1, 0])])];
+  const animations = [
+    new AnimationClip('souffle', 1, [new NumberKeyframeTrack('.position[y]', [0, 0.5, 1], [0, 0.1, 0])]),
+    new AnimationClip('chute', 1, [new NumberKeyframeTrack('.position[y]', [0, 1], [0, -1])]),
+  ];
   return vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockResolvedValue({ scene, animations } as GLTF);
 }
 
@@ -143,6 +146,27 @@ it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa
   const [cadre] = vie!.cadrerLeBestiaire('petit-profil', [vue], 1, 'grand-profil');
   expect(cadre.case.x * 2).toBeCloseTo((a.position.x + b.position.x) / 2);
   expect(() => vie!.cadrerLeBestiaire('petit-profil', [vue], 1, 'sans-corps')).toThrow('sans-corps');
+  vie!.demonter();
+});
+
+it.each([
+  ['marche en boucle', { role: 'marche' }, 0, 0.05, 0.05],
+  ['début de marche figé', { role: 'marche', phase: 0 }, 0, 0, 0],
+  ['mort jouée une fois', { role: 'mort' }, 0, -0.25, -1],
+  ['fin de mort figée', { role: 'mort', phase: 1 }, -1, -1, -1],
+  ['combattant déjà mort', undefined, -1, -1, -1],
+] as const)('lit le geste du bestiaire selon la phase demandée (%s)', async (_, instant, debut, quart, suite) => {
+  servirLeCorps();
+  const ensemble = new Group();
+  const bases = new Map([['bete', { ...base, clips: { marche: 'souffle', mort: 'chute' } }]]);
+  const combatants = [{ ...etat.battle!.combatants[0], dead: true }];
+  const vie = await poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, bases, ensemble, () => 0, instant);
+  const corps = ensemble.getObjectByName('a')!.children[0];
+  expect(corps.position.y).toBeCloseTo(debut);
+  vie!.avancer(0.25);
+  expect(corps.position.y).toBeCloseTo(quart);
+  vie!.avancer(1);
+  expect(corps.position.y).toBeCloseTo(suite);
   vie!.demonter();
 });
 

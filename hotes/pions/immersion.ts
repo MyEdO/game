@@ -238,7 +238,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
   const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
-    ? { role: parametres.get('geste')!, phase: Number(parametres.get('phase') ?? 0) } : undefined;
+    ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
   const visite = { scenario: id, profil, comparer, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });

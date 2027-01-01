@@ -44,10 +44,12 @@ Ajouter l'une de ces requêtes à la [page d'immersion](../../hotes/pions/immers
 
 ```text
 ?scenario=bestiaire&profil=<id>&vue=trois-quarts
+?scenario=bestiaire&profil=<id>&vue=profil&geste=marche
 ?scenario=bestiaire&profil=<id>&vue=profil&geste=marche&phase=0.25
 ?scenario=bestiaire&profil=<id>&comparer=<autre-id>&vue=face
 ```
 
+- Avec `geste` seul, le clip tourne en boucle. La mort se joue une fois et garde sa pose finale. Ajouter `phase` pour figer le geste à une fraction de sa durée, de `0` (début) à `1` (fin).
 - Vérifier les [cadrages](../../hotes/pions/immersion/vues/bestiaire.json) de face, de trois quarts, de profil et de dos sur la même phase. Observer les appuis, les raccords et les éventuelles occultations.
 - Examiner en mouvement les déformations que la pose de repos ne révèle pas. Pour une nuée, vérifier aussi la composition du groupe. Pour l'échelle relative, utiliser la comparaison dans la même scène.
 - Noter les écarts visuels par id. Après une modification de la géométrie, des clips ou du rendu, reprendre les mesures et les vues concernées. Le [scénario nominatif](../../hotes/pions/plancheBestiaire.test.ts) permet l'inspection d'un porteur invisible en partie sans changer ses règles.
