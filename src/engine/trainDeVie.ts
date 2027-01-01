@@ -11,7 +11,7 @@ import { decalerLeStatut, standingsAGravir, statutTenu, type PorteurDeStatut } f
 import { semainesCompletes } from './clock';
 import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce qu'une dépense paie, et si `ecrireBourses` (`noyau/bourseFlow.ts`) la porte au compte ouvert de la semaine :
  *  `false` hors train de vie, ou pour `trainDeVie`, que le compte date lui-même (`depenses` d'`avancerLeCompte`).
@@ -144,7 +144,7 @@ export const auPleinStatut = (hero: Combatant): Combatant => (pointsPerdus(hero)
 /** Joue `entrer`, qui met `hero` au Niveau d'une Carrière (mute le héros) ; sous la règle `statut-peu-a-peu`, il garde le
  *  Statut qu'il tenait, borné par le nouveau, et regagne le reste au train de vie. GMB 33 l.31-33 */
 export function enGardantSonStatut(hero: Combatant, entrer: () => void, cat: Catalogue = catalogueDuProcessus()): void {
-  const garde = hero.career !== undefined && regle('statut-peu-a-peu', cat) && trainDeVieCompte(hero, cat);
+  const garde = hero.career !== undefined && regleActive('statut-peu-a-peu', cat) && trainDeVieCompte(hero, cat);
   const tenu = garde ? decalerLeStatut(statutTenu(hero, cat), -pointsPerdus(hero)) : undefined;
   entrer();
   if (tenu) hero.activeEffects = effetsAuxPointsPerdus(hero, standingsAGravir(tenu, statutTenu(hero, cat)));

@@ -9,7 +9,7 @@ const CAT = catalogueDeTest({ 'props.json': [
   { id: 'armoire', type: 'props', label: 'Armoire', opaque: true, solid: true, volume: { primitives: [] } },
   { id: 'bougie', type: 'props', label: 'Bougie', volume: { primitives: [] } },
 ] as unknown as PropData[] });
-const personne = (id: string): SceneEntity => ({ id, kind: 'personnage', pos: { x: 1, y: 1 } }) as SceneEntity;
+const personne = (id: string): SceneEntity => ({ id, kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 } }) as SceneEntity;
 const decor = (id: string): SceneEntity => ({ id, kind: 'prop', decor: { id }, pos: { x: 2, y: 1 } }) as SceneEntity;
 const LIEU: Scene = { ...emptyScene('lieu', 5, 4), entities: [personne('garde'), decor('armoire')] };
 
