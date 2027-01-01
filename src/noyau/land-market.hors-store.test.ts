@@ -243,6 +243,24 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(partyMoneyTotal(get).gold).toBe(before);
   });
 
+  it('les vivres et le métal se prennent aussi sous une autre forme, à son prix, sur la même quantité (AA 22 l.88-97)', () => {
+    const places = get().worldMap!.places.map((p) => ({ ...p, market: { produits: ['vivres', 'metal', 'pierre'] } }));
+    banc.setState({ worldMap: { ...get().worldMap!, places } } as never);
+    get().ouvrirLeMarche();
+    get().jetImposerLeResultat('lotDeDes', 1, 'marchand');
+    get().jetValider('cascade');
+    if (lotOuvert(get())) get().jetValider('cascade');
+    draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
+    const etal = () => get().landMarket!.offers;
+    const vivres = etal().find((o) => o.id === 'vivres')!;
+    expect(etal().filter((o) => o.stockDe === 'vivres').map((o) => [o.cargoId, o.enc, o.basePrice])).toEqual([['agrumes', vivres.enc, 0.1], ['olives', vivres.enc, 0.3], ['poisson-sale-terre', vivres.enc, 0.1]]);
+    expect(etal().filter((o) => o.cargoId === 'pierre').map((o) => o.stockDe), 'la pierre a déjà son propre marchand').toEqual([undefined]);
+    acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'olives', 10);
+    draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
+    expect(carrierCargo().map((l) => [l.cargoId, l.enc])).toEqual([['olives', 10]]);
+    expect(etal().flatMap((o) => (o.id === 'vivres' || o.stockDe === 'vivres' ? [o.enc] : []))).toEqual(vivres.enc > 10 ? Array(4).fill(vivres.enc - 10) : []);
+  });
+
   it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 40 l.93, l.162)', () => {
     const catalogue = get().catalogue;
     const fiche = catalogue['land-cargo.json'];

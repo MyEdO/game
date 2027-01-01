@@ -913,7 +913,7 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
   const out: CouchageSansChambre[] = [];
   if (couchageDuRepos(p, 'commune')) out.push('commune');
   if (places.maison) out.push('maison');
-  if (places.bord) out.push('bord'); // à bord = hamacs (MDG 15 l.9) ; par défaut si offert
+  if (places.bord) out.push('bord'); // MDG 15 l.9 ; MDG 40 l.33 ; MSRC 37 l.91
   if (places.camp || places.auberge || places.maison) out.push('dehors'); // la belle étoile reste un choix
   return out;
 }

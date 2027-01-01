@@ -704,7 +704,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
     return;
   }
 
-  // MDG 15 l.9
+  // MSRC 37 l.91
   const places = { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(get().vessel ? { bord: true } : {}) };
   ouvrirLeRepos(get, set, { places, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
 }

@@ -13,7 +13,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { occupantsExposes, tireLaCoque } from '../../engine/shipCritical';
 import { ouvrirLaBordee } from './bordee';
 import { ouvrirLaChanson } from './chansonDeMarin';
-import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
+import { auditoireDuChant, chansonsConnues, chanteurDuNavire, equipageAbstrait } from '../shipCrew';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
@@ -260,7 +260,8 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(pieces);
   const marins = battle.combatants.filter((c) => ship.crewIds?.includes(c.id));
-  const portee = Math.max(0, ...pieces.map((p) => porteeDeLaPiece(ship, p, marins, { merScale: isMerScene(scene) }, cat) ?? 0));
+  const abstrait = equipageAbstrait(get, ship);
+  const portee = Math.max(0, ...pieces.map((p) => porteeDeLaPiece(ship, p, marins, abstrait, cat) ?? 0));
   if (surTerre && !largueur && !primary && distMetres <= Math.max(portee, porteeDeLEquipage)) return null;
   const desired = !largueur && primary && 'postes' in batteryBlock(get, ship, target, primary) ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
   const virage = passage?.virage ?? shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);

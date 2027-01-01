@@ -2205,7 +2205,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
-    for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e)) e.duration = tickRound(e.duration);
+    for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e) && !(e.morsureIndolore && c.grapplingWith?.includes(e.morsureIndolore.par))) e.duration = tickRound(e.duration);
     for (const e of c.activeEffects) if (e.roundsDepuisLaPose != null && ecoule.effet(e)) e.roundsDepuisLaPose++;
     // PDTC 35 l.13
     for (const e of c.activeEffects) if (e.regimeDeRelance?.jouee) e.regimeDeRelance = { ...e.regimeDeRelance, jouee: undefined };

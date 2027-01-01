@@ -3317,7 +3317,7 @@
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",
     "citation": "LDB 18 l.326",
-    "maison": "LDB 18 ne chiffre que la CADENCE des Tests d’Exposition en environnement difficile ; convertir une nuit passée dehors en un NOMBRE de Tests est maison.",
+    "maison": "LDB 18 ne chiffre que la CADENCE des Tests d’Exposition en environnement difficile ; convertir une nuit passée dehors en un NOMBRE de Tests est maison. Aucun livre ne dit si l’on dort abrité à bord : une nuit sur un bateau ou un navire compte comme abritée. Valeur maison révisable.",
     "group": "Voyage",
     "kind": "param",
     "default": 2,

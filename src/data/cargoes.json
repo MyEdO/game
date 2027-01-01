@@ -252,7 +252,12 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
       "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
-    }
+    },
+    "remplacants": [
+      "agrumes",
+      "olives",
+      "poisson-sale-terre"
+    ]
   },
   {
     "id": "armement",
@@ -308,7 +313,10 @@
       "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     },
     "resisteAuFeu": true,
-    "maison": "MDG 68 l.28 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
+    "maison": "MDG 68 l.28 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421",
+    "remplacants": [
+      "pierre"
+    ]
   },
   {
     "id": "bois-terre",

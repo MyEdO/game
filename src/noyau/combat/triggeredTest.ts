@@ -165,6 +165,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
+import { reveiller } from './reveil';
 import { terrainEntree } from '../monde/terrain';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
 import { lignesDUnDeTire } from '../fixedDieMark';
@@ -886,7 +887,8 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
   quitterSonTerrain(get, set, c, echus);
-  const partage = [...revenirEnJeu(get, set, c, echus), ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
+  const eveil = echus.flatMap((e) => (e.morsureIndolore ? reveiller(get, set, c, { par: 'attaque', auteur: porteurParId(get(), e.morsureIndolore.par) }) : [])); // MSRC 52 l.45
+  const partage = [...revenirEnJeu(get, set, c, echus), ...eveil, ...partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue)]; // LDB 48 l.157
   if (!fins.length) return partage;
   const { scene, catalogue } = get();
   for (const { e, flow } of fins) {

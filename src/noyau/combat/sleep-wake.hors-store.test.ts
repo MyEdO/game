@@ -3,7 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
-import { removeActiveEffects } from '../../engine/conditions';
+import { removeActiveEffects, tickDurations } from '../../engine/conditions';
+import { clearGrapple, empoigner } from '../../engine/grapple';
+import { jouerLesFinsDEffet } from './triggeredTest';
 import { isMagicallyAsleep } from '../../engine/sommeil';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
@@ -96,6 +98,23 @@ describe('wake-sleeper (modifier de touche)', () => {
     const target = mk();
     const { res } = ecrit(foe(salive ? [{ id: 'salive-analgesique' }] : []), target, true, attackKind);
     expect([target.conditions.some((c) => c.id === 'inconscient'), res.autoKill]).toEqual([dort, dort]);
+  });
+
+  it.each([[30, 7], [90, 1], [120, 1]])('Endurance %i : la créature détachée, sa morsure laisse dormir %i Rounds (MSRC 52 l.45)', (endurance, rounds) => {
+    const target = eveille(); target.characteristics.endurance = endurance;
+    applyOps(target, sommeil(true), { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 60, source: SOURCE, label: 'Sommeil', catalogue: catalogueDuProcessus() });
+    const sangsue = foe([{ id: 'salive-analgesique' }]);
+    const dort = () => target.conditions.some((c) => c.id === 'inconscient');
+    const round = () => jouerLesFinsDEffet(banc.getState, banc.setState, target, tickDurations(target, banc.getState().catalogue).echus);
+    empoigner(sangsue, target, 'morsure');
+    for (let i = 0; i < 2; i++) ecrit(sangsue, target, true, 'morsure');
+    for (let i = 0; i < 12; i++) round();
+    expect(dort(), 'accrochée, elle ne réveille pas').toBe(true);
+    clearGrapple(sangsue, target);
+    for (let i = 1; i < rounds; i++) round();
+    expect(dort(), 'un Round plus tôt').toBe(true);
+    round();
+    expect(dort()).toBe(false);
   });
 
   it('le retrait de l’Inconscient de sommeil laisse le réveillé À Terre et Exténué (LDB 16 l.119)', () => {

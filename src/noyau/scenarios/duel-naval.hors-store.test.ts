@@ -230,7 +230,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
     const enAttente = () => banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId]) ?? [];
-    expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-helm']);
+    expect(enAttente(), 'le dé de la 1re pièce attend').toContainEqual(['deDePiece', 'cogue-gun']);
     avanceEtapeCascade(banc.getState, () => DOUBLE);
     expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
     avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));

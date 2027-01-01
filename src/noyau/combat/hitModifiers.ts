@@ -35,7 +35,7 @@ import { opsDuPorteur } from '../../engine/trauma';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
-import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
+import type { Combatant, EffectSource, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
@@ -44,11 +44,11 @@ import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import { renversementAPrendre } from './advantagePool';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
-import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
+import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitALaCapacite } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { sauvegardesDeCoque } from '../../engine/navalTraits';
 import { amortiDuPremierCoup, consommerLAmorti, vientDeMagie } from '../../engine/ops/passifs';
-import { resolveFormula } from '../../engine/formule';
+import { resolveFormula, valeurSansTirage } from '../../engine/formule';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
@@ -581,6 +581,16 @@ export function hitModifiers(): readonly HitModifier[] {
   return modifiersPoses();
 }
 
+/** Pose sur le dormeur `target` la morsure que la salive de `attacker` lui cache, à la place de la précédente. MSRC 52 l.45 */
+function mordreSansReveiller(attacker: Combatant, target: Combatant, salive: EffectSource, cat: Catalogue): Applique {
+  const trait = garanti(entreeDe('traits', salive.id, cat), salive.id, 'Trait de la morsure');
+  target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e.morsureIndolore?.par !== attacker.id), {
+    label: dataLabel(trait.label), bonus: 0, source: salive, morsureIndolore: { par: attacker.id },
+    duration: { scale: 'rounds', left: valeurSansTirage(garanti(trait.capabilities?.wakelessBite, salive.id, 'durée de la morsure'), target, cat) },
+  }];
+  return [];
+}
+
 // ── Sauvegardes post-touche ────────────────────────────────────────────────────────────
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -591,7 +601,9 @@ export const TABLES = {
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ attacker, target, weapon, res }) => {
-        if (!res.hit || !isMagicallyAsleep(target) || (weapon?.attackKind === 'morsure' && traitCapability(attacker.traits, 'wakelessBite'))) return { res };
+        if (!res.hit || !isMagicallyAsleep(target)) return { res };
+        const salive = weapon?.attackKind === 'morsure' ? traitALaCapacite(attacker.traits, 'wakelessBite') : undefined;
+        if (salive) return { res, ecrire: ({ get }) => mordreSansReveiller(attacker, target, salive, get().catalogue) };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),

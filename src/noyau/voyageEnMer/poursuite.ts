@@ -88,8 +88,8 @@ export function buildAnchorChoiceStep(get: Get): BuiltCascadeStep | undefined {
   });
 }
 
-/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD (hamacs,
- *  MDG 15 l.9), couchage unique et abrité — pas de tente sur l'eau. `travelDay` = le jour qu'elle clôt. */
+/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD, couchage unique.
+ *  `travelDay` = le jour qu'elle clôt. MDG 15 l.9 ; MDG 40 l.33 */
 export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void {
   const vessel = garanti(get().vessel, get().travelPlan?.routeId, 'navire de campagne');
   ouvrirLeRepos(get, set, { places: { bord: true }, lieu: { nom: nomDuNavire(vessel, get().catalogue) }, travelHalt: true, travelDay });

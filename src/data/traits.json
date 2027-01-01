@@ -8379,8 +8379,24 @@
       "page": 90
     },
     "capabilities": {
-      "wakelessBite": true
-    }
+      "wakelessBite": {
+        "minimum": 1,
+        "of": {
+          "sum": [
+            10,
+            {
+              "times": {
+                "of": {
+                  "bonusOf": "endurance"
+                },
+                "facteur": -1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "maison": "Le Bonus d’Endurance est celui de la victime, et l’effet dure au moins un Round. Valeur maison révisable."
   },
   {
     "id": "salive-anticoagulante",

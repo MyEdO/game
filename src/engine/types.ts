@@ -951,6 +951,9 @@ export interface ActiveEffect {
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 55 l.15 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
+  /** La morsure de `par` ne se sent pas : l'effet ne compte pas ses Rounds tant que le porteur est Empoigné par lui, et sa fin
+   *  réveille le dormeur (`reveiller`). MSRC 52 l.45 */
+  morsureIndolore?: { par: string };
   /** L'effet ne sort pas de la rencontre : la fin du combat le retire (`carryOverState`). CRB 021 l.63 ; CRB 021 l.199 */
   finDeRencontre?: true;
   /** L'effet ne sort pas de la scène : la quitter le retire (`horsDeLaScene`). HEPG 44 l.195 */
