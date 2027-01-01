@@ -106,17 +106,19 @@ function chercher(f: Formulaire, touche: string): string {
 }
 
 /** Le Compendium : en tête, où l'on est, la recherche, l'historique, l'Index et l'atelier ; dessous la liste de la catégorie ou les résultats d'une
- *  recherche, l'entrée lue ou ouverte à l'atelier, ses renvois par groupe. Faute de catégorie consultée et de refus à dire, l'Index s'ouvre. */
+ *  recherche, l'entrée lue ou ouverte à l'atelier, ses renvois par groupe ; une entrée épinglée prend leur place à côté de l'entrée lue. Faute de catégorie consultée et de refus à dire, l'Index s'ouvre. */
 export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: DessinsDeLHote): string {
   const zoneFamilles = z['compendium.familles'] ?? [], groupes = z['compendium.categories'] ?? [], cherche = z['compendium.recherche'] ?? [];
-  const listes = z['compendium.liste'] ?? [], entites = z['compendium.fiche'] ?? [], gestes = z['compendium.gestes'] ?? [], atelier: Atelier = z['compendium.atelier'] ?? [];
+  const listes = z['compendium.liste'] ?? [], entites = z['compendium.fiche'] ?? [], epinglee = z['compendium.epinglee'] ?? [], gestes = z['compendium.gestes'] ?? [], atelier: Atelier = z['compendium.atelier'] ?? [];
   const estChoix = (e: Element | Choix | Formulaire | Puce): e is Choix => e.type === 'choix' || e.type === 'liste';
   const familles = valeursDe(zoneFamilles.filter(estChoix)), famille = familles.find((b) => b.presse), categorie = valeursDe(groupes).find((b) => b.presse);
-  const resultats = listes.filter((c) => c.id.startsWith('resultats/')), entrees = listes.find((c) => c.id === 'entrees'), tete = entites.find((e) => e.id === 'tete');
+  const resultats = listes.filter((c) => c.id.startsWith('resultats/')), entrees = listes.find((c) => c.id === 'entrees');
+  const ouvert = atelier.some((e) => e.id === 'titre');
+  const teteDe = (es: readonly Entite[]) => es.find((e) => e.id === 'tete'), gesteDeLaPage = (id: string) => gestes.find((b) => b.id === id);
+  const tete = teteDe(entites), teteEpinglee = ouvert ? undefined : teteDe(epinglee);
   const trouves = valeursDe(resultats).length;
   const refus = (z['compendium.etat'] ?? []).map((l) => l.texte).join(' ') || null;
   const gesteDeLAtelier = (id: string) => atelier.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
-  const ouvert = atelier.some((e) => e.id === 'titre');
   const auIndex = !!tenue.index || (!entrees && !resultats.length && !refus);
 
   const fil = resultats.length ? `${pluriel(trouves, 'résultat')} dans ${pluriel(resultats.length, 'catégorie')}`
@@ -131,7 +133,7 @@ export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: Dessi
       ...(z['compendium.historique'] ?? []).flatMap((b) => geste(b)),
       { nom: MOTS.index, touche: 'I', attrs: `data-a="index" aria-pressed="${auIndex}"` },
       ...(modifier ? [{ ...geste(modifier)[0], nom: MOTS.atelier, touche: 'A' }] : []), ...geste(gesteDeLAtelier('creer')),
-      ...geste(gestes.find((b) => b.id === 'epingler')), ...geste(gestes.find((b) => b.id === 'fermer'), 'Échap'),
+      ...geste(gesteDeLaPage('epingler') ?? (teteEpinglee ? undefined : gesteDeLaPage('detacher'))), ...geste(gesteDeLaPage('fermer'), 'Échap'),
     ],
   };
 
@@ -174,21 +176,25 @@ export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: Dessi
 
   const renvois = entites.filter((e) => e.id.startsWith('renvoi/')), groupe = renvois.find((e) => e.id === tenue.onglet) ?? renvois[0] as Entite | undefined;
   const nomsDe = (e: Entite) => e.elements.filter((x): x is Bouton => x.type === 'bouton');
-  const source = texteDe(tete, 'source');
+  const sousTitreDe = (t: Entite) => [ouvert ? MOTS.atelier : texteDe(t, 'genre'), texteDe(t, 'source')].filter(Boolean).join(' · ');
+  const corpsLu = (t: Entite, es: readonly Entite[]) => corpsDeLEntree(t.elements.filter((x) => x.id !== 'genre' && x.id !== 'source')) + es.filter((e) => e !== t && !e.id.startsWith('renvoi/')).map((e) => (e.id === 'prose'
+    ? proseARenvois(texteDe(e, 'texte'), e.elements.flatMap((x) => (x.type === 'bouton' ? [{ texte: x.libelle, attrs: gesteDuBouton(x) }] : [])), d.table)
+    : `<h3>${esc(e.nom)}</h3>${corpsDeLEntree(e.elements)}`)).join('');
   const pied = ouvert ? `${outilsDeScene(['abandonner', 'supprimer'].flatMap((id) => geste(gesteDeLAtelier(id))))}${geste(gesteDeLAtelier('enregistrer')).map((g) => appelDeScene(g)).join('')}` : '';
   const lue = !tete ? panneauDeScene({ corps: `<p>${MOTS.rien}</p>` }, d) : panneauDeScene({
-    titre: tete.nom, sousTitre: [ouvert ? MOTS.atelier : texteDe(tete, 'genre'), source].filter(Boolean).join(' · '), cle: JSON.stringify([entrees?.libelle, tete.nom, source, ouvert]), pied,
-    corps: ouvert ? formulaireDeLAtelier(atelier, d) : corpsDeLEntree(tete.elements.filter((x) => x.id !== 'genre' && x.id !== 'source')) + entites.filter((e) => e !== tete && !renvois.includes(e)).map((e) => (e.id === 'prose'
-      ? proseARenvois(texteDe(e, 'texte'), e.elements.flatMap((x) => (x.type === 'bouton' ? [{ texte: x.libelle, attrs: gesteDuBouton(x) }] : [])), d.table)
-      : `<h3>${esc(e.nom)}</h3>${corpsDeLEntree(e.elements)}`)).join(''),
+    titre: tete.nom, sousTitre: sousTitreDe(tete), cle: JSON.stringify([entrees?.libelle, tete.nom, texteDe(tete, 'source'), ouvert]), pied,
+    corps: ouvert ? formulaireDeLAtelier(atelier, d) : corpsLu(tete, entites),
+  }, d);
+  const aCote = !teteEpinglee ? '' : panneauDeScene({
+    titre: teteEpinglee.nom, sousTitre: sousTitreDe(teteEpinglee), cle: JSON.stringify(['epinglee', teteEpinglee.nom]), pied: outilsDeScene(geste(gesteDeLaPage('detacher'))), corps: corpsLu(teteEpinglee, epinglee),
   }, d);
   const note = ouvert && gesteDeLAtelier('supprimer')?.refus ? MOTS.designee : texteDe(groupe, 'note');
-  const quiYRenvoie = !groupe ? '' : panneauDeScene({
+  const quiYRenvoie = !groupe || teteEpinglee ? '' : panneauDeScene({
     cle: JSON.stringify([tete?.nom, groupe.id]),
     corps: `${pucesDeScene(renvois.map((e) => ({ nom: e.nom, valeur: String(nomsDe(e).length), tenue: e === groupe, attrs: `data-a="renvois" data-k="${esc(e.id)}"` })))}${note ? `<p>${esc(note)}</p>` : ''}${
       nomsDe(groupe).map((x) => ligneDeScene({ nom: x.libelle, ...(x.detail ? { marques: esc(x.detail) } : {}), designe: designe('bouton', x.id), attrs: gesteDuBoutonDeScene(x).attrs })).join('')}`,
   }, d);
   return horsDeLaPartie(pageDeScene({
-    ...enTete, corps: `<div class="gs-au-sommaire"><div class="gs-facettes">${facettes.map(facette).join('')}</div>${liste}${rail}</div><div class="gs-lue">${lue}</div>${quiYRenvoie ? `<aside class="gs-qui-y-renvoie">${quiYRenvoie}</aside>` : ''}`,
+    ...enTete, corps: `<div class="gs-au-sommaire"><div class="gs-facettes">${facettes.map(facette).join('')}</div>${liste}${rail}</div><div class="gs-lue${aCote ? ' a-deux' : ''}">${aCote}${lue}</div>${quiYRenvoie ? `<aside class="gs-qui-y-renvoie">${quiYRenvoie}</aside>` : ''}`,
   }), d);
 }

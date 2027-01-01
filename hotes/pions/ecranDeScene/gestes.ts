@@ -16,8 +16,10 @@ const porteurSous = (s: SceneMontee, cible: EventTarget | null) => s.porteurs.ge
 const viseeA = (s: SceneMontee, ev: MouseEvent) => {
   const debout = porteurSous(s, ev.target);
   if (debout) return { case: debout.pos, id: debout.id };
-  const c = caseSousLePoint(s.sol!, ...auPlateau(s, ev.clientX, ev.clientY), 0);
-  const pose = [...s.porteurs.values()].find((p) => !p.personne && p.pos.x === c.x && p.pos.y === c.y);
+  const vueA = (z: number) => caseSousLePoint(s.sol!, ...auPlateau(s, ev.clientX, ev.clientY), z);
+  const poses = [...s.porteurs.values()].filter((p) => !p.personne), c = vueA(0);
+  const vues = new Map([...new Set(poses.flatMap((p) => p.cases.map(({ z = 0 }) => z)))].map((z) => [z, vueA(z)] as const));
+  const pose = poses.find((p) => p.cases.some(({ x, y, z = 0 }) => vues.get(z)?.x === x && vues.get(z)?.y === y));
   return pose ? { case: pose.pos, id: pose.id } : { case: { ...c, z: 0 }, id: undefined };
 };
 

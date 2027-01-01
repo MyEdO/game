@@ -13,7 +13,7 @@ import type { ZonesDuCompendium } from '../compendium';
  * fenêtre, les zones `fenetre.*` ; sans conversation, ou sous une fenêtre, les zones `dialogue.*` ; sans fiche, les
  * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`. Le Compendium que
  * l'hôte tient en panneau (`PanneauDeLHote`) ajoute ses zones (`ZonesDuCompendium`, sans atelier :
- * `zonesDeConsultation`) et `compendium.gestes` ; sans lui, elles sont absentes.
+ * `zonesDuPanneauDuCompendium`) ; sans lui, elles sont absentes.
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
@@ -166,9 +166,6 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`), puis, quand
    *  l'hôte a un roster, « Modifier », qui ouvre la création sur lui, refusé avec sa raison (`refusDOuvrirLaCreation`). */
   'groupe.heros': Entite[];
-  /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
-   *  ouvert. */
-  'compendium.gestes'?: Bouton[];
   /** Le carnet d'enquête, sa pastille, ses affaires visibles et les documents des stades révélés. */
   'carnet.titre': Entite[];
   /** Les affaires connues avec leurs indices, rumeurs et boutons de lecture et d’épinglage ; le titre d'un stade lu

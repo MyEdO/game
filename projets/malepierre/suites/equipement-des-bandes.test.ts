@@ -40,9 +40,9 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { COMPOSITION, type Bande } from '../livre';
-import { JEU, leverLaBande, partie as PARTIE } from '../partie';
+import { JEU, leverLaBande } from '../partie';
 import { malepierre, PROFILS } from '../contenu';
-import { auLieu, ouvrirLaCampagne } from './bandes.testkit';
+import { auLieu, ouvrirLaCampagne, PARTIE_RETENUE } from './bandes.testkit';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 /** Par bande : ce que ne vend aucun établissement de la cité hors ceux des bandes qui l'ont aussi. */
@@ -156,7 +156,7 @@ describe('les règles propres de ses unités', () => {
 
 it('Marienburg part avec un cinquième de couronnes de plus, dit avant le chef et versé avec lui', () => {
   const bourse = (id: Bande) => {
-    const joueur = ouvrirLaPartieJoueur(PARTIE, { graine: 1, factions: [id] });
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1, factions: [id] });
     ouverte = joueur.o;
     const { argent } = joueur.comptes();
     joueur.o.partie.fermer();

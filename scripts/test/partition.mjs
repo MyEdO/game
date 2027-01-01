@@ -501,7 +501,7 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 export const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 3 s ou plus, lignes de module du reporter Vitest des
- *  jobs `suite` de la PR #8114, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
+ *  jobs `suite` de la PR #8121, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
  *  Paramètre de BANC (#5037).
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
@@ -541,7 +541,8 @@ export function trancher(chemins, { i, k }, tete = TETE_DE_LA_SUITE) {
 
 /** Travail admis de chaque projet (`projets/<nom>`) et du commun, en minutes d'une machine de référence (celle de
  *  `TETE_DE_LA_SUITE`). Un budget ne grossit que de ce qu'un autre rend : leur somme ne dépasse pas
- *  `TRAVAIL_MAX_DE_LA_SUITE` (`partition.test.mjs`). #8108 */
+ *  `TRAVAIL_MAX_DE_LA_SUITE` (`partition.test.mjs`), et ce qu'un projet n'emploie pas couvre, d'une mesure à l'autre, ce qu'un autre
+ *  dépasse (`jugerLeTravail`). #8108 */
 export const BUDGETS_DE_LA_SUITE = Object.freeze(JSON.parse(readFileSync(new URL('./budgets-de-la-suite.json', import.meta.url), 'utf8')))
 
 /** Travail admis pour la suite entière, en minutes de la même machine. Ne se relève que sur l'accord de l'utilisateur : une
@@ -579,8 +580,9 @@ function travailParBudget(normales, suite, tete) {
 }
 
 /** Travail d'une partie de la `suite` : `durees` (chemin → ms) ramenées à la machine de référence par la médiane de
- *  leurs rapports à la tête. `refus` nomme ce qui dépasse et ce qui s'allège. PURE. */
-export function jugerLeTravail(durees, suite, tete = TETE_DE_LA_SUITE, budgets = BUDGETS_DE_LA_SUITE) {
+ *  leurs rapports à la tête. `refus` nomme chaque fichier trop long et, la suite entière au-delà de `admises` minutes, chaque budget
+ *  dépassé et ce qui s'y allège ; un projet sans budget se refuse toujours. PURE. */
+export function jugerLeTravail(durees, suite, tete = TETE_DE_LA_SUITE, budgets = BUDGETS_DE_LA_SUITE, admises = TRAVAIL_MAX_DE_LA_SUITE) {
   const rapports = Object.entries(durees).filter(([c]) => tete[c]).map(([c, ms]) => ms / tete[c]).sort((a, b) => a - b)
   const lenteur = Math.min(rapports[rapports.length >> 1] ?? LENTEUR_MAX, LENTEUR_MAX)
   const normales = Object.entries(durees).map(([c, ms]) => [c, ms / lenteur]).sort(([a, x], [b, y]) => y - x || parUniteDeCode(a, b))
@@ -589,12 +591,14 @@ export function jugerLeTravail(durees, suite, tete = TETE_DE_LA_SUITE, budgets =
     .map(([c, ms]) => [c, ms, Math.max((tete[c] ?? 0) * DERIVE_MAX, FICHIER_MAX_MS)])
     .filter(([, ms, max]) => ms > max)
     .map(([c, ms, max]) => `${c} : ${enMinutes(ms)}, ${enMinutes(max)} admises. L’alléger ou le découper`)
-  for (const [budget, ms] of Object.entries(travailParBudget(normales, suite, tete))) {
+  const parBudget = Object.entries(travailParBudget(normales, suite, tete))
+  const entier = parBudget.reduce((total, [, ms]) => total + ms, 0)
+  for (const [budget, ms] of parBudget) {
     const max = (budgets[budget] ?? 0) * 60_000
     const siens = normales.filter(([c]) => budgetDuFichier(c) === budget)
-    if (ms > max && siens.length)
-      refus.push(`${budget} : ${enMinutes(ms)} de travail dans la suite entière, ${enMinutes(max)} à son budget (scripts/test/budgets-de-la-suite.json). ` +
+    if (ms > max && siens.length && (!max || entier > admises * 60_000))
+      refus.push(`${budget} : ${enMinutes(ms)} de travail dans la suite entière, ${enMinutes(max)} à son budget, pour ${enMinutes(entier)} en tout et ${admises} admises (scripts/test/budgets-de-la-suite.json). ` +
         `Alléger ses fichiers les plus longs : ${siens.slice(0, 5).map(([c, ms]) => `${c} (${enMinutes(ms)})`).join(', ')}`)
   }
-  return { bilan: `${enMinutes(travail)} de travail, lenteur ${lenteur.toFixed(2)}`, refus }
+  return { bilan: `${enMinutes(travail)} de travail, ${enMinutes(entier)} dans la suite entière, lenteur ${lenteur.toFixed(2)}`, refus }
 }

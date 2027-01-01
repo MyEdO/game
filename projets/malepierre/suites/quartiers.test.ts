@@ -51,14 +51,17 @@ const jouerLesOps = (o: PartieDeLHote, ops: unknown[], on: 'groupe' | 'heros' = 
 /** La campagne de la bande, deux membres au groupe, seule dans une cité que nul ne tient ni ne finit, sauvée. */
 let seule: SaveGame;
 beforeAll(() => {
-  const o = ouvrirLaCampagne(2, [BANDE]);
+  const o = ouvrirLaCampagne(1, [BANDE]);
   leverLaBande(o, 2);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   seule = sauver(o, '2026-12-29');
   o.partie.fermer();
-  const d = seule.data as unknown as { compagnies: { id: string }[]; compagnieDuGroupe: string; tenants: unknown; campaignDoc: { narratif: { clotures: unknown[] } } };
-  Object.assign(d, { compagnies: d.compagnies.filter((c) => c.id === d.compagnieDuGroupe), tenants: Object.fromEntries(o.partie.etat().worldMap!.places.map((p) => [p.id, null])) });
-  d.campaignDoc.narratif.clotures = [];
+  const d = seule.data as unknown as { compagnies: { id: string }[]; compagnieDuGroupe: string; tenants: unknown; campaignDoc: { narratif: object } };
+  Object.assign(d, {
+    compagnies: d.compagnies.filter((c) => c.id === d.compagnieDuGroupe),
+    tenants: Object.fromEntries(o.partie.etat().worldMap!.places.map((p) => [p.id, null])),
+    campaignDoc: { ...d.campaignDoc, narratif: { ...d.campaignDoc.narratif, clotures: [] } },
+  });
 }, 60_000);
 
 /** Cette campagne rouverte, le chef de la bande à cent couronnes. */

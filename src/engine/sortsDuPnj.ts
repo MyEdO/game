@@ -22,7 +22,7 @@ import { groupesDe } from './groups';
 import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, estPropose, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { listesHorsDesDomaines } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -229,7 +229,8 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
   return { pris, admis, refus };
 }
 
-/** Une liste à quota où un héros choisit : ce qu'il en retient, et ce qu'elle lui offre hors des choix d'une autre. */
+/** Une liste à quota où un héros choisit : ce qu'il en retient, et ce qu'elle lui offre hors des choix d'une autre et des
+ *  livres écartés (`estPropose`). */
 export interface ChoixDeSorts extends ListeDeSorts {
   quota: number;
   retenus: readonly string[];
@@ -243,7 +244,7 @@ export function choixDeSorts(c: Combatant, choisis: readonly string[], cat: Cata
   const { pris } = repartir(listes, choisis, cat);
   return listes.map((l, i) => {
     const ailleurs = pris.flatMap((ids, k) => (k === i ? [] : ids));
-    return { ...l, retenus: pris[i], offerts: collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !ailleurs.includes(sp.id)).map((sp) => sp.id) };
+    return { ...l, retenus: pris[i], offerts: collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !ailleurs.includes(sp.id) && (estPropose(sp, cat) || pris[i].includes(sp.id))).map((sp) => sp.id) };
   });
 }
 

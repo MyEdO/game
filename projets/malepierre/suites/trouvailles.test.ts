@@ -29,7 +29,9 @@ import {
   toBrass,
   type Combatant,
   type Jeu,
+  type SaveGame,
 } from '../../../src/noyau';
+import { memoParValeur } from '../../../src/lib/memoParIdentite';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { ouvrirLaMutationDEntreeDeNiveau } from '../../../src/noyau/corruptionFlow';
 import { prendreUneMonture } from '../../../src/noyau/delegationDuPlan';
@@ -37,7 +39,7 @@ import { betesDuRayon } from '../../../src/noyau/dressageAuMarche';
 import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { COMPOSITION, type Bande } from '../livre';
 import { leverLaBande } from '../partie';
-import { ouvrirLaCampagne, ouvrirLInterlude } from './bandes.testkit';
+import { ouvrirLaCampagne, ouvrirLInterlude, recharger, sauver } from './bandes.testkit';
 
 const JEU = composerLeJeu(COMPOSITION), ECLAT = 'malepierre-brute', PELERINAGE = 'pelerinage-a-la-fosse', FIL = 'fil-des-galeries';
 let ouverte: PartieDeLHote | undefined;
@@ -53,14 +55,17 @@ function jouerLActivite(o: PartieDeLHote, id: string): void {
 }
 const bourseDeLaBande = (o: PartieDeLHote) => membresDeLaCompagnieDuGroupe(etat(o)).reduce((n, h) => n + bourseBrass(h), 0);
 
-/** La campagne de la bande `faction`, `n` membres levés, son chef à cent couronnes. */
-function campagne(faction: Bande, n = 1): PartieDeLHote {
-  const o = (ouverte = ouvrirLaCampagne(2, [faction]));
-  leverLaBande(o, n);
+/** La campagne de la bande `faction`, son chef levé, à cent couronnes, ouverte une fois. */
+const fondee = memoParValeur((faction: Bande): SaveGame => {
+  const o = ouvrirLaCampagne(1, [faction]);
+  leverLaBande(o, 1);
   auRepos(o);
   Object.assign(chef(o), withBourseMoney(chef(o), fromBrass(240 * 100), idsDeTest, JEU));
-  return o;
-}
+  const save = sauver(o, '2026-01-01T00:00:00.000Z');
+  o.partie.fermer();
+  return save;
+});
+const campagne = (faction: Bande): PartieDeLHote => (ouverte = recharger(structuredClone(fondee(faction))));
 const chef = (o: PartieDeLHote): Combatant => etat(o).party[0]!;
 const hait = (h: Combatant, autre: Combatant) => effectivePsychTraits(h, JEU).some((p) => p.type === 'haine' && p.cible !== undefined && groupesDe(autre, JEU).includes(p.cible));
 /** La bande au quartier `lieu`, qu'elle tient ou non, son écran ouvert. */
@@ -80,10 +85,7 @@ describe('la fouille du vieux cimetière et des galeries', () => {
     expect(groupesDe(chef(o), JEU)).toContain('pilleurs-de-tombes');
     expect(bourseBrass(chef(o)) - or).toBeGreaterThanOrEqual(120);
     for (const [faction, dit] of [['soeurs-de-sigmar', true], ['repurgateurs', true], ['bande-de-mordheim', false]] as const) {
-      const autre = ouvrirLaCampagne(2, [faction]);
-      leverLaBande(autre, 1);
-      expect([faction, hait(chef(autre), chef(o))]).toEqual([faction, dit]);
-      autre.partie.fermer();
+      expect([faction, hait(fondee(faction).data.party[0]!, chef(o))]).toEqual([faction, dit]);
     }
   }, 60_000);
 
@@ -168,38 +170,39 @@ describe('le pèlerinage à la Fosse', () => {
     Object.assign(chef(o), { career: 'sorcier-du-chaos', careerLevel: 2, fate: 0 });
     return o;
   }
-  const lePelerin = (o: PartieDeLHote, eclats: number) => {
-    if (eclats) expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'changerLeCoffre', objet: { id: ECLAT }, count: eclats }]) }).issue).toBe('appliquee');
+  /** Le refus que le pèlerinage oppose au chef de `o` à l'interlude, pour chacun des nombres `eclats` d'éclats à sa réserve. */
+  const lePelerin = (o: PartieDeLHote, ...eclats: number[]) => {
     expect(ouvrirLInterlude(o).issue).toBe('appliquee');
     auRepos(o);
     o.partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
-    return refusDeLActivite(etat(o), chef(o).id, activityById(PELERINAGE, JEU)!);
+    return eclats.map((n) => {
+      changer(o.partie, (s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, coffre: { [ECLAT]: n } } : c)) }));
+      return refusDeLActivite(etat(o), chef(o).id, activityById(PELERINAGE, JEU)!);
+    });
   };
 
   it('le Magister y va, trois éclats en main ; nul autre', () => {
-    expect(lePelerin(campagneDuMagister(), 3)).toBeNull();
+    expect(lePelerin(campagneDuMagister(), 3, 2)).toEqual([null, expect.anything()]);
     clore();
-    expect(lePelerin(campagneDuMagister(), 2)).not.toBeNull();
-    clore();
-    expect(lePelerin(campagne('bande-de-mordheim'), 3)).not.toBeNull();
+    expect(lePelerin(campagne('bande-de-mordheim'), 3)).toEqual([expect.anything()]);
   }, 60_000);
 
   it('coûte trois éclats, et chaque issue de la table s’applique', () => {
     const table = entreeDe('effectTables', 'recompenses-de-l-ombre', JEU)!;
+    const pelerin = campagneDuMagister();
+    /** L'issue `id`, sur le même pèlerin. */
     const issue = (id: string) => {
-      const o = campagneDuMagister();
-      jouerLesOps(o, table.entries.find((e) => e.id === id)!.ops as GameOp[]);
-      auRepos(o);
-      const h = etat(o).party[0] ?? membresDeLaCompagnieDuGroupe(etat(o))[0];
-      const vu = { mort: !h || !!h.dead, mutations: h?.mutations?.length ?? 0, objets: (h?.items ?? []).map((i) => i.trappingId).filter((x) => /chaos/.test(x ?? '')), effets: (h?.activeEffects ?? []).map((e) => e.effectId) };
-      clore();
-      return vu;
+      jouerLesOps(pelerin, table.entries.find((e) => e.id === id)!.ops as GameOp[]);
+      auRepos(pelerin);
+      const h = etat(pelerin).party[0] ?? membresDeLaCompagnieDuGroupe(etat(pelerin))[0];
+      return { mort: !h || !!h.dead, mutations: h?.mutations?.length ?? 0, objets: (h?.items ?? []).map((i) => i.trappingId), effets: (h?.activeEffects ?? []).map((e) => e.effectId) };
     };
-    expect(issue('ombre-colere').mort).toBe(true);
     expect(issue('ombre-mutation')).toMatchObject({ mort: false, mutations: 1 });
     expect(issue('ombre-armure').objets).toContain('armure-du-chaos');
     expect(issue('ombre-arme').objets).toContain('epee-runique-du-chaos');
     expect(issue('ombre-possession').effets).toContain('possession-de-l-ombre');
+    expect(issue('ombre-colere').mort).toBe(true);
+    clore();
     const o = campagneDuMagister();
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'changerLeCoffre', objet: { id: ECLAT }, count: 4 }]) });
     jouerLActivite(o, PELERINAGE);

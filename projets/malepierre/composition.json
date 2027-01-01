@@ -49323,16 +49323,6 @@
      "book": "livre-de-base",
      "page": 333
     }
-   },
-   {
-    "id": "pilleurs-de-tombes",
-    "type": "groups",
-    "label": "Pilleurs de tombes",
-    "maison": "Groupe de la campagne de Mordheim, MyEdO/game#5215",
-    "source": {
-     "book": "livre-de-base",
-     "page": 333
-    }
    }
   ],
   "reglesOptionnelles.json": [

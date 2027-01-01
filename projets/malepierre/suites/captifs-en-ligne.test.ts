@@ -13,6 +13,7 @@ import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
 import { estDetention } from '../../../src/noyau/compagnies';
 import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
+import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { refusDeDecider, refusDeFinir, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
@@ -31,7 +32,7 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { affaireEnAttente, ouvrirLaRencontre, rendreLaRencontreJouee } from '../../../src/hote/tour';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
-import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './bandes.testkit';
+import { attabler, compagnieDe, IA_EN_LIGNE, recharger, sauver, TROIS_FACTIONS, troisBandesFondees } from './bandes.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const [MARC, ANNA, CARL] = [0, 1, 2];
@@ -41,25 +42,37 @@ const VENTE = 'vente-aux-esclavagistes';
 const parties: PartieDeLHote[] = [];
 afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
 const tenue = (o: PartieDeLHote): PartieDeLHote => { parties.push(o); return o; };
+/** Le monde `save` rouvert, ses joueurs à sa table, où nulle bande ne se lève. */
+function aTable(save: SaveGame): PartieDeLHote {
+  const o = tenue(recharger(save));
+  changer(o.partie, ({ reglageDuTour }) => ({ reglageDuTour: { ...reglageDuTour!, levees: {} } }));
+  attabler(o);
+  return o;
+}
 const etat = (o: PartieDeLHote) => o.partie.etat();
 const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => h.id);
 /** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
 const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
-let fondees: SaveGame;
+/** Le monde des trois bandes et de toutes celles de l'ordinateur, et le même où il n'en garde qu'`IA_EN_LIGNE`. */
+let auComplet: SaveGame, fondees: SaveGame;
 /** Les hommes que garde chaque bande de l'ordinateur au monde de la suite, son chef le premier. */
 const HOMMES = 4;
 beforeAll(() => {
   const { data, ...save } = troisBandesFondees(QUAND, () => undefined);
-  fondees = { ...save, data: { ...data, compagnies: data.compagnies.map((c) => (c.pilotage ? { ...c, reserve: c.reserve.slice(0, HOMMES) } : c)) } };
+  auComplet = { ...save, data: { ...data, compagnies: data.compagnies.map((c) => (c.pilotage ? { ...c, reserve: c.reserve.slice(0, HOMMES) } : c)) } };
+  const o = recharger(auComplet);
+  neGarderQue(o.partie, { factions: TROIS_FACTIONS, ...IA_EN_LIGNE });
+  fondees = sauver(o, QUAND);
+  o.partie.fermer();
 }, 240_000);
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const DUREE_DU_TOUR = joursParSemaine(CATALOGUE) * MINUTES_PER_DAY;
-/** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer` ;
+/** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `marquer` ;
  *  le chef de `compagnie` tient de quoi payer les gages de tous. */
-function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], changer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
+function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], marquer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
   const save = structuredClone(monde);
-  save.data.compagnies = save.data.compagnies.map((c) => (prises.some((p) => p.gardien === c.id) ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) } : c));
+  save.data.compagnies = save.data.compagnies.map((c) => (prises.some((p) => p.gardien === c.id) ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: marquer(m.heros) })) } : c));
   const captifs = prises.map(({ compagnie, gardien, amende, semaines = 0 }) => {
     const heros = effectifDeLaCompagnie(save.data as unknown as Jeu, compagnie).reverse()[0]!;
     save.data.party = save.data.party.filter((h) => h.id !== heros.id);
@@ -69,9 +82,7 @@ function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; am
     save.data.detenus = [...save.data.detenus, { heros, compagnie, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: save.data.gameTime - semaines * DUREE_DU_TOUR, captif: { gardien }, ...(amende === undefined ? {} : { amende }) }];
     return heros.id;
   });
-  const o = tenue(recharger(save));
-  attabler(o);
-  return { o, captifs };
+  return { o: aTable(save), captifs };
 }
 /** Le monde des trois bandes, où un homme en fiche de l'ordinateur (`captif`) et un lot de quatre des siens (`LOT`) sont aux mains du lieu que tient `compagnie`, qui s'y tient ;
  *  ses membres de Sociabilité `sociabilite`, le lot changé par `lot`. */
@@ -86,9 +97,7 @@ function mondeAuLieuTenu(compagnie: string, { sociabilite, lot, monde = fondees 
   data.tenants = { ...data.tenants, [cleDuNoeud({ lieu })]: { compagnie: { id: compagnie } } };
   data.detenus = [...data.detenus, { heros, compagnie: ia.id, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: data.gameTime, captif: {} }];
   data.postesDesLieux = { ...data.postesDesLieux, [lieu]: { ...data.postesDesLieux[lieu], prisonniers: [{ id: LOT, faction: { id: ia.faction! }, depuis: data.gameTime, hommes: { garnison: [{ id: SOLDAT, count: 4 }] }, ...lot }] } };
-  const o = tenue(recharger(save));
-  attabler(o);
-  return { o, lieu, captif: heros.id };
+  return { o: aTable(save), lieu, captif: heros.id };
 }
 /** Le monde des trois bandes, la compagnie `compagnie` à une faction qui enrôle ses prisonniers. */
 const mondeQuiEnrole = (compagnie: string): SaveGame =>
@@ -151,7 +160,7 @@ describe('les captifs d’une table', () => {
     expect(compagnieParId(etat(o), carl)!.captifsARegler).toEqual([{ verse: RANCON, lieu: expect.any(String), gardien: anna }]);
     const paye = sauver(o, QUAND);
     const impaye = { ...paye, data: { ...paye.data, compagnies: paye.data.compagnies.map(({ captifsARegler: _du, ...c }) => c) } };
-    const [recue, sans] = [paye, impaye].map((save) => { const m = tenue(recharger(save)); attabler(m); clore(m); return orDeLaBande(etat(m), anna); });
+    const [recue, sans] = [paye, impaye].map((save) => { const m = aTable(save); clore(m); return orDeLaBande(etat(m), anna); });
     expect(recue - sans).toBe(RANCON);
   }, 240_000);
 
@@ -175,7 +184,7 @@ describe('les captifs d’une table', () => {
   it('Anna vend chez elle un combattant de l’ordinateur : au départ du tour il est perdu pour les siens, et l’argent est à elle (MyEdO/game#5215)', () => {
     const s = fondees.data as unknown as Jeu;
     const [, anna, carl] = bandes(s);
-    const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
+    const ia = s.compagnies.find((c) => c.pilotage && c.position && c.reserve.length > 2)!.id;
     const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }]);
     semaine(o, anna, (chez) => {
       const { sorts } = captifsEnVue(etat(chez))!.gardes!;
@@ -189,8 +198,7 @@ describe('les captifs d’une table', () => {
     const vendue = sauver(o, QUAND);
     const gardee = { ...vendue, data: { ...vendue.data, compagnies: vendue.data.compagnies.map(({ captifsARegler: _du, ...c }) => c) } };
     const [apres, sans] = [vendue, gardee].map((save) => {
-      const m = tenue(recharger(save));
-      attabler(m);
+      const m = aTable(save);
       clore(m);
       return { or: orDeLaBande(etat(m), anna), captif: etat(m).detenus.some((d) => d.heros.id === id), sorts: sortsDits(etat(m)), desSiens: compagnieParId(etat(m), ia)!.reserve.some((x) => x.heros.id === id) };
     });
@@ -203,9 +211,9 @@ describe('les captifs d’une table', () => {
     const GARDIENNES = ['repurgateurs', 'mercenaires-de-marienburg', 'culte-des-possedes', 'morts-vivants', 'clan-eshin'] as const;
     /** Le monde où chaque bande de l'ordinateur tient depuis `semaines` semaines un combattant de Carl, ou de la bande qui la suit. */
     const mondeDesGardiennes = (semaines: number) => {
-      const s = fondees.data as unknown as Jeu;
+      const s = auComplet.data as unknown as Jeu;
       const ids = GARDIENNES.map((f) => s.compagnies.find((c) => c.faction === f)!.id);
-      return { ids, ...mondeAuCaptif(ids.map((gardien, k) => ({ compagnie: ids[(k + 1) % ids.length], gardien, semaines }))) };
+      return { ids, ...mondeAuCaptif(ids.map((gardien, k) => ({ compagnie: ids[(k + 1) % ids.length], gardien, semaines })), undefined, auComplet) };
     };
 
     it('elle le renvoie, le met à mort, le sacrifie, le relève en zombie ou le vend', () => {
@@ -316,8 +324,7 @@ describe('les captifs d’une table', () => {
     const due = sauver(o, QUAND);
     const sansLeLot = { ...due, data: { ...due.data, compagnies: due.data.compagnies.map(({ captifsARegler: _du, ...c }) => c), postesDesLieux: { ...due.data.postesDesLieux, [lieu]: { ...due.data.postesDesLieux[lieu], prisonniers: [] } } } };
     const [apres, sans] = [due, sansLeLot].map((save) => {
-      const m = tenue(recharger(save));
-      attabler(m);
+      const m = aTable(save);
       clore(m);
       return { bourses: [marc, anna].map((id) => (liberes ? toBrass(bourseDeLaCompagnie(etat(m), id)) : orDeLaBande(etat(m), id))), lots: etat(m).postesDesLieux[lieu]?.prisonniers?.map((l) => l.id) ?? [] };
     });

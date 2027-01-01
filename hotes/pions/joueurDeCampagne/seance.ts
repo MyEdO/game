@@ -6,7 +6,7 @@ import type { GroupeEnVisite } from '../groupeEnVille';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
 import { type AffaireOuverte, type LancementDePartie, type VisiteOuverte, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
-import { reglesDuStockage } from '../../../src/hote/reglesMaison';
+import { reglagesDuStockage } from '../../../src/hote/reglesMaison';
 import type { IssueDeLaSemaineZero } from '../../../src/hote/guide';
 import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencontre';
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
@@ -254,7 +254,7 @@ export type Seance = Campagne & EtatDeSeance & Page;
 /** La partie joueur que la séance ouvre au `lancement`, neuve aux règles maison réglées pour le jeu à l'écran titre, son roster et ses
  *  batailles en fond compris. MyEdO/game#8053 */
 export const joueurDe = ({ campagne, projet, garde, roster, fond }: Pick<Campagne, 'campagne' | 'projet' | 'garde' | 'roster' | 'fond'>, lancement: LancementDePartie) =>
-  ouvrirLaPartieJoueur(campagne, lancement.reprise ? lancement : { ...lancement, regles: lancement.regles ?? reglesDuStockage(garde, projet) }, roster, fond);
+  ouvrirLaPartieJoueur(campagne, lancement.reprise ? lancement : { ...reglagesDuStockage(garde, projet), ...lancement }, roster, fond);
 
 /** L'état d'une séance à l'ouverture de `lancement`. */
 export const etatDeDepart = (jeu: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance =>

@@ -45,6 +45,7 @@ import { passifsDeLaFiche, resolveQualities, type QualityCarrier } from '../../e
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
+import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 import { memoByRefDeps } from './sceneMemo';
 import type { ActiveEffect, Combatant, ItemInstance } from '../../engine/types';
 import { effetsAgissants, passifsSousCondition, type EffetSuspendable } from '../../engine/suspension';
@@ -117,24 +118,28 @@ export interface LightField {
   tenebres?: ReadonlySet<string>;
 }
 
-/** Les rayons déjà jugés d'une scène : par case de l'œil, un octet par case visée (1 : la scène la cache, 2 : non). Un
- *  spectateur qui n'a pas bougé, ou qui revient sur ses pas, relit les siens. */
-const rayonsJuges = memoByRefDeps<Scene, Map<string, Uint8Array>>();
+/** Les rayons déjà jugés d'une scène : par case et hauteur de l'œil ou de la flamme, un octet par case visée (1 : la scène la
+ *  cache, 2 : non). Un spectateur ou une lampe qui n'a pas bougé, ou qui revient sur ses pas, relit les siens. */
+const rayonsJuges = memoByRefDeps<CleDuRegard, Map<string, Uint8Array>>();
 
-/** Ce que l'œil posé en `de` ne voit pas : la case `vers` dont la scène cache toutes les hauteurs (`regardSurLaGrille`), ou la
- *  fumée, pour un corps à `altitude`. */
-function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: (d: number) => Set<string>, de: Required<Pt> & PoseDeZone['centre'], altitude: number): (vers: Required<Pt>) => boolean {
-  const oeil = hauteurDe(scene, de) + oeilDeLaCase(scene, de, cat);
-  const parOeil = rayonsJuges(scene, [cat, occ], () => new Map());
-  const cle = `${de.x},${de.y},${de.z}`;
+/** La scène cache-t-elle la case `vers` à l'œil ou à la flamme posé en `de`, à la hauteur `hauteur` (m) (`regardSurLaGrille`) ? */
+function cacheeDepuis(scene: Scene, cat: Catalogue, occ: Occ, de: Required<Pt>, hauteur: number): (vers: Required<Pt>) => boolean {
+  const parOeil = rayonsJuges(cleDuRegard(scene, cat), [cat, occ], () => new Map());
+  const cle = `${de.x},${de.y},${de.z},${hauteur}`;
   let juges = parOeil.get(cle);
   if (!juges) parOeil.set(cle, juges = new Uint8Array(occ.w * occ.h * (1 + Math.max(0, ...scene.layers.map((l) => l.z)))));
   const cache = juges;
   return (vers) => {
     const i = (vers.z * occ.h + vers.y) * occ.w + vers.x;
-    const juge = cache[i] || (cache[i] = regardSurLaGrille(scene, cat, occ, de, vers, oeil, hauteursVisees(scene, vers, cat)).cache ? 1 : 2);
-    return juge === 1 || fumeeSurLeRayon(occ, smoke(chebyshev(de, vers)), de, { ...vers, altitude });
+    return (cache[i] ||= regardSurLaGrille(scene, cat, occ, de, vers, hauteur, hauteursVisees(scene, vers, cat)).cache ? 1 : 2) === 1;
   };
+}
+
+/** Ce que l'œil posé en `de` ne voit pas : la case `vers` dont la scène cache toutes les hauteurs (`regardSurLaGrille`), ou la
+ *  fumée, pour un corps à `altitude`. */
+function regardDepuis(scene: Scene, cat: Catalogue, occ: Occ, smoke: (d: number) => Set<string>, de: Required<Pt> & PoseDeZone['centre'], altitude: number): (vers: Required<Pt>) => boolean {
+  const cachee = cacheeDepuis(scene, cat, occ, de, hauteurDe(scene, de) + oeilDeLaCase(scene, de, cat));
+  return (vers) => cachee(vers) || fumeeSurLeRayon(occ, smoke(chebyshev(de, vers)), de, { ...vers, altitude });
 }
 
 /** Les cases de `fumees`, clé `tileKey` à l'altitude, qui arrêtent un regard long de `d` cases (`partsOpaquesA`). */
@@ -276,18 +281,17 @@ export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.
  *  `pos`. PUR. Trois canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
  *  le port (`isHeld`) — porté (`it.equipped`) ou tenu dans le loadout actif (`c.weapons`) ; un objet RANGÉ dans le sac
  *  n'éclaire pas (RAW : on s'éclaire avec une lanterne en main, pas au fond du sac). (2) un SORT actif
- *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée, ou un `tantQue` tenu (`passifsSousCondition`, VDM 25 l.23). (3) une MUTATION du porteur, à demeure. EDOC 084 l.50 */
+ *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée, ou un `tantQue` tenu (`passifsSousCondition`, VDM 25 l.23). (3) une MUTATION du porteur, à demeure. Sa lumière dirigée va où regarde le porteur, `cap`,
+ *  le sud sans lui. EDOC 084 l.50 */
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  /** Où regarde le porteur, le sud sans cap : là va sa lumière dirigée. */
-  cap?: Dir8 | null;
   items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat']; reglageDeLampe?: ItemInstance['reglageDeLampe'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
   passifsProjetes?: Combatant['passifsProjetes'];
   mutations?: Combatant['mutations'];
-}, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
+}, mpt: number, cat: Catalogue = catalogueDuProcessus(), cap?: Dir8 | null): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
@@ -322,7 +326,7 @@ export function combatantLights(c: {
   const { pos } = c, portee = (m: number): LightSource => ({ pos, z: pos.z, radiusTiles: rayonEnCases(m, mpt), srcId: c.id, carried: true, ...(perceM >= m ? { perceLesTenebres: true } : {}) });
   return [
     ...(rM > 0 ? [{ ...portee(rM), tone }, ...(perceM > 0 && perceM < rM ? [portee(perceM)] : [])] : []),
-    ...(faisceau && faisceau.radiusM > rM ? [{ ...portee(faisceau.radiusM), faisceau: { cap: c.cap ?? 'S', arcDeg: faisceau.arcDeg }, tone: tonDuFaisceau } satisfies LightSource] : []),
+    ...(faisceau && faisceau.radiusM > rM ? [{ ...portee(faisceau.radiusM), faisceau: { cap: cap ?? 'S', arcDeg: faisceau.arcDeg }, tone: tonDuFaisceau } satisfies LightSource] : []),
   ];
 }
 
@@ -524,14 +528,13 @@ export function computeLightField(
     const R = s.radiusTiles + extensionTiles;
     const [x0, x1] = bornes(s.pos.x, R, w - 1);
     const [y0, y1] = bornes(s.pos.y, R, h - 1);
-    const flamme = hauteurDeLaFlamme(scene, s, cat), de = { ...s.pos, z };
+    const de = { ...s.pos, z }, cachee = cacheeDepuis(scene, cat, opacite, de, hauteurDeLaFlamme(scene, s, cat));
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const d = chebyshev(s.pos, { x, y });
         const vers = { x, y, z };
         if (!dansSonFaisceau(s, vers)) continue;
-        if (d > 0 && (fumeeSurLeRayon(opacite, smokeSet, de, vers)
-          || regardSurLaGrille(scene, cat, opacite, de, vers, flamme, hauteursVisees(scene, vers, cat)).cache)) continue;
+        if (d > 0 && (fumeeSurLeRayon(opacite, smokeSet, de, vers) || cachee(vers))) continue;
         const k = `${x},${y},${z}`;
         sourceLit.add(k);
         const c = falloff(d, R);

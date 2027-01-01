@@ -43,6 +43,7 @@ import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
 import { estDuBord } from './registresDuBord';
+import { collecteDeLaFiche } from '../engine/fichesFigees';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -159,13 +160,14 @@ export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.comb
 
 /** Le décor `e`, ou l'objet au sol qu'il montre, est-il fondu dans l'ombre par un effet d'un acteur en jeu (`objetsInapercus`) : nul ne le voit, ne le
  *  touche ni ne le ramasse. VDM 51 l.292-296 */
-export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
-  e.kind === 'prop' && surLeTerrain(s).some((c) => objetsInapercus(c).has(e.id));
+export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party' | 'catalogue'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
+  e.kind === 'prop' && surLeTerrain(s).some((c) => collecteDeLaFiche(c, 'objetsInapercus', s.catalogue ?? catalogueDuProcessus(), () => [...objetsInapercus(c)]).includes(e.id));
 
-/** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un `personnage` sur une case vue, toute autre entité
- *  sur une case vue ou explorée. */
+/** L'entité `e` est-elle connue du groupe : jamais en embuscade ni inaperçue (`decorInapercu`) ; un navire posé par ses ponts, qui est le plateau,
+ *  toujours ; un `personnage` sur une case vue, toute autre entité sur une case vue ou explorée. */
 export function entiteConnue(etat: EntreesDeLaConnaissance, e: SceneEntity): boolean {
   if (enEmbuscade(e) || decorInapercu(etat, e)) return false;
+  if (estPoseParSesPonts(etat.scene, e.id, etat.catalogue ?? catalogueDuProcessus())) return true;
   const v = connaissanceDuGroupe(etat)(spaceCellKey(e.pos.x, e.pos.y, e.z ?? 0));
   return e.kind === 'personnage' ? v === 'visible' : v !== 'unknown';
 }

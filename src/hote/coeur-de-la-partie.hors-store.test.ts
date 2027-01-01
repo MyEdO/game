@@ -40,7 +40,7 @@ const recomposer = (cat: typeof cat4e) => composerLeJeu({ regles: cat.compositio
 
 /** Les ids des règles optionnelles que les réglages de `partie` offrent. */
 const offertes = (partie: typeof partie4e): string[] =>
-  reglagesEnScene(null, null, partie.etat(), {}).familles.flatMap((f) => f.regles.map((r) => r.id));
+  reglagesEnScene(null, null, partie.etat()).familles.flatMap((f) => f.regles.map((r) => r.id));
 
 const REFUS_4E_SOUS_5E = { motif: 'editionHorsCoeur', edition: '4e', coeur: '5e' };
 const pretire: HerosEngage = { pretire: PRETIRE_DE_TEST.id };

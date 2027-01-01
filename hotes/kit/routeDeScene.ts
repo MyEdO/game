@@ -63,6 +63,12 @@ export function quandEnRoute(corps: Corps): string {
   return dits.length ? `<p>${dits.map((l) => `<span${apercuDe(l.apercu)}${l.id === 'scene/moment' && temps ? ` data-bulle="${esc(temps)}"` : ''}>${esc(l.texte)}</span>`).join(' · ')}</p>` : '';
 }
 
+/** La cadence du voyage, un mode par valeur, celle qu'il joue tenue ; vide sans choix. */
+export function cadenceDeScene(corps: Corps): string {
+  const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
+  return cadence ? `<div aria-label="${esc(cadence.libelle)}" role="group">${modesDeScene(cadence.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse })))}</div>` : '';
+}
+
 /** Le dernier événement de la route, son dé au survol ; son texte sans le titre en gras qui l'ouvre. */
 function evenement(corps: Corps): string {
   const dernier = de(corps, 'ligne').filter((l) => l.evenement).pop();
@@ -75,14 +81,12 @@ function evenement(corps: Corps): string {
 function enTete(z: Zones): EnTete {
   const corps = z['fenetre.corps'] ?? [], course = courseDe(corps);
   const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire') ?? friseDe(corps)?.navire;
-  const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
   const outils = [...(z['exploration.gestes'] ?? []).map((b) => gesteDe(b)), ...(corps.some((e) => e.id === 'bord/navire') ? [{ nom: MOTS.postes, attrs: 'data-bord="postes"' }] : [])];
   const titre = course ? course.course.nom : texteDe(corps, 'voyage/titre');
   return {
     titre, sous: course ? `<p>${esc([course.course.role, course.libelle].filter((x) => x !== course.course.nom).join(' · '))}</p>` : quandEnRoute(corps), suite: course ? '' : evenement(corps),
     milieu: course ? frise({ part: course.courant / Math.max(1, course.max), bornes: course.course.issues, reste: `${MOTS.distance} ${course.courant} sur ${course.max}`, danger: true }) : friseDuTrajet(corps),
-    droite: (navire ? navireDeScene(navire) : '') + outilsDeScene(outils) + (cadence
-      ? `<div aria-label="${esc(cadence.libelle)}" role="group">${modesDeScene(cadence.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse })))}</div>` : ''),
+    droite: (navire ? navireDeScene(navire) : '') + outilsDeScene(outils) + cadenceDeScene(corps),
   };
 }
 

@@ -28,7 +28,7 @@ const complet = { ...AUX_ARMES_DE_TEST, ...avecOption };
 
 function reglages(catalogue: Catalogue) {
   const partie = partieDuBanc(ouvrirLeBanc({ catalogue }));
-  const lire = (id: string) => reglagesEnScene(null, null, partie.etat(), {}).familles.flatMap((f) => f.regles).find((r) => r.id === id);
+  const lire = (id: string) => reglagesEnScene(null, null, partie.etat()).familles.flatMap((f) => f.regles).find((r) => r.id === id);
   const jouer = (type: string, ...args: unknown[]) => {
     jouerUnReglage(null, null, { type, args }, partie);
     return partie.etat().catalogue.composition.regles;
@@ -98,7 +98,7 @@ it('sans partie, les réglages d’un jeu au cœur 4e acceptent Aux Armes', () =
 
 it('un combat en cours ferme les règles maison et en dit la raison ; hors combat, rien ne les ferme', () => {
   const etat = partieDuBanc(ouvrirLeBanc()).etat();
-  const verrou = (battle: unknown) => reglagesEnScene(null, null, { ...etat, battle } as typeof etat, {}).verrou;
+  const verrou = (battle: unknown) => reglagesEnScene(null, null, { ...etat, battle } as typeof etat).verrou;
   expect(verrou(null)).toBeNull();
   expect(verrou({})).toContain('Un combat est en cours');
 });

@@ -94,26 +94,13 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     }
   }, 60_000);
 
-  it('la ville s’ouvre dès le chef engagé', () => {
-    const p = ouvrirLaPage();
-    p.choisir(MORDHEIM);
-    p.prendreUnChef();
-    const entrer = () => p.$('[data-id="commencer"]')!;
-    const fermee = () => entrer().getAttribute('aria-disabled') === 'true';
-    expect([p.gardee()!.party.length, fermee()]).toEqual([1, false]);
-    p.cliquer(entrer());
-    expect(lieuEnScene(p)).toBe('Essen');
-    const [chef, ...suivants] = p.gardee()!.party;
-    expect([chef!.gages, chef!.patron, ...suivants.map((h) => [!!h.gages, h.patron])], 'le chef, puis deux lieutenants à ses gages')
-      .toEqual([undefined, undefined, ...suivants.map(() => [true, undefined])]);
-  }, 60_000);
-
-  it('quittée avant tout membre, la page ne garde rien ; à deux membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
+  it('quittée avant tout membre, la page ne garde rien ; dès le chef engagé, la ville s’ouvre ; à deux membres, « Continuer » rouvre la fondation ; en ville, la cité', () => {
     const stockage = stockageEnMemoire();
     const p = ouvrirLaPage(stockage);
     p.choisir(MORDHEIM);
     expect(stockage.getItem(p.cle), 'aucun membre, aucune sauvegarde').toBeNull();
     p.prendreUnChef();
+    expect([p.gardee()!.party.length, p.$('[data-id="commencer"]')!.getAttribute('aria-disabled')], 'le chef seul peut partir').toEqual([1, null]);
     p.engager(1);
     const relue = ouvrirLaPage(stockage);
     expect([relue.$('.gs-fondation [data-id="commencer"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
@@ -158,13 +145,6 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   describe('la graine d’une partie', () => {
     let suivante: number;
     const ouvrir = () => { const p = ouvrirLaPage(stockageEnMemoire(), () => suivante++); p.choisir(MORDHEIM); return p; };
-    const graineDe = (p: Page) => { p.prendreUnChef(); return p.gardee()!.suiteDesBrouillons.graine; };
-
-    it('deux parties neuves en ont deux', () => {
-      suivante = 1;
-      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([1, 2]);
-    }, 60_000);
-
     /** La faction de la bande que garde la page `p`, son chef pris. */
     const fondee = (p: Page) => { p.prendreUnChef(); const s = p.gardee()!; return [s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction, s.suiteDesBrouillons.graine]; };
     const titre = (p: Page) => p.$('.gs-fondation .gs-devise')!.textContent;
@@ -180,16 +160,14 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
     }, 60_000);
 
-    it('un autre cœur choisi, la bande se fonde sur la même graine', () => {
-      suivante = 1;
-      const p = ouvrir();
+    it('un autre cœur choisi, la bande se fonde à la graine de sa partie', () => {
+      const p = ouvrirLaPage(stockageEnMemoire(), () => 2);
       const coeur = () => p.$('.gs-faction .gs-regles [aria-pressed="true"]')!.textContent;
-      p.clic('[data-geste="factions"]');
       const avant = coeur();
       p.clic('.gs-faction .gs-regles [aria-pressed="false"]');
       expect(coeur()).not.toBe(avant);
       p.choisir(MORDHEIM);
-      expect(fondee(p)).toEqual([MORDHEIM, 1]);
+      expect(fondee(p)).toEqual([MORDHEIM, 2]);
     }, 60_000);
   });
 

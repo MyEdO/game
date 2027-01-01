@@ -73,6 +73,7 @@ describe('le document', () => {
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'serrure' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', qualite: 'loquet' }] })).toEqual(['verrous.0.qualite']);
     expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde' }] })).toEqual([]);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', crochetage: { difficulty: 'complexe', drCible: 3 } }] })).toEqual(['verrous.0.crochetage']);
   });
   it('`WallSpec.verrous` compile en porte fermée ; ses clés de drapeau sont aux fabriques d’arête', () => {
     const s = buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, verrous: [SERRURE] }] });

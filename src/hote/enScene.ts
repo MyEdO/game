@@ -13,7 +13,7 @@ import {
   compagnieParId,
   conditionLabel,
   campDe,
-  campEnVue,
+  rentreesDesLieux,
   catalogueDu,
   CLIC_DU_CHAMP,
   conversationEnVue,
@@ -129,7 +129,7 @@ export type SujetDeConversation = 'place' | 'reddition' | 'autre' | 'recrues';
 
 /** Quelqu'un ou quelque chose que le groupe peut aborder ; `cle` : c'est là que mène son objectif ; `devant` : la case d'où
  *  il parle à qui s'y tient (`interlocuteursEnScene`), que son `jeu` aborde une fois là. */
-export interface PorteurEnScene { id: string; nom: string; role: string | null; personne: boolean; cle: boolean; pos: { x: number; y: number; z: number }; devant?: { x: number; y: number; z: number }; jeu: JeuDeLHote }
+export interface PorteurEnScene { id: string; nom: string; role: string | null; personne: boolean; cle: boolean; pos: { x: number; y: number; z: number }; cases: { x: number; y: number; z?: number }[]; devant?: { x: number; y: number; z: number }; jeu: JeuDeLHote }
 
 export interface EnScene {
   /** Le lieu et la date. */
@@ -526,7 +526,7 @@ export interface BourseDeLaBande { argent: Money; fin: { comptes: Apercu; manque
 /** La bourse de la bande du groupe. PUR. LDB 57 l.36 ; LDB 75 l.5 */
 export function bourseDeLaBande(s: Partie): BourseDeLaBande {
   const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe), frais = fraisDeLaSemaine(s) ?? { repas: fromBrass(0), gages: gagesDuGroupe(s) };
-  const rapport = (campEnVue({ ...s, catalogue: catalogueDu(s) })?.lieux ?? []).filter((l) => l.sien).flatMap((l) => l.apports).reduce((n, a) => n + (a.genre === 'bourse' ? a.sous : 0), 0);
+  const rapport = rentreesDesLieux({ ...s, catalogue: catalogueDu(s) });
   const paie = [{ nom: t('ecran.gages'), sous: -toBrass(frais.gages) }, { nom: t('ecran.bourse.repas'), sous: -toBrass(frais.repas) }], somme = (l: readonly { sous: number }[]) => l.reduce((n, m) => n + m.sous, 0);
   const solde = toBrass(argent) + somme(paie), rentree = { nom: t(solde < 0 ? 'ecran.bourse.quartiersApres' : 'ecran.bourse.quartiers'), sous: rapport };
   const ligne = (nom: string, sous: number, ton?: 'perte' | 'somme') => ({ nom, valeur: argentEnMots(fromBrass(Math.abs(sous))), ...(ton && { ton }) });
@@ -693,13 +693,13 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
-  const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
-    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: estUnePersonneEnScene(s, id),
+  const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos, cases }): PorteurEnScene[] => (nom === undefined ? [] : [{
+    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, cases, personne: estUnePersonneEnScene(s, id),
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
   const passage = geole ? [] : interlocuteursEnScene(s).map(({ heros: chef, nom, role, pos, devant }): PorteurEnScene => ({
-    id: chef.id, nom: nomEnVue(s, chef.id) ?? nom, role, pos: { ...pos, z: pos.z ?? 0 }, devant: { ...devant, z: devant.z ?? 0 }, personne: true, cle: false,
+    id: chef.id, nom: nomEnVue(s, chef.id) ?? nom, role, pos: { ...pos, z: pos.z ?? 0 }, cases: [pos], devant: { ...devant, z: devant.z ?? 0 }, personne: true, cle: false,
     jeu: { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] },
   }));
   // Qui l'objectif demande et que la scène cache encore se rejoint du même geste. MyEdO/game#7967

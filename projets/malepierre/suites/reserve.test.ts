@@ -147,16 +147,16 @@ describe('la campagne qu’une réserve décide', () => {
   const seuil = (o: PartieDeLHote) => reserveEnScene(etat(o), null)!.but!;
 
   it('pleine et gardée une semaine, elle est gagnée ; pleine chez une rivale, perdue', () => {
-    for (const [riche, attendue] of [['nous', 'reserve-pleine'], ['elle', 'reserve-adverse']] as const) {
-      const { o, bande } = campagneSansJoueur(1, 'clan-eshin');
-      ouvertes.push(o);
-      const n = 10 * seuil(o);
-      const chez = riche === 'nous' ? etat(o).compagnieDuGroupe : etat(o).compagnies.find((c) => c.faction === RIVALE && c.id !== bande)!.id;
-      const save = sauver(o, '2026-12-30T00:00:00.000Z');
-      save.data.compagnies = (save.data.compagnies as Jeu['compagnies']).map((c) => (c.id === chez ? { ...c, coffre: { [ECLAT]: n } } : c)) as never;
-      const { partie, jetons } = RESUMEE.partie.recharger(save);
+    const { o, bande } = campagneSansJoueur(1, 'clan-eshin');
+    ouvertes.push(o);
+    const n = 10 * seuil(o), { compagnieDuGroupe } = etat(o), save = sauver(o, '2026-12-30T00:00:00.000Z');
+    // Ne restent au monde que le groupe, sa bande et la rivale.
+    const compagnies = (save.data.compagnies as Jeu['compagnies']).filter((c) => c.id === compagnieDuGroupe || c.id === bande || c.faction === RIVALE);
+    const rivale = compagnies.find((c) => c.faction === RIVALE)!.id;
+    for (const [riche, attendue] of [[compagnieDuGroupe, 'reserve-pleine'], [rivale, 'reserve-adverse']] as const) {
+      const { partie, jetons } = RESUMEE.partie.recharger({ ...save, data: { ...save.data, compagnies: compagnies.map((c) => (c.id === riche ? { ...c, coffre: { [ECLAT]: n } } : c)) as never } });
       ouvertes.push({ partie, jetons, lignes: 0, jour: null });
-      expect(fin(ouvertes[ouvertes.length - 1]), riche).toBe(attendue);
+      expect(fin(ouvertes[ouvertes.length - 1])).toBe(attendue);
     }
   }, 120_000);
 });

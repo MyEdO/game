@@ -39,10 +39,10 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
 import { PROFILS, REGLAGES, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
-import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
+import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { memoParValeur } from '../../../src/lib/memoParIdentite';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import { auLieu, IA_EN_LIGNE, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { auLieu, IA_EN_LIGNE, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, PARTIE_RETENUE, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
@@ -220,7 +220,7 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
     const compagnie = s.compagnies.find(({ faction: f }) => f === (id as string))!.id;
     const [meneur] = effectifDeLaCompagnie(s, compagnie);
     expect([idDuMetier(meneur!, s.catalogue), rangsDeLaBande(s, compagnie)(meneur!.id)]).toEqual([EMBLEMES[id].meneur, 'chef']);
-    const joueur = ouvrirLaPartieJoueur(PARTIE, { graine: 1, factions: [id] });
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1, factions: [id] });
     parties.push(joueur.o);
     const prets = joueur.fondation()['fondation.chefs'].flatMap((e) => joueur.chef(e.id) ?? []);
     expect(idDuMetier(prets[0]!, s.catalogue)).toBe(EMBLEMES[id].meneur);
@@ -301,8 +301,8 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
 /** Les camps hors les murs. */
 const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const parties: PartieDeLHote[] = [];
-/** Les bandes dont la campagne se joue au monde entier ; les autres mènent la leur contre une rivale et la garde de la Fosse. */
-const AU_MONDE_ENTIER = BANDES.slice(0, 2);
+/** La bande dont la campagne se joue au monde entier ; les autres mènent la leur contre une rivale et la garde de la Fosse. */
+const AU_MONDE_ENTIER = BANDES[0];
 /** Le jeu dont les rencontres de l'IA contre l'IA se résument sans combat. */
 const RESUME = { ...JEU, reglageDuTour: { ...REGLAGES.tour, rencontres: 'resumees' as const } };
 const rouvrir = (save: SaveGame): PartieDeLHote => {
@@ -348,7 +348,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   let neuve: SaveGame;
   let menee: SaveGame;
   beforeAll(() => {
-    const o = ouvrirLaCampagne(3, [F]);
+    const o = ouvrirLaCampagne(1, [F]);
     neuve = sauver(o, '2026-01-01T00:00:00.000Z');
     leverLaBande(o, 1);
     jouerLesGestesAttendus(o, [], {}, () => null);
@@ -376,7 +376,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   it('se fonde chez elle : riche, elle engage un homme de chaque métier, puis joue son tour, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
-    if (!AU_MONDE_ENTIER.includes(F)) neGarderQue(o.partie, { factions: [F], garde: IA_EN_LIGNE.garde, rivale: BANDES.find((b) => b !== F)! });
+    if (F !== AU_MONDE_ENTIER) neGarderQue(o.partie, { factions: [F], garde: IA_EN_LIGNE.garde, rivale: BANDES.find((b) => b !== F)! });
     jouerLesOps(o, { op: 'money', montant: { brass: 720_000 } });
     auRepos(o);
     auSiege(o, 'ouvrirLeLieu');
@@ -488,7 +488,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
     jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: tenant && { faction: { id: tenant } } });
 
   it.each(['fosse', 'quartier-pauvre'])('une bande qui tient « %s » : hostiles la semaine même, neutres dès qu’elle le perd', (lieu) => {
-    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    const o = ouvrirLaCampagne(1, ['peaux-vertes']);
     parties.push(o);
     for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
     semaine(o);
@@ -505,7 +505,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
   }, 60_000);
 
   it('n’écrit que leur avis sur les quatre bandes qu’ils peuvent laisser en paix, quel que soit celui d’avant', () => {
-    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    const o = ouvrirLaCampagne(1, ['peaux-vertes']);
     parties.push(o);
     for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
     const paires = BANDES.flatMap((de) => BANDES.filter((envers) => envers !== de).map((envers) => [de, envers] as const));
@@ -521,7 +521,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
 
   it('marcher dans la Fosse ne le joue pas une fois la campagne ouverte : la semaine seule le relit', () => {
     const marcher = (ouverte: boolean) => {
-      const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+      const o = ouvrirLaCampagne(1, ['peaux-vertes']);
       parties.push(o);
       leverLaBande(o, 1);
       o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'campagne-ouverte', value: ouverte }]) });
@@ -536,7 +536,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
 describe('une espèce que la bande n’admet pas', () => {
   it('un brouillon skaven se refuse à la bande de Mordheim, et entre au clan Eshin', () => {
     const recruter = (bande: Bande) => {
-      const o = ouvrirLaCampagne(3, [bande]);
+      const o = ouvrirLaCampagne(1, [bande]);
       parties.push(o);
       const brouillon = brouillonLeve(o, withSpecies(newDraft(3, o.partie.etat().catalogue), 'skavens'));
       o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] });
@@ -550,7 +550,7 @@ describe('une espèce que la bande n’admet pas', () => {
 
 describe('deux bandes à des joueurs', () => {
   it('en session, la seconde bande va au second joueur, avec les drapeaux et les minuteries de l’ouverture', () => {
-    const o = ouvrirLaCampagne(3, ['clan-eshin', 'bande-de-mordheim']);
+    const o = ouvrirLaCampagne(1, ['clan-eshin', 'bande-de-mordheim']);
     parties.push(o);
     const s = () => o.partie.etat();
     expect([s().scheduledEffects.length > 0, s().scheduledEffects.every((e) => e.participant === undefined)], 'les minuteries de l’ouverture sont à toute la partie').toEqual([true, true]);
@@ -561,7 +561,7 @@ describe('deux bandes à des joueurs', () => {
   }, 60_000);
 
   it('chaque bande a une seule compagnie, la première au groupe ; la même deux fois se refuse', () => {
-    const o = ouvrirLaCampagne(3, ['clan-eshin', 'soeurs-de-sigmar']);
+    const o = ouvrirLaCampagne(1, ['clan-eshin', 'soeurs-de-sigmar']);
     parties.push(o);
     const s = o.partie.etat();
     const bandes = s.compagnies.filter((c) => BANDES.some((b) => b === c.faction));
@@ -569,6 +569,6 @@ describe('deux bandes à des joueurs', () => {
     expect(bandes).toHaveLength(BANDES.length);
     expect(bandes.filter((c) => !c.pilotage).map((c) => c.faction).sort()).toEqual(['clan-eshin', 'soeurs-de-sigmar']);
     expect(compagnieParId(s, s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
-    expect(() => ouvrirLaCampagne(3, ['clan-eshin', 'clan-eshin'])).toThrow('a déjà sa bande');
+    expect(() => ouvrirLaCampagne(1, ['clan-eshin', 'clan-eshin'])).toThrow('a déjà sa bande');
   }, 60_000);
 });

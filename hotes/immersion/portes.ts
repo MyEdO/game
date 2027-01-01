@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seCoupent } from '../../src/geometry/contour';
+import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
 import {
   type AltitudeDeLaScene, battantDePorte, distanceAuDebattement, EYE_H, type LotDeBati, porteBatieOuverte, type PorteDuBati, RAYON_DE_L_OEIL_M, type Scene, vantauxDePorte,
 } from '../../src/noyau/index';
@@ -20,6 +21,8 @@ export type EtatDesPortes = Pick<Scene, 'flags'>;
 /** D'où l'œil désigne une porte d'un clic (m). */
 const PORTEE_M = 3.6;
 const DUREE_S = 0.6;
+/** Le côté (m) des cellules où se rangent les portes de la rue. */
+const CELLULE_M = 8;
 const dureeDe = (p: PorteDuBati) => (p.leveeM ? 2 : DUREE_S);
 
 /** La teinte dont la rouille couvre les ferrures d'une porte délabrée. */
@@ -110,6 +113,8 @@ export async function poserLesPortes(
   const vantaux = portes.map(vantauxDePorte);
   const debattements = vantaux.map((groupe) => groupe.map(distanceAuDebattement));
   const occupee = (i: number, point: Point) => debattements[i].some((distance) => distance(plan(point)) < RAYON_DE_L_OEIL_M - 1e-8);
+  /** Les portes de plain-pied, chacune sous la boîte de ses vantaux ouverts ou fermés. */
+  const aLaRue = indexDeBoites(portes.flatMap((p, i) => (p.baseM ? [] : [[boiteDe(vantaux[i].map((v) => plan(battantDePorte(v, 0)[0])), p.largeur + RAYON_DE_L_OEIL_M), i] as const])), CELLULE_M);
   /** La porte est-elle à l'étage de l'œil. */
   const auNiveau = (p: PorteDuBati) => Math.abs(camera.position.y - (p.baseM ?? 0) - EYE_H) < 1.4;
   const { origine, altitude } = milieu;
@@ -266,7 +271,7 @@ export async function poserLesPortes(
     },
     horsDebattement(x: number, z: number) {
       const point = { x, z };
-      return !debattements.some((_, i) => !portes[i].baseM && occupee(i, point));
+      return !aLaRue(plan(point), plan(point), (i) => occupee(i, point));
     },
     passageLibre(x: number, z: number) {
       for (const i of animations.keys()) {

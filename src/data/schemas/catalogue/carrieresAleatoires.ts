@@ -3,7 +3,7 @@ import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { tableDeCarrieres as tableAvecPortion } from '../defs/personnages/carrieres-aleatoires';
 import {
-  coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, entreeDeLEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
+  coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, entreeDeLEdition, estPropose, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 
 type TableDeCarrieres = EntreeDuDataset<'carrieresAleatoires'>;
@@ -22,11 +22,25 @@ export const colonneDeCarrieres = (id: string | undefined, cat: Catalogue): Docu
 
 /** MDG 39 l.9 */
 export const portionDeLaColonne = (colonne: string | undefined, cat: Catalogue) =>
-  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne?.id === colonne);
+  collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne?.id === colonne && estPropose(d, cat));
 
 /** MDG 39 l.9 */
 export const porteurDuDeDeCarrieres = (d: TableDeCarrieres, cat: Catalogue) =>
   d.colonne !== undefined ? colonneDeCarrieres(d.colonne.id, cat) : d;
+
+/** Les rangées `entries` dont la carrière, sous l'édition de la partie, se propose (`estPropose`), renumérotées de 1 à leur
+ *  total ; toutes, telles quelles, sans livre écarté. #4919 */
+function rangeesProposees(entries: TableDeCarrieres['entries'], cat: Catalogue): TableDeCarrieres['entries'] {
+  if (!cat.composition.livresEcartes?.length) return entries;
+  let total = 0;
+  return entries.flatMap((r) => {
+    const jouee = entreeDe('careers', carriereSousLEdition(r.id, cat), cat);
+    if (!jouee || !estPropose(jouee, cat)) return [];
+    const min = total + 1;
+    total += r.max - r.min + 1;
+    return [{ ...r, min, max: total }];
+  });
+}
 
 /** LDB 05 l.210-214 ; MDG 39 l.9 */
 export function tableDeCarrieres(
@@ -36,7 +50,9 @@ export function tableDeCarrieres(
 ): { die: DeDeTable; entries: TableDeCarrieres['entries'] } {
   const base = colonneDeCarrieres(colonne, cat);
   const portion = avecPortion ? portionDeLaColonne(colonne, cat) : undefined;
-  return { die: deDeLaTableTiree(base), entries: tableAvecPortion(base.entries, portion?.entries) };
+  const entieres = tableAvecPortion(base.entries, portion?.entries);
+  const entries = rangeesProposees(entieres, cat);
+  return { die: deDeLaTableTiree(entries.length === entieres.length ? base : { die: { n: 1, sides: entries[entries.length - 1]?.max ?? 1 } }), entries };
 }
 
 /** La carrière `c` est-elle offerte sous `cat` : ouverte par sa règle (`ouvertParSaRegle`), et de l'édition de la
@@ -45,6 +61,15 @@ export const carriereOfferte = (c: CareerData, cat: Catalogue): boolean =>
   ouvertParSaRegle(c, cat)
   && (entreeDeLEdition(c, collectionDuCatalogue('careers', cat), coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
 
+/** Les carrières qui se prennent à la place d'une autre (`aLaPlaceDe`), dans l'ordre du catalogue, par l'id de celle-ci. */
+const remplacantes = memoParIdentite((cat: Catalogue): ReadonlyMap<string, readonly CareerData[]> => {
+  const parId = new Map<string, CareerData[]>();
+  for (const c of collectionDuCatalogue('careers', cat)) {
+    if (c.aLaPlaceDe) parId.set(c.aLaPlaceDe.id, [...(parId.get(c.aLaPlaceDe.id) ?? []), c]);
+  }
+  return parId;
+});
+
 /** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`carriereOfferte`), sinon la carrière offerte qui se
  *  prend à sa place (`aLaPlaceDe`) et dont l'édition (`coeurDeLEntree`) est le cœur de la partie, sinon aucune.
  *  CRB 013 l.9-13 ; #1816 */
@@ -52,8 +77,8 @@ function sousLEdition(id: string, cat: Catalogue): string[] {
   const c = entreeDe('careers', id, cat);
   if (c && carriereOfferte(c, cat)) return [id];
   const coeur = coeurDeLaPartie(cat);
-  const jumelle = collectionDuCatalogue('careers', cat)
-    .find((x) => x.aLaPlaceDe?.id === id && carriereOfferte(x, cat) && coeurDeLEntree(x, cat) === coeur);
+  const jumelle = remplacantes(cat).get(id)
+    ?.find((x) => carriereOfferte(x, cat) && coeurDeLEntree(x, cat) === coeur);
   return jumelle ? [jumelle.id] : [];
 }
 
@@ -73,17 +98,16 @@ export function fermeeALaRace(e: EntreeARaces | undefined, speciesId: string | u
   return e?.races !== undefined && sp !== undefined && !nommeLaRace(e, sp);
 }
 
-/** La carrière `c` se tire-t-elle pour `sp` : ouverte par sa règle, sa race dans ses `races`, et une carrière sous
+/** La carrière `c` se tire-t-elle pour `sp` : proposée (`estPropose`), ouverte par sa règle, sa race dans ses `races`, et une carrière sous
  *  l'édition de la partie (`carriereSousLEdition`), elle-même ou sa jumelle. CRB 013 l.9-13 ; #1816 */
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
-  c !== undefined && ouvertParSaRegle(c, cat) && nommeLaRace(c, sp) && carriereSousLEdition(c.id, cat) !== undefined;
+  c !== undefined && estPropose(c, cat) && ouvertParSaRegle(c, cat) && nommeLaRace(c, sp) && carriereSousLEdition(c.id, cat) !== undefined;
 
 /** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 40 l.9-23 ; MCLB 54 l.11 ;
  *  AA 24 l.23-28 ; VDM 14 l.11 ; #1816 */
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
-  return collectionDuCatalogue('careers', cat)
-    .filter((c) => c.aLaPlaceDe?.id === tiree
-      && (c.especesALaPlaceDe?.some((e) => e === sp.id) ?? true)
+  return (remplacantes(cat).get(tiree) ?? [])
+    .filter((c) => (c.especesALaPlaceDe?.some((e) => e === sp.id) ?? true)
       && admiseAuTirage(c, sp, cat))
     .map((c) => c.id);
 }
@@ -92,7 +116,7 @@ export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue):
 export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): DocumentDeCarrieres<'variante'> | undefined {
   if (!colonneDeCarrieres(sp.refCareer?.id, cat).tableauDuLdb) return undefined;
   return collectionDuCatalogue('carrieresAleatoires', cat)
-    .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere?.id === tiree);
+    .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere?.id === tiree && estPropose(d, cat));
 }
 
 /** La carrière tirée par `jet`, puis ses substitutions et celles de la carrière du premier lancer, chacune sous l'édition
@@ -115,8 +139,8 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
 
 /** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), et celles du
  *  catalogue qui lui sont ouvertes (`ouverteSelon`), mémoïsées par
- *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables` : le modèle de progression rend
- *  une copie neuve de l'espèce à chaque lecture (`especeDuModele`). */
+ *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables`, les mêmes sous chaque modèle de
+ *  progression (`especeDuModele`). */
 const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, { table: ReadonlySet<string>; ouvertes: readonly CareerData[] }>());
 function surLaTable(sp: SpeciesData, cat: Catalogue): { table: ReadonlySet<string>; ouvertes: readonly CareerData[] } {
   const tables = tablesDuCatalogue(cat);

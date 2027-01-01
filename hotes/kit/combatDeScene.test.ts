@@ -110,7 +110,7 @@ describe('le combat en scène', () => {
 
   it('la cible visée dit ses chances, le seuil du dé sans elles', () => {
     const jet = { type: 'jet', id: 'jet', ton: 'neutre', qui: null, libelle: 'Épée', cible: '≤ 45', modificateurs: [] } as unknown as Jet;
-    const faits = (x: Jet) => textes(poser(tourDeScene({ 'combat.apercu': [{ ...puce('cible', 'Orc', ''), page: { ...qui('orc', 'echec'), elements: [x] } }] }, dessins)), '#apercu-cible .gs-faits dd');
+    const faits = (x: Jet) => textes(poser(tourDeScene({ 'combat.apercu': [{ ...ligne('cible', 'Orc'), page: { ...qui('orc', 'echec'), elements: [x] } }] }, dessins)), '#apercu-cible .gs-faits dd');
     expect([faits({ ...jet, chances: { pourcent: 62 } } as Jet), faits(jet)]).toEqual([['62 %'], ['≤ 45']]);
   });
 

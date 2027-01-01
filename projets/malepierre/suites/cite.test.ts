@@ -19,7 +19,7 @@ afterEach(() => { ouverte?.partie.fermer(); ouverte = undefined; });
 
 /** La campagne de la bande `faction`, trois membres au groupe. */
 function campagneDe(faction: Bande): PartieDeLHote {
-  const o = (ouverte = ouvrirLaCampagne(2, [faction]));
+  const o = (ouverte = ouvrirLaCampagne(1, [faction]));
   leverLaBande(o, 3);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
   return o;

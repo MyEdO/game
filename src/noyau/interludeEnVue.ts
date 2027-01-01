@@ -8,6 +8,7 @@
  * compose (`Projection.interlude`).
  */
 import { effetDeLActivite } from '../engine/effetsDActivite';
+import { surFichesFigees } from '../engine/fichesFigees';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -256,23 +257,20 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
   const familier = h !== maitre, bete = familier || activitesDeLaBete(h, cat) !== undefined;
   const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
   const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
-  return {
+  return surFichesFigees(s.party, () => ({
     id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
     composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
     composition: compositionDuHeros(s, h, AXES_DE_COMPOSITION), pratiquer: pratiqueDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
-  };
-}
-
-/** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
-export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
-  const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
-  return participant ? participantEnVue(s, itl, participant) : null;
+  }));
 }
 
 /** La pratique de l'Activité que compose le participant `id` (`null` : il n'en compose aucune) et, tant qu'elle est fermée, les choix qui la précisent. LDB 23 l.5 */
 export function precisionsDuParticipant(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): { pratiquer: GesteDInterlude | null; choix: ChoixDInterlude[] } {
-  const h = garanti(porteurParId(s, id), id, 'participant de l’interlude'), pratiquer = pratiqueDuHeros(s, h);
-  return { pratiquer, choix: pratiquer?.refus ? compositionDuHeros(s, h, AXES_DE_PRECISION) : [] };
+  const h = garanti(porteurParId(s, id), id, 'participant de l’interlude');
+  return surFichesFigees(s.party, () => {
+    const pratiquer = pratiqueDuHeros(s, h);
+    return { pratiquer, choix: pratiquer?.refus ? compositionDuHeros(s, h, AXES_DE_PRECISION) : [] };
+  });
 }
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le

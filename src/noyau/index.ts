@@ -28,6 +28,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
+export { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
@@ -760,7 +761,9 @@ export {
   categoriesOffertes,
   compendium,
   deDeLAtelier,
+  entreeEpinglee,
   entreeMontree,
+  montreeEpinglee,
   entreeOfferte,
   entreesListees,
   facettesOffertes,
@@ -1089,7 +1092,6 @@ export { captifsEnVue } from './captifsEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,
-  participantDeLInterlude,
   precisionsDuParticipant,
   libelleDuDepot,
   lieuDeLActivite,
@@ -1259,7 +1261,7 @@ export { acquisDe, metierOffert, refusDeLaMutation, type HommePrete } from './of
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
+export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, rentreesDesLieux, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';

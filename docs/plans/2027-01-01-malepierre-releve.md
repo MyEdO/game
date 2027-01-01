@@ -1,5 +1,7 @@
 # Malepierre : relève du 1er janvier 2027
 
+Ticket: #7875
+
 Suite de la PR #8060, sur la branche `claude/project-thread-pv70cn` (un seul commit de travail, à reprendre et à découper). Épique
 de suite : #7875 ; pièges : #8113. Laurent demande aucun ticket neuf : tout se consigne sur ces deux-là.
 

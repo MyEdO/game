@@ -1730,7 +1730,7 @@ export function chancesDuCoupOppose(
   attacker: Combatant, defender: Combatant, weapon: Weapon, attaque: CampDuCoup, defense: CampDuCoup & DefenseDuDepartage, cat: Catalogue,
 ): { attaquant: number; defenseur: number } {
   const ligneDe = (t: TestResult, modsDR: readonly LigneDeDR[] | undefined): RollBreakdown =>
-    bd('', 0, t, { mods: [], difficulty: 'intermediaire', ...(modsDR?.length ? { modsDR: [...modsDR] } : {}) }, cat);
+    bd('', 0, t, { mods: [], difficulty: 'intermediaire', circCombined: 0, ...(modsDR?.length ? { modsDR: [...modsDR] } : {}) }, cat);
   const camp = ({ issues, modsDR }: CampDuCoup, arme: Weapon | undefined, jeteur: Combatant, compter: (t: TestResult, ligne: RollBreakdown) => ReturnType<typeof attaqueComptee>) =>
     issuesDistinctes(issues.map(({ jet, paires }) => {
       const compte = compter(...sansEchecDeLArme(arme, jeteur, jet, ligneDe(jet, modsDR), cat));

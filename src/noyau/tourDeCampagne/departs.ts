@@ -51,7 +51,7 @@ export function refusDesCompagniesDeDepart(
   for (const [rang, id] of humaines.entries()) {
     if (humaines.indexOf(id) !== rang) return { motif: 'factionDejaPrise', faction: { id } };
     if (!departDeLaFaction(departsDe(carte), id)) return { motif: 'factionSansDepart', faction: { id } };
-    if (!especesAdmises({ ...newDraft(0, cat), faction: id }, cat).length) return { motif: 'factionSansEspece', faction: { id } };
+    if (!especesAdmises({ ...newDraft(0, cat), faction: id, deLaCampagne: true }, cat).length) return { motif: 'factionSansEspece', faction: { id } };
   }
   return null;
 }

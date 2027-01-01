@@ -40,15 +40,8 @@ import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage
 import { sequenceRelue } from '../tavernFlow';
 import { champsDeLEtatDEtape, etatDEtapeIncoherent } from './etatDEtape';
 import { FORMAT_SAVE } from './formats.generated';
-import {
-  exigerUnRefus,
-  lieuDuGroupe,
-  modeDesservi,
-  parseSceneDeProjet,
-  type EtatDuLieuDuGroupe,
-  type Region,
-  type PlaceService,
-} from '../worldMap';
+import { paquetPartage } from './paquetPartage';
+import { exigerUnRefus, lieuDuGroupe, modeDesservi, parseSceneDeProjet, type EtatDuLieuDuGroupe, type Region, type PlaceService } from '../worldMap';
 import { seNavigue } from '../bateauDuVoyage';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
@@ -114,6 +107,8 @@ export interface SaveGame {
   rules: Record<string, RuleValue>;
   /** Le cœur de règles de la partie à la sauvegarde (`coeurDeLaPartie`), sous lequel elle se rouvre. #6167 */
   coeur: Coeur;
+  /** Les livres que la partie ne propose pas à la sauvegarde (`livreEcarte`). #4919 */
+  livresEcartes: string[];
   /** L'état du tirage de la partie à la sauvegarde : la graine qui, posée à son chargement, reprend la suite de ses
    *  tirages (`RNGAGraine.graine`). */
   tirage: number;
@@ -150,16 +145,15 @@ const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe):
   nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
+ *  JSON, son paquet de campagne partagé (`paquetPartage`), les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
  *  (`Combatant.passifsProjetes`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
-    const v = etat[k];
-    data[k] = v === undefined ? null : v;
+    data[k] = k === 'campaignDoc' ? null : etat[k] ?? null;
   }
-  const copie = JSON.parse(JSON.stringify(data)) as DonneesDeSave;
+  const copie = { ...(JSON.parse(JSON.stringify(data)) as DonneesDeSave), campaignDoc: paquetPartage(etat.campaignDoc) };
   purgeFoldMemo(copie.pendingCascade);
   purgeFoldMemo(copie.suspendedCascades);
   const sansAuras = combattantsReecrits(copie, ({ passifsProjetes: _derives, ...c }) => c);
@@ -171,6 +165,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
+    livresEcartes: [...(etat.catalogue.composition.livresEcartes ?? [])],
     tirage: graineDuTirage(),
   };
 }
@@ -1144,15 +1139,15 @@ export interface SaveChargee {
 }
 
 /**
- * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, ses ids jugés sous `cat` : élaguée
+ * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, hors son paquet de campagne (`paquetPartage`), ses ids jugés sous `cat` : élaguée
  * (#1463 LD.1), posée sur l'état initial du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
-  const { save, retraits } = elaguerSave(structuredClone(lue), cat);
-  const data = save.data;
+  const { save, retraits } = elaguerSave(structuredClone({ ...lue, data: { ...lue.data, campaignDoc: null } }), cat);
+  const data = { ...save.data, campaignDoc: paquetPartage(lue.data.campaignDoc) };
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;

@@ -17,13 +17,19 @@ const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction(RESUMEE, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
-/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité. */
+/** Ce que garde la page de chaque bande fondée par un essai (`enVille`), par faction et métier. */
+const fondees = new Map<string, [string, string][]>();
+/** Une bande de la faction `faction`, trois membres, son chef compris, aux recrues du métier `metier`, entrée dans la cité : fondée une fois, sa partie reprise ensuite. */
 function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
-  const p = ouvrirLaPage();
+  const cle = `${faction}/${metier}`, gardee = fondees.get(cle), stockage = stockageEnMemoire();
+  for (const [k, v] of gardee ?? []) stockage.setItem(k, v);
+  const p = ouvrirLaPage(stockage);
+  if (gardee) return p;
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(2, metier);
   p.clic('[data-geste="commencer"]:enabled');
+  fondees.set(cle, [...stockage.contenu]);
   return p;
 }
 /** Les membres gardés à chaque autre bande : la bataille de la semaine tient en quelques rounds. */
@@ -97,7 +103,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('la fiche sépare l’expérience de l’argent : Progression mène étape par étape au rang suivant, Achats dit le quartier et le prix de chaque objet', () => {
-    const p = retouchee(enVille('bande-de-mordheim', 'homme-d-armes'), ({ data }) => { data.party[1].xp = 150; });
+    const p = retouchee(enVille('bande-de-mordheim', 'coureur-de-ruines'), ({ data }) => { data.party[1].xp = 150; });
     p.clic(`${EN_SCENE} [data-membre-en-scene="${p.gardee()!.party[1].id}"], ${EN_SCENE} .gs-membre:nth-of-type(2)`);
     p.clic('.gs-fiche [data-onglet-de-fiche="progression"]');
     const etapes = () => p.tous('.gs-fiche .gs-plan .gs-etape');
@@ -114,7 +120,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('« Leurs besoins » : chaque chose sous le lieu qui la vend, avec qui la veut', () => {
-    const p = enVille('bande-de-mordheim', 'homme-d-armes');
+    const p = enVille('bande-de-mordheim', 'coureur-de-ruines');
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
     p.clic('.gs-compagnie [data-besoins="tous"]');
     const choses = () => p.tous('.gs-besoins .gs-voulu[data-besoins]');
@@ -232,7 +238,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('à la page de la semaine, le réglage qui laisse un membre suivre seul son plan', () => {
-    const p = enVille('repurgateurs', '');
+    const p = enVille('bande-de-mordheim', 'coureur-de-ruines');
     presser('r');
     const plan = () => p.$(`${EN_SCENE} [data-semaine-plan]`)!;
     const lu = () => [p.gardee()!.party[0].suitSonPlan, plan().textContent];

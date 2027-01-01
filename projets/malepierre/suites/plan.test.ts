@@ -29,7 +29,7 @@ function bandeDe(faction: Bande, px = 0): PartieDeLHote {
   if (!fondees.has(faction)) {
     const neuve = ouvrirLaCampagne(1, [faction]);
     ouvertes.push(neuve);
-    fonder(neuve);
+    fonder(neuve, 4);
     quitterLeLieu(neuve);
     fondees.set(faction, sauver(neuve, '2026-12-31T00:00:00.000Z'));
   }

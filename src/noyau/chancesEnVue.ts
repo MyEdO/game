@@ -20,6 +20,7 @@ import {
   bumpSL,
   cibleDe,
   cibleMesuree,
+  estJete,
   issueTombee,
   issuesDistinctes,
   issuesDuRejet,
@@ -114,7 +115,7 @@ function attaqueComptee(s: Partie, step: CascadeStep): JetCompte | null {
   if (!('pending' in fenetre.jet)) return null;
   const apercu = previewAttack(() => s, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement });
   const distanceTiles = apercu.kind === 'distance' ? distanceDeLAttaque(s, attaquant, cible, arme, cat) : undefined;
-  const jet = { porteur: attaquant.id, ...jetDAttaque(attaquant, arme, apercu.kind, cat), attaque: attaqueDuTest(porteeDuCoup(s, attaquant, cible, { distanceTiles }, arme, cat), cible, pa.location) };
+  const jet = { ...jetDAttaque(attaquant, arme, apercu.kind, cat), attaque: attaqueDuTest(porteeDuCoup(s, attaquant, cible, { distanceTiles }, arme, cat), cible, pa.location) };
   const nue = (fenetre.jet.pending.sources ?? []).reduce(avecSource, cibleDe({ ...cibleMesuree(apercu), combat: true }));
   const reaction = fenetre.defense ? reactionAttendue(s, attaquant, cible, arme, feinteImposee(s, pa, attaquant, cible)) : undefined;
   return {
@@ -167,7 +168,7 @@ function testCompte(s: Partie, step: CascadeStep, p: CascadeRollStep | BatchPart
   const cat = catalogueDu(s);
   const jet = 'actorId' in p || !step.participants ? jetDeLEtape(p as Parameters<typeof jetDeLEtape>[0]) : jetDeLaRangee(p as BatchParticipant);
   const fige = stepOpposedFreeze(step);
-  const tombe = p.result && 'roll' in p.result ? p.result : null;
+  const tombe = estJete(p.result) ? p.result : null;
   const nue = (tombe?.sources ?? []).reduce(avecSource, cibleDe(p));
   const requis = 'requireSL' in p ? p.requireSL ?? 0 : 0;
   const modulee = (visee: Cible) => {

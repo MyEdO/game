@@ -42,12 +42,21 @@ export const prendre = (o: Pick<PartieDeLHote, 'partie'>, lieu: string, faction:
 const CATALOGUE = composerLeJeu(COMPOSITION);
 export const nomDe = (faction: Bande) => entreeDe('factions', faction, CATALOGUE)!.label;
 
+/** La composition du jeu où chacun travaille, mendie et dépose en banque, sans le choix d'Activités du projet. LDB 21 l.108-110 */
+export const ACTIVITES_OUVERTES: Parameters<typeof composerLeJeu>[0] = (() => {
+  const { activities: _, ...modifications } = COMPOSITION.modifications!;
+  return { ...COMPOSITION, regles: { ...COMPOSITION.regles, 'operations-bancaires': true }, modifications };
+})();
+
+/** La campagne, chaque partie neuve relue de son départ retenu (`ouvrirAuDepartRetenu`). */
+export const PARTIE_RETENUE = { ...partie, ouvrir: ouvrirAuDepartRetenu(partie) };
+
 const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, lignes: 0, jour: null });
 
 /** La campagne neuve de la graine `graine`, chaque bande de `humaines` à un joueur, son ouverture jouée, le groupe sans
  *  membre dans la scène de son lieu. */
 export function ouvrirLaCampagne(graine: number, humaines: readonly Bande[]): PartieDeLHote {
-  const o = ouvrirAuDepartRetenu(partie)(graine, { humaines });
+  const o = PARTIE_RETENUE.ouvrir(graine, { humaines });
   partie.jouerLOuverture(o);
   return tenue(o);
 }
@@ -102,7 +111,7 @@ const etat = (o: Pick<PartieAuGroupe, 'partie'>) => o.partie.etat();
 /** Les factions de Marc, l'hôte, d'Anna et de Carl, par siège. MyEdO/game#6358 */
 export const TROIS_FACTIONS = ['soeurs-de-sigmar', 'peaux-vertes', 'bande-de-mordheim'] as const satisfies readonly Bande[];
 /** Fonde la bande de `o` : son chef, et des recrues de son campement jusqu'à `nombre` membres. */
-export const fonder = (o: PartieDeLHote, nombre = 4) => {
+export const fonder = (o: PartieDeLHote, nombre = 3) => {
   leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
   if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
   auSiege(o, 'prendreLOffre', ['campement', 'recruter']);

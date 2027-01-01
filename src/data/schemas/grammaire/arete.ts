@@ -57,8 +57,8 @@ export const verrouSchema = nommerChamps(z.strictObject({
   solidite: soliditeSchema.optional(),
   crochetage: nommerChamps(z.strictObject({ difficulty: difficultySchema, ...cibleEtendueSchema.shape }), { difficulty: { label: 'difficulté' }, drCible: { label: 'DR à atteindre' } }).optional(),
 }).superRefine((v, ctx) => {
-  if (v.genre === 'corde' && v.crochetage) ctx.addIssue({ code: 'custom', path: ['crochetage'], message: 'une corde ne se crochète pas : retirer `crochetage`' });
   if (v.genre !== 'serrure' && v.cle) ctx.addIssue({ code: 'custom', path: ['cle'], message: `clé sur « ${v.genre} » : seule une serrure a une clé` });
+  if (v.genre === 'corde' && v.crochetage) ctx.addIssue({ code: 'custom', path: ['crochetage'], message: 'une corde ne se crochète pas : retirer `crochetage`' });
   if ((v.genre === 'corde') !== (v.qualite === undefined)) ctx.addIssue({ code: 'custom', path: ['qualite'], message: v.genre === 'corde' ? 'une corde ne se crochète pas : retirer `qualite`' : `« ${v.genre} » sans \`qualite\` : elle dit la Difficulté de son crochetage` });
 }), { genre: { label: "genre" }, qualite: { label: "qualité de la serrure" }, cle: { label: "clé" }, magique: { label: "magique" }, solidite: { label: "solidité" }, crochetage: { label: "crochetage", hint: "Absent : celui de sa qualité" } });
 

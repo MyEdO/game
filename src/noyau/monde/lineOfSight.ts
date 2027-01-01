@@ -36,6 +36,7 @@ import { aretesA } from './wallIndex';
 import { terrainEntree, terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
 import { etendueDeLArete } from './aretes';
+import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 import { memoByRefDeps } from './sceneMemo';
 import { aCouvert, LARGEURS_VISEES, type VueDUnPoint } from './regard';
 import { oeilDeLaCase } from './iso';
@@ -162,10 +163,10 @@ function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
   return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols };
 }
 
-const opaciteRetenue = memoByRefDeps<Scene, Occ>();
+const opaciteRetenue = memoByRefDeps<CleDuRegard, Occ>();
 
 export function buildOpaque(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Occ {
-  return opaciteRetenue(scene, [cat], () => compilerLOpacite(scene, cat));
+  return opaciteRetenue(cleDuRegard(scene, cat), [cat], () => compilerLOpacite(scene, cat));
 }
 
 /** La case (x, y), hors de la grille, porte-t-elle une masse opaque ? */
@@ -477,9 +478,9 @@ export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, 
  *
  * La scène, le voile et le catalogue sont capturés à la création. Les occupants sont toujours absents.
  * Le mémo ne vaut que pour ces entrées : c'est ce qui
- * borne sa validité, pas une convention d'appel. Sa DURÉE de vie est la décision : les positions, les
- * `scene.flags` (porte ouverte, structure abattue) et le relief n'y bougent pas. Il ne vit JAMAIS au
- * niveau du module : aucune fuite entre deux tours, aucune dépendance à l'ordre des tests.
+ * borne sa validité, pas une convention d'appel. Sa DURÉE de vie est la décision, ou celle du lieu
+ * qu'il a capturé (`cleDuRegard`) : une porte ouverte, une structure abattue ou un relief changé font un autre
+ * lieu.
  */
 export interface LosMemo {
   /** `lineOfSightCover(scène, from, to, [], voile, cat, sansStructure)` mémoïsé. */

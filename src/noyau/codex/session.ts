@@ -124,6 +124,8 @@ export interface SessionDuCompendium {
   facettes: FacetSelection;
   /** L'entrée montrée, et son instance : le libellé qui porte ses Indices (« 8 Tentacules +8 », `CodexRow` `ref`). */
   montree: { id: string; instance?: string } | null;
+  /** L'entrée épinglée, que l'hôte garde à côté de la montrée pour les comparer. #4575 */
+  epinglee: CibleDuCompendium | null;
   atelier: AtelierDuCompendium | null;
   refus: RefusDuCompendium | null;
   /** Le `Source/` que l'hôte sert aux adresses de prose du brouillon. */
@@ -136,7 +138,8 @@ export interface SessionDuCompendium {
 
 /** Un geste du Compendium. Consultation : choisir la famille, la catégorie, le terme de recherche, celui du filtre de
  *  l'Index, revenir à l'entrée montrée avant ou après dans l'historique, basculer une valeur de facette, montrer une
- *  entrée, suivre un renvoi vers une entrée d'une autre catégorie. Atelier : modifier l'entrée
+ *  entrée, suivre un renvoi vers une entrée d'une autre catégorie, épingler l'entrée montrée à la place de l'épinglée,
+ *  détacher l'épinglée. Atelier : modifier l'entrée
  *  montrée, en créer une, écrire une valeur au chemin `chemin` du brouillon (`valeur` absente : le champ se retire), y
  *  monter l'élément d'une liste avant le précédent, y resceller une adresse de prose, donner son identifiant ou, au chemin `chemin`, celui
  *  de l'élément d'une liste à clé, écrire le dé d'en-tête de sa table, abandonner, demander son
@@ -151,6 +154,8 @@ export type GesteDuCompendium =
   | { geste: 'facette'; cle: string; valeur: string }
   | { geste: 'montrer'; id: string; instance?: string }
   | { geste: 'suivre'; categorie: string; id: string; instance?: string }
+  | { geste: 'epingler' }
+  | { geste: 'detacher' }
   | { geste: 'modifier' }
   | { geste: 'creer' }
   | { geste: 'valeur'; chemin: Segment[]; valeur?: unknown }
@@ -178,6 +183,7 @@ export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonl
     historique: { entrees: [], rang: -1 },
     facettes: {},
     montree: null,
+    epinglee: null,
     atelier: null,
     refus: null,
     source: sourceServie(manifeste),
@@ -407,10 +413,21 @@ const faitOffert = (s: SessionDuCompendium) => (f: NonNullable<CodexItem['meta']
   return nu;
 };
 
-/** La fiche de l'entrée montrée de `s` (`codexLookupById`) sous son édition : ses références à une entrée non offerte
+/** La fiche de l'entrée montrée de `s` (`entreeLue`), `undefined` sans elle. */
+export const entreeMontree = (s: SessionDuCompendium): CodexItem | undefined =>
+  s.montree && s.categorie !== null ? entreeLue(s, { categorie: s.categorie, ...s.montree }) : undefined;
+
+/** La fiche de l'entrée épinglée de `s` (`entreeLue`), `undefined` sans elle. */
+export const entreeEpinglee = (s: SessionDuCompendium): CodexItem | undefined => s.epinglee ? entreeLue(s, s.epinglee) : undefined;
+
+/** L'entrée montrée de `s` est-elle son épinglée. */
+export const montreeEpinglee = (s: SessionDuCompendium): boolean =>
+  s.epinglee !== null && s.epinglee.categorie === s.categorie && s.epinglee.id === s.montree?.id && s.epinglee.instance === s.montree.instance;
+
+/** La fiche de l'entrée `cible` (`codexLookupById`) sous l'édition de `s` : ses références à une entrée non offerte
  *  retirées (`rangeeOfferte`), sections, onglets, faits et statbloc ; `undefined` sans elle. */
-export function entreeMontree(s: SessionDuCompendium): CodexItem | undefined {
-  const item = s.montree && s.categorie !== null ? codexLookupById(s.categorie, s.montree.id, ...paireDuCompendium(s)) : undefined;
+function entreeLue(s: SessionDuCompendium, cible: CibleDuCompendium): CodexItem | undefined {
+  const item = codexLookupById(cible.categorie, cible.id, ...paireDuCompendium(s));
   if (!item || s.edition === null) return item;
   return {
     ...item,
@@ -601,14 +618,15 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
 }
 
 /** La session `s` où l'issue `g` de la transaction demandée est reçue : réussie, l'atelier se ferme sur l'entrée
- *  enregistrée, montrée (rien après une suppression) ; échouée, l'atelier reste ouvert, son refus dit. */
+ *  enregistrée, montrée (rien après une suppression), l'épinglée suivant son entrée ; échouée, l'atelier reste ouvert, son refus dit. */
 function recevoir(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste: 'enregistrement' }>): SessionDuCompendium {
   const a = s.atelier;
   if (!a?.enCours) return refusee(s, tr('ecran.compendium.refus.aucuneTransaction'));
   if (!g.reussi) return { ...s, atelier: { ...a, enCours: null }, refus: g.refus ?? tr('ecran.compendium.refus.echec') };
   const id = a.entree[CLE_D_IDENTITE];
   const montree = a.enCours === 'supprimer' ? null : typeof id === 'string' && editableDataset(a.categorie) ? { id } : s.montree;
-  return { ...s, atelier: null, montree };
+  const epinglee = s.epinglee && s.epinglee.categorie === a.categorie && s.epinglee.id === a.idDOrigine ? montree && { ...s.epinglee, id: montree.id } : s.epinglee;
+  return { ...s, atelier: null, montree, epinglee };
 }
 
 /** La session `s` après le geste `g`, sans atelier, ou l'atelier ouvert sur une catégorie éditable : jouer son geste
@@ -625,6 +643,10 @@ function jouer(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendiu
     case 'montrer':
     case 'suivre':
       return consulter(s, g);
+    case 'epingler':
+      return s.montree && s.categorie !== null ? { ...s, epinglee: { categorie: s.categorie, ...s.montree } } : refusee(s, tr('ecran.compendium.refus.sansMontree'));
+    case 'detacher':
+      return s.epinglee ? { ...s, epinglee: null } : refusee(s, tr('ecran.compendium.refus.sansEpinglee'));
     case 'modifier':
     case 'creer':
       return ouvrir(s, g);

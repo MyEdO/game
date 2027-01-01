@@ -159,7 +159,7 @@ describe('recitEnScene (MyEdO/game#7875)', () => {
     const noms = () => recitEnScene(banc.getState())!.butin[0].preneurs.map((p) => p.id);
     expect(noms()).toContain('berta');
     banc.recomposer(catalogueAvec({}, { regles: { 'solde-des-hommes-de-main': true } }));
-    banc.setState((s) => ({ party: [...s.party.map((h) => ({ ...h, ...(h.id === 'berta' ? { gages: {} } : {}) })), membre('chef')] }));
+    banc.setState((s) => ({ party: [...s.party.map((h) => ({ ...h, ...(h.id === 'berta' ? { gages: { payeeJusqua: 0 } } : {}) })), membre('chef')] }));
     expect(noms()).not.toContain('berta');
   });
   it('donner un lot en change toutes les lignes ; le partager les répartit', () => {

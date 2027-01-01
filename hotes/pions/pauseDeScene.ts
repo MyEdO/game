@@ -6,6 +6,7 @@
 import type { Appel } from '../../src/hote/elements';
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { reglagesEnScene, type ReglagesEnScene } from '../../src/hote/reglages';
+import type { JeuQuiSeRegle } from '../../src/hote/reglesMaison';
 import { ouGarder, type AnySlot, type JeuQuiRelitSesSauvegardes, type SauvegardeEnScene } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { jeuDuClic, jeuDuCurseur, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
@@ -30,7 +31,7 @@ export interface MenuEnScene { partie: PartieEnPause | null; reglages(): Reglage
 
 /** Le menu de la partie `etat` du jeu `jeu` sur `stockage`, ce que `partie` en dit, `null` sans elle, puis les `raccourcis` de sa page ;
  *  `etat` vaut `null` sans partie à lire (l'écran titre, un combat rejoué). */
-export const menuDeLaPage = (stockage: Stockage | null, jeu: Pick<JeuQuiRelitSesSauvegardes, 'id' | 'composition'> | null, etat: Parameters<typeof reglagesEnScene>[2], partie: PartieEnPause | null, raccourcis: readonly GesteDePage[] = []): MenuEnScene =>
+export const menuDeLaPage = (stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: Parameters<typeof reglagesEnScene>[2], partie: PartieEnPause | null, raccourcis: readonly GesteDePage[] = []): MenuEnScene =>
   ({ partie, raccourcis, reglages: () => {
     const reglages = reglagesEnScene(stockage, jeu, etat, partie?.reglesDuJeu ?? undefined);
     return partie?.reglesDuJeu === null ? { ...reglages, familles: [], verrou: null, retraits: null } : reglages;
