@@ -10,6 +10,7 @@ import { findSpellById } from '../../data';
 import { knowsCastingSkill, isArcaneSpell, isMagicMissile } from '../../engine/magic';
 import { spellEffectOps } from '../../engine/flowCore';
 import { avanceEtapeCascade, draineCascade } from '../../noyau/cascade.testkit';
+import { toBrass } from '../../engine/money';
 import { lotPerime, rationsDuVivre } from '../../engine/provisions';
 import { positionDuGroupe } from '../compagnies';
 import { setVesselHull } from '../voyageEnMer/coque';
@@ -168,6 +169,12 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     expect(semaineDuMoral(v)).toBe(semaine);
     expect(rationsDuVivre(v.provisions, 'nourriture-courses-journee')).toBe(0);
     expect(moralDe(v).notes).toContain('nourriture-biscuits-de-mer');
+  });
+
+  it('le départ vers Marienburg paie son pilote, une pistole par mètre des 25 mètres de la cogue (MDG 10 l.21)', () => {
+    const avant = toBrass(partyMoneyTotal(get));
+    get().partirEnVoyage('route-marienburg', 'mer', { cadence: 'jourParJour' });
+    expect(avant - toBrass(partyMoneyTotal(get))).toBe(toBrass({ gold: 0, silver: 25, brass: 0 }));
   });
 
   it('à quai : l’écran Port ouvre et propose réparation + offres de commerce', () => {

@@ -277,7 +277,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   when: conditionCondCtxSchema.optional(),
   couvre: couvreSchema.optional(),
   tenant: tenantDeFactionSchema.optional(),
-  /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 027 l.7 */
+  /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 027 l.7 ; MDG 10 l.21 */
   octroi: ref('reseauRoutier').optional(),
   presences: refs('faction').optional(),
   /** Les factions dont une bande peut faire de ce lieu son camp (`noyau/camps.ts`) ; absent : aucune. MyEdO/game#7875 */

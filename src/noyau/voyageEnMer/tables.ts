@@ -107,6 +107,7 @@ import {
   jouerLaMancheDeTourbillon,
   seaDecider,
   startSeaPursuit,
+  ANCRE_OU_DERIVE,
 } from './poursuite';
 import { ETATS_DU_JOUR, etapesDeLaCrise, phaseDeProgressionDuJour, resteDuJour, etatsDuJour, faitRoute, buildPostProgressionSteps } from './jour';
 import { CREW_TEST_SUCCESS_RULE, SEA_PERIL_INTERRUPT } from './etat';
@@ -129,6 +130,7 @@ import {
   construireLaProgressionDuJour,
 } from './journee';
 import { patchSea, noteSeaLine } from './journal';
+import { poserLaDeriveSousLeVent } from './detroit';
 import { meteoTiree, feuilleDuFacteur, baseDuFacteur, tablesDuVoyageEnMer } from './meteo';
 import type { TIRAGES_SOUS_HUMEUR } from './journee';
 import { finalizeFastVoyage, moralDuTestDEquipage } from './traversee';
@@ -150,7 +152,7 @@ export const GENRES_D_ETAPE = [
   TEST_DE_REPARATION_PERMANENTE, DEGATS_DE_REPARATION_PERMANENTE, DUREE_DE_REPARATION_PERMANENTE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', TEST_DE_LA_ZONE, PREALABLE_DE_LA_ZONE, ATTENTE_DANS_LA_ZONE, ECART_DE_LA_ZONE, 'equipage-phare', 'equipage-embuscade',
-  'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
+  ANCRE_OU_DERIVE, 'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merPiratesMarin', 'merDesertion', ETATS_DU_JOUR,
 ] as const;
@@ -598,6 +600,11 @@ export const TABLES = {
       const nav = step.chosen === 'nav';
       const next = nav ? buildNavProgressionStep(get) : buildVoyageCrewStep(get, 'progression', 'equipage-progression');
       return next ? { insert: [next] } : undefined;
+    },
+    /** L'Ancre jetée ou la dérive, puis le reste du jour. MDG 63 l.130 */
+    [ANCRE_OU_DERIVE]: (get, set, step) => {
+      poserLaDeriveSousLeVent(get, set, step.chosen !== 'derive');
+      return { insert: buildPostProgressionSteps(get) };
     },
     /** Voie NAVIGATION de la Progression (MDG 61 l.30) : le DR se lit au MÊME tableau que la voie
      *  d'équipage — même `applySeaProgress`, même suite de journée. */

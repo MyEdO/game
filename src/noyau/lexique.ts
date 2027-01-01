@@ -250,6 +250,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'amorti'
   | 'amplifie'
   | 'amputer'
+  | 'ancre'
   | 'aneantissement'
   | 'animal'
   | 'animaux'

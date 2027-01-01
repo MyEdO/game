@@ -1,4 +1,5 @@
 import { nomDuNavire } from '../carriers';
+import { designeLeLieu } from '../worldMap';
 import { ouvrirLeRepos } from '../restFlow';
 import type { TravelRecapDay } from '../travelFlow';
 import { shipboardSouls } from '../registresDuBord';
@@ -34,6 +35,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
 import { buildVoyageCrewStep } from './equipage';
 import { helmSkill, buildNavProgressionStep } from './allure';
+import { deriveSousLeVent, porteUneAncre } from './detroit';
 import { noteSeaLine, patchSea, meteoDuJour, tell } from './journal';
 import { effectiveSeaM } from './perils';
 import { startChaseBoarding } from './abordage';
@@ -61,6 +63,27 @@ export function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefin
     ],
     defaultChoice: 'crew',
     stakeRule: { category: 'regles', id: 'test-equipage-progression' },
+  });
+}
+
+/** Le genre de l'étape où le groupe jette l'Ancre ou dérive, voiles affalées. */
+export const ANCRE_OU_DERIVE = 'mer-ancre-ou-derive';
+
+/** Jeter l'Ancre ou dériver, voiles affalées ; `undefined` sans Ancre à bord, ou quand la dérive ne change pas les milles du trajet.
+ *  `defaultChoice` : l'Ancre, sauf si le vent pousse vers la destination. MDG 63 l.130 */
+export function buildAnchorChoiceStep(get: Get): BuiltCascadeStep | undefined {
+  const { milles } = deriveSousLeVent(get);
+  if (!milles || !porteUneAncre(get)) return undefined;
+  const lieu = designeLeLieu(get().worldMap, get().travelPlan!.toPlaceId).nom;
+  return choiceStep({
+    id: idDansLaSequence(get, ANCRE_OU_DERIVE, 'travelDay'), kind: ANCRE_OU_DERIVE, icon: 'voyage/ancre',
+    actorId: seaDecider(get),
+    label: t('step.seaAncre'),
+    options: [
+      { key: 'ancre', label: t('sv.jeterLAncre'), detail: t('sv.detailAncre') },
+      { key: 'derive', label: t('sv.deriver'), detail: t(milles > 0 ? 'sv.detailDeriveVers' : 'sv.detailDeriveLoin', { milles: Math.abs(milles), lieu }) },
+    ],
+    defaultChoice: milles > 0 ? 'derive' : 'ancre',
   });
 }
 
